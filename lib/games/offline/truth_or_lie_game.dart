@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import '../../widgets/game_intro_widget.dart';
@@ -13,13 +14,18 @@ import '../../theme/flat_theme.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 class TruthOrLieGame extends StatefulWidget {
-  const TruthOrLieGame({super.key});
+  const TruthOrLieGame({super.key, this.randomSeed});
+
+  /// Fixed seed for deterministic tests; null in production.
+  final int? randomSeed;
 
   @override
   State<TruthOrLieGame> createState() => _TruthOrLieGameState();
 }
 
 class _TruthOrLieGameState extends State<TruthOrLieGame> {
+  late final Random _rng =
+      widget.randomSeed != null ? Random(widget.randomSeed!) : Random();
   int _currentIndex = 0;
   bool _showExplanation = false;
   bool? _isCorrect;
@@ -62,7 +68,7 @@ class _TruthOrLieGameState extends State<TruthOrLieGame> {
         setState(() {
           _currentData = aiFacts;
           _shuffledIndices = List.generate(_currentData.length, (i) => i)
-            ..shuffle();
+            ..shuffle(_rng);
           _currentIndex = 0;
           _showExplanation = false;
           _isCorrect = null;
@@ -112,7 +118,7 @@ class _TruthOrLieGameState extends State<TruthOrLieGame> {
         setState(() {
           _currentData = parsed;
           _shuffledIndices = List.generate(_currentData.length, (i) => i)
-            ..shuffle();
+            ..shuffle(_rng);
           _currentIndex = 0;
         });
         _startTextAnimation();
@@ -123,7 +129,7 @@ class _TruthOrLieGameState extends State<TruthOrLieGame> {
     setState(() {
       _currentData = truthOrLieData;
       _shuffledIndices = List.generate(_currentData.length, (i) => i)
-        ..shuffle();
+        ..shuffle(_rng);
       _currentIndex = 0;
     });
     _startTextAnimation();

@@ -312,7 +312,7 @@ void main() {
   });
 
   testWidgets('small screen: truth or lie gameplay', (tester) async {
-    await pumpSmall(tester, const TruthOrLieGame());
+    await pumpSmall(tester, const TruthOrLieGame(randomSeed: 7));
     await flushFontCallbacks(tester);
     await intoGameplay(tester);
     await fixedPumps(tester);
