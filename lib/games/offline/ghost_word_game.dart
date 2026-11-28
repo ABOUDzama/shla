@@ -256,7 +256,7 @@ class _GhostWordGameState extends State<GhostWordGame> {
 
     if (!_started) {
       return GlobalPlayerSelectionScreen(
-        gameTitle: '👻 كلمة عالحبل',
+        gameTitle: 'كلمة عالحبل',
         minPlayers: 2,
         maxPlayers: 8,
         onStartGame: (ctx, selected) => _start(selected),

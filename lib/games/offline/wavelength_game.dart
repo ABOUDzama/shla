@@ -201,7 +201,7 @@ class _WavelengthGameState extends State<WavelengthGame> {
 
     if (!_started) {
       return GlobalPlayerSelectionScreen(
-        gameTitle: '📡 المؤشر',
+        gameTitle: 'المؤشر',
         minPlayers: 4,
         maxPlayers: 10,
         onStartGame: (ctx, selected) => _start(selected),

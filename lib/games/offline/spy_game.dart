@@ -125,7 +125,7 @@ class _SpyGameState extends State<SpyGame> {
 
     if (!_started) {
       return GlobalPlayerSelectionScreen(
-        gameTitle: '🕵️ الجاسوس',
+        gameTitle: 'الجاسوس',
         minPlayers: 3,
         onStartGame: (ctx, selected) => _start(selected),
       );

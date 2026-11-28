@@ -249,7 +249,7 @@ class _ThreeRoundsGameState extends State<ThreeRoundsGame> {
         );
       case _TPhase.players:
         return GlobalPlayerSelectionScreen(
-          gameTitle: '⏱️ ثلاث جولات',
+          gameTitle: 'ثلاث جولات',
           minPlayers: 4,
           maxPlayers: 10,
           onStartGame: (ctx, selected) => _start(selected),

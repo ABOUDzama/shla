@@ -261,7 +261,7 @@ class _FakeArtistGameState extends State<FakeArtistGame> {
         );
       case _FPhase.players:
         return GlobalPlayerSelectionScreen(
-          gameTitle: '🎨 الرسام المزيف',
+          gameTitle: 'الرسام المزيف',
           minPlayers: 4,
           maxPlayers: 8,
           onStartGame: (ctx, selected) => _start(selected),

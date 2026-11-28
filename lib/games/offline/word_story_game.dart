@@ -106,7 +106,7 @@ class _WordStoryGameState extends State<WordStoryGame> {
 
     if (!_started) {
       return GlobalPlayerSelectionScreen(
-        gameTitle: '📖 قصة كلمة بكلمة',
+        gameTitle: 'كلمة بكلمة',
         minPlayers: 2,
         onStartGame: (ctx, selected) => _start(selected),
       );

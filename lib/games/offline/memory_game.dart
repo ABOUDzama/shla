@@ -129,7 +129,7 @@ class _MemoryGameState extends State<MemoryGame> {
 
     if (!_started) {
       return GlobalPlayerSelectionScreen(
-        gameTitle: '🧠 ذاكرة الشلة',
+        gameTitle: 'ذاكرة الشلة',
         minPlayers: 1,
         onStartGame: (ctx, selected) {
           _start(selected);

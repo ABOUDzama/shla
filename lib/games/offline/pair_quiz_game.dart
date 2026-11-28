@@ -139,7 +139,7 @@ class _PairQuizGameState extends State<PairQuizGame> {
         );
       case _PPhase.players:
         return GlobalPlayerSelectionScreen(
-          gameTitle: '🤝 مين يعرف مين؟',
+          gameTitle: 'مين يعرف مين؟',
           minPlayers: 3,
           maxPlayers: 8,
           onStartGame: (ctx, selected) => _start(selected),

@@ -135,7 +135,7 @@ class _ProverbGameState extends State<ProverbGame> {
 
     if (!_started) {
       return GlobalPlayerSelectionScreen(
-        gameTitle: '📜 أكمل المثل',
+        gameTitle: 'أكمل المثل',
         minPlayers: 2,
         onStartGame: (ctx, selected) => _start(selected),
       );

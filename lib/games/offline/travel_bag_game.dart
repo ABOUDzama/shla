@@ -147,7 +147,7 @@ class _TravelBagGameState extends State<TravelBagGame> {
 
     if (!_started) {
       return GlobalPlayerSelectionScreen(
-        gameTitle: '🧳 شنطة السفر',
+        gameTitle: 'شنطة السفر',
         minPlayers: 2,
         maxPlayers: 8,
         onStartGame: (ctx, selected) => _start(selected),

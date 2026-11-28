@@ -237,7 +237,7 @@ class _PsychGameState extends State<PsychGame> {
 
     if (!_started) {
       return GlobalPlayerSelectionScreen(
-        gameTitle: '🤥 أقنعهم',
+        gameTitle: 'أقنعهم',
         minPlayers: 3,
         maxPlayers: 8,
         onStartGame: (ctx, selected) => _start(selected),
@@ -496,7 +496,7 @@ class _PsychGameState extends State<PsychGame> {
   Widget _buildVotePick() {
     final voter = _players[_passIndex]['name'] as String;
     return OfflineGameScaffold(
-      title: '🤔 أقنعهم',
+      title: '🤥 أقنعهم',
       backgroundColor: FunkyColors.violet,
       body: SafeArea(
         child: Padding(

@@ -125,7 +125,7 @@ class _AiRealGameState extends State<AiRealGame> {
         );
       case _BPhase.players:
         return GlobalPlayerSelectionScreen(
-          gameTitle: '📷 حقيقي ولا AI',
+          gameTitle: 'حقيقي ولا AI',
           minPlayers: 2,
           maxPlayers: 8,
           onStartGame: (ctx, selected) => _start(selected),

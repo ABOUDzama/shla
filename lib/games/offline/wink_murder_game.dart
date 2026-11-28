@@ -172,7 +172,7 @@ class _WinkMurderGameState extends State<WinkMurderGame> {
 
     if (!_started) {
       return GlobalPlayerSelectionScreen(
-        gameTitle: '😉 الغمّاز',
+        gameTitle: 'الغمّاز',
         minPlayers: 4,
         maxPlayers: 10,
         onStartGame: (ctx, selected) => _start(selected),

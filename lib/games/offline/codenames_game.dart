@@ -199,7 +199,7 @@ class _CodenamesGameState extends State<CodenamesGame> {
         );
       case _CPhase.players:
         return GlobalPlayerSelectionScreen(
-          gameTitle: '🕵️ كود نيمز',
+          gameTitle: 'كود نيمز',
           minPlayers: 4,
           maxPlayers: 10,
           onStartGame: (ctx, selected) => _start(selected),

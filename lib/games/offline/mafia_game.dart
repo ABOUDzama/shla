@@ -284,7 +284,7 @@ class _MafiaGameState extends State<MafiaGame> {
 
     if (!_started) {
       return GlobalPlayerSelectionScreen(
-        gameTitle: '🔫 مافيا',
+        gameTitle: 'مافيا',
         minPlayers: 5,
         onStartGame: (ctx, selected) {
           _start(selected);

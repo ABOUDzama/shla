@@ -128,7 +128,7 @@ class _WouldRatherGameState extends State<WouldRatherGame> {
 
     if (!_started) {
       return GlobalPlayerSelectionScreen(
-        gameTitle: '🤔 لو خيروك',
+        gameTitle: 'لو خيروك',
         minPlayers: 2,
         onStartGame: (ctx, selected) => _start(selected),
       );

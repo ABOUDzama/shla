@@ -131,7 +131,7 @@ class _WhoSaidGameState extends State<WhoSaidGame> {
 
     if (!_started) {
       return GlobalPlayerSelectionScreen(
-        gameTitle: '🗣️ مين قالها؟',
+        gameTitle: 'مين قالها؟',
         minPlayers: 3,
         onStartGame: (ctx, selected) => _start(selected),
       );

@@ -121,7 +121,7 @@ class _PasswordGameState extends State<PasswordGame> {
 
     if (!_started) {
       return GlobalPlayerSelectionScreen(
-        gameTitle: '🔑 كلمة السر',
+        gameTitle: 'كلمة السر',
         minPlayers: 2,
         onStartGame: (ctx, selected) => _start(selected),
       );

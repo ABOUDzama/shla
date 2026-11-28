@@ -125,7 +125,7 @@ class _BluffGameState extends State<BluffGame> {
         );
       case _BPhase.players:
         return GlobalPlayerSelectionScreen(
-          gameTitle: '🔍 حقيقي ولا خدعة',
+          gameTitle: 'حقيقي ولا خدعة',
           minPlayers: 2,
           maxPlayers: 8,
           onStartGame: (ctx, selected) => _start(selected),

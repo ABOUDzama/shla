@@ -322,7 +322,7 @@ class _UndercoverGameState extends State<UndercoverGame> {
 
     if (!_started) {
       return GlobalPlayerSelectionScreen(
-        gameTitle: '🥷 أندر كافر',
+        gameTitle: 'أندر كافر',
         minPlayers: 4,
         onStartGame: (ctx, selected) => _start(selected),
       );

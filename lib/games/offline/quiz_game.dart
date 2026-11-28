@@ -101,7 +101,7 @@ class _QuizGameState extends State<QuizGame> {
       context,
       MaterialPageRoute(
         builder: (context) => GlobalPlayerSelectionScreen(
-          gameTitle: 'سؤال وجواب',
+          gameTitle: 'لعبة الأسئلة',
           minPlayers: 2,
           onStartGame: (ctx, selectedPlayers) {
             Navigator.pop(ctx);

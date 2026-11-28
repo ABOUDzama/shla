@@ -126,7 +126,7 @@ class _TabooGameState extends State<TabooGame> {
 
     if (!_started) {
       return GlobalPlayerSelectionScreen(
-        gameTitle: '🚫 كلمات ممنوعة',
+        gameTitle: 'كلمات ممنوعة',
         minPlayers: 2,
         onStartGame: (ctx, selected) {
           _start(selected);

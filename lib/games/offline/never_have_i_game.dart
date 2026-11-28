@@ -104,7 +104,7 @@ class _NeverHaveIGameState extends State<NeverHaveIGame> {
 
     if (!_started) {
       return GlobalPlayerSelectionScreen(
-        gameTitle: '✋ أنا عمري ما',
+        gameTitle: 'أنا عمري ما',
         minPlayers: 2,
         onStartGame: (ctx, selected) => _start(selected),
       );

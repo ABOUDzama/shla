@@ -66,7 +66,7 @@ class _MostLikelyGameState extends State<MostLikelyGame> {
 
     if (!_started) {
       return GlobalPlayerSelectionScreen(
-        gameTitle: '👉 مين فينا؟',
+        gameTitle: 'مين فينا؟',
         minPlayers: 2,
         onStartGame: (ctx, selected) {
           _start(selected);

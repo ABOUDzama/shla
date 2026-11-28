@@ -546,7 +546,7 @@ class _TruthOrDareGameState extends State<TruthOrDareGame> {
                           context,
                           MaterialPageRoute(
                             builder: (context) => GlobalPlayerSelectionScreen(
-                              gameTitle: 'حقيقة أم جرأة',
+                              gameTitle: 'صراحة ولا جرأة',
                               minPlayers: 2,
                               onStartGame: (ctx, selectedPlayers) {
                                 Navigator.pop(ctx);

@@ -359,6 +359,9 @@ class _CupScreenState extends State<CupScreen> {
             const SizedBox(height: 8),
             VictoryFriends(
               winnerName: name,
+              // Show the cup's real participant count, not a fake crowd.
+              playerCount:
+                  cup.participants > 0 ? cup.participants : 4,
               // The cup already records every round's win through the games
               // themselves; the champion screen celebrates only.
             ),

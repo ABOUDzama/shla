@@ -214,7 +214,7 @@ class _CodeNamesGameState extends State<CodeNamesGame> {
 
     if (!_started) {
       return GlobalPlayerSelectionScreen(
-        gameTitle: '🕵 الشيفرة',
+        gameTitle: 'الشيفرة',
         minPlayers: 4,
         onStartGame: (ctx, selected) => _start(selected),
       );

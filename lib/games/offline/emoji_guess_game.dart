@@ -75,7 +75,7 @@ class _EmojiGuessGameState extends State<EmojiGuessGame> {
 
     if (!_started) {
       return GlobalPlayerSelectionScreen(
-        gameTitle: '🧩 إيموجي إيه؟',
+        gameTitle: 'إيموجي إيه؟',
         minPlayers: 2,
         onStartGame: (ctx, selected) {
           _start(selected);

@@ -31,6 +31,10 @@ class CupService extends ChangeNotifier {
   Map<String, int> points = {};
   bool roundOpen = false; // a round was launched and waits for its result
   int roundStartMs = 0;
+
+  /// Largest player count seen in a round result this cup: how many
+  /// friends are actually playing, for the champion screen.
+  int participants = 0;
   final Set<String> _consumed = {};
 
   bool get finished => active && roundIndex >= rounds;
@@ -66,6 +70,7 @@ class CupService extends ChangeNotifier {
     points = {};
     roundOpen = false;
     roundStartMs = 0;
+    participants = 0;
     _consumed.clear();
     await _save();
     notifyListeners();
@@ -99,6 +104,7 @@ class CupService extends ChangeNotifier {
     if (hit == null) return;
     _consumed.add(hit.id);
     roundOpen = false;
+    if (hit.players.length > participants) participants = hit.players.length;
     if (hit.winner != botsLabel && hit.winner.trim().isNotEmpty) {
       points[hit.winner] = (points[hit.winner] ?? 0) + 1;
     }
@@ -136,6 +142,7 @@ class CupService extends ChangeNotifier {
       points = (j['p'] as Map? ?? {}).map((k, v) => MapEntry('$k', (v as num).toInt()));
       roundOpen = j['o'] as bool? ?? false;
       roundStartMs = j['s'] as int? ?? 0;
+      participants = j['n'] as int? ?? 0;
       _consumed
         ..clear()
         ..addAll(List<String>.from(j['c'] as List? ?? const []));
@@ -158,6 +165,7 @@ class CupService extends ChangeNotifier {
             'p': points,
             'o': roundOpen,
             's': roundStartMs,
+            'n': participants,
             'c': _consumed.toList(),
           }));
     } catch (e) {

@@ -156,7 +156,7 @@ class _SeegaGameState extends State<SeegaGame> {
           final winnerIndex = board[line[0]] == 1 ? 0 : 1;
           if (winnerIndex < scoreService.players.length) {
             scoreService.addScore(scoreService.players[winnerIndex].name, 10);
-            ResultsService.instance.recordWin(game: 'سيجا', winner: scoreService.players[winnerIndex].name, players: scoreService.players.map((p) => p.name).toList());
+            ResultsService.instance.recordWin(game: 'السيجة', winner: scoreService.players[winnerIndex].name, players: scoreService.players.map((p) => p.name).toList());
           }
         }
         return;

@@ -264,7 +264,7 @@ class _JustOneGameState extends State<JustOneGame> {
 
     if (!_started) {
       return GlobalPlayerSelectionScreen(
-        gameTitle: '1️⃣ كلمة واحدة',
+        gameTitle: 'كلمة واحدة',
         minPlayers: 3,
         maxPlayers: 7,
         onStartGame: (ctx, selected) => _start(selected),

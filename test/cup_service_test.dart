@@ -15,6 +15,26 @@ void main() {
     await CupService.instance.endCup();
   });
 
+  test('participants track the largest round player list and restore', () async {
+    final c = CupService.instance;
+    await c.start(rounds: 2, games: const ['حية الشلة', 'اضرب الخلد']);
+    await c.markRoundStarted();
+    final now = DateTime.now().millisecondsSinceEpoch;
+    await c.ingestResults([
+      MatchResult('حية الشلة', 'لاعب 1', const ['لاعب 1', 'لاعب 2'], now, 'p1')
+    ]);
+    expect(c.participants, 2);
+    await c.markRoundStarted();
+    await c.ingestResults([
+      MatchResult('اضرب الخلد', 'لاعب 3', const ['لاعب 1', 'لاعب 2', 'لاعب 3'],
+          now + 1, 'p2')
+    ]);
+    expect(c.participants, 3);
+
+    await c.restore();
+    expect(c.participants, 3);
+  });
+
   test('start initializes and persists', () async {
     await CupService.instance
         .start(rounds: 3, games: const ['حية الشلة', 'اضرب الخلد', 'جري الفراخ']);
