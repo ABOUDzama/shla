@@ -134,6 +134,21 @@ void main() {
     await settle(tester);
   });
 
+  testWidgets('landscape: wide road view, no overflow; golden', (tester) async {
+    await open(tester);
+    await tester.tap(find.text('2 لاعبين'));
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.tap(find.text('لا'));
+    await tester.pump(const Duration(milliseconds: 100));
+    tester.view.physicalSize = const Size(900, 412);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    await tester.pump(const Duration(milliseconds: 400));
+    await expectLater(find.byType(Scaffold),
+        matchesGoldenFile('goldens/chicken_run_landscape.png'));
+    await settle(tester);
+  });
+
   testWidgets('draw: two chickens falling in the same tick end in a draw', (tester) async {
     await open(tester);
     await tester.tap(find.text('2 لاعبين'));

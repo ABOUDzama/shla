@@ -90,6 +90,22 @@ void main() {
     await end(tester);
   });
 
+  testWidgets('landscape: bird flies with wide view, no overflow; golden',
+      (tester) async {
+    await toBanner(tester);
+    tester.view.physicalSize = const Size(900, 412);
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.text('دوس في أي حتة للبدء 👆'));
+    await tester.pump(const Duration(milliseconds: 100));
+    for (var i = 0; i < 6; i++) {
+      await tester.tapAt(const Offset(450, 200));
+      await tester.pump(const Duration(milliseconds: 200));
+    }
+    await expectLater(find.byType(FlappyGameScreen),
+        matchesGoldenFile('goldens/flappy_landscape.png'));
+    await end(tester);
+  });
+
   testWidgets('bots fill seats and play their own turns', (tester) async {
     await pumpGame(tester);
     await tester.tap(find.text('ابدأ اللعبة 🚀'));

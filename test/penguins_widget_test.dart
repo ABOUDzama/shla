@@ -73,6 +73,17 @@ void main() {
     await end(tester);
   });
 
+  testWidgets('landscape arena fits the whole world without cropping; golden',
+      (tester) async {
+    await toArena(tester);
+    tester.view.physicalSize = const Size(900, 412);
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('دور لاعب 1'), findsOneWidget);
+    await expectLater(find.byType(PenguinsGameScreen),
+        matchesGoldenFile('goldens/penguins_arena_landscape.png'));
+    await end(tester);
+  });
+
   testWidgets('a drag from the penguin launches a snowball', (tester) async {
     await toArena(tester);
     final rect = tester.getRect(find.byType(CustomPaint).last);

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../theme/flat_theme.dart';
 import '../../widgets/game_intro_widget.dart';
@@ -42,7 +43,18 @@ class _ChickenRunGameState extends State<ChickenRunGame> {
   bool _practice = false;
 
   @override
+  void initState() {
+    super.initState();
+    // Chicken Run plays in landscape: wider view of the road ahead.
+    SystemChrome.setPreferredOrientations(const [
+      DeviceOrientation.landscapeLeft,
+      DeviceOrientation.landscapeRight,
+    ]);
+  }
+
+  @override
   void dispose() {
+    SystemChrome.setPreferredOrientations(const [DeviceOrientation.portraitUp]);
     _ticker?.cancel();
     super.dispose();
   }

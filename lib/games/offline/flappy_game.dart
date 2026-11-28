@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:flutter/services.dart';
 import '../../theme/flat_theme.dart';
 import '../../widgets/game_intro_widget.dart';
 import '../../widgets/offline_game_scaffold.dart';
@@ -67,11 +68,17 @@ class _FlappyGameScreenState extends State<FlappyGameScreen>
   @override
   void initState() {
     super.initState();
+    // Flappy plays in landscape: more view of the pipes ahead.
+    SystemChrome.setPreferredOrientations(const [
+      DeviceOrientation.landscapeLeft,
+      DeviceOrientation.landscapeRight,
+    ]);
     _ticker = createTicker(_onTick);
   }
 
   @override
   void dispose() {
+    SystemChrome.setPreferredOrientations(const [DeviceOrientation.portraitUp]);
     _ticker.dispose();
     _nextTimer?.cancel();
     super.dispose();

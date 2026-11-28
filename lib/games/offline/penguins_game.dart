@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:flutter/services.dart';
 import '../../theme/flat_theme.dart';
 import '../../widgets/game_intro_widget.dart';
 import '../../widgets/offline_game_scaffold.dart';
@@ -60,11 +61,17 @@ class _PenguinsGameScreenState extends State<PenguinsGameScreen>
   @override
   void initState() {
     super.initState();
+    // Penguin War plays in landscape: wider duel view.
+    SystemChrome.setPreferredOrientations(const [
+      DeviceOrientation.landscapeLeft,
+      DeviceOrientation.landscapeRight,
+    ]);
     _ticker = createTicker(_onTick);
   }
 
   @override
   void dispose() {
+    SystemChrome.setPreferredOrientations(const [DeviceOrientation.portraitUp]);
     _ticker.dispose();
     _botTimer?.cancel();
     super.dispose();
@@ -286,9 +293,10 @@ void _startMatch(int humans, bool withBots) {
               // Full-bleed scene: the world fits the width and centers
               // vertically; the painter fills the whole area with the
               // arctic scene so no dead bands remain.
-              _scale = constraints.maxWidth / _duel.worldWidth;
+              _scale = min(constraints.maxWidth / _duel.worldWidth,
+                  constraints.maxHeight / _duel.worldHeight);
               _paintOrigin = Offset(
-                  0,
+                  (constraints.maxWidth - _duel.worldWidth * _scale) / 2,
                   (constraints.maxHeight - _duel.worldHeight * _scale) / 2);
               return GestureDetector(
                 onPanStart: _onPanStart,
@@ -380,7 +388,11 @@ class _PenguinPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final s = size.width / duel.worldWidth;
+    // Fit the whole world inside the canvas (works in portrait and
+    // landscape) and center it; the scene background stays full-bleed.
+    final s = min(size.width / duel.worldWidth,
+        size.height / duel.worldHeight);
+    final dx = (size.width - duel.worldWidth * s) / 2;
     final dy = (size.height - duel.worldHeight * s) / 2;
     final horizonY = PenguinDuel.floeY * s + dy;
 
@@ -443,7 +455,7 @@ class _PenguinPainter extends CustomPainter {
 
     // ---- world-space drawing (translated) ----
     canvas.save();
-    canvas.translate(0, dy);
+    canvas.translate(dx, dy);
 
     // Center iceberg: shaded body + snow cap.
     final berg = Path()
