@@ -76,9 +76,11 @@ void main() {
   testWidgets('a drag from the penguin launches a snowball', (tester) async {
     await toArena(tester);
     final rect = tester.getRect(find.byType(CustomPaint).last);
-    // Penguin 1 at world (40, 224); scale = rect.width / 480.
+    // Penguin 1 at world (40, 224); scale = rect.width / 480 and the
+    // world is centered vertically inside the full-bleed arena.
     final s = rect.width / 480;
-    final penguinAt = rect.topLeft + Offset(40 * s, 224 * s);
+    final offY = (rect.height - 300 * s) / 2;
+    final penguinAt = rect.topLeft + Offset(40 * s, offY + 224 * s);
     // Pull down-left (slingshot up-right).
     await tester.dragFrom(penguinAt, Offset(-70 * s, 70 * s));
     await tester.pump(const Duration(milliseconds: 200));

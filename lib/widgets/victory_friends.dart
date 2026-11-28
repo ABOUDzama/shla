@@ -21,8 +21,16 @@ class VictoryFriends extends StatefulWidget {
   /// winner among the four avatars).
   final List<int>? winnerSeats;
 
+  /// How many seats actually played the match: only that many friends show
+  /// up (2 players -> 2 friends). Defaults to the full four.
+  final int playerCount;
+
   const VictoryFriends(
-      {super.key, required this.winnerName, this.gameTitle, this.winnerSeats});
+      {super.key,
+      required this.winnerName,
+      this.gameTitle,
+      this.winnerSeats,
+      this.playerCount = 4});
 
   List<int> get seats {
     if (winnerSeats != null) return winnerSeats!;
@@ -109,7 +117,10 @@ class _VictoryFriendsState extends State<VictoryFriends> {
             mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              for (var i = 0; i < _friends.length; i++) _avatar(i),
+              for (var i = 0;
+                  i < widget.playerCount.clamp(1, _friends.length);
+                  i++)
+                _avatar(i),
             ],
           ),
         ),

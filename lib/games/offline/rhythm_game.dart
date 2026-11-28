@@ -144,7 +144,8 @@ class _RhythmGameState extends State<RhythmGame> {
       _timers.add(Timer(Duration(milliseconds: onsets[i] + 600), () {
         if (!mounted || _phase != _RhythmPhase.watching) return;
         setState(() => _watchIndex = i);
-        AudioService.playClick();
+        // Pooled drum hit: the shared one-shot player cut rapid beats off.
+        AudioService.playBeat(accent: i == 0);
       }));
     }
     _timers.add(Timer(Duration(milliseconds: _pattern.totalMs + 1200), () {
@@ -189,6 +190,7 @@ class _RhythmGameState extends State<RhythmGame> {
       _onsets.add(_now() - _listenStart);
       _listeningFlash = true;
     });
+    AudioService.playBeat();
     Timer(const Duration(milliseconds: 120), () {
       if (mounted) setState(() => _listeningFlash = false);
     });
@@ -538,6 +540,7 @@ class _RhythmGameState extends State<RhythmGame> {
         gameTitle: 'تحدّي الإيقاع',
         winnerName: '${PlayerNames.name(w)}',
         winnerSeats: [w],
+        playerCount: _players,
       );
     }
     return Center(

@@ -65,18 +65,16 @@ void main() {
   });
 
   group('Registry', () {
-    test('has 73 games and 49 new-badge games', () {
-      expect(GameRegistry.games.length, 73);
+    test('has 65 games and 41 new-badge games', () {
+      expect(GameRegistry.games.length, 65);
       final newOnes = GameRegistry.games
           .where((g) => g.badge == 'جديد')
           .toList();
-      expect(newOnes.length, 49);
+      expect(newOnes.length, 41);
       expect(
         newOnes.map((g) => g.title),
         containsAll(<String>[
           'أسرع رد فعل',
-          'سومو الشلة',
-          'سباق الدوس',
           'كلمة السر',
           'الجاسوس',
           'أكمل المثل',
@@ -99,20 +97,14 @@ void main() {
           'كلمة بكلمة',
           'الشيفرة',
           'حية الشلة',
-          'دبابات الشلة',
-          'شد الحبل',
-          'معركة التلج',
-          'لمّ الفلوس',
           'اضرب الخلد',
           'جري الفراخ',
-          'سباق العربيات',
           'أطعم الحمامة',
           'تحدّي الإيقاع',
           'لودو الشلة',
           'تمساح الشلة',
           'فلابي الشلة',
           'جولف الشلة',
-          'سباق العوائق',
           'تصويب الشلة',
           'حرب البطاريق',
           'وحش المدار',

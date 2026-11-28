@@ -56,7 +56,7 @@ void main() {
       await s.recordWin(game: 'إكس أو', winner: 'عبود', now: t.subtract(const Duration(minutes: 9)));
       await s.recordWin(game: 'سيجا', winner: 'سارة', now: t.subtract(const Duration(minutes: 5)));
       await s.recordWin(game: 'جوبلت', winner: 'عبود', now: t.subtract(const Duration(minutes: 2)));
-      await s.recordWin(game: 'سومو الشلة', winner: 'لاعب 2', now: t);
+      await s.recordWin(game: 'حية الشلة', winner: 'لاعب 2', now: t);
     });
     await tester.pumpWidget(MaterialApp(
       debugShowCheckedModeBanner: false,

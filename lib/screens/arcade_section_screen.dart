@@ -24,20 +24,12 @@ class ArcadeSectionScreen extends StatefulWidget {
   /// instead of pushing the cup screens.
   final VoidCallback? onOpenCup;
 
-  /// Player counts per ١٢٣٤ game title. سومو is 2-player head-to-head;
-  /// the rest support 2, 3 and 4.
+  /// Player counts per ١٢٣٤ game title.
   static const Map<String, List<int>> playerCounts = {
     'أسرع رد فعل': [2, 3, 4],
     'حية الشلة': [2, 3, 4],
-    'دبابات الشلة': [2, 3, 4],
-    'شد الحبل': [2, 3, 4],
-    'معركة التلج': [2, 3, 4],
-    'لمّ الفلوس': [2, 3, 4],
     'اضرب الخلد': [2, 3, 4],
-    'سومو الشلة': [2],
-    'سباق الدوس': [2, 3, 4],
     'جري الفراخ': [1, 2, 3, 4],
-    'سباق العربيات': [1, 2, 3, 4],
     'ميكرو ريسرز': [1, 2, 3, 4],
     'فليك الشلة': [1, 2, 3, 4],
     'جري الجون': [1, 2, 3, 4],
@@ -47,7 +39,6 @@ class ArcadeSectionScreen extends StatefulWidget {
     'فلابي الشلة': [1, 2, 3, 4],
     'بلوكيد': [2, 4],
     'جولف الشلة': [1, 2, 3, 4],
-    'سباق العوائق': [1, 2, 3, 4],
     'تصويب الشلة': [1, 2, 3, 4],
     'حرب البطاريق': [1, 2],
     'وحش المدار': [1, 2, 3, 4],
@@ -60,15 +51,8 @@ class ArcadeSectionScreen extends StatefulWidget {
   static const Map<String, String> covers = {
     'حية الشلة': 'assets/covers/snake_arena.png',
     'أسرع رد فعل': 'assets/covers/reaction.png',
-    'شد الحبل': 'assets/covers/tug_of_war.png',
-    'دبابات الشلة': 'assets/covers/tank_battle.png',
-    'سومو الشلة': 'assets/covers/sumo.png',
-    'معركة التلج': 'assets/covers/snow_brawl.png',
-    'لمّ الفلوس': 'assets/covers/coin_grab.png',
-    'سباق الدوس': 'assets/covers/tap_race.png',
     'اضرب الخلد': 'assets/covers/whack_mole.png',
     'جري الفراخ': 'assets/covers/chicken_run.png',
-    'سباق العربيات': 'assets/covers/car_race.png',
     'أطعم الحمامة': 'assets/covers/pigeon.png',
     'ميكرو ريسرز': 'assets/covers/micro_racers.png',
     'فليك الشلة': 'assets/covers/flick.png',
@@ -79,7 +63,6 @@ class ArcadeSectionScreen extends StatefulWidget {
     'فلابي الشلة': 'assets/covers/flappy.png',
     'بلوكيد': 'assets/covers/blocade.png',
     'جولف الشلة': 'assets/covers/golf.png',
-    'سباق العوائق': 'assets/covers/hurdles.png',
     'تصويب الشلة': 'assets/covers/target.png',
     'حرب البطاريق': 'assets/covers/penguins.png',
     'وحش المدار': 'assets/covers/orbit_monster.png',
@@ -92,15 +75,8 @@ class ArcadeSectionScreen extends StatefulWidget {
   static const Map<String, String> _emoji = {
     'أسرع رد فعل': '⚡',
     'حية الشلة': '🐍',
-    'دبابات الشلة': '💥',
-    'شد الحبل': '💪',
-    'معركة التلج': '❄',
-    'لمّ الفلوس': '🪙',
     'اضرب الخلد': '🔨',
-    'سومو الشلة': '🤼',
-    'سباق الدوس': '👟',
     'جري الفراخ': '🐔',
-    'سباق العربيات': '🏎',
     'ميكرو ريسرز': '🏁',
     'فليك الشلة': '⚽',
     'جري الجون': '🥅',

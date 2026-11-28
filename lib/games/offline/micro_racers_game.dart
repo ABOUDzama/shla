@@ -258,7 +258,8 @@ void _startGame(int humans, bool withBots) {
       head = VictoryFriends(
           gameTitle: 'ميكرو ريسرز',
           winnerName: PlayerNames.name(w),
-          winnerSeats: [w]);
+          winnerSeats: [w],
+          playerCount: _match.seats);
     }
     return Column(mainAxisSize: MainAxisSize.min, children: [
       head,

@@ -315,19 +315,54 @@ class _CrocGameScreenState extends State<CrocGameScreen> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          // Head with eyes and nostrils
-          Container(
-            height: 92,
-            decoration: const BoxDecoration(
-              color: _croc,
-              borderRadius: BorderRadius.vertical(top: Radius.circular(60)),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+          // Head with eyes, nostrils and back bumps
+          ClipRect(
+            clipBehavior: Clip.none,
+            child: Stack(
+              clipBehavior: Clip.none,
               children: [
-                _eye(),
-                const SizedBox(width: 40),
-                _eye(),
+                Container(
+                  height: 92,
+                  decoration: const BoxDecoration(
+                    color: _croc,
+                    borderRadius:
+                        BorderRadius.vertical(top: Radius.circular(60)),
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    children: [
+                      _eye(),
+                      const SizedBox(width: 40),
+                      _eye(),
+                    ],
+                  ),
+                ),
+                // Back bumps along the top ridge.
+                for (var b = 0; b < 5; b++)
+                  Positioned(
+                    top: -7,
+                    left: 30.0 + b * 34,
+                    child: Container(
+                      width: 16,
+                      height: 16,
+                      decoration: const BoxDecoration(
+                          color: _crocDark, shape: BoxShape.circle),
+                    ),
+                  ),
+                // Nostrils.
+                Positioned(
+                  bottom: 10,
+                  left: 0,
+                  right: 0,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      _nostril(),
+                      const SizedBox(width: 14),
+                      _nostril(),
+                    ],
+                  ),
+                ),
               ],
             ),
           ),
@@ -365,6 +400,15 @@ class _CrocGameScreenState extends State<CrocGameScreen> {
         ],
       ),
     ).animate(target: _chomping ? 1 : 0).shake(duration: 500.ms, hz: 5);
+  }
+
+  Widget _nostril() {
+    return Container(
+      width: 9,
+      height: 9,
+      decoration:
+          const BoxDecoration(color: _crocDark, shape: BoxShape.circle),
+    );
   }
 
   Widget _eye() {
@@ -472,7 +516,9 @@ class _CrocGameScreenState extends State<CrocGameScreen> {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           VictoryFriends(
-              gameTitle: 'تمساح الشلة', winnerName: PlayerNames.name(w)),
+              gameTitle: 'تمساح الشلة',
+              winnerName: PlayerNames.name(w),
+              playerCount: _game.playerCount),
           const SizedBox(height: 20),
           _bigChoice('العبوا تاني 🔁', () => setState(() {
                 _phase = _CrocPhase.pickPlayers;

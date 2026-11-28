@@ -89,14 +89,14 @@ void main() {
     await show(
         tester,
         BotsWinLabel(
-            gameTitle: 'سومو الشلة',
+            gameTitle: 'حية الشلة',
             style: flatCairo(fontSize: 22, fontWeight: FontWeight.w900)
                 .copyWith(fontFamilyFallback: const ['Noto Color Emoji'])));
     expect(find.text(kBotsWinnerLabel), findsOneWidget);
     final all = await ResultsService.instance.load();
     expect(all.length, 1);
     expect(all.single.winner, kBotsWinnerLabel);
-    expect(all.single.game, 'سومو الشلة');
+    expect(all.single.game, 'حية الشلة');
     await expectLater(
         find.byType(Scaffold), matchesGoldenFile('goldens/bots_win_label.png'));
     await end(tester);

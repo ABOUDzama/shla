@@ -460,7 +460,8 @@ void _startMatch(int humans, bool withBots) {
                                 gameTitle: widget.gameTitle,
                                 winnerName:
                                     '${PlayerNames.name(_match.matchWinner!)}',
-                                winnerSeats: [_match.matchWinner!]),
+                                winnerSeats: [_match.matchWinner!],
+                                playerCount: _match.players),
                   Padding(
                     padding: const EdgeInsets.fromLTRB(12, 10, 12, 4),
                     child: Row(

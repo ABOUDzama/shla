@@ -315,7 +315,8 @@ class _ReactionGameState extends State<ReactionGame> {
                 : VictoryFriends(
                     gameTitle: _practice ? null : 'أسرع رد فعل',
                     winnerName: '${PlayerNames.name(w)}',
-                    winnerSeats: [w]);
+                    winnerSeats: [w],
+                    playerCount: _match.playerCount);
           }),
         if (_phase == _Phase.matchOver)
           Padding(

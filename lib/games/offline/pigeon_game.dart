@@ -189,7 +189,7 @@ class _PigeonGameState extends State<PigeonGame> {
     } else if (w >= _humans) {
       head = BotsWinLabel(gameTitle: 'أطعم الحمامة', style: _t(22));
     } else {
-      head = VictoryFriends(gameTitle: 'أطعم الحمامة', winnerName: '${PlayerNames.name(w)}', winnerSeats: [w]);
+      head = VictoryFriends(gameTitle: 'أطعم الحمامة', winnerName: '${PlayerNames.name(w)}', winnerSeats: [w], playerCount: _match.seats);
     }
     return Column(mainAxisSize: MainAxisSize.min, children: [
       head,

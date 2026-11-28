@@ -9,26 +9,18 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shella/services/settings_service.dart';
 import 'package:shella/games/offline/reaction_game.dart';
 import 'package:shella/games/offline/snake_arena_game.dart';
-import 'package:shella/games/offline/tank_battle_game.dart';
-import 'package:shella/games/offline/tug_of_war_game.dart';
-import 'package:shella/games/offline/snow_brawl_game.dart';
 import 'package:shella/games/offline/whack_mole_game.dart';
 import 'package:shella/games/offline/chicken_run_game.dart';
-import 'package:shella/games/offline/car_race_game.dart';
 import 'package:shella/games/offline/micro_racers_game.dart';
 import 'package:shella/games/offline/flick_soccer_game.dart';
 import 'package:shella/games/offline/goal_rush_game.dart';
 import 'package:shella/games/offline/pigeon_game.dart';
-import 'package:shella/games/offline/coin_grab_game.dart';
-import 'package:shella/games/offline/sumo_game.dart';
-import 'package:shella/games/offline/tap_race_game.dart';
 import 'package:shella/games/offline/touch_ball_game.dart';
 import 'package:shella/games/offline/rhythm_game.dart';
 import 'package:shella/games/offline/ludo_game.dart';
 import 'package:shella/games/offline/croc_game.dart';
 import 'package:shella/games/offline/flappy_game.dart';
 import 'package:shella/games/offline/minigolf_game.dart';
-import 'package:shella/games/offline/obstacle_game.dart';
 import 'package:shella/games/offline/ballshoot_game.dart';
 import 'package:shella/games/offline/penguins_game.dart';
 import 'package:shella/games/offline/orbit_game.dart';
@@ -206,26 +198,18 @@ void main() {
   final games = <String, Widget>{
     'reaction': const ReactionGame(),
     'snake': const SnakeArenaGame(),
-    'tank': const TankBattleGame(),
-    'tug': const TugOfWarGame(),
-    'snow': const SnowBrawlGame(),
     'whack': const WhackMoleGame(),
     'chicken': const ChickenRunGame(),
-    'carrace': const CarRaceGame(),
     'micro': const MicroRacersGame(),
     'flick': const FlickSoccerGame(),
     'goalrush': const GoalRushGame(),
     'pigeon': const PigeonGame(),
-    'coin': const CoinGrabGame(),
-    'sumo': const SumoGame(),
-    'taprace': const TapRaceGame(),
     'touchball': const TouchBallGame(),
     'rhythm': const RhythmGame(),
     'ludo': const LudoGameScreen(),
     'croc': const CrocGameScreen(),
     'flappy': const FlappyGameScreen(),
     'golf': const MiniGolfGameScreen(),
-    'obstacle': const ObstacleGameScreen(),
     'ballshoot': const BallShootGameScreen(),
     'penguins': const PenguinsGameScreen(),
     'orbit': const OrbitGameScreen(),

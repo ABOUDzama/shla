@@ -370,6 +370,7 @@ void _startMatch(int humans, bool withBots) {
               gameTitle: 'كوالا الفضاء',
               winnerName: humanWinners.map(_seatLabel).join(' و '),
               winnerSeats: humanWinners,
+              playerCount: _seatCount,
             )
           else ...[
             BotsWinLabel(gameTitle: 'كوالا الفضاء', style: _t(24, w: FontWeight.w900)),

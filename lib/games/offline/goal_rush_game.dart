@@ -311,7 +311,8 @@ class _GoalRushGameState extends State<GoalRushGame> {
       head = VictoryFriends(
           gameTitle: 'جري الجون',
           winnerName: PlayerNames.name(w),
-          winnerSeats: [w]);
+          winnerSeats: [w],
+          playerCount: _match.seats);
     }
     return Column(mainAxisSize: MainAxisSize.min, children: [
       head,
@@ -379,24 +380,67 @@ class _RushPainter extends CustomPainter {
       ..color = Colors.white.withValues(alpha: 0.85)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.6;
-    canvas.drawLine(P(0, GoalRushMatch.fieldH / 2),
-        P(100, GoalRushMatch.fieldH / 2), line);
-    canvas.drawCircle(P(50, GoalRushMatch.fieldH / 2), 16 * sx, line);
+    final fh = GoalRushMatch.fieldH;
+    // Outer boundary.
+    canvas.drawRect(
+        Rect.fromLTWH(0, 0, size.width, size.height), line);
+    // Midfield + center circle + spot.
+    canvas.drawLine(P(0, fh / 2), P(100, fh / 2), line);
+    canvas.drawCircle(P(50, fh / 2), 16 * sx, line);
+    canvas.drawCircle(P(50, fh / 2), 1.6 * sx,
+        Paint()..color = Colors.white.withValues(alpha: 0.85));
+    // Penalty boxes at both ends + penalty spots.
+    for (final top in [true, false]) {
+      final y0 = top ? 0.0 : fh - 22;
+      canvas.drawRect(
+          Rect.fromLTWH(20 * sx, y0 * sy, 60 * sx, 22 * sy), line);
+      final spotY = top ? 14.0 : fh - 14;
+      canvas.drawCircle(P(50, spotY), 1.6 * sx,
+          Paint()..color = Colors.white.withValues(alpha: 0.85));
+      // Box arc facing midfield.
+      canvas.drawArc(
+          Rect.fromCenter(
+              center: P(50, spotY), width: 24 * sx, height: 24 * sy),
+          top ? 0.15 * pi : 1.15 * pi,
+          0.7 * pi,
+          false,
+          line);
+    }
+    // Corner arcs.
+    for (final c in [(0.0, 0.0), (100.0, 0.0), (0.0, fh), (100.0, fh)]) {
+      canvas.drawArc(
+          Rect.fromCenter(center: P(c.$1, c.$2), width: 10 * sx, height: 10 * sy),
+          c.$1 == 0 ? (c.$2 == 0 ? 0 : -pi / 2) : (c.$2 == 0 ? pi / 2 : pi),
+          pi / 2,
+          false,
+          line);
+    }
 
     for (final g in m.goals) {
       final ownerColor = g.owner >= 0 ? colors[g.owner] : Colors.white;
-      final horizontal = g.cy == 0 || g.cy == GoalRushMatch.fieldH;
+      final horizontal = g.cy == 0 || g.cy == fh;
       final mouth = Rect.fromCenter(
           center: P(g.cx, g.cy),
           width: (horizontal ? g.halfWidth * 2 : 6) * sx,
           height: (horizontal ? 6 : g.halfWidth * 2) * sy);
-      canvas.drawRect(mouth, Paint()..color = ownerColor.withValues(alpha: 0.25));
+      // Net: owner-tinted fill + cross-hatch mesh + thick white frame.
+      canvas.drawRect(mouth, Paint()..color = ownerColor.withValues(alpha: 0.30));
+      final mesh = Paint()
+        ..color = Colors.white.withValues(alpha: 0.55)
+        ..strokeWidth = 0.8;
+      final step = 3 * sx;
+      for (var x = mouth.left; x <= mouth.right; x += step) {
+        canvas.drawLine(Offset(x, mouth.top), Offset(x, mouth.bottom), mesh);
+      }
+      for (var y = mouth.top; y <= mouth.bottom; y += step) {
+        canvas.drawLine(Offset(mouth.left, y), Offset(mouth.right, y), mesh);
+      }
       canvas.drawRect(
           mouth,
           Paint()
-            ..color = Colors.white.withValues(alpha: 0.9)
+            ..color = Colors.white
             ..style = PaintingStyle.stroke
-            ..strokeWidth = 1.6);
+            ..strokeWidth = 2.6);
     }
 
     // runners: top-down dude = body circle, head, direction nose
@@ -404,6 +448,9 @@ class _RushPainter extends CustomPainter {
       final r = m.runners[i];
       final c = P(r.x, r.y);
       final rr = GoalRushMatch.runnerR * sx;
+      // soft shadow
+      canvas.drawCircle(c + Offset(0, rr * 0.35), rr * 0.95,
+          Paint()..color = Colors.black.withValues(alpha: 0.18));
       canvas.drawCircle(c, rr, Paint()..color = const Color(0xFF232323));
       canvas.drawCircle(c, rr * 0.86, Paint()..color = colors[i]);
       // head
@@ -430,6 +477,8 @@ class _RushPainter extends CustomPainter {
     // ball
     final bc = P(m.ballX, m.ballY);
     final br = GoalRushMatch.ballR * sx;
+    canvas.drawCircle(bc + Offset(0, br * 0.4), br,
+        Paint()..color = Colors.black.withValues(alpha: 0.18));
     canvas.drawCircle(bc, br, Paint()..color = const Color(0xFF232323));
     canvas.drawCircle(bc, br * 0.86, Paint()..color = Colors.white);
     canvas.drawCircle(bc, br * 0.3, Paint()..color = const Color(0xFF232323));

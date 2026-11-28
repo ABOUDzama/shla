@@ -45,6 +45,32 @@ class AudioService {
   }
 
   static Future<void> playClick() => _play('click.wav', volume: 0.6);
+
+  /// Pool for rapid beat sounds (rhythm game): round-robin players so a new
+  /// beat never cuts the previous one off the way the shared player does.
+  static final List<AudioPlayer> _beatPool =
+      List.generate(4, (_) => AudioPlayer());
+  static int _beatCursor = 0;
+
+  /// Short drum hit. [accent] is the louder downbeat variant.
+  static Future<void> playBeat({bool accent = false}) async {
+    if (kIsWeb) return;
+    if (mutedForTests) return;
+    if (_communicationMode) return;
+    if (!SettingsService.isSoundEnabled) return;
+    final p = _beatPool[_beatCursor];
+    _beatCursor = (_beatCursor + 1) % _beatPool.length;
+    try {
+      await p.stop();
+      await p.play(
+        AssetSource('sounds/${accent ? 'beat_accent.wav' : 'beat.wav'}'),
+        volume: 0.9,
+        mode: PlayerMode.lowLatency,
+      );
+    } catch (e) {
+      debugPrint('AudioService beat failed: $e');
+    }
+  }
   static Future<void> playTick() => _play('tick.wav', volume: 0.5);
   static Future<void> playSuccess() => _play('success.wav');
   static Future<void> playFailure() => _play('failure.wav', volume: 0.8);

@@ -40,8 +40,6 @@ class _HomeScreenState extends State<HomeScreen> {
     'جوبلت': '🥤',
     'لعبة الأسئلة': '❓',
     'قنبلة الحروف': '💣',
-    'معركة التلج': '❄',
-    'لمّ الفلوس': '🪙',
     'اضرب الخلد': '🔨',
     'تحدي اللمس': '👆',
     'تحدي التوازن': '⚖',
@@ -87,10 +85,6 @@ class _HomeScreenState extends State<HomeScreen> {
     'الشيفرة': '🕵',
     'أسرع رد فعل': '⚡',
     'حية الشلة': '🐍',
-    'دبابات الشلة': '💥',
-    'شد الحبل': '💪',
-    'سومو الشلة': '🤼',
-    'سباق الدوس': '👟',
   };
 
   /// Original illustrated artwork per game: generated in-house for Shla
@@ -132,6 +126,19 @@ class _HomeScreenState extends State<HomeScreen> {
     'صراحة ولا جرأة': 'assets/tiles/truth_dare.png',
     'مين أنا؟': 'assets/tiles/who_am_i.png',
     'سلسلة الكلمات': 'assets/tiles/word_chain.png',
+    'كود نيمز': 'assets/tiles/codenames.png',
+    'حقيقي ولا خدعة': 'assets/tiles/truth_lie.png',
+    'حقيقي ولا AI': 'assets/tiles/ai_real.png',
+    'مين يعرف مين؟': 'assets/tiles/pair_quiz.png',
+    'الرسام المزيف': 'assets/tiles/fake_artist.png',
+    'ثلاث جولات': 'assets/tiles/three_rounds.png',
+    'الغمّاز': 'assets/tiles/wink_murder.png',
+    'كلمة عالحبل': 'assets/tiles/ghost_word.png',
+    'شنطة السفر': 'assets/tiles/travel_bag.png',
+    'المؤشر': 'assets/tiles/wavelength.png',
+    'كلمة واحدة': 'assets/tiles/just_one.png',
+    'أقنعهم': 'assets/tiles/psych.png',
+    'خمّنها': 'assets/tiles/heads_up.png',
   };
 
   void _handleNavigation(Widget screen) async {

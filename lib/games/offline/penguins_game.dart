@@ -133,7 +133,10 @@ void _startMatch(int humans, bool withBots) {
     if (!_ticker.isActive) _ticker.start();
   }
 
-  Offset _toWorld(Offset p, Size paintSize) => Offset(p.dx / _scale, p.dy / _scale);
+  Offset _paintOrigin = Offset.zero;
+
+  Offset _toWorld(Offset p, Size paintSize) => Offset(
+      (p.dx - _paintOrigin.dx) / _scale, (p.dy - _paintOrigin.dy) / _scale);
 
   void _onPanStart(DragStartDetails d) {
     if (_botTurn || _duel.flying || _duel.winner != null) return;
@@ -280,25 +283,26 @@ void _startMatch(int humans, bool withBots) {
         Expanded(
           child: LayoutBuilder(
             builder: (context, constraints) {
-              _scale = min(constraints.maxWidth / _duel.worldWidth,
-                  constraints.maxHeight / _duel.worldHeight);
-              final w = _duel.worldWidth * _scale;
-              final h = _duel.worldHeight * _scale;
-              return Center(
-                child: GestureDetector(
-                  onPanStart: _onPanStart,
-                  onPanUpdate: _onPanUpdate,
-                  onPanEnd: _onPanEnd,
-                  child: CustomPaint(
-                    size: Size(w, h),
-                    painter: _PenguinPainter(
-                      duel: _duel,
-                      water: _water,
-                      ice: _ice,
-                      iceShade: _iceShade,
-                      colors: _colors,
-                      aim: _aim,
-                    ),
+              // Full-bleed scene: the world fits the width and centers
+              // vertically; the painter fills the whole area with the
+              // arctic scene so no dead bands remain.
+              _scale = constraints.maxWidth / _duel.worldWidth;
+              _paintOrigin = Offset(
+                  0,
+                  (constraints.maxHeight - _duel.worldHeight * _scale) / 2);
+              return GestureDetector(
+                onPanStart: _onPanStart,
+                onPanUpdate: _onPanUpdate,
+                onPanEnd: _onPanEnd,
+                child: CustomPaint(
+                  size: Size(constraints.maxWidth, constraints.maxHeight),
+                  painter: _PenguinPainter(
+                    duel: _duel,
+                    water: _water,
+                    ice: _ice,
+                    iceShade: _iceShade,
+                    colors: _colors,
+                    aim: _aim,
                   ),
                 ),
               );
@@ -340,6 +344,7 @@ void _startMatch(int humans, bool withBots) {
               gameTitle: 'حرب البطاريق',
               winnerName: _seatLabel(w),
               winnerSeats: [w],
+              playerCount: 2,
             )
           else ...[
             BotsWinLabel(gameTitle: 'حرب البطاريق',
@@ -376,9 +381,71 @@ class _PenguinPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final s = size.width / duel.worldWidth;
-    canvas.drawRect(Offset.zero & size, Paint()..color = water);
+    final dy = (size.height - duel.worldHeight * s) / 2;
+    final horizonY = PenguinDuel.floeY * s + dy;
 
-    // Center iceberg (triangle).
+    // Sky: soft gradient over the whole canvas (full-bleed scene).
+    final sky = Rect.fromLTWH(0, 0, size.width, horizonY + 4 * s);
+    canvas.drawRect(
+        sky,
+        Paint()
+          ..shader = LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Color(0xFF7EC8F5), Color(0xFFB9E4FF), Color(0xFFEAF7FF)],
+          ).createShader(sky));
+
+    // Clouds (soft overlapping white blobs).
+    final cloudPaint = Paint()..color = Colors.white.withValues(alpha: 0.85);
+    void cloud(double cx, double cy, double r) {
+      canvas.drawCircle(Offset(cx, cy), r, cloudPaint);
+      canvas.drawCircle(Offset(cx + r * 0.9, cy + r * 0.15), r * 0.75, cloudPaint);
+      canvas.drawCircle(Offset(cx - r * 0.9, cy + r * 0.2), r * 0.7, cloudPaint);
+    }
+    cloud(size.width * 0.22, dy + 26 * s, 16 * s);
+    cloud(size.width * 0.68, dy + 12 * s, 12 * s);
+    cloud(size.width * 0.88, dy + 44 * s, 10 * s);
+
+    // Distant iceberg silhouettes.
+    final far = Paint()..color = Colors.white.withValues(alpha: 0.5);
+    final far1 = Path()
+      ..moveTo(size.width * 0.10, horizonY)
+      ..lineTo(size.width * 0.18, horizonY - 34 * s)
+      ..lineTo(size.width * 0.27, horizonY)
+      ..close();
+    canvas.drawPath(far1, far);
+    final far2 = Path()
+      ..moveTo(size.width * 0.74, horizonY)
+      ..lineTo(size.width * 0.80, horizonY - 26 * s)
+      ..lineTo(size.width * 0.88, horizonY)
+      ..close();
+    canvas.drawPath(far2, far);
+
+    // Water: from just under the floes to the bottom of the canvas.
+    final waterTop = horizonY + 10 * s;
+    canvas.drawRect(
+        Rect.fromLTWH(0, waterTop, size.width, size.height - waterTop),
+        Paint()..color = const Color(0xFF6FB9E8));
+    // Wave highlights.
+    final wave = Paint()
+      ..color = Colors.white.withValues(alpha: 0.55)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2 * s
+      ..strokeCap = StrokeCap.round;
+    for (var i = 0; i < 5; i++) {
+      final wy = waterTop + 14 * s + i * 16 * s;
+      for (var j = 0; j < 3; j++) {
+        final wx = (j * 0.33 + (i.isEven ? 0.05 : 0.18)) * size.width;
+        canvas.drawArc(Rect.fromCenter(
+            center: Offset(wx, wy), width: 34 * s, height: 10 * s), 0.15 * pi, 0.7 * pi, false, wave);
+      }
+    }
+
+    // ---- world-space drawing (translated) ----
+    canvas.save();
+    canvas.translate(0, dy);
+
+    // Center iceberg: shaded body + snow cap.
     final berg = Path()
       ..moveTo((duel.centerX - PenguinDuel.peakHalfWidth) * s,
           PenguinDuel.floeY * s)
@@ -386,19 +453,38 @@ class _PenguinPainter extends CustomPainter {
       ..lineTo((duel.centerX + PenguinDuel.peakHalfWidth) * s,
           PenguinDuel.floeY * s)
       ..close();
-    canvas.drawPath(berg, Paint()..color = iceShade);
+    canvas.drawPath(berg, Paint()..color = ice);
+    final bergShade = Path()
+      ..moveTo(duel.centerX * s, PenguinDuel.peakY * s)
+      ..lineTo((duel.centerX + PenguinDuel.peakHalfWidth) * s,
+          PenguinDuel.floeY * s)
+      ..lineTo(duel.centerX * s, PenguinDuel.floeY * s)
+      ..close();
+    canvas.drawPath(bergShade, Paint()..color = iceShade);
+    canvas.drawPath(
+        berg,
+        Paint()
+          ..color = const Color(0xFF9CCFE8)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.5 * s);
 
-    // Floes.
+    // Floes + penguins.
     for (final seat in [0, 1]) {
       final p = duel.penguinPos(seat);
       final floe = RRect.fromRectAndRadius(
         Rect.fromCenter(
             center: Offset(p.$1 * s, PenguinDuel.floeY * s + 8 * s),
             width: 110 * s,
-            height: 20 * s),
-        Radius.circular(10 * s),
+            height: 22 * s),
+        Radius.circular(11 * s),
       );
       canvas.drawRRect(floe, Paint()..color = ice);
+      canvas.drawRRect(
+          floe,
+          Paint()
+            ..color = const Color(0xFF9CCFE8)
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 1.5 * s);
       // Penguin emoji, flipped for seat 1.
       final tp = TextPainter(
         text: TextSpan(
@@ -418,25 +504,47 @@ class _PenguinPainter extends CustomPainter {
           4 * s, Paint()..color = colors[seat]);
     }
 
-    // Aim arrow.
-    if (aim != null && aim!.distance > 8 && !duel.flying) {
+    // Active-turn marker: bouncing-look triangle above the active penguin.
+    if (duel.winner == null) {
       final p = duel.penguinPos(duel.turn);
-      final ball = Offset(p.$1 * s, p.$2 * s);
-      final dir = -aim! * s;
-      final len = dir.distance.clamp(0.0, 110.0);
-      final unit = dir / dir.distance;
-      final paint = Paint()
-        ..color = Colors.black54
-        ..strokeWidth = 3
-        ..strokeCap = StrokeCap.round;
-      canvas.drawLine(ball, ball + unit * len, paint);
+      final tri = Path()
+        ..moveTo(p.$1 * s - 7 * s, (p.$2 - PenguinDuel.penguinR - 16) * s)
+        ..lineTo(p.$1 * s + 7 * s, (p.$2 - PenguinDuel.penguinR - 16) * s)
+        ..lineTo(p.$1 * s, (p.$2 - PenguinDuel.penguinR - 6) * s)
+        ..close();
+      canvas.drawPath(tri, Paint()..color = colors[duel.turn]);
     }
 
-    // Flying snowball.
+    // Aim: dotted trajectory preview of the actual shot.
+    if (aim != null && aim!.distance > 8 && !duel.flying) {
+      final p = duel.penguinPos(duel.turn);
+      final dir = duel.turn == 0 ? 1.0 : -1.0;
+      final dxw = -aim!.dx * dir;
+      final dyw = -aim!.dy;
+      if (dxw > 0 && dyw < 0) {
+        final angle = atan2(-dyw, dxw.abs());
+        final power = (aim!.distance / 180).clamp(0.1, 1.0);
+        final speed = power * PenguinDuel.maxPower;
+        var x = p.$1, y = p.$2;
+        var vx = dir * speed * cos(angle);
+        var vy = -speed * sin(angle);
+        const dt = 1 / 28;
+        final dot = Paint()..color = colors[duel.turn].withValues(alpha: 0.75);
+        for (var i = 0; i < 26; i++) {
+          vy += PenguinDuel.gravity * dt;
+          x += vx * dt;
+          y += vy * dt;
+          if (y > PenguinDuel.floeY + 4) break;
+          if (i % 2 == 0) {
+            canvas.drawCircle(Offset(x * s, y * s), 3.2 * s, dot);
+          }
+        }
+      }
+    }
+
+    // Flying snowball with soft shadow ring.
     if (duel.flying) {
-      canvas.drawCircle(
-          Offset(duel.ballX * s, duel.ballY * s),
-          8 * s,
+      canvas.drawCircle(Offset(duel.ballX * s, duel.ballY * s), 8 * s,
           Paint()..color = ice);
       canvas.drawCircle(
           Offset(duel.ballX * s, duel.ballY * s),
@@ -446,6 +554,7 @@ class _PenguinPainter extends CustomPainter {
             ..style = PaintingStyle.stroke
             ..strokeWidth = 1.5);
     }
+    canvas.restore();
   }
 
   @override

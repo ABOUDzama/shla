@@ -430,6 +430,7 @@ class _BlocadeGameScreenState extends State<BlocadeGameScreen> {
               gameTitle: _title,
               winnerName: PlayerNames.name(w),
               winnerSeats: [w],
+              playerCount: _game.playerCount,
             )
           else ...[
             BotsWinLabel(gameTitle: _title, style: _t(24, w: FontWeight.w900)),

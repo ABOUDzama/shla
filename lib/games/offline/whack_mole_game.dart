@@ -264,7 +264,7 @@ class _WhackMoleGameState extends State<WhackMoleGame> {
     } else if (w >= _humans) {
       head = BotsWinLabel(gameTitle: 'اضرب الخلد', style: _t(22));
     } else {
-      head = VictoryFriends(gameTitle: 'اضرب الخلد', winnerName: '${PlayerNames.name(w)}', winnerSeats: [w]);
+      head = VictoryFriends(gameTitle: 'اضرب الخلد', winnerName: '${PlayerNames.name(w)}', winnerSeats: [w], playerCount: _match.playerCount);
     }
     return Column(mainAxisSize: MainAxisSize.min, children: [
       head,

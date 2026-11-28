@@ -477,6 +477,7 @@ void _startMatch(int humans, bool withBots) {
               gameTitle: 'جولف الشلة',
               winnerName: humanWinners.map(_seatLabel).join(' و '),
               winnerSeats: humanWinners,
+              playerCount: _seatCount,
             )
           else ...[
             BotsWinLabel(gameTitle: 'جولف الشلة', style: _t(24, w: FontWeight.w900)),
@@ -528,6 +529,15 @@ class _GolfPainter extends CustomPainter {
     final rr = RRect.fromRectAndRadius(
         Offset.zero & size, const Radius.circular(18));
     canvas.drawRRect(rr, Paint()..color = felt);
+    // Mowed stripes.
+    canvas.save();
+    canvas.clipRRect(rr);
+    for (var i = 0; i < 8; i += 2) {
+      canvas.drawRect(
+          Rect.fromLTWH(0, i * size.height / 8, size.width, size.height / 8),
+          Paint()..color = feltDark.withValues(alpha: 0.18));
+    }
+    canvas.restore();
     canvas.drawRRect(
         rr,
         Paint()
@@ -535,8 +545,10 @@ class _GolfPainter extends CustomPainter {
           ..style = PaintingStyle.stroke
           ..strokeWidth = 6);
 
-    // Cup.
+    // Cup with white rim.
     final cup = Offset(hole.holePos.$1 * s, hole.holePos.$2 * s);
+    canvas.drawCircle(cup, MiniGolfHole.holeRadius * s + 2,
+        Paint()..color = Colors.white.withValues(alpha: 0.8));
     canvas.drawCircle(cup, MiniGolfHole.holeRadius * s, Paint()..color = ink);
     // Flag pole + pennant.
     canvas.drawRect(
@@ -549,15 +561,25 @@ class _GolfPainter extends CustomPainter {
       ..close();
     canvas.drawPath(flag, Paint()..color = const Color(0xFFFF5C5C));
 
-    // Walls.
+    // Walls: wood fill + dark outline + top highlight.
     for (final w in hole.walls) {
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(
-          Rect.fromLTRB(w.left * s, w.top * s, w.right * s, w.bottom * s),
-          const Radius.circular(6),
-        ),
-        Paint()..color = wall,
+      final rect = RRect.fromRectAndRadius(
+        Rect.fromLTRB(w.left * s, w.top * s, w.right * s, w.bottom * s),
+        const Radius.circular(6),
       );
+      canvas.drawRRect(rect, Paint()..color = wall);
+      canvas.drawRRect(
+          rect,
+          Paint()
+            ..color = ink.withValues(alpha: 0.35)
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 2);
+      canvas.drawRRect(
+          rect.shift(const Offset(0, -1.5)).deflate(2),
+          Paint()
+            ..color = Colors.white.withValues(alpha: 0.25)
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 1.5);
     }
 
     // Aim arrow.

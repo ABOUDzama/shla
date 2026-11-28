@@ -405,6 +405,7 @@ void _startMatch(int humans, bool withBots) {
               winnerName:
                   humanWinners.map(_seatLabel).join(' و '),
               winnerSeats: humanWinners,
+              playerCount: _seatCount,
             )
           else ...[
             BotsWinLabel(gameTitle: 'فلابي الشلة', style: _t(24, w: FontWeight.w900)),
@@ -450,13 +451,47 @@ class _FlappyPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final scale = size.height / run.worldHeight;
     final worldW = size.width / scale;
+    // Sky: soft vertical gradient + sun.
     canvas.drawRect(
-        Offset.zero & size, Paint()..color = sky);
+        Offset.zero & size,
+        Paint()
+          ..shader = LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [sky, Color.lerp(sky, Colors.white, 0.35)!],
+          ).createShader(Offset.zero & size));
+    canvas.drawCircle(Offset(size.width - 46, 52), 26,
+        Paint()..color = const Color(0xFFFFE08A));
+    canvas.drawCircle(Offset(size.width - 46, 52), 32,
+        Paint()..color = const Color(0xFFFFE08A).withValues(alpha: 0.25));
 
-    // Ground
+    // Parallax clouds scrolling with the pipes.
+    final scroll = run.pipes.isEmpty ? 0.0 : run.pipes.first.$1;
+    final cloudPaint = Paint()..color = Colors.white.withValues(alpha: 0.85);
+    for (var i = 0; i < 4; i++) {
+      final span = worldW + 240;
+      final cx = ((i * 220.0 - scroll * 0.35) % span) * scale - 120;
+      final cy = 40.0 + (i.isEven ? 0 : 70) + (i % 3) * 18;
+      canvas.drawCircle(Offset(cx, cy), 16, cloudPaint);
+      canvas.drawCircle(Offset(cx + 18, cy + 4), 12, cloudPaint);
+      canvas.drawCircle(Offset(cx - 18, cy + 4), 12, cloudPaint);
+    }
+
+    // Distant hills.
+    final hill = Paint()..color = const Color(0xFF9CD69A).withValues(alpha: 0.8);
+    for (var i = 0; i < 3; i++) {
+      final span = worldW + 300;
+      final hx = ((i * 300.0 - scroll * 0.15) % span) * scale - 150;
+      canvas.drawCircle(Offset(hx, size.height - 18), 70, hill);
+    }
+
+    // Ground: grass strip over dirt.
     canvas.drawRect(
         Rect.fromLTWH(0, size.height - 18, size.width, 18),
         Paint()..color = ground);
+    canvas.drawRect(
+        Rect.fromLTWH(0, size.height - 18, size.width, 5),
+        Paint()..color = const Color(0xFF7CC24A));
 
     // Pipes
     for (final (px, gapY) in run.pipes) {
@@ -473,6 +508,11 @@ class _FlappyPainter extends CustomPainter {
           RRect.fromRectAndRadius(topRect, const Radius.circular(8)), p);
       canvas.drawRRect(
           RRect.fromRectAndRadius(bottomRect, const Radius.circular(8)), p);
+      // light stripe for a glossy pipe
+      final hl = Paint()..color = Colors.white.withValues(alpha: 0.35);
+      canvas.drawRect(Rect.fromLTWH(left + 4, 0, 5, gapTop), hl);
+      canvas.drawRect(Rect.fromLTWH(left + 4, gapBottom, 5,
+          size.height - 18 - gapBottom), hl);
       // lips
       canvas.drawRect(
           Rect.fromLTWH(left - 3, gapTop - 10, w + 6, 10), pd);

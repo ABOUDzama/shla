@@ -242,13 +242,7 @@ void main() {
     for (final title in [
       'أسرع رد فعل',
       'حية الشلة',
-      'دبابات الشلة',
-      'شد الحبل',
-      'معركة التلج',
-      'لمّ الفلوس',
       'اضرب الخلد',
-      'سومو الشلة',
-      'سباق الدوس',
       'تحدّي الإيقاع',
     ]) {
       // the grid lazy-builds: scroll in steps until the card is in the tree
@@ -258,15 +252,12 @@ void main() {
       }
       expect(find.text(title), findsOneWidget, reason: title);
     }
-    // sumo is 2-player only: single '٢ بس' chip
-    expect(find.text('٢ بس'), findsOneWidget);
-
     // game-first: tapping a card opens the game, its own picker asks count
-    for (var i = 0; i < 25 && find.text('شد الحبل').evaluate().isEmpty; i++) {
+    for (var i = 0; i < 25 && find.text('أسرع رد فعل').evaluate().isEmpty; i++) {
       await tester.drag(find.byType(Scrollable).last, const Offset(0, 250));
       await tester.pump(const Duration(milliseconds: 200));
     }
-    await tester.tap(find.text('شد الحبل'));
+    await tester.tap(find.text('أسرع رد فعل'));
     for (var i = 0; i < 3; i++) {
       await tester.pump(const Duration(milliseconds: 500));
     }

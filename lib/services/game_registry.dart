@@ -39,23 +39,15 @@ import '../games/offline/proverb_game.dart';
 import '../games/offline/reaction_game.dart';
 import '../games/offline/snake_arena_game.dart';
 import '../games/offline/chicken_run_game.dart';
-import '../games/offline/car_race_game.dart';
 import '../games/offline/micro_racers_game.dart';
 import '../games/offline/flick_soccer_game.dart';
 import '../games/offline/goal_rush_game.dart';
 import '../games/offline/pigeon_game.dart';
-import '../games/offline/tank_battle_game.dart';
-import '../games/offline/tug_of_war_game.dart';
-import '../games/offline/snow_brawl_game.dart';
-import '../games/offline/coin_grab_game.dart';
 import '../games/offline/whack_mole_game.dart';
-import '../games/offline/sumo_game.dart';
-import '../games/offline/tap_race_game.dart';
 import '../games/offline/croc_game.dart';
 import '../games/offline/flappy_game.dart';
 import '../games/offline/blocade_game.dart';
 import '../games/offline/minigolf_game.dart';
-import '../games/offline/obstacle_game.dart';
 import '../games/offline/ballshoot_game.dart';
 import '../games/offline/penguins_game.dart';
 import '../games/offline/orbit_game.dart';
@@ -453,35 +445,6 @@ class GameRegistry {
       arcade1234: true,
     ),
     GameModel(
-      title: 'دبابات الشلة',
-      description: 'المدفع بيلف لوحده.. دوس في اللحظة الصح وأصيب دبابات صحابك!',
-      icon: Icons.gps_fixed,
-      color: FunkyColors.orange,
-      screen: TankBattleGame(),
-      badge: 'جديد',
-      arcade1234: true,
-    ),
-    GameModel(
-      title: 'شد الحبل',
-      description:
-          'دوس في اللحظة الصح لما المؤشر يبقى في النص واشدد الحبل لناحيتك!',
-      icon: Icons.front_hand,
-      color: FunkyColors.amber,
-      screen: TugOfWarGame(),
-      badge: 'جديد',
-      arcade1234: true,
-    ),
-    GameModel(
-      title: 'معركة التلج',
-      description:
-          'ارمي كور التلج على أصحابك واجمع أكتر نقط قبل ما الوقت يخلص!',
-      icon: Icons.ac_unit,
-      color: FunkyColors.sky,
-      screen: SnowBrawlGame(),
-      badge: 'جديد',
-      arcade1234: true,
-    ),
-    GameModel(
       title: 'اضرب الخلد',
       description:
           'الخلد بيطلع وينزل بسرعة.. اضربه في مربعك قبل ما يهرب واجمع أكتر نقط!',
@@ -498,16 +461,6 @@ class GameRegistry {
       icon: Icons.flutter_dash,
       color: FunkyColors.amber,
       screen: ChickenRunGame(),
-      badge: 'جديد',
-      arcade1234: true,
-    ),
-    GameModel(
-      title: 'سباق العربيات',
-      description:
-          'حلبة من فوق وتلات لفات! لفّ بالأسهم اللي في ركنك وخلّي عربيتك على الأسفلت',
-      icon: Icons.directions_car,
-      color: FunkyColors.sky,
-      screen: CarRaceGame(),
       badge: 'جديد',
       arcade1234: true,
     ),
@@ -548,34 +501,6 @@ class GameRegistry {
       icon: Icons.flutter_dash,
       color: FunkyColors.sky,
       screen: PigeonGame(),
-      badge: 'جديد',
-      arcade1234: true,
-    ),
-    GameModel(
-      title: 'لمّ الفلوس',
-      description:
-          'دراعك بيلف.. دوس في اللحظة الصح ولمّ أكتر فلوس قبل ما الكوم يخلص!',
-      icon: Icons.monetization_on,
-      color: FunkyColors.amber,
-      screen: CoinGrabGame(),
-      badge: 'جديد',
-      arcade1234: true,
-    ),
-    GameModel(
-      title: 'سومو الشلة',
-      description: 'دوس بسرعة وادفع خصمك برا الحلبة قبل ما الوقت يخلص!',
-      icon: Icons.sports_kabaddi,
-      color: FunkyColors.coral,
-      screen: SumoGame(),
-      badge: 'جديد',
-      arcade1234: true,
-    ),
-    GameModel(
-      title: 'سباق الدوس',
-      description: 'دوس على حارتك أسرع من الكل في ٥ ثواني',
-      icon: Icons.directions_run,
-      color: FunkyColors.orange,
-      screen: TapRaceGame(),
       badge: 'جديد',
       arcade1234: true,
     ),
@@ -635,16 +560,6 @@ class GameRegistry {
       icon: Icons.golf_course,
       color: FunkyColors.mint,
       screen: const MiniGolfGameScreen(),
-      badge: 'جديد',
-      arcade1234: true,
-    ),
-    GameModel(
-      title: 'سباق العوائق',
-      description:
-          'اجري واقفز فوق الحواجز! نفس المضمار للكل بالتناوب.. أسرع واحد يخلّص يكسب 🏃',
-      icon: Icons.directions_run,
-      color: FunkyColors.amber,
-      screen: const ObstacleGameScreen(),
       badge: 'جديد',
       arcade1234: true,
     ),

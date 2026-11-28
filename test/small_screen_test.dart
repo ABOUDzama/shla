@@ -22,17 +22,10 @@ import 'package:shella/games/offline/multi_touch_screen.dart';
 import 'package:shella/games/offline/reaction_game.dart';
 import 'package:shella/widgets/victory_friends.dart';
 import 'package:shella/games/offline/balance_game.dart';
-import 'package:shella/games/offline/tap_race_game.dart';
-import 'package:shella/games/offline/tug_of_war_game.dart';
-import 'package:shella/games/offline/sumo_game.dart';
 import 'package:shella/games/offline/snake_arena_game.dart';
 import 'package:shella/games/offline/whack_mole_game.dart';
-import 'package:shella/games/offline/coin_grab_game.dart';
 import 'package:shella/games/offline/touch_ball_game.dart';
-import 'package:shella/games/offline/snow_brawl_game.dart';
-import 'package:shella/games/offline/tank_battle_game.dart';
 import 'package:shella/games/offline/rhythm_game.dart';
-import 'package:shella/games/offline/obstacle_game.dart';
 import 'package:shella/games/offline/ballshoot_game.dart';
 import 'package:shella/games/offline/koala_game.dart';
 import 'package:shella/games/offline/penguins_game.dart';
@@ -41,7 +34,6 @@ import 'package:shella/games/offline/minigolf_game.dart';
 import 'package:shella/games/offline/flappy_game.dart';
 import 'package:shella/games/offline/croc_game.dart';
 import 'package:shella/games/offline/ludo_game.dart';
-import 'package:shella/games/offline/car_race_game.dart';
 import 'package:shella/games/offline/chicken_run_game.dart';
 import 'package:shella/games/offline/micro_racers_game.dart';
 import 'package:shella/games/offline/flick_soccer_game.dart';
@@ -1324,65 +1316,8 @@ void main() {
     expectNoOverflow(tester);
   });
 
-  testWidgets('small screen: arcade tap_race', (tester) async {
-    await pumpSmall(tester, const TapRaceGame());
-    await flushFontCallbacks(tester);
-    await tapIf(tester, find.text('ابدأ اللعبة 🚀'));
-    await fixedPumps(tester);
-    await capture360(tester, 'arc_tap_race_mode');
-    await tapIf(tester, find.text('دوس سريع'));
-    await fixedPumps(tester);
-    await flushFontCallbacks(tester);
-    await capture360(tester, 'arc_tap_race_a');
-    for (final label in ['2 لاعبين', '2', 'لاعبين']) {
-      if (find.text(label).evaluate().isNotEmpty) {
-        await tapIf(tester, find.text(label).first);
-        break;
-      }
-    }
-    await fixedPumps(tester, 4);
-    await flushFontCallbacks(tester);
-    await capture360(tester, 'arc_tap_race_b');
-    expectNoOverflow(tester);
-  });
 
-  testWidgets('small screen: arcade tug_of_war', (tester) async {
-    await pumpSmall(tester, const TugOfWarGame());
-    await flushFontCallbacks(tester);
-    await tapIf(tester, find.text('ابدأ اللعبة 🚀'));
-    await fixedPumps(tester);
-    await flushFontCallbacks(tester);
-    await capture360(tester, 'arc_tug_of_war_a');
-    for (final label in ['2 لاعبين', '2', 'لاعبين']) {
-      if (find.text(label).evaluate().isNotEmpty) {
-        await tapIf(tester, find.text(label).first);
-        break;
-      }
-    }
-    await fixedPumps(tester, 4);
-    await flushFontCallbacks(tester);
-    await capture360(tester, 'arc_tug_of_war_b');
-    expectNoOverflow(tester);
-  });
 
-  testWidgets('small screen: arcade sumo', (tester) async {
-    await pumpSmall(tester, const SumoGame());
-    await flushFontCallbacks(tester);
-    await tapIf(tester, find.text('ابدأ اللعبة 🚀'));
-    await fixedPumps(tester);
-    await flushFontCallbacks(tester);
-    await capture360(tester, 'arc_sumo_a');
-    for (final label in ['2 لاعبين', '2', 'لاعبين']) {
-      if (find.text(label).evaluate().isNotEmpty) {
-        await tapIf(tester, find.text(label).first);
-        break;
-      }
-    }
-    await fixedPumps(tester, 4);
-    await flushFontCallbacks(tester);
-    await capture360(tester, 'arc_sumo_b');
-    expectNoOverflow(tester);
-  });
 
   testWidgets('small screen: arcade snake_arena', (tester) async {
     await pumpSmall(tester, const SnakeArenaGame());
@@ -1422,24 +1357,6 @@ void main() {
     expectNoOverflow(tester);
   });
 
-  testWidgets('small screen: arcade coin_grab', (tester) async {
-    await pumpSmall(tester, const CoinGrabGame());
-    await flushFontCallbacks(tester);
-    await tapIf(tester, find.text('ابدأ اللعبة 🚀'));
-    await fixedPumps(tester);
-    await flushFontCallbacks(tester);
-    await capture360(tester, 'arc_coin_grab_a');
-    for (final label in ['4 لاعبين', '2 لاعبين']) {
-      if (find.text(label).evaluate().isNotEmpty) {
-        await tapIf(tester, find.text(label).first);
-        break;
-      }
-    }
-    await fixedPumps(tester, 4);
-    await flushFontCallbacks(tester);
-    await capture360(tester, 'arc_coin_grab_b');
-    expectNoOverflow(tester);
-  });
 
   testWidgets('small screen: arcade touch_ball', (tester) async {
     await pumpSmall(tester, const TouchBallGame());
@@ -1460,43 +1377,7 @@ void main() {
     expectNoOverflow(tester);
   });
 
-  testWidgets('small screen: arcade snow_brawl', (tester) async {
-    await pumpSmall(tester, const SnowBrawlGame());
-    await flushFontCallbacks(tester);
-    await tapIf(tester, find.text('ابدأ اللعبة 🚀'));
-    await fixedPumps(tester);
-    await flushFontCallbacks(tester);
-    await capture360(tester, 'arc_snow_brawl_a');
-    for (final label in ['2 لاعبين', '2', 'لاعبين']) {
-      if (find.text(label).evaluate().isNotEmpty) {
-        await tapIf(tester, find.text(label).first);
-        break;
-      }
-    }
-    await fixedPumps(tester, 4);
-    await flushFontCallbacks(tester);
-    await capture360(tester, 'arc_snow_brawl_b');
-    expectNoOverflow(tester);
-  });
 
-  testWidgets('small screen: arcade tank_battle', (tester) async {
-    await pumpSmall(tester, const TankBattleGame());
-    await flushFontCallbacks(tester);
-    await tapIf(tester, find.text('ابدأ اللعبة 🚀'));
-    await fixedPumps(tester);
-    await flushFontCallbacks(tester);
-    await capture360(tester, 'arc_tank_battle_a');
-    for (final label in ['2 لاعبين', '2', 'لاعبين']) {
-      if (find.text(label).evaluate().isNotEmpty) {
-        await tapIf(tester, find.text(label).first);
-        break;
-      }
-    }
-    await fixedPumps(tester, 4);
-    await flushFontCallbacks(tester);
-    await capture360(tester, 'arc_tank_battle_b');
-    expectNoOverflow(tester);
-  });
 
   testWidgets('small screen: arcade rhythm', (tester) async {
     await pumpSmall(tester, const RhythmGame());
@@ -1518,29 +1399,6 @@ void main() {
   });
 
 
-  testWidgets('small screen: arcade obstacle', (tester) async {
-    await pumpSmall(tester, const ObstacleGameScreen(randomSeed: 5));
-    await flushFontCallbacks(tester);
-    await tapIf(tester, find.text('ابدأ اللعبة 🚀'));
-    await fixedPumps(tester);
-    await flushFontCallbacks(tester);
-    await capture360(tester, 'arc_obstacle_a');
-    for (final label in ['2 لاعبين', 'لاعب واحد', '2']) {
-      if (find.text(label).evaluate().isNotEmpty) {
-        await tapIf(tester, find.text(label).first);
-        break;
-      }
-    }
-    await fixedPumps(tester, 2);
-    // Bot question when it exists: decline so the match starts.
-    if (find.text('لا').evaluate().isNotEmpty) {
-      await tapIf(tester, find.text('لا').first);
-    }
-    await fixedPumps(tester, 4);
-    await flushFontCallbacks(tester);
-    await capture360(tester, 'arc_obstacle_b');
-    expectNoOverflow(tester);
-  });
 
   testWidgets('small screen: arcade ballshoot', (tester) async {
     await pumpSmall(tester, const BallShootGameScreen(randomSeed: 5));
@@ -1734,29 +1592,6 @@ void main() {
     expectNoOverflow(tester);
   });
 
-  testWidgets('small screen: arcade car_race', (tester) async {
-    await pumpSmall(tester, const CarRaceGame(randomSeed: 5));
-    await flushFontCallbacks(tester);
-    await tapIf(tester, find.text('ابدأ اللعبة 🚀'));
-    await fixedPumps(tester);
-    await flushFontCallbacks(tester);
-    await capture360(tester, 'arc_car_race_a');
-    for (final label in ['2 لاعبين', 'لاعب واحد', '2']) {
-      if (find.text(label).evaluate().isNotEmpty) {
-        await tapIf(tester, find.text(label).first);
-        break;
-      }
-    }
-    await fixedPumps(tester, 2);
-    // Bot question when it exists: decline so the match starts.
-    if (find.text('لا').evaluate().isNotEmpty) {
-      await tapIf(tester, find.text('لا').first);
-    }
-    await fixedPumps(tester, 4);
-    await flushFontCallbacks(tester);
-    await capture360(tester, 'arc_car_race_b');
-    expectNoOverflow(tester);
-  });
 
   testWidgets('small screen: arcade chicken_run', (tester) async {
     await pumpSmall(tester, const ChickenRunGame(randomSeed: 5));

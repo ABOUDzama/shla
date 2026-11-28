@@ -177,7 +177,7 @@ void _start(int humans, bool withBots) {
     } else if (w >= _humans) {
       head = BotsWinLabel(gameTitle: 'جري الفراخ', style: _t(22));
     } else {
-      head = VictoryFriends(gameTitle: 'جري الفراخ', winnerName: '${PlayerNames.name(w)}', winnerSeats: [w]);
+      head = VictoryFriends(gameTitle: 'جري الفراخ', winnerName: '${PlayerNames.name(w)}', winnerSeats: [w], playerCount: _match.seats);
     }
     return Column(mainAxisSize: MainAxisSize.min, children: [
       head,

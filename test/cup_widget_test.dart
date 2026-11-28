@@ -165,7 +165,7 @@ void main() {
     expect(find.textContaining('بطولة جولات'), findsOneWidget);
 
     await CupService.instance
-        .start(rounds: 3, games: const ['سومو الشلة', 'لمّ الفلوس', 'سباق الدوس']);
+        .start(rounds: 3, games: const ['حية الشلة', 'اضرب الخلد', 'جري الفراخ']);
     await tester.pump();
     expect(find.textContaining('الكأس شغال: الجولة 1 من 3'), findsOneWidget);
 
@@ -173,11 +173,11 @@ void main() {
     // not a new setup.
     await CupService.instance.endCup();
     await CupService.instance
-        .start(rounds: 1, games: const ['لمّ الفلوس']);
+        .start(rounds: 1, games: const ['اضرب الخلد']);
     await CupService.instance.markRoundStarted();
     await tester.runAsync(() async {
       await ResultsService.instance.recordWin(
-          game: 'لمّ الفلوس',
+          game: 'اضرب الخلد',
           winner: 'لاعب 2',
           roundId: ResultsService.newRoundId());
       await CupService.instance
@@ -192,7 +192,7 @@ void main() {
       (tester) async {
     size(tester);
     await CupService.instance
-        .start(rounds: 2, games: const ['سومو الشلة', 'لمّ الفلوس']);
+        .start(rounds: 2, games: const ['حية الشلة', 'اضرب الخلد']);
     await CupService.instance.markRoundStarted();
     await warmGoogleFonts(tester);
     await tester.pumpWidget(app(const CupScreen()));
@@ -200,7 +200,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
 
     expect(find.text('الجولة 1 من 2'), findsOneWidget);
-    expect(find.text('سومو الشلة'), findsWidgets);
+    expect(find.text('حية الشلة'), findsWidgets);
     expect(find.text('ابدأ الجولة'), findsOneWidget);
     expect(find.textContaining('لسه مفيش نقاط'), findsOneWidget);
 
@@ -220,7 +220,7 @@ void main() {
   testWidgets('champion card after the last round, golden', (tester) async {
     size(tester);
     await CupService.instance
-        .start(rounds: 2, games: const ['سومو الشلة', 'لمّ الفلوس']);
+        .start(rounds: 2, games: const ['حية الشلة', 'اضرب الخلد']);
     await CupService.instance.markRoundStarted();
     await warmGoogleFonts(tester);
     await tester.pumpWidget(app(const CupScreen()));
@@ -247,7 +247,7 @@ void main() {
       (tester) async {
     size(tester);
     await CupService.instance
-        .start(rounds: 1, games: const ['لمّ الفلوس']);
+        .start(rounds: 1, games: const ['اضرب الخلد']);
     await CupService.instance.markRoundStarted();
     await warmGoogleFonts(tester);
     await tester.pumpWidget(app(const CupScreen(embedded: true)));
@@ -269,7 +269,7 @@ void main() {
       (tester) async {
     size(tester);
     await CupService.instance
-        .start(rounds: 1, games: const ['لمّ الفلوس']);
+        .start(rounds: 1, games: const ['اضرب الخلد']);
     await CupService.instance.markRoundStarted();
     await warmGoogleFonts(tester);
     await tester.pumpWidget(app(const CupScreen()));

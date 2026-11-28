@@ -12,9 +12,9 @@ void main() {
     expect(await s.recordWin(game: 'xo', winner: 'عبود', players: ['عبود', 'سارة'], roundId: 'r1', now: t), true);
     expect(await s.recordWin(game: 'xo', winner: 'عبود', roundId: 'r1', now: t), false, reason: 'same round twice');
     expect(await s.recordWin(game: 'xo', winner: 'عبود', roundId: 'r2', now: t.add(const Duration(seconds: 1))), true, reason: 'fast rematch');
-    expect(await s.recordWin(game: 'sumo', winner: 'سارة', now: t.add(const Duration(minutes: 1))), true);
-    expect(await s.recordWin(game: 'sumo', winner: 'لاعب 2', now: t.add(const Duration(minutes: 2))), true);
-    expect(await s.recordWin(game: 'sumo', winner: '  ', now: t.add(const Duration(minutes: 3))), false);
+    expect(await s.recordWin(game: 'snake', winner: 'سارة', now: t.add(const Duration(minutes: 1))), true);
+    expect(await s.recordWin(game: 'snake', winner: 'لاعب 2', now: t.add(const Duration(minutes: 2))), true);
+    expect(await s.recordWin(game: 'snake', winner: '  ', now: t.add(const Duration(minutes: 3))), false);
     // "restart": a fresh read from the stored prefs
     final prefs = await SharedPreferences.getInstance();
     SharedPreferences.setMockInitialValues({'match_results_v1': prefs.getStringList('match_results_v1')!});
@@ -27,8 +27,8 @@ void main() {
   test('bots wins are recorded but never enter standings', () async {
     final s = ResultsService.instance;
     final t = DateTime(2026, 11, 27);
-    expect(await s.recordWin(game: 'سومو الشلة', winner: kBotsWinnerLabel, players: ['عبود'], now: t), true);
-    expect(await s.recordWin(game: 'سومو الشلة', winner: 'عبود', now: t.add(const Duration(minutes: 1))), true);
+    expect(await s.recordWin(game: 'حية الشلة', winner: kBotsWinnerLabel, players: ['عبود'], now: t), true);
+    expect(await s.recordWin(game: 'حية الشلة', winner: 'عبود', now: t.add(const Duration(minutes: 1))), true);
     final all = await s.load();
     expect(all.length, 2, reason: 'bots round is kept in history so the cup can close it');
     final board = ResultsService.standings(all);

@@ -231,7 +231,7 @@ class _SnakeArenaGameState extends State<SnakeArenaGame> {
     } else if (w != null && w >= 0 && _match.botSeats.contains(w)) {
       head = BotsWinLabel(gameTitle: 'حية الشلة', style: _t(22));
     } else if (w != null && w >= 0) {
-      head = VictoryFriends(gameTitle: 'حية الشلة', winnerName: '${PlayerNames.name(w)}', winnerSeats: [w]);
+      head = VictoryFriends(gameTitle: 'حية الشلة', winnerName: '${PlayerNames.name(w)}', winnerSeats: [w], playerCount: _match.playerCount);
     } else {
       head = Text('تعادل! الكل وقع في بعض 😅', style: _t(20));
     }

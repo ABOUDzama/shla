@@ -288,7 +288,8 @@ class _FlickSoccerGameState extends State<FlickSoccerGame> {
       head = VictoryFriends(
           gameTitle: 'فليك الشلة',
           winnerName: PlayerNames.name(w),
-          winnerSeats: [w]);
+          winnerSeats: [w],
+          playerCount: _match.seats);
     }
     return Column(mainAxisSize: MainAxisSize.min, children: [
       head,

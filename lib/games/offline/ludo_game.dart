@@ -32,8 +32,14 @@ class _LudoGameScreenState extends State<LudoGameScreen> {
   _LudoPhase _phase = _LudoPhase.pickPlayers;
   late LudoGame _game;
   Timer? _botTimer;
+  Timer? _rollBeat;
   int _humans = 2;
   bool _practice = false;
+
+  /// Seat -> rolled value kept visible on that seat's die after the turn
+  /// auto-passed (no legal move, or a third six). Without this the die
+  /// never shows what was rolled and a tap looks dead.
+  final Map<int, int> _shownRoll = {};
 
   /// One-shot notice for the current roll ('رمى 6 ويلعب تاني!' وغيرها).
   String _notice = '';
@@ -93,6 +99,7 @@ class _LudoGameScreenState extends State<LudoGameScreen> {
   @override
   void dispose() {
     _botTimer?.cancel();
+    _rollBeat?.cancel();
     super.dispose();
   }
 
@@ -118,6 +125,7 @@ class _LudoGameScreenState extends State<LudoGameScreen> {
         random: widget.randomSeed != null ? Random(widget.randomSeed!) : null,
       );
       _notice = '';
+      _shownRoll.clear();
       _phase = _LudoPhase.playing;
     });
     _maybeBotTurn();
@@ -134,14 +142,22 @@ class _LudoGameScreenState extends State<LudoGameScreen> {
 
   void _botStep() {
     if (!mounted || _phase != _LudoPhase.playing) return;
+    final seat = _game.currentPlayer;
     setState(() {
       if (_game.dice == null) {
         final value = _game.rollDice();
         _notice = _rollNotice(value);
         if (_game.dice == null) {
-          // No move (or a third six): hand over after a beat.
-          _botTimer =
-              Timer(const Duration(milliseconds: 650), _maybeBotTurn);
+          // No move (or a third six): show the rolled face, then hand over.
+          _shownRoll[seat] = value;
+          _botTimer = Timer(const Duration(milliseconds: 900), () {
+            if (!mounted) return;
+            setState(() {
+              _shownRoll.remove(seat);
+              _notice = '';
+            });
+            _maybeBotTurn();
+          });
           return;
         }
       } else {
@@ -171,10 +187,26 @@ class _LudoGameScreenState extends State<LudoGameScreen> {
 
   void _humanRoll() {
     if (_currentIsBot || _game.dice != null || _game.isOver) return;
+    final seat = _game.currentPlayer;
     setState(() {
       final value = _game.rollDice();
       _notice = _rollNotice(value);
-      if (_game.dice == null) _afterTurnStep();
+      if (_game.dice == null) {
+        // Turn auto-passed (no legal move, or a third six): keep the rolled
+        // face on the die for a beat so the tap never looks dead, then
+        // move on.
+        _shownRoll[seat] = value;
+        final noticeSet = _notice;
+        _rollBeat?.cancel();
+        _rollBeat = Timer(const Duration(milliseconds: 1100), () {
+          if (!mounted) return;
+          setState(() {
+            _shownRoll.remove(seat);
+            if (_notice == noticeSet) _notice = '';
+            _afterTurnStep();
+          });
+        });
+      }
     });
   }
 
@@ -392,8 +424,10 @@ class _LudoGameScreenState extends State<LudoGameScreen> {
     ];
     final widgets = <Widget>[];
     for (var p = 0; p < _game.playerCount; p++) {
+      final showing = _shownRoll.containsKey(p);
       final active = p == _game.currentPlayer && !_game.isOver;
-      final rolled = active ? _game.dice : null;
+      final rolled = _game.dice != null && active ? _game.dice : _shownRoll[p];
+      final lit = active || showing;
       final isBot = _game.isBot(p);
       final size = dieSize;
       final cx = anchors[p].$1.clamp(4.0 + size / 2, maxW - 4.0 - size / 2);
@@ -408,17 +442,17 @@ class _LudoGameScreenState extends State<LudoGameScreen> {
           onTap: (active && !isBot && _game.dice == null) ? _humanRoll : null,
           child: AnimatedScale(
             duration: const Duration(milliseconds: 200),
-            scale: active ? 1.0 : 0.85,
+            scale: lit ? 1.0 : 0.85,
             child: Opacity(
-              opacity: active ? 1 : 0.55,
+              opacity: lit ? 1 : 0.55,
               child: Container(
                 decoration: BoxDecoration(
                   color: rolled != null ? _colors[p] : Colors.white,
                   borderRadius: BorderRadius.circular(size * 0.22),
                   border: Border.all(
-                      color: active ? _colors[p] : FlatColors.border,
-                      width: active ? 3 : 2),
-                  boxShadow: active
+                      color: lit ? _colors[p] : FlatColors.border,
+                      width: lit ? 3 : 2),
+                  boxShadow: lit
                       ? [
                           BoxShadow(
                               color: _colors[p].withValues(alpha: 0.35),
@@ -740,7 +774,9 @@ class _LudoGameScreenState extends State<LudoGameScreen> {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             VictoryFriends(
-                gameTitle: 'لودو الشلة', winnerName: '${PlayerNames.name(w)}'),
+                gameTitle: 'لودو الشلة',
+                winnerName: '${PlayerNames.name(w)}',
+                playerCount: _game.playerCount),
             const SizedBox(height: 20),
             _bigChoice('العبوا تاني 🔁', () => setState(() {
                   _phase = _LudoPhase.pickPlayers;
