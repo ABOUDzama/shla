@@ -8,6 +8,7 @@ import '../../widgets/game_intro_widget.dart';
 import '../../widgets/offline_game_scaffold.dart';
 import '../../widgets/victory_friends.dart';
 import '../../services/player_names.dart';
+import '../../services/results_service.dart';
 import '../../services/arcade_juice.dart';
 import 'goal_rush_logic.dart';
 
@@ -31,6 +32,7 @@ class _GoalRushGameState extends State<GoalRushGame> {
   bool _showIntro = true;
   _Phase _phase = _Phase.pickPlayers;
   int _humans = 2;
+  String _roundId = '';
   late GoalRushMatch _match;
   Timer? _ticker;
 
@@ -63,6 +65,7 @@ class _GoalRushGameState extends State<GoalRushGame> {
 
   void _startGame(int humans, bool withBots) {
     ArcadeJuice.tap();
+    _roundId = ResultsService.newRoundId();
     _ticker?.cancel();
     _humans = humans;
     final practice = humans == 1 && !withBots;
@@ -78,7 +81,12 @@ class _GoalRushGameState extends State<GoalRushGame> {
     _ticker = Timer.periodic(const Duration(milliseconds: 16), (_) {
       if (!mounted) return;
       setState(() {
+        final goalsBefore =
+            _match.scores.fold(0, (a, b) => a + b) + _match.practiceGoals;
         _match.step(0.016);
+        final goalsAfter =
+            _match.scores.fold(0, (a, b) => a + b) + _match.practiceGoals;
+        if (goalsAfter > goalsBefore) ArcadeJuice.score();
         if (_match.over) {
           _ticker?.cancel();
           _phase = _Phase.over;
@@ -222,6 +230,16 @@ class _GoalRushGameState extends State<GoalRushGame> {
           alignment: WrapAlignment.center,
           children: [for (var s = 0; s < seats; s++) _scoreChip(s)],
         ),
+        if (!_match.practice)
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Text(
+              '⏱ باقي ${(GoalRushMatch.matchSeconds - _match.time).ceil()} ثانية — الأعلى سكور يكسب لو الوقت خلص',
+              style: _t(12, w: FontWeight.w700,
+                  color: FlatColors.ink.withValues(alpha: 0.6)),
+              textAlign: TextAlign.center,
+            ),
+          ),
         // top pads: 2P -> seat 1; 3P -> seats 1+2; 4P -> seat 2 (rotated)
         if (!is4 && seats > 1)
           SizedBox(
@@ -304,15 +322,17 @@ class _GoalRushGameState extends State<GoalRushGame> {
           textAlign: TextAlign.center,
           style: _t(20));
     } else if (w == null) {
-      head = Text('انتهى الماتش', style: _t(22));
+      head = Text(
+          _match.timeUp ? 'تعادل! الوقت خلص 🤝' : 'انتهى الماتش',
+          style: _t(22));
     } else if (_match.botSeats.contains(w)) {
-      head = BotsWinLabel(gameTitle: 'جري الجون', style: _t(22));
+      head = BotsWinLabel(gameTitle: 'جري الجون', style: _t(22), roundId: _roundId, players: [for (var i = 0; i < _match.seats; i++) if (!_match.botSeats.contains(i)) PlayerNames.name(i)]);
     } else {
       head = VictoryFriends(
           gameTitle: 'جري الجون',
           winnerName: PlayerNames.name(w),
           winnerSeats: [w],
-          playerCount: _match.seats);
+          playerCount: _match.seats, roundId: _roundId, players: [for (var i = 0; i < _match.seats; i++) if (!_match.botSeats.contains(i)) PlayerNames.name(i)]);
     }
     return Column(mainAxisSize: MainAxisSize.min, children: [
       head,
@@ -335,7 +355,7 @@ class _GoalRushGameState extends State<GoalRushGame> {
           playersLabel: '١-٤ لاعبين',
           showBotsChip: true,
           description:
-              'زرار واحد بس: سيبه يلفّ ودوسّه يجري! اجري بالكورة وخبطها في جون الخصم. أول واحد يسجّل ٣ جوون يكسب 🥅',
+              'زرار واحد بس: سيبه يلفّ ودوسّه يجري! اجري بالكورة وخبطها في جون الخصم. أول واحد يسجّل ٣ جوون يكسب، ولو خلصت الدقيقتين الأعلى سكور يكسب 🥅',
           icon: '⚽',
           onStart: () => setState(() => _showIntro = false),
         ),

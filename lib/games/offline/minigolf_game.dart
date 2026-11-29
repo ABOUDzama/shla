@@ -7,6 +7,7 @@ import '../../widgets/game_intro_widget.dart';
 import '../../widgets/offline_game_scaffold.dart';
 import '../../widgets/victory_friends.dart';
 import '../../services/player_names.dart';
+import '../../services/results_service.dart';
 import '../../services/arcade_juice.dart';
 import 'minigolf_logic.dart';
 
@@ -40,6 +41,7 @@ class _MiniGolfGameScreenState extends State<MiniGolfGameScreen>
   bool _practice = false;
   int _seatCount = 2;
   Set<int> _bots = {};
+  String _roundId = '';
   int _hole = 0;
   int _seat = 0;
   late List<List<int>> _strokes; // [seat][hole]
@@ -98,6 +100,7 @@ class _MiniGolfGameScreenState extends State<MiniGolfGameScreen>
 
 void _startMatch(int humans, bool withBots) {
     ArcadeJuice.tap();
+    _roundId = ResultsService.newRoundId();
     _humans = humans;
     _practice = humans == 1 && !withBots;
     _seatCount = _practice ? 1 : (withBots ? 4 : humans);
@@ -125,14 +128,20 @@ void _startMatch(int humans, bool withBots) {
       }
       return;
     }
-    // Aim straight at the cup with a seeded error; power by distance.
+    // Aim roughly at the cup with a real error; power by distance.
+    // The bot is beatable: angle error grows with the hole number and
+    // power has meaningful noise, so it overshoots, undershoots and
+    // misses the line — especially on later holes.
     final dx = _h.holePos.$1 - _h.ballX;
     final dy = _h.holePos.$2 - _h.ballY;
     final dist = sqrt(dx * dx + dy * dy);
-    final err = (Random().nextDouble() - 0.5) * 26; // degrees
+    final angleSpread = 26 * (1 + _hole * 0.5); // ±13° hole 1 → ±26° hole 3
+    final err = (Random().nextDouble() - 0.5) * angleSpread;
     final angle = atan2(dy, dx) * 180 / pi + err;
-    // Power: stop near the cup. v^2 = 2*a*d (+ cup margin), capped.
-    final v = sqrt(2 * MiniGolfHole.friction * (dist * 0.94));
+    // Power: stop near the cup. v^2 = 2*a*d, but the bot misjudges the
+    // distance by up to 30% either way (too soft / too hard).
+    final aimedDist = dist * (0.7 + Random().nextDouble() * 0.6);
+    final v = sqrt(2 * MiniGolfHole.friction * (aimedDist * 0.94));
     final power = (v / MiniGolfHole.maxPower).clamp(0.08, 1.0);
     _h.shoot(angle, power);
     _startTicker();
@@ -164,6 +173,7 @@ void _startMatch(int humans, bool withBots) {
         // Stroke cap reached: hole over for this seat.
         _finishHoleForSeat(_strokeCap);
       } else if (_h.sunk) {
+        ArcadeJuice.score();
         _finishHoleForSeat(_h.strokes);
       } else if (_bots.contains(_seat)) {
         _autoPlay();
@@ -219,6 +229,7 @@ void _startMatch(int humans, bool withBots) {
     final angle = atan2(-aim.dy, -aim.dx) * 180 / pi;
     final power = (aim.distance / 200).clamp(0.05, 1.0);
     _h.shoot(angle, power);
+    ArcadeJuice.tap();
     _startTicker();
   }
 
@@ -478,9 +489,11 @@ void _startMatch(int humans, bool withBots) {
               winnerName: humanWinners.map(_seatLabel).join(' و '),
               winnerSeats: humanWinners,
               playerCount: _seatCount,
+              roundId: _roundId,
+              players: [for (var i = 0; i < _seatCount; i++) if (!_bots.contains(i)) PlayerNames.name(i)],
             )
           else ...[
-            BotsWinLabel(gameTitle: 'جولف الشلة', style: _t(24, w: FontWeight.w900)),
+            BotsWinLabel(gameTitle: 'جولف الشلة', style: _t(24, w: FontWeight.w900), roundId: _roundId, players: [for (var i = 0; i < _seatCount; i++) if (!_bots.contains(i)) PlayerNames.name(i)]),
             const SizedBox(height: 8),
             Text('بوت ${winners.first + 1} خلّص في $best ضربة',
                 style: _t(13, color: FlatColors.ink.withValues(alpha: 0.6)),

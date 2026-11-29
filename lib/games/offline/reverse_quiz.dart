@@ -3,9 +3,11 @@ import 'dart:async';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import '../../widgets/offline_game_scaffold.dart';
+import '../../widgets/victory_friends.dart';
 import '../../widgets/game_intro_widget.dart';
 import '../../screens/global_player_selection_screen.dart';
 import '../../services/raw_data_manager.dart';
+import '../../services/results_service.dart';
 import '../../services/ai_service.dart';
 import '../../services/settings_service.dart';
 import '../../services/audio_service.dart';
@@ -31,6 +33,13 @@ class _ReverseQuizState extends State<ReverseQuiz> {
   bool _setupDone = false;
   bool _gameActive = false;
   bool _roundOver = false;
+
+  // Fixed match: 3 rounds per player, then a final winner screen
+  // (same pattern as First Letter).
+  static const int _roundsPerPlayer = 3;
+  int _roundsPlayed = 0;
+  bool _gameOver = false;
+  String _roundId = '';
 
   bool _isFlipped = false;
   bool _hintUsed = false;
@@ -540,7 +549,8 @@ class _ReverseQuizState extends State<ReverseQuiz> {
         }
       } else {
         setState(() => _secondsLeft--);
-        AudioService.playTick();
+        // Tick only in the last 5 seconds, not every second.
+        if (_secondsLeft <= 5) AudioService.playTick();
       }
     });
   }
@@ -584,6 +594,12 @@ class _ReverseQuizState extends State<ReverseQuiz> {
 
   void _nextPlayer() {
     setState(() {
+      _roundsPlayed++;
+      if (_players.isNotEmpty &&
+          _roundsPlayed >= _players.length * _roundsPerPlayer) {
+        _gameOver = true;
+        return;
+      }
       _currentPlayerTurn = (_currentPlayerTurn + 1) % _players.length;
       _roundOver = false;
       _gameActive = false;
@@ -671,6 +687,9 @@ class _ReverseQuizState extends State<ReverseQuiz> {
                                   _setupDone = true;
                                   _gameActive = false;
                                   _roundOver = false;
+                                  _roundsPlayed = 0;
+                                  _gameOver = false;
+                                  _roundId = ResultsService.newRoundId();
                                 });
                               },
                             ),
@@ -707,6 +726,112 @@ class _ReverseQuizState extends State<ReverseQuiz> {
                       end: const Offset(1.05, 1.05),
                       duration: 1.seconds,
                     ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    if (_gameOver) {
+      final sorted = List<Map<String, dynamic>>.from(_players)
+        ..sort(
+          (a, b) => (b['score'] as int).compareTo(a['score'] as int),
+        );
+      final bestScore = sorted.isEmpty ? 0 : sorted.first['score'] as int;
+      final topIndices = [
+        for (var i = 0; i < _players.length; i++)
+          if ((_players[i]['score'] as int) == bestScore) i,
+      ];
+      final topNames = topIndices
+          .map((i) => _players[i]['name'] as String)
+          .join(' و ');
+      return OfflineGameScaffold(
+        title: '🔄 الأسئلة المعكوسة',
+        backgroundColor: FunkyColors.violet,
+        showAi: false,
+        body: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text('🏆', style: flatCairo(fontSize: 80)),
+                const SizedBox(height: 12),
+                Text(
+                  'خلصت الجولات!',
+                  textAlign: TextAlign.center,
+                  style: flatCairo(
+                    fontSize: 28,
+                    fontWeight: FontWeight.w900,
+                    color: FlatColors.ink,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                // A 0-0 finish is a draw: nobody is crowned and no win is
+                // recorded (Tap Race / Colour Match pattern).
+                if (bestScore > 0) ...[
+                  VictoryFriends(
+                    gameTitle: 'الأسئلة المعكوسة',
+                    winnerName: topNames,
+                    winnerSeats: topIndices,
+                    playerCount: _players.length,
+                    roundId: _roundId,
+                  ),
+                ] else ...[
+                  Text(
+                    'تعادل! محدش جاب ولا نقطة 🤝',
+                    textAlign: TextAlign.center,
+                    style: flatCairo(
+                      fontSize: 24,
+                      fontWeight: FontWeight.w900,
+                      color: FlatColors.ink,
+                    ),
+                  ),
+                ],
+                const SizedBox(height: 24),
+                ...sorted.map(
+                  (p) => Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 4),
+                    child: Text(
+                      '${p['name']}: ${p['score']} نقطة',
+                      style: flatCairo(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                        color: FlatColors.ink,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 32),
+                ElevatedButton.icon(
+                  onPressed: () => setState(() {
+                    _gameOver = false;
+                    _setupDone = false;
+                    _roundsPlayed = 0;
+                    _currentPlayerTurn = 0;
+                  }),
+                  icon: const Icon(Icons.refresh_rounded),
+                  label: Text(
+                    'العب تاني',
+                    style: flatCairo(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.white,
+                    foregroundColor: FlatColors.ink,
+                    elevation: 0,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 40,
+                      vertical: 16,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(30),
+                    ),
+                  ),
+                ),
               ],
             ),
           ),
@@ -807,6 +932,14 @@ class _ReverseQuizState extends State<ReverseQuiz> {
                               color: FlatColors.ink,
                             ),
                           ).animate().fadeIn().scale(),
+                          const SizedBox(height: 8),
+                          Text(
+                            'الجولة ${_roundsPlayed + 1} من ${_players.length * _roundsPerPlayer}',
+                            style: flatCairo(
+                              fontSize: 15,
+                              color: FlatColors.ink.withValues(alpha: 0.75),
+                            ),
+                          ),
                           const SizedBox(height: 30),
                           ElevatedButton(
                                 onPressed: generateNew,

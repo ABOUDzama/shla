@@ -2,13 +2,14 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../../services/audio_service.dart';
+import '../../services/arcade_juice.dart';
 import '../../theme/flat_theme.dart';
 import '../../theme/funky_theme.dart';
 import '../../widgets/game_intro_widget.dart';
 import '../../widgets/offline_game_scaffold.dart';
 import '../../widgets/victory_friends.dart';
 import '../../services/player_names.dart';
+import '../../services/results_service.dart';
 import 'rhythm_logic.dart';
 import 'rhythm_mic.dart';
 
@@ -71,6 +72,7 @@ class _RhythmGameState extends State<RhythmGame> {
       widget.nowMs ?? () => DateTime.now().millisecondsSinceEpoch;
 
   int _players = 2;
+  String _roundId = '';
   bool _useMic = true;
   bool _micFailed = false;
   int _level = 1;
@@ -115,6 +117,7 @@ class _RhythmGameState extends State<RhythmGame> {
   }
 
   void _pickMode(bool mic) {
+    _roundId = ResultsService.newRoundId();
     setState(() {
       _useMic = mic;
       _micFailed = false;
@@ -145,7 +148,7 @@ class _RhythmGameState extends State<RhythmGame> {
         if (!mounted || _phase != _RhythmPhase.watching) return;
         setState(() => _watchIndex = i);
         // Pooled drum hit: the shared one-shot player cut rapid beats off.
-        AudioService.playBeat(accent: i == 0);
+        ArcadeJuice.beat(accent: i == 0);
       }));
     }
     _timers.add(Timer(Duration(milliseconds: _pattern.totalMs + 1200), () {
@@ -190,7 +193,7 @@ class _RhythmGameState extends State<RhythmGame> {
       _onsets.add(_now() - _listenStart);
       _listeningFlash = true;
     });
-    AudioService.playBeat();
+    ArcadeJuice.beat();
     Timer(const Duration(milliseconds: 120), () {
       if (mounted) setState(() => _listeningFlash = false);
     });
@@ -209,9 +212,9 @@ class _RhythmGameState extends State<RhythmGame> {
       _phase = _RhythmPhase.turnResult;
     });
     if (score.passed) {
-      AudioService.playSuccess();
+      ArcadeJuice.score();
     } else {
-      AudioService.playFailure();
+      ArcadeJuice.fail();
     }
   }
 
@@ -229,7 +232,14 @@ class _RhythmGameState extends State<RhythmGame> {
   void _nextLevel() {
     if (_level >= widget.maxLevels) {
       setState(() => _phase = _RhythmPhase.over);
-      AudioService.playWinVoice();
+      // The old code played the win jingle unconditionally at the final
+      // level, even on a draw. Play from the actual outcome: practice and
+      // a real human winner get the win jingle; a tie gets none (the over
+      // screen says تعادل).
+      final w = _winner;
+      if (_players == 1 || w != null) {
+        ArcadeJuice.win();
+      }
     } else {
       _level++;
       _startLevel();
@@ -541,6 +551,8 @@ class _RhythmGameState extends State<RhythmGame> {
         winnerName: '${PlayerNames.name(w)}',
         winnerSeats: [w],
         playerCount: _players,
+        roundId: _roundId,
+        players: [for (var i = 0; i < _players; i++) PlayerNames.name(i)],
       );
     }
     return Center(
@@ -569,7 +581,7 @@ class _RhythmGameState extends State<RhythmGame> {
         body: GameIntroWidget(
         title: 'تحدّي الإيقاع',
             playersLabel: '١-٤ لاعبين',
-            showBotsChip: true,
+            showBotsChip: false, // turn-based, no bots in this game
         description:
             'من ١ ل٤ لاعبين، واحد واحد بيلف عليهم الدور. الموبايل يشغّل إيقاع تصفيق قصير، واللي عليه الدور يقلّده: يا تصفيق قدام المايك 👏 (وضع تجريبي) يا دوس على الزرار 👆. كل مستوى الإيقاع بيطول ويصعب، وأدق توقيت يكسب!',
         icon: '👏',

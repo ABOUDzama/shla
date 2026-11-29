@@ -5,6 +5,7 @@ import '../../widgets/offline_game_scaffold.dart';
 import '../../widgets/game_intro_widget.dart';
 import '../../theme/funky_theme.dart';
 import '../../theme/flat_theme.dart';
+import '../../services/audio_service.dart';
 
 /// الشيفرة: a two-team word-association grid game in the Codenames genre.
 /// Mechanics verified against the publisher rulebook (Czech Games Edition):
@@ -148,6 +149,7 @@ class _CodeNamesGameState extends State<CodeNamesGame> {
       _gateOpen = false; // concealment: key closed before public guessing
       _clueError = null;
     });
+    AudioService.playClick();
   }
 
   void _swapTurn() {
@@ -168,11 +170,14 @@ class _CodeNamesGameState extends State<CodeNamesGame> {
       return;
     }
     final cell = _key[index];
+    var hitAssassin = false;
+    var wasCorrect = false;
     setState(() {
       _revealed.add(index);
       if (cell == 'assassin') {
         // Instant loss for the guessing team.
         _winner = _turn == 'red' ? 'blue' : 'red';
+        hitAssassin = true;
         return;
       }
       final w = CodeNamesGame.winner(_key, _revealed);
@@ -183,10 +188,18 @@ class _CodeNamesGameState extends State<CodeNamesGame> {
       if (cell != _turn) {
         _swapTurn();
       } else {
+        wasCorrect = true;
         _guessesLeft--;
         if (_guessesLeft <= 0) _swapTurn();
       }
     });
+    if (hitAssassin) {
+      AudioService.playFailure();
+    } else if (_winner != null) {
+      AudioService.playWinVoice();
+    } else if (wasCorrect) {
+      AudioService.playClick();
+    }
   }
 
   @override

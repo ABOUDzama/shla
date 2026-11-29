@@ -94,14 +94,17 @@ class FlickSoccerMatch {
     ball = FlickBody(50, 50, ballR);
     final spots = <List<double>>[
       [50, 78], // bottom guard (seat 0)
-      [50, 22], // top guard (2P) / right-goal guard (4P seat 1)
-      [25, 22], // top-left (3P seat 1) / top (4P seat 2)
-      [75, 22], // top-right (3P seat 2) / left (4P seat 3)
+      [50, 22], // top guard (2P seat 1)
+      [25, 22], // top-left (3P seat 1 lives here, see spots3)
+      [75, 22], // top-right (3P seat 2 lives here, see spots3)
+    ];
+    final spots3 = <List<double>>[
+      [50, 78], [25, 22], [75, 22],
     ];
     final spots4 = <List<double>>[
       [50, 78], [78, 50], [50, 22], [22, 50],
     ];
-    final use = seats == 4 ? spots4 : spots;
+    final use = seats == 4 ? spots4 : seats == 3 ? spots3 : spots;
     discs.clear();
     for (var i = 0; i < seats; i++) {
       discs.add(FlickBody(use[i][0], use[i][1], discR));
@@ -122,6 +125,14 @@ class FlickSoccerMatch {
     lastFlicker = seat;
     flicksUsed++;
     _turnPending = true;
+  }
+
+  /// Shot-clock forfeit: pass the turn when the current player stalls.
+  /// Only while settled (no flick in flight) and never in practice, where
+  /// the flick count already caps the match.
+  void forfeitTurn() {
+    if (over || practice || !settled || _turnPending) return;
+    _nextTurn();
   }
 
   /// Advance the physics by one tick (call at a fixed 120 Hz).

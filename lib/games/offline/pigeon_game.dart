@@ -8,6 +8,7 @@ import '../../widgets/game_intro_widget.dart';
 import '../../widgets/offline_game_scaffold.dart';
 import '../../widgets/victory_friends.dart';
 import '../../services/player_names.dart';
+import '../../services/results_service.dart';
 import '../../services/arcade_juice.dart';
 import 'pigeon_logic.dart';
 
@@ -37,6 +38,7 @@ class _PigeonGameState extends State<PigeonGame> {
   late PigeonMatch _match;
   Timer? _ticker;
   int _humans = 2;
+  String _roundId = '';
   bool _practice = false;
 
   @override
@@ -47,6 +49,7 @@ class _PigeonGameState extends State<PigeonGame> {
 
   void _start(int humans, bool withBots) {
     ArcadeJuice.tap();
+    _roundId = ResultsService.newRoundId();
     _ticker?.cancel();
     _humans = humans;
     _practice = humans == 1 && !withBots;
@@ -187,9 +190,9 @@ class _PigeonGameState extends State<PigeonGame> {
     } else if (w == null) {
       head = Text('تعادل! الحمامة شبعت منكم كلكم', textAlign: TextAlign.center, style: _t(22));
     } else if (w >= _humans) {
-      head = BotsWinLabel(gameTitle: 'أطعم الحمامة', style: _t(22));
+      head = BotsWinLabel(gameTitle: 'أطعم الحمامة', style: _t(22), roundId: _roundId, players: [for (var i = 0; i < _match.seats; i++) if (!_match.botSeats.contains(i)) PlayerNames.name(i)]);
     } else {
-      head = VictoryFriends(gameTitle: 'أطعم الحمامة', winnerName: '${PlayerNames.name(w)}', winnerSeats: [w], playerCount: _match.seats);
+      head = VictoryFriends(gameTitle: 'أطعم الحمامة', winnerName: '${PlayerNames.name(w)}', winnerSeats: [w], playerCount: _match.seats, roundId: _roundId, players: [for (var i = 0; i < _match.seats; i++) if (!_match.botSeats.contains(i)) PlayerNames.name(i)]);
     }
     return Column(mainAxisSize: MainAxisSize.min, children: [
       head,

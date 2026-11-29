@@ -82,6 +82,7 @@ class _PictionaryGameOnlineState extends State<PictionaryGameOnline> {
   String? _currentCategory;
   String? _drawerId;
   bool _gameStarted = false;
+  bool _roundWon = false;
   bool _isGeneratingAi = false;
   int _drawerIndex = 0;
   final TextEditingController _guessCtrl = TextEditingController();
@@ -147,20 +148,36 @@ class _PictionaryGameOnlineState extends State<PictionaryGameOnline> {
         _currentCategory = move['category'];
         _points = [];
         _gameStarted = true;
+        _roundWon = false;
         _guessCtrl.clear();
         AudioService.playTick();
         _showTurnNotification();
       } else if (type == 'draw_point') {
-        final dx = move['dx']?.toDouble();
-        final dy = move['dy']?.toDouble();
-        final color = Color(move['color']);
-        final width = move['width'].toDouble();
-        _points.add(
-          DrawPoint(dx == null ? null : Offset(dx, dy!), color, width),
-        );
+        final dx = (move['dx'] as num?)?.toDouble();
+        final dy = (move['dy'] as num?)?.toDouble();
+        final colorValue = move['color'];
+        final widthValue = move['width'];
+        if (colorValue is int && widthValue is num) {
+          if (dx == null) {
+            // Pen-up marker: no coordinates, but color/width are required.
+            _points.add(
+              DrawPoint(null, Color(colorValue), widthValue.toDouble()),
+            );
+          } else if (dy != null) {
+            _points.add(
+              DrawPoint(
+                Offset(dx, dy),
+                Color(colorValue),
+                widthValue.toDouble(),
+              ),
+            );
+          }
+        }
       } else if (type == 'clear') {
         _points = [];
       } else if (type == 'correct_guess') {
+        if (_roundWon) return;
+        _roundWon = true;
         final winnerId = move['playerId'];
         if (_scores.containsKey(winnerId)) {
           _scores[winnerId] = (_scores[winnerId] ?? 0) + 1;
@@ -234,20 +251,27 @@ class _PictionaryGameOnlineState extends State<PictionaryGameOnline> {
       }
     }
 
+    if (!mounted) return;
     setState(() => _isGeneratingAi = false);
 
     _drawerIndex = 0;
-    _emitTurn(
-      word,
-      category,
-      widget.roomPlayers?[_drawerIndex]['id'] ?? SocketService().socket.id,
-    );
+    _emitTurn(word, category, _drawerIdForIndex(_drawerIndex));
+  }
+
+  String _drawerIdForIndex(int index) {
+    final players = widget.roomPlayers;
+    if (players != null && players.isNotEmpty) {
+      final idx = index.clamp(0, players.length - 1);
+      return players[idx]['id']?.toString() ?? SocketService().socket.id;
+    }
+    return SocketService().socket.id;
   }
 
   void _nextTurn() async {
-    if (!widget.isHost) return;
+    if (!widget.isHost || !mounted) return;
 
-    _drawerIndex = (_drawerIndex + 1) % (widget.roomPlayers?.length ?? 1);
+    final len = widget.roomPlayers?.length ?? 0;
+    _drawerIndex = len == 0 ? 0 : (_drawerIndex + 1) % len;
 
     // Fetch new word
     String word = 'تفاحة';
@@ -260,17 +284,14 @@ class _PictionaryGameOnlineState extends State<PictionaryGameOnline> {
           count: 1,
         );
         if (content.isNotEmpty) {
-          word = content[0]['word'].toString();
-          category = content[0]['category'].toString();
+          word = (content[0]['word'] ?? word).toString();
+          category = (content[0]['category'] ?? category).toString();
         }
       } catch (_) {}
     }
 
-    _emitTurn(
-      word,
-      category,
-      widget.roomPlayers?[_drawerIndex]['id'] ?? SocketService().socket.id,
-    );
+    if (!mounted) return;
+    _emitTurn(word, category, _drawerIdForIndex(_drawerIndex));
   }
 
   void _emitTurn(String word, String cat, String pid) {
@@ -318,6 +339,8 @@ class _PictionaryGameOnlineState extends State<PictionaryGameOnline> {
   }
 
   void _submitGuess() {
+    if (_roundWon || _currentWord == null) return;
+    if (_guessCtrl.text.trim().isEmpty) return;
     if (_guessCtrl.text.trim().toLowerCase() == _currentWord?.toLowerCase()) {
       final moveData = {
         'type': 'correct_guess',

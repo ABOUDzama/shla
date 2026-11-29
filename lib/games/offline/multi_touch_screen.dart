@@ -5,6 +5,7 @@ import '../../widgets/offline_game_scaffold.dart';
 import '../../widgets/game_intro_widget.dart';
 import '../../theme/funky_theme.dart';
 import '../../theme/flat_theme.dart';
+import '../../services/audio_service.dart';
 
 class MultiTouchScreen extends StatefulWidget {
   const MultiTouchScreen({super.key});
@@ -20,7 +21,6 @@ class _MultiTouchScreenState extends State<MultiTouchScreen>
   bool isSelecting = false;
   bool showResult = false;
   final Random random = Random();
-  Timer? _selectionTimer;
   bool _showIntro = true;
 
   // Countdown for auto-selection
@@ -36,14 +36,20 @@ class _MultiTouchScreenState extends State<MultiTouchScreen>
       showResult = false;
       _countdown = 3;
     });
+    AudioService.playTick();
 
     _countdownTimer?.cancel();
     _countdownTimer = Timer.periodic(const Duration(seconds: 1), (t) {
+      if (!mounted) {
+        t.cancel();
+        return;
+      }
       if (_countdown <= 1) {
         t.cancel();
         _doSelect();
       } else {
         setState(() => _countdown--);
+        AudioService.playTick();
       }
     });
   }
@@ -56,11 +62,12 @@ class _MultiTouchScreenState extends State<MultiTouchScreen>
       isSelecting = false;
       showResult = true;
     });
+    AudioService.playSuccess();
   }
 
   void reset() {
+    AudioService.playClick();
     _countdownTimer?.cancel();
-    _selectionTimer?.cancel();
     setState(() {
       touches.clear();
       selectedPointer = null;
@@ -73,7 +80,6 @@ class _MultiTouchScreenState extends State<MultiTouchScreen>
   @override
   void dispose() {
     _countdownTimer?.cancel();
-    _selectionTimer?.cancel();
     super.dispose();
   }
 
@@ -115,6 +121,7 @@ class _MultiTouchScreenState extends State<MultiTouchScreen>
                   _countdownTimer = Timer(
                     const Duration(milliseconds: 1500),
                     () {
+                      if (!mounted) return;
                       if (!showResult && !isSelecting && touches.length >= 2) {
                         _startAutoSelection();
                       }
@@ -146,8 +153,10 @@ class _MultiTouchScreenState extends State<MultiTouchScreen>
               color: Colors.transparent,
               width: double.infinity,
               height: double.infinity,
-              child: Stack(
-                children: [
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  return Stack(
+                    children: [
                   // Draw touch circles
                   ...touches.entries.map((entry) {
                     final index = touches.keys.toList().indexOf(entry.key);
@@ -156,14 +165,17 @@ class _MultiTouchScreenState extends State<MultiTouchScreen>
                     final isEliminated =
                         showResult && selectedPointer != entry.key;
                     final double size = isChosen ? 140 : 80;
+                    // Clamp the circle inside the touch area so fingers
+                    // near an edge never push it partly off-screen.
+                    final left = (entry.value.dx - (size / 2)).clamp(
+                        0.0, max(0.0, constraints.maxWidth - size));
+                    final top = (entry.value.dy - (size / 2) - 60).clamp(
+                        0.0, max(0.0, constraints.maxHeight - size));
 
                     return Positioned(
                       // Center circle on finger position
-                      left: entry.value.dx - (size / 2),
-                      top:
-                          entry.value.dy -
-                          (size / 2) -
-                          60, // offset above finger
+                      left: left,
+                      top: top,
                       child: AnimatedOpacity(
                         duration: const Duration(milliseconds: 400),
                         opacity: isEliminated ? 0.0 : 1.0,
@@ -332,6 +344,8 @@ class _MultiTouchScreenState extends State<MultiTouchScreen>
                       ),
                     ),
                 ],
+                  );
+                },
               ),
             ),
           ),

@@ -175,12 +175,13 @@ class _BalanceGameOnlineState extends State<BalanceGameOnline>
         // Power-up spawning
         if (Random().nextDouble() < 0.005) {
           final types = powerUpIcons.keys.toList();
+          final type = types[Random().nextInt(types.length)];
           powerUps.add({
             'x': Random().nextDouble() * 200 - 100,
             'y': -280,
             'speed': 2.0 * (isFrozen ? 0.5 : 1.0),
-            'type': types[Random().nextInt(types.length)],
-            'icon': powerUpIcons[types[Random().nextInt(types.length)]]!,
+            'type': type,
+            'icon': powerUpIcons[type]!,
           });
         }
 

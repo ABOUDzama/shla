@@ -59,8 +59,10 @@ class _SeegaGameOnlineState extends State<SeegaGameOnline> {
         ? Map<String, dynamic>.from(data['moveData'])
         : Map<String, dynamic>.from(data);
 
-    if (move['index'] != null) {
-      _processTap(move['index'], isFromNetwork: true);
+    final raw = move['index'];
+    final index = raw is int ? raw : int.tryParse(raw?.toString() ?? '');
+    if (index != null && index >= 0 && index <= 8) {
+      _processTap(index, isFromNetwork: true);
     }
   }
 
@@ -107,6 +109,7 @@ class _SeegaGameOnlineState extends State<SeegaGameOnline> {
         piecesPlaced2++;
       }
       if (piecesPlaced1 == 3 && piecesPlaced2 == 3) isPlacementPhase = false;
+      _checkWinner();
       currentPlayer = currentPlayer == 1 ? 2 : 1;
     });
   }

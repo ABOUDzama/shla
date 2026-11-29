@@ -7,6 +7,7 @@ import '../../widgets/offline_game_scaffold.dart';
 import '../../widgets/game_intro_widget.dart';
 import '../../theme/funky_theme.dart';
 import '../../theme/flat_theme.dart';
+import '../../services/audio_service.dart';
 
 /// الجاسوس (Spy): everyone secretly sees the same location except one spy,
 /// who sees only "you are the spy". Players question each other aloud, then
@@ -104,6 +105,11 @@ class _SpyGameState extends State<SpyGame> {
       _roundsPlayed++;
       if (_roundsPlayed < _totalRounds) _dealRound();
     });
+    if (spyCaught) {
+      AudioService.playSuccess();
+    } else {
+      AudioService.playFailure();
+    }
   }
 
   @override
@@ -266,8 +272,10 @@ class _SpyGameState extends State<SpyGame> {
                                   label: 'شوف كارتك',
                                   accent: FlatColors.tilePastels[0],
                                   icon: Icons.visibility_rounded,
-                                  onPressed: () =>
-                                      setState(() => _cardRevealed = true),
+                                  onPressed: () {
+                                    AudioService.playClick();
+                                    setState(() => _cardRevealed = true);
+                                  },
                                 ),
                               ),
                               const SizedBox(height: 12),
@@ -291,14 +299,17 @@ class _SpyGameState extends State<SpyGame> {
                       : 'خبّي وادّي للي بعده',
                   accent: FlatColors.tilePastels[2],
                   icon: Icons.arrow_forward_rounded,
-                  onPressed: () => setState(() {
-                    if (_dealIndex == _players.length - 1) {
-                      _discussionStarted = true;
-                    } else {
-                      _dealIndex++;
-                      _cardRevealed = false;
-                    }
-                  }),
+                  onPressed: () {
+                    AudioService.playClick();
+                    setState(() {
+                      if (_dealIndex == _players.length - 1) {
+                        _discussionStarted = true;
+                      } else {
+                        _dealIndex++;
+                        _cardRevealed = false;
+                      }
+                    });
+                  },
                 ),
             ],
           ),

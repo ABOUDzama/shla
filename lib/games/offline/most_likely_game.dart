@@ -77,6 +77,11 @@ class _MostLikelyGameState extends State<MostLikelyGame> {
     if (_round >= totalRounds) {
       final sorted = [..._players]
         ..sort((a, b) => (b['score'] as int).compareTo(a['score'] as int));
+      final bestScore = sorted.isEmpty ? 0 : sorted.first['score'] as int;
+      final topNames = [
+        for (final p in sorted)
+          if ((p['score'] as int) == bestScore) p['name'] as String,
+      ].join(' و ');
       return OfflineGameScaffold(
         title: '👉 مين فينا؟',
         backgroundColor: FunkyColors.lime,
@@ -96,7 +101,12 @@ class _MostLikelyGameState extends State<MostLikelyGame> {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  sorted.first['name'] as String,
+                  sorted.isEmpty
+                      ? '—'
+                      : bestScore == 0
+                          ? 'تعادل! محدش جاب ولا نقطة 🤝'
+                          : topNames,
+                  textAlign: TextAlign.center,
                   style: FunkyText.headline(size: 40, color: FlatColors.tilePastels[3]),
                 ).animate().fadeIn(duration: 500.ms).slideY(begin: 0.3),
                 const SizedBox(height: 24),

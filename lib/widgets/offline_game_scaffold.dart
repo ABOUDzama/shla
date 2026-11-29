@@ -48,7 +48,7 @@ class OfflineGameScaffold extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: FlatColors.bg,
+      backgroundColor: backgroundColor,
       floatingActionButton: floatingActionButton,
       body: SafeArea(
         child: Column(

@@ -7,6 +7,7 @@ import '../../widgets/game_intro_widget.dart';
 import '../../widgets/offline_game_scaffold.dart';
 import '../../widgets/victory_friends.dart';
 import '../../services/player_names.dart';
+import '../../services/results_service.dart';
 import '../../services/arcade_juice.dart';
 import 'ballshoot_logic.dart';
 
@@ -40,9 +41,14 @@ class _BallShootGameScreenState extends State<BallShootGameScreen>
   bool _practice = false;
   int _seatCount = 2;
   Set<int> _bots = {};
+  String _roundId = '';
   int _seat = 0;
   double _botError = 0;
   double _botVisible = 0;
+  // Live-ball count last tick; when it drops, a ball left the sky (the
+  // oldest target most likely), so the bot's reaction delay restarts
+  // instead of snap-shooting the next ball.
+  int _prevBallCount = 0;
   late List<(int, int)> _results; // (hits, taps) per seat
   double _popFlash = 0; // seconds left of the pop effect
 
@@ -88,6 +94,7 @@ class _BallShootGameScreenState extends State<BallShootGameScreen>
 
 void _startMatch(int humans, bool withBots) {
     ArcadeJuice.tap();
+    _roundId = ResultsService.newRoundId();
     _humans = humans;
     _practice = humans == 1 && !withBots;
     _seatCount = _practice ? 1 : (withBots ? 4 : humans);
@@ -110,6 +117,7 @@ void _startMatch(int humans, bool withBots) {
     setState(() {
       _round = _newRound();
       _botVisible = 0;
+      _prevBallCount = 0;
       _popFlash = 0;
       if (_bots.contains(_seat)) {
         final r = widget.randomSeed != null
@@ -130,13 +138,23 @@ void _startMatch(int humans, bool withBots) {
         : (elapsed - _lastTick).inMicroseconds / 1e6;
     _lastTick = elapsed;
     final step = dt.clamp(0, 1 / 20).toDouble();
-    _botVisible = _round.ball == null ? 0 : _botVisible + step;
+    final ballCount = _round.balls.length;
+    if (_round.ball == null) {
+      _botVisible = 0;
+    } else {
+      if (ballCount < _prevBallCount) _botVisible = 0;
+      else _botVisible += step;
+    }
+    _prevBallCount = ballCount;
     _round.step(step);
     if (_popFlash > 0) _popFlash -= step;
     if (_bots.contains(_seat) && !_round.over) {
       final tap = _round.botTap(error: _botError, sinceVisible: _botVisible);
       if (tap != null) {
-        if (_round.tapAt(tap.$1, tap.$2)) _popFlash = 0.25;
+        if (_round.tapAt(tap.$1, tap.$2)) {
+          _popFlash = 0.25;
+          ArcadeJuice.score();
+        }
       }
     }
     setState(() {});
@@ -167,7 +185,10 @@ void _startMatch(int humans, bool withBots) {
     if (_bots.contains(_seat) || _round.over) return;
     final wx = (d.localPosition.dx - origin.dx) / scale;
     final wy = (d.localPosition.dy - origin.dy) / scale;
-    if (_round.tapAt(wx, wy)) _popFlash = 0.25;
+    if (_round.tapAt(wx, wy)) {
+      _popFlash = 0.25;
+      ArcadeJuice.score();
+    }
     setState(() {});
   }
 
@@ -188,7 +209,7 @@ void _startMatch(int humans, bool withBots) {
           playersLabel: '١-٤ لاعبين',
           showBotsChip: true,
           description:
-              'بلالين بتطير وانت تفرقعها! ١٢ بالونة لكل واحد بالتناوب.. اللي يفرقع أكتر يكسب 🎈',
+              'بلالين بتطير وانت تفرقعها! دوس على البالونة قبل ما تهرب — اللي تهرب بتتحسب عليك. ١٢ بالونة لكل واحد بالتناوب.. اللي يفرقع أكتر يكسب 🎈',
           onStart: () => setState(() => _showIntro = false),
         ),
       );
@@ -375,24 +396,32 @@ void _startMatch(int humans, bool withBots) {
       );
     }
     final best = _results.fold(0, (a, b) => a > b.$1 ? a : b.$1);
-    final winners = [
+    var winners = [
       for (var i = 0; i < _seatCount; i++)
         if (_results[i].$1 == best) i,
     ];
+    // A 0-0 finish is a draw: nobody is crowned, no win is recorded.
+    if (best == 0) winners = [];
     final humanWinners = winners.where((w) => !_bots.contains(w)).toList();
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          if (humanWinners.isNotEmpty)
+          if (winners.isEmpty)
+            Text('تعادل! محدش كسب 🤝',
+                style: _t(26, w: FontWeight.w900),
+                textDirection: TextDirection.rtl)
+          else if (humanWinners.isNotEmpty)
             VictoryFriends(
               gameTitle: 'تصويب الشلة',
               winnerName: humanWinners.map(_seatLabel).join(' و '),
               winnerSeats: humanWinners,
               playerCount: _seatCount,
+              roundId: _roundId,
+              players: [for (var i = 0; i < _seatCount; i++) if (!_bots.contains(i)) PlayerNames.name(i)],
             )
           else ...[
-            BotsWinLabel(gameTitle: 'تصويب الشلة', style: _t(24, w: FontWeight.w900)),
+            BotsWinLabel(gameTitle: 'تصويب الشلة', style: _t(24, w: FontWeight.w900), roundId: _roundId, players: [for (var i = 0; i < _seatCount; i++) if (!_bots.contains(i)) PlayerNames.name(i)]),
             const SizedBox(height: 8),
             Text('بوت ${winners.first + 1} ${fmt(_results[winners.first])}',
                 style: _t(13, color: FlatColors.ink.withValues(alpha: 0.6)),

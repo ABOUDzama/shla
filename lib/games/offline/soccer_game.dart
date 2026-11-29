@@ -7,6 +7,8 @@ import '../../theme/flat_theme.dart';
 import '../../widgets/game_intro_widget.dart';
 import '../../widgets/offline_game_scaffold.dart';
 import '../../widgets/victory_friends.dart';
+import '../../services/player_names.dart';
+import '../../services/results_service.dart';
 import 'soccer_logic.dart';
 
 /// كورة الشلة: top-down 2v2 soccer. Players auto-run; each steers with two
@@ -32,6 +34,7 @@ class _SoccerGameState extends State<SoccerGame> {
   late SoccerMatch _match;
   Timer? _ticker;
   int _humans = 2;
+  String _roundId = '';
   bool _practice = false;
 
   /// Logic player index for each human seat (seat i is "لاعب i+1").
@@ -46,6 +49,7 @@ class _SoccerGameState extends State<SoccerGame> {
 
   /// Seats fill: team0 slot0, team1 slot0, team0 slot1, team1 slot1.
   void _startMatch(int humans, bool withBots) {
+    _roundId = ResultsService.newRoundId();
     _ticker?.cancel();
     _humans = humans;
     _practice = humans == 1 && !withBots;
@@ -239,8 +243,26 @@ class _SoccerGameState extends State<SoccerGame> {
     } else {
       final name = _teamName(w);
       head = name == 'البوتات'
-          ? Text('البوتات كسبوا ${_match.scores[w]} - ${_match.scores[1 - w]} 🤖', style: _t(20))
-          : VictoryFriends(gameTitle: 'كورة الشلة', winnerName: name);
+          ? Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                BotsWinLabel(
+                    gameTitle: 'كورة الشلة',
+                    style: _t(20),
+                    roundId: _roundId,
+                    players: [
+                      for (var s = 0; s < _humans; s++) PlayerNames.name(s)
+                    ]),
+                Text(
+                    'البوتات كسبوا ${_match.scores[w]} - ${_match.scores[1 - w]} 🤖',
+                    style: _t(16)),
+              ],
+            )
+          : VictoryFriends(
+              gameTitle: 'كورة الشلة',
+              winnerName: name,
+              roundId: _roundId,
+              players: [for (var s = 0; s < _humans; s++) PlayerNames.name(s)]);
     }
     return Column(mainAxisSize: MainAxisSize.min, children: [
       head,

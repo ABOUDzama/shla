@@ -8,6 +8,7 @@ import '../../widgets/game_intro_widget.dart';
 import '../../widgets/offline_game_scaffold.dart';
 import '../../widgets/victory_friends.dart';
 import '../../services/player_names.dart';
+import '../../services/results_service.dart';
 import '../../services/arcade_juice.dart';
 import 'snake_arena_logic.dart';
 
@@ -34,6 +35,7 @@ class _SnakeArenaGameState extends State<SnakeArenaGame> {
   late SnakeArenaMatch _match;
   Timer? _ticker;
   int _humans = 2;
+  String _roundId = '';
   bool _practice = false;
 
   @visibleForTesting
@@ -54,6 +56,7 @@ class _SnakeArenaGameState extends State<SnakeArenaGame> {
 
   void _startMatch(int humans, bool withBots) {
     ArcadeJuice.tap();
+    _roundId = ResultsService.newRoundId();
     _ticker?.cancel();
     _humans = humans;
     _practice = humans == 1 && !withBots;
@@ -229,9 +232,9 @@ class _SnakeArenaGameState extends State<SnakeArenaGame> {
     if (_practice) {
       head = Text('جبت ${_match.score[0]} تفاحة 🍎', style: _t(22));
     } else if (w != null && w >= 0 && _match.botSeats.contains(w)) {
-      head = BotsWinLabel(gameTitle: 'حية الشلة', style: _t(22));
+      head = BotsWinLabel(gameTitle: 'حية الشلة', style: _t(22), roundId: _roundId, players: [for (var i = 0; i < _match.playerCount; i++) if (!_match.botSeats.contains(i)) PlayerNames.name(i)]);
     } else if (w != null && w >= 0) {
-      head = VictoryFriends(gameTitle: 'حية الشلة', winnerName: '${PlayerNames.name(w)}', winnerSeats: [w], playerCount: _match.playerCount);
+      head = VictoryFriends(gameTitle: 'حية الشلة', winnerName: '${PlayerNames.name(w)}', winnerSeats: [w], playerCount: _match.playerCount, roundId: _roundId, players: [for (var i = 0; i < _match.playerCount; i++) if (!_match.botSeats.contains(i)) PlayerNames.name(i)]);
     } else {
       head = Text('تعادل! الكل وقع في بعض 😅', style: _t(20));
     }

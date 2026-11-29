@@ -4,9 +4,12 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../screens/global_player_selection_screen.dart';
 import '../../widgets/offline_game_scaffold.dart';
+import '../../widgets/victory_friends.dart';
 import '../../widgets/game_intro_widget.dart';
 import '../../theme/funky_theme.dart';
 import '../../theme/flat_theme.dart';
+import '../../services/audio_service.dart';
+import '../../services/results_service.dart';
 
 /// لو خيروك (Would You Rather): a party conversation game for gatherings.
 /// The group sees a question with two options; every player votes secretly
@@ -74,6 +77,16 @@ class _WouldRatherGameState extends State<WouldRatherGame> {
   final Map<String, int> _votes = {};
   bool _revealed = false;
 
+  /// Minority-point tally: on each reveal, players on the smaller side
+  /// get +1; an even split scores nothing.
+  final Map<String, int> _points = {};
+  List<String> _lastMinority = [];
+  String _roundId = '';
+
+  /// When set, the vote screen edits this player's earlier vote instead of
+  /// casting the current voter's vote (change your vote before the reveal).
+  int? _changeIndex;
+
   ({String a, String b}) get _current =>
       WouldRatherGame.questions[_order[_round]];
 
@@ -84,6 +97,12 @@ class _WouldRatherGameState extends State<WouldRatherGame> {
           WouldRatherGame.questions.length, (i) => i)
         ..shuffle(_rng);
       _round = 0;
+      _points.clear();
+      for (final n in names) {
+        _points[n] = 0;
+      }
+      _lastMinority = [];
+      _roundId = ResultsService.newRoundId();
       _resetRound();
       _started = true;
     });
@@ -95,9 +114,21 @@ class _WouldRatherGameState extends State<WouldRatherGame> {
     _gateOpen = false;
     _votes.clear();
     _revealed = false;
+    _changeIndex = null;
   }
 
   void _castVote(int pick) {
+    AudioService.playClick();
+    if (_changeIndex != null) {
+      // Changing an earlier vote: update it and go back to the current
+      // voter's concealment gate. The reveal (and scoring) hasn't happened.
+      _votes[_names[_changeIndex!]] = pick;
+      setState(() {
+        _changeIndex = null;
+        _gateOpen = false;
+      });
+      return;
+    }
     _votes[_names[_voterIndex]] = pick;
     setState(() {
       _gateOpen = false;
@@ -105,8 +136,24 @@ class _WouldRatherGameState extends State<WouldRatherGame> {
         _voterIndex++;
       } else {
         _revealed = true;
+        _awardMinorityPoints();
       }
     });
+    if (_revealed) AudioService.playSuccess();
+  }
+
+  /// Minority-point rule: on reveal, every voter on the smaller side gets
+  /// +1; an even split scores nothing.
+  void _awardMinorityPoints() {
+    final (teamA, teamB) = WouldRatherGame.tally(_votes);
+    if (teamA.length == teamB.length) {
+      _lastMinority = [];
+      return;
+    }
+    _lastMinority = teamA.length < teamB.length ? teamA : teamB;
+    for (final n in _lastMinority) {
+      _points[n] = (_points[n] ?? 0) + 1;
+    }
   }
 
   @override
@@ -238,6 +285,24 @@ class _WouldRatherGameState extends State<WouldRatherGame> {
                       style: flatCairo(
                           fontSize: 13, color: FlatColors.ink.withValues(alpha: 0.7)),
                     ),
+                    if (_voterIndex > 0) ...[
+                      const SizedBox(height: 12),
+                      TextButton.icon(
+                        onPressed: () => setState(() {
+                          _changeIndex = _voterIndex - 1;
+                          _gateOpen = true;
+                        }),
+                        icon: const Icon(Icons.edit_rounded, size: 18),
+                        label: Text(
+                          'غيّر صوت اللي قبلك ↩',
+                          style: flatCairo(
+                            fontSize: 13,
+                            fontWeight: FontWeight.bold,
+                            color: FlatColors.ink.withValues(alpha: 0.7),
+                          ),
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),
@@ -247,12 +312,15 @@ class _WouldRatherGameState extends State<WouldRatherGame> {
       );
     }
 
+    final changing = _changeIndex != null;
+    final voteFor = changing ? _names[_changeIndex!] : voter;
+    final currentPick = _votes[voteFor];
     final q = _current;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
-          'يا $voter، تختار إيه؟',
+          changing ? 'غيّر صوتك يا $voteFor:' : 'يا $voter، تختار إيه؟',
           textAlign: TextAlign.center,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
@@ -267,9 +335,9 @@ class _WouldRatherGameState extends State<WouldRatherGame> {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              _voteButton(q.a, FunkyColors.coral, 0),
+              _voteButton(q.a, FunkyColors.coral, 0, currentPick == 0),
               const SizedBox(height: 16),
-              _voteButton(q.b, FunkyColors.sky, 1),
+              _voteButton(q.b, FunkyColors.sky, 1, currentPick == 1),
             ],
           ),
         ),
@@ -306,6 +374,52 @@ class _WouldRatherGameState extends State<WouldRatherGame> {
                 ).copyWith(
                     fontFamilyFallback: const ['Noto Color Emoji']),
               ),
+              const SizedBox(height: 12),
+              Text(
+                _lastMinority.isEmpty
+                    ? 'تعادل — محدش أخد نقطة'
+                    : 'الأقلية (+١ نقطة): ${_lastMinority.join('، ')}',
+                textAlign: TextAlign.center,
+                style: flatCairo(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w900,
+                  color: FlatColors.ink,
+                ).copyWith(
+                    fontFamilyFallback: const ['Noto Color Emoji']),
+              ),
+              const SizedBox(height: 12),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(16),
+                decoration: FlatDecor.card(radius: 22),
+                child: Column(
+                  children: [
+                    Text(
+                      'النقاط 🏆',
+                      style: flatCairo(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w900,
+                        color: FlatColors.ink,
+                      ).copyWith(
+                          fontFamilyFallback: const ['Noto Color Emoji']),
+                    ),
+                    const SizedBox(height: 8),
+                    for (final n in _names)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 2),
+                        child: Text(
+                          '$n: ${_points[n] ?? 0} نقطة',
+                          textAlign: TextAlign.center,
+                          style: flatCairo(
+                            fontSize: 15,
+                            fontWeight: FontWeight.bold,
+                            color: FlatColors.ink,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
             ],
           ),
         ),
@@ -323,6 +437,10 @@ class _WouldRatherGameState extends State<WouldRatherGame> {
   }
 
   Widget _buildEnd() {
+    final best = _points.values.fold<int>(0, (a, b) => a > b ? a : b);
+    final topNames =
+        _names.where((n) => (_points[n] ?? 0) == best).toList();
+    final topSeats = topNames.map((n) => _names.indexOf(n)).toList();
     return OfflineGameScaffold(
       title: '🤔 لو خيروك',
       backgroundColor: FunkyColors.amber,
@@ -350,6 +468,49 @@ class _WouldRatherGameState extends State<WouldRatherGame> {
                   flatCairo(fontSize: 15, color: FlatColors.ink.withValues(alpha: 0.75))
                       .copyWith(
                           fontFamilyFallback: const ['Noto Color Emoji']),
+            ),
+            const SizedBox(height: 16),
+            if (best > 0) ...[
+              VictoryFriends(
+                gameTitle: 'لو خيروك',
+                winnerName: topNames.join(' و '),
+                winnerSeats: topSeats,
+                playerCount: _names.length,
+                roundId: _roundId,
+              ),
+            ] else ...[
+              Text(
+                'كل الجولات كانت تعادل — محدش كسب!',
+                textAlign: TextAlign.center,
+                style: flatCairo(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w900,
+                  color: FlatColors.ink,
+                ),
+              ),
+            ],
+            const SizedBox(height: 16),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(16),
+              decoration: FlatDecor.card(radius: 22),
+              child: Column(
+                children: [
+                  for (final n in _names)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 2),
+                      child: Text(
+                        '$n: ${_points[n] ?? 0} نقطة',
+                        textAlign: TextAlign.center,
+                        style: flatCairo(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                          color: FlatColors.ink,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
             ),
             const SizedBox(height: 24),
             FunkyButton(
@@ -402,20 +563,30 @@ class _WouldRatherGameState extends State<WouldRatherGame> {
     ).animate().scale(duration: 300.ms);
   }
 
-  Widget _voteButton(String text, Color accent, int pick) {
+  Widget _voteButton(String text, Color accent, int pick,
+      [bool selected = false]) {
     return GestureDetector(
       onTap: () => _castVote(pick),
       child: Container(
-        width: double.infinity,
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 22),
-        decoration: FlatDecor.tile(_flatOptionColor(accent), radius: 22),
-        child: Text(
-          text,
-          textAlign: TextAlign.center,
-          style: flatCairo(
-            fontSize: 20,
-            fontWeight: FontWeight.w900,
-            color: FlatDecor.textOn(_flatOptionColor(accent)),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(24),
+          border: Border.all(
+            color: selected ? FlatColors.ink : Colors.transparent,
+            width: 3,
+          ),
+        ),
+        child: Container(
+          width: double.infinity,
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 22),
+          decoration: FlatDecor.tile(_flatOptionColor(accent), radius: 22),
+          child: Text(
+            text,
+            textAlign: TextAlign.center,
+            style: flatCairo(
+              fontSize: 20,
+              fontWeight: FontWeight.w900,
+              color: FlatDecor.textOn(_flatOptionColor(accent)),
+            ),
           ),
         ),
       ),

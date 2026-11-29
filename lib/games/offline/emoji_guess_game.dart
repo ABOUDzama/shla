@@ -86,6 +86,11 @@ class _EmojiGuessGameState extends State<EmojiGuessGame> {
     if (_round >= totalRounds) {
       final sorted = [..._players]
         ..sort((a, b) => (b['score'] as int).compareTo(a['score'] as int));
+      final bestScore = sorted.isEmpty ? 0 : sorted.first['score'] as int;
+      final topNames = [
+        for (final p in sorted)
+          if ((p['score'] as int) == bestScore) p['name'] as String,
+      ].join(' و ');
       return OfflineGameScaffold(
         title: '🧩 إيموجي إيه؟',
         backgroundColor: FunkyColors.amber,
@@ -100,7 +105,11 @@ class _EmojiGuessGameState extends State<EmojiGuessGame> {
                     .scale(duration: 800.ms, begin: const Offset(1, 1), end: const Offset(1.1, 1.1)),
                 const SizedBox(height: 16),
                 Text(
-                  'عبقري الإيموجي: ${sorted.first['name']}',
+                  sorted.isEmpty
+                      ? 'مفيش نتيجة!'
+                      : bestScore == 0
+                          ? 'تعادل! محدش جاب ولا نقطة 🤝'
+                          : 'عبقري الإيموجي: $topNames',
                   style: FunkyText.title(size: 26, color: FlatColors.ink),
                   textAlign: TextAlign.center,
                 ),

@@ -4,6 +4,7 @@ import 'dart:math';
 import '../../widgets/offline_game_scaffold.dart';
 import '../../widgets/victory_friends.dart';
 import '../../services/player_names.dart';
+import '../../services/results_service.dart';
 import '../../services/arcade_juice.dart';
 import '../../widgets/game_intro_widget.dart';
 import '../../theme/flat_theme.dart';
@@ -126,6 +127,7 @@ class _TouchBallGameState extends State<TouchBallGame> {
   Timer? _nextTimer;
   Timer? _botTapTimer;
   int _humans = 2;
+  String _roundId = '';
   bool _practice = false;
   final Set<int> _botSeats = {};
 
@@ -166,6 +168,7 @@ class _TouchBallGameState extends State<TouchBallGame> {
 
 void _startMatch(int humans, bool withBots) {
     ArcadeJuice.tap();
+    _roundId = ResultsService.newRoundId();
     _ticker?.cancel();
     _nextTimer?.cancel();
     _botTapTimer?.cancel();
@@ -242,12 +245,13 @@ void _startMatch(int humans, bool withBots) {
       _elapsed += 50;
       _x += _vx;
       _y += _vy;
-      // The ball drifts across the whole arena: it spawns inside the
-      // owner's zone but can wander out, and a tap is judged by the zone it
-      // sits in when touched - that is the "only the owner may tap" tension.
-      const minX = 0.0, minY = 0.0;
-      final maxX = (_arenaW - 80).clamp(minX, 10000).toDouble();
-      final maxY = (_arenaH - 80).clamp(minY, 10000).toDouble();
+      // The ball stays inside its owner's zone, so the zone it sits in is
+      // always the owner's zone — the tap is judged by the owner, and the
+      // owner can always reach their own ball.
+      final _ownerZone = _zoneRect(_match.owner ?? 0);
+      final minX = _ownerZone.left, minY = _ownerZone.top;
+      final maxX = (_ownerZone.right - 80).clamp(minX, 10000).toDouble();
+      final maxY = (_ownerZone.bottom - 80).clamp(minY, 10000).toDouble();
       if (_x < minX) {
         _x = minX;
         _vx = -_vx;
@@ -307,6 +311,7 @@ void _startMatch(int humans, bool withBots) {
             : '${PlayerNames.name(player)} لمس كورة مش بتاعته! نقطة تتخصم 😬';
       }
     });
+    if (good && _match.matchWinner == null) ArcadeJuice.score();
     if (_match.matchWinner == null) _scheduleNext();
   }
 
@@ -454,14 +459,16 @@ void _startMatch(int humans, bool withBots) {
                         : _botSeats.contains(_match.matchWinner)
                             ? Padding(
                                 padding: const EdgeInsets.all(8),
-                                child: BotsWinLabel(gameTitle: widget.gameTitle, style: _t(22)),
+                                child: BotsWinLabel(gameTitle: widget.gameTitle, style: _t(22), roundId: _roundId, players: [for (var i = 0; i < _humans; i++) PlayerNames.name(i)]),
                               )
                             : VictoryFriends(
                                 gameTitle: widget.gameTitle,
                                 winnerName:
                                     '${PlayerNames.name(_match.matchWinner!)}',
                                 winnerSeats: [_match.matchWinner!],
-                                playerCount: _match.players),
+                                playerCount: _match.players,
+                                roundId: _roundId,
+                                players: [for (var i = 0; i < _humans; i++) PlayerNames.name(i)]),
                   Padding(
                     padding: const EdgeInsets.fromLTRB(12, 10, 12, 4),
                     child: Row(

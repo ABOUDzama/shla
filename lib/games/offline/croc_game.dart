@@ -7,6 +7,7 @@ import '../../widgets/game_intro_widget.dart';
 import '../../widgets/offline_game_scaffold.dart';
 import '../../widgets/victory_friends.dart';
 import '../../services/player_names.dart';
+import '../../services/results_service.dart';
 import '../../services/arcade_juice.dart';
 import 'croc_logic.dart';
 
@@ -34,6 +35,7 @@ class _CrocGameScreenState extends State<CrocGameScreen> {
   late CrocGame _game;
   Timer? _botTimer;
   int _humans = 2;
+  String _roundId = '';
   bool _practice = false;
 
   /// True while the jaws-close chomp animation plays; input is blocked.
@@ -66,6 +68,7 @@ class _CrocGameScreenState extends State<CrocGameScreen> {
 
   void _startGame(int humans, bool withBots) {
     ArcadeJuice.tap();
+    _roundId = ResultsService.newRoundId();
     _botTimer?.cancel();
     _humans = humans;
     _practice = humans == 1 && !withBots;
@@ -106,9 +109,16 @@ class _CrocGameScreenState extends State<CrocGameScreen> {
   }
 
   void _pull(int tooth) {
+    // Last safe tooth of the round: surviving the whole row earns a
+    // score cue (a plain tick would undersell it).
+    final standingBefore = _game.standing.length;
     final chomped = _game.pull(tooth);
     if (!chomped) {
-      ArcadeJuice.tick();
+      if (standingBefore == 2) {
+        ArcadeJuice.score();
+      } else {
+        ArcadeJuice.tick();
+      }
       setState(() {});
       _maybeBotTurn();
       return;
@@ -491,14 +501,31 @@ class _CrocGameScreenState extends State<CrocGameScreen> {
         ),
       );
     }
-    final w = _game.winner!;
+    final w = _game.winner;
+    // Defensive: _over() is only reached after isOver, but never crash on
+    // a null winner — show a draw instead of force-unwrapping.
+    if (w == null) {
+      return Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text('تعادل! 🤝', style: _t(26, w: FontWeight.w900),
+                textDirection: TextDirection.rtl),
+            const SizedBox(height: 20),
+            _bigChoice('العبوا تاني 🔁', () => setState(() {
+                  _phase = _CrocPhase.pickPlayers;
+                })),
+          ],
+        ),
+      );
+    }
     final humanWin = w < _humans;
     if (!humanWin) {
       return Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            BotsWinLabel(gameTitle: 'تمساح الشلة', style: _t(24, w: FontWeight.w900)),
+            BotsWinLabel(gameTitle: 'تمساح الشلة', style: _t(24, w: FontWeight.w900), roundId: _roundId, players: [for (var i = 0; i < _humans; i++) PlayerNames.name(i)]),
             const SizedBox(height: 8),
             Text('بوت ${w + 1} هو آخر تمساح واقف',
                 style: _t(13, color: FlatColors.ink.withValues(alpha: 0.6)),
@@ -518,7 +545,10 @@ class _CrocGameScreenState extends State<CrocGameScreen> {
           VictoryFriends(
               gameTitle: 'تمساح الشلة',
               winnerName: PlayerNames.name(w),
-              playerCount: _game.playerCount),
+              winnerSeats: [w],
+              playerCount: _game.playerCount,
+              roundId: _roundId,
+              players: [for (var i = 0; i < _humans; i++) PlayerNames.name(i)]),
           const SizedBox(height: 20),
           _bigChoice('العبوا تاني 🔁', () => setState(() {
                 _phase = _CrocPhase.pickPlayers;

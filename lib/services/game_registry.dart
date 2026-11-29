@@ -33,10 +33,34 @@ import '../games/offline/undercover_game.dart';
 import '../games/offline/mafia_game.dart';
 import '../games/offline/would_rather_game.dart';
 import '../games/offline/word_story_game.dart';
-import '../games/offline/code_names_game.dart';
 import '../games/offline/never_have_i_game.dart';
 import '../games/offline/proverb_game.dart';
 import '../games/offline/reaction_game.dart';
+import '../games/offline/stack_tower_game.dart';
+import '../games/offline/colour_match_game.dart';
+import '../games/offline/timing_bar_game.dart';
+import '../games/offline/pattern_memory_game.dart';
+import '../games/offline/tap_race_game.dart';
+import '../games/offline/balloon_pop_game.dart';
+import '../games/offline/fish_catch_game.dart';
+import '../games/offline/crab_snap_game.dart';
+import '../games/offline/snail_trail_game.dart';
+import '../games/offline/cash_dash_game.dart';
+import '../games/offline/reactor_quiz_game.dart';
+import '../games/offline/knife_throw_game.dart';
+import '../games/offline/fuse_pass_game.dart';
+import '../games/offline/bone_bandits_game.dart';
+import '../games/offline/keepy_kick_game.dart';
+import '../games/offline/flip_runner_game.dart';
+import '../games/offline/bomb_tennis_game.dart';
+import '../games/offline/knockout_arena_game.dart';
+import '../games/offline/vanishing_floor_game.dart';
+import '../games/offline/snowball_fight_game.dart';
+import '../games/offline/twin_lanes_game.dart';
+import '../games/offline/lava_escape_game.dart';
+import '../games/offline/tank_fight_game.dart';
+import '../games/offline/rebound_game.dart';
+import '../games/offline/swish_shot_game.dart';
 import '../games/offline/snake_arena_game.dart';
 import '../games/offline/chicken_run_game.dart';
 import '../games/offline/micro_racers_game.dart';
@@ -68,6 +92,7 @@ import '../games/offline/pair_quiz_game.dart';
 import '../games/offline/codenames_game.dart';
 import '../games/offline/bluff_game.dart';
 import '../games/offline/ai_real_game.dart';
+import '../games/offline/touch_ball_game.dart';
 import '../theme/funky_theme.dart';
 
 class GameRegistry {
@@ -239,7 +264,6 @@ class GameRegistry {
       icon: Icons.grid_on,
       color: FunkyColors.sky,
       screen: CodenamesGame(),
-      badge: 'جديد',
     ),
     GameModel(
       title: 'حقيقي ولا خدعة',
@@ -247,7 +271,6 @@ class GameRegistry {
       icon: Icons.image_search,
       color: FunkyColors.cyan,
       screen: BluffGame(),
-      badge: 'جديد',
     ),
     GameModel(
       title: 'حقيقي ولا AI',
@@ -255,7 +278,6 @@ class GameRegistry {
       icon: Icons.smart_toy,
       color: FunkyColors.violet,
       screen: AiRealGame(),
-      badge: 'جديد',
     ),
     GameModel(
       title: 'مين يعرف مين؟',
@@ -263,7 +285,6 @@ class GameRegistry {
       icon: Icons.handshake,
       color: FunkyColors.amber,
       screen: PairQuizGame(),
-      badge: 'جديد',
     ),
     GameModel(
       title: 'الرسام المزيف',
@@ -271,7 +292,6 @@ class GameRegistry {
       icon: Icons.brush,
       color: FunkyColors.pink,
       screen: FakeArtistGame(),
-      badge: 'جديد',
     ),
     GameModel(
       title: 'ثلاث جولات',
@@ -279,7 +299,6 @@ class GameRegistry {
       icon: Icons.timer,
       color: FunkyColors.violet,
       screen: ThreeRoundsGame(),
-      badge: 'جديد',
     ),
     GameModel(
       title: 'الغمّاز',
@@ -287,7 +306,6 @@ class GameRegistry {
       icon: Icons.remove_red_eye,
       color: FunkyColors.coral,
       screen: WinkMurderGame(),
-      badge: 'جديد',
     ),
     GameModel(
       title: 'كلمة عالحبل',
@@ -295,7 +313,6 @@ class GameRegistry {
       icon: Icons.abc,
       color: FunkyColors.violet,
       screen: GhostWordGame(),
-      badge: 'جديد',
     ),
     GameModel(
       title: 'شنطة السفر',
@@ -303,7 +320,6 @@ class GameRegistry {
       icon: Icons.luggage,
       color: FunkyColors.orange,
       screen: TravelBagGame(),
-      badge: 'جديد',
     ),
     GameModel(
       title: 'المؤشر',
@@ -311,7 +327,6 @@ class GameRegistry {
       icon: Icons.multiple_stop,
       color: FunkyColors.cyan,
       screen: WavelengthGame(),
-      badge: 'جديد',
     ),
     GameModel(
       title: 'كلمة واحدة',
@@ -319,7 +334,6 @@ class GameRegistry {
       icon: Icons.lightbulb_outline,
       color: FunkyColors.amber,
       screen: JustOneGame(),
-      badge: 'جديد',
     ),
     GameModel(
       title: 'أقنعهم',
@@ -327,7 +341,6 @@ class GameRegistry {
       icon: Icons.psychology_alt,
       color: FunkyColors.violet,
       screen: PsychGame(),
-      badge: 'جديد',
     ),
     GameModel(
       title: 'خمّنها',
@@ -335,7 +348,6 @@ class GameRegistry {
       icon: Icons.phonelink_ring,
       color: FunkyColors.sky,
       screen: HeadsUpGame(),
-      badge: 'جديد',
     ),
     GameModel(
       title: 'مين قالها؟',
@@ -343,7 +355,6 @@ class GameRegistry {
       icon: Icons.record_voice_over_rounded,
       color: FunkyColors.mint,
       screen: WhoSaidGame(),
-      badge: 'جديد',
     ),
     GameModel(
       title: 'أكمل المثل',
@@ -351,7 +362,6 @@ class GameRegistry {
       icon: Icons.menu_book_rounded,
       color: FunkyColors.pink,
       screen: ProverbGame(),
-      badge: 'جديد',
     ),
     GameModel(
       title: 'أندر كافر',
@@ -359,7 +369,6 @@ class GameRegistry {
       icon: Icons.groups_rounded,
       color: FunkyColors.violet,
       screen: UndercoverGame(),
-      badge: 'جديد',
     ),
     GameModel(
       title: 'مافيا',
@@ -367,7 +376,6 @@ class GameRegistry {
       icon: Icons.nightlight_round,
       color: FunkyColors.pink,
       screen: MafiaGame(),
-      badge: 'جديد',
     ),
     GameModel(
       title: 'لو خيروك',
@@ -375,7 +383,6 @@ class GameRegistry {
       icon: Icons.compare_arrows_rounded,
       color: FunkyColors.amber,
       screen: WouldRatherGame(),
-      badge: 'جديد',
     ),
     GameModel(
       title: 'أنا عمري ما',
@@ -383,7 +390,6 @@ class GameRegistry {
       icon: Icons.front_hand_rounded,
       color: FunkyColors.pink,
       screen: NeverHaveIGame(),
-      badge: 'جديد',
     ),
     GameModel(
       title: 'كلمة بكلمة',
@@ -391,16 +397,6 @@ class GameRegistry {
       icon: Icons.menu_book_rounded,
       color: FunkyColors.mint,
       screen: WordStoryGame(),
-      badge: 'جديد',
-    ),
-    GameModel(
-      title: 'الشيفرة',
-      description:
-          'فريقين وشبكة كلمات.. تلميح من كلمة واحدة وخد بالك من القاتل!',
-      icon: Icons.grid_on_rounded,
-      color: FunkyColors.violet,
-      screen: CodeNamesGame(),
-      badge: 'جديد',
     ),
     GameModel(
       title: 'الجاسوس',
@@ -408,7 +404,6 @@ class GameRegistry {
       icon: Icons.person_search_rounded,
       color: FunkyColors.violet,
       screen: SpyGame(),
-      badge: 'جديد',
     ),
     GameModel(
       title: 'كلمة السر',
@@ -416,7 +411,6 @@ class GameRegistry {
       icon: Icons.key_rounded,
       color: FunkyColors.amber,
       screen: PasswordGame(),
-      badge: 'جديد',
     ),
     GameModel(
       title: 'إيموجي إيه؟',
@@ -432,7 +426,6 @@ class GameRegistry {
       icon: Icons.bolt,
       color: FunkyColors.lime,
       screen: ReactionGame(),
-      badge: 'جديد',
       arcade1234: true,
     ),
     GameModel(
@@ -441,7 +434,6 @@ class GameRegistry {
       icon: Icons.turn_right,
       color: FunkyColors.mint,
       screen: SnakeArenaGame(),
-      badge: 'جديد',
       arcade1234: true,
     ),
     GameModel(
@@ -451,7 +443,6 @@ class GameRegistry {
       icon: Icons.grid_on,
       color: FunkyColors.lime,
       screen: WhackMoleGame(),
-      badge: 'جديد',
       arcade1234: true,
     ),
     GameModel(
@@ -461,7 +452,6 @@ class GameRegistry {
       icon: Icons.flutter_dash,
       color: FunkyColors.amber,
       screen: ChickenRunGame(),
-      badge: 'جديد',
       arcade1234: true,
     ),
     GameModel(
@@ -471,7 +461,6 @@ class GameRegistry {
       icon: Icons.speed,
       color: FunkyColors.orange,
       screen: MicroRacersGame(),
-      badge: 'جديد',
       arcade1234: true,
     ),
     GameModel(
@@ -481,7 +470,6 @@ class GameRegistry {
       icon: Icons.sports_soccer,
       color: FunkyColors.mint,
       screen: FlickSoccerGame(),
-      badge: 'جديد',
       arcade1234: true,
     ),
     GameModel(
@@ -491,7 +479,6 @@ class GameRegistry {
       icon: Icons.directions_run,
       color: FunkyColors.lime,
       screen: GoalRushGame(),
-      badge: 'جديد',
       arcade1234: true,
     ),
     GameModel(
@@ -501,7 +488,6 @@ class GameRegistry {
       icon: Icons.flutter_dash,
       color: FunkyColors.sky,
       screen: PigeonGame(),
-      badge: 'جديد',
       arcade1234: true,
     ),
     GameModel(
@@ -510,7 +496,6 @@ class GameRegistry {
       icon: Icons.music_note,
       color: FunkyColors.violet,
       screen: const RhythmGame(),
-      badge: 'جديد',
       arcade1234: true,
     ),
     GameModel(
@@ -520,7 +505,6 @@ class GameRegistry {
       icon: Icons.casino,
       color: FunkyColors.lime,
       screen: const LudoGameScreen(),
-      badge: 'جديد',
       arcade1234: true,
     ),
     GameModel(
@@ -530,27 +514,24 @@ class GameRegistry {
       icon: Icons.cruelty_free,
       color: FunkyColors.mint,
       screen: const CrocGameScreen(),
-      badge: 'جديد',
       arcade1234: true,
     ),
     GameModel(
       title: 'بلوكيد',
       description:
           'وصّل بيدقك للضلع التاني قبل الكل.. تحرك خطوة أو حط حيطة تقفل على اللي قدامك 🧱',
-      icon: Icons.grid_on,
+      icon: Icons.grid_4x4,
       color: FunkyColors.sky,
       screen: const BlocadeGameScreen(),
-      badge: 'جديد',
       arcade1234: true,
     ),
     GameModel(
       title: 'فلابي الشلة',
       description:
           'دوس عشان الفرخة ترفع وتعدي من فتحات المواسير.. كل واحد رحلة واللي يعدي أكتر يكسب 🐦',
-      icon: Icons.flutter_dash,
+      icon: Icons.flight,
       color: FunkyColors.sky,
       screen: const FlappyGameScreen(),
-      badge: 'جديد',
       arcade1234: true,
     ),
     GameModel(
@@ -560,7 +541,6 @@ class GameRegistry {
       icon: Icons.golf_course,
       color: FunkyColors.mint,
       screen: const MiniGolfGameScreen(),
-      badge: 'جديد',
       arcade1234: true,
     ),
     GameModel(
@@ -570,7 +550,6 @@ class GameRegistry {
       icon: Icons.sports_esports,
       color: FunkyColors.coral,
       screen: const BallShootGameScreen(),
-      badge: 'جديد',
       arcade1234: true,
     ),
     GameModel(
@@ -580,7 +559,6 @@ class GameRegistry {
       icon: Icons.ac_unit,
       color: FunkyColors.cyan,
       screen: const PenguinsGameScreen(),
-      badge: 'جديد',
       arcade1234: true,
     ),
     GameModel(
@@ -590,7 +568,6 @@ class GameRegistry {
       icon: Icons.public,
       color: FunkyColors.violet,
       screen: const OrbitGameScreen(),
-      badge: 'جديد',
       arcade1234: true,
     ),
     GameModel(
@@ -600,8 +577,265 @@ class GameRegistry {
       icon: Icons.rocket_launch,
       color: FunkyColors.violet,
       screen: const KoalaGameScreen(),
+      arcade1234: true,
+    ),
+    GameModel(
+      title: 'برج التكديس',
+      description:
+          'طوبة بتتحرك يمين وشمال.. دوس في الوقت الصح وسقّطها! الجزء اللي يطلع برّه بيتقطع، واللي يوقّع الطوبة بيطلع برّه',
+      icon: Icons.layers,
+      color: FunkyColors.coral,
+      screen: const StackTowerGame(),
       badge: 'جديد',
       arcade1234: true,
+    ),
+    GameModel(
+      title: 'طابِق اللون',
+      description:
+          'كلمة «أحمر» مكتوبة بالأزرق! دوس على لون الحبر مش معنى الكلمة.. ٤٥ ثانية و٣ قلوب',
+      icon: Icons.palette,
+      color: FunkyColors.pink,
+      screen: const ColourMatchGame(),
+      badge: 'جديد',
+      arcade1234: true,
+    ),
+    GameModel(
+      title: 'شريط التوقيت',
+      description:
+          'إبرة بتجري على الشريط.. أوقفها في المنطقة الذهبية! ٥ محاولات لكل لاعب وأعلى مجموع يكسب',
+      icon: Icons.speed,
+      color: FunkyColors.amber,
+      screen: const TimingBarGame(),
+      badge: 'جديد',
+      arcade1234: true,
+    ),
+    GameModel(
+      title: 'كرِّر النمط',
+      description:
+          'الشبكة بتنوّر مربعات ورا بعض.. احفظ الترتيب وكرّره! غلطة واحدة بتنهي جولتك',
+      icon: Icons.grid_3x3,
+      color: FunkyColors.violet,
+      screen: const PatternMemoryGame(),
+      badge: 'جديد',
+      arcade1234: true,
+    ),
+    GameModel(
+      title: 'سباق النقر',
+      description:
+          'دوس على ركنك بأسرع ما تقدر لمدة ١٠ ثواني! أكتر نقرات يكسب السباق، وأول واحد يكسب سباقين ياخد الماتش',
+      icon: Icons.touch_app,
+      color: FunkyColors.orange,
+      screen: const TapRaceGame(),
+      badge: 'جديد',
+      arcade1234: true,
+    ),
+    GameModel(
+      title: 'لا تفجّر البالون',
+      description:
+          'بالونة بتكبر وبتكبر.. أقفِل على أعلى رقم قبل ما تفرقع! اللي يفرقعها ياخد صفر',
+      icon: Icons.celebration,
+      color: FunkyColors.sky,
+      screen: const BalloonPopGame(),
+      badge: 'جديد',
+      arcade1234: true,
+    ),
+    GameModel(
+      title: 'صيد السمك',
+      description:
+          'سمكة بتطلع في النص فجأة.. أول واحد يدوس على ركنه بعد السمكة الحلوة يصطادها! السمكة السودا سامة والدوس بدري بيخسر نقطة',
+      icon: Icons.waves,
+      color: FunkyColors.sky,
+      screen: const FishCatchGame(),
+      badge: 'جديد',
+      arcade1234: true,
+    ),
+    GameModel(
+      title: 'اقبض على لونك',
+      description:
+          'دواير ملونة بتعدّي في النص.. دوس على دايرة لونك بس! دايرة لون غيرك النقطة بتروح له، والقنبلة السودا بتخسر نقطة',
+      icon: Icons.bubble_chart,
+      color: FunkyColors.coral,
+      screen: const CrabSnapGame(),
+      badge: 'جديد',
+      arcade1234: true,
+    ),
+    GameModel(
+      title: 'لوّن أرضك',
+      description:
+          'اسحب صباعك ولوّن الأرض بلونك، وكل لون خصمك بتسرقه! بعد ٤٥ ثانية اللي ملوّن أكبر مساحة يكسب',
+      icon: Icons.brush,
+      color: FunkyColors.mint,
+      screen: const SnailTrailGame(),
+      badge: 'جديد',
+      arcade1234: true,
+    ),
+    GameModel(
+      title: 'اجمع الفلوس',
+      description:
+          'فلوس بتعوم في النص.. اسحب العملة (١) أو الورقة (٣) لخزنتك قبل ما تختفي! أول واحد يوصل ١٥ جنيه يكسب',
+      icon: Icons.monetization_on,
+      color: FunkyColors.amber,
+      screen: const CashDashGame(),
+      badge: 'جديد',
+      arcade1234: true,
+    ),
+    GameModel(
+      title: 'صح ولا غلط؟',
+      description:
+          'مسألة حساب بتطلع في النص.. لو صح دوس على ركنك بسرعة قبل غيرك! ولو غلط ودوست بتخسر نقطة. ١٠ أسئلة وأول واحد يوصل ٧ يكسب',
+      icon: Icons.psychology,
+      color: FunkyColors.violet,
+      screen: const ReactorQuizGame(),
+      badge: 'جديد',
+      arcade1234: true,
+    ),
+    GameModel(
+      title: 'ارمِ السكين',
+      description:
+          'عجلة بتلف ومؤشر بيدور.. دوس في اللحظة اللي يبقى فيها في الأخضر! المنطقة بتصغّر والسكاكين القديمة والحمرا بيخسّروك',
+      icon: Icons.explore,
+      color: FunkyColors.cyan,
+      screen: const KnifeThrowGame(),
+      badge: 'جديد',
+      arcade1234: true,
+    ),
+    GameModel(
+      title: 'مرّر القنبلة',
+      description:
+          'القنبلة بتلف في النص وفتيلها بيخلص! مرّرها للي بعدك في اللحظة الصح، ولو وقعت منك كل اللي غيرك بياخد نقطة. أول واحد يوصل ٣ نقط يكسب',
+      icon: Icons.bolt,
+      color: FunkyColors.coral,
+      screen: const FusePassGame(),
+      badge: 'جديد',
+      arcade1234: true,
+    ),
+    GameModel(
+      title: 'لصوص العضم',
+      description:
+          'عضمة في نص الحلبة وكل كلب عايزها! اسحب كلبك يخطفها واهرب، ولمسة واحدة بتسرقها منك. اللي يمسكها ٢٠ ثانية يكسب',
+      icon: Icons.pets,
+      color: FunkyColors.amber,
+      screen: const BoneBanditsGame(),
+      badge: 'جديد',
+      arcade1234: true,
+    ),
+    GameModel(
+      title: 'شوط وما توقعهاش',
+      description:
+          'كورة بتقع بالجاذبية في ركنك.. دوس تشوطها لفوق قبل ما تلمس الأرض! كل وقوع بيخسّرك قلب، وآخر واحد واقف يكسب',
+      icon: Icons.sports_soccer,
+      color: FunkyColors.mint,
+      screen: const KeepyKickGame(),
+      badge: 'جديد',
+      arcade1234: true,
+    ),
+    GameModel(
+      title: 'العدّاء المقلوب',
+      description:
+          'دوس على حارتك عشان تقلب الجاذبية بين السقف والأرض وتعدّي من الطوب! آخر واحد واقف بيكسب الجولة، وأول واحد يكسب جولتين ياخد الماتش',
+      icon: Icons.directions_run,
+      color: FunkyColors.orange,
+      screen: const FlipRunnerGame(),
+      badge: 'جديد',
+      arcade1234: true,
+    ),
+    GameModel(
+      title: 'تنس القنابل',
+      description:
+          'قنبلة بتتنطط في الملعب وبتسرّع مع كل ضربة! شوطها بعيد عن ربعك قبل ما فتيلها يخلص، ولو انفجرت عندك بتخسر قلب. آخر واحد عنده قلوب يكسب',
+      icon: Icons.sports_volleyball,
+      color: FunkyColors.coral,
+      screen: const BombTennisGame(),
+      badge: 'جديد',
+      arcade1234: true,
+    ),
+    GameModel(
+      title: 'حلبة الإقصاء',
+      description:
+          'حلبة دائرية وكل لاعب كورة! اسحب كورتك ورا وسيبها تتفلّك في اللي قدامك عشان تطرده برّه. آخر كورة واقفة بتكسب الجولة، وأول واحد يكسب جولتين ياخد الماتش',
+      icon: Icons.sports_esports,
+      color: FunkyColors.violet,
+      screen: const KnockoutArenaGame(),
+      badge: 'جديد',
+      arcade1234: true,
+    ),
+    GameModel(
+      title: 'الأرض بتختفي',
+      description:
+          'شبكة طوب وكل طوبة بتدوس عليها بتتكسر وتقع بعد ثانية! اسحب عشان تتحرك خطوة، وآخر واحد واقف يكسب',
+      icon: Icons.grid_4x4,
+      color: FunkyColors.sky,
+      screen: const VanishingFloorGame(),
+      badge: 'جديد',
+      arcade1234: true,
+    ),
+    GameModel(
+      title: 'حرب كرات التلج',
+      description:
+          'كل لاعب في الحلبة بيرمي تلج على اللي قدامه! اسحب عشان تتحرك ودوس زرّك عشان ترمي على أقرب خصم. أكتر إصابات في ٦٠ ثانية يكسب',
+      icon: Icons.ac_unit,
+      color: FunkyColors.cyan,
+      screen: const SnowballFightGame(),
+      badge: 'جديد',
+      arcade1234: true,
+    ),
+    GameModel(
+      title: 'المسارين',
+      description:
+          'حارتك مقسومة مسارين: عملات وعوائق بتعدّي! دوس فوق أو تحت عشان تبدّل المسار، لمّ العملات واهرب من العوائق. أكتر عملات في ٤٥ ثانية يكسب',
+      icon: Icons.swap_horiz,
+      color: FunkyColors.lime,
+      screen: const TwinLanesGame(),
+      badge: 'جديد',
+      arcade1234: true,
+    ),
+    GameModel(
+      title: 'اهرب من الحمم',
+      description:
+          'حارة عمودية والطوب نازل والحمم طالعة! دوس عشان تنط للطوبة اللي فوقك قبل ما الحمم تلحقك. آخر واحد عايش يكسب',
+      icon: Icons.whatshot,
+      color: FunkyColors.coral,
+      screen: const LavaEscapeGame(),
+      badge: 'جديد',
+      arcade1234: true,
+    ),
+    GameModel(
+      title: 'حرب الدبابات',
+      description:
+          'دبابتك بتلف لوحدها! دوس زرّك عشان تمشي وتضرب في الوقت الصح، وأول واحد يجيب ٥ إصابات يكسب',
+      icon: Icons.shield,
+      color: FunkyColors.coral,
+      screen: const TankFightGame(),
+      badge: 'جديد',
+      arcade1234: true,
+    ),
+    GameModel(
+      title: 'الارتداد',
+      description:
+          'كورة بتتنطط في الملعب! اسحب مضربك على ضلعك عشان تردّها، ولو عدّت منك الناحية اللي قصادك بتسجّل. أول واحد يكسب ٥ جولات ياخد الماتش',
+      icon: Icons.sports_tennis,
+      color: FunkyColors.sky,
+      screen: const ReboundGame(),
+      badge: 'جديد',
+      arcade1234: true,
+    ),
+    GameModel(
+      title: 'تصويب السلة',
+      description:
+          'اسحب الكورة لفوق ناحية السلة وسيبها تطير بقوس! كل لاعب ليه دور، وأكتر سلّات قبل ما الوقت يخلص يكسب',
+      icon: Icons.sports_basketball,
+      color: FunkyColors.orange,
+      screen: const SwishShotGame(),
+      badge: 'جديد',
+      arcade1234: true,
+    ),
+    GameModel(
+      title: 'كورة اللمسة',
+      description:
+          'كورة ملونة بتلف على الشاشة وبتصغّر.. اللون بيحدد صاحبها، وهو بس اللي يلمسها قبل ما تطير!',
+      icon: Icons.sports_volleyball,
+      color: FunkyColors.orange,
+      screen: const TouchBallGame(),
     ),
     // كورة الشلة (SoccerGame) removed from the playable list by user request
     // (2026-11-26 00:45); code kept in games/offline/soccer_*.dart.

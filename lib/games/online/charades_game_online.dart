@@ -42,6 +42,7 @@ class _CharadesGameOnlineState extends State<CharadesGameOnline> {
   String? _currentWord;
   String? _currentCategory;
   String? _actorId;
+  int _actorIndex = 0;
   int _secondsLeft = 60;
   Timer? _timer;
   bool _gameActive = false;
@@ -83,13 +84,13 @@ class _CharadesGameOnlineState extends State<CharadesGameOnline> {
         AudioService.playTick();
       } else if (type == 'next_word') {
         _currentWord = move['word'];
-        if (move['correct']) _correctCount++;
+        if (move['correct'] == true) _correctCount++;
         _statusText = (_actorId == SocketService().socket.id)
             ? 'الكلمة التالية: $_currentWord'
             : 'خمن التمثيلية! 🕵️';
-        if (move['correct']) AudioService.playSuccess();
+        if (move['correct'] == true) AudioService.playSuccess();
       } else if (type == 'timer_sync') {
-        _secondsLeft = move['seconds'];
+        _secondsLeft = (move['seconds'] as num?)?.toInt() ?? _secondsLeft;
       } else if (type == 'game_over') {
         _gameActive = false;
         _timer?.cancel();
@@ -117,16 +118,26 @@ class _CharadesGameOnlineState extends State<CharadesGameOnline> {
   }
 
   void _emitStart() {
+    if (!widget.isHost) return;
     final cat = _fallbackWords.keys
         .toList()[_rand.nextInt(_fallbackWords.length)];
     final word =
         _fallbackWords[cat]![_rand.nextInt(_fallbackWords[cat]!.length)];
 
+    // Rotate the actor through the room instead of always the host.
+    String actorId = SocketService().socket.id;
+    final players = widget.roomPlayers;
+    if (players != null && players.isNotEmpty) {
+      final idx = _actorIndex.clamp(0, players.length - 1);
+      actorId = players[idx]['id']?.toString() ?? actorId;
+      _actorIndex = (_actorIndex + 1) % players.length;
+    }
+
     final moveData = {
       'type': 'start_game',
       'word': word,
       'category': cat,
-      'actorId': SocketService().socket.id,
+      'actorId': actorId,
     };
 
     SocketService().socket.emit('game_move', {
@@ -139,9 +150,16 @@ class _CharadesGameOnlineState extends State<CharadesGameOnline> {
 
   void _emitNext(bool correct) {
     if (SocketService().socket.id != _actorId) return;
-    final cat = _currentCategory!;
-    final word =
-        _fallbackWords[cat]![_rand.nextInt(_fallbackWords[cat]!.length)];
+    final cat = _currentCategory;
+    if (cat == null || !_fallbackWords.containsKey(cat)) return;
+    final words = _fallbackWords[cat]!;
+    String word = words[_rand.nextInt(words.length)];
+    // Avoid repeating the same word twice in a row.
+    if (words.length > 1) {
+      while (word == _currentWord) {
+        word = words[_rand.nextInt(words.length)];
+      }
+    }
 
     final moveData = {'type': 'next_word', 'word': word, 'correct': correct};
 

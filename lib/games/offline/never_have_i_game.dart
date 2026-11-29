@@ -4,19 +4,22 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../screens/global_player_selection_screen.dart';
 import '../../widgets/offline_game_scaffold.dart';
+import '../../widgets/victory_friends.dart';
 import '../../widgets/game_intro_widget.dart';
 import '../../theme/funky_theme.dart';
 import '../../theme/flat_theme.dart';
+import '../../services/audio_service.dart';
+import '../../services/results_service.dart';
 
 /// أنا عمري ما (Never Have I Ever): the classic party confession game.
 /// Each turn one player reads the statement out loud; everyone who DID it
 /// takes a point (the Shla way: نقطة خبث لكل اعتراف). The app rotates the
 /// prompts so nobody repeats, pass-and-play.
 class NeverHaveIGame extends StatefulWidget {
-  const NeverHaveIGame({super.key, this.seed = 13});
+  const NeverHaveIGame({super.key, this.seed});
 
-  /// Deterministic seed for tests.
-  final int seed;
+  /// Optional deterministic seed (tests pass one); null shuffles randomly.
+  final int? seed;
 
   static const List<String> statements = [
     'أنا عمري ما كدبت على ماما في حاجة كبيرة',
@@ -56,7 +59,8 @@ class NeverHaveIGame extends StatefulWidget {
 }
 
 class _NeverHaveIGameState extends State<NeverHaveIGame> {
-  late final Random _rng = Random(widget.seed);
+  late final Random _rng =
+      widget.seed != null ? Random(widget.seed!) : Random();
   bool _showIntro = true;
   bool _started = false;
 
@@ -64,6 +68,11 @@ class _NeverHaveIGameState extends State<NeverHaveIGame> {
   late List<int> _order;
   Map<String, int> _confessions = {};
   int _turn = 0;
+  String _roundId = '';
+
+  /// Names that confessed to the current statement. Tapping a name toggles
+  /// it (tap again takes the confession back); cleared on next statement.
+  final Set<String> _confessedThisStatement = {};
 
   int get _maxTurns => _names.isEmpty ? 0 : _names.length * 3;
 
@@ -74,14 +83,35 @@ class _NeverHaveIGameState extends State<NeverHaveIGame> {
       _names = names;
       _order = NeverHaveIGame.shuffledOrder(_rng);
       _confessions = {for (final n in names) n: 0};
+      _confessedThisStatement.clear();
       _turn = 0;
       _started = true;
+      _roundId = ResultsService.newRoundId();
     });
   }
 
-  void _mark(String name, bool didIt) {
+  void _toggleConfession(String name) {
     setState(() {
-      if (didIt) _confessions[name] = (_confessions[name] ?? 0) + 1;
+      if (_confessedThisStatement.contains(name)) {
+        _confessedThisStatement.remove(name);
+        _confessions[name] = (_confessions[name] ?? 1) - 1;
+      } else {
+        _confessedThisStatement.add(name);
+        _confessions[name] = (_confessions[name] ?? 0) + 1;
+      }
+    });
+    if (_confessedThisStatement.contains(name)) {
+      AudioService.playSuccess();
+    } else {
+      AudioService.playClick();
+    }
+  }
+
+  void _nextStatement() {
+    AudioService.playClick();
+    setState(() {
+      _turn++;
+      _confessedThisStatement.clear();
     });
   }
 
@@ -146,7 +176,7 @@ class _NeverHaveIGameState extends State<NeverHaveIGame> {
             ),
             const SizedBox(height: 14),
             Text(
-              'مين عملها؟ دوس على اسمه لكل اعتراف:',
+              'مين عملها؟ دوس على اسمه — ودوس تاني لو غيّرت رأيك:',
               textAlign: TextAlign.center,
               style:
                   flatCairo(fontSize: 14, color: FlatColors.ink.withValues(alpha: 0.75))
@@ -160,8 +190,9 @@ class _NeverHaveIGameState extends State<NeverHaveIGame> {
                 separatorBuilder: (_, _) => const SizedBox(height: 8),
                 itemBuilder: (context, i) {
                   final n = _names[i];
+                  final confessed = _confessedThisStatement.contains(n);
                   return GestureDetector(
-                    onTap: () => _mark(n, true),
+                    onTap: () => _toggleConfession(n),
                     child: Container(
                       padding: const EdgeInsets.symmetric(
                           horizontal: 18, vertical: 12),
@@ -189,6 +220,14 @@ class _NeverHaveIGameState extends State<NeverHaveIGame> {
                               color: FlatColors.ink.withValues(alpha: 0.75),
                             ),
                           ),
+                          if (confessed)
+                            const Padding(
+                              padding: EdgeInsets.only(right: 8),
+                              child: Icon(
+                                Icons.check_circle_rounded,
+                                color: FlatColors.mintDark,
+                              ),
+                            ),
                         ],
                       ),
                     ),
@@ -197,11 +236,24 @@ class _NeverHaveIGameState extends State<NeverHaveIGame> {
               ),
             ),
             const SizedBox(height: 12),
+            TextButton.icon(
+              onPressed: _nextStatement,
+              icon: const Icon(Icons.skip_next_rounded),
+              label: Text(
+                'تخطَّ الجملة دي',
+                style: flatCairo(
+                  fontSize: 15,
+                  fontWeight: FontWeight.bold,
+                  color: FlatColors.ink.withValues(alpha: 0.75),
+                ),
+              ),
+            ),
+            const SizedBox(height: 4),
             FunkyButton(
               label: 'الجملة اللي بعدها ⏭',
               accent: FlatColors.tilePastels[5],
               icon: Icons.arrow_forward_rounded,
-              onPressed: () => setState(() => _turn++),
+              onPressed: _nextStatement,
             ),
           ],
         ),
@@ -212,6 +264,10 @@ class _NeverHaveIGameState extends State<NeverHaveIGame> {
   Widget _buildEnd() {
     final sorted = _confessions.keys.toList()
       ..sort((a, b) => _confessions[b]!.compareTo(_confessions[a]!));
+    final best = sorted.isEmpty ? 0 : _confessions[sorted.first]!;
+    final topNames =
+        sorted.where((n) => _confessions[n] == best).toList();
+    final topSeats = topNames.map((n) => _names.indexOf(n)).toList();
     return OfflineGameScaffold(
       title: '✋ أنا عمري ما',
       backgroundColor: FunkyColors.pink,
@@ -231,6 +287,27 @@ class _NeverHaveIGameState extends State<NeverHaveIGame> {
               ).copyWith(fontFamilyFallback: const ['Noto Color Emoji']),
             ),
             const SizedBox(height: 20),
+            if (best > 0) ...[
+              VictoryFriends(
+                gameTitle: 'أنا عمري ما',
+                winnerName: topNames.join(' و '),
+                winnerSeats: topSeats,
+                playerCount: _names.length,
+                roundId: _roundId,
+              ),
+              const SizedBox(height: 20),
+            ] else ...[
+              Text(
+                'محدش اعترف بحاجة! 😇',
+                textAlign: TextAlign.center,
+                style: flatCairo(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w900,
+                  color: FlatColors.ink,
+                ).copyWith(fontFamilyFallback: const ['Noto Color Emoji']),
+              ),
+              const SizedBox(height: 20),
+            ],
             for (final n in sorted)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 4),

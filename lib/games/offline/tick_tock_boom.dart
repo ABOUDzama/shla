@@ -643,6 +643,42 @@ class _TickTockBoomState extends State<TickTockBoom>
                   },
                 ),
                 const SizedBox(height: 50),
+                // Visible countdown: shrinking bar + remaining ticks.
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 40),
+                  child: Column(
+                    children: [
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(10),
+                        child: LinearProgressIndicator(
+                          value: explosionTime > 0
+                              ? (1 - tickCount / explosionTime)
+                                    .clamp(0.0, 1.0)
+                              : 1.0,
+                          backgroundColor: Colors.white.withValues(alpha: 0.4),
+                          valueColor: AlwaysStoppedAnimation<Color>(
+                            explosionTime - tickCount <= 5
+                                ? FlatColors.mafia
+                                : FlatColors.mintDark,
+                          ),
+                          minHeight: 10,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        'باقي ${explosionTime - tickCount} تيك ⏳',
+                        style: flatCairo(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                          color: explosionTime - tickCount <= 5
+                              ? FlatColors.mafia
+                              : FlatColors.ink.withValues(alpha: 0.75),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 16),
                 Text(
                   'تيك توك... تيك توك...',
                   style: flatCairo(

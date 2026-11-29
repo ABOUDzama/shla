@@ -28,6 +28,12 @@ class ArcadeJuice {
     AudioService.playTick();
   }
 
+  /// A drum/clap beat (rhythm pattern playback and tap echo). The only
+  /// beat sound in the arcade set; other games use tap/score/hit.
+  static void beat({bool accent = false}) {
+    AudioService.playBeat(accent: accent);
+  }
+
   /// Match ended in a human win.
   static void win() {
     AudioService.playWinVoice();
