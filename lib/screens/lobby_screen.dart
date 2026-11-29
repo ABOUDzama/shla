@@ -1,7 +1,8 @@
-import 'dart:convert';
+import 'dart:async';
 import 'package:flutter/material.dart';
 import '../services/socket_service.dart' as ss;
 import '../services/settings_service.dart';
+import '../services/avatar_service.dart';
 import 'room_screen.dart';
 import 'profile_screen.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -26,6 +27,12 @@ class _LobbyScreenState extends State<LobbyScreen>
   String? _lastPlayerName;
   String? _lastAvatar;
 
+  /// Offline detection: shows a clear "server unavailable" banner with a
+  /// retry button instead of leaving the tab looking dead when the server
+  /// cannot be reached.
+  Timer? _connWatch;
+  bool _showOfflineBanner = false;
+
   static const Color _pink = Color(0xFFFF6FA5);
   static const Color _mint = Color(0xFF35C99E);
 
@@ -43,6 +50,7 @@ class _LobbyScreenState extends State<LobbyScreen>
     _animController.forward();
     _checkActiveSession();
     ss.SocketService().initSocket();
+    _startConnWatch();
 
     ss.SocketService().socket.on('room_created', _onRoomCreated);
     ss.SocketService().socket.on('join_success', _onJoinSuccess);
@@ -143,8 +151,38 @@ class _LobbyScreenState extends State<LobbyScreen>
     _roomCodeController.text = _lastRoomCode!; // For navigation logic
   }
 
+  void _startConnWatch() {
+    _connWatch?.cancel();
+    if (ss.SocketService.isTesting) return;
+    int waitedSeconds = 0;
+    _connWatch = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (!mounted) {
+        timer.cancel();
+        return;
+      }
+      if (ss.SocketService().isConnected) {
+        if (_showOfflineBanner) {
+          setState(() => _showOfflineBanner = false);
+        }
+        timer.cancel();
+        return;
+      }
+      waitedSeconds++;
+      if (waitedSeconds >= 8 && !_showOfflineBanner) {
+        setState(() => _showOfflineBanner = true);
+      }
+    });
+  }
+
+  void _retryConnection() {
+    setState(() => _showOfflineBanner = false);
+    ss.SocketService().initSocket();
+    _startConnWatch();
+  }
+
   @override
   void dispose() {
+    _connWatch?.cancel();
     ss.SocketService().socket.off('room_created', _onRoomCreated);
     ss.SocketService().socket.off('join_success', _onJoinSuccess);
     ss.SocketService().socket.off('error_message', _onErrorMessage);
@@ -187,7 +225,8 @@ class _LobbyScreenState extends State<LobbyScreen>
     if (!ss.SocketService().isConnected) {
       ss.SocketService().initSocket();
       int retries = 0;
-      while (!ss.SocketService().isConnected && retries < 10) {
+      // Up to 60s: free-tier hosts can cold-start for ~50s.
+      while (!ss.SocketService().isConnected && retries < 120) {
         await Future.delayed(const Duration(milliseconds: 500));
         retries++;
       }
@@ -237,7 +276,8 @@ class _LobbyScreenState extends State<LobbyScreen>
     if (!ss.SocketService().isConnected) {
       ss.SocketService().initSocket();
       int retries = 0;
-      while (!ss.SocketService().isConnected && retries < 10) {
+      // Up to 60s: free-tier hosts can cold-start for ~50s.
+      while (!ss.SocketService().isConnected && retries < 120) {
         await Future.delayed(const Duration(milliseconds: 500));
         retries++;
       }
@@ -347,6 +387,55 @@ class _LobbyScreenState extends State<LobbyScreen>
                   ],
                 ),
               ),
+              if (_showOfflineBanner)
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 10,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: FlatColors.border, width: 2),
+                    ),
+                    child: Row(
+                      textDirection: TextDirection.rtl,
+                      children: [
+                        const Icon(
+                          Icons.wifi_off_rounded,
+                          color: _pink,
+                          size: 20,
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            'السيرفر غير متاح حاليًا، جاري إعادة الاتصال…',
+                            textDirection: TextDirection.rtl,
+                            style: flatCairo(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                              color: FlatColors.ink,
+                            ),
+                          ),
+                        ),
+                        TextButton(
+                          onPressed: _retryConnection,
+                          child: Text(
+                            'إعادة المحاولة',
+                            style: flatCairo(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w900,
+                              color: _mint,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
               Expanded(
                 child: SingleChildScrollView(
                   physics: const BouncingScrollPhysics(),
@@ -367,20 +456,33 @@ class _LobbyScreenState extends State<LobbyScreen>
                                 shape: BoxShape.circle,
                                 color: _pink,
                               ),
-                              child: SettingsService.userAvatar != null
-                                  ? ClipOval(
-                                      child: Image.memory(
-                                        base64Decode(
-                                          SettingsService.userAvatar!,
-                                        ),
+                              child: Builder(
+                                builder: (context) {
+                                  final avatarProvider =
+                                      AvatarService.providerFor(
+                                        SettingsService.userAvatar,
+                                      );
+                                  if (avatarProvider != null) {
+                                    return ClipOval(
+                                      child: Image(
+                                        image: avatarProvider,
                                         fit: BoxFit.cover,
+                                        errorBuilder: (_, _, _) =>
+                                            const Icon(
+                                              Icons.person,
+                                              color: Colors.white,
+                                              size: 28,
+                                            ),
                                       ),
-                                    )
-                                  : const Icon(
-                                      Icons.person,
-                                      color: Colors.white,
-                                      size: 28,
-                                    ),
+                                    );
+                                  }
+                                  return const Icon(
+                                    Icons.person,
+                                    color: Colors.white,
+                                    size: 28,
+                                  );
+                                },
+                              ),
                             ),
                             const SizedBox(width: 14),
                             Expanded(

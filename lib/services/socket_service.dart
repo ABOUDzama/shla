@@ -11,7 +11,7 @@ class SocketService {
   int _lastPlayerSyncTime = 0; // Sequence tracker
   int _lastPlayerProcessTime = 0; // Throttling timer
 
-  static const String _serverUrl = 'https://elshla-production.up.railway.app';
+  static const String _serverUrl = 'https://elshla-production.onrender.com';
 
   String? currentRoomCode;
   String? currentPlayerName;
