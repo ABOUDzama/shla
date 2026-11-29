@@ -200,12 +200,12 @@ void _startMatch(int humans, bool withBots) {
         title: 'فلابي الشلة',
         backgroundColor: FlatColors.bg,
         body: GameIntroWidget(
-          icon: '🐤',
+          icon: '🐦',
           title: 'فلابي الشلة',
           playersLabel: '١-٤ لاعبين',
           showBotsChip: true,
           description:
-              'كل واحد ياخد رايح جاي.. قصدي رحلة طيران! دوس عشان الفرخة ترفع وتعدي من فتحات المواسير. اللي يعدي أكتر مواسير يكسب. بالتناوب على نفس الموبايل 🐤',
+              'كل واحد ياخد رايح جاي.. قصدي رحلة طيران! دوس عشان الفرخة ترفع وتعدي من فتحات المواسير. اللي يعدي أكتر مواسير يكسب. بالتناوب على نفس الموبايل 🐦',
           onStart: () => setState(() => _showIntro = false),
         ),
       );
@@ -228,7 +228,7 @@ void _startMatch(int humans, bool withBots) {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Text('كام لاعب؟ 🐤', style: _t(22, w: FontWeight.w900)),
+          Text('كام لاعب؟ 🐦', style: _t(22, w: FontWeight.w900)),
           const SizedBox(height: 8),
           Text('كل لاعب رحلة واحدة.. الأعلى سكور يكسب',
               style: _t(13, color: FlatColors.ink.withValues(alpha: 0.6))),
@@ -287,7 +287,7 @@ void _startMatch(int humans, bool withBots) {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Text('🐤', style: const TextStyle(fontSize: 64, fontFamilyFallback: _emojiFallback)),
+            Text('🐦', style: const TextStyle(fontSize: 64, fontFamilyFallback: _emojiFallback)),
             const SizedBox(height: 12),
             Container(
               padding:
@@ -533,7 +533,7 @@ class _FlappyPainter extends CustomPainter {
     final tilt = (run.velocity / 900).clamp(-0.5, 0.9);
     final tp = TextPainter(
       text: TextSpan(
-          text: crashed ? '💥' : '🐤',
+          text: crashed ? '💥' : '🐦',
           style: TextStyle(
               fontSize: FlappyRun.birdRadius * 2.4 * scale,
               fontFamilyFallback: const ['Noto Color Emoji'])),

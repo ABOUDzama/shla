@@ -58,7 +58,7 @@ class _QuizGameState extends State<QuizGame> {
       {
         'question': 'ما هي عملة اليابان؟',
         'answer': 'الين',
-        'icon': '💴',
+        'icon': '💰',
       },
       {
         'question': 'كم عدد أيام السنة الكبيسة؟',
@@ -132,7 +132,7 @@ class _QuizGameState extends State<QuizGame> {
       {
         'question': 'ما هي عاصمة اليابان؟',
         'answer': 'طوكيو',
-        'icon': '🗾',
+        'icon': '🗺',
       },
       {
         'question': 'ما هي أكبر دولة أفريقية من حيث المساحة؟',
@@ -211,7 +211,7 @@ class _QuizGameState extends State<QuizGame> {
       {
         'question': 'ما هو الرمز الكيميائي للماء؟',
         'answer': 'H2O',
-        'icon': '💧',
+        'icon': '💦',
       },
       {
         'question': 'ما هو أكبر كوكب في المجموعة الشمسية؟',
@@ -221,7 +221,7 @@ class _QuizGameState extends State<QuizGame> {
       {
         'question': 'ما هو الغاز الذي نتنفسه لنعيش؟',
         'answer': 'الأكسجين',
-        'icon': '🌬️',
+        'icon': '💨️',
       },
       {
         'question': 'كم عدد عظام جسم الإنسان البالغ؟',

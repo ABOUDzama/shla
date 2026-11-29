@@ -213,7 +213,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     decoration: FlatDecor.button(FlatColors.ink, radius: 18),
                     child: Center(
                       child: Text(
-                        'حفظ التغييرات ✓',
+                        'حفظ التغييرات ✅',
                         textDirection: TextDirection.rtl,
                         style: FlatDecor.title(
                             size: 19, color: Colors.white),

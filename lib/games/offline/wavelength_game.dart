@@ -187,13 +187,13 @@ class _WavelengthGameState extends State<WavelengthGame> {
   Widget build(BuildContext context) {
     if (_showIntro) {
       return OfflineGameScaffold(
-        title: '📡 المؤشر',
+        title: '📶 المؤشر',
         backgroundColor: FunkyColors.cyan,
         body: GameIntroWidget(
-          title: '📡 المؤشر',
-          icon: '📡',
+          title: '📶 المؤشر',
+          icon: '📶',
           description:
-              'فريقين بيقروا أفكار بعض!\n\n🔮 الواصي (الوسيط) بيشوف هدف مخفي على مؤشر بين حاجتين متضادتين (حار / ساقع) ويقول تلميح واحد بس.\n🎯 فريقه يتناقش ويحرك المؤشر لأقرب نقطة للهدف.\n↔️ الفريق التاني يخمن الهدف شمال ولا يمين المؤشر — ولو صح ياخد نقطة!\n\n⭐ قلب الهدف = 4 نقاط. أول فريق يوصل 10 يكسب. وممنوع النسب والأرقام في النقاش!',
+              'فريقين بيقروا أفكار بعض!\n\n✨ الواصي (الوسيط) بيشوف هدف مخفي على مؤشر بين حاجتين متضادتين (حار / ساقع) ويقول تلميح واحد بس.\n🎯 فريقه يتناقش ويحرك المؤشر لأقرب نقطة للهدف.\n↔️ الفريق التاني يخمن الهدف شمال ولا يمين المؤشر — ولو صح ياخد نقطة!\n\n⭐ قلب الهدف = 4 نقاط. أول فريق يوصل 10 يكسب. وممنوع النسب والأرقام في النقاش!',
           onStart: () => setState(() => _showIntro = false),
         ),
       );
@@ -295,7 +295,7 @@ class _WavelengthGameState extends State<WavelengthGame> {
   Widget _buildPsychicPass() {
     final teamName = _teamATurn ? 'الأول' : 'التاني';
     return OfflineGameScaffold(
-      title: '📡 المؤشر',
+      title: '📶 المؤشر',
       backgroundColor: FunkyColors.cyan,
       body: Center(
         child: Padding(
@@ -313,7 +313,7 @@ class _WavelengthGameState extends State<WavelengthGame> {
                 ),
                 child: Column(
                   children: [
-                    const Text('🔮', style: TextStyle(fontSize: 64)),
+                    const Text('✨', style: TextStyle(fontSize: 64)),
                     const SizedBox(height: 12),
                     Text(
                       'عدّي الموبايل لـ $_psychic',
@@ -371,7 +371,7 @@ class _WavelengthGameState extends State<WavelengthGame> {
 
   Widget _buildPsychic() {
     return OfflineGameScaffold(
-      title: '📡 المؤشر',
+      title: '📶 المؤشر',
       backgroundColor: FunkyColors.cyan,
       body: SafeArea(
         child: SingleChildScrollView(
@@ -504,7 +504,7 @@ class _WavelengthGameState extends State<WavelengthGame> {
   Widget _buildTeam() {
     final teamName = _teamATurn ? 'الأول' : 'التاني';
     return OfflineGameScaffold(
-      title: '📡 المؤشر',
+      title: '📶 المؤشر',
       backgroundColor: FunkyColors.cyan,
       body: SafeArea(
         child: Padding(
@@ -563,7 +563,7 @@ class _WavelengthGameState extends State<WavelengthGame> {
                   elevation: 0,
                 ),
                 child: Text(
-                  'ثبّتوا المؤشر 🔒',
+                  'ثبّتوا المؤشر 🔐',
                   style: flatCairo(fontSize: 20, fontWeight: FontWeight.w900),
                 ),
               ),
@@ -577,7 +577,7 @@ class _WavelengthGameState extends State<WavelengthGame> {
   Widget _buildLeftRight() {
     final teamName = _teamATurn ? 'التاني' : 'الأول';
     return OfflineGameScaffold(
-      title: '📡 المؤشر',
+      title: '📶 المؤشر',
       backgroundColor: FunkyColors.cyan,
       body: SafeArea(
         child: Padding(
@@ -675,7 +675,7 @@ class _WavelengthGameState extends State<WavelengthGame> {
       _ => ('💨', 'بره الهدف خالص!'),
     };
     return OfflineGameScaffold(
-      title: '📡 المؤشر',
+      title: '📶 المؤشر',
       backgroundColor: FunkyColors.cyan,
       body: SafeArea(
         child: SingleChildScrollView(
@@ -753,7 +753,7 @@ class _WavelengthGameState extends State<WavelengthGame> {
     final winners = aWon ? _teamA : _teamB;
     final winName = aWon ? 'الأول' : 'التاني';
     return OfflineGameScaffold(
-      title: '📡 المؤشر',
+      title: '📶 المؤشر',
       backgroundColor: FunkyColors.cyan,
       body: SafeArea(
         child: Padding(

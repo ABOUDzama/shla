@@ -213,7 +213,7 @@ void _start(int humans, bool withBots) {
             showBotsChip: true,
         description:
             'كل واحد فرخته بتجري على أرضية فيها حفر. دوس على زرارك في ركنك عشان تقلب الجاذبية وتنط للأرضية التانية قبل الحفرة. متقدرش تنط وانت في الهوا. آخر فرخة واقفة تكسب',
-        icon: '🐔',
+        icon: '🐓',
         onStart: () => setState(() => _showIntro = false),
       ),
       );

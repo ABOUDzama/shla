@@ -188,7 +188,7 @@ const List<Map<String, dynamic>> headsUpCategories = [
   },
   {
     'name': 'مهن',
-    'icon': '👷',
+    'icon': '💼',
     'words': [
       'دكتور',
       'مدرس',

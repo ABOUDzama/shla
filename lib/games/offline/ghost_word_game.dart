@@ -151,7 +151,7 @@ class _GhostWordGameState extends State<GhostWordGame> {
       _fragment += letter;
       if (GhostWordGame.isCompleteWord(_fragment, _words)) {
         _roundLoser = _current;
-        _loserReason = 'كمّل كلمة "$_fragment" 📕';
+        _loserReason = 'كمّل كلمة "$_fragment" 📖';
         _endRound();
       } else {
         _nextAlive();
@@ -169,7 +169,7 @@ class _GhostWordGameState extends State<GhostWordGame> {
     // Group flags that the fragment is already a word (outside the list).
     setState(() {
       _roundLoser = _lastLetterPlayer;
-      _loserReason = '"$_fragment" كلمة كاملة! 📕';
+      _loserReason = '"$_fragment" كلمة كاملة! 📖';
       _endRound();
     });
   }
@@ -248,7 +248,7 @@ class _GhostWordGameState extends State<GhostWordGame> {
           title: '👻 كلمة عالحبل',
           icon: '👻',
           description:
-              'لعبة الحروف الشهيرة!\n\n🔤 كل واحد يضيف حرف واحد على الكلمة اللي بتتكون.. بس خليها دايمًا بداية كلمة حقيقية!\n\n📕 اللي يكمّل كلمة (3 حروف أو أكتر) يخسر الجولة.\n⚡ شاكك إن اللي قبلك بيهيّص؟ تحدّاه! لو ماعندوش كلمة يخسر، ولو عنده إنت اللي تخسر.\n\n👻 الخسران بيجمع حروف "الشبح".. اللي يكملها يطير، وآخر واحد واقف يكسب!',
+              'لعبة الحروف الشهيرة!\n\n🔤 كل واحد يضيف حرف واحد على الكلمة اللي بتتكون.. بس خليها دايمًا بداية كلمة حقيقية!\n\n📖 اللي يكمّل كلمة (3 حروف أو أكتر) يخسر الجولة.\n⚡ شاكك إن اللي قبلك بيهيّص؟ تحدّاه! لو ماعندوش كلمة يخسر، ولو عنده إنت اللي تخسر.\n\n👻 الخسران بيجمع حروف "الشبح".. اللي يكملها يطير، وآخر واحد واقف يكسب!',
           onStart: () => setState(() => _showIntro = false),
         ),
       );
@@ -372,7 +372,7 @@ class _GhostWordGameState extends State<GhostWordGame> {
                         ),
                       ),
                       child: Text(
-                        'دي كلمة! 📕',
+                        'دي كلمة! 📖',
                         style: flatCairo(
                           fontSize: 15,
                           fontWeight: FontWeight.w800,

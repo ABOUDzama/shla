@@ -62,7 +62,7 @@ void main() {
     await pumpGame(tester);
     await tester.tap(find.text('ابدأ اللعبة 🚀'));
     await tester.pump(const Duration(milliseconds: 300));
-    expect(find.text('كام لاعب؟ 🐤'), findsOneWidget);
+    expect(find.text('كام لاعب؟ 🐦'), findsOneWidget);
     await end(tester);
   });
 

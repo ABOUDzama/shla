@@ -78,7 +78,7 @@ class _WinkMurderGameState extends State<WinkMurderGame> {
   String _roleFor(int i) {
     if (i == _winker) return 'الغمّاز 😉';
     if (i == _detective) return 'المحقق 🕵️';
-    return 'ضحية 😇';
+    return 'ضحية 😊';
   }
 
   String _roleDesc(int i) {

@@ -546,7 +546,7 @@ class GameRegistry {
     GameModel(
       title: 'فلابي الشلة',
       description:
-          'دوس عشان الفرخة ترفع وتعدي من فتحات المواسير.. كل واحد رحلة واللي يعدي أكتر يكسب 🐤',
+          'دوس عشان الفرخة ترفع وتعدي من فتحات المواسير.. كل واحد رحلة واللي يعدي أكتر يكسب 🐦',
       icon: Icons.flutter_dash,
       color: FunkyColors.sky,
       screen: const FlappyGameScreen(),

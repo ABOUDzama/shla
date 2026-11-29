@@ -715,7 +715,7 @@ class _FakeArtistGameState extends State<FakeArtistGame> {
             children: [
               Text(
                 _fakeCaught
-                    ? '🚨 اتمسك! ${_players[_fakeIndex]} هو الرسام المزيف!'
+                    ? '⚠️ اتمسك! ${_players[_fakeIndex]} هو الرسام المزيف!'
                     : '😈 المزيف هرب! محدش مسكه..',
                 textAlign: TextAlign.center,
                 style: flatCairo(

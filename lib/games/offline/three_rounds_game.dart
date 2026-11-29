@@ -370,7 +370,7 @@ class _ThreeRoundsGameState extends State<ThreeRoundsGame> {
       'اوصف بأي كلام!\nممنوع تقول جزء من الاسم أو تهجّيه..\nوممنوع تخطي الكارت!',
     ),
     2: (
-      '☝️ الجولة 2',
+      '👆️ الجولة 2',
       'نفس الأسماء تاني..\nبس كلمة واحدة لكل كارت!\nوتخمينة واحدة بس.. التخطي مسموح.',
     ),
     3: (
@@ -650,7 +650,7 @@ class _ThreeRoundsGameState extends State<ThreeRoundsGame> {
               ),
               const SizedBox(height: 8),
               Text(
-                'الكروت اللي متخمّنتش رجعت الدك 🔀',
+                'الكروت اللي متخمّنتش رجعت الدك 🔁',
                 style: flatCairo(
                   fontSize: 14,
                   fontWeight: FontWeight.w700,

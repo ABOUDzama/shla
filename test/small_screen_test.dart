@@ -486,7 +486,7 @@ void main() {
       }
       await tester.enterText(find.byType(TextField), clueTexts[i]);
       await fixedPumps(tester);
-      await tapIf(tester, find.text('ثبّت التلميح 🔒'));
+      await tapIf(tester, find.text('ثبّت التلميح 🔐'));
       await fixedPumps(tester);
       await flushFontCallbacks(tester);
     }
@@ -539,7 +539,7 @@ void main() {
     expectNoOverflow(tester);
     await tester.drag(find.byType(CustomPaint).last, const Offset(60, -40));
     await fixedPumps(tester);
-    await tapIf(tester, find.text('ثبّتوا المؤشر 🔒'));
+    await tapIf(tester, find.text('ثبّتوا المؤشر 🔐'));
     await fixedPumps(tester);
     await flushFontCallbacks(tester);
     // Other team guesses left

@@ -58,8 +58,8 @@ class JustOneGame extends StatefulWidget {
     if (won == 12) return 'خرافيين! أصحابكم أكيد مبسوطين 😍';
     if (won == 11) return 'نتيجة تتعملها احتفالية! 🎉';
     if (won >= 9) return 'واو، مش وحش خالص! 💪';
-    if (won >= 7) return 'في المتوسط.. تقدروا أحسن! 🙂';
-    if (won >= 4) return 'بداية كويسة، جربوا تاني! 🌱';
+    if (won >= 7) return 'في المتوسط.. تقدروا أحسن! 😊';
+    if (won >= 4) return 'بداية كويسة، جربوا تاني! 🌿';
     return 'جربوا تاني.. وتاني! 😅';
   }
 
@@ -639,7 +639,7 @@ class _JustOneGameState extends State<JustOneGame> {
                   elevation: 0,
                 ),
                 child: Text(
-                  'ثبّت التلميح 🔒',
+                  'ثبّت التلميح 🔐',
                   style: flatCairo(fontSize: 22, fontWeight: FontWeight.w900),
                 ),
               ),
