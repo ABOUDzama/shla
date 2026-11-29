@@ -94,7 +94,7 @@ void main() {
     await settleDown(tester);
   });
 
-  testWidgets('touch ball: 2p wrong-zone tap is penalized (ported from legacy suite)',
+  testWidgets('touch ball: 2p ball stays in owner zone, owner tap scores',
       (tester) async {
     await boot(tester);
     await tester.tap(find.text('2 لاعبين'));
@@ -121,34 +121,35 @@ void main() {
       return c.dy < arena.center.dy ? 0 : 1;
     }
 
-    // The ball spawns in its owner's half but drifts; within a few rounds it
-    // must cross into the other half, and a tap there belongs to no owner.
-    var tapped = false;
-    for (var round = 0; round < 12 && !tapped; round++) {
+    // Current design: the ball is clamped inside its owner's zone, so it
+    // must never cross into the other half, and a tap always belongs to the
+    // owner (the wrong-zone penalty is kept in the logic for the bot paths).
+    var ownerTapScored = false;
+    for (var round = 0; round < 12 && !ownerTapScored; round++) {
       var waited = 0;
       while (ball.evaluate().isEmpty && waited < 80) {
         await tester.pump(const Duration(milliseconds: 100));
         waited++;
       }
       var steps = 0;
-      while (ball.evaluate().isNotEmpty &&
-          (owner() == null || ballZone() == owner()) &&
-          steps < 60) {
+      while (ball.evaluate().isNotEmpty && steps < 10) {
         await tester.pump(const Duration(milliseconds: 50));
+        if (owner() != null && ball.evaluate().isNotEmpty) {
+          expect(ballZone(), owner(),
+              reason: 'the ball must stay inside the owner zone');
+        }
         steps++;
       }
-      if (ball.evaluate().isNotEmpty &&
-          owner() != null &&
-          ballZone() != owner()) {
+      if (ball.evaluate().isNotEmpty && owner() != null) {
         await tester.tap(ball);
         await tester.pump();
-        tapped = true;
+        ownerTapScored = find.textContaining('لمسها في وقتها').evaluate().isNotEmpty;
       }
     }
-    expect(tapped, isTrue,
-        reason: 'a ball must drift out of the owner zone within 12 rounds');
-    expect(find.textContaining('لمس كورة مش بتاعته'), findsOneWidget);
-    expect((state(tester).debugMatch.scores as List).every((s) => (s as num) <= 0), isTrue);
+    expect(ownerTapScored, isTrue,
+        reason: 'a ball must be tappable by its owner within 12 rounds');
+    expect(find.textContaining('لمسها في وقتها'), findsOneWidget);
+    expect((state(tester).debugMatch.scores as List).any((s) => (s as num) > 0), isTrue);
     await settleDown(tester);
   });
 

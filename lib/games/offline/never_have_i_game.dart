@@ -298,7 +298,7 @@ class _NeverHaveIGameState extends State<NeverHaveIGame> {
               const SizedBox(height: 20),
             ] else ...[
               Text(
-                'محدش اعترف بحاجة! 😇',
+                'محدش اعترف بحاجة! 😊',
                 textAlign: TextAlign.center,
                 style: flatCairo(
                   fontSize: 18,

@@ -402,7 +402,7 @@ class _PatternMemoryGameState extends State<PatternMemoryGame> {
                       ),
                       child: Center(
                         child: Text(
-                          lit ? '✦' : '',
+                          lit ? '🌟' : '',
                           style: _t(28),
                         ),
                       ),

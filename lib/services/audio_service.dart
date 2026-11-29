@@ -21,16 +21,17 @@ class AudioService {
   /// errors escape the try/catch below and fail the test.
   static bool mutedForTests = false;
 
+
   static Future<void> _play(
     String file, {
     double volume = 1.0,
-    AudioPlayer? player,
+    AudioPlayer Function()? player,
   }) async {
     if (kIsWeb) return;
     if (mutedForTests) return;
     if (_communicationMode) return;
     if (!SettingsService.isSoundEnabled) return;
-    final p = player ?? _player;
+    final p = player != null ? player() : _player;
     try {
       await p.stop();
       await p.play(
@@ -51,6 +52,7 @@ class AudioService {
   }
 
   static Future<void> stopAll() async {
+    if (mutedForTests) return;
     try {
       await _player.stop();
     } catch (_) {}
@@ -60,7 +62,7 @@ class AudioService {
   }
 
   static Future<void> playClick() =>
-      _play('click.wav', volume: 0.6, player: _clickPlayer);
+      _play('click.wav', volume: 0.6, player: () => _clickPlayer);
 
   /// Pool for rapid beat sounds (rhythm game): round-robin players so a new
   /// beat never cuts the previous one off the way the shared player does.

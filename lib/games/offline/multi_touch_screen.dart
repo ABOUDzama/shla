@@ -167,10 +167,12 @@ class _MultiTouchScreenState extends State<MultiTouchScreen>
                     final double size = isChosen ? 140 : 80;
                     // Clamp the circle inside the touch area so fingers
                     // near an edge never push it partly off-screen.
-                    final left = (entry.value.dx - (size / 2)).clamp(
-                        0.0, max(0.0, constraints.maxWidth - size));
-                    final top = (entry.value.dy - (size / 2) - 60).clamp(
-                        0.0, max(0.0, constraints.maxHeight - size));
+                    final left = (entry.value.dx - (size / 2))
+                        .clamp(0.0, max(0.0, constraints.maxWidth - size))
+                        .toDouble();
+                    final top = (entry.value.dy - (size / 2) - 60)
+                        .clamp(0.0, max(0.0, constraints.maxHeight - size))
+                        .toDouble();
 
                     return Positioned(
                       // Center circle on finger position

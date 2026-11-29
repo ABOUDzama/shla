@@ -352,7 +352,7 @@ class _LavaEscapeGameState extends State<LavaEscapeGame> {
                     bottom: 0,
                     child: Container(
                       color: const Color(0xFFE5484D),
-                      child: const Center(
+                      child: Center(
                         child: Text('🌋',
                             style: TextStyle(fontSize: 22).copyWith(
                                 fontFamilyFallback: const [
@@ -381,14 +381,14 @@ class _LavaEscapeGameState extends State<LavaEscapeGame> {
                     Positioned(
                       left: w / 2 - 15,
                       top: y * h - 34,
-                      child: const Text('🧗',
+                      child: Text('🧍',
                           style: TextStyle(fontSize: 30).copyWith(
                               fontFamilyFallback: const [
                                 'Noto Color Emoji'
                               ])),
                     )
                   else
-                    const Positioned(
+                    Positioned(
                       left: 0,
                       right: 0,
                       top: 8,

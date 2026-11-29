@@ -343,7 +343,7 @@ class _FishCatchGameState extends State<FishCatchGame> {
     final fishEmoji = _fish == _FishKind.good
         ? '🐟'
         : _fish == _FishKind.poison
-            ? '🐡'
+            ? '☠️'
             : '🌊';
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 4),

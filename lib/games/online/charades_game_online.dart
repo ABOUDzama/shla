@@ -125,7 +125,7 @@ class _CharadesGameOnlineState extends State<CharadesGameOnline> {
         _fallbackWords[cat]![_rand.nextInt(_fallbackWords[cat]!.length)];
 
     // Rotate the actor through the room instead of always the host.
-    String actorId = SocketService().socket.id;
+    String actorId = SocketService().socket.id ?? '';
     final players = widget.roomPlayers;
     if (players != null && players.isNotEmpty) {
       final idx = _actorIndex.clamp(0, players.length - 1);

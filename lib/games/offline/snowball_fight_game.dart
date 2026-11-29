@@ -404,7 +404,7 @@ class _SnowballFightGameState extends State<SnowballFightGame> {
               Text(
                 winding
                     ? 'جهّز..! ❄️'
-                    : 'ارمِ! ⛄ ${_arNum(_scores[player])}',
+                    : 'ارمِ! ❄️ ${_arNum(_scores[player])}',
                 style: flatCairo(
                     fontSize: 14,
                     fontWeight: FontWeight.w900,
@@ -452,7 +452,7 @@ class _SnowballFightGameState extends State<SnowballFightGame> {
                         Positioned(
                           left: b.pos.dx * _arenaSize.width - 14,
                           top: b.pos.dy * _arenaSize.height - 14,
-                          child: const Text('❄️',
+                          child: Text('❄️',
                               style: TextStyle(fontSize: 26).copyWith(
                                   fontFamilyFallback: const [
                                     'Noto Color Emoji'
@@ -477,7 +477,7 @@ class _SnowballFightGameState extends State<SnowballFightGame> {
                             ),
                             child: Center(
                               child: Text(
-                                _slowLeft[i] > 0 ? '🥶' : '⛄',
+                                _slowLeft[i] > 0 ? '🥶' : '❄️',
                                 style: const TextStyle(fontSize: 26)
                                     .copyWith(fontFamilyFallback: const [
                                   'Noto Color Emoji'
@@ -559,7 +559,7 @@ class _SnowballFightGameState extends State<SnowballFightGame> {
           showBotsChip: true,
           description:
               'كل لاعب في الحلبة بيرمي تلج على اللي قدامه! اسحب صباعك عشان تتحرك، ودوس على زرّك في الركن عشان ترمي كورة تلج على أقرب خصم ليك. اللي يتصاب بياخد +١ للرامي وبيبطّأ ثانيتين! بعد ٦٠ ثانية الأكتر إصابات يكسب.',
-          icon: '⛄',
+          icon: '❄️',
           onStart: () => setState(() => _showIntro = false),
         ),
       );

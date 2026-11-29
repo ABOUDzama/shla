@@ -108,7 +108,7 @@ class _TankFightGameState extends State<TankFightGame> {
   static double _facingOf(int seat) => const [
         -pi / 2,
         pi / 2,
-        0,
+        0.0,
         pi,
       ][seat];
 
@@ -474,7 +474,7 @@ class _TankFightGameState extends State<TankFightGame> {
                       Positioned(
                         left: d.dx * size.width - 16,
                         top: d.dy * size.height - 16,
-                        child: const Text('🎯',
+                        child: Text('🎯',
                             style: TextStyle(fontSize: 32).copyWith(
                                 fontFamilyFallback: const [
                                   'Noto Color Emoji'
@@ -551,7 +551,7 @@ class _TankFightGameState extends State<TankFightGame> {
                         Positioned(
                           left: _tanks[i].dx * size.width - 16,
                           top: _tanks[i].dy * size.height - 16,
-                          child: const Text('💥',
+                          child: Text('💥',
                               style: TextStyle(fontSize: 32).copyWith(
                                   fontFamilyFallback: const [
                                     'Noto Color Emoji'

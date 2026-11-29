@@ -299,7 +299,7 @@ class _ColourMatchGameState extends State<ColourMatchGame> {
                       width: _current == i ? 3 : 2),
                 ),
                 child: Text(
-                  '${_botSeats.contains(i) ? 'بوت ${_arNum(i + 1)}' : PlayerNames.name(i)}: ${_arNum(_scores[i])} ✓  ${'❤' * _lives[i]}',
+                  '${_botSeats.contains(i) ? 'بوت ${_arNum(i + 1)}' : PlayerNames.name(i)}: ${_arNum(_scores[i])} ✅  ${'❤' * _lives[i]}',
                   style: _t(14),
                 ),
               ),

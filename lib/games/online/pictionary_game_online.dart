@@ -262,9 +262,9 @@ class _PictionaryGameOnlineState extends State<PictionaryGameOnline> {
     final players = widget.roomPlayers;
     if (players != null && players.isNotEmpty) {
       final idx = index.clamp(0, players.length - 1);
-      return players[idx]['id']?.toString() ?? SocketService().socket.id;
+      return players[idx]['id']?.toString() ?? SocketService().socket.id ?? '';
     }
-    return SocketService().socket.id;
+    return SocketService().socket.id ?? '';
   }
 
   void _nextTurn() async {

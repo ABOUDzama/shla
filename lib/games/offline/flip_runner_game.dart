@@ -373,7 +373,7 @@ class _FlipRunnerGameState extends State<FlipRunnerGame> {
                           border:
                               Border.all(color: FlatColors.ink, width: 1.5),
                         ),
-                        child: const Center(
+                        child: Center(
                             child: Text('🧱',
                                 style: TextStyle(fontSize: 14).copyWith(
                                     fontFamilyFallback: const [

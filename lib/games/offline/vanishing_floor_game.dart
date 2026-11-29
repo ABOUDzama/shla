@@ -186,7 +186,7 @@ class _VanishingFloorGameState extends State<VanishingFloorGame> {
               if (_alive[i] && _pos[i][0] == r && _pos[i][1] == c) {
                 _alive[i] = false;
                 ArcadeJuice.hit();
-                _message = '${_name(i)} وقع مع الطوبة! 🕳️';
+                _message = '${_name(i)} وقع مع الطوبة! ⬛';
               }
             }
           }
@@ -214,7 +214,7 @@ class _VanishingFloorGameState extends State<VanishingFloorGame> {
       setState(() {
         _pos[player] = [r, c];
         _alive[player] = false;
-        _message = '${_name(player)} داس على حفرة ووقع! 🕳️';
+        _message = '${_name(player)} داس على حفرة ووقع! ⬛';
       });
       ArcadeJuice.hit();
       _checkEnd();
@@ -463,7 +463,7 @@ class _VanishingFloorGameState extends State<VanishingFloorGame> {
                                     color: FlatColors.ink, width: 1.5),
                               ),
                               child: _tiles[r][c] == 1
-                                  ? const Center(
+                                  ? Center(
                                       child: Text('⚠️',
                                           style: TextStyle(fontSize: 12)
                                               .copyWith(

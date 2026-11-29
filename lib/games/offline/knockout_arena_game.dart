@@ -202,7 +202,7 @@ class _KnockoutArenaGameState extends State<KnockoutArenaGame> {
         _alive[i] = false;
         _vel[i] = Offset.zero;
         ArcadeJuice.hit();
-        _message = '${_name(i)} اتطرد برّه الحلبة! 🎱';
+        _message = '${_name(i)} اتطرد برّه الحلبة! 🎾';
       }
     }
   }
@@ -546,7 +546,7 @@ class _KnockoutArenaGameState extends State<KnockoutArenaGame> {
           if (_practice) ...[
             Text('خلصت الجولات!', style: _t(26)),
             const SizedBox(height: 8),
-            Text('كسبت ${_arNum(_roundWins[0])} من ٣ جولات 🎱',
+            Text('كسبت ${_arNum(_roundWins[0])} من ٣ جولات 🎾',
                 style: _t(20)),
           ] else if (_winners.isEmpty) ...[
             Text('تعادل! محدش كسب جولتين 🤝', style: _t(24)),
@@ -596,7 +596,7 @@ class _KnockoutArenaGameState extends State<KnockoutArenaGame> {
           showBotsChip: true,
           description:
               'حلبة دائرية وكل لاعب كورة! اسحب كورتك ورا وسيبها تتفلّك في اللي قدامك عشان تطرده برّه الحلبة. اللي يطير برّه بيطلع من الجولة، وآخر كورة واقفة بتكسب الجولة. أول واحد يكسب جولتين ياخد الماتش!',
-          icon: '🎱',
+          icon: '🎾',
           onStart: () => setState(() => _showIntro = false),
         ),
       );

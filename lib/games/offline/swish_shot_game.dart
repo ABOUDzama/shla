@@ -512,7 +512,7 @@ class _SwishShotGameState extends State<SwishShotGame> {
                             border: Border.all(
                                 color: _playerColors[_turnSeat], width: 3),
                           ),
-                          child: const Center(
+                          child: Center(
                             child: Text('🏀',
                                 style: TextStyle(fontSize: 22).copyWith(
                                     fontFamilyFallback: const [

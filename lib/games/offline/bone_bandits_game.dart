@@ -191,7 +191,7 @@ class _BoneBanditsGameState extends State<BoneBanditsGame> {
         if (i == _holder) continue;
         if ((_dogs[i] - _dogs[_holder]).distance < _stealDist) {
           _holder = i;
-          _message = '${_name(i)} سرق العضمة بلمسة واحدة! 🐶';
+          _message = '${_name(i)} سرق العضمة بلمسة واحدة! 🐕';
           ArcadeJuice.hit();
           break;
         }
@@ -386,7 +386,7 @@ class _BoneBanditsGameState extends State<BoneBanditsGame> {
                         Positioned(
                           left: _bone.dx * _arenaSize.width - 22,
                           top: _bone.dy * _arenaSize.height - 22,
-                          child: const Text('🦴',
+                          child: Text('🦴',
                               style: TextStyle(fontSize: 44).copyWith(
                                   fontFamilyFallback: const [
                                     'Noto Color Emoji'
@@ -410,7 +410,7 @@ class _BoneBanditsGameState extends State<BoneBanditsGame> {
                             ),
                             child: Center(
                               child: Text(
-                                _holder == i ? '🦴' : '🐶',
+                                _holder == i ? '🦴' : '🐕',
                                 style: const TextStyle(fontSize: 26)
                                     .copyWith(fontFamilyFallback: const [
                                   'Noto Color Emoji'

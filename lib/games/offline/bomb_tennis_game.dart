@@ -365,7 +365,7 @@ class _BombTennisGameState extends State<BombTennisGame> {
     final onColor = FlatDecor.textOn(color);
     final danger = _quarterOwner == seat;
     final lives =
-        '❤️' * _livesLeft[seat] + '🖤' * (_lives - _livesLeft[seat]);
+        '❤️' * _livesLeft[seat] + '💔' * (_lives - _livesLeft[seat]);
     return Align(
       alignment: _edgeAlignment(seat),
       child: Padding(
@@ -464,7 +464,7 @@ class _BombTennisGameState extends State<BombTennisGame> {
                     Positioned(
                       left: _bomb.dx * size.width - 20,
                       top: _bomb.dy * size.height - 20,
-                      child: const Text('🧨',
+                      child: Text('🧨',
                           style: TextStyle(fontSize: 40).copyWith(
                               fontFamilyFallback: const [
                                 'Noto Color Emoji'

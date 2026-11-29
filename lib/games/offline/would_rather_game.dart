@@ -294,7 +294,7 @@ class _WouldRatherGameState extends State<WouldRatherGame> {
                         }),
                         icon: const Icon(Icons.edit_rounded, size: 18),
                         label: Text(
-                          'غيّر صوت اللي قبلك ↩',
+                          'غيّر صوت اللي قبلك 🔄',
                           style: flatCairo(
                             fontSize: 13,
                             fontWeight: FontWeight.bold,

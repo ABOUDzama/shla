@@ -314,7 +314,7 @@ class _TwinLanesGameState extends State<TwinLanesGame> {
                         ? h * 0.25 - 14
                         : h * 0.75 - 14,
                     child: Text(
-                      stunned ? '💫' : '🏃',
+                      stunned ? '🌟' : '🏃',
                       style: const TextStyle(fontSize: 28).copyWith(
                           fontFamilyFallback: const ['Noto Color Emoji']),
                     ),

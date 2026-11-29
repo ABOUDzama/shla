@@ -258,7 +258,7 @@ class _KeepyKickGameState extends State<KeepyKickGame> {
   Widget _buildZone(int player) {
     final color = _playerColors[player];
     final onZone = FlatDecor.textOn(color);
-    final lives = '❤️' * _livesLeft[player] + '🖤' * (_lives - _livesLeft[player]);
+    final lives = '❤️' * _livesLeft[player] + '💔' * (_lives - _livesLeft[player]);
     return Expanded(
       child: GestureDetector(
         key: ValueKey('zone_$player'),
@@ -309,7 +309,7 @@ class _KeepyKickGameState extends State<KeepyKickGame> {
                       Positioned(
                         left: _x[player] * constraints.maxWidth - 18,
                         top: _y[player] * constraints.maxHeight - 18,
-                        child: const Text('⚽',
+                        child: Text('⚽',
                             style: TextStyle(fontSize: 36).copyWith(
                                 fontFamilyFallback: const [
                                   'Noto Color Emoji'

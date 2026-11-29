@@ -38,7 +38,10 @@ class VoiceChatService {
   String _lastSignal = '';
   String get lastSignal => _lastSignal;
 
-  final AudioPlayer _testPlayer = AudioPlayer();
+  // Created lazily: constructing an AudioPlayer touches the platform
+  // audio plugin, which throws in widget tests and on cold boot paths
+  // where the plugin is not registered yet.
+  AudioPlayer? _testPlayer;
 
   final Map<String, dynamic> _configuration = {
     'iceServers': [
@@ -572,7 +575,7 @@ class VoiceChatService {
       // (no .mp3 files at all); use the existing short click sound.
       // Deliberately bypasses AudioService/settings: this is a speaker
       // diagnostic, so it must sound even when game sounds are muted.
-      await _testPlayer.play(AssetSource('sounds/click.wav'));
+      await (_testPlayer ??= AudioPlayer()).play(AssetSource('sounds/click.wav'));
     } catch (e) {
       debugPrint('WebRTC: Test beep failed: $e');
     }

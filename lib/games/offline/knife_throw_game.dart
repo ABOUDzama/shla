@@ -236,7 +236,7 @@ class _KnifeThrowGameState extends State<KnifeThrowGame> {
         _knives[player] = [..._knives[player], angle];
         _zoneWidths[player] = max(20, _zoneWidths[player] - 6);
         _speeds[player] = min(4.5, _speeds[player] + 0.2);
-        _message = '$name رمى صح! 🔪 +١';
+        _message = '$name رمى صح! 🎯 +١';
       });
       if (!_practice && _hits[player] >= _toWin) {
         _finish([player]);
@@ -252,7 +252,7 @@ class _KnifeThrowGameState extends State<KnifeThrowGame> {
       ArcadeJuice.fail();
       setState(() {
         _hits[player] = max(0, _hits[player] - 1);
-        _message = '$name خبّط في سكينة قديمة! 🔪 −١';
+        _message = '$name خبّط في سكينة قديمة! 🎯 −١';
       });
     } else {
       ArcadeJuice.tap();
@@ -354,7 +354,7 @@ class _KnifeThrowGameState extends State<KnifeThrowGame> {
     final content = Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text('$label — ${_arNum(_hits[player])} 🔪',
+        Text('$label — ${_arNum(_hits[player])} 🎯',
             style: _t(15)),
         const SizedBox(height: 4),
         SizedBox(
@@ -453,7 +453,7 @@ class _KnifeThrowGameState extends State<KnifeThrowGame> {
           if (_practice) ...[
             Text('خلص الوقت!', style: _t(26)),
             const SizedBox(height: 8),
-            Text('رميت ${_arNum(_bestHits)} رميات صح 🔪',
+            Text('رميت ${_arNum(_bestHits)} رميات صح 🎯',
                 style: _t(20)),
           ] else if (_winners.isEmpty) ...[
             Text('تعادل! محدش رمى صح', style: _t(24)),
@@ -503,7 +503,7 @@ class _KnifeThrowGameState extends State<KnifeThrowGame> {
           showBotsChip: true,
           description:
               'كل لاعب عنده عجلة بتلف.. دوس على عجلتك في اللحظة اللي المؤشر يبقى فيها في المنطقة الخضرا عشان ترمي صح! المنطقة الخضرا بتصغّر كل ما ترمي صح، ولو رمـيت على سكينة قديمة أو في المنطقة الحمرا بتخسر. أول واحد يرمي ٥ رميات صح يكسب، ولو خلصت الـ٤٥ ثانية الأعلى رميات صح يكسب!',
-          icon: '🔪',
+          icon: '🎯',
           onStart: () => setState(() => _showIntro = false),
         ),
       );

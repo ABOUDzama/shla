@@ -244,7 +244,7 @@ class _ReboundGameState extends State<ReboundGame> {
     ArcadeJuice.tap();
     if (_practice) {
       _saves++;
-      _message = 'صدّة حلوة! 🏓 ${_arNum(_saves)}';
+      _message = 'صدّة حلوة! 🎾 ${_arNum(_saves)}';
     }
   }
 
@@ -274,7 +274,7 @@ class _ReboundGameState extends State<ReboundGame> {
       ArcadeJuice.score();
     }
     _message =
-        '${_name(scorer)} سجّل جولة! 🏓 ${_arNum(_points[scorer])} / ${_arNum(_roundsToWin)}';
+        '${_name(scorer)} سجّل جولة! 🎾 ${_arNum(_points[scorer])} / ${_arNum(_roundsToWin)}';
     _serve();
   }
 
@@ -519,7 +519,7 @@ class _ReboundGameState extends State<ReboundGame> {
           if (_practice) ...[
             Text('خلص الوقت!', style: _t(26)),
             const SizedBox(height: 8),
-            Text('صدّيت الكورة ${_arNum(_saves)} مرة 🏓',
+            Text('صدّيت الكورة ${_arNum(_saves)} مرة 🎾',
                 style: _t(20)),
           ] else if (_winners.isEmpty) ...[
             Text('تعادل! 🤝', style: _t(24)),
@@ -569,7 +569,7 @@ class _ReboundGameState extends State<ReboundGame> {
           showBotsChip: true,
           description:
               'كورة بتتنطط في الملعب وكل لاعب حارس ضلع! اسحب مضربك على ضلعك عشان تردّ الكورة، ولو عدّت منك الناحية اللي قصادك بتسجّل جولة. اللي يكسب ٥ جولات الأول ياخد الماتش!',
-          icon: '🏓',
+          icon: '🎾',
           onStart: () => setState(() => _showIntro = false),
         ),
       );

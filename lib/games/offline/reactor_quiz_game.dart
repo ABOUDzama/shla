@@ -343,7 +343,7 @@ class _ReactorQuizGameState extends State<ReactorQuizGame> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text('🧠',
+            Text('🧠',
                 style: TextStyle(fontSize: 44).copyWith(
                     fontFamilyFallback: ['Noto Color Emoji'])),
             const SizedBox(height: 8),
