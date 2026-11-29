@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -128,10 +129,88 @@ class _MafiaGameState extends State<MafiaGame> {
 
   String? _winnerSide;
 
+  // Phase timers: 60s discussion, 30s vote, auto-advance on expiry.
+  static const int _discussionSeconds = 60;
+  static const int _voteSeconds = 30;
+  Timer? _phaseTimer;
+  int _phaseSecondsLeft = 0;
+  bool _inDiscussion = false;
+  bool _inVote = false;
+
   List<String> get _aliveList =>
       _names.where(_alive.contains).toList(growable: false);
 
+  @override
+  void dispose() {
+    _phaseTimer?.cancel();
+    super.dispose();
+  }
+
+  void _cancelPhaseTimer() {
+    _phaseTimer?.cancel();
+    _phaseTimer = null;
+    _inDiscussion = false;
+    _inVote = false;
+  }
+
+  void _startDiscussionTimer() {
+    _cancelPhaseTimer();
+    setState(() {
+      _inDiscussion = true;
+      _phaseSecondsLeft = _discussionSeconds;
+    });
+    _phaseTimer = Timer.periodic(const Duration(seconds: 1), (t) {
+      if (!mounted) {
+        t.cancel();
+        return;
+      }
+      if (_phaseSecondsLeft <= 1) {
+        t.cancel();
+        _startVotePhase();
+      } else {
+        setState(() => _phaseSecondsLeft--);
+        if (_phaseSecondsLeft <= 5) AudioService.playTick();
+      }
+    });
+  }
+
+  void _startVotePhase() {
+    _cancelPhaseTimer();
+    setState(() {
+      _dayVoteStarted = true;
+      _voteIndex = 0;
+      _inVote = true;
+      _phaseSecondsLeft = _voteSeconds;
+    });
+    AudioService.playClick();
+    _phaseTimer = Timer.periodic(const Duration(seconds: 1), (t) {
+      if (!mounted) {
+        t.cancel();
+        return;
+      }
+      if (_phaseSecondsLeft <= 1) {
+        t.cancel();
+        _autoFinishVote();
+      } else {
+        setState(() => _phaseSecondsLeft--);
+        if (_phaseSecondsLeft <= 5) AudioService.playTick();
+      }
+    });
+  }
+
+  void _autoFinishVote() {
+    // Time's up: remaining voters pick a random suspect, then tally.
+    while (_voteIndex < _aliveList.length) {
+      final voter = _aliveList[_voteIndex];
+      final others = _aliveList.where((n) => n != voter).toList();
+      _dayVotes[voter] = others[_rng.nextInt(others.length)];
+      _voteIndex++;
+    }
+    _tallyDayVotes();
+  }
+
   void _start(List<String> names) {
+    _cancelPhaseTimer();
     final roles = MafiaGame.rolesFor(names.length, _rng);
     setState(() {
       _names = names;
@@ -149,6 +228,7 @@ class _MafiaGameState extends State<MafiaGame> {
   }
 
   void _beginNight() {
+    _cancelPhaseTimer();
     setState(() {
       _dayNumber++;
       _dayVoteStarted = false;
@@ -217,6 +297,8 @@ class _MafiaGameState extends State<MafiaGame> {
     if (_winnerSide == null && _nightVictim != null && !_victimSaved) {
       AudioService.playFailure();
     }
+    // Day breaks: 60s of discussion, then the vote starts by itself.
+    if (_winnerSide == null) _startDiscussionTimer();
   }
 
 
@@ -234,6 +316,7 @@ class _MafiaGameState extends State<MafiaGame> {
   }
 
   void _tallyDayVotes() {
+    _cancelPhaseTimer();
     final counts = <String, int>{};
     for (final v in _dayVotes.values) {
       counts[v] = (counts[v] ?? 0) + 1;
@@ -814,15 +897,31 @@ class _MafiaGameState extends State<MafiaGame> {
             textAlign: TextAlign.center,
             style: flatCairo(fontSize: 14, color: FlatColors.ink.withValues(alpha: 0.75)),
           ),
+          if (_inDiscussion) ...[
+            const SizedBox(height: 12),
+            Container(
+              padding: const EdgeInsets.symmetric(
+                  horizontal: 16, vertical: 8),
+              decoration: BoxDecoration(
+                color: FlatColors.tilePastels[4],
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Text(
+                '⏱️ وقت المناقشة: $_phaseSecondsLeft ث',
+                style: flatCairo(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w900,
+                  color: FlatColors.ink,
+                ),
+              ),
+            ),
+          ],
           const SizedBox(height: 12),
           FunkyButton(
             label: 'ابدأ التصويت ⚖️',
             accent: FunkyColors.amber,
             icon: Icons.how_to_vote_rounded,
-            onPressed: () => setState(() {
-              _voteIndex = 0;
-              _dayVoteStarted = true;
-            }),
+            onPressed: _startVotePhase,
           ),
         ],
       );
@@ -855,6 +954,20 @@ class _MafiaGameState extends State<MafiaGame> {
             color: FlatColors.ink,
           ),
         ),
+        if (_inVote) ...[
+          const SizedBox(height: 8),
+          Text(
+            '⏱️ باقي $_phaseSecondsLeft ث للتصويت',
+            textAlign: TextAlign.center,
+            style: flatCairo(
+              fontSize: 15,
+              fontWeight: FontWeight.bold,
+              color: _phaseSecondsLeft <= 5
+                  ? FlatColors.mafia
+                  : FlatColors.ink.withValues(alpha: 0.75),
+            ),
+          ),
+        ],
         const SizedBox(height: 16),
         Expanded(
           child: ListView.separated(

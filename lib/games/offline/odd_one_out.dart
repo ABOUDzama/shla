@@ -51,6 +51,9 @@ class _OddOneOutState extends State<OddOneOut> {
   int timeLeft = 10;
   Timer? _timer;
   bool isGameOver = false;
+  // Correct-answer score + persisted best (SettingsService highscore).
+  int _score = 0;
+  int _bestScore = 0;
   final List<String> _aiHistory = [];
 
   late List<String> _shuffledItems;
@@ -58,7 +61,20 @@ class _OddOneOutState extends State<OddOneOut> {
   @override
   void initState() {
     super.initState();
+    _loadBest();
     _loadGameData();
+  }
+
+  Future<void> _loadBest() async {
+    final best = await SettingsService.getHighScore('odd_one_out');
+    if (mounted) setState(() => _bestScore = best);
+  }
+
+  void _saveBest() {
+    if (_score > _bestScore) {
+      _bestScore = _score;
+      SettingsService.setHighScore('odd_one_out', _score);
+    }
   }
 
   @override
@@ -147,6 +163,7 @@ class _OddOneOutState extends State<OddOneOut> {
       lives--;
       if (lives <= 0) isGameOver = true;
     });
+    if (isGameOver) _saveBest();
   }
 
   void _generateAiContent() async {
@@ -188,6 +205,7 @@ class _OddOneOutState extends State<OddOneOut> {
           selectedAnswer = null;
           answered = false;
           lives = 3;
+          _score = 0;
           isGameOver = false;
           _prepareQuestion();
         });
@@ -227,8 +245,10 @@ class _OddOneOutState extends State<OddOneOut> {
         if (lives <= 0) isGameOver = true;
       } else {
         AudioService.playSuccess();
+        _score++;
       }
     });
+    if (isGameOver) _saveBest();
   }
 
   void nextQuestion() {
@@ -252,6 +272,7 @@ class _OddOneOutState extends State<OddOneOut> {
   void _restartGame() {
     setState(() {
       lives = 3;
+      _score = 0;
       isGameOver = false;
       _pointer = 0;
       _shuffledIndices.shuffle();
@@ -321,6 +342,24 @@ class _OddOneOutState extends State<OddOneOut> {
                             size: 28,
                           );
                         }),
+                      ),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 6,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.black26,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Text(
+                          '⭐ $_score',
+                          style: flatCairo(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                            color: FlatColors.ink,
+                          ),
+                        ),
                       ),
                       Container(
                         padding: const EdgeInsets.symmetric(
@@ -563,6 +602,23 @@ class _OddOneOutState extends State<OddOneOut> {
                           fontSize: 32,
                           fontWeight: FontWeight.bold,
                           color: Colors.white,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      Text(
+                        'أجبت صح $_score',
+                        style: flatCairo(
+                          fontSize: 24,
+                          fontWeight: FontWeight.w900,
+                          color: FlatColors.day,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        'أفضل نتيجة: $_bestScore',
+                        style: flatCairo(
+                          fontSize: 16,
+                          color: Colors.white70,
                         ),
                       ),
                       const SizedBox(height: 40),

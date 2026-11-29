@@ -31,6 +31,11 @@ class _OppositeDayState extends State<OppositeDay> {
   int _secondsLeft = 5;
   Timer? _timer;
 
+  // Fixed match: 3 rounds per player, then a final winner screen.
+  static const int _roundsPerPlayer = 3;
+  int _roundsPlayed = 0;
+  bool _gameOver = false;
+
   final List<Map<String, dynamic>> _fallbackQuestions = [
     {
       'question': 'السماء لونها إيه؟',
@@ -503,6 +508,12 @@ class _OppositeDayState extends State<OppositeDay> {
 
   void _nextPlayer() {
     setState(() {
+      _roundsPlayed++;
+      if (_players.isNotEmpty &&
+          _roundsPlayed >= _players.length * _roundsPerPlayer) {
+        _gameOver = true;
+        return;
+      }
       _currentPlayerTurn = (_currentPlayerTurn + 1) % _players.length;
       _roundOver = false;
     });
@@ -590,6 +601,8 @@ class _OppositeDayState extends State<OppositeDay> {
                                   _setupDone = true;
                                   _gameActive = false;
                                   _roundOver = false;
+                                  _roundsPlayed = 0;
+                                  _gameOver = false;
                                 });
                               },
                             ),
@@ -626,6 +639,94 @@ class _OppositeDayState extends State<OppositeDay> {
                       end: const Offset(1.05, 1.05),
                       duration: 1.seconds,
                     ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    if (_gameOver) {
+      final sorted = List<Map<String, dynamic>>.from(_players)
+        ..sort(
+          (a, b) => (b['score'] as int).compareTo(a['score'] as int),
+        );
+      final winner = sorted.isNotEmpty ? sorted.first : null;
+      return OfflineGameScaffold(
+        title: '🙃 عكس العكاس',
+        backgroundColor: FunkyColors.lime,
+        showAi: false,
+        body: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text('🏆', style: flatCairo(fontSize: 80)),
+                const SizedBox(height: 12),
+                Text(
+                  'خلصت الجولات!',
+                  textAlign: TextAlign.center,
+                  style: flatCairo(
+                    fontSize: 28,
+                    fontWeight: FontWeight.w900,
+                    color: FlatColors.ink,
+                  ),
+                ),
+                if (winner != null) ...[
+                  const SizedBox(height: 12),
+                  Text(
+                    'الفايز: ${winner['name']} 🎉',
+                    textAlign: TextAlign.center,
+                    style: flatCairo(
+                      fontSize: 24,
+                      fontWeight: FontWeight.w900,
+                      color: FlatColors.mintDark,
+                    ),
+                  ),
+                ],
+                const SizedBox(height: 24),
+                ...sorted.map(
+                  (p) => Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 4),
+                    child: Text(
+                      '${p['name']}: ${p['score']} نقطة',
+                      style: flatCairo(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                        color: FlatColors.ink,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 32),
+                ElevatedButton.icon(
+                  onPressed: () => setState(() {
+                    _gameOver = false;
+                    _setupDone = false;
+                    _roundsPlayed = 0;
+                  }),
+                  icon: const Icon(Icons.refresh_rounded),
+                  label: Text(
+                    'العب تاني',
+                    style: flatCairo(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.white,
+                    foregroundColor: FunkyColors.card,
+                    elevation: 0,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 40,
+                      vertical: 16,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                  ),
+                ),
               ],
             ),
           ),
@@ -714,6 +815,13 @@ class _OppositeDayState extends State<OppositeDay> {
                               color: FlatColors.ink,
                             ),
                           ).animate().fadeIn().scale(),
+                          Text(
+                            'الجولة ${_roundsPlayed + 1} من ${_players.length * _roundsPerPlayer}',
+                            style: flatCairo(
+                              fontSize: 14,
+                              color: FlatColors.ink.withValues(alpha: 0.6),
+                            ),
+                          ),
                           const SizedBox(height: 30),
                           ElevatedButton(
                                 onPressed: generateNew,

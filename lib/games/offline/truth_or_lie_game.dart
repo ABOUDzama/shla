@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import '../../widgets/game_intro_widget.dart';
 import '../../widgets/offline_game_scaffold.dart';
+import '../../screens/global_player_selection_screen.dart';
 import '../../services/ai_service.dart';
 import '../../services/settings_service.dart';
 import '../../services/raw_data_manager.dart';
@@ -36,6 +37,14 @@ class _TruthOrLieGameState extends State<TruthOrLieGame> {
   bool _showIntro = true;
   List<Map<String, dynamic>> _currentData = [];
   final List<String> _aiHistory = [];
+
+  // Per-player scores, 10 facts per match, then a final leaderboard.
+  static const int _matchFacts = 10;
+  final List<Map<String, dynamic>> _players = [];
+  int _currentPlayer = 0;
+  bool _setupDone = false;
+  int _factsAnswered = 0;
+  bool _matchOver = false;
 
   void _generateAiContent() async {
     if (!SettingsService.isAiEnabled) return;
@@ -182,6 +191,10 @@ class _TruthOrLieGameState extends State<TruthOrLieGame> {
       _displayedText = _currentData[actualIndex]['statement'];
       _showExplanation = true;
       _isCorrect = (userSaidTruth == isActuallyTrue);
+      if (_isCorrect! && _players.isNotEmpty) {
+        _players[_currentPlayer]['score'] =
+            (_players[_currentPlayer]['score'] as int) + 1;
+      }
     });
     if (_isCorrect!) {
       AudioService.playSuccess();
@@ -192,6 +205,14 @@ class _TruthOrLieGameState extends State<TruthOrLieGame> {
 
   void _nextQuestion() {
     setState(() {
+      _factsAnswered++;
+      if (_factsAnswered >= _matchFacts) {
+        _matchOver = true;
+        return;
+      }
+      if (_players.isNotEmpty) {
+        _currentPlayer = (_currentPlayer + 1) % _players.length;
+      }
       _currentIndex++;
       if (_currentIndex >= _shuffledIndices.length) {
         _currentIndex = 0;
@@ -201,7 +222,7 @@ class _TruthOrLieGameState extends State<TruthOrLieGame> {
       _isCorrect = null;
     });
     AudioService.playClick();
-    _startTextAnimation();
+    if (!_matchOver) _startTextAnimation();
   }
 
   @override
@@ -232,6 +253,180 @@ class _TruthOrLieGameState extends State<TruthOrLieGame> {
       );
     }
 
+    if (!_setupDone) {
+      return OfflineGameScaffold(
+        title: '🤔 حقيقة أو هبد',
+        backgroundColor: FunkyColors.cyan,
+        showAi: false,
+        body: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Text('🤥', style: TextStyle(fontSize: 80)),
+                const SizedBox(height: 16),
+                Text(
+                  'مين اللي هيلعب؟',
+                  style: flatCairo(
+                    fontSize: 28,
+                    fontWeight: FontWeight.w900,
+                    color: FlatColors.ink,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'كل واحد يخمّن في دوره، والصح ياخد نقطة!\n10 حقائق وبعدين نعرف الفايز 🏆',
+                  textAlign: TextAlign.center,
+                  style: flatCairo(
+                    fontSize: 15,
+                    color: FlatColors.ink.withValues(alpha: 0.75),
+                  ),
+                ),
+                const SizedBox(height: 40),
+                ElevatedButton.icon(
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => GlobalPlayerSelectionScreen(
+                          gameTitle: 'حقيقة أو هبد',
+                          minPlayers: 2,
+                          onStartGame: (ctx, selectedPlayers) {
+                            Navigator.pop(ctx);
+                            setState(() {
+                              _players.clear();
+                              _players.addAll(
+                                selectedPlayers.map(
+                                  (name) => {'name': name, 'score': 0},
+                                ),
+                              );
+                              _currentPlayer = 0;
+                              _factsAnswered = 0;
+                              _matchOver = false;
+                              _setupDone = true;
+                            });
+                          },
+                        ),
+                      ),
+                    );
+                  },
+                  icon: const Icon(Icons.people_alt, size: 28),
+                  label: Text(
+                    'اختار شلتك وابدأ!',
+                    style: flatCairo(
+                      fontSize: 22,
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.white,
+                    foregroundColor: FlatColors.ink,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 40,
+                      vertical: 20,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(30),
+                    ),
+                    elevation: 0,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    if (_matchOver) {
+      final sorted = List<Map<String, dynamic>>.from(_players)
+        ..sort(
+          (a, b) => (b['score'] as int).compareTo(a['score'] as int),
+        );
+      final winner = sorted.isNotEmpty ? sorted.first : null;
+      return OfflineGameScaffold(
+        title: '🤔 حقيقة أو هبد',
+        backgroundColor: FunkyColors.cyan,
+        showAi: false,
+        body: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text('🏆', style: flatCairo(fontSize: 80)),
+                const SizedBox(height: 12),
+                Text(
+                  'خلصت الـ 10 حقائق!',
+                  textAlign: TextAlign.center,
+                  style: flatCairo(
+                    fontSize: 28,
+                    fontWeight: FontWeight.w900,
+                    color: FlatColors.ink,
+                  ),
+                ),
+                if (winner != null) ...[
+                  const SizedBox(height: 12),
+                  Text(
+                    'الفايز: ${winner['name']} 🎉',
+                    textAlign: TextAlign.center,
+                    style: flatCairo(
+                      fontSize: 24,
+                      fontWeight: FontWeight.w900,
+                      color: FlatColors.mintDark,
+                    ),
+                  ),
+                ],
+                const SizedBox(height: 24),
+                ...sorted.map(
+                  (p) => Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 4),
+                    child: Text(
+                      '${p['name']}: ${p['score']} نقطة',
+                      style: flatCairo(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                        color: FlatColors.ink,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 32),
+                ElevatedButton.icon(
+                  onPressed: () => setState(() {
+                    _matchOver = false;
+                    _setupDone = false;
+                    _factsAnswered = 0;
+                  }),
+                  icon: const Icon(Icons.refresh_rounded),
+                  label: Text(
+                    'العب تاني',
+                    style: flatCairo(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: FlatColors.tilePastels[2],
+                    foregroundColor: FlatColors.ink,
+                    elevation: 0,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 40,
+                      vertical: 16,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
     final actualIndex = _shuffledIndices[_currentIndex];
     final currentFact = _currentData[actualIndex];
 
@@ -245,6 +440,55 @@ class _TruthOrLieGameState extends State<TruthOrLieGame> {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
+              // Live scoreboard + turn + progress.
+              if (_players.isNotEmpty) ...[
+                Text(
+                  'دور: ${_players[_currentPlayer]['name']} • حقيقة ${_factsAnswered + 1} من $_matchFacts',
+                  textAlign: TextAlign.center,
+                  style: flatCairo(
+                    fontSize: 15,
+                    fontWeight: FontWeight.bold,
+                    color: FlatColors.ink.withValues(alpha: 0.75),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Wrap(
+                  alignment: WrapAlignment.center,
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: _players.asMap().entries.map((entry) {
+                    final i = entry.key;
+                    final p = entry.value;
+                    final isActive = i == _currentPlayer;
+                    return Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 6,
+                      ),
+                      decoration: BoxDecoration(
+                        color: isActive
+                            ? Colors.white
+                            : Colors.white.withValues(alpha: 0.55),
+                        borderRadius: BorderRadius.circular(20),
+                        border: isActive
+                            ? Border.all(color: FlatColors.mintDark, width: 2)
+                            : null,
+                      ),
+                      child: Text(
+                        '${p['name']}: ${p['score']} ⭐',
+                        style: flatCairo(
+                          fontSize: 13,
+                          fontWeight: isActive
+                              ? FontWeight.w900
+                              : FontWeight.bold,
+                          color: FlatColors.ink,
+                        ),
+                      ),
+                    );
+                  }).toList(),
+                ),
+                const SizedBox(height: 16),
+              ],
               // Emoji Icon
               Container(
                 width: 120,

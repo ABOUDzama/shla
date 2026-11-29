@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../screens/global_player_selection_screen.dart';
 import '../../widgets/offline_game_scaffold.dart';
@@ -241,6 +242,18 @@ class _WordStoryGameState extends State<WordStoryGame> {
               ),
             ),
             const SizedBox(height: 16),
+            FunkyButton(
+              label: 'نسخ القصة 📋',
+              accent: FunkyColors.mint,
+              icon: Icons.copy_rounded,
+              onPressed: () {
+                Clipboard.setData(ClipboardData(text: story));
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('اتنسخت القصة! 📋')),
+                );
+              },
+            ),
+            const SizedBox(height: 12),
             FunkyButton(
               label: 'قصة جديدة',
               accent: FunkyColors.amber,
