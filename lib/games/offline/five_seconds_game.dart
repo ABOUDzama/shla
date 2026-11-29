@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import '../../widgets/offline_game_scaffold.dart';
+import '../../screens/global_player_selection_screen.dart';
 import '../../services/raw_data_manager.dart';
 import '../../services/score_service.dart';
 import '../../data/five_seconds_data.dart';
@@ -36,6 +37,11 @@ class _FiveSecondsGameState extends State<FiveSecondsGame> {
   bool showAnswer = false;
   bool isQuestionRevealed = false; // New flag for fair play
   final List<String> _aiHistory = [];
+
+  // Players: the point goes to whoever's turn it is.
+  final List<Map<String, dynamic>> _players = [];
+  int _currentPlayer = 0;
+  bool _setupDone = false;
 
   void _generateAiQuestions() async {
     if (!SettingsService.isAiEnabled) return;
@@ -181,6 +187,10 @@ class _FiveSecondsGameState extends State<FiveSecondsGame> {
       isQuestionRevealed = false; // HIDE FOR NEXT
       timeLeft = 5;
       isTimerRunning = false;
+      // Rotate to the next player.
+      if (_players.isNotEmpty) {
+        _currentPlayer = (_currentPlayer + 1) % _players.length;
+      }
     });
     timer?.cancel();
   }
@@ -219,6 +229,91 @@ class _FiveSecondsGameState extends State<FiveSecondsGame> {
       );
     }
 
+    if (!_setupDone) {
+      return OfflineGameScaffold(
+        title: '⏱️ تحدي الـ ٥ ثواني',
+        backgroundColor: FunkyColors.magenta,
+        showAi: false,
+        body: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Text('⏱️', style: TextStyle(fontSize: 80)),
+                const SizedBox(height: 16),
+                Text(
+                  'مين اللي هيلعب؟',
+                  style: flatCairo(
+                    fontSize: 28,
+                    fontWeight: FontWeight.w900,
+                    color: FlatColors.ink,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'كل واحد ياخد دوره، واللي يجاوب صح ياخد نقطة!',
+                  textAlign: TextAlign.center,
+                  style: flatCairo(
+                    fontSize: 15,
+                    color: FlatColors.ink.withValues(alpha: 0.75),
+                  ),
+                ),
+                const SizedBox(height: 40),
+                ElevatedButton.icon(
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => GlobalPlayerSelectionScreen(
+                          gameTitle: 'تحدي الـ ٥ ثواني',
+                          minPlayers: 2,
+                          onStartGame: (ctx, selectedPlayers) {
+                            Navigator.pop(ctx);
+                            ScoreService().setPlayers(selectedPlayers);
+                            setState(() {
+                              _players.clear();
+                              _players.addAll(
+                                selectedPlayers.map(
+                                  (name) => {'name': name, 'score': 0},
+                                ),
+                              );
+                              _currentPlayer = 0;
+                              _setupDone = true;
+                            });
+                          },
+                        ),
+                      ),
+                    );
+                  },
+                  icon: const Icon(Icons.people_alt, size: 28),
+                  label: Text(
+                    'اختار شلتك وابدأ!',
+                    style: flatCairo(
+                      fontSize: 22,
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.white,
+                    foregroundColor: Colors.pink,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 40,
+                      vertical: 20,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(30),
+                    ),
+                    elevation: 0,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
     final currentQuestion = questions[currentQuestionIndex];
     return OfflineGameScaffold(
       title: '⏱️ تحدي الـ ٥ ثواني',
@@ -227,6 +322,59 @@ class _FiveSecondsGameState extends State<FiveSecondsGame> {
       body: SafeArea(
           child: Column(
             children: [
+              // Live scoreboard + current turn.
+              if (_players.isNotEmpty) ...[
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                  child: Text(
+                    'دور: ${_players[_currentPlayer]['name']}',
+                    style: flatCairo(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w900,
+                      color: FlatColors.ink,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: _players.asMap().entries.map((entry) {
+                      final i = entry.key;
+                      final p = entry.value;
+                      final isActive = i == _currentPlayer;
+                      return Container(
+                        margin: const EdgeInsets.only(left: 8),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 8,
+                        ),
+                        decoration: BoxDecoration(
+                          color: isActive
+                              ? Colors.white
+                              : Colors.white.withValues(alpha: 0.55),
+                          borderRadius: BorderRadius.circular(20),
+                          border: isActive
+                              ? Border.all(color: Colors.pink, width: 2)
+                              : null,
+                        ),
+                        child: Text(
+                          '${p['name']}: ${p['score']} ⭐',
+                          style: flatCairo(
+                            fontSize: 14,
+                            fontWeight: isActive
+                                ? FontWeight.w900
+                                : FontWeight.bold,
+                            color: FlatColors.ink,
+                          ),
+                        ),
+                      );
+                    }).toList(),
+                  ),
+                ),
+              ],
               Expanded(
                 child: Center(
                   child: SingleChildScrollView(
@@ -428,9 +576,14 @@ class _FiveSecondsGameState extends State<FiveSecondsGame> {
           width: double.infinity,
           child: ElevatedButton.icon(
             onPressed: () {
-              final scoreService = ScoreService();
-              if (scoreService.players.isNotEmpty) {
-                scoreService.addScore(scoreService.players[0].name, 1);
+              // The point goes to whoever's turn it is — not players[0].
+              if (_players.isNotEmpty) {
+                final name = _players[_currentPlayer]['name'] as String;
+                setState(() {
+                  _players[_currentPlayer]['score'] =
+                      (_players[_currentPlayer]['score'] as int) + 1;
+                });
+                ScoreService().addScore(name, 1);
               }
               timer?.cancel();
               AudioService.playSuccess();

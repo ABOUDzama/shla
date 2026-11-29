@@ -7,6 +7,7 @@ import '../../widgets/offline_game_scaffold.dart';
 import '../../widgets/game_intro_widget.dart';
 import '../../theme/funky_theme.dart';
 import '../../theme/flat_theme.dart';
+import '../../services/audio_service.dart';
 
 /// لو خيروك (Would You Rather): a party conversation game for gatherings.
 /// The group sees a question with two options; every player votes secretly
@@ -98,6 +99,7 @@ class _WouldRatherGameState extends State<WouldRatherGame> {
   }
 
   void _castVote(int pick) {
+    AudioService.playClick();
     _votes[_names[_voterIndex]] = pick;
     setState(() {
       _gateOpen = false;
@@ -107,6 +109,7 @@ class _WouldRatherGameState extends State<WouldRatherGame> {
         _revealed = true;
       }
     });
+    if (_revealed) AudioService.playSuccess();
   }
 
   @override

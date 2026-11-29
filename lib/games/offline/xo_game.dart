@@ -5,6 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../../widgets/offline_game_scaffold.dart';
 import '../../services/score_service.dart';
 import '../../services/socket_service.dart';
+import '../../services/audio_service.dart';
 import '../../widgets/game_intro_widget.dart';
 import '../../theme/funky_theme.dart';
 import '../../theme/flat_theme.dart';
@@ -60,7 +61,14 @@ class _TicTacToeGameState extends State<TicTacToeGame> {
 
   void _onGameMove(dynamic data) {
     if (!mounted) return;
-    int index = data['index'];
+    final move = (data is Map && data['moveData'] != null)
+        ? Map<String, dynamic>.from(data['moveData'])
+        : (data is Map
+              ? Map<String, dynamic>.from(data)
+              : <String, dynamic>{});
+    final raw = move['index'];
+    final index = raw is int ? raw : int.tryParse(raw?.toString() ?? '');
+    if (index == null || index < 0 || index > 8) return;
     setState(() {
       board[index] = isXTurn ? 'X' : 'O';
       isXTurn = !isXTurn;
@@ -81,6 +89,7 @@ class _TicTacToeGameState extends State<TicTacToeGame> {
       if (!myTurn) return;
     }
 
+    AudioService.playClick();
     setState(() {
       board[index] = isXTurn ? 'X' : 'O';
       isXTurn = !isXTurn;
@@ -110,6 +119,7 @@ class _TicTacToeGameState extends State<TicTacToeGame> {
           winner = board[line[0]];
           winningLine = line;
         });
+        AudioService.playWinVoice();
 
         // Award points in ScoreService
         final scoreService = ScoreService();
@@ -129,6 +139,7 @@ class _TicTacToeGameState extends State<TicTacToeGame> {
       setState(() {
         isDraw = true;
       });
+      AudioService.playFailure();
     }
   }
 

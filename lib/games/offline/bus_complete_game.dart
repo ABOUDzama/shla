@@ -140,6 +140,9 @@ class _BusCompleteGameState extends State<BusCompleteGame> {
   }
 
   void _startTurn() {
+    for (final c in _fieldCtrls.values) {
+      c.dispose();
+    }
     _fieldCtrls.clear();
     for (final c in _categories) {
       _fieldCtrls[c] = TextEditingController();
@@ -542,7 +545,7 @@ class _BusCompleteGameState extends State<BusCompleteGame> {
     final counts = <String, int>{};
     for (final p in players) {
       final raw = _answers[p]?[cat] ?? '';
-      final norm = BusCompleteGame.normalize(raw).toLowerCase();
+      final norm = BusCompleteGame.normalizeForCompare(raw).toLowerCase();
       normalized[p] = norm;
       if (norm.isNotEmpty && BusCompleteGame.startsWithLetter(raw, _letter)) {
         counts[norm] = (counts[norm] ?? 0) + 1;

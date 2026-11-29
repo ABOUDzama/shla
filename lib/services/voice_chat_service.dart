@@ -124,6 +124,10 @@ class VoiceChatService {
         _lastError = 'تم رفض تصريح المايكروفون';
         _errorController.add(_lastError);
         debugPrint('WebRTC: Permission denied. Aborting init.');
+        // Voice chat never started, so restore game sounds: without this,
+        // setCommunicationMode(true) above would mute every game sound
+        // for the whole room session.
+        AudioService.setCommunicationMode(false);
         return;
       }
     } else if (kIsWeb) {
@@ -169,6 +173,8 @@ class VoiceChatService {
         _errorController.add(_lastError);
         debugPrint('WebRTC: ERROR - No audio tracks in stream');
         _isInitialized = false;
+        // No voice chat: restore game sounds (see permission-denied path).
+        AudioService.setCommunicationMode(false);
         return;
       }
 
@@ -235,6 +241,9 @@ class VoiceChatService {
       _lastError = 'خطأ في تشغيل الصوت: ${e.toString()}';
       _errorController.add(_lastError);
       _isInitialized = false;
+      // Voice chat failed to start: restore game sounds instead of
+      // leaving them muted until the room is disposed.
+      AudioService.setCommunicationMode(false);
     }
   }
 
@@ -558,8 +567,12 @@ class VoiceChatService {
 
   Future<void> playTestBeep() async {
     try {
-      // Small beep sound to verify speaker
-      await _testPlayer.play(AssetSource('sounds/message_received.mp3'));
+      // Small beep sound to verify speaker. Previously used
+      // 'sounds/message_received.mp3', which does not exist in the repo
+      // (no .mp3 files at all); use the existing short click sound.
+      // Deliberately bypasses AudioService/settings: this is a speaker
+      // diagnostic, so it must sound even when game sounds are muted.
+      await _testPlayer.play(AssetSource('sounds/click.wav'));
     } catch (e) {
       debugPrint('WebRTC: Test beep failed: $e');
     }

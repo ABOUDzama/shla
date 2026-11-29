@@ -322,6 +322,11 @@ class _CharadesGameState extends State<CharadesGame> {
   bool _started = false;
   final _rand = Random();
 
+  // Fixed match: each player acts twice, then a final winner screen.
+  static const int _roundsPerPlayer = 2;
+  int _roundsPlayed = 0;
+  bool _matchOver = false;
+
   @override
   void initState() {
     super.initState();
@@ -372,14 +377,22 @@ class _CharadesGameState extends State<CharadesGame> {
   void _startRound() {
     if (_selectedCategories.isEmpty) return;
 
+    // Match cap reached (e.g. single player pressing "العب تاني").
+    if (_players.isNotEmpty &&
+        _roundsPlayed >= _players.length * _roundsPerPlayer) {
+      setState(() => _matchOver = true);
+      return;
+    }
+
     if (_shuffledWords.isEmpty) {
       for (String cat in _selectedCategories) {
         if (categoryWords.containsKey(cat)) {
           _shuffledWords.addAll(categoryWords[cat]!);
         }
       }
-      _shuffledWords.shuffle(_rand);
     }
+    // Reshuffle every round so each round starts with different words.
+    _shuffledWords.shuffle(_rand);
 
     if (_shuffledWords.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -409,8 +422,9 @@ class _CharadesGameState extends State<CharadesGame> {
           _roundOver = true;
         });
         if (_players.isNotEmpty) {
-          _players[_currentPlayer] =
-              '${_players[_currentPlayer].split('|').first}|$_correct';
+          final parts = _players[_currentPlayer].split('|');
+          final prev = parts.length > 1 ? int.tryParse(parts[1]) ?? 0 : 0;
+          _players[_currentPlayer] = '${parts.first}|${prev + _correct}';
         }
         AudioService.playFailure();
       } else {
@@ -437,6 +451,12 @@ class _CharadesGameState extends State<CharadesGame> {
   void _nextPlayer() {
     _timer?.cancel();
     setState(() {
+      _roundsPlayed++;
+      if (_players.isNotEmpty &&
+          _roundsPlayed >= _players.length * _roundsPerPlayer) {
+        _matchOver = true;
+        return;
+      }
       _currentPlayer = (_currentPlayer + 1) % _players.length.clamp(1, 99);
       _roundOver = false;
       _active = false;
@@ -590,6 +610,8 @@ class _CharadesGameState extends State<CharadesGame> {
                                             );
                                             _currentPlayer = 0;
                                             _started = true;
+                                            _roundsPlayed = 0;
+                                            _matchOver = false;
                                             
                                             // تهيئة الكلمات وتوزيعه مرة واحدة لكل اللعبة
                                             _shuffledWords = [];
@@ -638,6 +660,92 @@ class _CharadesGameState extends State<CharadesGame> {
                       end: const Offset(1.05, 1.05),
                       duration: 1.seconds,
                     ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    if (_matchOver) {
+      final sorted = List<String>.from(_players)
+        ..sort((a, b) => _playerScore(b).compareTo(_playerScore(a)));
+      final winner = sorted.isNotEmpty ? _playerName(sorted.first) : '';
+      return OfflineGameScaffold(
+        title: '🎭 تمثيل صامت',
+        backgroundColor: FunkyColors.violet,
+        showAi: false,
+        body: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text('🏆', style: flatCairo(fontSize: 80)),
+                const SizedBox(height: 12),
+                Text(
+                  'خلصت الجولات!',
+                  textAlign: TextAlign.center,
+                  style: flatCairo(
+                    fontSize: 28,
+                    fontWeight: FontWeight.w900,
+                    color: FlatColors.ink,
+                  ),
+                ),
+                if (winner.isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  Text(
+                    'الفايز: $winner 🎉',
+                    textAlign: TextAlign.center,
+                    style: flatCairo(
+                      fontSize: 24,
+                      fontWeight: FontWeight.w900,
+                      color: FlatColors.mintDark,
+                    ),
+                  ),
+                ],
+                const SizedBox(height: 24),
+                ...sorted.map(
+                  (p) => Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 4),
+                    child: Text(
+                      '${_playerName(p)}: ${_playerScore(p)} ✅',
+                      style: flatCairo(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                        color: FlatColors.ink,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 32),
+                ElevatedButton.icon(
+                  onPressed: () => setState(() {
+                    _matchOver = false;
+                    _started = false;
+                    _roundsPlayed = 0;
+                  }),
+                  icon: const Icon(Icons.refresh_rounded),
+                  label: Text(
+                    'العب تاني',
+                    style: flatCairo(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: FlatColors.tilePastels[1],
+                    foregroundColor: FlatColors.ink,
+                    elevation: 0,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 40,
+                      vertical: 16,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                  ),
+                ),
               ],
             ),
           ),
@@ -698,6 +806,14 @@ class _CharadesGameState extends State<CharadesGame> {
                             fontSize: 22,
                             color: FlatColors.ink,
                             fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      if (_players.isNotEmpty)
+                        Text(
+                          'الجولة ${_roundsPlayed + 1} من ${_players.length * _roundsPerPlayer}',
+                          style: flatCairo(
+                            fontSize: 14,
+                            color: FlatColors.ink.withValues(alpha: 0.6),
                           ),
                         ),
                       const SizedBox(height: 12),

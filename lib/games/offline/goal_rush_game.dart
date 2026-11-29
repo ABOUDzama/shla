@@ -78,7 +78,12 @@ class _GoalRushGameState extends State<GoalRushGame> {
     _ticker = Timer.periodic(const Duration(milliseconds: 16), (_) {
       if (!mounted) return;
       setState(() {
+        final goalsBefore =
+            _match.scores.fold(0, (a, b) => a + b) + _match.practiceGoals;
         _match.step(0.016);
+        final goalsAfter =
+            _match.scores.fold(0, (a, b) => a + b) + _match.practiceGoals;
+        if (goalsAfter > goalsBefore) ArcadeJuice.score();
         if (_match.over) {
           _ticker?.cancel();
           _phase = _Phase.over;

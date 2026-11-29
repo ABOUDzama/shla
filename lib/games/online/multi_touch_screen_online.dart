@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'dart:async';
 import 'dart:math';
 import '../../services/socket_service.dart';
+import '../../services/audio_service.dart';
 import '../../widgets/base_game_scaffold.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -31,6 +32,7 @@ class _MultiTouchScreenOnlineState extends State<MultiTouchScreenOnline> {
   bool showResult = false;
   String? selectedId;
   int _countdown = 0;
+  Timer? _countdownTimer;
   final Random _random = Random();
 
   @override
@@ -45,29 +47,42 @@ class _MultiTouchScreenOnlineState extends State<MultiTouchScreenOnline> {
 
   void _onGameMove(dynamic data) {
     if (!mounted) return;
-    
+
     final Map<String, dynamic> move = (data is Map && data['moveData'] != null)
         ? Map<String, dynamic>.from(data['moveData'])
         : Map<String, dynamic>.from(data);
 
+    if (move['gameName'] != 'multi_touch') return;
+
     final type = move['type'];
-    
+
     setState(() {
       if (type == 'touch_update') {
-        touches[move['id'].toString()] = Offset(move['dx'].toDouble(), move['dy'].toDouble());
+        // Coordinates arrive normalised (0..1); scale to this screen.
+        final dx = (move['dx'] as num?)?.toDouble();
+        final dy = (move['dy'] as num?)?.toDouble();
+        final id = move['id']?.toString();
+        if (dx != null && dy != null && id != null) {
+          final size = MediaQuery.of(context).size;
+          touches[id] = Offset(dx * size.width, dy * size.height);
+        }
       } else if (type == 'touch_remove') {
-        touches.remove(move['id'].toString());
+        final id = move['id']?.toString();
+        if (id != null) touches.remove(id);
       } else if (type == 'start_selection') {
         isSelecting = true;
         showResult = false;
         selectedId = null;
-        _countdown = move['countdown'] ?? 3;
+        _countdown = (move['countdown'] as num?)?.toInt() ?? 3;
+        AudioService.playTick();
       } else if (type == 'countdown_tick') {
-        _countdown = move['countdown'];
+        _countdown = (move['countdown'] as num?)?.toInt() ?? _countdown;
+        AudioService.playTick();
       } else if (type == 'result_revealed') {
         isSelecting = false;
         showResult = true;
-        selectedId = move['winnerId'];
+        selectedId = move['winnerId']?.toString();
+        AudioService.playSuccess();
       } else if (type == 'reset_game') {
         isSelecting = false;
         showResult = false;
@@ -78,15 +93,23 @@ class _MultiTouchScreenOnlineState extends State<MultiTouchScreenOnline> {
   }
 
   void _emitStart() {
-    if (touches.length < 2) return;
-    
+    if (!widget.isHost || touches.length < 2) return;
+
+    final startData = {
+      'gameName': 'multi_touch',
+      'type': 'start_selection',
+      'countdown': 3,
+    };
     SocketService().socket.emit('game_move', {
       'roomCode': widget.roomCode,
-      'moveData': {'type': 'start_selection', 'countdown': 3}
+      'moveData': startData,
     });
+    // Apply locally too: the host's own UI must not depend on a server echo.
+    _onGameMove({'moveData': startData});
 
     int count = 3;
-    Timer.periodic(const Duration(seconds: 1), (timer) {
+    _countdownTimer?.cancel();
+    _countdownTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
       if (!mounted) {
         timer.cancel();
         return;
@@ -96,10 +119,16 @@ class _MultiTouchScreenOnlineState extends State<MultiTouchScreenOnline> {
         timer.cancel();
         _emitResult();
       } else {
+        final tickData = {
+          'gameName': 'multi_touch',
+          'type': 'countdown_tick',
+          'countdown': count,
+        };
         SocketService().socket.emit('game_move', {
           'roomCode': widget.roomCode,
-          'moveData': {'type': 'countdown_tick', 'countdown': count}
+          'moveData': tickData,
         });
+        _onGameMove({'moveData': tickData});
       }
     });
   }
@@ -108,22 +137,31 @@ class _MultiTouchScreenOnlineState extends State<MultiTouchScreenOnline> {
     if (touches.isEmpty) return;
     final keys = touches.keys.toList();
     final winner = keys[_random.nextInt(keys.length)];
-    
+
+    final resultData = {
+      'gameName': 'multi_touch',
+      'type': 'result_revealed',
+      'winnerId': winner,
+    };
     SocketService().socket.emit('game_move', {
       'roomCode': widget.roomCode,
-      'moveData': {'type': 'result_revealed', 'winnerId': winner}
+      'moveData': resultData,
     });
+    _onGameMove({'moveData': resultData});
   }
 
   void _emitReset() {
+    final resetData = {'gameName': 'multi_touch', 'type': 'reset_game'};
     SocketService().socket.emit('game_move', {
       'roomCode': widget.roomCode,
-      'moveData': {'type': 'reset_game'}
+      'moveData': resetData,
     });
+    _onGameMove({'moveData': resetData});
   }
 
   @override
   void dispose() {
+    _countdownTimer?.cancel();
     SocketService().socket.off('game_move', _onGameMove);
     super.dispose();
   }
@@ -222,16 +260,22 @@ class _MultiTouchScreenOnlineState extends State<MultiTouchScreenOnline> {
 
   void _updateTouch(Offset pos, int pointer) {
     if (isSelecting || showResult) return;
-    
+
     final id = "${SocketService().socket.id}_$pointer";
     setState(() => touches[id] = pos);
-    
+
+    // Send normalised coordinates so touch indicators land in the same
+    // relative spot on other players' screens.
+    final size = MediaQuery.of(context).size;
+    final nx = size.width > 0 ? pos.dx / size.width : 0.0;
+    final ny = size.height > 0 ? pos.dy / size.height : 0.0;
     SocketService().socket.emit('game_move', {
       'roomCode': widget.roomCode,
       'moveData': {
+        'gameName': 'multi_touch',
         'type': 'touch_update',
-        'dx': pos.dx,
-        'dy': pos.dy,
+        'dx': nx,
+        'dy': ny,
         'id': id,
       }
     });
@@ -246,6 +290,7 @@ class _MultiTouchScreenOnlineState extends State<MultiTouchScreenOnline> {
     SocketService().socket.emit('game_move', {
       'roomCode': widget.roomCode,
       'moveData': {
+        'gameName': 'multi_touch',
         'type': 'touch_remove',
         'id': id,
       }

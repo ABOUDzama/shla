@@ -33,10 +33,15 @@ import '../games/offline/undercover_game.dart';
 import '../games/offline/mafia_game.dart';
 import '../games/offline/would_rather_game.dart';
 import '../games/offline/word_story_game.dart';
-import '../games/offline/code_names_game.dart';
 import '../games/offline/never_have_i_game.dart';
 import '../games/offline/proverb_game.dart';
 import '../games/offline/reaction_game.dart';
+import '../games/offline/stack_tower_game.dart';
+import '../games/offline/colour_match_game.dart';
+import '../games/offline/timing_bar_game.dart';
+import '../games/offline/pattern_memory_game.dart';
+import '../games/offline/tap_race_game.dart';
+import '../games/offline/balloon_pop_game.dart';
 import '../games/offline/snake_arena_game.dart';
 import '../games/offline/chicken_run_game.dart';
 import '../games/offline/micro_racers_game.dart';
@@ -68,6 +73,7 @@ import '../games/offline/pair_quiz_game.dart';
 import '../games/offline/codenames_game.dart';
 import '../games/offline/bluff_game.dart';
 import '../games/offline/ai_real_game.dart';
+import '../games/offline/touch_ball_game.dart';
 import '../theme/funky_theme.dart';
 
 class GameRegistry {
@@ -394,15 +400,6 @@ class GameRegistry {
       badge: 'جديد',
     ),
     GameModel(
-      title: 'الشيفرة',
-      description:
-          'فريقين وشبكة كلمات.. تلميح من كلمة واحدة وخد بالك من القاتل!',
-      icon: Icons.grid_on_rounded,
-      color: FunkyColors.violet,
-      screen: CodeNamesGame(),
-      badge: 'جديد',
-    ),
-    GameModel(
       title: 'الجاسوس',
       description: 'واحد فيكم ميعرفش المكان.. اكشفوه قبل ما يعرفه!',
       icon: Icons.person_search_rounded,
@@ -537,7 +534,7 @@ class GameRegistry {
       title: 'بلوكيد',
       description:
           'وصّل بيدقك للضلع التاني قبل الكل.. تحرك خطوة أو حط حيطة تقفل على اللي قدامك 🧱',
-      icon: Icons.grid_on,
+      icon: Icons.grid_4x4,
       color: FunkyColors.sky,
       screen: const BlocadeGameScreen(),
       badge: 'جديد',
@@ -547,7 +544,7 @@ class GameRegistry {
       title: 'فلابي الشلة',
       description:
           'دوس عشان الفرخة ترفع وتعدي من فتحات المواسير.. كل واحد رحلة واللي يعدي أكتر يكسب 🐦',
-      icon: Icons.flutter_dash,
+      icon: Icons.flight,
       color: FunkyColors.sky,
       screen: const FlappyGameScreen(),
       badge: 'جديد',
@@ -602,6 +599,75 @@ class GameRegistry {
       screen: const KoalaGameScreen(),
       badge: 'جديد',
       arcade1234: true,
+    ),
+    GameModel(
+      title: 'برج التكديس',
+      description:
+          'طوبة بتتحرك يمين وشمال.. دوس في الوقت الصح وسقّطها! الجزء اللي يطلع برّه بيتقطع، واللي يوقّع الطوبة بيطلع برّه',
+      icon: Icons.layers,
+      color: FunkyColors.coral,
+      screen: const StackTowerGame(),
+      badge: 'جديد',
+      arcade1234: true,
+    ),
+    GameModel(
+      title: 'طابِق اللون',
+      description:
+          'كلمة «أحمر» مكتوبة بالأزرق! دوس على لون الحبر مش معنى الكلمة.. ٤٥ ثانية و٣ قلوب',
+      icon: Icons.palette,
+      color: FunkyColors.pink,
+      screen: const ColourMatchGame(),
+      badge: 'جديد',
+      arcade1234: true,
+    ),
+    GameModel(
+      title: 'شريط التوقيت',
+      description:
+          'إبرة بتجري على الشريط.. أوقفها في المنطقة الذهبية! ٥ محاولات لكل لاعب وأعلى مجموع يكسب',
+      icon: Icons.speed,
+      color: FunkyColors.amber,
+      screen: const TimingBarGame(),
+      badge: 'جديد',
+      arcade1234: true,
+    ),
+    GameModel(
+      title: 'كرِّر النمط',
+      description:
+          'الشبكة بتنوّر مربعات ورا بعض.. احفظ الترتيب وكرّره! غلطة واحدة بتنهي جولتك',
+      icon: Icons.grid_3x3,
+      color: FunkyColors.violet,
+      screen: const PatternMemoryGame(),
+      badge: 'جديد',
+      arcade1234: true,
+    ),
+    GameModel(
+      title: 'سباق النقر',
+      description:
+          'دوس على ركنك بأسرع ما تقدر لمدة ١٠ ثواني! أكتر نقرات يكسب السباق، وأول واحد يكسب سباقين ياخد الماتش',
+      icon: Icons.touch_app,
+      color: FunkyColors.orange,
+      screen: const TapRaceGame(),
+      badge: 'جديد',
+      arcade1234: true,
+    ),
+    GameModel(
+      title: 'لا تفجّر البالون',
+      description:
+          'بالونة بتكبر وبتكبر.. أقفِل على أعلى رقم قبل ما تفرقع! اللي يفرقعها ياخد صفر',
+      icon: Icons.celebration,
+      color: FunkyColors.sky,
+      screen: const BalloonPopGame(),
+      badge: 'جديد',
+      arcade1234: true,
+    ),
+    GameModel(
+      title: 'كورة اللمسة',
+      description:
+          'كورة ملونة بتلف على الشاشة وبتصغّر.. اللون بيحدد صاحبها، وهو بس اللي يلمسها قبل ما تطير!',
+      icon: Icons.sports_volleyball,
+      color: FunkyColors.orange,
+      screen: const TouchBallGame(),
+      badge: 'جديد',
     ),
     // كورة الشلة (SoccerGame) removed from the playable list by user request
     // (2026-11-26 00:45); code kept in games/offline/soccer_*.dart.

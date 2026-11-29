@@ -164,6 +164,7 @@ void _startMatch(int humans, bool withBots) {
         // Stroke cap reached: hole over for this seat.
         _finishHoleForSeat(_strokeCap);
       } else if (_h.sunk) {
+        ArcadeJuice.score();
         _finishHoleForSeat(_h.strokes);
       } else if (_bots.contains(_seat)) {
         _autoPlay();
@@ -219,6 +220,7 @@ void _startMatch(int humans, bool withBots) {
     final angle = atan2(-aim.dy, -aim.dx) * 180 / pi;
     final power = (aim.distance / 200).clamp(0.05, 1.0);
     _h.shoot(angle, power);
+    ArcadeJuice.tap();
     _startTicker();
   }
 

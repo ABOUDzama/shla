@@ -85,7 +85,13 @@ void _startGame(int humans, bool withBots) {
     _ticker = Timer.periodic(const Duration(milliseconds: 33), (_) {
       if (!mounted) return;
       setState(() {
+        final batteriesBefore =
+            _match.cars.fold(0, (a, c) => a + c.batteries);
         _match.step(0.033);
+        if (_match.cars.fold(0, (a, c) => a + c.batteries) >
+            batteriesBefore) {
+          ArcadeJuice.score();
+        }
         if (_match.over) {
           _ticker?.cancel();
           _phase = _Phase.over;

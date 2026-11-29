@@ -38,6 +38,19 @@ class _QuizGameState extends State<QuizGame> {
   List<String> _players = [];
   Map<String, int> _playerScores = {};
 
+  // Fixed 10-question match with a 15s/question timer.
+  static const int _matchQuestions = 10;
+  static const int _questionSeconds = 15;
+  Timer? _questionTimer;
+  int _secondsLeft = _questionSeconds;
+  bool _matchOver = false;
+
+  @override
+  void dispose() {
+    _questionTimer?.cancel();
+    super.dispose();
+  }
+
   final Map<String, List<Map<String, String>>> _fallbackQuestions = {
     'ثقافة عامة': [
       {
@@ -421,6 +434,11 @@ class _QuizGameState extends State<QuizGame> {
 
     gameQuestions.shuffle();
 
+    // Fixed-length match: first 10 questions only.
+    if (gameQuestions.length > _matchQuestions) {
+      gameQuestions = gameQuestions.take(_matchQuestions).toList();
+    }
+
     // Mark the first question as played immediately
     if (gameQuestions.isNotEmpty) {
       PlayedHistoryService.markAsPlayed(gameQuestions[0]['question'] ?? '');
@@ -429,7 +447,31 @@ class _QuizGameState extends State<QuizGame> {
     setState(() {
       currentQuestionIndex = 0;
       showAnswer = false;
+      _matchOver = false;
       isLoadingData = false;
+    });
+    _startQuestionTimer();
+  }
+
+  void _startQuestionTimer() {
+    _questionTimer?.cancel();
+    _secondsLeft = _questionSeconds;
+    _questionTimer = Timer.periodic(const Duration(seconds: 1), (t) {
+      if (!mounted) {
+        t.cancel();
+        return;
+      }
+      if (_secondsLeft <= 1) {
+        t.cancel();
+        setState(() {
+          _secondsLeft = 0;
+          showAnswer = true;
+        });
+        AudioService.playFailure();
+      } else {
+        setState(() => _secondsLeft--);
+        AudioService.playTick();
+      }
     });
   }
 
@@ -461,6 +503,7 @@ class _QuizGameState extends State<QuizGame> {
   }
 
   void _nextQuestion() {
+    _questionTimer?.cancel();
     setState(() {
       if (currentQuestionIndex + 1 < gameQuestions.length) {
         currentQuestionIndex++;
@@ -470,14 +513,11 @@ class _QuizGameState extends State<QuizGame> {
           gameQuestions[currentQuestionIndex]['question'] ?? '',
         );
       } else {
-        gameQuestions.shuffle();
-        currentQuestionIndex = 0;
-        showAnswer = false;
-        if (gameQuestions.isNotEmpty) {
-          PlayedHistoryService.markAsPlayed(gameQuestions[0]['question'] ?? '');
-        }
+        // Match over: fixed 10 questions, no reshuffle loop.
+        _matchOver = true;
       }
     });
+    if (!_matchOver) _startQuestionTimer();
   }
 
   @override
@@ -617,6 +657,97 @@ class _QuizGameState extends State<QuizGame> {
       );
     }
 
+    if (_matchOver) {
+      final sorted = _playerScores.keys.toList()
+        ..sort(
+          (a, b) => (_playerScores[b] ?? 0).compareTo(_playerScores[a] ?? 0),
+        );
+      final winner = sorted.isNotEmpty ? sorted.first : '';
+      return OfflineGameScaffold(
+        title: 'تحدي المعرفة',
+        backgroundColor: FunkyColors.amber,
+        showAi: false,
+        body: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text('🏆', style: flatCairo(fontSize: 80)),
+                const SizedBox(height: 12),
+                Text(
+                  'خلصت الـ 10 أسئلة!',
+                  textAlign: TextAlign.center,
+                  style: flatCairo(
+                    fontSize: 28,
+                    fontWeight: FontWeight.w900,
+                    color: FlatColors.ink,
+                  ),
+                ),
+                if (winner.isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  Text(
+                    'الفايز: $winner 🎉',
+                    textAlign: TextAlign.center,
+                    style: flatCairo(
+                      fontSize: 24,
+                      fontWeight: FontWeight.w900,
+                      color: FlatColors.mintDark,
+                    ),
+                  ),
+                ],
+                const SizedBox(height: 24),
+                ...sorted.map(
+                  (p) => Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 4),
+                    child: Text(
+                      '$p: ${_playerScores[p] ?? 0} نقطة',
+                      style: flatCairo(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                        color: FlatColors.ink,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 32),
+                ElevatedButton.icon(
+                  onPressed: () {
+                    setState(() {
+                      gameStarted = false;
+                      _matchOver = false;
+                      _players.clear();
+                      _playerScores.clear();
+                    });
+                  },
+                  icon: const Icon(Icons.refresh_rounded),
+                  label: Text(
+                    'العب تاني',
+                    style: flatCairo(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: FlatColors.tilePastels[3],
+                    foregroundColor: Colors.white,
+                    elevation: 0,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 40,
+                      vertical: 16,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
     final currentQuestion = gameQuestions[currentQuestionIndex];
     final progress = (currentQuestionIndex + 1) / gameQuestions.length;
 
@@ -628,8 +759,10 @@ class _QuizGameState extends State<QuizGame> {
         IconButton(
           icon: const Icon(Icons.refresh_rounded, color: FlatColors.ink),
           onPressed: () {
+            _questionTimer?.cancel();
             setState(() {
               gameStarted = false;
+              _matchOver = false;
               _players.clear();
             });
           },
@@ -659,12 +792,52 @@ class _QuizGameState extends State<QuizGame> {
                   minHeight: 4,
                 ),
               ),
+              const SizedBox(height: 12),
+              // Per-question countdown (15s).
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(
+                    Icons.timer,
+                    size: 18,
+                    color: _secondsLeft <= 5
+                        ? FlatColors.mafia
+                        : FlatColors.ink.withValues(alpha: 0.65),
+                  ),
+                  const SizedBox(width: 4),
+                  Text(
+                    '$_secondsLeft ث',
+                    style: flatCairo(
+                      color: _secondsLeft <= 5
+                          ? FlatColors.mafia
+                          : FlatColors.ink.withValues(alpha: 0.65),
+                      fontSize: 14,
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 6),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(10),
+                child: LinearProgressIndicator(
+                  value: _secondsLeft / _questionSeconds,
+                  backgroundColor: FlatColors.border,
+                  color: _secondsLeft <= 5
+                      ? FlatColors.mafia
+                      : FlatColors.tilePastels[2],
+                  minHeight: 4,
+                ),
+              ),
               const SizedBox(height: 24),
 
               // Question Card
               GestureDetector(
                 onTap: () {
-                  if (!showAnswer) setState(() => showAnswer = true);
+                  if (!showAnswer) {
+                    _questionTimer?.cancel();
+                    setState(() => showAnswer = true);
+                  }
                 },
                 child: Container(
                   width: double.infinity,

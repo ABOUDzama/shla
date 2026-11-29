@@ -75,7 +75,7 @@ class _FirstLetterGameOnlineState extends State<FirstLetterGameOnline>
         final isMe = _currentPlayerId == SocketService().socket.id;
         _statusText = isMe
             ? 'دورك تقول كلمة! 🗣️'
-            : 'اسمع من ${_getPlayerName(_currentPlayerId!)} 👂';
+            : 'اسمع من ${_getPlayerName(_currentPlayerId ?? '')} 👂';
 
         _startTimer();
         AudioService.playTick();
@@ -83,7 +83,7 @@ class _FirstLetterGameOnlineState extends State<FirstLetterGameOnline>
       } else if (type == 'result') {
         _gameActive = false;
         _timer?.cancel();
-        if (move['success']) {
+        if (move['success'] == true) {
           _statusText = 'صح! 🎉';
           AudioService.playSuccess();
           _vibrate(intensity: 100);
@@ -93,7 +93,7 @@ class _FirstLetterGameOnlineState extends State<FirstLetterGameOnline>
           _vibrate(pattern: [0, 200, 100, 200]);
         }
       } else if (type == 'next_ready') {
-        _currentPlayerTurn = move['currentPlayerTurn'];
+        _currentPlayerTurn = move['currentPlayerTurn'] ?? 0;
         _gameActive = false;
         _statusText = 'استعد للجولة التالية...';
       }
@@ -155,14 +155,17 @@ class _FirstLetterGameOnlineState extends State<FirstLetterGameOnline>
       } catch (_) {}
     }
 
+    if (!mounted) return;
     setState(() => _isGeneratingAi = false);
 
     final players =
-        widget.roomPlayers ??
-        [
-          {'id': SocketService().socket.id, 'name': widget.playerName},
-        ];
-    final targetPlayer = players[_currentPlayerTurn];
+        (widget.roomPlayers != null && widget.roomPlayers!.isNotEmpty)
+        ? widget.roomPlayers!
+        : [
+            {'id': SocketService().socket.id, 'name': widget.playerName},
+          ];
+    final targetPlayer =
+        players[_currentPlayerTurn.clamp(0, players.length - 1)];
 
     final moveData = {
       'gameName': 'first_letter',
@@ -197,7 +200,8 @@ class _FirstLetterGameOnlineState extends State<FirstLetterGameOnline>
   }
 
   void _emitNext() {
-    int nextIdx = (_currentPlayerTurn + 1) % (widget.roomPlayers?.length ?? 1);
+    final len = widget.roomPlayers?.length ?? 0;
+    int nextIdx = len == 0 ? 0 : (_currentPlayerTurn + 1) % len;
     final moveData = {
       'gameName': 'first_letter',
       'type': 'next_ready',
@@ -215,7 +219,7 @@ class _FirstLetterGameOnlineState extends State<FirstLetterGameOnline>
   @override
   void dispose() {
     _timer?.cancel();
-    SocketService().socket.off('game_move');
+    SocketService().socket.off('game_move', _onSync);
     super.dispose();
   }
 

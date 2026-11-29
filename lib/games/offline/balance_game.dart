@@ -5,6 +5,8 @@ import 'dart:async';
 import 'dart:ui';
 import '../../widgets/offline_game_scaffold.dart';
 import '../../services/score_service.dart';
+import '../../services/settings_service.dart';
+import '../../services/audio_service.dart';
 import '../../widgets/game_intro_widget.dart';
 import '../../theme/flat_theme.dart';
 
@@ -46,9 +48,19 @@ class _BalanceGameState extends State<BalanceGame> {
   final List<String> obstacleIcons = ['🪨', '📦', '🚧', '💥', '⚠️'];
   bool _showIntro = true;
 
+  // Persisted best survival seconds (SettingsService highscore pattern).
+  int _bestScore = 0;
+  bool _isNewRecord = false;
+
   @override
   void initState() {
     super.initState();
+    _loadBest();
+  }
+
+  Future<void> _loadBest() async {
+    final best = await SettingsService.getHighScore('balance_game');
+    if (mounted) setState(() => _bestScore = best);
   }
 
   @override
@@ -60,9 +72,11 @@ class _BalanceGameState extends State<BalanceGame> {
   }
 
   void startGame() {
+    AudioService.playClick();
     setState(() {
       isPlaying = true;
       hasLost = false;
+      _isNewRecord = false;
       ballX = 0;
       ballY = 0;
       score = 0;
@@ -162,6 +176,11 @@ class _BalanceGameState extends State<BalanceGame> {
       hasLost = true;
       isPlaying = false;
       currentMessage = reason;
+      if (score > _bestScore) {
+        _isNewRecord = true;
+        _bestScore = score;
+        SettingsService.setHighScore('balance_game', score);
+      }
     });
     _accelerometerSubscription?.cancel();
     _scoreTimer?.cancel();
@@ -175,6 +194,7 @@ class _BalanceGameState extends State<BalanceGame> {
         scoreService.addScore(scoreService.players[0].name, points);
       }
     }
+    AudioService.playExplosion();
   }
 
   void resetGame() {
@@ -225,6 +245,17 @@ class _BalanceGameState extends State<BalanceGame> {
                 if (!isPlaying && !hasLost) ...[
                   // Original content removed because it's now in GameIntroWidget
                   const Text('⚖️', style: TextStyle(fontSize: 100)),
+                  if (_bestScore > 0) ...[
+                    const SizedBox(height: 12),
+                    Text(
+                      '🏆 أفضل نتيجة: $_bestScore ثانية',
+                      style: flatCairo(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                        color: FlatColors.ink.withValues(alpha: 0.75),
+                      ),
+                    ),
+                  ],
                   const SizedBox(height: 40),
                   ElevatedButton.icon(
                     onPressed: startGame,
@@ -290,6 +321,36 @@ class _BalanceGameState extends State<BalanceGame> {
                                 fontSize: 56,
                                 fontWeight: FontWeight.w900,
                                 color: FlatColors.mintDark,
+                              ),
+                            ),
+                            if (_isNewRecord) ...[
+                              const SizedBox(height: 12),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 16,
+                                  vertical: 8,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: FlatColors.tilePastels[4],
+                                  borderRadius: BorderRadius.circular(20),
+                                ),
+                                child: Text(
+                                  '🏆 رقم قياسي جديد!',
+                                  style: flatCairo(
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.w900,
+                                    color: FlatColors.ink,
+                                  ),
+                                ),
+                              ),
+                            ],
+                            const SizedBox(height: 8),
+                            Text(
+                              'أفضل نتيجة: $_bestScore ثانية',
+                              style: flatCairo(
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                                color: FlatColors.ink.withValues(alpha: 0.75),
                               ),
                             ),
                             const SizedBox(height: 16),

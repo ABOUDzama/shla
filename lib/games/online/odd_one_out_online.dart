@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import '../../widgets/base_game_scaffold.dart';
 import '../../services/socket_service.dart';
+import '../../services/audio_service.dart';
 import 'dart:async';
+import 'dart:math';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import '../../theme/funky_theme.dart';
@@ -34,6 +36,49 @@ class _OddOneOutOnlineState extends State<OddOneOutOnline> {
   Timer? _timer;
   bool _started = false;
 
+  // Current question (sent by the host with each round).
+  String _oddOne = '';
+  String _reason = '';
+  String? _pickedAnswer;
+  bool _isCorrect = false;
+  bool _timedOut = false;
+  final List<int> _usedQuestions = [];
+
+  // Same fallback bank as the offline game, plus a few extra rounds so
+  // the game does not repeat after 3 questions when AI is off.
+  static const List<Map<String, dynamic>> _questions = [
+    {
+      'items': ['تفاح', 'موز', 'برتقال', 'مانجو', 'فراولة', 'خيار'],
+      'oddOne': 'خيار',
+      'reason': 'كلهم فواكه ما عدا الخيار خضار 🥕',
+    },
+    {
+      'items': ['أسد', 'نمر', 'فهد', 'قطة', 'كلب', 'تمساح'],
+      'oddOne': 'تمساح',
+      'reason': 'كلهم ثدييات ما عدا التمساح زواحف 🐊',
+    },
+    {
+      'items': ['مصر', 'السعودية', 'الكويت', 'الإمارات', 'الأردن', 'فرنسا'],
+      'oddOne': 'فرنسا',
+      'reason': 'كلهم دول عربية ما عدا فرنسا دولة أوروبية 🇫🇷',
+    },
+    {
+      'items': ['أحمر', 'أزرق', 'أخضر', 'أصفر', 'بنفسجي', 'دائرة'],
+      'oddOne': 'دائرة',
+      'reason': 'كلهم ألوان ما عدا الدائرة شكل هندسي 🔵',
+    },
+    {
+      'items': ['سيارة', 'قطار', 'طائرة', 'سفينة', 'دراجة', 'كرسي'],
+      'oddOne': 'كرسي',
+      'reason': 'كلهم وسائل مواصلات ما عدا الكرسي أثاث 🪑',
+    },
+    {
+      'items': ['قمر', 'شمس', 'نجم', 'كوكب', 'مذنب', 'سحابة'],
+      'oddOne': 'سحابة',
+      'reason': 'كلهم أجرام سماوية ما عدا السحابة في الغلاف الجوي ☁️',
+    },
+  ];
+
   @override
   void initState() {
     super.initState();
@@ -50,16 +95,38 @@ class _OddOneOutOnlineState extends State<OddOneOutOnline> {
         ? Map<String, dynamic>.from(data['moveData'])
         : Map<String, dynamic>.from(data);
 
+    if (move['game'] != 'odd_one_out') return;
+
     setState(() {
       if (move['type'] == 'start_game' || move['type'] == 'next_question') {
+        final rawItems = move['shuffledItems'];
+        if (rawItems is! List || rawItems.isEmpty) return;
         _started = true;
         answered = false;
-        _items = List<String>.from(move['shuffledItems']);
+        _pickedAnswer = null;
+        _isCorrect = false;
+        _timedOut = false;
+        _items = List<String>.from(rawItems.map((e) => e.toString()));
+        _oddOne = move['oddOne']?.toString() ?? '';
+        _reason = move['reason']?.toString() ?? '';
         timeLeft = 10;
+        AudioService.playTick();
         _startTimer();
       } else if (move['type'] == 'pick_answer') {
         answered = true;
         _timer?.cancel();
+        _pickedAnswer = move['answer']?.toString();
+        _isCorrect = _pickedAnswer != null && _pickedAnswer == _oddOne;
+        if (_isCorrect) {
+          AudioService.playSuccess();
+        } else {
+          AudioService.playFailure();
+        }
+      } else if (move['type'] == 'timeout') {
+        answered = true;
+        _timedOut = true;
+        _timer?.cancel();
+        AudioService.playFailure();
       }
     });
   }
@@ -67,12 +134,27 @@ class _OddOneOutOnlineState extends State<OddOneOutOnline> {
   void _startTimer() {
     _timer?.cancel();
     _timer = Timer.periodic(const Duration(seconds: 1), (t) {
+      if (!mounted) {
+        t.cancel();
+        return;
+      }
       if (timeLeft <= 0) {
         t.cancel();
+        if (widget.isHost) _emitTimeout();
       } else {
         setState(() => timeLeft--);
       }
     });
+  }
+
+  void _emitTimeout() {
+    if (!widget.isHost) return;
+    final moveData = {'game': 'odd_one_out', 'type': 'timeout'};
+    SocketService().socket.emit('game_move', {
+      'roomCode': widget.roomCode,
+      'moveData': moveData,
+    });
+    _onGameMoveHandler(moveData);
   }
 
   @override
@@ -243,6 +325,84 @@ class _OddOneOutOnlineState extends State<OddOneOutOnline> {
             children: _items.map((i) => _buildItemButton(i)).toList(),
           ),
         ).animate().fadeIn().scale(duration: 500.ms, curve: Curves.easeOutBack),
+
+        if (answered) ...[
+          const SizedBox(height: 30),
+          Container(
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.08),
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: Colors.white10),
+            ),
+            child: Column(
+              children: [
+                Text(
+                  _timedOut
+                      ? 'خلص الوقت! ⏰'
+                      : (_isCorrect ? 'صح! 🎉' : 'غلط! 🙈'),
+                  style: GoogleFonts.cairo(
+                    fontSize: 24,
+                    fontWeight: FontWeight.bold,
+                    color: _isCorrect && !_timedOut
+                        ? Colors.greenAccent
+                        : Colors.amberAccent,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  'الغريب هو: $_oddOne',
+                  textAlign: TextAlign.center,
+                  style: GoogleFonts.cairo(
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
+                  ),
+                ),
+                if (_reason.isNotEmpty) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    _reason,
+                    textAlign: TextAlign.center,
+                    style: GoogleFonts.cairo(
+                      fontSize: 15,
+                      color: Colors.white70,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ).animate().fadeIn().scale(),
+          if (widget.isHost) ...[
+            const SizedBox(height: 30),
+            GestureDetector(
+              onTap: _nextQuestion,
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 50,
+                  vertical: 16,
+                ),
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    colors: [Colors.orangeAccent, Colors.deepOrangeAccent],
+                  ),
+                  borderRadius: BorderRadius.circular(35),
+                  boxShadow: [
+                    const BoxShadow(color: Colors.black26, blurRadius: 10),
+                  ],
+                ),
+                child: Text(
+                  'السؤال اللي بعده ➡️',
+                  style: GoogleFonts.cairo(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
+                  ),
+                ),
+              ),
+            ).animate().scale(),
+          ],
+        ],
       ],
     );
   }
@@ -272,12 +432,29 @@ class _OddOneOutOnlineState extends State<OddOneOutOnline> {
   }
 
   void _start() {
+    if (!widget.isHost) return;
+    _emitQuestion('start_game');
+  }
+
+  void _nextQuestion() {
+    if (!widget.isHost) return;
+    _emitQuestion('next_question');
+  }
+
+  void _emitQuestion(String type) {
+    if (_usedQuestions.length >= _questions.length) _usedQuestions.clear();
+    final available = List<int>.generate(_questions.length, (i) => i)
+      ..removeWhere((i) => _usedQuestions.contains(i));
+    final qIndex = available[Random().nextInt(available.length)];
+    _usedQuestions.add(qIndex);
+    final q = _questions[qIndex];
+    final items = List<String>.from(q['items'] as List)..shuffle();
     final moveData = {
       'game': 'odd_one_out',
-      'type': 'start_game',
-      'shuffledItems': ['🍎', '🍌', '🥕'],
-      'currentIndex': 0,
-      'pointer': 0,
+      'type': type,
+      'shuffledItems': items,
+      'oddOne': q['oddOne'],
+      'reason': q['reason'],
       'timeLeft': 10,
     };
     SocketService().socket.emit('game_move', {
@@ -288,6 +465,7 @@ class _OddOneOutOnlineState extends State<OddOneOutOnline> {
   }
 
   void _pick(String i) {
+    if (answered || !_started) return;
     final moveData = {
       'game': 'odd_one_out',
       'type': 'pick_answer',

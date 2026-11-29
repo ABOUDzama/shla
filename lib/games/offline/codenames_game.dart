@@ -108,6 +108,8 @@ class _CodenamesGameState extends State<CodenamesGame> {
     }
     _currentTeam = 0; // red (9 agents) starts
     _clueNumber = null;
+    _winner = null;
+    _assassinEnd = false;
   }
 
   int get _currentSpy => _spymasters[_currentTeam];
