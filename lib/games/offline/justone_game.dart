@@ -55,7 +55,7 @@ class JustOneGame extends StatefulWidget {
   /// Official rating message for the score table.
   static String rating(int won) {
     if (won >= 13) return 'نتيجة مثالية! تقدروا تكرروها؟ 🏆';
-    if (won == 12) return 'خرافيين! أصحابكم أكيد مبسوطين 🤩';
+    if (won == 12) return 'خرافيين! أصحابكم أكيد مبسوطين 😍';
     if (won == 11) return 'نتيجة تتعملها احتفالية! 🎉';
     if (won >= 9) return 'واو، مش وحش خالص! 💪';
     if (won >= 7) return 'في المتوسط.. تقدروا أحسن! 🙂';

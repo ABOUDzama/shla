@@ -181,7 +181,7 @@ const List<Map<String, dynamic>> fiveSecondsData = [
   {
     'question': 'قول 3 دول بتبدأ بحرف "الفاء"',
     'answers': ['فرنسا', 'فلسطين', 'فنلندا', 'فيتنام'],
-    'icon': '🏳️',
+    'icon': '🗺️',
   },
   {
     'question': 'قول 3 أعضاء في جسم الإنسان يمكنه العيش بدونها',

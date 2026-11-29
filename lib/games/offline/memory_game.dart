@@ -21,7 +21,7 @@ class _MemoryGameState extends State<MemoryGame> {
   static const List<String> _emojiPool = [
     '🍕', '🚀', '🎸', '🐱', '🌈', '⚽', '🎁', '🍉',
     '🐸', '👑', '🎯', '🚗', '🍩', '🦁', '🎨', '⭐',
-    '🦄', '🍔', '🎲', '🐢',
+    '🐴', '🍔', '🎲', '🐢',
   ];
 
   bool _showIntro = true;

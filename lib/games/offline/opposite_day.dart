@@ -221,7 +221,7 @@ class _OppositeDayState extends State<OppositeDay> {
     {
       'question': 'الغراب لونه إيه؟',
       'forbidden': ['أسود'],
-      'icon': '🐦‍⬛',
+      'icon': '🐦',
     },
     {
       'question': 'الدم لونه إيه؟',
