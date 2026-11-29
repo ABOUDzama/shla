@@ -11,6 +11,7 @@ import '../../services/ai_service.dart';
 import '../../widgets/game_intro_widget.dart';
 import '../../services/audio_service.dart';
 import '../../services/ai_cache_service.dart';
+import '../../services/settings_service.dart';
 import '../../services/played_history_service.dart';
 import '../../theme/funky_theme.dart';
 import '../../theme/flat_theme.dart';
@@ -133,7 +134,7 @@ class _QuizGameState extends State<QuizGame> {
       // Always load the offline library which includes both JSON and previously cached AI questions
       await _loadOfflineQuestions();
 
-      if (isOnline) {
+      if (isOnline && SettingsService.isAiEnabled) {
         for (var cat in selectedCategories) {
           final newQuestions = await AIService.fetchAiQuestions(cat, count: 10);
           for (var item in newQuestions) {
