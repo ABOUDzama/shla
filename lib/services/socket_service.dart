@@ -134,20 +134,10 @@ class SocketService {
         'type': 'emoji',
       });
 
-      // Broadcast to all known reaction/emoji events for max compatibility
+      // The server relays 'send_reaction' to the room as 'receive_reaction'.
+      // (The old game_move fallback leaked emoji reactions into chat, and
+      // the other event names have no server handler.)
       socket.emit('send_reaction', payload);
-      socket.emit('reaction', payload);
-      socket.emit('emoji', payload);
-      socket.emit('room_emoji', payload);
-      socket.emit('room_reaction', payload);
-      socket.emit('new_reaction', payload);
-      socket.emit('reaction_received', payload);
-
-      // BRUTAL V2 FIX: Also emit as a generic game move since we know that works for some servers
-      socket.emit('game_move', {
-        'roomCode': currentRoomCode,
-        'moveData': {'type': 'emoji', ...payload},
-      });
     }
   }
 
@@ -479,7 +469,12 @@ class SocketService {
         // Handle game_move structure: { roomCode: ..., moveData: { ... } }
         if (data.containsKey('moveData') && data['moveData'] is Map) {
           final moveData = Map<String, dynamic>.from(data['moveData']);
-          // Only process if it looks like a chat or has a message
+          // Only process if it looks like a chat or has a message.
+          // Reactions (type emoji/reaction) are NOT chat: older builds
+          // relayed them through game_move and they leaked into chat.
+          if (moveData['type'] == 'emoji' || moveData['type'] == 'reaction') {
+            return;
+          }
           if (moveData['type'] == 'chat' ||
               moveData.containsKey('message') ||
               moveData.containsKey('text')) {

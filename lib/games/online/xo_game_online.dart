@@ -5,6 +5,7 @@ import '../../widgets/base_game_scaffold.dart';
 import '../../widgets/player_avatar.dart';
 import '../../services/socket_service.dart' as ss;
 import '../../services/haptic_service.dart';
+import 'room_seat.dart';
 import '../../widgets/game_result_overlay.dart';
 import '../../theme/funky_theme.dart';
 
@@ -35,6 +36,20 @@ class _TicTacToeGameOnlineState extends State<TicTacToeGameOnline> {
   bool isDraw = false;
   List<int>? winningLine;
   bool _showOverlay = false;
+
+  /// Seat in the room: 0 = host (X), 1 = first guest (O). Anyone beyond
+  /// that watches: with 3+ people in the room, extra guests used to share
+  /// the O seat and could move pieces, desyncing both players.
+  int get _mySeat => roomSeatFor(
+    widget.roomPlayers,
+    ss.SocketService().socket.id,
+    isHost: widget.isHost,
+    playerName: widget.playerName,
+  );
+
+  bool get _isSpectator => _mySeat > 1;
+
+  String? get _myMark => _mySeat == 0 ? 'X' : (_mySeat == 1 ? 'O' : null);
 
   @override
   void initState() {
@@ -77,9 +92,9 @@ class _TicTacToeGameOnlineState extends State<TicTacToeGameOnline> {
   }
 
   void _handleTap(int index) {
-    if (board[index] != '' || winner != null) return;
+    if (board[index] != '' || winner != null || _isSpectator) return;
 
-    bool myTurn = (widget.isHost && isXTurn) || (!widget.isHost && !isXTurn);
+    bool myTurn = (_mySeat == 0 && isXTurn) || (_mySeat == 1 && !isXTurn);
     if (!myTurn) return;
 
     setState(() {
@@ -141,11 +156,14 @@ class _TicTacToeGameOnlineState extends State<TicTacToeGameOnline> {
 
   @override
   Widget build(BuildContext context) {
-    bool myTurn = (widget.isHost && isXTurn) || (!widget.isHost && !isXTurn);
+    bool myTurn =
+        !_isSpectator && ((_mySeat == 0 && isXTurn) || (_mySeat == 1 && !isXTurn));
     final statusText = winner != null
         ? 'الفائز: $winner ✨'
         : isDraw
         ? 'تعادل! 🤝'
+        : _isSpectator
+        ? 'دور ${isXTurn ? "❌" : "⭕"} — أنت تتفرج 👀'
         : (myTurn
               ? 'دورك الحين! 🔥'
               : 'دور ${widget.opponentName ?? "الخصم"} ⏳');
@@ -359,15 +377,17 @@ class _TicTacToeGameOnlineState extends State<TicTacToeGameOnline> {
           ),
           if (_showOverlay)
             GameResultOverlay(
-              isWin: winner == (widget.isHost ? 'X' : 'O'),
+              isWin: _myMark != null && winner == _myMark,
               title: isDraw
                   ? 'تعادل! 🤝'
-                  : (winner == (widget.isHost ? 'X' : 'O')
-                        ? 'وحش يا بطل! 🥇'
-                        : 'حظ أوفر! 🥀'),
+                  : _myMark == null
+                  ? 'انتهت الجولة! 👏'
+                  : (winner == _myMark ? 'وحش يا بطل! 🥇' : 'حظ أوفر! 🥀'),
               subtitle: isDraw
                   ? 'محدش غلب التاني المرة دي'
-                  : (winner == (widget.isHost ? 'X' : 'O')
+                  : _myMark == null
+                  ? 'الفائز: $winner ✨'
+                  : (winner == _myMark
                         ? 'أداء أسطوري وتكتيك عالي'
                         : 'المرة الجاية هتجيب حقك!'),
               onDismiss: () => setState(() => _showOverlay = false),

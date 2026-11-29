@@ -5,6 +5,7 @@ import '../../widgets/base_game_scaffold.dart';
 import '../../services/audio_service.dart';
 import '../../services/socket_service.dart';
 import '../../services/haptic_service.dart';
+import 'room_seat.dart';
 import '../../theme/funky_theme.dart';
 
 class SeegaGameOnline extends StatefulWidget {
@@ -35,6 +36,18 @@ class _SeegaGameOnlineState extends State<SeegaGameOnline> {
   int? selectedIndex;
   String? winner;
   bool isPlacementPhase = true;
+
+  /// Seat in the room: 0 = host (player 1), 1 = first guest (player 2).
+  /// Extra room members watch; without this every guest shared player 2
+  /// and could move pieces, desyncing both players.
+  int get _mySeat => roomSeatFor(
+    widget.roomPlayers,
+    SocketService().socket.id,
+    isHost: widget.isHost,
+    playerName: widget.playerName,
+  );
+
+  bool get _isSpectator => _mySeat > 1;
 
   @override
   void initState() {
@@ -79,9 +92,9 @@ class _SeegaGameOnlineState extends State<SeegaGameOnline> {
     if (winner != null) return;
 
     if (!isFromNetwork) {
-      bool myTurn = false;
-      if (widget.isHost && currentPlayer == 1) myTurn = true;
-      if (!widget.isHost && currentPlayer == 2) myTurn = true;
+      if (_isSpectator) return;
+      final myTurn = (_mySeat == 0 && currentPlayer == 1) ||
+          (_mySeat == 1 && currentPlayer == 2);
       if (!myTurn) return;
     }
 
@@ -181,11 +194,13 @@ class _SeegaGameOnlineState extends State<SeegaGameOnline> {
 
   @override
   Widget build(BuildContext context) {
-    bool myTurn =
-        (widget.isHost && currentPlayer == 1) ||
-        (!widget.isHost && currentPlayer == 2);
+    final myTurn = !_isSpectator &&
+        ((_mySeat == 0 && currentPlayer == 1) ||
+            (_mySeat == 1 && currentPlayer == 2));
     final statusText = winner != null
         ? 'المنتصر: $winner! 🏆'
+        : _isSpectator
+        ? 'دور ${currentPlayer == 1 ? "الأحمر" : "الأزرق"} — أنت تتفرج 👀'
         : (myTurn
               ? 'دورك الحين! 🔥'
               : 'دور ${widget.opponentName ?? "الخصم"} ⏳');

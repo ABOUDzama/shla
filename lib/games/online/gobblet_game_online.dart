@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../../widgets/base_game_scaffold.dart';
 import '../../services/audio_service.dart';
 import '../../services/socket_service.dart';
+import 'room_seat.dart';
 import '../../services/haptic_service.dart';
 import '../../theme/funky_theme.dart';
 
@@ -41,6 +42,18 @@ class _GobbletGameOnlineState extends State<GobbletGameOnline> {
   int? _selectedRow;
   int? _selectedCol;
   Piece? _selectedPiece;
+
+  /// Seat in the room: 0 = host (player 1), 1 = first guest (player 2).
+  /// Extra room members watch; without this every guest shared player 2
+  /// and could move pieces, desyncing both players.
+  int get _mySeat => roomSeatFor(
+    widget.roomPlayers,
+    SocketService().socket.id,
+    isHost: widget.isHost,
+    playerName: widget.playerName,
+  );
+
+  bool get _isSpectator => _mySeat > 1;
 
   @override
   void initState() {
@@ -114,9 +127,9 @@ class _GobbletGameOnlineState extends State<GobbletGameOnline> {
     if (_isGameOver) return;
 
     if (!isFromNetwork) {
-      bool myTurn =
-          (widget.isHost && _currentPlayer == 1) ||
-          (!widget.isHost && _currentPlayer == 2);
+      if (_isSpectator) return;
+      final myTurn = (_mySeat == 0 && _currentPlayer == 1) ||
+          (_mySeat == 1 && _currentPlayer == 2);
       if (!myTurn) return;
     }
 
@@ -178,9 +191,9 @@ class _GobbletGameOnlineState extends State<GobbletGameOnline> {
   void _processInventorySelect(int sizeIndex, {required bool isFromNetwork}) {
     if (_isGameOver) return;
     if (!isFromNetwork) {
-      bool myTurn =
-          (widget.isHost && _currentPlayer == 1) ||
-          (!widget.isHost && _currentPlayer == 2);
+      if (_isSpectator) return;
+      final myTurn = (_mySeat == 0 && _currentPlayer == 1) ||
+          (_mySeat == 1 && _currentPlayer == 2);
       if (!myTurn) return;
     }
 
@@ -246,13 +259,27 @@ class _GobbletGameOnlineState extends State<GobbletGameOnline> {
           textAlign: TextAlign.center,
         ),
         content: Text(
-          'تحب تلعب دور تاني؟',
+          _isSpectator ? 'انتهت الجولة — أنت كنت بتتفرج 👀' : 'تحب تلعب دور تاني؟',
           style: GoogleFonts.cairo(),
           textAlign: TextAlign.center,
         ),
         actionsAlignment: MainAxisAlignment.center,
         actions: [
-          ElevatedButton(
+          if (_isSpectator)
+            ElevatedButton(
+              onPressed: () => Navigator.pop(ctx),
+              style: ElevatedButton.styleFrom(
+                elevation: 0,
+                backgroundColor: Colors.orange,
+                foregroundColor: Colors.white,
+              ),
+              child: Text(
+                'حسناً',
+                style: GoogleFonts.cairo(fontWeight: FontWeight.bold),
+              ),
+            )
+          else
+            ElevatedButton(
             onPressed: () {
               Navigator.pop(ctx);
               _initGame();
@@ -306,8 +333,8 @@ class _GobbletGameOnlineState extends State<GobbletGameOnline> {
   }
 
   Widget _buildInventoryUI(int player) {
-    bool isMe =
-        (widget.isHost && player == 1) || (!widget.isHost && player == 2);
+    final isMe = !_isSpectator &&
+        ((_mySeat == 0 && player == 1) || (_mySeat == 1 && player == 2));
     bool isTurn = _currentPlayer == player && !_isGameOver && isMe;
 
     return Container(

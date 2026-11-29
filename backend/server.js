@@ -148,6 +148,21 @@ io.on('connection', (socket) => {
         socket.to(roomCode).emit('webrtc_ice_candidate', { candidate, callerId });
     });
 
+    // In-game reactions (emoji bursts during play). The app listens on
+    // 'receive_reaction'; without this relay reactions never left the
+    // sender's device.
+    socket.on('send_reaction', (payload = {}) => {
+        const roomCode = payload.roomCode || payload.room || socket.roomCode;
+        const emoji = payload.emoji ?? payload.text;
+        if (roomCode && emoji != null && rooms[roomCode]) {
+            socket.to(roomCode).emit('receive_reaction', {
+                emoji,
+                text: emoji,
+                senderId: socket.id
+            });
+        }
+    });
+
     // Chat System
     socket.on('send_chat_message', ({ roomCode, message, playerName }) => {
         io.to(roomCode).emit('receive_chat_message', {
