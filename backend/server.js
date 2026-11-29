@@ -184,6 +184,39 @@ io.on('connection', (socket) => {
         });
     });
 
+    // Explicit close (host) / leave (guest) from the room screen.
+    // Without this the app-wide socket stayed connected, so 'leaving' a
+    // room kept the player in it and 'closing' never told the guests.
+    socket.on('close_room', ({ roomCode } = {}) => {
+        const code = roomCode || socket.roomCode;
+        const room = code && rooms[code];
+        if (!room) return;
+
+        const leaving = room.players.find(p => p.id === socket.id);
+        const leavingName = leaving ? leaving.name : 'لاعب';
+
+        if (room.host === socket.id) {
+            // socket.to: the host initiated the close, only guests need it
+            socket.to(code).emit('room_closed', {
+                message: `👑 أغلق المضيف "${leavingName}" الغرفة. انتهت الجلسة.`
+            });
+            socket.leave(code);
+            socket.roomCode = null;
+            delete rooms[code];
+            console.log(`Room ${code} closed by host ${leavingName}`);
+        } else {
+            room.players = room.players.filter(p => p.id !== socket.id);
+            socket.leave(code);
+            socket.roomCode = null;
+            io.to(code).emit('player_left', {
+                message: `👋 غادر "${leavingName}" الغرفة.`,
+                players: room.players
+            });
+            io.to(code).emit('players_updated', { players: room.players });
+            console.log(`${leavingName} left room ${code}. Total: ${room.players.length}`);
+        }
+    });
+
     // Handle disconnect
     socket.on('disconnect', () => {
         console.log(`User disconnected: ${socket.id}`);

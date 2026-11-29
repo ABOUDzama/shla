@@ -149,19 +149,50 @@ function connect(name) {
     await rst;
     check('reset_game broadcast', true);
 
-    // 12. host leaves -> room_closed for everyone, room deleted
+    // 12. guest explicitly leaves via close_room -> player_left on host,
+    // leaver gets no echo, and the leaver is out of the server player list
+    const leftUpd = once(host, 'players_updated');
+    let g2Echo = false;
+    g2.once('player_left', () => { g2Echo = true; });
+    g2.emit('close_room', { roomCode });
+    const upd = await leftUpd;
+    await wait(400);
+    check('guest close_room -> removed from room', upd.players.length === 2,
+      upd.players.map(p => p.name).join(','));
+    check('leaver gets no player_left echo', !g2Echo);
+
+    // 13. host explicitly closes via close_room -> room_closed for guests,
+    // room deleted, host's own client not spammed
     const closed = once(g1, 'room_closed');
-    const closed2 = once(g2, 'room_closed');
-    host.disconnect();
-    await closed; await closed2;
-    check('host disconnect -> room_closed for guests', true);
+    let hostClosedEcho = false;
+    host.once('room_closed', () => { hostClosedEcho = true; });
+    host.emit('close_room', { roomCode });
+    const cl = await closed;
+    await wait(400);
+    check('host close_room -> room_closed for guests', !!cl.message, cl.message);
+    check('host gets no room_closed echo', !hostClosedEcho);
     const sLate = await connect('late');
     const lateErr = once(sLate, 'error_message');
     sLate.emit('join_room', { roomCode, playerName: 'late', avatar: null });
     await lateErr;
-    check('room deleted after host left', true);
+    check('room deleted after host close_room', true);
     sLate.disconnect();
     g1.disconnect(); g2.disconnect();
+
+    // 14. reconnect path: host disconnect (no close_room) also closes
+    const host2 = await connect('host2');
+    const created2 = once(host2, 'room_created');
+    host2.emit('create_room', { playerName: 'H2', avatar: null });
+    const { roomCode: rc2 } = await created2;
+    const gg = await connect('g');
+    const ok2 = once(gg, 'join_success');
+    gg.emit('join_room', { roomCode: rc2, playerName: 'G', avatar: null });
+    await ok2;
+    const closed3 = once(gg, 'room_closed');
+    host2.disconnect();
+    await closed3;
+    check('host disconnect -> room_closed for guests', true);
+    gg.disconnect();
   } catch (e) {
     check('run completed', false, e.message);
   } finally {
