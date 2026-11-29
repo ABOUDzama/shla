@@ -7,6 +7,7 @@ import '../../widgets/offline_game_scaffold.dart';
 import '../../widgets/game_intro_widget.dart';
 import '../../theme/funky_theme.dart';
 import '../../theme/flat_theme.dart';
+import '../../services/audio_service.dart';
 
 /// أندر كافر (Undercover): word social-deduction, pass-and-play.
 /// Rules grounded in the official Undercover rules (yanstarstudio.com):
@@ -224,6 +225,7 @@ class _UndercoverGameState extends State<UndercoverGame> {
   }
 
   void _castVote(String votee) {
+    AudioService.playClick();
     _votes[_alive[_voteIndex]] = votee;
     if (_voteIndex + 1 < _alive.length) {
       setState(() => _voteIndex++);
@@ -267,6 +269,7 @@ class _UndercoverGameState extends State<UndercoverGame> {
   }
 
   void _applyWin() {
+    AudioService.playWinVoice();
     final next = UndercoverGame.scoreWin(
       _scores,
       _roles,
@@ -279,6 +282,7 @@ class _UndercoverGameState extends State<UndercoverGame> {
   void _nextRound() {
     // Words and roles stay the same all game (official rules); only the
     // ousted player leaves, so we go straight to the next vote.
+    AudioService.playClick();
     setState(() {
       _oustedName = null;
       _votes.clear();

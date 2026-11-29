@@ -5,6 +5,7 @@ import '../../widgets/offline_game_scaffold.dart';
 import '../../widgets/game_intro_widget.dart';
 import '../../theme/funky_theme.dart';
 import '../../theme/flat_theme.dart';
+import '../../services/audio_service.dart';
 
 class MultiTouchScreen extends StatefulWidget {
   const MultiTouchScreen({super.key});
@@ -36,6 +37,7 @@ class _MultiTouchScreenState extends State<MultiTouchScreen>
       showResult = false;
       _countdown = 3;
     });
+    AudioService.playTick();
 
     _countdownTimer?.cancel();
     _countdownTimer = Timer.periodic(const Duration(seconds: 1), (t) {
@@ -44,6 +46,7 @@ class _MultiTouchScreenState extends State<MultiTouchScreen>
         _doSelect();
       } else {
         setState(() => _countdown--);
+        AudioService.playTick();
       }
     });
   }
@@ -56,9 +59,11 @@ class _MultiTouchScreenState extends State<MultiTouchScreen>
       isSelecting = false;
       showResult = true;
     });
+    AudioService.playSuccess();
   }
 
   void reset() {
+    AudioService.playClick();
     _countdownTimer?.cancel();
     _selectionTimer?.cancel();
     setState(() {

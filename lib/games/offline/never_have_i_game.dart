@@ -7,6 +7,7 @@ import '../../widgets/offline_game_scaffold.dart';
 import '../../widgets/game_intro_widget.dart';
 import '../../theme/funky_theme.dart';
 import '../../theme/flat_theme.dart';
+import '../../services/audio_service.dart';
 
 /// أنا عمري ما (Never Have I Ever): the classic party confession game.
 /// Each turn one player reads the statement out loud; everyone who DID it
@@ -83,6 +84,7 @@ class _NeverHaveIGameState extends State<NeverHaveIGame> {
     setState(() {
       if (didIt) _confessions[name] = (_confessions[name] ?? 0) + 1;
     });
+    if (didIt) AudioService.playSuccess();
   }
 
   @override
@@ -201,7 +203,10 @@ class _NeverHaveIGameState extends State<NeverHaveIGame> {
               label: 'الجملة اللي بعدها ⏭',
               accent: FlatColors.tilePastels[5],
               icon: Icons.arrow_forward_rounded,
-              onPressed: () => setState(() => _turn++),
+              onPressed: () {
+                AudioService.playClick();
+                setState(() => _turn++);
+              },
             ),
           ],
         ),

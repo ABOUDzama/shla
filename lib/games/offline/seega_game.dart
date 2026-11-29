@@ -4,6 +4,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import '../../widgets/offline_game_scaffold.dart';
 import '../../services/score_service.dart';
 import '../../services/socket_service.dart';
+import '../../services/audio_service.dart';
 import '../../widgets/game_intro_widget.dart';
 import '../../theme/funky_theme.dart';
 import '../../theme/flat_theme.dart';
@@ -106,6 +107,7 @@ class _SeegaGameState extends State<SeegaGame> {
       if (piecesPlaced1 == 3 && piecesPlaced2 == 3) isPlacementPhase = false;
       currentPlayer = currentPlayer == 1 ? 2 : 1;
     });
+    AudioService.playClick();
   }
 
   void _handleMovement(int index) {
@@ -120,6 +122,7 @@ class _SeegaGameState extends State<SeegaGame> {
           _checkWinner();
           currentPlayer = currentPlayer == 1 ? 2 : 1;
         });
+        AudioService.playClick();
       } else if (board[index] == currentPlayer) {
         setState(() => selectedIndex = index);
       }
@@ -149,6 +152,7 @@ class _SeegaGameState extends State<SeegaGame> {
           board[line[0]] == board[line[1]] &&
           board[line[0]] == board[line[2]]) {
         setState(() => winner = board[line[0]] == 1 ? 'الأحمر' : 'الأزرق');
+        AudioService.playWinVoice();
 
         // Award points
         final scoreService = ScoreService();
