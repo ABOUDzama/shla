@@ -576,7 +576,7 @@ class _WhoAmIGameState extends State<WhoAmIGame> {
                                   },
                                   icon: const Icon(Icons.check_circle),
                                   label: Text(
-                                    'عرفها ✅\n+${(4 - _hintsRevealed.clamp(0, 3))} نقط',
+                                    'عرفها ✅\n+$_currentPoints نقط',
                                     style: flatCairo(
                                       fontWeight: FontWeight.bold,
                                       fontSize: 13,

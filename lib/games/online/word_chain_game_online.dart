@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'dart:async';
+import 'dart:math';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import '../../widgets/base_game_scaffold.dart';
@@ -38,6 +39,24 @@ class _WordChainGameOnlineState extends State<WordChainGameOnline>
   int _currentPlayerTurn = 0;
   int _scoreCount = 0;
   bool _isGeneratingAi = false;
+  bool _roundPlayed = false;
+  final _rand = Random();
+  // Local fallback so the game does not cycle two words when AI is off.
+  // Each entry is [word, definition].
+  static const List<List<String>> _fallbackWords = [
+    ['تفاح', 'نوع من الفاكهة لونه أحمر أو أخضر'],
+    ['برمجة', 'عملية كتابة أكواد للحاسوب'],
+    ['شمس', 'النجم الذي يضيء الأرض في النهار'],
+    ['بحر', 'مساحة كبيرة من الماء المالح'],
+    ['قطة', 'حيوان أليف يحب النوم ويقول مواء'],
+    ['سيارة', 'وسيلة نقل لها أربع عجلات'],
+    ['كتاب', 'فيه صفحات تقرأها لتتعلم قصة'],
+    ['قهوة', 'مشروب ساخن يصنع من حبوب محمصة'],
+    ['طائرة', 'وسيلة نقل تطير في السماء'],
+    ['مدرسة', 'مكان يتعلم فيه الأطفال القراءة والكتابة'],
+    ['هاتف', 'جهاز تتصل به وتتصفح الإنترنت'],
+    ['شجرة', 'نبات كبير له جذع وأغصان وأوراق'],
+  ];
 
   Timer? _timer;
 
@@ -72,7 +91,7 @@ class _WordChainGameOnlineState extends State<WordChainGameOnline>
         AudioService.playTick();
         _vibrate(intensity: 100);
       } else if (action == 'next_word') {
-        currentWord = move['word'];
+        currentWord = move['word']?.toString() ?? '---';
         _currentDefinition = move['definition'] ?? '';
         _scoreCount = move['score'] ?? _scoreCount;
         if (move['correct'] == true) {
@@ -83,12 +102,13 @@ class _WordChainGameOnlineState extends State<WordChainGameOnline>
         }
       } else if (action == 'game_over') {
         isPlaying = false;
+        _roundPlayed = true;
         _timer?.cancel();
         AudioService.playFailure();
         _vibrate(pattern: [0, 400, 100, 400]);
       } else if (action == 'lobby_ready') {
         isPlaying = false;
-        _currentPlayerTurn = move['currentPlayerTurn'];
+        _currentPlayerTurn = move['currentPlayerTurn'] ?? 0;
         _timer?.cancel();
       }
     });
@@ -120,8 +140,9 @@ class _WordChainGameOnlineState extends State<WordChainGameOnline>
 
     setState(() => _isGeneratingAi = true);
 
-    String word = 'تفاح';
-    String def = 'نوع من الفاكهة لونه أحمر أو أخضر';
+    final fallback = _fallbackWords[_rand.nextInt(_fallbackWords.length)];
+    String word = fallback[0];
+    String def = fallback[1];
 
     if (SettingsService.isAiEnabled) {
       try {
@@ -137,6 +158,7 @@ class _WordChainGameOnlineState extends State<WordChainGameOnline>
       } catch (_) {}
     }
 
+    if (!mounted) return;
     setState(() => _isGeneratingAi = false);
 
     final moveData = {
@@ -162,8 +184,9 @@ class _WordChainGameOnlineState extends State<WordChainGameOnline>
 
     setState(() => _isGeneratingAi = true);
 
-    String nextWord = 'برمجة';
-    String nextDef = 'عملية كتابة أكواد للحاسوب';
+    final fallback = _fallbackWords[_rand.nextInt(_fallbackWords.length)];
+    String nextWord = fallback[0];
+    String nextDef = fallback[1];
 
     if (SettingsService.isAiEnabled) {
       try {
@@ -179,6 +202,7 @@ class _WordChainGameOnlineState extends State<WordChainGameOnline>
       } catch (_) {}
     }
 
+    if (!mounted) return;
     setState(() => _isGeneratingAi = false);
 
     final moveData = {
@@ -208,7 +232,8 @@ class _WordChainGameOnlineState extends State<WordChainGameOnline>
   }
 
   void _emitLobby() {
-    int nextIdx = (_currentPlayerTurn + 1) % (widget.roomPlayers?.length ?? 1);
+    final len = widget.roomPlayers?.length ?? 0;
+    int nextIdx = len == 0 ? 0 : (_currentPlayerTurn + 1) % len;
     final moveData = {
       'gameName': 'word_chain',
       'action': 'lobby_ready',
@@ -380,6 +405,32 @@ class _WordChainGameOnlineState extends State<WordChainGameOnline>
           Text(
             'بانتظار المضيف يبدأ الغرفة...',
             style: GoogleFonts.cairo(color: Colors.white30, fontSize: 16),
+          ),
+
+        if (widget.isHost && _roundPlayed)
+          Padding(
+            padding: const EdgeInsets.only(top: 20),
+            child: GestureDetector(
+              onTap: _emitLobby,
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 40,
+                  vertical: 15,
+                ),
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.05),
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: Colors.white10),
+                ),
+                child: Text(
+                  'اللاعب التالي ➡️',
+                  style: GoogleFonts.cairo(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+            ),
           ),
       ],
     );

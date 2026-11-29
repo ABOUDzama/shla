@@ -33,7 +33,6 @@ import '../games/offline/undercover_game.dart';
 import '../games/offline/mafia_game.dart';
 import '../games/offline/would_rather_game.dart';
 import '../games/offline/word_story_game.dart';
-import '../games/offline/code_names_game.dart';
 import '../games/offline/never_have_i_game.dart';
 import '../games/offline/proverb_game.dart';
 import '../games/offline/reaction_game.dart';
@@ -68,6 +67,7 @@ import '../games/offline/pair_quiz_game.dart';
 import '../games/offline/codenames_game.dart';
 import '../games/offline/bluff_game.dart';
 import '../games/offline/ai_real_game.dart';
+import '../games/offline/touch_ball_game.dart';
 import '../theme/funky_theme.dart';
 
 class GameRegistry {
@@ -394,15 +394,6 @@ class GameRegistry {
       badge: 'جديد',
     ),
     GameModel(
-      title: 'الشيفرة',
-      description:
-          'فريقين وشبكة كلمات.. تلميح من كلمة واحدة وخد بالك من القاتل!',
-      icon: Icons.grid_on_rounded,
-      color: FunkyColors.violet,
-      screen: CodeNamesGame(),
-      badge: 'جديد',
-    ),
-    GameModel(
       title: 'الجاسوس',
       description: 'واحد فيكم ميعرفش المكان.. اكشفوه قبل ما يعرفه!',
       icon: Icons.person_search_rounded,
@@ -537,7 +528,7 @@ class GameRegistry {
       title: 'بلوكيد',
       description:
           'وصّل بيدقك للضلع التاني قبل الكل.. تحرك خطوة أو حط حيطة تقفل على اللي قدامك 🧱',
-      icon: Icons.grid_on,
+      icon: Icons.grid_4x4,
       color: FunkyColors.sky,
       screen: const BlocadeGameScreen(),
       badge: 'جديد',
@@ -547,7 +538,7 @@ class GameRegistry {
       title: 'فلابي الشلة',
       description:
           'دوس عشان الفرخة ترفع وتعدي من فتحات المواسير.. كل واحد رحلة واللي يعدي أكتر يكسب 🐦',
-      icon: Icons.flutter_dash,
+      icon: Icons.flight,
       color: FunkyColors.sky,
       screen: const FlappyGameScreen(),
       badge: 'جديد',
@@ -602,6 +593,15 @@ class GameRegistry {
       screen: const KoalaGameScreen(),
       badge: 'جديد',
       arcade1234: true,
+    ),
+    GameModel(
+      title: 'كورة اللمسة',
+      description:
+          'كورة ملونة بتلف على الشاشة وبتصغّر.. اللون بيحدد صاحبها، وهو بس اللي يلمسها قبل ما تطير!',
+      icon: Icons.sports_volleyball,
+      color: FunkyColors.orange,
+      screen: const TouchBallGame(),
+      badge: 'جديد',
     ),
     // كورة الشلة (SoccerGame) removed from the playable list by user request
     // (2026-11-26 00:45); code kept in games/offline/soccer_*.dart.

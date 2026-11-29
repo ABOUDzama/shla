@@ -43,6 +43,10 @@ class _BallShootGameScreenState extends State<BallShootGameScreen>
   int _seat = 0;
   double _botError = 0;
   double _botVisible = 0;
+  // Live-ball count last tick; when it drops, a ball left the sky (the
+  // oldest target most likely), so the bot's reaction delay restarts
+  // instead of snap-shooting the next ball.
+  int _prevBallCount = 0;
   late List<(int, int)> _results; // (hits, taps) per seat
   double _popFlash = 0; // seconds left of the pop effect
 
@@ -110,6 +114,7 @@ void _startMatch(int humans, bool withBots) {
     setState(() {
       _round = _newRound();
       _botVisible = 0;
+      _prevBallCount = 0;
       _popFlash = 0;
       if (_bots.contains(_seat)) {
         final r = widget.randomSeed != null
@@ -130,13 +135,23 @@ void _startMatch(int humans, bool withBots) {
         : (elapsed - _lastTick).inMicroseconds / 1e6;
     _lastTick = elapsed;
     final step = dt.clamp(0, 1 / 20).toDouble();
-    _botVisible = _round.ball == null ? 0 : _botVisible + step;
+    final ballCount = _round.balls.length;
+    if (_round.ball == null) {
+      _botVisible = 0;
+    } else {
+      if (ballCount < _prevBallCount) _botVisible = 0;
+      else _botVisible += step;
+    }
+    _prevBallCount = ballCount;
     _round.step(step);
     if (_popFlash > 0) _popFlash -= step;
     if (_bots.contains(_seat) && !_round.over) {
       final tap = _round.botTap(error: _botError, sinceVisible: _botVisible);
       if (tap != null) {
-        if (_round.tapAt(tap.$1, tap.$2)) _popFlash = 0.25;
+        if (_round.tapAt(tap.$1, tap.$2)) {
+          _popFlash = 0.25;
+          ArcadeJuice.score();
+        }
       }
     }
     setState(() {});
@@ -167,7 +182,10 @@ void _startMatch(int humans, bool withBots) {
     if (_bots.contains(_seat) || _round.over) return;
     final wx = (d.localPosition.dx - origin.dx) / scale;
     final wy = (d.localPosition.dy - origin.dy) / scale;
-    if (_round.tapAt(wx, wy)) _popFlash = 0.25;
+    if (_round.tapAt(wx, wy)) {
+      _popFlash = 0.25;
+      ArcadeJuice.score();
+    }
     setState(() {});
   }
 

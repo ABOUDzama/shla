@@ -6,6 +6,7 @@ import '../../services/score_service.dart';
 import '../../services/socket_service.dart';
 import '../../theme/funky_theme.dart';
 import '../../theme/flat_theme.dart';
+import '../../services/audio_service.dart';
 
 class Piece {
   final int player; // 1 for Red, 2 for Blue
@@ -113,6 +114,7 @@ class _GobbletGameState extends State<GobbletGame> {
       if (!myTurn) return;
     }
 
+    var placed = false;
     setState(() {
       final targetStack = _board[row][col];
       final topPiece = targetStack.isNotEmpty ? targetStack.last : null;
@@ -152,6 +154,7 @@ class _GobbletGameState extends State<GobbletGame> {
 
           // Add to new location
           _board[row][col].add(_selectedPiece!);
+          placed = true;
 
           _checkWin();
 
@@ -175,6 +178,9 @@ class _GobbletGameState extends State<GobbletGame> {
         }
       }
     });
+    if (placed && !_isGameOver) {
+      AudioService.playClick();
+    }
   }
 
   void _selectFromInventory(int sizeIndex) {
@@ -197,6 +203,7 @@ class _GobbletGameState extends State<GobbletGame> {
         _selectedCol = sizeIndex;
         _selectedPiece = Piece(player: _currentPlayer, size: sizeIndex + 1);
       });
+      AudioService.playClick();
 
       if (widget.online && !isFromNetwork) {
         SocketService().socket.emit('game_move', {
@@ -245,6 +252,9 @@ class _GobbletGameState extends State<GobbletGame> {
   }
 
   void _endGame(int? winnerPlayer) {
+    if (winnerPlayer != null) {
+      AudioService.playWinVoice();
+    }
     setState(() {
       _isGameOver = true;
     });

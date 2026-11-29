@@ -107,6 +107,7 @@ void _startMatch(int humans, bool withBots) {
     setState(() {});
     if (outcome != null) {
       _ticker.stop();
+      if (outcome == 'hit') ArcadeJuice.hit();
       _lastOutcome = switch (outcome) {
         'hit' => 'هدف مباشر! 🎯',
         'berg' => 'الجبل حجب الكرة 🧊',
@@ -116,6 +117,10 @@ void _startMatch(int humans, bool withBots) {
         setState(() => _phase = _PengPhase.over);
         _juiceEnd();
       } else {
+        // Practice dummy never shoots: hand the turn straight back to
+        // the human, otherwise the game soft-locks on the dummy's turn
+        // (human input is blocked while turn == 1).
+        if (_practice) _duel.turn = 0;
         _scheduleBot();
       }
     }
@@ -175,6 +180,7 @@ void _startMatch(int humans, bool withBots) {
     final angle = atan2(-dy, dx.abs()) * 180 / pi;
     final power = (aim.distance / 180).clamp(0.1, 1.0);
     _duel.shoot(angle, power);
+    ArcadeJuice.tap();
     _startTicker();
   }
 

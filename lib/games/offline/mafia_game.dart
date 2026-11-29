@@ -7,6 +7,7 @@ import '../../widgets/offline_game_scaffold.dart';
 import '../../widgets/game_intro_widget.dart';
 import '../../theme/funky_theme.dart';
 import '../../theme/flat_theme.dart';
+import '../../services/audio_service.dart';
 
 /// مافيا (Mafia/Werewolf): social deduction, pass-and-play, app is the
 /// moderator. Rules grounded in the classic game (Wikipedia: Mafia party
@@ -177,6 +178,7 @@ class _MafiaGameState extends State<MafiaGame> {
             _roles[choice] == MafiaGame.mafia ? 'مافيا 🔫' : 'مش مافيا 😶';
       }
     });
+    AudioService.playClick();
   }
 
   void _nightNext() {
@@ -212,6 +214,9 @@ class _MafiaGameState extends State<MafiaGame> {
       _winnerSide = MafiaGame.winner(_roles, _alive);
       if (_winnerSide != null) _applyWin();
     });
+    if (_winnerSide == null && _nightVictim != null && !_victimSaved) {
+      AudioService.playFailure();
+    }
   }
 
 
@@ -222,6 +227,9 @@ class _MafiaGameState extends State<MafiaGame> {
       setState(() => _voteIndex++);
     } else {
       _tallyDayVotes();
+    }
+    if (_winnerSide == null) {
+      AudioService.playClick();
     }
   }
 
@@ -243,6 +251,7 @@ class _MafiaGameState extends State<MafiaGame> {
 
   void _applyWin() {
     _scores = MafiaGame.scoreWin(_scores, _roles, winnerSide: _winnerSide!);
+    AudioService.playWinVoice();
   }
 
   void _continueAfterElimination() {
@@ -417,7 +426,7 @@ class _MafiaGameState extends State<MafiaGame> {
                     style: flatCairo(
                       fontSize: 13,
                       fontWeight: FontWeight.bold,
-                      color: _flatInk,
+                      color: Colors.white,
                     ).copyWith(
                         fontFamilyFallback: const ['Noto Color Emoji']),
                   ),

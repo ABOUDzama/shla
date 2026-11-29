@@ -134,6 +134,7 @@ void _startMatch(int humans, bool withBots) {
 
   void _onCrash() {
     _ticker.stop();
+    ArcadeJuice.hit();
     _times[_seat] = _run.time;
     _nextTimer?.cancel();
     _nextTimer = Timer(const Duration(milliseconds: 1100), () {

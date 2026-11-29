@@ -122,12 +122,15 @@ void _startMatch(int humans, bool withBots) {
     if (_bots.contains(_seat) && !_run.crashed) {
       if (_run.botShouldFire()) _run.fire();
     }
+    final hitsBefore = _run.hits;
     setState(() => _run.step(step));
+    if (_run.hits > hitsBefore) ArcadeJuice.score();
     if (_run.crashed) _onCrash();
   }
 
   void _onCrash() {
     _ticker.stop();
+    ArcadeJuice.hit();
     _scores[_seat] = _run.hits;
     _nextTimer?.cancel();
     _nextTimer = Timer(const Duration(milliseconds: 1100), () {
@@ -153,6 +156,7 @@ void _startMatch(int humans, bool withBots) {
     }
     if (_phase == _KoalaPhase.running && !_bots.contains(_seat) && !_run.crashed) {
       _run.fire();
+      ArcadeJuice.tap();
       setState(() {});
     }
   }

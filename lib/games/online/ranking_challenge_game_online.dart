@@ -44,6 +44,7 @@ class _RankingChallengeGameOnlineState extends State<RankingChallengeGameOnline>
   List<String> _truth = [];
   List<String> _guess = [];
 
+  bool _roundFinished = false;
   final Map<String, List<String>> _guesses = {};
   final Map<String, int> _totals = {};
   Map<String, int> _lastScores = {};
@@ -88,6 +89,7 @@ class _RankingChallengeGameOnlineState extends State<RankingChallengeGameOnline>
         _round = move['round'] ?? 1;
         _totalRounds = move['totalRounds'] ?? 3;
         _guesses.clear();
+        _roundFinished = false;
         _lastScores = {};
         _guess = List<String>.from(_shuffled);
         AudioService.playSuccess();
@@ -113,6 +115,10 @@ class _RankingChallengeGameOnlineState extends State<RankingChallengeGameOnline>
   }
 
   void _finishRound() {
+    // Guard against double-scoring if the host applies round_end locally
+    // and the server also echoes it back.
+    if (_roundFinished) return;
+    _roundFinished = true;
     final names = _playerNames.isEmpty ? _guesses.keys.toList() : _playerNames;
     _lastScores = {};
     for (final n in names) {

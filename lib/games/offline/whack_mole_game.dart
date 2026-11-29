@@ -80,7 +80,6 @@ class _WhackMoleGameState extends State<WhackMoleGame> {
         if (_match.isOver) {
           _ticker?.cancel();
           _phase = _MolePhase.over;
-        _juiceEnd();
           _juiceEnd();
         }
       });

@@ -145,8 +145,9 @@ class _LudoGameScreenState extends State<LudoGameScreen> {
     final seat = _game.currentPlayer;
     setState(() {
       if (_game.dice == null) {
+        final thirdSix = _game.consecutiveSixes >= 2;
         final value = _game.rollDice();
-        _notice = _rollNotice(value);
+        _notice = _rollNotice(value, thirdSix: thirdSix && value == 6);
         if (_game.dice == null) {
           // No move (or a third six): show the rolled face, then hand over.
           _shownRoll[seat] = value;
@@ -169,8 +170,8 @@ class _LudoGameScreenState extends State<LudoGameScreen> {
     });
   }
 
-  String _rollNotice(int value) {
-    if (value == 6 && _game.dice == null) return 'ثلاث ستات! الدور راح 😅';
+  String _rollNotice(int value, {required bool thirdSix}) {
+    if (thirdSix) return 'ثلاث ستات! الدور راح 😅';
     if (_game.dice == null) return 'مفيش حركة — الدور للي بعده';
     return value == 6 ? '٦! رمية كمان 🎲' : '';
   }
@@ -187,10 +188,12 @@ class _LudoGameScreenState extends State<LudoGameScreen> {
 
   void _humanRoll() {
     if (_currentIsBot || _game.dice != null || _game.isOver) return;
+    ArcadeJuice.tap();
     final seat = _game.currentPlayer;
     setState(() {
+      final thirdSix = _game.consecutiveSixes >= 2;
       final value = _game.rollDice();
-      _notice = _rollNotice(value);
+      _notice = _rollNotice(value, thirdSix: thirdSix && value == 6);
       if (_game.dice == null) {
         // Turn auto-passed (no legal move, or a third six): keep the rolled
         // face on the die for a beat so the tap never looks dead, then
@@ -213,6 +216,7 @@ class _LudoGameScreenState extends State<LudoGameScreen> {
   void _humanMove(int tokenIndex) {
     if (_currentIsBot || _game.dice == null || _game.isOver) return;
     if (!_game.legalMoves().contains(tokenIndex)) return;
+    ArcadeJuice.tap();
     setState(() {
       _game.moveToken(tokenIndex);
       _notice = '';
@@ -692,9 +696,10 @@ class _LudoGameScreenState extends State<LudoGameScreen> {
         if (steps == LudoGame.yard) {
           spot = _yardSpots[p][t];
         } else if (steps >= 51) {
-          spot = steps == LudoGame.finished
-              ? _homeEnd[p]
-              : _homeCol[p][steps - 51];
+          // Steps 51..55 are the home column; step 56 is the center home
+          // cell (57 = finished). HomeCol holds only 5 cells, so indexing
+          // it with 56 used to throw a RangeError mid-game.
+          spot = steps >= 56 ? _homeEnd[p] : _homeCol[p][steps - 51];
         } else {
           spot = _path[LudoGame.absoluteSquare(p, steps)!];
         }
@@ -799,7 +804,9 @@ class _LudoGameScreenState extends State<LudoGameScreen> {
           const SizedBox(height: 8),
           Text(
             _practice
-                ? 'وصّلت ${_game.tokens[w].length} أحجار البيت — جاهز للشلة؟'
+                ? (w < _humans
+                    ? 'وصّلت أحجارك الأربعة البيت — جاهز للشلة؟'
+                    : 'البوت وصّل أحجاره الأول — جرّب تاني!')
                 : 'بوت ${w + 1} دخل أحجاره الأول',
             style: _t(13, color: FlatColors.ink.withValues(alpha: 0.6)),
             textDirection: TextDirection.rtl,
