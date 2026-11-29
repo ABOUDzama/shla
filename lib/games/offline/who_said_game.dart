@@ -7,6 +7,7 @@ import '../../widgets/offline_game_scaffold.dart';
 import '../../widgets/game_intro_widget.dart';
 import '../../theme/funky_theme.dart';
 import '../../theme/flat_theme.dart';
+import '../../services/audio_service.dart';
 
 /// مين قالها؟: each round one player secretly answers a fun question by
 /// picking 1 of 3 options. The group then sees the question and the answer
@@ -92,6 +93,7 @@ class _WhoSaidGameState extends State<WhoSaidGame> {
   }
 
   void _chooseAnswer(String option) {
+    AudioService.playClick();
     setState(() => _chosenAnswer = option);
   }
 
@@ -372,6 +374,11 @@ class _WhoSaidGameState extends State<WhoSaidGame> {
   void _showReveal(BuildContext context, String accusedName) {
     final answererName = _players[_answererIndex]['name'] as String;
     final identified = accusedName == answererName;
+    if (identified) {
+      AudioService.playSuccess();
+    } else {
+      AudioService.playFailure();
+    }
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.white,

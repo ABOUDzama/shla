@@ -761,7 +761,11 @@ class _HeadsUpGameState extends State<HeadsUpGame> {
   Widget _buildGameOver() {
     final sorted = List<Map<String, dynamic>>.from(_players)
       ..sort((a, b) => (b['score'] as int).compareTo(a['score'] as int));
-    final winner = sorted.isNotEmpty ? sorted.first : null;
+    final bestScore = sorted.isEmpty ? 0 : sorted.first['score'] as int;
+    final topNames = [
+      for (final p in sorted)
+        if ((p['score'] as int) == bestScore) p['name'] as String,
+    ].join(' و ');
     return OfflineGameScaffold(
       title: '🤔 خمّنها',
       backgroundColor: FunkyColors.sky,
@@ -775,7 +779,11 @@ class _HeadsUpGameState extends State<HeadsUpGame> {
                 style: TextStyle(fontSize: 72),
               ).animate().scale(duration: 500.ms, curve: Curves.elasticOut),
               Text(
-                '${winner?['name']} كسب!',
+                sorted.isEmpty
+                    ? 'مفيش نتيجة!'
+                    : bestScore == 0
+                        ? 'تعادل! محدش جاب ولا نقطة 🤝'
+                        : '$topNames ${topNames.contains(' و ') ? 'كسبوا!' : 'كسب!'}',
                 style: flatCairo(
                   fontSize: 30,
                   fontWeight: FontWeight.w900,

@@ -68,9 +68,21 @@ class _GobbletGameOnlineState extends State<GobbletGameOnline> {
 
     String? type = move['type'];
     if (type == 'tap') {
-      _processTap(move['row'], move['col'], isFromNetwork: true);
+      final row = move['row'];
+      final col = move['col'];
+      if (row is int &&
+          col is int &&
+          row >= 0 &&
+          row < 3 &&
+          col >= 0 &&
+          col < 3) {
+        _processTap(row, col, isFromNetwork: true);
+      }
     } else if (type == 'inventory') {
-      _processInventorySelect(move['sizeIndex'], isFromNetwork: true);
+      final sizeIndex = move['sizeIndex'];
+      if (sizeIndex is int && sizeIndex >= 0 && sizeIndex < 3) {
+        _processInventorySelect(sizeIndex, isFromNetwork: true);
+      }
     }
   }
 

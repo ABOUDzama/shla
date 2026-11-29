@@ -25,12 +25,25 @@ class VictoryFriends extends StatefulWidget {
   /// up (2 players -> 2 friends). Defaults to the full four.
   final int playerCount;
 
+  /// Identity of this finished round (see [ResultsService.newRoundId]).
+  /// When the same id is recorded twice the second record is ignored, so a
+  /// remount of the over screen cannot double-record one match. When null
+  /// a fresh id is generated (old callers keep working as before).
+  final String? roundId;
+
+  /// Human participants of this match, by display name (bots excluded).
+  /// Recorded with the win so the cup knows how many friends actually
+  /// played. Defaults to empty for older callers.
+  final List<String> players;
+
   const VictoryFriends(
       {super.key,
       required this.winnerName,
       this.gameTitle,
       this.winnerSeats,
-      this.playerCount = 4});
+      this.playerCount = 4,
+      this.roundId,
+      this.players = const []});
 
   List<int> get seats {
     if (winnerSeats != null) return winnerSeats!;
@@ -50,7 +63,11 @@ class _VictoryFriendsState extends State<VictoryFriends> {
     super.initState();
     final g = widget.gameTitle;
     if (g != null) {
-      ResultsService.instance.recordWin(game: g, winner: widget.winnerName);
+      ResultsService.instance.recordWin(
+          game: g,
+          winner: widget.winnerName,
+          players: widget.players,
+          roundId: widget.roundId);
     }
   }
 
@@ -170,11 +187,23 @@ class _CrownPainter extends CustomPainter {
 /// [VictoryFriends] records human wins) so a cup round closes with no
 /// points instead of looking abandoned, and renders the label.
 class BotsWinLabel extends StatefulWidget {
-  const BotsWinLabel({super.key, required this.gameTitle, this.style});
+  const BotsWinLabel(
+      {super.key,
+      required this.gameTitle,
+      this.style,
+      this.roundId,
+      this.players = const []});
 
   /// The game's registry title, exactly as [VictoryFriends.gameTitle].
   final String gameTitle;
   final TextStyle? style;
+
+  /// Same round identity as [VictoryFriends.roundId]: one match records
+  /// once even if the over screen remounts.
+  final String? roundId;
+
+  /// Human participants of this match, as in [VictoryFriends.players].
+  final List<String> players;
 
   @override
   State<BotsWinLabel> createState() => _BotsWinLabelState();
@@ -184,8 +213,11 @@ class _BotsWinLabelState extends State<BotsWinLabel> {
   @override
   void initState() {
     super.initState();
-    ResultsService.instance
-        .recordWin(game: widget.gameTitle, winner: kBotsWinnerLabel);
+    ResultsService.instance.recordWin(
+        game: widget.gameTitle,
+        winner: kBotsWinnerLabel,
+        players: widget.players,
+        roundId: widget.roundId);
   }
 
   @override

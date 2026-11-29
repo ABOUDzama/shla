@@ -229,6 +229,11 @@ class _WordChainGameState extends State<WordChainGame> {
   int _skipCount = 0;
   bool _gameActive = false;
   bool _roundOver = false;
+
+  // Fixed match: 3 rounds per player, then a final winner screen.
+  static const int _roundsPerPlayer = 3;
+  int _roundsPlayed = 0;
+  bool _gameOver = false;
   int _secondsLeft = 60;
   Timer? _timer;
   List<String> _answeredWords = [];
@@ -345,6 +350,17 @@ class _WordChainGameState extends State<WordChainGame> {
 
   void _startRound() {
     if (_selectedCategories.isEmpty) return;
+    // Fixed match length: once every player has had 3 rounds, the match
+    // is over — show the winner screen instead of starting another round.
+    if (_players.isNotEmpty &&
+        _roundsPlayed >= _players.length * _roundsPerPlayer) {
+      setState(() {
+        _gameOver = true;
+        _roundOver = false;
+        _gameActive = false;
+      });
+      return;
+    }
 
     _shuffledWords = [];
     for (String cat in _selectedCategories) {
@@ -382,6 +398,7 @@ class _WordChainGameState extends State<WordChainGame> {
         setState(() {
           _gameActive = false;
           _roundOver = true;
+          _roundsPlayed++;
         });
         AudioService.playFailure();
         // Add score to current player
@@ -421,6 +438,12 @@ class _WordChainGameState extends State<WordChainGame> {
   void _nextPlayerTurn() {
     _timer?.cancel();
     setState(() {
+      if (_roundsPlayed >= _players.length * _roundsPerPlayer) {
+        _gameOver = true;
+        _roundOver = false;
+        _gameActive = false;
+        return;
+      }
       _currentPlayerTurn =
           (_currentPlayerTurn + 1) % _players.length.clamp(1, 99);
       _roundOver = false;
@@ -446,7 +469,7 @@ class _WordChainGameState extends State<WordChainGame> {
           title: '⏱️ سلسلة الكلمات',
           icon: '🔗',
           description:
-              'اللعبة اللي محتاجة سرعة بديهة! لازم تقول كلمة بتبدأ بآخر حرف من الكلمة اللي قالها زميلك.. السلسلة لازم تفضل شغالة!',
+              'لعبة سرعة بديهة! اشرح الكلمة اللي قدامك لزميلك من غير ما تقول الكلمة نفسها، وخمّن أكبر عدد من الكلمات قبل ما الوقت يخلص!',
           onStart: () => setState(() => _showIntro = false),
         ),
       );
@@ -569,6 +592,8 @@ class _WordChainGameState extends State<WordChainGame> {
                                               ),
                                             );
                                             _currentPlayerTurn = 0;
+                                            _roundsPlayed = 0;
+                                            _gameOver = false;
                                             _setupDone = true;
                                           });
                                         },
@@ -608,6 +633,97 @@ class _WordChainGameState extends State<WordChainGame> {
                       end: const Offset(1.05, 1.05),
                       duration: 1.seconds,
                     ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    if (_gameOver) {
+      final sorted = List<Map<String, dynamic>>.from(_players)
+        ..sort(
+          (a, b) => (b['score'] as int).compareTo(a['score'] as int),
+        );
+      final topScore = sorted.isNotEmpty ? sorted.first['score'] as int : 0;
+      final tied =
+          sorted.where((p) => p['score'] as int == topScore).toList();
+      final isDraw = tied.length > 1;
+      return OfflineGameScaffold(
+        title: '⏱️ سلسلة الكلمات',
+        backgroundColor: FunkyColors.lime,
+        showAi: false,
+        body: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Text('🏆', style: TextStyle(fontSize: 80)),
+                const SizedBox(height: 12),
+                Text(
+                  'خلصت الجولات!',
+                  textAlign: TextAlign.center,
+                  style: flatCairo(
+                    fontSize: 28,
+                    fontWeight: FontWeight.w900,
+                    color: FlatColors.ink,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  isDraw
+                      ? 'تعادل بين ${tied.map((p) => p['name']).join(' و ')}! 🤝'
+                      : 'الفايز: ${sorted.first['name']} 🎉',
+                  textAlign: TextAlign.center,
+                  style: flatCairo(
+                    fontSize: 24,
+                    fontWeight: FontWeight.w900,
+                    color: FlatColors.mintDark,
+                  ),
+                ),
+                const SizedBox(height: 24),
+                ...sorted.map(
+                  (p) => Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 4),
+                    child: Text(
+                      '${p['name']}: ${p['score']} نقطة',
+                      style: flatCairo(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                        color: FlatColors.ink,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 32),
+                ElevatedButton.icon(
+                  onPressed: () => setState(() {
+                    _gameOver = false;
+                    _setupDone = false;
+                    _roundsPlayed = 0;
+                  }),
+                  icon: const Icon(Icons.refresh_rounded),
+                  label: Text(
+                    'العب تاني',
+                    style: flatCairo(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: FlatColors.mintDark,
+                    foregroundColor: Colors.white,
+                    elevation: 0,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 40,
+                      vertical: 16,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                  ),
+                ),
               ],
             ),
           ),
@@ -662,7 +778,7 @@ class _WordChainGameState extends State<WordChainGame> {
                     children: [
                       Text(
                         _players.isNotEmpty
-                            ? 'دور: ${_players[_currentPlayerTurn]['name']}'
+                            ? 'دور: ${_players[_currentPlayerTurn]['name']}  •  الجولة ${_roundsPlayed + 1} من ${_players.length * _roundsPerPlayer}'
                             : 'اضغط ابدأ!',
                         style: flatCairo(
                           fontSize: 24,

@@ -40,6 +40,11 @@ class GoalRushMatch {
   static const int goalsToWin = 3;
   static const double practiceSeconds = 60;
 
+  /// Match clock for multiplayer (practice already caps at 60s): without
+  /// it a stalled match — nobody holding, no goals — runs forever.
+  static const double matchSeconds = 120;
+  bool timeUp = false;
+
   final int seats;
   final Random _random;
   final List<RushRunner> runners = [];
@@ -53,7 +58,7 @@ class GoalRushMatch {
   int practiceGoals = 0;
 
   bool get practice => seats == 1;
-  bool get over => winnerSeat != null || practiceOver;
+  bool get over => winnerSeat != null || practiceOver || timeUp;
   int? get winner => practice ? null : winnerSeat;
   final Set<int> botSeats = {};
 
@@ -89,7 +94,15 @@ class GoalRushMatch {
     lastToucher = -1;
     final spots = <List<double>>[
       [50, fieldH * 0.78, -pi / 2], // bottom, facing up
-      [50, fieldH * 0.22, pi / 2], // top (2P) / right (4P), facing down
+      [50, fieldH * 0.22, pi / 2], // top (2P seat 1), facing down
+      [25, fieldH * 0.22, pi / 2],
+      [75, fieldH * 0.22, pi / 2],
+    ];
+    // 3P: seat 1 guards the top-left goal, seat 2 the top-right one, so
+    // their start spots must sit under their own goals (the shared list
+    // above had them swapped: seat 1 center, seat 2 top-left).
+    final spots3 = <List<double>>[
+      [50, fieldH * 0.78, -pi / 2],
       [25, fieldH * 0.22, pi / 2],
       [75, fieldH * 0.22, pi / 2],
     ];
@@ -99,7 +112,7 @@ class GoalRushMatch {
       [50, fieldH * 0.22, pi / 2],
       [fieldW * 0.22, fieldH / 2, 0],
     ];
-    final use = seats == 4 ? spots4 : spots;
+    final use = seats == 4 ? spots4 : seats == 3 ? spots3 : spots;
     runners.clear();
     for (var i = 0; i < seats; i++) {
       runners.add(RushRunner(use[i][0], use[i][1], use[i][2]));
@@ -153,6 +166,17 @@ class GoalRushMatch {
     _ballWalls();
     _checkGoals();
     if (practice && time >= practiceSeconds) practiceOver = true;
+    if (!practice && !over && time >= matchSeconds) {
+      // Time cap: most goals wins; a tie at the top (including 0-0) is a
+      // draw, so winnerSeat stays null and the over screen says so.
+      final best = scores.reduce(max);
+      final tops = [
+        for (var i = 0; i < scores.length; i++)
+          if (scores[i] == best) i,
+      ];
+      if (best > 0 && tops.length == 1) winnerSeat = tops.single;
+      timeUp = true;
+    }
   }
 
   void _ballWalls() {

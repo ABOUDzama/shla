@@ -140,6 +140,9 @@ class _BusCompleteGameState extends State<BusCompleteGame> {
   }
 
   void _startTurn() {
+    for (final c in _fieldCtrls.values) {
+      c.dispose();
+    }
     _fieldCtrls.clear();
     for (final c in _categories) {
       _fieldCtrls[c] = TextEditingController();
@@ -542,7 +545,7 @@ class _BusCompleteGameState extends State<BusCompleteGame> {
     final counts = <String, int>{};
     for (final p in players) {
       final raw = _answers[p]?[cat] ?? '';
-      final norm = BusCompleteGame.normalize(raw).toLowerCase();
+      final norm = BusCompleteGame.normalizeForCompare(raw).toLowerCase();
       normalized[p] = norm;
       if (norm.isNotEmpty && BusCompleteGame.startsWithLetter(raw, _letter)) {
         counts[norm] = (counts[norm] ?? 0) + 1;
@@ -606,6 +609,10 @@ class _BusCompleteGameState extends State<BusCompleteGame> {
   Widget _buildGameOver() {
     final sorted = _players.toList()
       ..sort((a, b) => (_totalScores[b] ?? 0).compareTo(_totalScores[a] ?? 0));
+    final bestScore = sorted.isEmpty ? 0 : (_totalScores[sorted.first] ?? 0);
+    final topNames = sorted
+        .where((p) => (_totalScores[p] ?? 0) == bestScore)
+        .join(' و ');
     final medals = ['🥇', '🥈', '🥉'];
     return Center(
       child: SingleChildScrollView(
@@ -616,7 +623,11 @@ class _BusCompleteGameState extends State<BusCompleteGame> {
             const Text('🚌💨', style: TextStyle(fontSize: 72)),
             const SizedBox(height: 12),
             Text(
-              'الكابتن: ${sorted.first}! 🏆',
+              sorted.isEmpty
+                  ? 'مفيش نتيجة!'
+                  : bestScore == 0
+                      ? 'تعادل! محدش جاب ولا نقطة 🤝'
+                      : 'الكابتن: $topNames! 🏆',
               style: flatCairo(color: FlatColors.ink, fontSize: 24, fontWeight: FontWeight.w900),
             ),
             const SizedBox(height: 24),

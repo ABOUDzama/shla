@@ -141,13 +141,25 @@ class ResultsService extends ChangeNotifier {
     return true;
   }
 
+  /// Split a recorded winner label into its individual winners. Arcade
+  /// games join tied human winners with ' و ' ("A و B"); the leaderboard
+  /// and the cup must credit each of them, not the joined string as one
+  /// phantom player. A plain single winner comes back as a one-item list.
+  static List<String> splitWinners(String winner) => winner
+      .split(' و ')
+      .map((w) => w.trim())
+      .where((w) => w.isNotEmpty)
+      .toList(growable: false);
+
   /// Wins per named profile, highest first (anonymous seats excluded).
   static List<MapEntry<String, int>> standings(List<MatchResult> results) {
     final wins = <String, int>{};
     for (final r in results) {
-      if (isSeat(r.winner)) continue;
-      if (r.winner == kBotsWinnerLabel) continue; // bots are not a profile
-      wins[r.winner] = (wins[r.winner] ?? 0) + 1;
+      for (final w in splitWinners(r.winner)) {
+        if (isSeat(w)) continue;
+        if (w == kBotsWinnerLabel) continue; // bots are not a profile
+        wins[w] = (wins[w] ?? 0) + 1;
+      }
     }
     final l = wins.entries.toList();
     l.sort((a, b) => b.value.compareTo(a.value));

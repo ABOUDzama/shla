@@ -8,6 +8,7 @@ import '../../widgets/game_intro_widget.dart';
 import '../../widgets/offline_game_scaffold.dart';
 import '../../widgets/victory_friends.dart';
 import '../../services/player_names.dart';
+import '../../services/results_service.dart';
 import '../../services/arcade_juice.dart';
 import 'ludo_logic.dart';
 
@@ -34,6 +35,7 @@ class _LudoGameScreenState extends State<LudoGameScreen> {
   Timer? _botTimer;
   Timer? _rollBeat;
   int _humans = 2;
+  String _roundId = '';
   bool _practice = false;
 
   /// Seat -> rolled value kept visible on that seat's die after the turn
@@ -111,6 +113,7 @@ class _LudoGameScreenState extends State<LudoGameScreen> {
 
   void _startGame(int humans, bool withBots) {
     ArcadeJuice.tap();
+    _roundId = ResultsService.newRoundId();
     _botTimer?.cancel();
     _humans = humans;
     _practice = humans == 1 && !withBots;
@@ -143,10 +146,13 @@ class _LudoGameScreenState extends State<LudoGameScreen> {
   void _botStep() {
     if (!mounted || _phase != _LudoPhase.playing) return;
     final seat = _game.currentPlayer;
+    final finishedBefore = _finishedCount(seat);
+    final oppYardBefore = _oppYardCount(seat);
     setState(() {
       if (_game.dice == null) {
+        final thirdSix = _game.consecutiveSixes >= 2;
         final value = _game.rollDice();
-        _notice = _rollNotice(value);
+        _notice = _rollNotice(value, thirdSix: thirdSix && value == 6);
         if (_game.dice == null) {
           // No move (or a third six): show the rolled face, then hand over.
           _shownRoll[seat] = value;
@@ -167,10 +173,16 @@ class _LudoGameScreenState extends State<LudoGameScreen> {
       }
       _afterTurnStep();
     });
+    // Bot capture / token home: same score cue as a human move.
+    if (!_game.isOver &&
+        (_finishedCount(seat) > finishedBefore ||
+            _oppYardCount(seat) > oppYardBefore)) {
+      ArcadeJuice.score();
+    }
   }
 
-  String _rollNotice(int value) {
-    if (value == 6 && _game.dice == null) return 'ثلاث ستات! الدور راح 😅';
+  String _rollNotice(int value, {required bool thirdSix}) {
+    if (thirdSix) return 'ثلاث ستات! الدور راح 😅';
     if (_game.dice == null) return 'مفيش حركة — الدور للي بعده';
     return value == 6 ? '٦! رمية كمان 🎲' : '';
   }
@@ -187,10 +199,12 @@ class _LudoGameScreenState extends State<LudoGameScreen> {
 
   void _humanRoll() {
     if (_currentIsBot || _game.dice != null || _game.isOver) return;
+    ArcadeJuice.tap();
     final seat = _game.currentPlayer;
     setState(() {
+      final thirdSix = _game.consecutiveSixes >= 2;
       final value = _game.rollDice();
-      _notice = _rollNotice(value);
+      _notice = _rollNotice(value, thirdSix: thirdSix && value == 6);
       if (_game.dice == null) {
         // Turn auto-passed (no legal move, or a third six): keep the rolled
         // face on the die for a beat so the tap never looks dead, then
@@ -213,11 +227,38 @@ class _LudoGameScreenState extends State<LudoGameScreen> {
   void _humanMove(int tokenIndex) {
     if (_currentIsBot || _game.dice == null || _game.isOver) return;
     if (!_game.legalMoves().contains(tokenIndex)) return;
+    final seat = _game.currentPlayer;
+    final finishedBefore = _finishedCount(seat);
+    final oppYardBefore = _oppYardCount(seat);
     setState(() {
       _game.moveToken(tokenIndex);
       _notice = '';
       _afterTurnStep();
     });
+    // Capture or a token reaching home: a score cue (tap would be cut by
+    // it on the shared player, so pick one sound). The win jingle covers
+    // the match-winning move instead.
+    if (!_game.isOver &&
+        (_finishedCount(seat) > finishedBefore ||
+            _oppYardCount(seat) > oppYardBefore)) {
+      ArcadeJuice.score();
+    } else {
+      ArcadeJuice.tap();
+    }
+  }
+
+  /// Finished tokens of [seat] (for the capture/home score cue).
+  int _finishedCount(int seat) =>
+      _game.tokens[seat].where((t) => t == LudoGame.finished).length;
+
+  /// Opponent tokens sitting in their yard (rises when one is captured).
+  int _oppYardCount(int seat) {
+    var n = 0;
+    for (var p = 0; p < _game.playerCount; p++) {
+      if (p == seat) continue;
+      n += _game.tokens[p].where((t) => t == LudoGame.yard).length;
+    }
+    return n;
   }
 
   TextStyle _t(double size,
@@ -237,7 +278,7 @@ class _LudoGameScreenState extends State<LudoGameScreen> {
           playersLabel: '١-٤ لاعبين',
           showBotsChip: true,
           description:
-              'لودو كلاسيك: رمي ٦ عشان تطلع من البيت، كُل اللي يقابلك يرجعه، وأول واحد يدخل أحجاره الأربعة البيت يكسب!',
+              'لودو كلاسيك: رمي ٦ عشان تطلع من البيت، كُل اللي يقابلك يرجعه، ولازم الرقم بالظبط عشان تدخل البيت — وثلاث ستات ورا بعض تضيّع الدور. أول واحد يدخل أحجاره الأربعة البيت يكسب!',
           onStart: () => setState(() => _showIntro = false),
         ),
       );
@@ -692,9 +733,10 @@ class _LudoGameScreenState extends State<LudoGameScreen> {
         if (steps == LudoGame.yard) {
           spot = _yardSpots[p][t];
         } else if (steps >= 51) {
-          spot = steps == LudoGame.finished
-              ? _homeEnd[p]
-              : _homeCol[p][steps - 51];
+          // Steps 51..55 are the home column; step 56 is the center home
+          // cell (57 = finished). HomeCol holds only 5 cells, so indexing
+          // it with 56 used to throw a RangeError mid-game.
+          spot = steps >= 56 ? _homeEnd[p] : _homeCol[p][steps - 51];
         } else {
           spot = _path[LudoGame.absoluteSquare(p, steps)!];
         }
@@ -766,7 +808,26 @@ class _LudoGameScreenState extends State<LudoGameScreen> {
   // -------------------------------------------------------------- over -----
 
   Widget _over() {
-    final w = _game.winner!;
+    final w = _game.winner;
+    // Defensive: _over() is only reached after isOver, but never crash on
+    // a null winner — show a draw instead of force-unwrapping.
+    if (w == null) {
+      return Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text('تعادل! 🤝',
+                style: _t(24, w: FontWeight.w900),
+                textDirection: TextDirection.rtl),
+            const SizedBox(height: 20),
+            _bigChoice('العبوا تاني 🔁', () => setState(() {
+                  _phase = _LudoPhase.pickPlayers;
+                  _showIntro = false;
+                })),
+          ],
+        ),
+      );
+    }
     final humanWin = w < _humans;
     if (!_practice && humanWin) {
       return Center(
@@ -776,7 +837,10 @@ class _LudoGameScreenState extends State<LudoGameScreen> {
             VictoryFriends(
                 gameTitle: 'لودو الشلة',
                 winnerName: '${PlayerNames.name(w)}',
-                playerCount: _game.playerCount),
+                winnerSeats: [w],
+                playerCount: _game.playerCount,
+                roundId: _roundId,
+                players: [for (var i = 0; i < _humans; i++) PlayerNames.name(i)]),
             const SizedBox(height: 20),
             _bigChoice('العبوا تاني 🔁', () => setState(() {
                   _phase = _LudoPhase.pickPlayers;
@@ -795,11 +859,13 @@ class _LudoGameScreenState extends State<LudoGameScreen> {
                   style: _t(24, w: FontWeight.w900),
                   textDirection: TextDirection.rtl)
               : BotsWinLabel(
-                  gameTitle: 'لودو الشلة', style: _t(24, w: FontWeight.w900)),
+                  gameTitle: 'لودو الشلة', style: _t(24, w: FontWeight.w900), roundId: _roundId, players: [for (var i = 0; i < _humans; i++) PlayerNames.name(i)]),
           const SizedBox(height: 8),
           Text(
             _practice
-                ? 'وصّلت ${_game.tokens[w].length} أحجار البيت — جاهز للشلة؟'
+                ? (w < _humans
+                    ? 'وصّلت أحجارك الأربعة البيت — جاهز للشلة؟'
+                    : 'البوت وصّل أحجاره الأول — جرّب تاني!')
                 : 'بوت ${w + 1} دخل أحجاره الأول',
             style: _t(13, color: FlatColors.ink.withValues(alpha: 0.6)),
             textDirection: TextDirection.rtl,

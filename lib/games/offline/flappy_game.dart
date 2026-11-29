@@ -8,6 +8,7 @@ import '../../widgets/game_intro_widget.dart';
 import '../../widgets/offline_game_scaffold.dart';
 import '../../widgets/victory_friends.dart';
 import '../../services/player_names.dart';
+import '../../services/results_service.dart';
 import '../../services/arcade_juice.dart';
 import 'flappy_logic.dart';
 
@@ -44,6 +45,7 @@ class _FlappyGameScreenState extends State<FlappyGameScreen>
   bool _practice = false;
   int _seatCount = 2;
   Set<int> _bots = {};
+  String _roundId = '';
   List<int> _scores = [];
   int _seat = 0;
   double _botError = 0;
@@ -98,6 +100,7 @@ class _FlappyGameScreenState extends State<FlappyGameScreen>
 
 void _startMatch(int humans, bool withBots) {
     ArcadeJuice.tap();
+    _roundId = ResultsService.newRoundId();
     _humans = humans;
     _practice = humans == 1 && !withBots;
     _seatCount = _practice ? 1 : (withBots ? 4 : humans);
@@ -148,12 +151,15 @@ void _startMatch(int humans, bool withBots) {
         _run.flap();
       }
     }
+    final scoreBefore = _run.score;
     setState(() => _run.step(dt.clamp(0, 1 / 20)));
+    if (_run.score > scoreBefore) ArcadeJuice.score();
     if (_run.crashed) _onCrash();
   }
 
   void _onCrash() {
     _ticker.stop();
+    ArcadeJuice.hit();
     _scores[_seat] = _run.score;
     setState(() => _crashedBeat = true);
     _nextTimer?.cancel();
@@ -205,7 +211,7 @@ void _startMatch(int humans, bool withBots) {
           playersLabel: '١-٤ لاعبين',
           showBotsChip: true,
           description:
-              'كل واحد ياخد رايح جاي.. قصدي رحلة طيران! دوس عشان الفرخة ترفع وتعدي من فتحات المواسير. اللي يعدي أكتر مواسير يكسب. بالتناوب على نفس الموبايل 🐦',
+              'كل واحد ياخد رحلة طيران لوحده! دوس عشان الفرخة ترفع وتعدي من فتحات المواسير. اللي يعدي أكتر مواسير يكسب. بالتناوب على نفس الموبايل 🐦',
           onStart: () => setState(() => _showIntro = false),
         ),
       );
@@ -397,25 +403,33 @@ void _startMatch(int humans, bool withBots) {
       );
     }
     final best = _scores.fold(0, (a, b) => a > b ? a : b);
-    final winners = [
+    var winners = [
       for (var i = 0; i < _seatCount; i++)
         if (_scores[i] == best) i,
     ];
+    // A 0-0 finish is a draw: nobody is crowned, no win is recorded.
+    if (best == 0) winners = [];
     final humanWinners = winners.where((w) => !_bots.contains(w)).toList();
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          if (humanWinners.isNotEmpty)
+          if (winners.isEmpty)
+            Text('تعادل! محدش كسب 🤝',
+                style: _t(26, w: FontWeight.w900),
+                textDirection: TextDirection.rtl)
+          else if (humanWinners.isNotEmpty)
             VictoryFriends(
               gameTitle: 'فلابي الشلة',
               winnerName:
                   humanWinners.map(_seatLabel).join(' و '),
               winnerSeats: humanWinners,
               playerCount: _seatCount,
+              roundId: _roundId,
+              players: [for (var i = 0; i < _seatCount; i++) if (!_bots.contains(i)) PlayerNames.name(i)],
             )
           else ...[
-            BotsWinLabel(gameTitle: 'فلابي الشلة', style: _t(24, w: FontWeight.w900)),
+            BotsWinLabel(gameTitle: 'فلابي الشلة', style: _t(24, w: FontWeight.w900), roundId: _roundId, players: [for (var i = 0; i < _seatCount; i++) if (!_bots.contains(i)) PlayerNames.name(i)]),
             const SizedBox(height: 8),
             Text('بوت ${winners.first + 1} طار أبعد مسافة ($best)',
                 style: _t(13, color: FlatColors.ink.withValues(alpha: 0.6)),

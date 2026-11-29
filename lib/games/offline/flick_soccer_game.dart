@@ -8,6 +8,7 @@ import '../../widgets/game_intro_widget.dart';
 import '../../widgets/offline_game_scaffold.dart';
 import '../../widgets/victory_friends.dart';
 import '../../services/player_names.dart';
+import '../../services/results_service.dart';
 import '../../services/arcade_juice.dart';
 import 'flick_soccer_logic.dart';
 
@@ -31,12 +32,19 @@ class _FlickSoccerGameState extends State<FlickSoccerGame> {
   bool _showIntro = true;
   _Phase _phase = _Phase.pickPlayers;
   int _humans = 2;
+  String _roundId = '';
   late FlickSoccerMatch _match;
   Timer? _ticker;
   Timer? _botTimer;
   Offset? _pullStart; // field coords of drag start
   Offset _pull = Offset.zero; // current drag vector (field units)
   bool _dragging = false;
+
+  /// Shot clock: a human who never flicks forfeits the turn (bots act on
+  /// their own timer, practice is capped by flick count instead).
+  static const double _shotClockSeconds = 15;
+  int _turnSeat = -1;
+  double _turnLeft = _shotClockSeconds;
 
   static const List<Color> _colors = [
     Color(0xFFFF8A5C),
@@ -68,6 +76,7 @@ class _FlickSoccerGameState extends State<FlickSoccerGame> {
 
   void _startGame(int humans, bool withBots) {
     ArcadeJuice.tap();
+    _roundId = ResultsService.newRoundId();
     _ticker?.cancel();
     _botTimer?.cancel();
     _humans = humans;
@@ -81,21 +90,47 @@ class _FlickSoccerGameState extends State<FlickSoccerGame> {
       )..botSeats.addAll(bots);
       _phase = _Phase.playing;
       _dragging = false;
+      _turnSeat = -1;
+      _turnLeft = _shotClockSeconds;
     });
     var acc = 0.0;
     _ticker = Timer.periodic(const Duration(milliseconds: 16), (_) {
       if (!mounted) return;
       setState(() {
+        final goalsBefore =
+            _match.scores.fold(0, (a, b) => a + b) + _match.practiceGoals;
         // 120 Hz physics from a ~60 Hz frame timer
         acc += 2;
         while (acc >= 1) {
           _match.step();
           acc -= 1;
         }
+        final goalsAfter =
+            _match.scores.fold(0, (a, b) => a + b) + _match.practiceGoals;
+        if (goalsAfter > goalsBefore) ArcadeJuice.score();
         if (_match.over) {
           _ticker?.cancel();
           _phase = _Phase.over;
           _juiceEnd();
+        }
+        // Shot clock: only a settled human turn can stall. Bots flick on
+        // their own timer and practice is capped by flick count.
+        if (!_match.practice &&
+            !_match.over &&
+            _match.settled &&
+            !_match.botSeats.contains(_match.currentSeat)) {
+          if (_turnSeat != _match.currentSeat) {
+            _turnSeat = _match.currentSeat;
+            _turnLeft = _shotClockSeconds;
+          } else if (!_dragging) {
+            _turnLeft -= 0.016;
+            if (_turnLeft <= 0) {
+              _match.forfeitTurn();
+              _turnSeat = _match.currentSeat;
+              _turnLeft = _shotClockSeconds;
+              ArcadeJuice.fail();
+            }
+          }
         }
       });
       _maybeBotFlick();
@@ -262,7 +297,7 @@ class _FlickSoccerGameState extends State<FlickSoccerGame> {
                 ? 'اسحب القرص ورا وسيبه عشان تسدد 🥅 (${_match.flicksUsed}/${FlickSoccerMatch.practiceFlicks})'
                 : _match.botSeats.contains(_match.currentSeat)
                     ? 'دور ${_match.botSeats.contains(_match.currentSeat) ? '🤖 ' : ''}${PlayerNames.name(_match.currentSeat)}'
-                    : 'دورك: اسحب القرص بتاعك ورا وسيبه ⚽',
+                    : 'دورك: اسحب القرص بتاعك ورا وسيبه ⚽ (${_turnLeft.ceil()} ث)',
             textDirection: TextDirection.rtl,
             style: _t(13, w: FontWeight.w900,
                 color: FlatColors.ink.withValues(alpha: 0.7)),
@@ -283,13 +318,13 @@ class _FlickSoccerGameState extends State<FlickSoccerGame> {
     } else if (w == null) {
       head = Text('انتهى الماتش', style: _t(22));
     } else if (_match.botSeats.contains(w)) {
-      head = BotsWinLabel(gameTitle: 'فليك الشلة', style: _t(22));
+      head = BotsWinLabel(gameTitle: 'فليك الشلة', style: _t(22), roundId: _roundId, players: [for (var i = 0; i < _match.seats; i++) if (!_match.botSeats.contains(i)) PlayerNames.name(i)]);
     } else {
       head = VictoryFriends(
           gameTitle: 'فليك الشلة',
           winnerName: PlayerNames.name(w),
           winnerSeats: [w],
-          playerCount: _match.seats);
+          playerCount: _match.seats, roundId: _roundId, players: [for (var i = 0; i < _match.seats; i++) if (!_match.botSeats.contains(i)) PlayerNames.name(i)]);
     }
     return Column(mainAxisSize: MainAxisSize.min, children: [
       head,
@@ -312,7 +347,7 @@ class _FlickSoccerGameState extends State<FlickSoccerGame> {
           playersLabel: '١-٤ لاعبين',
           showBotsChip: true,
           description:
-              'كورة بالأزارير! اسحب قرصك النجمة ورا وسيبه عشان يتفلّك ناحية الكورة. أول واحد يسجّل ٣ جوون يكسب. خد بالك من حارس المرمى 🧤',
+              'كورة بالأزارير! اسحب قرصك النجمة ورا وسيبه عشان يتفلّك ناحية الكورة. أول واحد يسجّل ٣ جوون يكسب. كل لاعب ليه ١٥ ثانية في دوره — لو خلصوا الدور بيعدّي! خد بالك من حارس المرمى 🧤',
           icon: '⚽',
           onStart: () => setState(() => _showIntro = false),
         ),

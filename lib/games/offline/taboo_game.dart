@@ -137,6 +137,11 @@ class _TabooGameState extends State<TabooGame> {
     if (_turnsPlayed >= _totalTurns) {
       final sorted = [..._players]
         ..sort((a, b) => (b['score'] as int).compareTo(a['score'] as int));
+      final bestScore = sorted.isEmpty ? 0 : sorted.first['score'] as int;
+      final topNames = [
+        for (final p in sorted)
+          if ((p['score'] as int) == bestScore) p['name'] as String,
+      ].join(' و ');
       return OfflineGameScaffold(
         title: '🚫 كلمات ممنوعة',
         backgroundColor: FunkyColors.coral,
@@ -151,7 +156,11 @@ class _TabooGameState extends State<TabooGame> {
                     .rotate(duration: 700.ms, begin: -0.05, end: 0.05),
                 const SizedBox(height: 16),
                 Text(
-                  'أحسن واصف: ${sorted.first['name']}',
+                  sorted.isEmpty
+                      ? 'مفيش نتيجة!'
+                      : bestScore == 0
+                          ? 'تعادل! محدش جاب ولا نقطة 🤝'
+                          : 'أحسن واصف: $topNames',
                   style: FunkyText.title(size: 26, color: FunkyColors.coral),
                 ),
                 const SizedBox(height: 24),

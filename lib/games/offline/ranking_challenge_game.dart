@@ -54,6 +54,12 @@ class _RankingChallengeGameState extends State<RankingChallengeGame> {
 
   List<String> get _truth => List<String>.from(_deck['items']);
 
+  @override
+  void dispose() {
+    _nameCtrl.dispose();
+    super.dispose();
+  }
+
   void _addPlayer() {
     final name = _nameCtrl.text.trim();
     if (name.isEmpty || _players.contains(name) || _players.length >= 8) return;
@@ -490,6 +496,10 @@ class _RankingChallengeGameState extends State<RankingChallengeGame> {
   Widget _buildGameOver() {
     final sorted = _players.toList()
       ..sort((a, b) => (_totalScores[b] ?? 0).compareTo(_totalScores[a] ?? 0));
+    final bestScore = sorted.isEmpty ? 0 : (_totalScores[sorted.first] ?? 0);
+    final topNames = sorted
+        .where((p) => (_totalScores[p] ?? 0) == bestScore)
+        .join(' و ');
     final medals = ['🥇', '🥈', '🥉'];
     return Center(
       child: SingleChildScrollView(
@@ -502,7 +512,11 @@ class _RankingChallengeGameState extends State<RankingChallengeGame> {
                 .scale(begin: const Offset(1, 1), end: const Offset(1.15, 1.15), duration: 800.ms),
             const SizedBox(height: 12),
             Text(
-              'أدق واحد في الشلة: ${sorted.first}!',
+              sorted.isEmpty
+                  ? 'مفيش نتيجة!'
+                  : bestScore == 0
+                      ? 'تعادل! محدش جاب ولا نقطة 🤝'
+                      : 'أدق واحد في الشلة: $topNames!',
               textAlign: TextAlign.center,
               style: flatCairo(color: const Color(0xFF8A5A00), fontSize: 22, fontWeight: FontWeight.w900),
             ),

@@ -8,6 +8,7 @@ import '../../widgets/game_intro_widget.dart';
 import '../../widgets/offline_game_scaffold.dart';
 import '../../widgets/victory_friends.dart';
 import '../../services/player_names.dart';
+import '../../services/results_service.dart';
 import '../../services/arcade_juice.dart';
 import 'penguins_logic.dart';
 
@@ -37,6 +38,7 @@ class _PenguinsGameScreenState extends State<PenguinsGameScreen>
   Timer? _botTimer;
 
   int _humans = 2;
+  String _roundId = '';
   bool _practice = false; // 1P vs dummy (never shoots)
   bool _vsBot = false;
   String _lastOutcome = '';
@@ -86,6 +88,7 @@ class _PenguinsGameScreenState extends State<PenguinsGameScreen>
 
 void _startMatch(int humans, bool withBots) {
     ArcadeJuice.tap();
+    _roundId = ResultsService.newRoundId();
     _humans = humans;
     _practice = humans == 1 && !withBots;
     _vsBot = humans == 1;
@@ -107,6 +110,7 @@ void _startMatch(int humans, bool withBots) {
     setState(() {});
     if (outcome != null) {
       _ticker.stop();
+      if (outcome == 'hit') ArcadeJuice.hit();
       _lastOutcome = switch (outcome) {
         'hit' => 'هدف مباشر! 🎯',
         'berg' => 'الجبل حجب الكرة 🧊',
@@ -116,6 +120,10 @@ void _startMatch(int humans, bool withBots) {
         setState(() => _phase = _PengPhase.over);
         _juiceEnd();
       } else {
+        // Practice dummy never shoots: hand the turn straight back to
+        // the human, otherwise the game soft-locks on the dummy's turn
+        // (human input is blocked while turn == 1).
+        if (_practice) _duel.turn = 0;
         _scheduleBot();
       }
     }
@@ -175,6 +183,7 @@ void _startMatch(int humans, bool withBots) {
     final angle = atan2(-dy, dx.abs()) * 180 / pi;
     final power = (aim.distance / 180).clamp(0.1, 1.0);
     _duel.shoot(angle, power);
+    ArcadeJuice.tap();
     _startTicker();
   }
 
@@ -353,10 +362,12 @@ void _startMatch(int humans, bool withBots) {
               winnerName: _seatLabel(w),
               winnerSeats: [w],
               playerCount: 2,
+              roundId: _roundId,
+              players: [for (var i = 0; i < _humans; i++) PlayerNames.name(i)],
             )
           else ...[
             BotsWinLabel(gameTitle: 'حرب البطاريق',
-                style: _t(24, w: FontWeight.w900)),
+                style: _t(24, w: FontWeight.w900), roundId: _roundId, players: [for (var i = 0; i < _humans; i++) PlayerNames.name(i)]),
             const SizedBox(height: 8),
             Text('كرة التلج بتاعته كانت أدق',
                 style: _t(13, color: FlatColors.ink.withValues(alpha: 0.6)),

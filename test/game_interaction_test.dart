@@ -1037,13 +1037,14 @@ void main() {
       expect(find.textContaining('القارئ: أحمد'), findsOneWidget);
       expect(find.text('0 اعتراف'), findsNWidgets(3));
 
-      // أحمد confesses once, منى twice this turn.
+      // أحمد confesses once; منى taps twice, toggling her confession off.
       await tapText(tester, 'أحمد');
       expect(find.text('1 اعتراف'), findsOneWidget);
       await tapText(tester, 'منى');
-      await tapText(tester, 'منى');
-      expect(find.text('2 اعتراف'), findsOneWidget);
-      expect(find.text('0 اعتراف'), findsOneWidget); // كريم untouched
+      expect(find.text('1 اعتراف'), findsNWidgets(2));
+      await tapText(tester, 'منى'); // toggled off again
+      expect(find.text('1 اعتراف'), findsOneWidget);
+      expect(find.text('0 اعتراف'), findsNWidgets(2)); // منى، كريم untouched
 
       await tapText(tester, 'الجملة اللي بعدها ⏭');
       expect(find.textContaining('القارئ: منى'), findsOneWidget);
@@ -1058,14 +1059,14 @@ void main() {
       // Last "next" tap ends the session.
       await tapText(tester, 'الجملة اللي بعدها ⏭');
       expect(find.text('نتيجة الاعترافات! 🎉'), findsOneWidget);
-      expect(find.text('منى: 2 اعتراف'), findsOneWidget);
       expect(find.text('أحمد: 1 اعتراف'), findsOneWidget);
+      expect(find.text('منى: 0 اعتراف'), findsOneWidget);
       expect(find.text('كريم: 0 اعتراف'), findsOneWidget);
-      // Sorted: منى (2) listed above أحمد (1) above كريم (0).
-      final topMona = tester.getTopLeft(find.text('منى: 2 اعتراف')).dy;
+      // Sorted: أحمد (1) listed above منى (0) above كريم (0).
       final topAhmed = tester.getTopLeft(find.text('أحمد: 1 اعتراف')).dy;
+      final topMona = tester.getTopLeft(find.text('منى: 0 اعتراف')).dy;
       final topKarim = tester.getTopLeft(find.text('كريم: 0 اعتراف')).dy;
-      expect(topMona < topAhmed && topAhmed < topKarim, isTrue);
+      expect(topAhmed < topMona && topMona < topKarim, isTrue);
 
       await tapText(tester, 'العب تاني');
       expect(find.text('ابدأ اللعبة 🚀'), findsOneWidget);

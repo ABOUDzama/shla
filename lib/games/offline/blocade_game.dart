@@ -6,6 +6,7 @@ import '../../widgets/game_intro_widget.dart';
 import '../../widgets/offline_game_scaffold.dart';
 import '../../widgets/victory_friends.dart';
 import '../../services/player_names.dart';
+import '../../services/results_service.dart';
 import '../../services/arcade_juice.dart';
 import 'blocade_logic.dart';
 
@@ -30,6 +31,7 @@ class _BlocadeGameScreenState extends State<BlocadeGameScreen> {
   _Phase _phase = _Phase.pick;
   late BlocadeGame _game;
   Set<int> _bots = {};
+  String _roundId = '';
   Timer? _botTimer;
 
   bool _wallMode = false;
@@ -72,6 +74,7 @@ class _BlocadeGameScreenState extends State<BlocadeGameScreen> {
 
   void _start(int players, int humans) {
     ArcadeJuice.tap();
+    _roundId = ResultsService.newRoundId();
     _botTimer?.cancel();
     setState(() {
       _game = BlocadeGame(
@@ -110,8 +113,8 @@ class _BlocadeGameScreenState extends State<BlocadeGameScreen> {
   }
 
   void _afterAction() {
-    if (_game.winner != null) {
-      final w = _game.winner!;
+    final w = _game.winner;
+    if (w != null) {
       _bots.contains(w) ? ArcadeJuice.lose() : ArcadeJuice.win();
       setState(() => _phase = _Phase.over);
       return;
@@ -420,7 +423,23 @@ class _BlocadeGameScreenState extends State<BlocadeGameScreen> {
   }
 
   Widget _over() {
-    final w = _game.winner!;
+    final w = _game.winner;
+    // Defensive: _over() is only reached after a winner is set, but never
+    // crash on a null winner — show a draw instead of force-unwrapping.
+    if (w == null) {
+      return Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text('تعادل! 🤝',
+                style: _t(24, w: FontWeight.w900),
+                textDirection: TextDirection.rtl),
+            const SizedBox(height: 20),
+            _choice('العبوا تاني 🔁', () => setState(() => _phase = _Phase.pick)),
+          ],
+        ),
+      );
+    }
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -431,9 +450,11 @@ class _BlocadeGameScreenState extends State<BlocadeGameScreen> {
               winnerName: PlayerNames.name(w),
               winnerSeats: [w],
               playerCount: _game.playerCount,
+              roundId: _roundId,
+              players: [for (var i = 0; i < _game.playerCount; i++) if (!_bots.contains(i)) PlayerNames.name(i)],
             )
           else ...[
-            BotsWinLabel(gameTitle: _title, style: _t(24, w: FontWeight.w900)),
+            BotsWinLabel(gameTitle: _title, style: _t(24, w: FontWeight.w900), roundId: _roundId, players: [for (var i = 0; i < _game.playerCount; i++) if (!_bots.contains(i)) PlayerNames.name(i)]),
             const SizedBox(height: 8),
             Text('${_name(w)} وصل الأول',
                 style: _t(13, color: FlatColors.ink.withValues(alpha: 0.6)),

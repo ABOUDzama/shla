@@ -5,6 +5,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import '../../widgets/offline_game_scaffold.dart';
 import '../../widgets/victory_friends.dart';
 import '../../services/player_names.dart';
+import '../../services/results_service.dart';
 import '../../services/arcade_juice.dart';
 import '../../widgets/game_intro_widget.dart';
 import '../../theme/funky_theme.dart';
@@ -81,6 +82,7 @@ class _ReactionGameState extends State<ReactionGame> {
       widget.randomSeed != null ? Random(widget.randomSeed!) : Random();
   final List<Timer> _botTimers = [];
   int _humans = 2;
+  String _roundId = '';
   bool _practice = false;
   final Set<int> _botSeats = {};
   Duration? _greenAt;
@@ -114,8 +116,13 @@ class _ReactionGameState extends State<ReactionGame> {
 
   void _startMatch(int humans, bool withBots) {
     ArcadeJuice.tap();
+    _roundId = ResultsService.newRoundId();
     _greenTimer?.cancel();
     _nextTimer?.cancel();
+    for (final t in _botTimers) {
+      t.cancel();
+    }
+    _botTimers.clear();
     _humans = humans;
     _practice = humans == 1 && !withBots;
     final seats = _practice ? 1 : (withBots ? 4 : humans);
@@ -310,13 +317,17 @@ class _ReactionGameState extends State<ReactionGame> {
                     padding: const EdgeInsets.only(top: 8),
                     child: BotsWinLabel(
                         gameTitle: 'أسرع رد فعل',
+                        roundId: _roundId,
+                        players: [for (var i = 0; i < _humans; i++) PlayerNames.name(i)],
                         style: flatCairo(fontSize: 22, fontWeight: FontWeight.w900, color: FlatColors.ink)
                             .copyWith(fontFamilyFallback: const ['Noto Color Emoji'])))
                 : VictoryFriends(
-                    gameTitle: _practice ? null : 'أسرع رد فعل',
+                    gameTitle: 'أسرع رد فعل',
                     winnerName: '${PlayerNames.name(w)}',
                     winnerSeats: [w],
-                    playerCount: _match.playerCount);
+                    playerCount: _match.playerCount,
+                    roundId: _roundId,
+                    players: [for (var i = 0; i < _humans; i++) PlayerNames.name(i)]);
           }),
         if (_phase == _Phase.matchOver)
           Padding(

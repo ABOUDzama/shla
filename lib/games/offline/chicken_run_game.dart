@@ -9,6 +9,7 @@ import '../../widgets/game_intro_widget.dart';
 import '../../widgets/offline_game_scaffold.dart';
 import '../../widgets/victory_friends.dart';
 import '../../services/player_names.dart';
+import '../../services/results_service.dart';
 import '../../services/arcade_juice.dart';
 import 'chicken_run_logic.dart';
 
@@ -40,6 +41,7 @@ class _ChickenRunGameState extends State<ChickenRunGame> {
   late ChickenRunMatch _match;
   Timer? _ticker;
   int _humans = 2;
+  String _roundId = '';
   bool _practice = false;
 
   @override
@@ -67,6 +69,7 @@ class _ChickenRunGameState extends State<ChickenRunGame> {
 
 void _start(int humans, bool withBots) {
     ArcadeJuice.tap();
+    _roundId = ResultsService.newRoundId();
     _ticker?.cancel();
     _humans = humans;
     _practice = humans == 1 && !withBots;
@@ -84,8 +87,12 @@ void _start(int humans, bool withBots) {
     });
     _ticker = Timer.periodic(const Duration(milliseconds: 33), (_) {
       if (!mounted || _phase != _Phase.playing) return;
+      final aliveBefore = List.of(_match.alive);
       setState(() {
         _match.step(0.033);
+        for (var i = 0; i < _match.seats && i < _humans; i++) {
+          if (aliveBefore[i] && !_match.alive[i]) ArcadeJuice.hit();
+        }
         if (_match.over) {
           _ticker?.cancel();
           _phase = _Phase.over;
@@ -187,9 +194,9 @@ void _start(int humans, bool withBots) {
     } else if (w == null) {
       head = Text('تعادل! وقعوا مع بعض 😅', style: _t(22));
     } else if (w >= _humans) {
-      head = BotsWinLabel(gameTitle: 'جري الفراخ', style: _t(22));
+      head = BotsWinLabel(gameTitle: 'جري الفراخ', style: _t(22), roundId: _roundId, players: [for (var i = 0; i < _match.seats; i++) if (!_match.botSeats.contains(i)) PlayerNames.name(i)]);
     } else {
-      head = VictoryFriends(gameTitle: 'جري الفراخ', winnerName: '${PlayerNames.name(w)}', winnerSeats: [w], playerCount: _match.seats);
+      head = VictoryFriends(gameTitle: 'جري الفراخ', winnerName: '${PlayerNames.name(w)}', winnerSeats: [w], playerCount: _match.seats, roundId: _roundId, players: [for (var i = 0; i < _match.seats; i++) if (!_match.botSeats.contains(i)) PlayerNames.name(i)]);
     }
     return Column(mainAxisSize: MainAxisSize.min, children: [
       head,

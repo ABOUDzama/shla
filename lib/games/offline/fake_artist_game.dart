@@ -879,7 +879,11 @@ class _FakeArtistGameState extends State<FakeArtistGame> {
   Widget _buildFinal() {
     final sorted = _scores.entries.toList()
       ..sort((a, b) => b.value.compareTo(a.value));
-    final winner = sorted.first.key;
+    final bestScore = sorted.isEmpty ? 0 : sorted.first.value;
+    final topNames = sorted
+        .where((e) => e.value == bestScore)
+        .map((e) => _players[e.key])
+        .join(' و ');
     return _scaffold(
       Center(
         child: Padding(
@@ -888,7 +892,11 @@ class _FakeArtistGameState extends State<FakeArtistGame> {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Text(
-                '🏆 ${_players[winner]} كسب!',
+                sorted.isEmpty
+                    ? 'مفيش نتيجة!'
+                    : bestScore == 0
+                        ? 'تعادل! محدش جاب ولا نقطة 🤝'
+                        : '🏆 $topNames ${topNames.contains(' و ') ? 'كسبوا!' : 'كسب!'}',
                 textAlign: TextAlign.center,
                 style: flatCairo(
                   fontSize: 28,

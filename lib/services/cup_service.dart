@@ -105,8 +105,12 @@ class CupService extends ChangeNotifier {
     _consumed.add(hit.id);
     roundOpen = false;
     if (hit.players.length > participants) participants = hit.players.length;
-    if (hit.winner != botsLabel && hit.winner.trim().isNotEmpty) {
-      points[hit.winner] = (points[hit.winner] ?? 0) + 1;
+    // A tied human win is recorded as one joined label ("A و B"): credit
+    // each of them, not the joined string as one phantom player.
+    for (final w in ResultsService.splitWinners(hit.winner)) {
+      if (w != botsLabel && w.trim().isNotEmpty) {
+        points[w] = (points[w] ?? 0) + 1;
+      }
     }
     roundIndex++;
     await _save();

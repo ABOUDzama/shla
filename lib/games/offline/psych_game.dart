@@ -716,7 +716,11 @@ class _PsychGameState extends State<PsychGame> {
   Widget _buildFinal() {
     final sorted = List<Map<String, dynamic>>.from(_players)
       ..sort((a, b) => (b['score'] as int).compareTo(a['score'] as int));
-    final winner = sorted.first;
+    final bestScore = sorted.isEmpty ? 0 : sorted.first['score'] as int;
+    final topNames = [
+      for (final p in sorted)
+        if ((p['score'] as int) == bestScore) p['name'] as String,
+    ].join(' و ');
     return OfflineGameScaffold(
       title: '🤥 أقنعهم',
       backgroundColor: FunkyColors.violet,
@@ -730,7 +734,13 @@ class _PsychGameState extends State<PsychGame> {
                 style: TextStyle(fontSize: 72),
               ).animate().scale(duration: 500.ms, curve: Curves.elasticOut),
               Text(
-                '${winner['name']} أكدب واحد فيكم! 😈',
+                sorted.isEmpty
+                    ? 'مفيش نتيجة!'
+                    : bestScore == 0
+                        ? 'تعادل! محدش جاب ولا نقطة 🤝'
+                        : topNames.contains(' و ')
+                            ? '$topNames أكدب ناس فيكم! 😈'
+                            : '$topNames أكدب واحد فيكم! 😈',
                 textAlign: TextAlign.center,
                 style: flatCairo(
                   fontSize: 26,
