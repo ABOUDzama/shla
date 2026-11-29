@@ -5,6 +5,7 @@ import '../../widgets/offline_game_scaffold.dart';
 import '../../widgets/game_intro_widget.dart';
 import '../../theme/funky_theme.dart';
 import '../../theme/flat_theme.dart';
+import '../../services/audio_service.dart';
 
 /// قصة كلمة بكلمة (one-word story): the classic gathering game where the
 /// group builds a story one word per turn. Grounded in the no-equipment
@@ -71,6 +72,7 @@ class _WordStoryGameState extends State<WordStoryGame> {
   void _addWord() {
     final w = WordStoryGame.normalizeWord(_controller.text);
     if (w == null) {
+      AudioService.playFailure();
       setState(() => _entryError = 'كلمة واحدة بس، من غير مسافات!');
       return;
     }
@@ -79,6 +81,11 @@ class _WordStoryGameState extends State<WordStoryGame> {
       _controller.clear();
       _entryError = null;
     });
+    if (WordStoryGame.isEnd(_words.length, _names.length)) {
+      AudioService.playWinVoice();
+    } else {
+      AudioService.playClick();
+    }
   }
 
   @override

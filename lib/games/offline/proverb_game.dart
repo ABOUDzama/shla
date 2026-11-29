@@ -7,6 +7,7 @@ import '../../widgets/offline_game_scaffold.dart';
 import '../../widgets/game_intro_widget.dart';
 import '../../theme/funky_theme.dart';
 import '../../theme/flat_theme.dart';
+import '../../services/audio_service.dart';
 
 /// أكمل المثل: the first half of an Egyptian proverb shows with 4 possible
 /// endings (the right one plus endings borrowed from other proverbs). A wrong
@@ -104,9 +105,15 @@ class _ProverbGameState extends State<ProverbGame> {
         _turn = (_turn + 1) % _players.length;
       }
     });
+    if (option == correct) {
+      AudioService.playSuccess();
+    } else {
+      AudioService.playFailure();
+    }
   }
 
   void _nextRound() {
+    AudioService.playClick();
     setState(() {
       _roundsPlayed++;
       _attemptsLeft = _players.length;

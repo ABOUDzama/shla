@@ -7,6 +7,7 @@ import '../../widgets/offline_game_scaffold.dart';
 import '../../widgets/game_intro_widget.dart';
 import '../../theme/funky_theme.dart';
 import '../../theme/flat_theme.dart';
+import '../../services/audio_service.dart';
 
 /// كلمة السر (Password): each round one player is the clue-giver. Only the
 /// clue-giver sees the secret word, says one-word clues out loud, and the
@@ -90,10 +91,12 @@ class _PasswordGameState extends State<PasswordGame> {
       }
       _advanceRound();
     });
+    AudioService.playSuccess();
   }
 
   void _noGuess() {
     setState(_advanceRound);
+    AudioService.playFailure();
   }
 
   void _advanceRound() {
@@ -241,10 +244,13 @@ class _PasswordGameState extends State<PasswordGame> {
                                 label: 'شوف الكلمة',
                                 accent: FlatColors.tilePastels[4],
                                 icon: Icons.visibility_rounded,
-                                onPressed: () => setState(() {
-                                  _wordRevealed = true;
-                                  _wordSeen = true;
-                                }),
+                                onPressed: () {
+                                  AudioService.playClick();
+                                  setState(() {
+                                    _wordRevealed = true;
+                                    _wordSeen = true;
+                                  });
+                                },
                               ),
                             ),
                             const SizedBox(height: 12),

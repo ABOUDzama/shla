@@ -7,6 +7,13 @@ import 'settings_service.dart';
 /// Respects the user's sound setting and ducks while voice chat is active.
 class AudioService {
   static final AudioPlayer _player = AudioPlayer();
+
+  /// Dedicated player for UI clicks: clicks are the most frequent sound
+  /// and used to cut off game sounds (win/success/...) because _play()
+  /// stops the shared player first. Clicks now play on their own player,
+  /// so a tap can no longer silence a result sound, and vice versa.
+  /// Public API is unchanged.
+  static final AudioPlayer _clickPlayer = AudioPlayer();
   static bool _communicationMode = false;
 
   /// Widget tests set this to skip platform sound calls entirely; the
@@ -14,14 +21,19 @@ class AudioService {
   /// errors escape the try/catch below and fail the test.
   static bool mutedForTests = false;
 
-  static Future<void> _play(String file, {double volume = 1.0}) async {
+  static Future<void> _play(
+    String file, {
+    double volume = 1.0,
+    AudioPlayer? player,
+  }) async {
     if (kIsWeb) return;
     if (mutedForTests) return;
     if (_communicationMode) return;
     if (!SettingsService.isSoundEnabled) return;
+    final p = player ?? _player;
     try {
-      await _player.stop();
-      await _player.play(
+      await p.stop();
+      await p.play(
         AssetSource('sounds/$file'),
         volume: volume,
         mode: PlayerMode.lowLatency,
@@ -42,9 +54,13 @@ class AudioService {
     try {
       await _player.stop();
     } catch (_) {}
+    try {
+      await _clickPlayer.stop();
+    } catch (_) {}
   }
 
-  static Future<void> playClick() => _play('click.wav', volume: 0.6);
+  static Future<void> playClick() =>
+      _play('click.wav', volume: 0.6, player: _clickPlayer);
 
   /// Pool for rapid beat sounds (rhythm game): round-robin players so a new
   /// beat never cuts the previous one off the way the shared player does.

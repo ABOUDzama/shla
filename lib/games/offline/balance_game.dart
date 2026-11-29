@@ -5,6 +5,7 @@ import 'dart:async';
 import 'dart:ui';
 import '../../widgets/offline_game_scaffold.dart';
 import '../../services/score_service.dart';
+import '../../services/audio_service.dart';
 import '../../widgets/game_intro_widget.dart';
 import '../../theme/flat_theme.dart';
 
@@ -60,6 +61,7 @@ class _BalanceGameState extends State<BalanceGame> {
   }
 
   void startGame() {
+    AudioService.playClick();
     setState(() {
       isPlaying = true;
       hasLost = false;
@@ -175,6 +177,7 @@ class _BalanceGameState extends State<BalanceGame> {
         scoreService.addScore(scoreService.players[0].name, points);
       }
     }
+    AudioService.playExplosion();
   }
 
   void resetGame() {
