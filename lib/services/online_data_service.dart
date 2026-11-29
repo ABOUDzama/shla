@@ -48,9 +48,16 @@ class OnlineDataService {
         await prefs.setString(_lastSyncKey, DateTime.now().toIso8601String());
         return 'success';
       }
+      // Throttle failed attempts to the same daily cadence as successes;
+      // otherwise every app launch re-fires the HTTP request.
+      await prefs.setString(_lastSyncKey, DateTime.now().toIso8601String());
       return 'server_error';
     } catch (e) {
       debugPrint('Error syncing data: $e');
+      try {
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setString(_lastSyncKey, DateTime.now().toIso8601String());
+      } catch (_) {}
       return 'error';
     }
   }
