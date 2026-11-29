@@ -38,6 +38,23 @@ class _OppositeDayOnlineState extends State<OppositeDayOnline>
   int _currentPlayerTurn = 0;
   bool _isGeneratingAi = false;
   Timer? _timer;
+  bool _hasPlayed = false;
+  final _rand = Random();
+  // Local fallback so the game does not repeat one question when AI is off.
+  static const List<String> _fallbackQuestions = [
+    'هل تحب المدرسة؟ (جاوب بالعكس)',
+    'هل الشمس بتطلع بالليل؟',
+    'هل السمك بيعيش على الشجر؟',
+    'هل التلج سخن؟',
+    'هل القطط بتطير؟',
+    'هل البحر حلو المذاق؟',
+    'هل النوم مضر بالصحة؟',
+    'هل الموز لونه أزرق؟',
+    'هل السيارة بتطير؟',
+    'هل الثلاجة بتسخن الأكل؟',
+    'هل الكتاب بيتاكل؟',
+    'هل القمر مصنوع من جبنة؟',
+  ];
 
   @override
   void initState() {
@@ -70,6 +87,7 @@ class _OppositeDayOnlineState extends State<OppositeDayOnline>
         _vibrate(intensity: 100);
       } else if (type == 'handle_result') {
         _gameActive = false;
+        _hasPlayed = true;
         _timer?.cancel();
         if (move['success'] == true) {
           AudioService.playSuccess();
@@ -77,7 +95,7 @@ class _OppositeDayOnlineState extends State<OppositeDayOnline>
           AudioService.playFailure();
         }
       } else if (type == 'next_player_ready') {
-        _currentPlayerTurn = move['turn'];
+        _currentPlayerTurn = move['turn'] ?? 0;
         _gameActive = false;
       }
     });
@@ -89,6 +107,9 @@ class _OppositeDayOnlineState extends State<OppositeDayOnline>
       if (_secondsLeft <= 0) {
         t.cancel();
         _vibrate(pattern: [0, 200, 100, 200]);
+        // Timeout counts as a failed answer so the round ends instead
+        // of stalling if the host is idle.
+        if (widget.isHost) _emitResult(false);
       } else {
         setState(() => _secondsLeft--);
         AudioService.playTick();
@@ -109,7 +130,8 @@ class _OppositeDayOnlineState extends State<OppositeDayOnline>
 
     setState(() => _isGeneratingAi = true);
 
-    String question = 'هل تحب المدرسة؟ (جاوب بالعكس)';
+    String question =
+        _fallbackQuestions[_rand.nextInt(_fallbackQuestions.length)];
 
     if (SettingsService.isAiEnabled) {
       try {
@@ -123,6 +145,7 @@ class _OppositeDayOnlineState extends State<OppositeDayOnline>
       } catch (_) {}
     }
 
+    if (!mounted) return;
     setState(() => _isGeneratingAi = false);
 
     final moveData = {
@@ -158,7 +181,8 @@ class _OppositeDayOnlineState extends State<OppositeDayOnline>
 
   void _emitNext() {
     if (!widget.isHost) return;
-    int nextIdx = (_currentPlayerTurn + 1) % (widget.roomPlayers?.length ?? 1);
+    final len = widget.roomPlayers?.length ?? 0;
+    int nextIdx = len == 0 ? 0 : (_currentPlayerTurn + 1) % len;
     final moveData = {
       'gameName': 'opposite_day',
       'type': 'next_player_ready',
@@ -176,7 +200,7 @@ class _OppositeDayOnlineState extends State<OppositeDayOnline>
   @override
   void dispose() {
     _timer?.cancel();
-    SocketService().socket.off('game_move');
+    SocketService().socket.off('game_move', _onGameMove);
     super.dispose();
   }
 
@@ -315,6 +339,42 @@ class _OppositeDayOnlineState extends State<OppositeDayOnline>
           Text(
             'بانتظار المضيف يبدأ... 💤',
             style: GoogleFonts.cairo(color: Colors.white38, fontSize: 18),
+          ),
+
+        if (widget.isHost && _hasPlayed)
+          Padding(
+            padding: const EdgeInsets.only(top: 20),
+            child: GestureDetector(
+              onTap: _emitNext,
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 40,
+                  vertical: 15,
+                ),
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.05),
+                  borderRadius: BorderRadius.circular(30),
+                  border: Border.all(color: Colors.white10),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(
+                      Icons.skip_next_rounded,
+                      color: Colors.white,
+                    ),
+                    const SizedBox(width: 10),
+                    Text(
+                      'اللاعب التالي ➡️',
+                      style: GoogleFonts.cairo(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
           ),
       ],
     );

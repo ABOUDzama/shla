@@ -58,7 +58,14 @@ class _SeegaGameState extends State<SeegaGame> {
 
   void _onGameMove(dynamic data) {
     if (!mounted) return;
-    int index = data['index'];
+    final move = (data is Map && data['moveData'] != null)
+        ? Map<String, dynamic>.from(data['moveData'])
+        : (data is Map
+              ? Map<String, dynamic>.from(data)
+              : <String, dynamic>{});
+    final raw = move['index'];
+    final index = raw is int ? raw : int.tryParse(raw?.toString() ?? '');
+    if (index == null || index < 0 || index > 8) return;
     _processTap(index, isFromNetwork: true);
   }
 
@@ -105,6 +112,7 @@ class _SeegaGameState extends State<SeegaGame> {
         piecesPlaced2++;
       }
       if (piecesPlaced1 == 3 && piecesPlaced2 == 3) isPlacementPhase = false;
+      _checkWinner();
       currentPlayer = currentPlayer == 1 ? 2 : 1;
     });
     AudioService.playClick();

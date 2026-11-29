@@ -148,12 +148,15 @@ void _startMatch(int humans, bool withBots) {
         _run.flap();
       }
     }
+    final scoreBefore = _run.score;
     setState(() => _run.step(dt.clamp(0, 1 / 20)));
+    if (_run.score > scoreBefore) ArcadeJuice.score();
     if (_run.crashed) _onCrash();
   }
 
   void _onCrash() {
     _ticker.stop();
+    ArcadeJuice.hit();
     _scores[_seat] = _run.score;
     setState(() => _crashedBeat = true);
     _nextTimer?.cancel();

@@ -106,13 +106,14 @@ class _TravelBagGameState extends State<TravelBagGame> {
       _entryError = null;
       _itemController.clear();
       _advance();
-      _startTimer();
+      if (_phase != _TPhase.gameOver) _startTimer();
     });
   }
 
   void _advance() {
     if (_alive.length <= 1) {
       _phase = _TPhase.gameOver;
+      _timer?.cancel();
       AudioService.playWinVoice();
       return;
     }

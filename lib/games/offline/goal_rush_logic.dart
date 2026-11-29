@@ -89,7 +89,15 @@ class GoalRushMatch {
     lastToucher = -1;
     final spots = <List<double>>[
       [50, fieldH * 0.78, -pi / 2], // bottom, facing up
-      [50, fieldH * 0.22, pi / 2], // top (2P) / right (4P), facing down
+      [50, fieldH * 0.22, pi / 2], // top (2P seat 1), facing down
+      [25, fieldH * 0.22, pi / 2],
+      [75, fieldH * 0.22, pi / 2],
+    ];
+    // 3P: seat 1 guards the top-left goal, seat 2 the top-right one, so
+    // their start spots must sit under their own goals (the shared list
+    // above had them swapped: seat 1 center, seat 2 top-left).
+    final spots3 = <List<double>>[
+      [50, fieldH * 0.78, -pi / 2],
       [25, fieldH * 0.22, pi / 2],
       [75, fieldH * 0.22, pi / 2],
     ];
@@ -99,7 +107,7 @@ class GoalRushMatch {
       [50, fieldH * 0.22, pi / 2],
       [fieldW * 0.22, fieldH / 2, 0],
     ];
-    final use = seats == 4 ? spots4 : spots;
+    final use = seats == 4 ? spots4 : seats == 3 ? spots3 : spots;
     runners.clear();
     for (var i = 0; i < seats; i++) {
       runners.add(RushRunner(use[i][0], use[i][1], use[i][2]));

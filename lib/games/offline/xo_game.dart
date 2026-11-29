@@ -61,7 +61,14 @@ class _TicTacToeGameState extends State<TicTacToeGame> {
 
   void _onGameMove(dynamic data) {
     if (!mounted) return;
-    int index = data['index'];
+    final move = (data is Map && data['moveData'] != null)
+        ? Map<String, dynamic>.from(data['moveData'])
+        : (data is Map
+              ? Map<String, dynamic>.from(data)
+              : <String, dynamic>{});
+    final raw = move['index'];
+    final index = raw is int ? raw : int.tryParse(raw?.toString() ?? '');
+    if (index == null || index < 0 || index > 8) return;
     setState(() {
       board[index] = isXTurn ? 'X' : 'O';
       isXTurn = !isXTurn;

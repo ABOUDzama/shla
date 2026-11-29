@@ -41,6 +41,7 @@ class _MemoryGameOnlineState extends State<MemoryGameOnline> {
   List<String> _order = [];
   final Set<int> _matched = {};
   int? _firstPick;
+  int? _secondPick; // mismatched 2nd card, kept visible until flip-back
   int _turn = 0;
   bool _busy = false;
   final Map<String, int> _scores = {};
@@ -91,6 +92,7 @@ class _MemoryGameOnlineState extends State<MemoryGameOnline> {
             (move['order'] as List?)?.map((e) => e.toString()).toList() ?? [];
         _matched.clear();
         _firstPick = null;
+        _secondPick = null;
         _turn = 0;
         _busy = false;
         _scores.clear();
@@ -126,11 +128,13 @@ class _MemoryGameOnlineState extends State<MemoryGameOnline> {
         }
       } else {
         _busy = true;
+        _secondPick = index; // keep both cards visible until flip-back
         AudioService.playClick();
         _flipBackTimer?.cancel();
         _flipBackTimer = Timer(const Duration(milliseconds: 900), () {
           if (!mounted) return;
           setState(() {
+            _secondPick = null;
             _turn++;
             _busy = false;
           });
@@ -252,7 +256,9 @@ class _MemoryGameOnlineState extends State<MemoryGameOnline> {
                 crossAxisSpacing: 8,
                 physics: const NeverScrollableScrollPhysics(),
                 children: List.generate(_board.length, (i) {
-                  final shown = _matched.contains(i) || i == _firstPick;
+                  final shown = _matched.contains(i) ||
+                      i == _firstPick ||
+                      i == _secondPick;
                   return GestureDetector(
                     onTap: () => _flip(i),
                     child: AnimatedContainer(

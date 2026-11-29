@@ -378,8 +378,9 @@ class _CharadesGameState extends State<CharadesGame> {
           _shuffledWords.addAll(categoryWords[cat]!);
         }
       }
-      _shuffledWords.shuffle(_rand);
     }
+    // Reshuffle every round so each round starts with different words.
+    _shuffledWords.shuffle(_rand);
 
     if (_shuffledWords.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -409,8 +410,9 @@ class _CharadesGameState extends State<CharadesGame> {
           _roundOver = true;
         });
         if (_players.isNotEmpty) {
-          _players[_currentPlayer] =
-              '${_players[_currentPlayer].split('|').first}|$_correct';
+          final parts = _players[_currentPlayer].split('|');
+          final prev = parts.length > 1 ? int.tryParse(parts[1]) ?? 0 : 0;
+          _players[_currentPlayer] = '${parts.first}|${prev + _correct}';
         }
         AudioService.playFailure();
       } else {

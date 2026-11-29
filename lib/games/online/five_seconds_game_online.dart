@@ -76,7 +76,7 @@ class _FiveSecondsGameOnlineState extends State<FiveSecondsGameOnline>
         AudioService.playEncouragement(); // Arabic encouragement
         _vibrate(intensity: 150);
       } else if (type == 'next_turn_ready') {
-        _currentPlayerTurn = move['currentPlayerTurn'];
+        _currentPlayerTurn = move['currentPlayerTurn'] ?? 0;
         isPlaying = false;
         showAnswer = false;
         isQuestionRevealed = false;
@@ -140,11 +140,17 @@ class _FiveSecondsGameOnlineState extends State<FiveSecondsGameOnline>
         if (content.isNotEmpty) {
           final item = content[0];
           question = item['question']?.toString() ?? question;
-          answer = item['answer']?.toString() ?? answer;
+          final rawAnswer = item['answer'];
+          if (rawAnswer is List) {
+            answer = rawAnswer.map((e) => e.toString()).join('، ');
+          } else if (rawAnswer != null) {
+            answer = rawAnswer.toString();
+          }
         }
       } catch (_) {}
     }
 
+    if (!mounted) return;
     setState(() => _isGeneratingAi = false);
 
     final moveData = {
@@ -165,7 +171,8 @@ class _FiveSecondsGameOnlineState extends State<FiveSecondsGameOnline>
 
   void _emitNext() {
     if (!widget.isHost) return;
-    int nextIdx = (_currentPlayerTurn + 1) % (widget.roomPlayers?.length ?? 1);
+    final len = widget.roomPlayers?.length ?? 0;
+    int nextIdx = len == 0 ? 0 : (_currentPlayerTurn + 1) % len;
     final moveData = {
       'gameName': 'five_seconds',
       'type': 'next_turn_ready',

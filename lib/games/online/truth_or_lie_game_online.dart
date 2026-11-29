@@ -60,7 +60,7 @@ class _TruthOrLieGameOnlineState extends State<TruthOrLieGameOnline>
     final type = move['type'];
     setState(() {
       if (type == 'start_turn') {
-        currentStatement = move['statement'];
+        currentStatement = move['statement']?.toString() ?? currentStatement;
         isTruth = move['isTruth'] ?? true;
         explanation = move['explanation'] ?? '';
         _currentPlayerTurn = move['currentPlayerTurn'] ?? 0;
@@ -77,7 +77,7 @@ class _TruthOrLieGameOnlineState extends State<TruthOrLieGameOnline>
         }
         _vibrate(pattern: [0, 200, 100, 200]);
       } else if (type == 'next_round_ready') {
-        _currentPlayerTurn = move['currentPlayerTurn'];
+        _currentPlayerTurn = move['currentPlayerTurn'] ?? 0;
         isPlaying = false;
         showResult = false;
       }
@@ -110,12 +110,18 @@ class _TruthOrLieGameOnlineState extends State<TruthOrLieGameOnline>
         if (content.isNotEmpty) {
           final item = content[0];
           statement = (item['statement'] ?? statement).toString();
-          truth = (item['isTruth'] ?? truth) as bool;
+          final rawTruth = item['isTruth'];
+          if (rawTruth is bool) {
+            truth = rawTruth;
+          } else if (rawTruth is String) {
+            truth = rawTruth.toLowerCase() == 'true';
+          }
           exp = (item['explanation'] ?? exp).toString();
         }
       } catch (_) {}
     }
 
+    if (!mounted) return;
     setState(() => _isGeneratingAi = false);
 
     final moveData = {
@@ -147,7 +153,8 @@ class _TruthOrLieGameOnlineState extends State<TruthOrLieGameOnline>
 
   void _emitNext() {
     if (!widget.isHost) return;
-    int nextIdx = (_currentPlayerTurn + 1) % (widget.roomPlayers?.length ?? 1);
+    final len = widget.roomPlayers?.length ?? 0;
+    int nextIdx = len == 0 ? 0 : (_currentPlayerTurn + 1) % len;
     final moveData = {
       'gameName': 'truth_or_lie',
       'type': 'next_round_ready',

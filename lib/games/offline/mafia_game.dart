@@ -426,7 +426,7 @@ class _MafiaGameState extends State<MafiaGame> {
                     style: flatCairo(
                       fontSize: 13,
                       fontWeight: FontWeight.bold,
-                      color: _flatInk,
+                      color: Colors.white,
                     ).copyWith(
                         fontFamilyFallback: const ['Noto Color Emoji']),
                   ),

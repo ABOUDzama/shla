@@ -78,28 +78,37 @@ class _WhoAmIGameOnlineState extends State<WhoAmIGameOnline> {
     setState(() {
       final type = move['type'];
       if (type == 'start_game') {
+        final raw = move['shuffled'];
+        if (raw is! List || raw.isEmpty) return;
         _gameStarted = true;
         _currentPlayerTurn = move['currentPlayerTurn'] ?? 0;
-        _currentIndex = move['currentIndex'] ?? 0;
-        _shuffled = List<Map<String, dynamic>>.from(move['shuffled']);
+        _shuffled = List<Map<String, dynamic>>.from(raw);
+        _currentIndex =
+            (move['currentIndex'] as num?)?.toInt() ?? 0;
+        _currentIndex = _currentIndex.clamp(0, _shuffled.length - 1);
         _hintsRevealed = 0;
         _answered = false;
-        _revealedHints = List<bool>.filled((_shuffled[_currentIndex]['hints'] as List).length, false);
+        _revealedHints = List<bool>.filled(_hintCount(_currentIndex), false);
         AudioService.playTick();
         _showStartSnackBar();
       } else if (type == 'next_card') {
-        _currentPlayerTurn = move['currentPlayerTurn'];
-        _currentIndex = move['currentIndex'];
+        if (_shuffled.isEmpty) return;
+        _currentPlayerTurn = move['currentPlayerTurn'] ?? 0;
+        _currentIndex =
+            (move['currentIndex'] as num?)?.toInt() ?? 0;
+        _currentIndex = _currentIndex.clamp(0, _shuffled.length - 1);
         _hintsRevealed = 0;
         _answered = false;
-        _revealedHints = List<bool>.filled((_shuffled[_currentIndex]['hints'] as List).length, false);
+        _revealedHints = List<bool>.filled(_hintCount(_currentIndex), false);
         AudioService.playTick();
         HapticService.vibrate();
         _showTurnNotification();
       } else if (type == 'show_hint') {
-        int index = move['index'];
-        _hintsRevealed = move['hintsRevealed'];
-        _revealedHints[index] = true;
+        final index = move['index'];
+        _hintsRevealed = move['hintsRevealed'] ?? _hintsRevealed;
+        if (index is int && index >= 0 && index < _revealedHints.length) {
+          _revealedHints[index] = true;
+        }
         AudioService.playTick();
         HapticService.vibrate();
       } else if (type == 'correct_guess') {
@@ -108,12 +117,17 @@ class _WhoAmIGameOnlineState extends State<WhoAmIGameOnline> {
         _showOverlay = true;
         AudioService.playSuccess();
       } else if (type == 'show_answer') {
-
         _answered = true;
-        _revealedHints = List<bool>.filled((_shuffled[_currentIndex]['hints'] as List).length, true);
+        _revealedHints = List<bool>.filled(_hintCount(_currentIndex), true);
         AudioService.playFailure();
       }
     });
+  }
+
+  int _hintCount(int index) {
+    if (_shuffled.isEmpty || index < 0 || index >= _shuffled.length) return 0;
+    final hints = _shuffled[index]['hints'];
+    return hints is List ? hints.length : 0;
   }
 
   void _showStartSnackBar() {
@@ -163,6 +177,7 @@ class _WhoAmIGameOnlineState extends State<WhoAmIGameOnline> {
       if (gameData.length > 15) gameData = gameData.sublist(0, 15);
     }
 
+    if (!mounted) return;
     setState(() => _isGeneratingAi = false);
 
     final moveData = {
@@ -182,6 +197,7 @@ class _WhoAmIGameOnlineState extends State<WhoAmIGameOnline> {
   }
 
   void _reveal() {
+    if (_shuffled.isEmpty) return;
     final hints = _shuffled[_currentIndex]['hints'] as List;
     if (_hintsRevealed >= hints.length) return;
 
@@ -209,8 +225,30 @@ class _WhoAmIGameOnlineState extends State<WhoAmIGameOnline> {
     _onGameMove(moveData);
   }
 
+  void _emitCorrectGuess() {
+    if (!widget.isHost || _answered || _shuffled.isEmpty) return;
+    final players = widget.roomPlayers;
+    final subjectName = (players != null &&
+            _currentPlayerTurn >= 0 &&
+            _currentPlayerTurn < players.length)
+        ? players[_currentPlayerTurn]['name']?.toString() ?? 'لاعب'
+        : 'لاعب';
+    final moveData = {
+      'game': 'who_am_i',
+      'type': 'correct_guess',
+      'winnerName': subjectName,
+    };
+    SocketService().socket.emit('game_move', {
+      'roomCode': widget.roomCode,
+      'moveData': moveData,
+    });
+    _onGameMove(moveData);
+  }
+
   void _next() {
-    int nextTurn = (_currentPlayerTurn + 1) % (widget.roomPlayers?.length ?? 1);
+    if (_shuffled.isEmpty) return;
+    final len = widget.roomPlayers?.length ?? 0;
+    int nextTurn = len == 0 ? 0 : (_currentPlayerTurn + 1) % len;
     int nextIndex = (_currentIndex + 1) % _shuffled.length;
 
     final moveData = {
@@ -244,12 +282,20 @@ class _WhoAmIGameOnlineState extends State<WhoAmIGameOnline> {
 
   void _showTurnNotification() {
     if (!mounted) return;
-    final isMe = _currentPlayerTurn < (widget.roomPlayers?.length ?? 0) &&
-        widget.roomPlayers![_currentPlayerTurn]['id'] == SocketService().socket.id;
-    
+    final players = widget.roomPlayers;
+    final inRange = players != null &&
+        _currentPlayerTurn >= 0 &&
+        _currentPlayerTurn < players.length;
+    final isMe = inRange &&
+        players![_currentPlayerTurn]['id'] == SocketService().socket.id;
+    final name = inRange
+        ? _getPlayerName(
+            players![_currentPlayerTurn]['id']?.toString() ?? '')
+        : 'لاعب';
+
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(isMe ? 'بدأ دورك! 🕵️' : 'بدأ دور ${_getPlayerName(widget.roomPlayers![_currentPlayerTurn]['id'])}'),
+        content: Text(isMe ? 'بدأ دورك! 🕵️' : 'بدأ دور $name'),
         backgroundColor: isMe ? Colors.greenAccent[700] : Colors.blueAccent,
         duration: const Duration(seconds: 2),
       ),
@@ -384,7 +430,9 @@ class _WhoAmIGameOnlineState extends State<WhoAmIGameOnline> {
 
   Widget _buildGameUI() {
     final currentCard = _shuffled[_currentIndex];
-    final hints = List<String>.from(currentCard['hints']);
+    final hints = currentCard['hints'] is List
+        ? List<String>.from(currentCard['hints'])
+        : const <String>[];
     final currentSubject = (widget.roomPlayers != null && _currentPlayerTurn < widget.roomPlayers!.length)
         ? widget.roomPlayers![_currentPlayerTurn] : null;
     
@@ -449,7 +497,7 @@ class _WhoAmIGameOnlineState extends State<WhoAmIGameOnline> {
                 const SizedBox(height: 25),
                 if (_answered)
                   Text(
-                    currentCard['name'],
+                    currentCard['name']?.toString() ?? '؟؟؟',
                     textAlign: TextAlign.center,
                     style: GoogleFonts.cairo(
                       fontSize: 36,
@@ -460,7 +508,9 @@ class _WhoAmIGameOnlineState extends State<WhoAmIGameOnline> {
                   ).animate().scale(curve: Curves.easeOutBack)
                 else
                   Text(
-                    isMyTurn ? '؟؟؟' : currentCard['name'],
+                    isMyTurn
+                        ? '؟؟؟'
+                        : (currentCard['name']?.toString() ?? '؟؟؟'),
                     textAlign: TextAlign.center,
                     style: GoogleFonts.cairo(
                       fontSize: isMyTurn ? 54 : 30,
@@ -535,6 +585,14 @@ class _WhoAmIGameOnlineState extends State<WhoAmIGameOnline> {
                     ),
                   ),
                 ],
+              ),
+              const SizedBox(height: 15),
+              _buildActionBtn(
+                onPressed: _emitCorrectGuess,
+                icon: Icons.emoji_events_rounded,
+                label: 'عرفها! 🎯',
+                color: Colors.tealAccent,
+                fullWidth: true,
               ),
             ] else
               _buildActionBtn(

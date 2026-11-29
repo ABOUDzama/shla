@@ -39,6 +39,7 @@ class _MostLikelyGameOnlineState extends State<MostLikelyGameOnline> {
   bool _voted = false;
   String? _myVote;
 
+  bool _roundFinished = false;
   final Map<String, String> _votes = {}; // voter -> target
   final Map<String, int> _totals = {};
   Map<String, int> _lastGained = {};
@@ -81,6 +82,7 @@ class _MostLikelyGameOnlineState extends State<MostLikelyGameOnline> {
         _round = move['round'] ?? 1;
         _totalRounds = move['totalRounds'] ?? 10;
         _votes.clear();
+        _roundFinished = false;
         _lastGained = {};
         _voted = false;
         _myVote = null;
@@ -100,10 +102,25 @@ class _MostLikelyGameOnlineState extends State<MostLikelyGameOnline> {
         AudioService.playWinVoice();
         setState(() => _phase = 'over');
         break;
+      case 'reset_game':
+        _round = 0;
+        _totals.clear();
+        _votes.clear();
+        _lastGained = {};
+        _used.clear();
+        _voted = false;
+        _myVote = null;
+        _roundFinished = false;
+        setState(() => _phase = 'lobby');
+        break;
     }
   }
 
   void _finishRound() {
+    // Guard against double-scoring if the host applies round_end locally
+    // and the server also echoes it back.
+    if (_roundFinished) return;
+    _roundFinished = true;
     _lastGained = {};
     for (final target in _votes.values) {
       _totals[target] = (_totals[target] ?? 0) + 1;
@@ -149,6 +166,13 @@ class _MostLikelyGameOnlineState extends State<MostLikelyGameOnline> {
     } else {
       _hostStartRound();
     }
+  }
+
+  void _hostReset() {
+    if (!widget.isHost) return;
+    final payload = {'type': 'reset_game'};
+    _emit(payload);
+    _onMove({'moveData': payload});
   }
 
   void _vote(String target) {
@@ -379,6 +403,14 @@ class _MostLikelyGameOnlineState extends State<MostLikelyGameOnline> {
                 child: Text('${e.key} — ${e.value} نقطة', style: FunkyText.body(size: 17)),
               ),
             ),
+            if (widget.isHost) ...[
+              const SizedBox(height: 24),
+              FunkyButton(
+                label: 'العب تاني 🔄',
+                accent: FunkyColors.lime,
+                onPressed: _hostReset,
+              ),
+            ],
           ],
         ),
       ),

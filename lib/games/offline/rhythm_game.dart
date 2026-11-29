@@ -569,7 +569,7 @@ class _RhythmGameState extends State<RhythmGame> {
         body: GameIntroWidget(
         title: 'تحدّي الإيقاع',
             playersLabel: '١-٤ لاعبين',
-            showBotsChip: true,
+            showBotsChip: false, // turn-based, no bots in this game
         description:
             'من ١ ل٤ لاعبين، واحد واحد بيلف عليهم الدور. الموبايل يشغّل إيقاع تصفيق قصير، واللي عليه الدور يقلّده: يا تصفيق قدام المايك 👏 (وضع تجريبي) يا دوس على الزرار 👆. كل مستوى الإيقاع بيطول ويصعب، وأدق توقيت يكسب!',
         icon: '👏',

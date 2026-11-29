@@ -223,8 +223,9 @@ class _QuizGameOnlineState extends State<QuizGameOnline> {
     // Fallback if AI fails or returns empty
     if (nextQuestion == null) {
       final randomCat = (_selectedCategories.toList()..shuffle()).first;
-      final pool =
-          _fallbackQuestions[randomCat] ?? _fallbackQuestions['ثقافة عامة']!;
+      final pool = List.of(
+        _fallbackQuestions[randomCat] ?? _fallbackQuestions['ثقافة عامة']!,
+      );
       nextQuestion = (pool..shuffle()).first;
 
       if (mounted) {
@@ -282,8 +283,9 @@ class _QuizGameOnlineState extends State<QuizGameOnline> {
     // Fallback if AI fails
     if (nextQuestion == null) {
       final randomCat = (_selectedCategories.toList()..shuffle()).first;
-      final pool =
-          _fallbackQuestions[randomCat] ?? _fallbackQuestions['ثقافة عامة']!;
+      final pool = List.of(
+        _fallbackQuestions[randomCat] ?? _fallbackQuestions['ثقافة عامة']!,
+      );
       nextQuestion = (pool..shuffle()).first;
 
       if (mounted) {

@@ -44,6 +44,7 @@ class _BusCompleteGameOnlineState extends State<BusCompleteGameOnline> {
   Timer? _timer;
   int _timeLeft = _timeLimit;
 
+  bool _roundFinished = false;
   final Map<String, TextEditingController> _ctrls = {};
   final Map<String, Map<String, String>> _answers = {}; // playerName -> answers
   final Map<String, int> _totals = {};
@@ -93,6 +94,10 @@ class _BusCompleteGameOnlineState extends State<BusCompleteGameOnline> {
         _totalRounds = move['totalRounds'] ?? 3;
         _answers.clear();
         _lastRoundScores = {};
+        _roundFinished = false;
+        for (final c in _ctrls.values) {
+          c.dispose();
+        }
         _ctrls.clear();
         for (final c in _categories) {
           _ctrls[c] = TextEditingController();
@@ -157,6 +162,10 @@ class _BusCompleteGameOnlineState extends State<BusCompleteGameOnline> {
   }
 
   void _finishRound() {
+    // Guard against double-scoring if the host applies round_end locally
+    // and the server also echoes it back.
+    if (_roundFinished) return;
+    _roundFinished = true;
     _timer?.cancel();
     final names = _playerNames;
     // Players who never submitted get empty answers (scored 0).
@@ -424,7 +433,7 @@ class _BusCompleteGameOnlineState extends State<BusCompleteGameOnline> {
     final counts = <String, int>{};
     for (final p in names) {
       final raw = _answers[p]?[cat] ?? '';
-      final norm = BusCompleteGame.normalize(raw).toLowerCase();
+      final norm = BusCompleteGame.normalizeForCompare(raw).toLowerCase();
       normalized[p] = norm;
       if (norm.isNotEmpty && BusCompleteGame.startsWithLetter(raw, _letter)) {
         counts[norm] = (counts[norm] ?? 0) + 1;

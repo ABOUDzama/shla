@@ -54,6 +54,12 @@ class _RankingChallengeGameState extends State<RankingChallengeGame> {
 
   List<String> get _truth => List<String>.from(_deck['items']);
 
+  @override
+  void dispose() {
+    _nameCtrl.dispose();
+    super.dispose();
+  }
+
   void _addPlayer() {
     final name = _nameCtrl.text.trim();
     if (name.isEmpty || _players.contains(name) || _players.length >= 8) return;

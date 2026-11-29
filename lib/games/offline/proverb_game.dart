@@ -288,7 +288,7 @@ class _ProverbGameState extends State<ProverbGame> {
                         accent: roundOver && option == proverb.end
                             ? FlatColors.tilePastels[2]
                             : FlatColors.tilePastels[1],
-                        onPressed: roundOver ? () {} : () => _pick(option),
+                        onPressed: roundOver ? null : () => _pick(option),
                       ),
                     ),
                 ],

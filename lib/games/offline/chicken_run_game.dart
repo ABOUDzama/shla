@@ -84,8 +84,12 @@ void _start(int humans, bool withBots) {
     });
     _ticker = Timer.periodic(const Duration(milliseconds: 33), (_) {
       if (!mounted || _phase != _Phase.playing) return;
+      final aliveBefore = List.of(_match.alive);
       setState(() {
         _match.step(0.033);
+        for (var i = 0; i < _match.seats && i < _humans; i++) {
+          if (aliveBefore[i] && !_match.alive[i]) ArcadeJuice.hit();
+        }
         if (_match.over) {
           _ticker?.cancel();
           _phase = _Phase.over;

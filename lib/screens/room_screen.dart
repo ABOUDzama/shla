@@ -451,6 +451,11 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
           );
           break;
         default:
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('اللعبة غير متوفرة أونلاين')),
+            );
+          }
           return;
       }
       await Navigator.push(
@@ -858,6 +863,62 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
                                     color: FlatColors.tilePastels[4],
                                     onTap: (isReady && widget.isHost)
                                         ? () => _selectGame('emoji_guess')
+                                        : null,
+                                  ),
+                                  _GameCard(
+                                    title: 'تحدي اللمس',
+                                    emoji: '👆',
+                                    color: FlatColors.tilePastels[0],
+                                    onTap: (isReady && widget.isHost)
+                                        ? () => _selectGame('multi_touch')
+                                        : null,
+                                  ),
+                                  _GameCard(
+                                    title: 'تحدي التوازن',
+                                    emoji: '⚖️',
+                                    color: FlatColors.tilePastels[2],
+                                    onTap: (isReady && widget.isHost)
+                                        ? () => _selectGame('balance_game')
+                                        : null,
+                                  ),
+                                  _GameCard(
+                                    title: 'الأسئلة المعكوسة',
+                                    emoji: '🔄',
+                                    color: FlatColors.tilePastels[5],
+                                    onTap: (isReady && widget.isHost)
+                                        ? () => _selectGame('reverse_quiz')
+                                        : null,
+                                  ),
+                                  _GameCard(
+                                    title: 'طلع الغريب',
+                                    emoji: '🔍',
+                                    color: FlatColors.tilePastels[1],
+                                    onTap: (isReady && widget.isHost)
+                                        ? () => _selectGame('odd_one_out')
+                                        : null,
+                                  ),
+                                  _GameCard(
+                                    title: 'عكس العكاس',
+                                    emoji: '🙃',
+                                    color: FlatColors.tilePastels[3],
+                                    onTap: (isReady && widget.isHost)
+                                        ? () => _selectGame('opposite_game')
+                                        : null,
+                                  ),
+                                  _GameCard(
+                                    title: 'حقيقة أو هبد',
+                                    emoji: '💡',
+                                    color: FlatColors.tilePastels[4],
+                                    onTap: (isReady && widget.isHost)
+                                        ? () => _selectGame('truth_or_lie')
+                                        : null,
+                                  ),
+                                  _GameCard(
+                                    title: 'تمثيل صامت',
+                                    emoji: '🎭',
+                                    color: FlatColors.tilePastels[2],
+                                    onTap: (isReady && widget.isHost)
+                                        ? () => _selectGame('charades')
                                         : null,
                                   ),
                                 ],

@@ -72,7 +72,7 @@ class _TruthOrDareGameOnlineState extends State<TruthOrDareGameOnline>
         AudioService.playSuccess();
         _vibrate(intensity: 80);
       } else if (type == 'next_ready') {
-        _currentPlayerIdx = move['currentPlayerIdx'];
+        _currentPlayerIdx = move['currentPlayerIdx'] ?? 0;
         _typeChosen = false;
         _currentCard = null;
         _vibrate(intensity: 50);
@@ -112,12 +112,20 @@ class _TruthOrDareGameOnlineState extends State<TruthOrDareGameOnline>
         );
         if (content.isNotEmpty) {
           final item = content[0];
-          card = (isTruth ? (item['truth'] ?? card) : (item['dare'] ?? card))
-              .toString();
+          // AIService returns {prompt, type: 'truth'|'dare'} — use the
+          // prompt only when its type matches the chosen card.
+          final prompt = (item['prompt'] ?? '').toString();
+          final aiType = (item['type'] ?? '').toString();
+          if (prompt.isNotEmpty &&
+              ((isTruth && aiType == 'truth') ||
+                  (!isTruth && aiType == 'dare'))) {
+            card = prompt;
+          }
         }
       } catch (_) {}
     }
 
+    if (!mounted) return;
     setState(() => _isGeneratingAi = false);
 
     final moveData = {
@@ -137,7 +145,8 @@ class _TruthOrDareGameOnlineState extends State<TruthOrDareGameOnline>
 
   void _emitNext() {
     if (!widget.isHost) return;
-    int nextIdx = (_currentPlayerIdx + 1) % (widget.roomPlayers?.length ?? 1);
+    final len = widget.roomPlayers?.length ?? 0;
+    int nextIdx = len == 0 ? 0 : (_currentPlayerIdx + 1) % len;
     final moveData = {
       'gameName': 'truth_or_dare',
       'type': 'next_ready',
