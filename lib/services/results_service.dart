@@ -49,13 +49,64 @@ class ResultsService extends ChangeNotifier {
   /// Winner labels that are anonymous seats ("لاعب 2"), not profiles.
   static bool isSeat(String name) => name.startsWith('لاعب ');
 
+  /// Game titles older builds recorded before they were normalized to the
+  /// exact registry titles (QA batch 1, 2026-11-29). Records saved by those
+  /// builds are rewritten on first load so history, standings and cups stay
+  /// consistent instead of splitting one game into two.
+  static const Map<String, String> _legacyTitles = {
+    'سيجا': 'السيجة',
+    '📷 حقيقي ولا AI': 'حقيقي ولا AI',
+    '🔍 حقيقي ولا خدعة': 'حقيقي ولا خدعة',
+    '🕵 الشيفرة': 'الشيفرة',
+    '🕵️ كود نيمز': 'كود نيمز',
+    '🧩 إيموجي إيه؟': 'إيموجي إيه؟',
+    '🎨 الرسام المزيف': 'الرسام المزيف',
+    '👻 كلمة عالحبل': 'كلمة عالحبل',
+    '1️⃣ كلمة واحدة': 'كلمة واحدة',
+    '🔫 مافيا': 'مافيا',
+    '🧠 ذاكرة الشلة': 'ذاكرة الشلة',
+    '👉 مين فينا؟': 'مين فينا؟',
+    '✋ أنا عمري ما': 'أنا عمري ما',
+    '🤝 مين يعرف مين؟': 'مين يعرف مين؟',
+    '🔑 كلمة السر': 'كلمة السر',
+    '📜 أكمل المثل': 'أكمل المثل',
+    '🤥 أقنعهم': 'أقنعهم',
+    'سؤال وجواب': 'لعبة الأسئلة',
+    '🕵️ الجاسوس': 'الجاسوس',
+    '🚫 كلمات ممنوعة': 'كلمات ممنوعة',
+    '⏱️ ثلاث جولات': 'ثلاث جولات',
+    '🧳 شنطة السفر': 'شنطة السفر',
+    'حقيقة أم جرأة': 'صراحة ولا جرأة',
+    '🥷 أندر كافر': 'أندر كافر',
+    '📡 المؤشر': 'المؤشر',
+    '🗣️ مين قالها؟': 'مين قالها؟',
+    '😉 الغمّاز': 'الغمّاز',
+    '📖 قصة كلمة بكلمة': 'كلمة بكلمة',
+    '🤔 لو خيروك': 'لو خيروك',
+  };
+
   Future<List<MatchResult>> load() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      return (prefs.getStringList(_key) ?? [])
+      final stored = prefs.getStringList(_key) ?? [];
+      final results = stored
           .map((s) => MatchResult.fromJson(jsonDecode(s)))
           .whereType<MatchResult>()
           .toList();
+      var migrated = false;
+      for (var i = 0; i < results.length; i++) {
+        final fixed = _legacyTitles[results[i].game];
+        if (fixed != null) {
+          final r = results[i];
+          results[i] = MatchResult(fixed, r.winner, r.players, r.at, r.id);
+          migrated = true;
+        }
+      }
+      if (migrated) {
+        await prefs.setStringList(
+            _key, results.map((r) => jsonEncode(r.toJson())).toList());
+      }
+      return results;
     } catch (e) {
       debugPrint('ResultsService.load failed: $e');
       return [];
