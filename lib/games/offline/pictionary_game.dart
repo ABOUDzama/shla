@@ -190,7 +190,7 @@ class _PictionaryGameState extends State<PictionaryGame> {
     {'word': 'طيران', 'category': '🎭 أفعال'},
     {'word': 'بكاء', 'category': '🎭 أفعال'},
     {'word': 'رقص', 'category': '🎭 أفعال'},
-    {'word': 'سباحة', 'category': '🎭 أفعال'},
+    {'word': 'ضحك', 'category': '🎭 أفعال'},
     {'word': 'أكل', 'category': '🎭 أفعال'},
     {'word': 'قفز', 'category': '🎭 أفعال'},
   ];

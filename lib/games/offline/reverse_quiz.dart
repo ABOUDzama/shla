@@ -59,11 +59,6 @@ class _ReverseQuizState extends State<ReverseQuiz> {
       'icon': '🍌',
     },
     {
-      'answer': 'لعبة بـ 11 لاعب وفيها مرمى',
-      'question': 'إيه هي كرة القدم؟',
-      'icon': '⚽',
-    },
-    {
       'answer': 'شركة تفاحة مقضومة شعارها',
       'question': 'إيه هي شركة أبل؟',
       'icon': '🍏',
@@ -89,11 +84,6 @@ class _ReverseQuizState extends State<ReverseQuiz> {
       'icon': '🌤️',
     },
     {'answer': 'أشهر هرم في مصر', 'question': 'إيه هو هرم خوفو؟', 'icon': '🗿'},
-    {
-      'answer': 'أشهر نهر في أفريقيا',
-      'question': 'إيه هو نهر النيل؟',
-      'icon': '🌊',
-    },
     {
       'answer': 'أشهر لاعب كرة سلة أمريكي',
       'question': 'إيه هو مايكل جوردان؟',
