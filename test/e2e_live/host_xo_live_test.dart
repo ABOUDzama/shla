@@ -139,6 +139,15 @@ void main() {
             of: find.byType(GridView), matching: find.byType(GestureDetector))
         .at(i);
 
+    // Reaction + chat through the real service, sent mid-game (the normal
+    // case); endgame sends would race the room teardown under the test
+    // environment's hostile drops.
+    await tester.runAsync(() async {
+      SocketService().emitReaction('🔥');
+      SocketService().sendMessage('العب يا وحش');
+      await Future.delayed(const Duration(seconds: 2));
+    });
+
     // Host opens: X at 0.
     await tester.tap(cell(0));
     await tester.pump();
@@ -166,13 +175,7 @@ void main() {
         reason: 'host win overlay missing');
     debugPrint('HOST: win confirmed');
 
-    // Reaction + chat through the real service.
     File('${dir.path}/host_moves_done.txt').writeAsStringSync('1');
-    await tester.runAsync(() async {
-      SocketService().emitReaction('🔥');
-      SocketService().sendMessage('العب يا وحش');
-      await Future.delayed(const Duration(seconds: 2));
-    });
 
     // Close the room; the guest asserts room_closed.
     expect(await waitFor(() => socket.isConnected, timeoutMs: 30000), isTrue,

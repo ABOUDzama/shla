@@ -170,11 +170,11 @@ class SocketService {
     socket.emit('message', msgPayload);
     socket.emit('chat', msgPayload);
 
-    // 3. Generic game move for specific server patterns
-    socket.emit('game_move', {
-      'roomCode': currentRoomCode,
-      'moveData': {'type': 'chat', ...msgPayload},
-    });
+    // 3. Generic game move for specific server patterns. This is the path
+    // that actually reaches other players on our server, so it goes
+    // through sendGameMove: exactly-once even if the send races a drop,
+    // and rejoining clients replay what they missed.
+    sendGameMove(currentRoomCode, {'type': 'chat', ...msgPayload});
   }
 
   // Highest game_move sequence number seen in the current room; sent with
