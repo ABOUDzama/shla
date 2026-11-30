@@ -40,6 +40,8 @@ void main() {
     List<dynamic> players = [];
     // Wire-level round capture: the flat broadcast carries items + oddOne.
     final rounds = <Map<String, dynamic>>[];
+    final reveals = <Map<String, dynamic>>[];
+    var leaked = false;
 
     addTearDown(() async {
       await tester.pumpWidget(const SizedBox());
@@ -83,11 +85,18 @@ void main() {
         if (d is Map &&
             (d['type'] == 'start_game' || d['type'] == 'next_question') &&
             d['game'] == 'odd_one_out') {
+          // The answer must NOT travel in the question broadcast.
+          if (d.containsKey('oddOne') || d.containsKey('reason')) {
+            leaked = true;
+          }
           rounds.add({
             'items': List<String>.from(
                 (d['shuffledItems'] as List? ?? []).map((e) => e.toString())),
-            'oddOne': d['oddOne']?.toString() ?? '',
           });
+        } else if (d is Map &&
+            d['type'] == 'reveal' &&
+            d['game'] == 'odd_one_out') {
+          reveals.add(Map<String, dynamic>.from(d));
         }
       });
       socket.socket.on('players_updated', (d) {
@@ -132,50 +141,50 @@ void main() {
     await waitFor(() => true, stepMs: 800, timeoutMs: 1000);
     File('/tmp/shla_live_odd/guest_ready.txt').writeAsStringSync('1');
 
-    // ---- Round 1: tap the odd item (correct) ----
-    expect(await waitFor(() => rounds.isNotEmpty), isTrue,
-        reason: 'round 1 payload never arrived');
-    final odd1 = rounds[0]['oddOne'] as String;
-    expect(odd1, isNotEmpty, reason: 'round 1 carried no oddOne');
-    expect(await waitFor(() => find.text(odd1).evaluate().isNotEmpty), isTrue,
-        reason: 'round 1 grid never rendered');
-    File('/tmp/shla_live_odd/guest_saw_q1.txt').writeAsStringSync('1');
+    // The guest cannot know the answer (it is host-local). Pick an item,
+    // then assert the shown result matches the host's judged reveal.
+    Future<void> playRound(int idx, String barrierQ, String barrierR) async {
+      expect(await waitFor(() => rounds.length > idx), isTrue,
+          reason: 'round ${idx + 1} payload never arrived');
+      final items = rounds[idx]['items'] as List<String>;
+      expect(items, isNotEmpty);
+      final pick = items[idx % items.length];
+      expect(await waitFor(() => find.text(pick).evaluate().isNotEmpty),
+          isTrue,
+          reason: 'round ${idx + 1} grid never rendered');
+      File('/tmp/shla_live_odd/$barrierQ.txt').writeAsStringSync('1');
+      await tester.tap(find.text(pick).first);
+      await tester.pump();
+      expect(await waitFor(() => reveals.length > idx), isTrue,
+          reason: 'host never broadcast the reveal for round ${idx + 1}');
+      final rv = reveals[idx];
+      final odd = rv['oddOne'].toString();
+      expect(odd, isNotEmpty);
+      expect(items.contains(odd), isTrue,
+          reason: 'revealed odd item is not one of the round items');
+      expect(rv['answer'].toString(), pick,
+          reason: 'host judged a different pick than the guest made');
+      final correct = pick == odd;
+      expect(
+          await waitFor(() => find
+              .textContaining(correct ? 'صح! 🎉' : 'غلط! 🙈')
+              .evaluate()
+              .isNotEmpty),
+          isTrue,
+          reason: 'guest UI disagrees with the host verdict (correct=$correct)');
+      expect(
+          await waitFor(
+              () => find.textContaining('الغريب هو: $odd').evaluate().isNotEmpty),
+          isTrue,
+          reason: 'reveal not shown on guest');
+      File('/tmp/shla_live_odd/$barrierR.txt').writeAsStringSync('1');
+      debugPrint('GUEST: round ${idx + 1} verdict correct=$correct');
+    }
 
-    await tester.tap(find.text(odd1).first);
-    await tester.pump();
-    expect(
-        await waitFor(
-            () => find.textContaining('صح! 🎉').evaluate().isNotEmpty),
-        isTrue,
-        reason: 'correct result never shown');
-    expect(
-        await waitFor(
-            () => find.textContaining('الغريب هو:').evaluate().isNotEmpty),
-        isTrue,
-        reason: 'reveal never shown on guest');
-    File('/tmp/shla_live_odd/guest_saw_r1.txt').writeAsStringSync('1');
-    debugPrint('GUEST: round 1 correct');
-
-    // ---- Round 2: tap a wrong item ----
-    expect(await waitFor(() => rounds.length >= 2), isTrue,
-        reason: 'round 2 payload never arrived');
-    final items2 = rounds[1]['items'] as List<String>;
-    final odd2 = rounds[1]['oddOne'] as String;
-    final wrong2 = items2.firstWhere((i) => i != odd2, orElse: () => '');
-    expect(wrong2, isNotEmpty, reason: 'round 2 has no wrong item to pick');
-    expect(await waitFor(() => find.text(odd2).evaluate().isNotEmpty), isTrue,
-        reason: 'round 2 grid never rendered');
-    File('/tmp/shla_live_odd/guest_saw_q2.txt').writeAsStringSync('1');
-
-    await tester.tap(find.text(wrong2).first);
-    await tester.pump();
-    expect(
-        await waitFor(
-            () => find.textContaining('غلط! 🙈').evaluate().isNotEmpty),
-        isTrue,
-        reason: 'wrong result never shown');
-    File('/tmp/shla_live_odd/guest_saw_r2.txt').writeAsStringSync('1');
-    debugPrint('GUEST: round 2 wrong');
+    await playRound(0, 'guest_saw_q1', 'guest_saw_r1');
+    await playRound(1, 'guest_saw_q2', 'guest_saw_r2');
+    expect(leaked, isFalse,
+        reason: 'oddOne/reason leaked in a question broadcast');
 
     File('/tmp/shla_live_odd/guest_done.txt').writeAsStringSync('1');
     expect(await waitFor(() => roomClosed), isTrue,

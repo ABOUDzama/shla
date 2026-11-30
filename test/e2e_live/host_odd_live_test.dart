@@ -149,12 +149,14 @@ void main() {
     expect(await guestBarrier('guest_saw_q1'), isTrue,
         reason: 'guest never saw round 1');
 
-    expect(
-        await waitFor(
-            () => find.textContaining('صح! 🎉').evaluate().isNotEmpty),
-        isTrue,
-        reason: 'correct pick never reached the host');
-    debugPrint('HOST: guest picked correctly');
+    // The host alone knows the answer: it judges the guest's pick and
+    // shows the result (either outcome; the guest asserts consistency).
+    bool judged() =>
+        find.textContaining('صح! 🎉').evaluate().isNotEmpty ||
+        find.textContaining('غلط! 🙈').evaluate().isNotEmpty;
+    expect(await waitFor(judged), isTrue,
+        reason: 'guest pick never reached/was never judged by the host');
+    debugPrint('HOST: round 1 judged');
     expect(await guestBarrier('guest_saw_r1'), isTrue,
         reason: 'guest never settled round 1');
 
@@ -169,17 +171,14 @@ void main() {
     expect(await guestBarrier('guest_saw_q2'), isTrue,
         reason: 'guest never saw round 2');
 
-    expect(
-        await waitFor(
-            () => find.textContaining('غلط! 🙈').evaluate().isNotEmpty),
-        isTrue,
-        reason: 'wrong pick never reached the host');
+    expect(await waitFor(judged), isTrue,
+        reason: 'round 2 pick never judged by the host');
     expect(
         await waitFor(
             () => find.textContaining('الغريب هو:').evaluate().isNotEmpty),
         isTrue,
         reason: 'reveal never shown on host');
-    debugPrint('HOST: guest picked wrong, reveal shown');
+    debugPrint('HOST: round 2 judged, reveal shown');
     expect(await guestBarrier('guest_saw_r2'), isTrue,
         reason: 'guest never settled round 2');
 

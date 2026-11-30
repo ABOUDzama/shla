@@ -42,6 +42,11 @@ class _OddOneOutOnlineState extends State<OddOneOutOnline> {
   String? _pickedAnswer;
   bool _isCorrect = false;
   bool _timedOut = false;
+  // The answer is host-local until the round is judged: it is never in the
+  // start/next broadcast (any client could read it off the wire and cheat).
+  bool _revealed = false;
+  String _hostOdd = '';
+  String _hostReason = '';
   final List<int> _usedQuestions = [];
 
   // Same fallback bank as the offline game, plus a few extra rounds so
@@ -106,16 +111,32 @@ class _OddOneOutOnlineState extends State<OddOneOutOnline> {
         _pickedAnswer = null;
         _isCorrect = false;
         _timedOut = false;
+        _revealed = false;
         _items = List<String>.from(rawItems.map((e) => e.toString()));
-        _oddOne = move['oddOne']?.toString() ?? '';
-        _reason = move['reason']?.toString() ?? '';
+        _oddOne = '';
+        _reason = '';
         timeLeft = 10;
         AudioService.playTick();
         _startTimer();
       } else if (move['type'] == 'pick_answer') {
+        // Everyone locks on the first pick. Only the host knows the answer,
+        // so it judges and broadcasts a 'reveal'; others wait for it.
+        if (answered) return;
         answered = true;
         _timer?.cancel();
         _pickedAnswer = move['answer']?.toString();
+        if (widget.isHost) {
+          _judge(_pickedAnswer);
+          return;
+        }
+      } else if (move['type'] == 'reveal') {
+        answered = true;
+        _timer?.cancel();
+        _revealed = true;
+        _timedOut = false;
+        _pickedAnswer = move['answer']?.toString();
+        _oddOne = move['oddOne']?.toString() ?? '';
+        _reason = move['reason']?.toString() ?? '';
         _isCorrect = _pickedAnswer != null && _pickedAnswer == _oddOne;
         if (_isCorrect) {
           AudioService.playSuccess();
@@ -124,8 +145,11 @@ class _OddOneOutOnlineState extends State<OddOneOutOnline> {
         }
       } else if (move['type'] == 'timeout') {
         answered = true;
+        _revealed = true;
         _timedOut = true;
         _timer?.cancel();
+        _oddOne = move['oddOne']?.toString() ?? _oddOne;
+        _reason = move['reason']?.toString() ?? _reason;
         AudioService.playFailure();
       }
     });
@@ -147,9 +171,36 @@ class _OddOneOutOnlineState extends State<OddOneOutOnline> {
     });
   }
 
+  // Host only: judge a pick (its own or a guest's) and broadcast the reveal.
+  // Called from inside the move handler's setState, so no nested setState.
+  void _judge(String? pick) {
+    final reveal = {
+      'game': 'odd_one_out',
+      'type': 'reveal',
+      'answer': pick,
+      'oddOne': _hostOdd,
+      'reason': _hostReason,
+    };
+    SocketService().sendGameMove(widget.roomCode, reveal);
+    _revealed = true;
+    _oddOne = _hostOdd;
+    _reason = _hostReason;
+    _isCorrect = pick != null && pick == _hostOdd;
+    if (_isCorrect) {
+      AudioService.playSuccess();
+    } else {
+      AudioService.playFailure();
+    }
+  }
+
   void _emitTimeout() {
     if (!widget.isHost) return;
-    final moveData = {'game': 'odd_one_out', 'type': 'timeout'};
+    final moveData = {
+      'game': 'odd_one_out',
+      'type': 'timeout',
+      'oddOne': _hostOdd,
+      'reason': _hostReason,
+    };
     SocketService().sendGameMove(widget.roomCode, moveData);
     _onGameMoveHandler(moveData);
   }
@@ -323,7 +374,7 @@ class _OddOneOutOnlineState extends State<OddOneOutOnline> {
           ),
         ).animate().fadeIn().scale(duration: 500.ms, curve: Curves.easeOutBack),
 
-        if (answered) ...[
+        if (answered && _revealed) ...[
           const SizedBox(height: 30),
           Container(
             padding: const EdgeInsets.all(20),
@@ -446,12 +497,13 @@ class _OddOneOutOnlineState extends State<OddOneOutOnline> {
     _usedQuestions.add(qIndex);
     final q = _questions[qIndex];
     final items = List<String>.from(q['items'] as List)..shuffle();
+    // Broadcast WITHOUT oddOne/reason; the host keeps them locally.
+    _hostOdd = q['oddOne'].toString();
+    _hostReason = q['reason'].toString();
     final moveData = {
       'game': 'odd_one_out',
       'type': type,
       'shuffledItems': items,
-      'oddOne': q['oddOne'],
-      'reason': q['reason'],
       'timeLeft': 10,
     };
     SocketService().sendGameMove(widget.roomCode, moveData);
@@ -466,6 +518,8 @@ class _OddOneOutOnlineState extends State<OddOneOutOnline> {
       'answer': i,
     };
     SocketService().sendGameMove(widget.roomCode, moveData);
+    // Host and guests alike run the same handler: it locks the round, and
+    // on the host it also judges and broadcasts the reveal.
     _onGameMoveHandler(moveData);
   }
 }
