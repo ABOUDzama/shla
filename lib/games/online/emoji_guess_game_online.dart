@@ -79,8 +79,10 @@ class _EmojiGuessGameOnlineState extends State<EmojiGuessGameOnline> {
         _category = move['category']?.toString() ?? '';
         _round = move['round'] ?? 1;
         _totalRounds = move['totalRounds'] ?? 10;
-        if (widget.isHost) {
-          _answer = move['answer']?.toString() ?? '';
+        // The answer is host-local only (never broadcast); keep whatever we
+        // already have when the payload does not carry one.
+        if (widget.isHost && move['answer'] != null) {
+          _answer = move['answer'].toString();
         }
         _winner = null;
         _guesses.clear();
@@ -132,11 +134,13 @@ class _EmojiGuessGameOnlineState extends State<EmojiGuessGameOnline> {
     _used.add(idx);
     final card = emojiGuessCards[idx];
     _answer = card.answer;
+    // The answer must NOT be broadcast: any client could read it from the
+    // payload and cheat. Only the host keeps it and judges guesses; it is
+    // revealed to everyone with round_end.
     final payload = {
       'type': 'round_start',
       'emojis': card.emojis,
       'category': card.category,
-      'answer': card.answer,
       'round': _round + 1,
       'totalRounds': _totalRounds,
     };
