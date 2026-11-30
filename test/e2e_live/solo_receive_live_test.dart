@@ -10,6 +10,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:shella/games/online/xo_game_online.dart';
+import 'package:shella/services/audio_service.dart';
 import 'package:shella/services/settings_service.dart';
 import 'package:shella/services/socket_service.dart';
 import 'package:shella/services/voice_chat_service.dart';
@@ -27,6 +28,7 @@ void main() {
     addTearDown(tester.view.reset);
     GoogleFonts.config.allowRuntimeFetching = false;
     VoiceChatService.disabled = true;
+    AudioService.mutedForTests = true;
     SharedPreferences.setMockInitialValues({'current_user_name': 'هوست'});
     await SettingsService.init();
 
