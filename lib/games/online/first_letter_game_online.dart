@@ -95,6 +95,10 @@ class _FirstLetterGameOnlineState extends State<FirstLetterGameOnline>
       } else if (type == 'next_ready') {
         _currentPlayerTurn = move['currentPlayerTurn'] ?? 0;
         _gameActive = false;
+        // Clear the card so the host button becomes "start" again and the
+        // rotated player gets a fresh category/letter on the next start.
+        _currentLetter = null;
+        _currentCategory = null;
         _statusText = 'استعد للجولة التالية...';
       }
     });
@@ -419,9 +423,10 @@ class _FirstLetterGameOnlineState extends State<FirstLetterGameOnline>
     return _isGeneratingAi
         ? const CircularProgressIndicator(color: Colors.deepOrangeAccent)
         : GestureDetector(
-            onTap: _currentLetter == null || !_gameActive
-                ? _emitStart
-                : _emitNext,
+            // This button only renders while !_gameActive. Before the first
+            // round it starts the game; after a result it advances the turn
+            // (next_ready clears the letter, turning this back into start).
+            onTap: _currentLetter == null ? _emitStart : _emitNext,
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 60, vertical: 20),
               decoration: BoxDecoration(
@@ -431,27 +436,34 @@ class _FirstLetterGameOnlineState extends State<FirstLetterGameOnline>
                 borderRadius: BorderRadius.circular(35),
                 boxShadow: [BoxShadow(color: Colors.black26, blurRadius: 10)],
               ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    _currentLetter == null || !_gameActive
-                        ? Icons.play_arrow_rounded
-                        : Icons.skip_next_rounded,
-                    color: Colors.white,
-                  ),
-                  const SizedBox(width: 10),
-                  Text(
-                    _currentLetter == null || !_gameActive
-                        ? 'ابدأ كرت جديد 🚀'
-                        : 'الجولة التالية ➡️',
-                    style: GoogleFonts.cairo(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 18,
+              // scaleDown keeps the pill inside narrow widths: with wide
+              // fallback fonts the label can exceed the screen and a
+              // min-size Row would overflow instead of shrinking.
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      _currentLetter == null
+                          ? Icons.play_arrow_rounded
+                          : Icons.skip_next_rounded,
                       color: Colors.white,
                     ),
-                  ),
-                ],
+                    const SizedBox(width: 10),
+                    Text(
+                      _currentLetter == null
+                          ? 'ابدأ كرت جديد 🚀'
+                          : 'الجولة التالية ➡️',
+                      maxLines: 1,
+                      style: GoogleFonts.cairo(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 18,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ).animate().scale();
