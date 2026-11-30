@@ -155,10 +155,7 @@ class _OppositeDayOnlineState extends State<OppositeDayOnline>
       'turn': _currentPlayerTurn,
     };
 
-    SocketService().socket.emit('game_move', {
-      'roomCode': widget.roomCode,
-      'moveData': moveData,
-    });
+    SocketService().sendGameMove(widget.roomCode, moveData);
 
     _onGameMove(moveData);
   }
@@ -171,10 +168,7 @@ class _OppositeDayOnlineState extends State<OppositeDayOnline>
       'success': success,
     };
 
-    SocketService().socket.emit('game_move', {
-      'roomCode': widget.roomCode,
-      'moveData': moveData,
-    });
+    SocketService().sendGameMove(widget.roomCode, moveData);
 
     _onGameMove(moveData);
   }
@@ -189,10 +183,7 @@ class _OppositeDayOnlineState extends State<OppositeDayOnline>
       'turn': nextIdx,
     };
 
-    SocketService().socket.emit('game_move', {
-      'roomCode': widget.roomCode,
-      'moveData': moveData,
-    });
+    SocketService().sendGameMove(widget.roomCode, moveData);
 
     _onGameMove(moveData);
   }

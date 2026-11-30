@@ -160,10 +160,7 @@ class _TickTockBoomOnlineState extends State<TickTockBoomOnline>
       'currentPlayerTurn': Random().nextInt(widget.roomPlayers?.length ?? 1),
     };
 
-    SocketService().socket.emit('game_move', {
-      'roomCode': widget.roomCode,
-      'moveData': moveData,
-    });
+    SocketService().sendGameMove(widget.roomCode, moveData);
 
     _onGameMove(moveData);
   }
@@ -178,10 +175,7 @@ class _TickTockBoomOnlineState extends State<TickTockBoomOnline>
       'tickCount': _tickCount,
     };
 
-    SocketService().socket.emit('game_move', {
-      'roomCode': widget.roomCode,
-      'moveData': moveData,
-    });
+    SocketService().sendGameMove(widget.roomCode, moveData);
 
     _onGameMove(moveData);
   }
@@ -193,10 +187,7 @@ class _TickTockBoomOnlineState extends State<TickTockBoomOnline>
       'loserIndex': _currentPlayerTurn,
     };
 
-    SocketService().socket.emit('game_move', {
-      'roomCode': widget.roomCode,
-      'moveData': moveData,
-    });
+    SocketService().sendGameMove(widget.roomCode, moveData);
 
     _onGameMove(moveData);
   }

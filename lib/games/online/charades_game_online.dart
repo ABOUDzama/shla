@@ -140,10 +140,7 @@ class _CharadesGameOnlineState extends State<CharadesGameOnline> {
       'actorId': actorId,
     };
 
-    SocketService().socket.emit('game_move', {
-      'roomCode': widget.roomCode,
-      'moveData': moveData,
-    });
+    SocketService().sendGameMove(widget.roomCode, moveData);
 
     _onCharadesSync(moveData);
   }
@@ -163,20 +160,14 @@ class _CharadesGameOnlineState extends State<CharadesGameOnline> {
 
     final moveData = {'type': 'next_word', 'word': word, 'correct': correct};
 
-    SocketService().socket.emit('game_move', {
-      'roomCode': widget.roomCode,
-      'moveData': moveData,
-    });
+    SocketService().sendGameMove(widget.roomCode, moveData);
 
     _onCharadesSync(moveData);
   }
 
   void _emitGameOver() {
     final moveData = {'type': 'game_over'};
-    SocketService().socket.emit('game_move', {
-      'roomCode': widget.roomCode,
-      'moveData': moveData,
-    });
+    SocketService().sendGameMove(widget.roomCode, moveData);
     _onCharadesSync(moveData);
   }
 

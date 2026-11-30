@@ -133,10 +133,7 @@ class _TruthOrLieGameOnlineState extends State<TruthOrLieGameOnline>
       'currentPlayerTurn': _currentPlayerTurn,
     };
 
-    SocketService().socket.emit('game_move', {
-      'roomCode': widget.roomCode,
-      'moveData': moveData,
-    });
+    SocketService().sendGameMove(widget.roomCode, moveData);
 
     _onGameMove(moveData);
   }
@@ -144,10 +141,7 @@ class _TruthOrLieGameOnlineState extends State<TruthOrLieGameOnline>
   void _emitReveal() {
     if (!widget.isHost) return;
     final moveData = {'gameName': 'truth_or_lie', 'type': 'reveal_result'};
-    SocketService().socket.emit('game_move', {
-      'roomCode': widget.roomCode,
-      'moveData': moveData,
-    });
+    SocketService().sendGameMove(widget.roomCode, moveData);
     _onGameMove(moveData);
   }
 
@@ -161,10 +155,7 @@ class _TruthOrLieGameOnlineState extends State<TruthOrLieGameOnline>
       'currentPlayerTurn': nextIdx,
     };
 
-    SocketService().socket.emit('game_move', {
-      'roomCode': widget.roomCode,
-      'moveData': moveData,
-    });
+    SocketService().sendGameMove(widget.roomCode, moveData);
 
     _onGameMove(moveData);
   }

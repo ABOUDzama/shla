@@ -100,10 +100,7 @@ class _MultiTouchScreenOnlineState extends State<MultiTouchScreenOnline> {
       'type': 'start_selection',
       'countdown': 3,
     };
-    SocketService().socket.emit('game_move', {
-      'roomCode': widget.roomCode,
-      'moveData': startData,
-    });
+    SocketService().sendGameMove(widget.roomCode, startData);
     // Apply locally too: the host's own UI must not depend on a server echo.
     _onGameMove({'moveData': startData});
 
@@ -124,10 +121,7 @@ class _MultiTouchScreenOnlineState extends State<MultiTouchScreenOnline> {
           'type': 'countdown_tick',
           'countdown': count,
         };
-        SocketService().socket.emit('game_move', {
-          'roomCode': widget.roomCode,
-          'moveData': tickData,
-        });
+        SocketService().sendGameMove(widget.roomCode, tickData);
         _onGameMove({'moveData': tickData});
       }
     });
@@ -143,19 +137,13 @@ class _MultiTouchScreenOnlineState extends State<MultiTouchScreenOnline> {
       'type': 'result_revealed',
       'winnerId': winner,
     };
-    SocketService().socket.emit('game_move', {
-      'roomCode': widget.roomCode,
-      'moveData': resultData,
-    });
+    SocketService().sendGameMove(widget.roomCode, resultData);
     _onGameMove({'moveData': resultData});
   }
 
   void _emitReset() {
     final resetData = {'gameName': 'multi_touch', 'type': 'reset_game'};
-    SocketService().socket.emit('game_move', {
-      'roomCode': widget.roomCode,
-      'moveData': resetData,
-    });
+    SocketService().sendGameMove(widget.roomCode, resetData);
     _onGameMove({'moveData': resetData});
   }
 
@@ -269,6 +257,10 @@ class _MultiTouchScreenOnlineState extends State<MultiTouchScreenOnline> {
     final size = MediaQuery.of(context).size;
     final nx = size.width > 0 ? pos.dx / size.width : 0.0;
     final ny = size.height > 0 ? pos.dy / size.height : 0.0;
+    // Touch streaming stays fire-and-forget on purpose: positions are
+    // loss-tolerant (the next update corrects the last), and queueing
+    // them for exactly-once replay would flush stale touches on reconnect.
+    // Game events in this file (start/tick/result) use sendGameMove.
     SocketService().socket.emit('game_move', {
       'roomCode': widget.roomCode,
       'moveData': {

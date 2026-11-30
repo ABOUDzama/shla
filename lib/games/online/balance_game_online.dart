@@ -263,18 +263,12 @@ class _BalanceGameOnlineState extends State<BalanceGameOnline>
       'playerName': widget.playerName ?? 'لاعب',
       'score': score,
     };
-    SocketService().socket.emit('game_move', {
-      'roomCode': widget.roomCode,
-      'moveData': moveData,
-    });
+    SocketService().sendGameMove(widget.roomCode, moveData);
   }
 
   void _emitStart() {
     final moveData = {'type': 'start_game'};
-    SocketService().socket.emit('game_move', {
-      'roomCode': widget.roomCode,
-      'moveData': moveData,
-    });
+    SocketService().sendGameMove(widget.roomCode, moveData);
     _onBalanceSync(moveData);
   }
 

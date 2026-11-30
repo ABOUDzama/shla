@@ -302,10 +302,7 @@ class _PictionaryGameOnlineState extends State<PictionaryGameOnline> {
       'drawerId': pid,
     };
 
-    SocketService().socket.emit('game_move', {
-      'roomCode': widget.roomCode,
-      'moveData': moveData,
-    });
+    SocketService().sendGameMove(widget.roomCode, moveData);
 
     _onPictionarySync(moveData);
   }
@@ -320,10 +317,7 @@ class _PictionaryGameOnlineState extends State<PictionaryGameOnline> {
       'width': _strokeWidth,
     };
 
-    SocketService().socket.emit('game_move', {
-      'roomCode': widget.roomCode,
-      'moveData': moveData,
-    });
+    SocketService().sendGameMove(widget.roomCode, moveData);
 
     _onPictionarySync(moveData);
   }
@@ -331,10 +325,7 @@ class _PictionaryGameOnlineState extends State<PictionaryGameOnline> {
   void _emitClear() {
     if (!_isMyTurn) return;
     final moveData = {'type': 'clear'};
-    SocketService().socket.emit('game_move', {
-      'roomCode': widget.roomCode,
-      'moveData': moveData,
-    });
+    SocketService().sendGameMove(widget.roomCode, moveData);
     _onPictionarySync(moveData);
   }
 
@@ -348,10 +339,7 @@ class _PictionaryGameOnlineState extends State<PictionaryGameOnline> {
         'playerId': SocketService().socket.id,
       };
 
-      SocketService().socket.emit('game_move', {
-        'roomCode': widget.roomCode,
-        'moveData': moveData,
-      });
+      SocketService().sendGameMove(widget.roomCode, moveData);
 
       _onPictionarySync(moveData);
       _guessCtrl.clear();

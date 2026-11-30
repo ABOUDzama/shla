@@ -176,10 +176,7 @@ class _FirstLetterGameOnlineState extends State<FirstLetterGameOnline>
       'currentPlayerTurn': _currentPlayerTurn,
     };
 
-    SocketService().socket.emit('game_move', {
-      'roomCode': widget.roomCode,
-      'moveData': moveData,
-    });
+    SocketService().sendGameMove(widget.roomCode, moveData);
 
     _onSync(moveData);
   }
@@ -191,10 +188,7 @@ class _FirstLetterGameOnlineState extends State<FirstLetterGameOnline>
       'success': success,
     };
 
-    SocketService().socket.emit('game_move', {
-      'roomCode': widget.roomCode,
-      'moveData': moveData,
-    });
+    SocketService().sendGameMove(widget.roomCode, moveData);
 
     _onSync(moveData);
   }
@@ -208,10 +202,7 @@ class _FirstLetterGameOnlineState extends State<FirstLetterGameOnline>
       'currentPlayerTurn': nextIdx,
     };
 
-    SocketService().socket.emit('game_move', {
-      'roomCode': widget.roomCode,
-      'moveData': moveData,
-    });
+    SocketService().sendGameMove(widget.roomCode, moveData);
 
     _onSync(moveData);
   }

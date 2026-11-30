@@ -180,10 +180,7 @@ class _ReverseQuizOnlineState extends State<ReverseQuizOnline> {
       'questions': !_gameActive ? questions : null,
     };
 
-    SocketService().socket.emit('game_move', {
-      'roomCode': widget.roomCode,
-      'moveData': moveData,
-    });
+    SocketService().sendGameMove(widget.roomCode, moveData);
 
     _onQuizSync(moveData);
   }
@@ -191,10 +188,7 @@ class _ReverseQuizOnlineState extends State<ReverseQuizOnline> {
   void _emitFlip({bool timeout = false}) {
     final moveData = {'type': 'flip_card', 'timeout': timeout};
 
-    SocketService().socket.emit('game_move', {
-      'roomCode': widget.roomCode,
-      'moveData': moveData,
-    });
+    SocketService().sendGameMove(widget.roomCode, moveData);
 
     _onQuizSync(moveData);
   }
@@ -203,10 +197,7 @@ class _ReverseQuizOnlineState extends State<ReverseQuizOnline> {
     if (_hintUsed || _isFlipped) return;
     final moveData = {'type': 'hint'};
 
-    SocketService().socket.emit('game_move', {
-      'roomCode': widget.roomCode,
-      'moveData': moveData,
-    });
+    SocketService().sendGameMove(widget.roomCode, moveData);
 
     _onQuizSync(moveData);
   }

@@ -188,10 +188,7 @@ class _WhoAmIGameOnlineState extends State<WhoAmIGameOnline> {
       'currentPlayerTurn': 0,
     };
 
-    SocketService().socket.emit('game_move', {
-      'roomCode': widget.roomCode,
-      'moveData': moveData,
-    });
+    SocketService().sendGameMove(widget.roomCode, moveData);
 
     _onGameMove(moveData);
   }
@@ -208,20 +205,14 @@ class _WhoAmIGameOnlineState extends State<WhoAmIGameOnline> {
       'hintsRevealed': _hintsRevealed + 1,
     };
 
-    SocketService().socket.emit('game_move', {
-      'roomCode': widget.roomCode,
-      'moveData': moveData,
-    });
+    SocketService().sendGameMove(widget.roomCode, moveData);
 
     _onGameMove(moveData);
   }
 
   void _showAnswer() {
     final moveData = {'game': 'who_am_i', 'type': 'show_answer'};
-    SocketService().socket.emit('game_move', {
-      'roomCode': widget.roomCode,
-      'moveData': moveData
-    });
+    SocketService().sendGameMove(widget.roomCode, moveData);
     _onGameMove(moveData);
   }
 
@@ -238,10 +229,7 @@ class _WhoAmIGameOnlineState extends State<WhoAmIGameOnline> {
       'type': 'correct_guess',
       'winnerName': subjectName,
     };
-    SocketService().socket.emit('game_move', {
-      'roomCode': widget.roomCode,
-      'moveData': moveData,
-    });
+    SocketService().sendGameMove(widget.roomCode, moveData);
     _onGameMove(moveData);
   }
 
@@ -258,10 +246,7 @@ class _WhoAmIGameOnlineState extends State<WhoAmIGameOnline> {
       'currentIndex': nextIndex,
     };
 
-    SocketService().socket.emit('game_move', {
-      'roomCode': widget.roomCode,
-      'moveData': moveData,
-    });
+    SocketService().sendGameMove(widget.roomCode, moveData);
 
     _onGameMove(moveData);
   }

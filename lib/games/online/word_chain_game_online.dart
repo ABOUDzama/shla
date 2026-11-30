@@ -171,10 +171,7 @@ class _WordChainGameOnlineState extends State<WordChainGameOnline>
       'score': 0,
     };
 
-    SocketService().socket.emit('game_move', {
-      'roomCode': widget.roomCode,
-      'moveData': moveData,
-    });
+    SocketService().sendGameMove(widget.roomCode, moveData);
 
     _onGameMove(moveData);
   }
@@ -214,20 +211,14 @@ class _WordChainGameOnlineState extends State<WordChainGameOnline>
       'correct': correct,
     };
 
-    SocketService().socket.emit('game_move', {
-      'roomCode': widget.roomCode,
-      'moveData': moveData,
-    });
+    SocketService().sendGameMove(widget.roomCode, moveData);
 
     _onGameMove(moveData);
   }
 
   void _emitGameOver() {
     final moveData = {'gameName': 'word_chain', 'action': 'game_over'};
-    SocketService().socket.emit('game_move', {
-      'roomCode': widget.roomCode,
-      'moveData': moveData,
-    });
+    SocketService().sendGameMove(widget.roomCode, moveData);
     _onGameMove(moveData);
   }
 
@@ -240,10 +231,7 @@ class _WordChainGameOnlineState extends State<WordChainGameOnline>
       'currentPlayerTurn': nextIdx,
     };
 
-    SocketService().socket.emit('game_move', {
-      'roomCode': widget.roomCode,
-      'moveData': moveData,
-    });
+    SocketService().sendGameMove(widget.roomCode, moveData);
 
     _onGameMove(moveData);
   }

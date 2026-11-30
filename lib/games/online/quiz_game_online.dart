@@ -243,10 +243,7 @@ class _QuizGameOnlineState extends State<QuizGameOnline> {
       'scores': _scores,
     };
 
-    SocketService().socket.emit('game_move', {
-      'roomCode': widget.roomCode,
-      'moveData': moveData,
-    });
+    SocketService().sendGameMove(widget.roomCode, moveData);
 
     _onGameMove(moveData);
 
@@ -255,10 +252,7 @@ class _QuizGameOnlineState extends State<QuizGameOnline> {
 
   void _handleRevealAnswer() {
     final moveData = {'type': 'reveal_answer'};
-    SocketService().socket.emit('game_move', {
-      'roomCode': widget.roomCode,
-      'moveData': moveData,
-    });
+    SocketService().sendGameMove(widget.roomCode, moveData);
     _onGameMove(moveData);
   }
 
@@ -297,10 +291,7 @@ class _QuizGameOnlineState extends State<QuizGameOnline> {
 
     final moveData = {'type': 'next_question', 'question': nextQuestion};
 
-    SocketService().socket.emit('game_move', {
-      'roomCode': widget.roomCode,
-      'moveData': moveData,
-    });
+    SocketService().sendGameMove(widget.roomCode, moveData);
 
     _onGameMove(moveData);
 
@@ -311,10 +302,7 @@ class _QuizGameOnlineState extends State<QuizGameOnline> {
     _scores[player] = (_scores[player] ?? 0) + delta;
     final moveData = {'type': 'update_scores', 'scores': _scores};
 
-    SocketService().socket.emit('game_move', {
-      'roomCode': widget.roomCode,
-      'moveData': moveData,
-    });
+    SocketService().sendGameMove(widget.roomCode, moveData);
 
     _onGameMove(moveData);
   }

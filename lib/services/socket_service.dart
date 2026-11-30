@@ -193,7 +193,11 @@ class SocketService {
 
   /// Send a game move exactly once, however the connection behaves.
   /// Games should call this, never socket.emit('game_move', ...).
-  void sendGameMove(String roomCode, Map<String, dynamic> moveData) {
+  void sendGameMove(String? roomCode, Map<String, dynamic> moveData) {
+    if (roomCode == null) {
+      debugPrint('sendGameMove ignored: no room code');
+      return;
+    }
     final payload = <String, dynamic>{
       'roomCode': roomCode,
       'moveData': <String, dynamic>{

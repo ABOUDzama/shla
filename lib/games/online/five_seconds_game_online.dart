@@ -161,10 +161,7 @@ class _FiveSecondsGameOnlineState extends State<FiveSecondsGameOnline>
       'currentPlayerTurn': _currentPlayerTurn,
     };
 
-    SocketService().socket.emit('game_move', {
-      'roomCode': widget.roomCode,
-      'moveData': moveData,
-    });
+    SocketService().sendGameMove(widget.roomCode, moveData);
 
     _onGameMove(moveData);
   }
@@ -179,10 +176,7 @@ class _FiveSecondsGameOnlineState extends State<FiveSecondsGameOnline>
       'currentPlayerTurn': nextIdx,
     };
 
-    SocketService().socket.emit('game_move', {
-      'roomCode': widget.roomCode,
-      'moveData': moveData,
-    });
+    SocketService().sendGameMove(widget.roomCode, moveData);
 
     _onGameMove(moveData);
   }

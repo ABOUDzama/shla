@@ -150,10 +150,7 @@ class _OddOneOutOnlineState extends State<OddOneOutOnline> {
   void _emitTimeout() {
     if (!widget.isHost) return;
     final moveData = {'game': 'odd_one_out', 'type': 'timeout'};
-    SocketService().socket.emit('game_move', {
-      'roomCode': widget.roomCode,
-      'moveData': moveData,
-    });
+    SocketService().sendGameMove(widget.roomCode, moveData);
     _onGameMoveHandler(moveData);
   }
 
@@ -457,10 +454,7 @@ class _OddOneOutOnlineState extends State<OddOneOutOnline> {
       'reason': q['reason'],
       'timeLeft': 10,
     };
-    SocketService().socket.emit('game_move', {
-      'roomCode': widget.roomCode,
-      'moveData': moveData,
-    });
+    SocketService().sendGameMove(widget.roomCode, moveData);
     _onGameMoveHandler(moveData);
   }
 
@@ -471,10 +465,7 @@ class _OddOneOutOnlineState extends State<OddOneOutOnline> {
       'type': 'pick_answer',
       'answer': i,
     };
-    SocketService().socket.emit('game_move', {
-      'roomCode': widget.roomCode,
-      'moveData': moveData,
-    });
+    SocketService().sendGameMove(widget.roomCode, moveData);
     _onGameMoveHandler(moveData);
   }
 }

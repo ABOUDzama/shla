@@ -70,10 +70,7 @@ class _TabooGameOnlineState extends State<TabooGameOnline> {
 
   void _emit(Map<String, dynamic> moveData) {
     moveData['gameName'] = _game;
-    SocketService().socket.emit('game_move', {
-      'roomCode': widget.roomCode,
-      'moveData': moveData,
-    });
+    SocketService().sendGameMove(widget.roomCode, moveData);
   }
 
   int _drawCard() {

@@ -135,10 +135,7 @@ class _TruthOrDareGameOnlineState extends State<TruthOrDareGameOnline>
       'card': card,
     };
 
-    SocketService().socket.emit('game_move', {
-      'roomCode': widget.roomCode,
-      'moveData': moveData,
-    });
+    SocketService().sendGameMove(widget.roomCode, moveData);
 
     _onGameMove(moveData);
   }
@@ -153,10 +150,7 @@ class _TruthOrDareGameOnlineState extends State<TruthOrDareGameOnline>
       'currentPlayerIdx': nextIdx,
     };
 
-    SocketService().socket.emit('game_move', {
-      'roomCode': widget.roomCode,
-      'moveData': moveData,
-    });
+    SocketService().sendGameMove(widget.roomCode, moveData);
 
     _onGameMove(moveData);
   }
@@ -169,10 +163,7 @@ class _TruthOrDareGameOnlineState extends State<TruthOrDareGameOnline>
       'currentPlayerIdx': 0,
     };
 
-    SocketService().socket.emit('game_move', {
-      'roomCode': widget.roomCode,
-      'moveData': moveData,
-    });
+    SocketService().sendGameMove(widget.roomCode, moveData);
 
     _onGameMove(moveData);
   }
