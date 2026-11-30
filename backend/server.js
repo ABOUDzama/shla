@@ -61,6 +61,29 @@ io.on('connection', (socket) => {
     socket.on('join_room', ({ roomCode, playerName, avatar }) => {
         const room = rooms[roomCode];
         if (room) {
+            // Host reclaiming the room within the disconnect grace window:
+            // same name, host currently marked disconnected. Phones drop
+            // connections constantly, so the reconnect (new socket id)
+            // adopts the host seat instead of finding a deleted room.
+            if (room.hostDisconnected && room.hostName === playerName) {
+                const oldHost = room.players.find(p => p.name === playerName);
+                room.host = socket.id;
+                room.hostDisconnected = false;
+                clearTimeout(room.hostGraceTimer);
+                if (oldHost) {
+                    oldHost.id = socket.id;
+                    if (avatar) oldHost.avatar = avatar;
+                } else {
+                    room.players.push({ id: socket.id, name: playerName, avatar: avatar || null, isHost: true });
+                }
+                socket.join(roomCode);
+                socket.roomCode = roomCode;
+                console.log(`${playerName} reclaimed host of room ${roomCode}`);
+                io.to(roomCode).emit('players_updated', { players: room.players });
+                socket.emit('join_success', { roomCode });
+                return;
+            }
+
             // Check if player already in room (reconnect)
             const existingPlayer = room.players.find(p => p.id === socket.id);
             if (!existingPlayer) {
@@ -202,6 +225,7 @@ io.on('connection', (socket) => {
             });
             socket.leave(code);
             socket.roomCode = null;
+            clearTimeout(room.hostGraceTimer);
             delete rooms[code];
             console.log(`Room ${code} closed by host ${leavingName}`);
         } else {
@@ -228,6 +252,27 @@ io.on('connection', (socket) => {
             // Find the leaving player's name BEFORE removing
             const leavingPlayer = room.players.find(p => p.id === socket.id);
             const leavingName = leavingPlayer ? leavingPlayer.name : 'لاعب';
+
+            // Host disconnect with guests present: 20s grace period. The
+            // room and the host seat survive so a reconnect can reclaim
+            // them (see join_room) instead of ending everyone's session.
+            if (wasHost && room.players.length > 1) {
+                room.hostDisconnected = true;
+                room.hostName = leavingName;
+                io.to(roomCode).emit('host_disconnected', {
+                    message: `⏳ المضيف "${leavingName}" انقطع مؤقتًا...`
+                });
+                clearTimeout(room.hostGraceTimer);
+                room.hostGraceTimer = setTimeout(() => {
+                    if (rooms[roomCode] && rooms[roomCode].hostDisconnected) {
+                        io.to(roomCode).emit('room_closed', {
+                            message: `👑 غادر المضيف "${leavingName}" الغرفة. انتهت الجلسة.`
+                        });
+                        delete rooms[roomCode];
+                    }
+                }, 20000);
+                return;
+            }
 
             // Remove player from list
             room.players = room.players.filter(p => p.id !== socket.id);

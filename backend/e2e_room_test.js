@@ -179,7 +179,8 @@ function connect(name) {
     sLate.disconnect();
     g1.disconnect(); g2.disconnect();
 
-    // 14. reconnect path: host disconnect (no close_room) also closes
+    // 14a. host disconnect (no close_room): grace period keeps the room,
+    // guests hear host_disconnected, and a same-name rejoin adopts the host seat.
     const host2 = await connect('host2');
     const created2 = once(host2, 'room_created');
     host2.emit('create_room', { playerName: 'H2', avatar: null });
@@ -188,11 +189,46 @@ function connect(name) {
     const ok2 = once(gg, 'join_success');
     gg.emit('join_room', { roomCode: rc2, playerName: 'G', avatar: null });
     await ok2;
-    const closed3 = once(gg, 'room_closed');
+    const graceNotice = once(gg, 'host_disconnected');
+    let closedEarly = false;
+    gg.once('room_closed', () => { closedEarly = true; });
     host2.disconnect();
-    await closed3;
-    check('host disconnect -> room_closed for guests', true);
+    await graceNotice;
+    check('host disconnect -> grace notice, room survives', !closedEarly);
+
+    const host3 = await connect('host3');
+    const adoptOk = once(host3, 'join_success');
+    const adoptPlayers = once(host3, 'players_updated');
+    host3.emit('join_room', { roomCode: rc2, playerName: 'H2', avatar: null });
+    await adoptOk;
+    const ap = await adoptPlayers;
+    const hostEntry = ap.players.find((p) => p.name === 'H2');
+    check('rejoin within grace adopts host seat',
+      !!hostEntry && hostEntry.id === host3.id && ap.players.length === 2,
+      JSON.stringify(ap.players));
+    const host3closed = once(gg, 'room_closed');
+    host3.emit('close_room', { roomCode: rc2 });
+    await host3closed;
+    check('adopted host can close room', true);
+    host3.disconnect();
     gg.disconnect();
+
+    // 14b. grace expiry: no rejoin -> room_closed after ~20s.
+    const host4 = await connect('host4');
+    const created4 = once(host4, 'room_created');
+    host4.emit('create_room', { playerName: 'H4', avatar: null });
+    const { roomCode: rc4 } = await created4;
+    const g4 = await connect('g4');
+    const ok4 = once(g4, 'join_success');
+    g4.emit('join_room', { roomCode: rc4, playerName: 'G4', avatar: null });
+    await ok4;
+    const graceClose = once(g4, 'room_closed', 35000);
+    host4.disconnect();
+    const t0 = Date.now();
+    await graceClose;
+    const waited = Date.now() - t0;
+    check('grace expiry -> room_closed ~20s later', waited >= 15000 && waited <= 35000, `waited ${waited}ms`);
+    g4.disconnect();
   } catch (e) {
     check('run completed', false, e.message);
   } finally {
