@@ -12,7 +12,13 @@ const io = new Server(server, {
     cors: {
         origin: "*",
         methods: ["GET", "POST"]
-    }
+    },
+    // Mobile networks stall briefly all the time (app backgrounded, cell
+    // handoff, event-loop hiccup). The default 20s ping timeout kills those
+    // connections; tolerate a minute and let the reconnect + host-grace
+    // logic handle the rest.
+    pingInterval: 10000,
+    pingTimeout: 60000
 });
 
 const PORT = process.env.PORT || 3000;
@@ -256,7 +262,10 @@ io.on('connection', (socket) => {
             // Host disconnect with guests present: 20s grace period. The
             // room and the host seat survive so a reconnect can reclaim
             // them (see join_room) instead of ending everyone's session.
-            if (wasHost && room.players.length > 1) {
+            // Grace even when the host is momentarily alone: peers often
+            // drop together (same network blip / server hiccup), and a
+            // rejoining guest needs the room to still be there.
+            if (wasHost) {
                 room.hostDisconnected = true;
                 room.hostName = leavingName;
                 io.to(roomCode).emit('host_disconnected', {

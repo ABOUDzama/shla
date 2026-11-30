@@ -47,25 +47,18 @@ void main() {
       });
     });
 
+    // Poll in short real-async slices so socket events can land, pump after
+    // each slice so socket-driven setState renders, then check the tree.
     Future<bool> waitFor(bool Function() cond,
-        {int timeoutMs = 90000, int stepMs = 400}) async {
-      var ok = false;
-      await tester.runAsync(() async {
-        final sw = Stopwatch()..start();
-        while (sw.elapsedMilliseconds < timeoutMs) {
-          await Future.delayed(Duration(milliseconds: stepMs));
-          if (cond()) {
-            ok = true;
-            return;
-          }
-        }
-      });
-      await tester.pump();
-      // Re-check after the pump: setState fired by socket events during
-      // runAsync only renders here, so a cond() that became true late is
-      // invisible until now.
-      if (cond()) ok = true;
-      return ok;
+        {int timeoutMs = 90000, int stepMs = 500}) async {
+      final sw = Stopwatch()..start();
+      while (sw.elapsedMilliseconds < timeoutMs) {
+        await tester
+            .runAsync(() => Future.delayed(Duration(milliseconds: stepMs)));
+        await tester.pump();
+        if (cond()) return true;
+      }
+      return false;
     }
 
     await tester.runAsync(() async {
