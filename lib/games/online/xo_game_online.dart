@@ -103,10 +103,7 @@ class _TicTacToeGameOnlineState extends State<TicTacToeGameOnline> {
       _checkWinner();
     });
 
-    ss.SocketService().socket.emit('game_move', {
-      'roomCode': widget.roomCode,
-      'moveData': {'index': index},
-    });
+    ss.SocketService().sendGameMove(widget.roomCode, {'index': index});
   }
 
   void _checkWinner() {

@@ -39,9 +39,15 @@ void main() {
     final reactions = <String>[];
 
     addTearDown(() async {
+      // Unmount the game widget and flush pending fake-zone timers (win
+      // overlay callbacks etc.) so postTest's !timersPending invariant passes.
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(seconds: 6));
+    });
+    addTearDown(() async {
       await tester.runAsync(() async {
         try {
-          socket.socket.dispose();
+          socket.disposeService();
         } catch (_) {}
       });
     });

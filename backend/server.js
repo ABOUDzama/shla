@@ -41,6 +41,8 @@ io.on('connection', (socket) => {
 
         rooms[roomCode] = {
             host: socket.id,
+            moveSeq: 0,
+            moveLog: [],
             players: [
                 {
                     id: socket.id,
@@ -64,8 +66,19 @@ io.on('connection', (socket) => {
     });
 
     // Join a room - guests can have avatars too
-    socket.on('join_room', ({ roomCode, playerName, avatar }) => {
+    socket.on('join_room', ({ roomCode, playerName, avatar, lastMoveSeq }) => {
         const room = rooms[roomCode];
+        // Replay moves this client missed while it was reconnecting.
+        const replayMissedMoves = () => {
+            const since = parseInt(lastMoveSeq) || 0;
+            if (room && room.moveLog) {
+                const n = room.moveLog.filter((m) => (m.__seq || 0) > (parseInt(lastMoveSeq) || 0)).length;
+                console.log('REPLAY', roomCode, 'since', lastMoveSeq, 'count', n);
+                room.moveLog
+                    .filter((m) => (m.__seq || 0) > since)
+                    .forEach((m) => socket.emit('game_move', m));
+            }
+        };
         if (room) {
             // Host reclaiming the room within the disconnect grace window:
             // same name, host currently marked disconnected. Phones drop
@@ -86,6 +99,7 @@ io.on('connection', (socket) => {
                 socket.roomCode = roomCode;
                 console.log(`${playerName} reclaimed host of room ${roomCode}`);
                 io.to(roomCode).emit('players_updated', { players: room.players });
+                replayMissedMoves();
                 socket.emit('join_success', { roomCode });
                 return;
             }
@@ -110,6 +124,7 @@ io.on('connection', (socket) => {
                 players: room.players
             });
 
+            replayMissedMoves();
             socket.emit('join_success', { roomCode });
         } else {
             socket.emit('error_message', { message: 'الغرفة غير موجودة.' });
@@ -140,8 +155,39 @@ io.on('connection', (socket) => {
         }
     });
 
-    // Forward general game moves
+    // Forward general game moves. Each move gets a per-room sequence number
+    // and is kept in a short rolling log, so a client that was mid-reconnect
+    // when the move was relayed can ask for what it missed (see join_room).
+    // Without this, one dropped move silently desyncs the two phones forever.
     socket.on('game_move', ({ roomCode, moveData }) => {
+        const room = rooms[roomCode];
+        if (room && moveData && typeof moveData === 'object') {
+            // Idempotency: clients resend unacked moves after a reconnect
+            // (a send racing a transport close is lost silently). The
+            // client-stamped __moveId makes resends safe: ack again, never
+            // relay twice.
+            const mid = moveData.__moveId;
+            if (mid != null) {
+                room.seenMoves = room.seenMoves || [];
+                const seenIdx = room.seenMoves.findIndex((e) => e.id === mid);
+                if (seenIdx >= 0) {
+                    socket.emit('move_ack', { __seq: room.seenMoves[seenIdx].seq, __moveId: mid });
+                    return;
+                }
+                room.seenMoves.push({ id: mid, seq: room.moveSeq + 1 });
+                if (room.seenMoves.length > 500) room.seenMoves.shift();
+            }
+            room.moveSeq = (room.moveSeq || 0) + 1;
+            moveData.__seq = room.moveSeq;
+            room.moveLog = room.moveLog || [];
+            room.moveLog.push(moveData);
+            if (room.moveLog.length > 100) room.moveLog.shift();
+            // The relay excludes the sender, so it never sees its own seq;
+            // ack it separately or its next rejoin would replay its own
+            // moves back and corrupt its board.
+            socket.emit('move_ack', { __seq: moveData.__seq, __moveId: mid });
+        }
+        console.log('MOVE', roomCode, JSON.stringify(moveData));
         socket.to(roomCode).emit('game_move', moveData);
     });
 

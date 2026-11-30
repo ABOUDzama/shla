@@ -40,11 +40,17 @@ void main() {
     List<dynamic> players = [];
 
     addTearDown(() async {
+      // Unmount the game widget and flush pending fake-zone timers (win
+      // overlay callbacks etc.) so postTest's !timersPending invariant passes.
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(seconds: 6));
+    });
+    addTearDown(() async {
       await tester.runAsync(() async {
         try {
           socket.socket.emit('close_room', {'roomCode': roomCode});
           await Future.delayed(const Duration(milliseconds: 500));
-          socket.socket.dispose();
+          socket.disposeService();
         } catch (_) {}
       });
     });
@@ -169,6 +175,8 @@ void main() {
     });
 
     // Close the room; the guest asserts room_closed.
+    expect(await waitFor(() => socket.isConnected, timeoutMs: 30000), isTrue,
+        reason: 'host never reconnected before close_room');
     await tester.runAsync(() async {
       socket.socket.emit('close_room', {'roomCode': roomCode});
       await Future.delayed(const Duration(seconds: 1));

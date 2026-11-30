@@ -68,6 +68,7 @@ class SocketService {
       currentPlayers.clear();
       chatMessages.clear();
       _playersController.add([]);
+      _lastMoveSeq = 0;
     }
 
     currentRoomCode = code;
@@ -176,6 +177,63 @@ class SocketService {
     });
   }
 
+  // Highest game_move sequence number seen in the current room; sent with
+  // join_room on reconnect so the server replays only what we missed.
+  int _lastMoveSeq = 0;
+
+  Timer? _keepAliveTimer;
+
+  // Moves sent but not yet acked by the server. A send that races a
+  // transport close is written into a dying connection and lost silently,
+  // so "sent while connected" proves nothing: every move stays here until
+  // the server's move_ack lands, and unacked moves are resent on rejoin
+  // (the server dedupes by __moveId, so resends are exactly-once).
+  final List<Map<String, dynamic>> _unackedMoves = [];
+  int _moveCounter = 0;
+
+  /// Send a game move exactly once, however the connection behaves.
+  /// Games should call this, never socket.emit('game_move', ...).
+  void sendGameMove(String roomCode, Map<String, dynamic> moveData) {
+    final payload = <String, dynamic>{
+      'roomCode': roomCode,
+      'moveData': <String, dynamic>{
+        ...moveData,
+        '__moveId': 'mv-${_moveCounter++}-${DateTime.now().microsecondsSinceEpoch}',
+      },
+    };
+    _unackedMoves.add(payload);
+    if (_unackedMoves.length > 200) _unackedMoves.removeAt(0);
+    if (_socket != null && _socket!.connected) {
+      _socket!.emit('game_move', payload);
+    }
+  }
+
+  void _onMoveAck(dynamic data) {
+    if (data is! Map) return;
+    final mid = data['__moveId'];
+    if (mid == null) return;
+    _unackedMoves.removeWhere((m) =>
+        m['moveData'] is Map && (m['moveData'] as Map)['__moveId'] == mid);
+  }
+
+  /// Resend everything unacked (the server dedupes what it already saw).
+  void _flushMoveOutbox() {
+    if (_socket == null || !_socket!.connected) return;
+    for (final m in List<Map<String, dynamic>>.from(_unackedMoves)) {
+      _socket!.emit('game_move', m);
+    }
+  }
+
+  /// Test/lifecycle seam: cancel the keep-alive and close the socket.
+  /// The production app never calls this (the service is a singleton for
+  /// the app's lifetime); widget tests need it so the periodic timer does
+  /// not outlive the test.
+  void disposeService() {
+    _keepAliveTimer?.cancel();
+    _keepAliveTimer = null;
+    _socket?.dispose();
+  }
+
   void initSocket() {
     if (debugSocket != null) return;
     if (_initialized && _socket != null) {
@@ -266,6 +324,17 @@ class SocketService {
       _socket!.on(event, (data) => _processIncomingChat(data));
     }
 
+    // Track the server's per-room move sequence for resync-on-rejoin.
+    // move_ack carries the seq of our own moves (the relay skips the sender).
+    for (final seqEvent in ['game_move', 'move_ack']) {
+      _socket!.on(seqEvent, (data) {
+        if (data is Map && data['__seq'] is int) {
+          _lastMoveSeq = data['__seq'] as int;
+        }
+      });
+    }
+    _socket!.on('move_ack', _onMoveAck);
+
     _socket!.onAny((event, data) {
       if ([
         'connect',
@@ -313,7 +382,7 @@ class SocketService {
     });
 
     // Keep-alive mechanism (Reduced to 12s to stay within Railway/Render timeouts)
-    Timer.periodic(const Duration(seconds: 12), (timer) {
+    _keepAliveTimer = Timer.periodic(const Duration(seconds: 12), (timer) {
       if (_socket != null && _socket!.connected) {
         _socket!.emit('heartbeat', {
           'timestamp': DateTime.now().toIso8601String(),
@@ -403,10 +472,14 @@ class SocketService {
         'nickname': currentPlayerName,
         'username': currentPlayerName,
         'avatar': currentAvatar,
+        'lastMoveSeq': _lastMoveSeq,
       };
       _socket!.emit('join_room', joinPayload);
       _socket!.emit('join', joinPayload);
       _socket!.emit('joinRoom', joinPayload);
+      // Order is preserved on the socket: the server processes our join
+      // before these moves, so they relay to the re-formed room.
+      _flushMoveOutbox();
 
       debugPrint('Socket Emitted Join for $code');
     }
