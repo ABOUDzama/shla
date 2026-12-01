@@ -151,7 +151,7 @@ class HeadsUpGameOnlineState extends State<HeadsUpGameOnline> {
     }
     final hits = [
       for (var i = 0; i < _names.length; i++)
-        if (_names[i] == name) i
+        if (_names[i] == name) i,
     ];
     return hits.length == 1 ? hits.first : -1;
   }
@@ -163,10 +163,10 @@ class HeadsUpGameOnlineState extends State<HeadsUpGameOnline> {
   }
 
   Map<String, dynamic> get _who => {
-        'sid': SocketService().socket.id,
-        'name': _myName,
-        'seat': _mySeat,
-      };
+    'sid': SocketService().socket.id,
+    'name': _myName,
+    'seat': _mySeat,
+  };
 
   // ------------------------------------------------------------ host
 
@@ -431,8 +431,11 @@ class HeadsUpGameOnlineState extends State<HeadsUpGameOnline> {
   // ------------------------------------------------------------- UI
 
   TextStyle _t(double size, {Color? color, FontWeight w = FontWeight.w900}) =>
-      flatCairo(fontSize: size, fontWeight: w, color: color ?? FlatColors.ink)
-          .copyWith(fontFamilyFallback: const ['Noto Color Emoji']);
+      flatCairo(
+        fontSize: size,
+        fontWeight: w,
+        color: color ?? FlatColors.ink,
+      ).copyWith(fontFamilyFallback: const ['Noto Color Emoji']);
 
   Widget _btn(String label, VoidCallback? onTap, {Color? color, Key? key}) {
     return SizedBox(
@@ -444,7 +447,9 @@ class HeadsUpGameOnlineState extends State<HeadsUpGameOnline> {
           backgroundColor: color ?? FlatColors.mintDark,
           foregroundColor: Colors.white,
           padding: const EdgeInsets.symmetric(vertical: 14),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(30),
+          ),
           elevation: 0,
         ),
         child: Text(label, style: _t(16), textDirection: TextDirection.rtl),
@@ -453,12 +458,12 @@ class HeadsUpGameOnlineState extends State<HeadsUpGameOnline> {
   }
 
   Widget _card(Widget child, {Key? key}) => Container(
-        key: key,
-        width: double.infinity,
-        padding: const EdgeInsets.all(20),
-        decoration: FlatDecor.card(radius: 26),
-        child: child,
-      );
+    key: key,
+    width: double.infinity,
+    padding: const EdgeInsets.all(20),
+    decoration: FlatDecor.card(radius: 26),
+    child: child,
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -501,136 +506,187 @@ class HeadsUpGameOnlineState extends State<HeadsUpGameOnline> {
 
   Widget _setup() {
     final enough = _roster.length >= widget.minPlayers;
-    return SingleChildScrollView(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          const Center(child: Text('🤔', style: TextStyle(fontSize: 56))),
-          const SizedBox(height: 8),
-          Center(child: Text('خمّنها', style: _t(26))),
-          const SizedBox(height: 8),
-          Text(
-            'حط الموبايل على جبهتك وشاشتك وشها لأصحابك! هما يوصفوا الكلمة وانت تخمّن بصوت عالي. ميّل لتحت = صح، لفوق = تخطي.',
-            textAlign: TextAlign.center,
-            style: _t(14, w: FontWeight.w600),
-            textDirection: TextDirection.rtl,
+    return Column(
+      children: [
+        Expanded(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.only(bottom: 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Center(child: Text('🤔', style: TextStyle(fontSize: 44))),
+                const SizedBox(height: 6),
+                Center(child: Text('خمّنها', style: _t(22))),
+                const SizedBox(height: 6),
+                Text(
+                  'حط الموبايل على جبهتك وشاشتك وشها لأصحابك! هما يوصفوا الكلمة وانت تخمّن بصوت عالي. ميّل لتحت = صح، لفوق = تخطي.',
+                  textAlign: TextAlign.center,
+                  style: _t(13, w: FontWeight.w600),
+                  textDirection: TextDirection.rtl,
+                ),
+                const SizedBox(height: 10),
+                if (_host) ...[
+                  Text(
+                    'اختار الأقسام:',
+                    style: _t(18),
+                    textDirection: TextDirection.rtl,
+                  ),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 6,
+                    children: List.generate(headsUpCategories.length, (i) {
+                      final cat = headsUpCategories[i];
+                      final sel = _cats.contains(i);
+                      return GestureDetector(
+                        key: ValueKey('hu_cat_$i'),
+                        onTap: () {
+                          AudioService.playClick();
+                          setState(() {
+                            if (sel && _cats.length > 1) {
+                              _cats.remove(i);
+                            } else {
+                              _cats.add(i);
+                            }
+                          });
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 6,
+                          ),
+                          decoration: BoxDecoration(
+                            color: sel ? FlatColors.detective : Colors.white,
+                            borderRadius: BorderRadius.circular(18),
+                            border: Border.all(color: FlatColors.ink, width: 2),
+                          ),
+                          child: Text(
+                            '${cat['icon']} ${cat['name']}',
+                            style: _t(
+                              13,
+                              color: sel ? Colors.white : FlatColors.ink,
+                              w: FontWeight.w800,
+                            ),
+                            textDirection: TextDirection.rtl,
+                          ),
+                        ),
+                      );
+                    }),
+                  ),
+                  const SizedBox(height: 10),
+                  Text(
+                    'وقت الدور:',
+                    style: _t(18),
+                    textDirection: TextDirection.rtl,
+                  ),
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [45, 60, 90].map((sec) {
+                      final sel = _turnSeconds == sec;
+                      return Expanded(
+                        child: GestureDetector(
+                          key: ValueKey('hu_sec_$sec'),
+                          onTap: () {
+                            AudioService.playClick();
+                            setState(() => _turnSeconds = sec);
+                          },
+                          child: Container(
+                            margin: const EdgeInsets.symmetric(horizontal: 4),
+                            padding: const EdgeInsets.symmetric(vertical: 10),
+                            decoration: BoxDecoration(
+                              color: sel ? FlatColors.mintDark : Colors.white,
+                              borderRadius: BorderRadius.circular(16),
+                              border: Border.all(
+                                color: FlatColors.ink,
+                                width: 2,
+                              ),
+                            ),
+                            child: Center(
+                              child: Text(
+                                '$sec ثانية',
+                                style: _t(
+                                  14,
+                                  color: sel ? Colors.white : FlatColors.ink,
+                                  w: FontWeight.w800,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      );
+                    }).toList(),
+                  ),
+                  const SizedBox(height: 10),
+                  Text(
+                    'عدد الجولات:',
+                    style: _t(18),
+                    textDirection: TextDirection.rtl,
+                  ),
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [1, 2, 3].map((r) {
+                      final sel = _rounds == r;
+                      return Expanded(
+                        child: GestureDetector(
+                          key: ValueKey('hu_rounds_$r'),
+                          onTap: () {
+                            AudioService.playClick();
+                            setState(() => _rounds = r);
+                          },
+                          child: Container(
+                            margin: const EdgeInsets.symmetric(horizontal: 4),
+                            padding: const EdgeInsets.symmetric(vertical: 10),
+                            decoration: BoxDecoration(
+                              color: sel ? FlatColors.mintDark : Colors.white,
+                              borderRadius: BorderRadius.circular(16),
+                              border: Border.all(
+                                color: FlatColors.ink,
+                                width: 2,
+                              ),
+                            ),
+                            child: Center(
+                              child: Text(
+                                '$r',
+                                style: _t(
+                                  15,
+                                  color: sel ? Colors.white : FlatColors.ink,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      );
+                    }).toList(),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    'اللاعبين: ${_roster.length} (أقل حاجة ${widget.minPlayers})',
+                    style: _t(13, w: FontWeight.w600),
+                    textDirection: TextDirection.rtl,
+                  ),
+                  const SizedBox(height: 6),
+                ] else
+                  Text(
+                    'استنى الهوست يجهز اللعبة ⏳',
+                    textAlign: TextAlign.center,
+                    style: _t(15),
+                  ),
+              ],
+            ),
           ),
-          const SizedBox(height: 14),
-          if (_host) ...[
-            Text('اختار الأقسام:', style: _t(18), textDirection: TextDirection.rtl),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: List.generate(headsUpCategories.length, (i) {
-                final cat = headsUpCategories[i];
-                final sel = _cats.contains(i);
-                return GestureDetector(
-                  key: ValueKey('hu_cat_$i'),
-                  onTap: () {
-                    AudioService.playClick();
-                    setState(() {
-                      if (sel && _cats.length > 1) {
-                        _cats.remove(i);
-                      } else {
-                        _cats.add(i);
-                      }
-                    });
-                  },
-                  child: Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                    decoration: BoxDecoration(
-                      color: sel ? FlatColors.detective : Colors.white,
-                      borderRadius: BorderRadius.circular(18),
-                      border: Border.all(color: FlatColors.ink, width: 2),
-                    ),
-                    child: Text(
-                      '${cat['icon']} ${cat['name']}',
-                      style: _t(14,
-                          color: sel ? Colors.white : FlatColors.ink,
-                          w: FontWeight.w800),
-                      textDirection: TextDirection.rtl,
-                    ),
-                  ),
-                );
-              }),
-            ),
-            const SizedBox(height: 14),
-            Text('وقت الدور:', style: _t(18), textDirection: TextDirection.rtl),
-            const SizedBox(height: 8),
-            Row(
-              children: [45, 60, 90].map((sec) {
-                final sel = _turnSeconds == sec;
-                return Expanded(
-                  child: GestureDetector(
-                    key: ValueKey('hu_sec_$sec'),
-                    onTap: () {
-                      AudioService.playClick();
-                      setState(() => _turnSeconds = sec);
-                    },
-                    child: Container(
-                      margin: const EdgeInsets.symmetric(horizontal: 4),
-                      padding: const EdgeInsets.symmetric(vertical: 10),
-                      decoration: BoxDecoration(
-                        color: sel ? FlatColors.mintDark : Colors.white,
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: FlatColors.ink, width: 2),
-                      ),
-                      child: Center(
-                        child: Text('$sec ثانية',
-                            style: _t(14,
-                                color: sel ? Colors.white : FlatColors.ink,
-                                w: FontWeight.w800)),
-                      ),
-                    ),
-                  ),
-                );
-              }).toList(),
-            ),
-            const SizedBox(height: 14),
-            Text('عدد الجولات:', style: _t(18), textDirection: TextDirection.rtl),
-            const SizedBox(height: 8),
-            Row(
-              children: [1, 2, 3].map((r) {
-                final sel = _rounds == r;
-                return Expanded(
-                  child: GestureDetector(
-                    key: ValueKey('hu_rounds_$r'),
-                    onTap: () {
-                      AudioService.playClick();
-                      setState(() => _rounds = r);
-                    },
-                    child: Container(
-                      margin: const EdgeInsets.symmetric(horizontal: 4),
-                      padding: const EdgeInsets.symmetric(vertical: 10),
-                      decoration: BoxDecoration(
-                        color: sel ? FlatColors.mintDark : Colors.white,
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: FlatColors.ink, width: 2),
-                      ),
-                      child: Center(
-                        child: Text('$r',
-                            style: _t(15,
-                                color: sel ? Colors.white : FlatColors.ink)),
-                      ),
-                    ),
-                  ),
-                );
-              }).toList(),
-            ),
-            const SizedBox(height: 8),
-            Text('اللاعبين: ${_roster.length} (أقل حاجة ${widget.minPlayers})',
-                style: _t(13, w: FontWeight.w600),
-                textDirection: TextDirection.rtl),
-            const SizedBox(height: 14),
-            _btn('ابدأ اللعبة', enough ? _startGame : null,
-                key: const ValueKey('hu_start')),
-          ] else
-            Text('استنى الهوست يجهز اللعبة ⏳',
-                textAlign: TextAlign.center, style: _t(15)),
-        ],
-      ),
+        ),
+        Padding(
+          // Bottom gap keeps the floating AI button off the start button.
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 64),
+          child: _host
+              ? _btn(
+                  'ابدأ اللعبة',
+                  enough ? _startGame : null,
+                  key: const ValueKey('hu_start'),
+                )
+              : const SizedBox.shrink(),
+        ),
+      ],
     );
   }
 
@@ -647,25 +703,31 @@ class HeadsUpGameOnlineState extends State<HeadsUpGameOnline> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Text('الجولة ${s['round']} من ${s['rounds']}',
-                style: _t(16, w: FontWeight.w700),
-                textDirection: TextDirection.rtl),
+            Text(
+              'الجولة ${s['round']} من ${s['rounds']}',
+              style: _t(16, w: FontWeight.w700),
+              textDirection: TextDirection.rtl,
+            ),
             const SizedBox(height: 12),
             _card(
               Column(
                 children: [
                   const Text('📲', style: TextStyle(fontSize: 56)),
                   const SizedBox(height: 10),
-                  Text('الدور على $name',
-                      key: const ValueKey('hu_guesser_name'),
-                      textAlign: TextAlign.center,
-                      style: _t(24),
-                      textDirection: TextDirection.rtl),
+                  Text(
+                    'الدور على $name',
+                    key: const ValueKey('hu_guesser_name'),
+                    textAlign: TextAlign.center,
+                    style: _t(24),
+                    textDirection: TextDirection.rtl,
+                  ),
                   const SizedBox(height: 6),
-                  Text('هيحطه على جبهته والكل هيوصف له الكلمات',
-                      textAlign: TextAlign.center,
-                      style: _t(14, w: FontWeight.w600),
-                      textDirection: TextDirection.rtl),
+                  Text(
+                    'هيحطه على جبهته والكل هيوصف له الكلمات',
+                    textAlign: TextAlign.center,
+                    style: _t(14, w: FontWeight.w600),
+                    textDirection: TextDirection.rtl,
+                  ),
                 ],
               ),
             ),
@@ -673,8 +735,11 @@ class HeadsUpGameOnlineState extends State<HeadsUpGameOnline> {
             if (mine == guesser)
               _btn('يلا نبدأ!', _sendStartTurn, key: const ValueKey('hu_go'))
             else
-              Text('استنى $name يبدأ ⏳',
-                  textAlign: TextAlign.center, style: _t(14)),
+              Text(
+                'استنى $name يبدأ ⏳',
+                textAlign: TextAlign.center,
+                style: _t(14),
+              ),
           ],
         ),
       ),
@@ -695,9 +760,7 @@ class HeadsUpGameOnlineState extends State<HeadsUpGameOnline> {
     if (counting) {
       final n = ((startsAt - now) / 1000).ceil();
       return Center(
-        child: Text('$n',
-                key: const ValueKey('hu_countdown'),
-                style: _t(120))
+        child: Text('$n', key: const ValueKey('hu_countdown'), style: _t(120))
             .animate(key: ValueKey('hu_cd_$n'))
             .scale(duration: 400.ms, curve: Curves.elasticOut),
       );
@@ -707,8 +770,11 @@ class HeadsUpGameOnlineState extends State<HeadsUpGameOnline> {
       children: [
         Row(
           children: [
-            Text('⭐ ${s['turnScore']}',
-                key: const ValueKey('hu_score'), style: _t(20)),
+            Text(
+              '⭐ ${s['turnScore']}',
+              key: const ValueKey('hu_score'),
+              style: _t(20),
+            ),
             const SizedBox(width: 10),
             Expanded(
               child: ClipRRect(
@@ -718,14 +784,20 @@ class HeadsUpGameOnlineState extends State<HeadsUpGameOnline> {
                   minHeight: 14,
                   backgroundColor: Colors.white,
                   valueColor: AlwaysStoppedAnimation(
-                      left > 10 ? FlatColors.mintDark : FlatColors.mafia),
+                    left > 10 ? FlatColors.mintDark : FlatColors.mafia,
+                  ),
                 ),
               ),
             ),
             const SizedBox(width: 10),
-            Text('$left',
-                key: const ValueKey('hu_timer'),
-                style: _t(20, color: left > 10 ? FlatColors.ink : FlatColors.mafia)),
+            Text(
+              '$left',
+              key: const ValueKey('hu_timer'),
+              style: _t(
+                20,
+                color: left > 10 ? FlatColors.ink : FlatColors.mafia,
+              ),
+            ),
           ],
         ),
         const SizedBox(height: 4),
@@ -765,7 +837,8 @@ class HeadsUpGameOnlineState extends State<HeadsUpGameOnline> {
                     foregroundColor: Colors.white,
                     padding: const EdgeInsets.symmetric(vertical: 18),
                     shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(20)),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
                     elevation: 0,
                   ),
                 ),
@@ -782,7 +855,8 @@ class HeadsUpGameOnlineState extends State<HeadsUpGameOnline> {
                     foregroundColor: Colors.white,
                     padding: const EdgeInsets.symmetric(vertical: 18),
                     shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(20)),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
                     elevation: 0,
                   ),
                 ),
@@ -798,10 +872,12 @@ class HeadsUpGameOnlineState extends State<HeadsUpGameOnline> {
             child: Text('اقفل الدور ⏰', style: _t(14)),
           )
         else
-          Text('ميّل الموبايل: لتحت = صح، لفوق = تخطي',
-              textAlign: TextAlign.center,
-              style: _t(12, w: FontWeight.w600),
-              textDirection: TextDirection.rtl),
+          Text(
+            'ميّل الموبايل: لتحت = صح، لفوق = تخطي',
+            textAlign: TextAlign.center,
+            style: _t(12, w: FontWeight.w600),
+            textDirection: TextDirection.rtl,
+          ),
       ],
     );
   }
@@ -813,22 +889,27 @@ class HeadsUpGameOnlineState extends State<HeadsUpGameOnline> {
     final words = (s['turnWords'] as List? ?? const [])
         .map((e) => Map<String, dynamic>.from(e as Map))
         .toList();
-    final isLast = guesser + 1 >= names.length &&
+    final isLast =
+        guesser + 1 >= names.length &&
         (s['round'] as int) >= (s['rounds'] as int);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text('خلص وقت $name! ⏰',
-            key: const ValueKey('hu_summary_title'),
-            textAlign: TextAlign.center,
-            style: _t(22),
-            textDirection: TextDirection.rtl),
+        Text(
+          'خلص وقت $name! ⏰',
+          key: const ValueKey('hu_summary_title'),
+          textAlign: TextAlign.center,
+          style: _t(22),
+          textDirection: TextDirection.rtl,
+        ),
         const SizedBox(height: 4),
-        Text('جاب ${s['turnScore']} صح',
-            key: const ValueKey('hu_summary_score'),
-            textAlign: TextAlign.center,
-            style: _t(18, color: FlatColors.mintDark, w: FontWeight.w800),
-            textDirection: TextDirection.rtl),
+        Text(
+          'جاب ${s['turnScore']} صح',
+          key: const ValueKey('hu_summary_score'),
+          textAlign: TextAlign.center,
+          style: _t(18, color: FlatColors.mintDark, w: FontWeight.w800),
+          textDirection: TextDirection.rtl,
+        ),
         const SizedBox(height: 10),
         Expanded(
           child: Container(
@@ -842,14 +923,18 @@ class HeadsUpGameOnlineState extends State<HeadsUpGameOnline> {
                 final ok = w['correct'] == true;
                 return Row(
                   children: [
-                    Icon(ok ? Icons.check_circle : Icons.skip_next,
-                        color: ok ? FlatColors.mintDark : FlatColors.day,
-                        size: 22),
+                    Icon(
+                      ok ? Icons.check_circle : Icons.skip_next,
+                      color: ok ? FlatColors.mintDark : FlatColors.day,
+                      size: 22,
+                    ),
                     const SizedBox(width: 10),
                     Expanded(
-                      child: Text(w['word'].toString(),
-                          style: _t(16, w: FontWeight.w700),
-                          textDirection: TextDirection.rtl),
+                      child: Text(
+                        w['word'].toString(),
+                        style: _t(16, w: FontWeight.w700),
+                        textDirection: TextDirection.rtl,
+                      ),
                     ),
                   ],
                 );
@@ -859,8 +944,11 @@ class HeadsUpGameOnlineState extends State<HeadsUpGameOnline> {
         ),
         const SizedBox(height: 12),
         if (_host)
-          _btn(isLast ? 'النتيجة النهائية 🏆' : 'الدور الجاي ⏭️', _nextTurn,
-              key: const ValueKey('hu_next'))
+          _btn(
+            isLast ? 'النتيجة النهائية 🏆' : 'الدور الجاي ⏭️',
+            _nextTurn,
+            key: const ValueKey('hu_next'),
+          )
         else
           Text('استنى الهوست ⏳', textAlign: TextAlign.center, style: _t(14)),
       ],
@@ -875,16 +963,17 @@ class HeadsUpGameOnlineState extends State<HeadsUpGameOnline> {
     final best = order.isEmpty ? 0 : scores[order.first];
     final top = [
       for (final i in order)
-        if (scores[i] == best) names[i]
+        if (scores[i] == best) names[i],
     ].join(' و ');
     return Center(
       child: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text('🏆', style: TextStyle(fontSize: 64))
-                .animate()
-                .scale(duration: 500.ms, curve: Curves.elasticOut),
+            const Text(
+              '🏆',
+              style: TextStyle(fontSize: 64),
+            ).animate().scale(duration: 500.ms, curve: Curves.elasticOut),
             Text(
               best == 0
                   ? 'تعادل! محدش جاب ولا نقطة 🤝'
@@ -906,13 +995,20 @@ class HeadsUpGameOnlineState extends State<HeadsUpGameOnline> {
                           Text('${k + 1}', style: _t(16)),
                           const SizedBox(width: 12),
                           Expanded(
-                            child: Text(names[order[k]],
-                                style: _t(16, w: FontWeight.w700),
-                                textDirection: TextDirection.rtl),
+                            child: Text(
+                              names[order[k]],
+                              style: _t(16, w: FontWeight.w700),
+                              textDirection: TextDirection.rtl,
+                            ),
                           ),
-                          Text('${scores[order[k]]} ⭐',
-                              style: _t(16,
-                                  color: FlatColors.mintDark, w: FontWeight.w800)),
+                          Text(
+                            '${scores[order[k]]} ⭐',
+                            style: _t(
+                              16,
+                              color: FlatColors.mintDark,
+                              w: FontWeight.w800,
+                            ),
+                          ),
                         ],
                       ),
                     ),
@@ -921,8 +1017,7 @@ class HeadsUpGameOnlineState extends State<HeadsUpGameOnline> {
             ),
             const SizedBox(height: 16),
             if (_host)
-              _btn('العبوا تاني!', _rematch,
-                  key: const ValueKey('hu_again')),
+              _btn('العبوا تاني!', _rematch, key: const ValueKey('hu_again')),
           ],
         ),
       ),
