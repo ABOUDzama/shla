@@ -47,3 +47,6 @@ Limitations: the 4-real-screen run never completed on this 2GB box; coverage is 
 
 ## Light flat theme conversion (online screens)
 Converted so far (host+guest headless pair vs live Render, 0 overflow): xo, first_letter, truth_or_lie, odd_one_out, word_chain, balance, charades, emoji_guess, most_likely, opposite_day, truth_or_dare, five_seconds, memory, taboo, quiz, reverse_quiz, ranking_challenge, bus_complete, tick_tock_boom, who_am_i, gobblet, seega, pictionary, multi_touch (ALL online screens now light). Same evidence label as above: headless clients, not two devices. Remaining dark screens are tracked in the task, not yet converted.
+
+## Online ports (offline-only games)
+- spy (الجاسوس أونلاين): host-authoritative like Code Names. Secret role (location / "you are the spy") travels only via targeted `__to`; public play-state never carries location/spy (asserted live by the guest). Host+guest live pair vs Render: 2 rounds, exactly one spy each round, reveal names the true location, caught/escaped text matches, final screen. Same evidence label: headless clients, not two devices.
