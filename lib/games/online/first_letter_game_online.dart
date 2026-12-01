@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import '../../widgets/base_game_scaffold.dart';
+import '../../theme/flat_theme.dart';
 import '../../services/socket_service.dart';
 import '../../services/audio_service.dart';
 import '../../services/ai_service.dart';
@@ -228,8 +229,9 @@ class _FirstLetterGameOnlineState extends State<FirstLetterGameOnline>
       roomCode: widget.roomCode,
       myId: SocketService().socket.id,
       playerName: widget.playerName,
+      light: true,
       body: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 40),
+        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
         child: Column(
           children: [
             _buildTimer(),
@@ -245,15 +247,16 @@ class _FirstLetterGameOnlineState extends State<FirstLetterGameOnline>
                   vertical: 15,
                 ),
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.03),
+                  color: Colors.white,
                   borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: FlatColors.border, width: 2),
                 ),
                 child: Text(
                   'بانتظار المضيف يبدأ... 💤',
-                  style: GoogleFonts.cairo(color: Colors.white38, fontSize: 18),
+                  style: GoogleFonts.cairo(color: FlatColors.ink, fontSize: 18),
                 ),
               ),
-            const SizedBox(height: 40),
+            const SizedBox(height: 16),
           ],
         ),
       ),
@@ -261,21 +264,16 @@ class _FirstLetterGameOnlineState extends State<FirstLetterGameOnline>
   }
 
   Widget _buildTimer() {
-    Color color = _secondsLeft > 3 ? Colors.white70 : Colors.redAccent;
+    Color color = _secondsLeft > 3 ? FlatColors.ink : FlatColors.playerRed;
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.08),
+        color: Colors.white,
         shape: BoxShape.circle,
-        border: Border.all(color: color.withValues(alpha: 0.3), width: 2),
-        boxShadow: [
-          if (_secondsLeft <= 3)
-            BoxShadow(
-              color: Colors.redAccent.withValues(alpha: 0.2),
-              blurRadius: 20,
-              spreadRadius: 5,
-            ),
-        ],
+        border: Border.all(
+          color: _secondsLeft <= 3 ? FlatColors.playerRed : FlatColors.border,
+          width: 2,
+        ),
       ),
       child: Text(
         '$_secondsLeft',
@@ -283,10 +281,6 @@ class _FirstLetterGameOnlineState extends State<FirstLetterGameOnline>
           fontSize: 40,
           fontWeight: FontWeight.bold,
           color: color,
-          shadows: [
-            if (_secondsLeft <= 3)
-              const Shadow(color: Colors.redAccent, blurRadius: 10),
-          ],
         ),
       ),
     ).animate(target: _secondsLeft < 3 ? 1 : 0).shake(hz: 8);
@@ -296,12 +290,11 @@ class _FirstLetterGameOnlineState extends State<FirstLetterGameOnline>
     return Container(
       width: double.infinity,
       constraints: const BoxConstraints(maxWidth: 400),
-      padding: const EdgeInsets.symmetric(vertical: 50, horizontal: 30),
+      padding: const EdgeInsets.symmetric(vertical: 30, horizontal: 30),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.1),
+        color: Colors.white,
         borderRadius: BorderRadius.circular(45),
-        border: Border.all(color: Colors.white12, width: 1.5),
-        boxShadow: [const BoxShadow(color: Colors.black26, blurRadius: 10)],
+        border: Border.all(color: FlatColors.border, width: 2),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -325,7 +318,7 @@ class _FirstLetterGameOnlineState extends State<FirstLetterGameOnline>
           Container(
                 padding: const EdgeInsets.all(30),
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.08),
+                  color: FlatColors.bg,
                   shape: BoxShape.circle,
                 ),
                 child: Text(
@@ -333,13 +326,7 @@ class _FirstLetterGameOnlineState extends State<FirstLetterGameOnline>
                   style: GoogleFonts.cairo(
                     fontSize: 120,
                     fontWeight: FontWeight.bold,
-                    color: Colors.white,
-                    shadows: [
-                      const Shadow(
-                        color: Colors.deepOrangeAccent,
-                        blurRadius: 30,
-                      ),
-                    ],
+                    color: FlatColors.ink,
                   ),
                 ),
               )
@@ -352,7 +339,7 @@ class _FirstLetterGameOnlineState extends State<FirstLetterGameOnline>
             style: GoogleFonts.cairo(
               fontSize: 22,
               fontWeight: FontWeight.bold,
-              color: Colors.white70,
+              color: FlatColors.ink,
               height: 1.4,
             ),
           ),
@@ -367,9 +354,9 @@ class _FirstLetterGameOnlineState extends State<FirstLetterGameOnline>
       children: [
         _buildActionButton(
           'خطأ ❌',
-          Colors.white.withValues(alpha: 0.05),
+          Colors.white,
           () => _emitResult(false),
-          borderColor: Colors.white10,
+          borderColor: FlatColors.border,
         ),
         _buildActionButton(
           'صح ✅',
@@ -386,7 +373,7 @@ class _FirstLetterGameOnlineState extends State<FirstLetterGameOnline>
     String label,
     Color color,
     VoidCallback onTap, {
-    Color textColor = Colors.white,
+    Color textColor = FlatColors.ink,
     Color? borderColor,
     bool glow = false,
   }) {
@@ -430,11 +417,8 @@ class _FirstLetterGameOnlineState extends State<FirstLetterGameOnline>
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 60, vertical: 20),
               decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [Colors.deepOrangeAccent, Colors.orangeAccent],
-                ),
+                color: Colors.deepOrangeAccent,
                 borderRadius: BorderRadius.circular(35),
-                boxShadow: [BoxShadow(color: Colors.black26, blurRadius: 10)],
               ),
               // scaleDown keeps the pill inside narrow widths: with wide
               // fallback fonts the label can exceed the screen and a
