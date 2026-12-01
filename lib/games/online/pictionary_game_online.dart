@@ -79,6 +79,9 @@ class _PictionaryGameOnlineState extends State<PictionaryGameOnline> {
   Color _selectedColor = Colors.black;
   double _strokeWidth = 6.0;
   String? _currentWord;
+  // Host-only: the secret word of the round. Guessers never receive it; the
+  // host judges guesses and the drawer gets it through a targeted move.
+  String _hostWord = '';
   String? _currentCategory;
   String? _drawerId;
   bool _gameStarted = false;
@@ -144,7 +147,9 @@ class _PictionaryGameOnlineState extends State<PictionaryGameOnline> {
     setState(() {
       if (type == 'start_game') {
         _drawerId = move['drawerId'];
-        _currentWord = move['word'];
+        // start_game is public and carries NO word. The drawer's word arrives
+        // via the targeted start_word move (or locally on the host).
+        _currentWord = move['word']?.toString();
         _currentCategory = move['category'];
         _points = [];
         _gameStarted = true;
@@ -175,8 +180,27 @@ class _PictionaryGameOnlineState extends State<PictionaryGameOnline> {
         }
       } else if (type == 'clear') {
         _points = [];
+      } else if (type == 'start_word') {
+        // Targeted at the drawer by the server (__to); anyone else never
+        // sees this move.
+        _currentWord = move['word']?.toString();
+      } else if (type == 'guess') {
+        // Only the host knows the word, so only the host judges.
+        if (widget.isHost && !_roundWon) {
+          _judgeGuess(
+            move['text']?.toString() ?? '',
+            move['playerId']?.toString() ?? '',
+            move['playerName']?.toString() ?? 'لاعب',
+          );
+        }
+      } else if (type == 'wrong_guess') {
+        if (move['playerId']?.toString() == SocketService().socket.id) {
+          _showWrongGuess();
+        }
       } else if (type == 'correct_guess') {
         if (_roundWon) return;
+        // The word is revealed to everyone only now that the round is won.
+        if (move['word'] != null) _currentWord = move['word'].toString();
         _roundWon = true;
         final winnerId = move['playerId'];
         if (_scores.containsKey(winnerId)) {
@@ -295,16 +319,72 @@ class _PictionaryGameOnlineState extends State<PictionaryGameOnline> {
   }
 
   void _emitTurn(String word, String cat, String pid) {
+    _hostWord = word;
     final moveData = {
       'type': 'start_game',
-      'word': word,
       'category': cat,
       'drawerId': pid,
     };
 
+    // Public move: no word. The room (guessers included) cannot read it.
     SocketService().sendGameMove(widget.roomCode, moveData);
+    final iAmDrawer = pid == SocketService().socket.id;
+    if (!iAmDrawer) {
+      // Only the drawer's socket receives this (server honours __to).
+      SocketService().sendGameMove(widget.roomCode, {
+        'type': 'start_word',
+        'word': word,
+        '__to': pid,
+      });
+    }
 
-    _onPictionarySync(moveData);
+    _onPictionarySync({...moveData, if (iAmDrawer) 'word': word});
+  }
+
+  // Host only: judge a guess (its own or a guest's) against the secret word.
+  void _judgeGuess(String text, String playerId, String playerName) {
+    if (_roundWon || _hostWord.isEmpty) return;
+    if (playerId == _drawerId) return; // the drawer cannot guess
+    if (text.trim().toLowerCase() == _hostWord.toLowerCase()) {
+      final win = {
+        'type': 'correct_guess',
+        'playerName': playerName,
+        'playerId': playerId,
+        'word': _hostWord,
+      };
+      SocketService().sendGameMove(widget.roomCode, win);
+      _roundWon = true;
+      _currentWord = _hostWord;
+      if (_scores.containsKey(playerId)) {
+        _scores[playerId] = (_scores[playerId] ?? 0) + 1;
+      }
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('🎉 $playerName حزرها! الكلمة كانت: $_hostWord'),
+          backgroundColor: Colors.green,
+          duration: const Duration(seconds: 2),
+        ),
+      );
+      AudioService.playSuccess();
+      HapticService.vibrate();
+      Future.delayed(const Duration(seconds: 3), _nextTurn);
+    } else if (playerId == SocketService().socket.id) {
+      _showWrongGuess();
+    } else {
+      SocketService().sendGameMove(
+          widget.roomCode, {'type': 'wrong_guess', 'playerId': playerId});
+    }
+  }
+
+  void _showWrongGuess() {
+    AudioService.playFailure();
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('خطأ! حاول تاني ❌'),
+        backgroundColor: Colors.redAccent,
+        duration: Duration(milliseconds: 500),
+      ),
+    );
   }
 
   void _emitPoint(Offset? localPos, Size size) {
@@ -330,29 +410,22 @@ class _PictionaryGameOnlineState extends State<PictionaryGameOnline> {
   }
 
   void _submitGuess() {
-    if (_roundWon || _currentWord == null) return;
-    if (_guessCtrl.text.trim().isEmpty) return;
-    if (_guessCtrl.text.trim().toLowerCase() == _currentWord?.toLowerCase()) {
-      final moveData = {
-        'type': 'correct_guess',
-        'playerName': widget.playerName ?? 'لاعب',
-        'playerId': SocketService().socket.id,
-      };
-
-      SocketService().sendGameMove(widget.roomCode, moveData);
-
-      _onPictionarySync(moveData);
-      _guessCtrl.clear();
+    if (_roundWon || !_gameStarted || _isMyTurn) return;
+    final text = _guessCtrl.text.trim();
+    if (text.isEmpty) return;
+    _guessCtrl.clear();
+    final id = SocketService().socket.id ?? '';
+    final name = widget.playerName ?? 'لاعب';
+    if (widget.isHost) {
+      setState(() => _judgeGuess(text, id, name));
     } else {
-      AudioService.playFailure();
-      _guessCtrl.clear();
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('خطأ! حاول تاني ❌'),
-          backgroundColor: Colors.redAccent,
-          duration: Duration(milliseconds: 500),
-        ),
-      );
+      // The guesser never knows the word: send the guess, wait for the host.
+      SocketService().sendGameMove(widget.roomCode, {
+        'type': 'guess',
+        'text': text,
+        'playerId': id,
+        'playerName': name,
+      });
     }
   }
 

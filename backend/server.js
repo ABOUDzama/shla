@@ -76,6 +76,9 @@ io.on('connection', (socket) => {
                 console.log('REPLAY', roomCode, 'since', lastMoveSeq, 'count', n);
                 room.moveLog
                     .filter((m) => (m.__seq || 0) > since)
+                    // Targeted moves (__to) are private: replay them only to
+                    // their addressee.
+                    .filter((m) => !m.__to || m.__to === socket.id)
                     .forEach((m) => socket.emit('game_move', m));
             }
         };
@@ -188,6 +191,15 @@ io.on('connection', (socket) => {
             socket.emit('move_ack', { __seq: moveData.__seq, __moveId: mid });
         }
         console.log('MOVE', roomCode, JSON.stringify(moveData));
+        // A move addressed with __to goes ONLY to that socket (and only if it
+        // is in this room). Used for secrets such as the pictionary word.
+        if (moveData && typeof moveData.__to === 'string') {
+            const target = moveData.__to;
+            if (room && room.players.some((p) => p.id === target)) {
+                io.to(target).emit('game_move', moveData);
+            }
+            return;
+        }
         socket.to(roomCode).emit('game_move', moveData);
     });
 
