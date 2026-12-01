@@ -139,6 +139,7 @@ class _HomeScreenState extends State<HomeScreen> {
     'كلمة واحدة': 'assets/tiles/just_one.png',
     'أقنعهم': 'assets/tiles/psych.png',
     'خمّنها': 'assets/tiles/heads_up.png',
+    'كورة اللمسة': 'assets/covers/touch_ball.png',
   };
 
   void _handleNavigation(Widget screen) async {
@@ -541,9 +542,9 @@ class _FlatGameTile extends StatelessWidget {
                     child: Text(
                       game.title,
                       textAlign: TextAlign.center,
-                      maxLines: 1,
+                      maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: FlatDecor.title(size: 14),
+                      style: FlatDecor.title(size: 13),
                     ),
                   ),
                   // Badge lives inside the title pill: the artwork's safe
