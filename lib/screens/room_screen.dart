@@ -25,6 +25,7 @@ import '../games/online/wavelength_game_online.dart';
 import '../games/online/heads_up_game_online.dart';
 import '../games/online/just_one_game_online.dart';
 import '../games/online/psych_game_online.dart';
+import '../games/online/would_rather_game_online.dart';
 import '../games/online/charades_game_online.dart';
 import '../games/online/truth_or_lie_game_online.dart';
 import '../games/online/bus_complete_game_online.dart';
@@ -428,6 +429,14 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
           break;
         case 'psych':
           gameScreen = PsychGameOnline(
+            isHost: widget.isHost,
+            roomCode: widget.roomCode,
+            playerName: widget.playerName,
+            roomPlayers: _players,
+          );
+          break;
+        case 'would_rather':
+          gameScreen = WouldRatherGameOnline(
             isHost: widget.isHost,
             roomCode: widget.roomCode,
             playerName: widget.playerName,
@@ -887,6 +896,14 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
                                     color: FlatColors.tilePastels[3],
                                     onTap: (isReady && widget.isHost)
                                         ? () => _selectGame('psych')
+                                        : null,
+                                  ),
+                                  _GameCard(
+                                    title: 'لو خيروك',
+                                    emoji: '🤔',
+                                    color: FlatColors.tilePastels[2],
+                                    onTap: (isReady && widget.isHost)
+                                        ? () => _selectGame('would_rather')
                                         : null,
                                   ),
                                   _GameCard(
