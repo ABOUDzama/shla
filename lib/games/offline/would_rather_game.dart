@@ -47,6 +47,62 @@ class WouldRatherGame extends StatefulWidget {
     (a: 'تلعب أحسن لعبة قديمة', b: 'تجرب لعبة مستقبلية'),
     (a: 'تضحك كل اللي حواليك', b: 'تفهم كل اللي حواليك'),
     (a: 'قهوة مضبوطة كل يوم', b: 'أكل بيتي كل يوم'),
+    (a: 'تشتري حاجة غالية مرة واحدة', b: 'تشتري حاجات رخيصة كل شهر'),
+    (a: 'تسكن في الدور الأرضي', b: 'تسكن في آخر دور من غير أسانسير'),
+    (a: 'تشتغل من البيت للأبد', b: 'تروح المكتب كل يوم'),
+    (a: 'تتكلم بصراحة زيادة', b: 'تسكت عن حاجات كتير'),
+    (a: 'تكون الأذكى في الغرفة', b: 'تكون الأطيب في الغرفة'),
+    (a: 'تفطر كشري', b: 'تتعشى بيتزا'),
+    (a: 'تسافر مرة واحدة ٦ شهور', b: 'تسافر ٦ مرات أسبوع كل مرة'),
+    (a: 'تكون عندك ذاكرة خرافية', b: 'تكون عندك سرعة بديهة خرافية'),
+    (a: 'مفيش نت في الموبايل', b: 'مفيش شحن في الموبايل'),
+    (a: 'تسمع نفس الأغنية طول اليوم', b: 'تسمع ٢٠ أغنية بس مش كاملة'),
+    (
+      a: 'تعيش في مكان جوّه مكيف دايمًا',
+      b: 'تعيش في مكان بيفتح شبابيك على بحر',
+    ),
+    (a: 'تكون مشهور على السوشيال', b: 'تكون مشهور في شغلك بس'),
+    (a: 'تصحى بدري كل يوم', b: 'تسهر كل يوم لآخر الليل'),
+    (a: 'تتعلم لغة جديدة في شهر', b: 'تتعلم آلة موسيقية في شهر'),
+    (
+      a: 'تكون عندك عربية فارهة وسط الزحمة',
+      b: 'تكون عندك موتوسيكل على طريق فاضي',
+    ),
+    (a: 'مفيش مرايا في البيت', b: 'مفيش ساعة في البيت'),
+    (a: 'تتكلم مع أي حد بثقة', b: 'تسمع أكتر من إنك تتكلم'),
+    (a: 'تخسر فلوس وتكسب وقت', b: 'تكسب فلوس وتخسر وقت'),
+    (a: 'تكون أول واحد يعرف الخبر', b: 'تكون آخر واحد بس متأكد إنه صح'),
+    (a: 'تكون عندك كلب', b: 'تكون عندك قطة'),
+    (a: 'تعيد سنة من حياتك', b: 'تاخد ١٠ سنين زيادة في العمر'),
+    (a: 'متاكلش حلويات أبدًا', b: 'متاكلش لحمة أبدًا'),
+    (a: 'تكون رئيس شركة', b: 'تكون فريلانسر حر'),
+    (a: 'تفضل في نفس المكان طول عمرك', b: 'تتنقل كل ٥ سنين'),
+    (a: 'تفتح التلاجة تلاقي أكل جاهز دايمًا', b: 'تطبخ بنفسك كل يوم'),
+    (a: 'تكون عندك جزيرة صغيرة', b: 'تكون عندك شقة في وسط البلد'),
+    (a: 'تتكلم عربي مع أي حد أجنبي', b: 'تتكلم إنجليزي مكسر مع أي حد'),
+    (a: 'تعرف كل أسرار صحابك', b: 'محدش يعرف عنك حاجة'),
+    (a: 'تشتري كتاب ورقي', b: 'تسمع الكتاب صوت'),
+    (a: 'تصيف على البحر', b: 'تصيف في الجبل'),
+    (a: 'تكون عندك عيلة كبيرة', b: 'تكون عندك دايرة صحاب كبيرة'),
+    (a: 'تفضل في البيت يوم العيد', b: 'تفضل في الشغل يوم العيد'),
+    (a: 'تكون شاطر في الطبخ', b: 'تكون شاطر في التنضيف'),
+    (a: 'تتفرج على فيلم في السينما', b: 'تتفرج على فيلم في البيت'),
+    (a: 'تكون المدير', b: 'تكون العضو اللي الكل بيحبه'),
+    (a: 'تعيش في مصر زمان', b: 'تعيش في مصر بعد ٥٠ سنة'),
+    (a: 'تكون عندك وظيفة ثابتة', b: 'تكون عندك شركة صغيرة'),
+    (a: 'تصرف كل فلوسك على السفر', b: 'تصرف كل فلوسك على بيتك'),
+    (a: 'تسمع نصيحة من اللي أكبر منك', b: 'تسمع نصيحة من اللي أصغر منك'),
+    (a: 'تبقى أقوى واحد في الجيم', b: 'تبقى أسرع واحد في الملعب'),
+    (a: 'متشربش قهوة أبدًا', b: 'متشربش شاي أبدًا'),
+    (a: 'تتنقل في القاهرة بالمترو', b: 'تتنقل في القاهرة بالتوك توك'),
+    (a: 'تكون صاحب محل', b: 'تكون صاحب مطعم'),
+    (a: 'تشتغل من ٦ الصبح', b: 'تشتغل لحد ١٢ بالليل'),
+    (a: 'تعرف كل حاجة عن المستقبل', b: 'تعرف كل حاجة عن الماضي'),
+    (a: 'تكون عندك عربية كهربائية', b: 'تكون عندك عربية كلاسيك'),
+    (a: 'تشتغل طول الأسبوع', b: 'تشتغل ٤ أيام ومرتاح ٣'),
+    (a: 'تاخد جايزة أحسن لاعب', b: 'تاخد جايزة أحسن صديق'),
+    (a: 'تعيش من غير تليفون أسبوع', b: 'تعيش من غير أكل برّه أسبوع'),
+    (a: 'تكون عندك حديقة كبيرة', b: 'تكون عندك بلكونة كبيرة'),
   ];
 
   /// Vote tally: who picked option A vs option B.
@@ -93,8 +149,7 @@ class _WouldRatherGameState extends State<WouldRatherGame> {
   void _start(List<String> names) {
     setState(() {
       _names = names;
-      _order = List.generate(
-          WouldRatherGame.questions.length, (i) => i)
+      _order = List.generate(WouldRatherGame.questions.length, (i) => i)
         ..shuffle(_rng);
       _round = 0;
       _points.clear();
@@ -181,7 +236,8 @@ class _WouldRatherGameState extends State<WouldRatherGame> {
       );
     }
 
-    if (_round >= _order.length || (_round > 0 && _round >= _names.length * 3)) {
+    if (_round >= _order.length ||
+        (_round > 0 && _round >= _names.length * 3)) {
       return _buildEnd();
     }
 
@@ -194,8 +250,8 @@ class _WouldRatherGameState extends State<WouldRatherGame> {
         child: !_voteStarted
             ? _buildQuestion()
             : _revealed
-                ? _buildReveal()
-                : _buildVote(),
+            ? _buildReveal()
+            : _buildVote(),
       ),
     );
   }
@@ -267,14 +323,12 @@ class _WouldRatherGameState extends State<WouldRatherGame> {
                     const Text('🤫', style: TextStyle(fontSize: 56)),
                     const SizedBox(height: 16),
                     Padding(
-                      padding:
-                          const EdgeInsets.symmetric(horizontal: 24),
+                      padding: const EdgeInsets.symmetric(horizontal: 24),
                       child: FunkyButton(
                         label: 'صوّت يا $voter',
                         accent: FlatColors.tilePastels[4],
                         icon: Icons.visibility_rounded,
-                        onPressed: () =>
-                            setState(() => _gateOpen = true),
+                        onPressed: () => setState(() => _gateOpen = true),
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -283,7 +337,9 @@ class _WouldRatherGameState extends State<WouldRatherGame> {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: flatCairo(
-                          fontSize: 13, color: FlatColors.ink.withValues(alpha: 0.7)),
+                        fontSize: 13,
+                        color: FlatColors.ink.withValues(alpha: 0.7),
+                      ),
                     ),
                     if (_voterIndex > 0) ...[
                       const SizedBox(height: 12),
@@ -364,15 +420,14 @@ class _WouldRatherGameState extends State<WouldRatherGame> {
                 teamA.length == teamB.length
                     ? 'تعادل! حلوها بينكم 😂'
                     : teamA.length > teamB.length
-                        ? 'الأغلبية مع الاختيار الأول 🔥'
-                        : 'الأغلبية مع الاختيار التاني 🔥',
+                    ? 'الأغلبية مع الاختيار الأول 🔥'
+                    : 'الأغلبية مع الاختيار التاني 🔥',
                 textAlign: TextAlign.center,
                 style: flatCairo(
                   fontSize: 16,
                   fontWeight: FontWeight.w900,
                   color: FlatColors.ink,
-                ).copyWith(
-                    fontFamilyFallback: const ['Noto Color Emoji']),
+                ).copyWith(fontFamilyFallback: const ['Noto Color Emoji']),
               ),
               const SizedBox(height: 12),
               Text(
@@ -384,8 +439,7 @@ class _WouldRatherGameState extends State<WouldRatherGame> {
                   fontSize: 15,
                   fontWeight: FontWeight.w900,
                   color: FlatColors.ink,
-                ).copyWith(
-                    fontFamilyFallback: const ['Noto Color Emoji']),
+                ).copyWith(fontFamilyFallback: const ['Noto Color Emoji']),
               ),
               const SizedBox(height: 12),
               Container(
@@ -396,12 +450,14 @@ class _WouldRatherGameState extends State<WouldRatherGame> {
                   children: [
                     Text(
                       'النقاط 🏆',
-                      style: flatCairo(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w900,
-                        color: FlatColors.ink,
-                      ).copyWith(
-                          fontFamilyFallback: const ['Noto Color Emoji']),
+                      style:
+                          flatCairo(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w900,
+                            color: FlatColors.ink,
+                          ).copyWith(
+                            fontFamilyFallback: const ['Noto Color Emoji'],
+                          ),
                     ),
                     const SizedBox(height: 8),
                     for (final n in _names)
@@ -438,8 +494,7 @@ class _WouldRatherGameState extends State<WouldRatherGame> {
 
   Widget _buildEnd() {
     final best = _points.values.fold<int>(0, (a, b) => a > b ? a : b);
-    final topNames =
-        _names.where((n) => (_points[n] ?? 0) == best).toList();
+    final topNames = _names.where((n) => (_points[n] ?? 0) == best).toList();
     final topSeats = topNames.map((n) => _names.indexOf(n)).toList();
     return OfflineGameScaffold(
       title: '🤔 لو خيروك',
@@ -464,10 +519,10 @@ class _WouldRatherGameState extends State<WouldRatherGame> {
             Text(
               'عرفتوا بعض أكتر شوية؟ 😄',
               textAlign: TextAlign.center,
-              style:
-                  flatCairo(fontSize: 15, color: FlatColors.ink.withValues(alpha: 0.75))
-                      .copyWith(
-                          fontFamilyFallback: const ['Noto Color Emoji']),
+              style: flatCairo(
+                fontSize: 15,
+                color: FlatColors.ink.withValues(alpha: 0.75),
+              ).copyWith(fontFamilyFallback: const ['Noto Color Emoji']),
             ),
             const SizedBox(height: 16),
             if (best > 0) ...[
@@ -529,8 +584,9 @@ class _WouldRatherGameState extends State<WouldRatherGame> {
   }
 
   /// Neon identity colors -> flat pastels (coral/sky keep their A/B identity).
-  static Color _flatOptionColor(Color accent) =>
-      accent == FunkyColors.coral ? FlatColors.tilePastels[3] : FlatColors.tilePastels[1];
+  static Color _flatOptionColor(Color accent) => accent == FunkyColors.coral
+      ? FlatColors.tilePastels[3]
+      : FlatColors.tilePastels[1];
 
   /// Darkened option color for text on white cards (pastels alone fail 3:1).
   static Color _flatOptionTextColor(Color accent) {
@@ -542,7 +598,10 @@ class _WouldRatherGameState extends State<WouldRatherGame> {
     return Text(
       'السؤال ${_round + 1}',
       textAlign: TextAlign.center,
-      style: flatCairo(fontSize: 14, color: FlatColors.ink.withValues(alpha: 0.7)),
+      style: flatCairo(
+        fontSize: 14,
+        color: FlatColors.ink.withValues(alpha: 0.7),
+      ),
     );
   }
 
@@ -563,8 +622,12 @@ class _WouldRatherGameState extends State<WouldRatherGame> {
     ).animate().scale(duration: 300.ms);
   }
 
-  Widget _voteButton(String text, Color accent, int pick,
-      [bool selected = false]) {
+  Widget _voteButton(
+    String text,
+    Color accent,
+    int pick, [
+    bool selected = false,
+  ]) {
     return GestureDetector(
       onTap: () => _castVote(pick),
       child: Container(

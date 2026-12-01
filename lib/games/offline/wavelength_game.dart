@@ -56,6 +56,14 @@ class _WavelengthGameState extends State<WavelengthGame> {
 
   _WPhase _phase = _WPhase.psychicPass;
   Map<String, String> _pair = wavelengthPairs[0];
+
+  /// Shuffled pair order for this match, so no two rounds share a
+  /// spectrum pair before the pool runs out.
+  late final List<int> _pairOrder = List<int>.generate(
+    wavelengthPairs.length,
+    (i) => i,
+  )..shuffle(_rng);
+  int _pairIdx = 0;
   double _target = 50;
   double _dial = 50;
   String _clue = '';
@@ -86,7 +94,8 @@ class _WavelengthGameState extends State<WavelengthGame> {
   }
 
   void _newRound() {
-    _pair = wavelengthPairs[_rng.nextInt(wavelengthPairs.length)];
+    if (_pairIdx >= _pairOrder.length) _pairIdx = 0;
+    _pair = wavelengthPairs[_pairOrder[_pairIdx++]];
     // Keep the 4-pt wedge fully on the dial, like the physical wheel.
     _target = 12 + _rng.nextDouble() * 76;
     _dial = 50;

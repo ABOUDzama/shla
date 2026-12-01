@@ -84,6 +84,14 @@ class WavelengthGameOnlineState extends State<WavelengthGameOnline> {
   bool _teamATurn = true;
   final List<int> _psychicIdx = [0, 0];
   Map<String, String> _pair = wavelengthPairs[0];
+
+  /// Shuffled pair order for this match, so no two rounds share a
+  /// spectrum pair before the pool runs out.
+  late final List<int> _pairOrder = List<int>.generate(
+    wavelengthPairs.length,
+    (i) => i,
+  )..shuffle(_rng);
+  int _pairIdx = 0;
   double _target = 50;
   double _dial = 50;
   String _clue = '';
@@ -113,7 +121,10 @@ class WavelengthGameOnlineState extends State<WavelengthGameOnline> {
     s.on('game_move', _onMove);
     s.on('players_updated', _onPlayers);
     if (!_host) {
-      _askTimer = Timer.periodic(const Duration(seconds: 3), (_) => _maybeAsk());
+      _askTimer = Timer.periodic(
+        const Duration(seconds: 3),
+        (_) => _maybeAsk(),
+      );
     }
   }
 
@@ -171,7 +182,7 @@ class WavelengthGameOnlineState extends State<WavelengthGameOnline> {
     }
     final hits = [
       for (var i = 0; i < _names.length; i++)
-        if (_names[i] == name) i
+        if (_names[i] == name) i,
     ];
     return hits.length == 1 ? hits.first : -1;
   }
@@ -183,10 +194,10 @@ class WavelengthGameOnlineState extends State<WavelengthGameOnline> {
   }
 
   Map<String, dynamic> get _who => {
-        'sid': SocketService().socket.id,
-        'name': _myName,
-        'seat': _mySeat,
-      };
+    'sid': SocketService().socket.id,
+    'name': _myName,
+    'seat': _mySeat,
+  };
 
   // ------------------------------------------------------------ host
 
@@ -206,8 +217,12 @@ class WavelengthGameOnlineState extends State<WavelengthGameOnline> {
     final names = [for (final p in _roster) _nameOf(p)];
     final shuffled = List.of(names)..shuffle(_rng);
     _names = names;
-    _teamA = [for (var i = 0; i < shuffled.length; i += 2) names.indexOf(shuffled[i])];
-    _teamB = [for (var i = 1; i < shuffled.length; i += 2) names.indexOf(shuffled[i])];
+    _teamA = [
+      for (var i = 0; i < shuffled.length; i += 2) names.indexOf(shuffled[i]),
+    ];
+    _teamB = [
+      for (var i = 1; i < shuffled.length; i += 2) names.indexOf(shuffled[i]),
+    ];
     _scores = [0, 1]; // official: the second team starts with 1 point
     _teamATurn = true;
     _psychicIdx[0] = 0;
@@ -223,7 +238,8 @@ class WavelengthGameOnlineState extends State<WavelengthGameOnline> {
   }
 
   void _newRound() {
-    _pair = wavelengthPairs[_rng.nextInt(wavelengthPairs.length)];
+    if (_pairIdx >= _pairOrder.length) _pairIdx = 0;
+    _pair = wavelengthPairs[_pairOrder[_pairIdx++]];
     // Keep the 4-pt wedge fully on the dial, like the physical wheel.
     _target = 12 + _rng.nextDouble() * 76;
     _dial = 50;
@@ -454,13 +470,15 @@ class WavelengthGameOnlineState extends State<WavelengthGameOnline> {
         break;
       case 'secret':
         if (!_host) {
-          setState(() => _secret = {
-                'game': m['game'],
-                'round': m['round'],
-                'left': m['left']?.toString(),
-                'right': m['right']?.toString(),
-                'target': (m['target'] as num?)?.toDouble(),
-              });
+          setState(
+            () => _secret = {
+              'game': m['game'],
+              'round': m['round'],
+              'left': m['left']?.toString(),
+              'right': m['right']?.toString(),
+              'target': (m['target'] as num?)?.toDouble(),
+            },
+          );
         }
         break;
       case 'clue_error':
@@ -586,8 +604,11 @@ class WavelengthGameOnlineState extends State<WavelengthGameOnline> {
   // ------------------------------------------------------------- UI
 
   TextStyle _t(double size, {Color? color, FontWeight w = FontWeight.w900}) =>
-      flatCairo(fontSize: size, fontWeight: w, color: color ?? FlatColors.ink)
-          .copyWith(fontFamilyFallback: const ['Noto Color Emoji']);
+      flatCairo(
+        fontSize: size,
+        fontWeight: w,
+        color: color ?? FlatColors.ink,
+      ).copyWith(fontFamilyFallback: const ['Noto Color Emoji']);
 
   Widget _btn(String label, VoidCallback? onTap, {Color? color, Key? key}) {
     return SizedBox(
@@ -599,7 +620,9 @@ class WavelengthGameOnlineState extends State<WavelengthGameOnline> {
           backgroundColor: color ?? FlatColors.tilePastels[2],
           foregroundColor: FlatColors.ink,
           padding: const EdgeInsets.symmetric(vertical: 14),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(30),
+          ),
           elevation: 0,
         ),
         child: Text(label, style: _t(16), textDirection: TextDirection.rtl),
@@ -608,12 +631,12 @@ class WavelengthGameOnlineState extends State<WavelengthGameOnline> {
   }
 
   Widget _card(Widget child, {Key? key}) => Container(
-        key: key,
-        width: double.infinity,
-        padding: const EdgeInsets.all(20),
-        decoration: FlatDecor.card(radius: 26),
-        child: child,
-      );
+    key: key,
+    width: double.infinity,
+    padding: const EdgeInsets.all(20),
+    decoration: FlatDecor.card(radius: 26),
+    child: child,
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -674,13 +697,18 @@ class WavelengthGameOnlineState extends State<WavelengthGameOnline> {
               textDirection: TextDirection.rtl,
             ),
             const SizedBox(height: 8),
-            Text('اللاعبين: ${_roster.length} (أقل حاجة ${widget.minPlayers})',
-                style: _t(13, w: FontWeight.w600),
-                textDirection: TextDirection.rtl),
+            Text(
+              'اللاعبين: ${_roster.length} (أقل حاجة ${widget.minPlayers})',
+              style: _t(13, w: FontWeight.w600),
+              textDirection: TextDirection.rtl,
+            ),
             const SizedBox(height: 20),
             if (_host)
-              _btn('ابدأ اللعبة', enough ? _startGame : null,
-                  key: const ValueKey('wv_start'))
+              _btn(
+                'ابدأ اللعبة',
+                enough ? _startGame : null,
+                key: const ValueKey('wv_start'),
+              )
             else
               Text('استنى الهوست يبدأ ⏳', style: _t(15)),
           ],
@@ -835,11 +863,17 @@ class WavelengthGameOnlineState extends State<WavelengthGameOnline> {
             ),
             const SizedBox(height: 24),
             if (iAmPsychic)
-              _btn('تمام، أنا $psychicName', _sendPsychicReady,
-                  key: const ValueKey('wv_im_psychic'))
+              _btn(
+                'تمام، أنا $psychicName',
+                _sendPsychicReady,
+                key: const ValueKey('wv_im_psychic'),
+              )
             else
-              Text('استنى $psychicName يشوف الهدف ⏳',
-                  textAlign: TextAlign.center, style: _t(15)),
+              Text(
+                'استنى $psychicName يشوف الهدف ⏳',
+                textAlign: TextAlign.center,
+                style: _t(15),
+              ),
           ],
         ),
       ),
@@ -863,16 +897,20 @@ class WavelengthGameOnlineState extends State<WavelengthGameOnline> {
               _scoreHeader(s),
               const Text('🤫', style: TextStyle(fontSize: 56)),
               const SizedBox(height: 12),
-              Text('$psychicName بيجهز التلميح...',
-                  key: const ValueKey('wv_wait_clue'),
-                  textAlign: TextAlign.center,
-                  style: _t(20),
-                  textDirection: TextDirection.rtl),
+              Text(
+                '$psychicName بيجهز التلميح...',
+                key: const ValueKey('wv_wait_clue'),
+                textAlign: TextAlign.center,
+                style: _t(20),
+                textDirection: TextDirection.rtl,
+              ),
               const SizedBox(height: 8),
-              Text('هو بس اللي شايف الهدف 👀',
-                  textAlign: TextAlign.center,
-                  style: _t(14, w: FontWeight.w600),
-                  textDirection: TextDirection.rtl),
+              Text(
+                'هو بس اللي شايف الهدف 👀',
+                textAlign: TextAlign.center,
+                style: _t(14, w: FontWeight.w600),
+                textDirection: TextDirection.rtl,
+              ),
             ],
           ),
         ),
@@ -918,8 +956,11 @@ class WavelengthGameOnlineState extends State<WavelengthGameOnline> {
             style: _t(20, w: FontWeight.w700),
             decoration: InputDecoration(
               hintText: 'مثال: قهوة الصبح...',
-              hintStyle: _t(16, w: FontWeight.w600,
-                  color: FlatColors.ink.withValues(alpha: 0.4)),
+              hintStyle: _t(
+                16,
+                w: FontWeight.w600,
+                color: FlatColors.ink.withValues(alpha: 0.4),
+              ),
               filled: true,
               fillColor: Colors.white,
               border: OutlineInputBorder(
@@ -944,9 +985,11 @@ class WavelengthGameOnlineState extends State<WavelengthGameOnline> {
             ),
           ],
           const SizedBox(height: 14),
-          _btn(_clueSent ? 'اتبعت.. استنى الفريق ⏳' : 'قولتها! اخفي الهدف 🙈',
-              _clueSent ? null : _sendClue,
-              key: const ValueKey('wv_clue_send')),
+          _btn(
+            _clueSent ? 'اتبعت.. استنى الفريق ⏳' : 'قولتها! اخفي الهدف 🙈',
+            _clueSent ? null : _sendClue,
+            key: const ValueKey('wv_clue_send'),
+          ),
         ],
       ),
     );
@@ -993,13 +1036,19 @@ class WavelengthGameOnlineState extends State<WavelengthGameOnline> {
         ),
         const Spacer(),
         if (_host)
-          _btn('ثبّتوا المؤشر 🔐', _lockDial,
-              key: const ValueKey('wv_lock'), color: FlatColors.tilePastels[4])
+          _btn(
+            'ثبّتوا المؤشر 🔐',
+            _lockDial,
+            key: const ValueKey('wv_lock'),
+            color: FlatColors.tilePastels[4],
+          )
         else
-          Text('الهوست بيحرك المؤشر بالنيابة عن فريق $teamName 🎚️',
-              textAlign: TextAlign.center,
-              style: _t(13, w: FontWeight.w600),
-              textDirection: TextDirection.rtl),
+          Text(
+            'الهوست بيحرك المؤشر بالنيابة عن فريق $teamName 🎚️',
+            textAlign: TextAlign.center,
+            style: _t(13, w: FontWeight.w600),
+            textDirection: TextDirection.rtl,
+          ),
       ],
     );
   }
@@ -1047,7 +1096,8 @@ class WavelengthGameOnlineState extends State<WavelengthGameOnline> {
                     foregroundColor: Colors.white,
                     padding: const EdgeInsets.symmetric(vertical: 18),
                     shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(20)),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
                     elevation: 0,
                   ),
                 ),
@@ -1064,7 +1114,8 @@ class WavelengthGameOnlineState extends State<WavelengthGameOnline> {
                     foregroundColor: Colors.white,
                     padding: const EdgeInsets.symmetric(vertical: 18),
                     shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(20)),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
                     elevation: 0,
                   ),
                 ),
@@ -1072,8 +1123,11 @@ class WavelengthGameOnlineState extends State<WavelengthGameOnline> {
             ],
           )
         else
-          Text('فريق $otherName هو اللي يخمن ⏳',
-              textAlign: TextAlign.center, style: _t(14)),
+          Text(
+            'فريق $otherName هو اللي يخمن ⏳',
+            textAlign: TextAlign.center,
+            style: _t(14),
+          ),
       ],
     );
   }
@@ -1125,11 +1179,7 @@ class WavelengthGameOnlineState extends State<WavelengthGameOnline> {
             ),
           const SizedBox(height: 8),
           _spectrumLabels(pair),
-          _dialWidget(
-            dial: _dialOf(s),
-            target: _targetOf(s),
-            showTarget: true,
-          ),
+          _dialWidget(dial: _dialOf(s), target: _targetOf(s), showTarget: true),
           const SizedBox(height: 16),
           if (_host)
             _btn(
@@ -1157,39 +1207,48 @@ class WavelengthGameOnlineState extends State<WavelengthGameOnline> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text('🏆', style: TextStyle(fontSize: 72))
-                .animate()
-                .scale(duration: 500.ms, curve: Curves.elasticOut),
-            Text('الفريق $winName كسب!',
-                key: const ValueKey('wv_over_title'),
-                textAlign: TextAlign.center,
-                style: _t(28),
-                textDirection: TextDirection.rtl),
-            Text('${_scoresOf(s, 0)} - ${_scoresOf(s, 1)}',
-                key: const ValueKey('wv_over_score'),
-                style: _t(22, color: FlatColors.mintDark, w: FontWeight.w800)),
+            const Text(
+              '🏆',
+              style: TextStyle(fontSize: 72),
+            ).animate().scale(duration: 500.ms, curve: Curves.elasticOut),
+            Text(
+              'الفريق $winName كسب!',
+              key: const ValueKey('wv_over_title'),
+              textAlign: TextAlign.center,
+              style: _t(28),
+              textDirection: TextDirection.rtl,
+            ),
+            Text(
+              '${_scoresOf(s, 0)} - ${_scoresOf(s, 1)}',
+              key: const ValueKey('wv_over_score'),
+              style: _t(22, color: FlatColors.mintDark, w: FontWeight.w800),
+            ),
             const SizedBox(height: 12),
             _card(
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('الأبطال:',
-                      style: _t(16), textDirection: TextDirection.rtl),
+                  Text(
+                    'الأبطال:',
+                    style: _t(16),
+                    textDirection: TextDirection.rtl,
+                  ),
                   const SizedBox(height: 8),
                   for (final i in winners)
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: 3),
-                      child: Text('⭐ ${names[i]}',
-                          style: _t(17, w: FontWeight.w700),
-                          textDirection: TextDirection.rtl),
+                      child: Text(
+                        '⭐ ${names[i]}',
+                        style: _t(17, w: FontWeight.w700),
+                        textDirection: TextDirection.rtl,
+                      ),
                     ),
                 ],
               ),
             ),
             const SizedBox(height: 16),
             if (_host)
-              _btn('العبوا تاني!', _rematch,
-                  key: const ValueKey('wv_again')),
+              _btn('العبوا تاني!', _rematch, key: const ValueKey('wv_again')),
           ],
         ),
       ),

@@ -242,8 +242,9 @@ void main() {
     });
   });
   group('WouldRatherGame content and tally', () {
-    test('questions: 24 pairs, non-empty, a != b, all unique', () {
-      expect(WouldRatherGame.questions.length, 24);
+    test('questions: a deep pool, non-empty, a != b, all unique', () {
+      // A match is players x 3 rounds, so the pool has to outlast it.
+      expect(WouldRatherGame.questions.length, greaterThanOrEqualTo(60));
       final seen = <String>{};
       for (final q in WouldRatherGame.questions) {
         expect(q.a.trim().isNotEmpty, isTrue);
