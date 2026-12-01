@@ -59,6 +59,10 @@ class _FakeArtistGameState extends State<FakeArtistGame> {
   int _fakeIndex = 1;
 
   Map<String, dynamic> _category = fakeArtistCategories.first;
+
+  /// Categories already used this session, so a pack never repeats until
+  /// every pack has had a turn.
+  final List<Map<String, dynamic>> _usedCategories = [];
   List<String> _options = [];
   String _title = '';
 
@@ -107,7 +111,14 @@ class _FakeArtistGameState extends State<FakeArtistGame> {
         if (i != _qmIndex) i,
     ];
     _fakeIndex = artistIdxs[_rng.nextInt(artistIdxs.length)];
-    _category = fakeArtistCategories[_rng.nextInt(fakeArtistCategories.length)];
+    if (_usedCategories.length >= fakeArtistCategories.length) {
+      _usedCategories.clear();
+    }
+    final freeCats = fakeArtistCategories
+        .where((c) => !_usedCategories.contains(c))
+        .toList(growable: false);
+    _category = freeCats[_rng.nextInt(freeCats.length)];
+    _usedCategories.add(_category);
     final titles = (_category['titles'] as List).cast<String>().toList()
       ..shuffle(_rng);
     _options = titles.take(3).toList();
