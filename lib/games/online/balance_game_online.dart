@@ -1,3 +1,4 @@
+import '../../theme/flat_theme.dart';
 import 'package:flutter/material.dart';
 import 'dart:async';
 import 'dart:math';
@@ -396,11 +397,11 @@ class _BalanceGameOnlineState extends State<BalanceGameOnline>
             children: [
               Text(
                 label,
-                style: GoogleFonts.cairo(color: Colors.white60, fontSize: 10),
+                style: flatCairo(color: Colors.white60, fontSize: 10),
               ),
               Text(
                 value,
-                style: GoogleFonts.cairo(
+                style: flatCairo(
                   color: Colors.white,
                   fontWeight: FontWeight.bold,
                   fontSize: 16,
@@ -435,7 +436,7 @@ class _BalanceGameOnlineState extends State<BalanceGameOnline>
               const SizedBox(width: 8),
               Text(
                 'المنافسة الفضائية',
-                style: GoogleFonts.cairo(
+                style: flatCairo(
                   color: Colors.white70,
                   fontWeight: FontWeight.bold,
                 ),
@@ -466,7 +467,7 @@ class _BalanceGameOnlineState extends State<BalanceGameOnline>
                   children: [
                     Text(
                       st['name'],
-                      style: GoogleFonts.cairo(color: color, fontSize: 12),
+                      style: flatCairo(color: color, fontSize: 12),
                     ),
                     const SizedBox(width: 6),
                     Text(
@@ -639,7 +640,7 @@ class _BalanceGameOnlineState extends State<BalanceGameOnline>
         ),
         child: Text(
           'انطلاق بالمركبة 🚀',
-          style: GoogleFonts.cairo(
+          style: flatCairo(
             fontWeight: FontWeight.bold,
             color: Colors.black,
             fontSize: 18,
@@ -658,7 +659,7 @@ class _BalanceGameOnlineState extends State<BalanceGameOnline>
           const SizedBox(height: 15),
           Text(
             'المستضيف يستعد للإقلاع...',
-            style: GoogleFonts.cairo(color: Colors.white70),
+            style: flatCairo(color: Colors.white70),
           ),
         ],
       ),
@@ -679,7 +680,7 @@ class _BalanceGameOnlineState extends State<BalanceGameOnline>
           const Text('💥', style: TextStyle(fontSize: 50)),
           Text(
             'فقدت التوازن!',
-            style: GoogleFonts.cairo(
+            style: flatCairo(
               color: Colors.white,
               fontSize: 24,
               fontWeight: FontWeight.bold,
@@ -687,12 +688,12 @@ class _BalanceGameOnlineState extends State<BalanceGameOnline>
           ),
           Text(
             _statusText,
-            style: GoogleFonts.cairo(color: Colors.white70, fontSize: 16),
+            style: flatCairo(color: Colors.white70, fontSize: 16),
           ),
           const SizedBox(height: 10),
           Text(
             'النتيجة النهائية: $score ثانية',
-            style: GoogleFonts.cairo(
+            style: flatCairo(
               color: Colors.redAccent,
               fontSize: 20,
               fontWeight: FontWeight.bold,

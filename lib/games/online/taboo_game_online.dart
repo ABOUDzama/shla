@@ -1,3 +1,4 @@
+import '../../theme/flat_theme.dart';
 import 'dart:async';
 import 'dart:math';
 import 'package:flutter/material.dart';
@@ -277,7 +278,7 @@ class _TabooGameOnlineState extends State<TabooGameOnline> {
                     children: [
                       Text(
                         _word,
-                        style: GoogleFonts.cairo(
+                        style: flatCairo(
                           fontSize: 34,
                           fontWeight: FontWeight.w900,
                           color: Colors.white,

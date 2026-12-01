@@ -1,3 +1,4 @@
+import '../../theme/flat_theme.dart';
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -217,11 +218,11 @@ class _RankingChallengeGameOnlineState extends State<RankingChallengeGameOnline>
                   ? 'رتّب العناصر صح واكسب: 3 نقط للمكان المظبوط ونقطة لو جنبه.'
                   : 'مستنيين الكابتن يختار التحدي...',
               textAlign: TextAlign.center,
-              style: GoogleFonts.cairo(color: Colors.white70, fontSize: 15, height: 1.6),
+              style: flatCairo(color: Colors.white70, fontSize: 15, height: 1.6),
             ),
             const SizedBox(height: 16),
             if (widget.isHost) ...[
-              Text('عدد الجولات', style: GoogleFonts.cairo(color: Colors.white54, fontSize: 13)),
+              Text('عدد الجولات', style: flatCairo(color: Colors.white54, fontSize: 13)),
               const SizedBox(height: 6),
               SegmentedButton<int>(
                 segments: const [
@@ -235,7 +236,7 @@ class _RankingChallengeGameOnlineState extends State<RankingChallengeGameOnline>
               ElevatedButton.icon(
                 onPressed: _hostStartRound,
                 icon: const Icon(Icons.play_arrow_rounded, size: 28),
-                label: Text('ابدأ التحدي 🚀', style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 16)),
+                label: Text('ابدأ التحدي 🚀', style: flatCairo(fontWeight: FontWeight.bold, fontSize: 16)),
               ),
             ] else
               const CircularProgressIndicator(color: Color(0xFFBA68C8)),
@@ -262,14 +263,14 @@ class _RankingChallengeGameOnlineState extends State<RankingChallengeGameOnline>
               const SizedBox(width: 12),
               Expanded(
                 child: Text(_topic,
-                    style: GoogleFonts.cairo(color: Colors.white, fontSize: 15, fontWeight: FontWeight.bold)),
+                    style: flatCairo(color: Colors.white, fontSize: 15, fontWeight: FontWeight.bold)),
               ),
               Text('جولة $_round/$_totalRounds',
-                  style: GoogleFonts.cairo(color: Colors.white38, fontSize: 12)),
+                  style: flatCairo(color: Colors.white38, fontSize: 12)),
             ],
           ),
         ),
-        Text('اسحب ورتّب من الأول للأخير', style: GoogleFonts.cairo(color: Colors.white54, fontSize: 13)),
+        Text('اسحب ورتّب من الأول للأخير', style: flatCairo(color: Colors.white54, fontSize: 13)),
         Expanded(
           child: ReorderableListView.builder(
             padding: const EdgeInsets.all(16),
@@ -292,9 +293,9 @@ class _RankingChallengeGameOnlineState extends State<RankingChallengeGameOnline>
               child: ListTile(
                 leading: CircleAvatar(
                   backgroundColor: FunkyColors.coral,
-                  child: Text('${i + 1}', style: GoogleFonts.cairo(color: Colors.white, fontWeight: FontWeight.bold)),
+                  child: Text('${i + 1}', style: flatCairo(color: Colors.white, fontWeight: FontWeight.bold)),
                 ),
-                title: Text(_guess[i], style: GoogleFonts.cairo(color: Colors.white, fontSize: 16)),
+                title: Text(_guess[i], style: flatCairo(color: Colors.white, fontSize: 16)),
                 trailing: const Icon(Icons.drag_indicator, color: Colors.white38),
               ),
             ),
@@ -307,7 +308,7 @@ class _RankingChallengeGameOnlineState extends State<RankingChallengeGameOnline>
             child: ElevatedButton.icon(
               onPressed: _submit,
               icon: const Icon(Icons.send),
-              label: Text('ثبت الترتيب ✅', style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 16)),
+              label: Text('ثبت الترتيب ✅', style: flatCairo(fontWeight: FontWeight.bold, fontSize: 16)),
             ),
           ),
         ),
@@ -325,13 +326,13 @@ class _RankingChallengeGameOnlineState extends State<RankingChallengeGameOnline>
           const Text('⏳', style: TextStyle(fontSize: 60)),
           const SizedBox(height: 12),
           Text('ترتيبك اتبعت! $done / $total خلصوا',
-              style: GoogleFonts.cairo(color: Colors.white70, fontSize: 17)),
+              style: flatCairo(color: Colors.white70, fontSize: 17)),
           const SizedBox(height: 20),
           if (widget.isHost)
             ElevatedButton.icon(
               onPressed: _hostEndRound,
               icon: const Icon(Icons.visibility),
-              label: Text('اكشف الترتيب الصح', style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
+              label: Text('اكشف الترتيب الصح', style: flatCairo(fontWeight: FontWeight.bold)),
             ),
         ],
       ),
@@ -346,7 +347,7 @@ class _RankingChallengeGameOnlineState extends State<RankingChallengeGameOnline>
       child: Column(
         children: [
           Text('الترتيب الصح ✅',
-              style: GoogleFonts.cairo(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w900)),
+              style: flatCairo(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w900)),
           const SizedBox(height: 10),
           Container(
             padding: const EdgeInsets.all(12),
@@ -363,9 +364,9 @@ class _RankingChallengeGameOnlineState extends State<RankingChallengeGameOnline>
                       SizedBox(
                         width: 26,
                         child: Text('${i + 1}',
-                            style: GoogleFonts.cairo(color: Colors.greenAccent, fontWeight: FontWeight.bold)),
+                            style: flatCairo(color: Colors.greenAccent, fontWeight: FontWeight.bold)),
                       ),
-                      Expanded(child: Text(_truth[i], style: GoogleFonts.cairo(color: Colors.white, fontSize: 14))),
+                      Expanded(child: Text(_truth[i], style: flatCairo(color: Colors.white, fontSize: 14))),
                     ],
                   ),
               ],
@@ -383,12 +384,12 @@ class _RankingChallengeGameOnlineState extends State<RankingChallengeGameOnline>
                 icon: Icon(_round >= _totalRounds ? Icons.emoji_events : Icons.skip_next),
                 label: Text(
                   _round >= _totalRounds ? 'النتيجة النهائية 🏆' : 'التحدي الجاي ▶️',
-                  style: GoogleFonts.cairo(fontWeight: FontWeight.bold),
+                  style: flatCairo(fontWeight: FontWeight.bold),
                 ),
               ),
             )
           else
-            Text('مستنيين الكابتن...', style: GoogleFonts.cairo(color: Colors.white38, fontSize: 13)),
+            Text('مستنيين الكابتن...', style: flatCairo(color: Colors.white38, fontSize: 13)),
         ],
       ),
     );
@@ -410,15 +411,15 @@ class _RankingChallengeGameOnlineState extends State<RankingChallengeGameOnline>
             children: [
               Expanded(
                 child: Text(name,
-                    style: GoogleFonts.cairo(
+                    style: flatCairo(
                         color: Colors.white,
                         fontWeight: name == widget.playerName ? FontWeight.w900 : FontWeight.bold)),
               ),
               Text('+${_lastScores[name] ?? 0}',
-                  style: GoogleFonts.cairo(color: Colors.greenAccent, fontWeight: FontWeight.bold)),
+                  style: flatCairo(color: Colors.greenAccent, fontWeight: FontWeight.bold)),
               const SizedBox(width: 10),
               Text('المجموع: ${_totals[name] ?? 0}',
-                  style: GoogleFonts.cairo(color: Colors.white54, fontSize: 12)),
+                  style: flatCairo(color: Colors.white54, fontSize: 12)),
             ],
           ),
           if (g.isNotEmpty) ...[
@@ -438,7 +439,7 @@ class _RankingChallengeGameOnlineState extends State<RankingChallengeGameOnline>
                     ),
                     child: Text(
                       '${i + 1}. ${g[i]}',
-                      style: GoogleFonts.cairo(
+                      style: flatCairo(
                         fontSize: 11,
                         color: i < _truth.length && _truth[i] == g[i] ? Colors.greenAccent : Colors.red.shade200,
                       ),
@@ -467,23 +468,23 @@ class _RankingChallengeGameOnlineState extends State<RankingChallengeGameOnline>
             const SizedBox(height: 10),
             Text(
               names.isEmpty ? 'خلصت اللعبة!' : 'أدق واحد: ${names.first}!',
-              style: GoogleFonts.cairo(color: Colors.amber, fontSize: 22, fontWeight: FontWeight.w900),
+              style: flatCairo(color: Colors.amber, fontSize: 22, fontWeight: FontWeight.w900),
             ),
             const SizedBox(height: 20),
             for (int i = 0; i < names.length; i++)
               ListTile(
                 leading: Text(i < 3 ? medals[i] : '${i + 1}', style: const TextStyle(fontSize: 20)),
                 title: Text(names[i],
-                    style: GoogleFonts.cairo(
+                    style: flatCairo(
                         color: Colors.white,
                         fontWeight: names[i] == widget.playerName ? FontWeight.w900 : FontWeight.normal)),
-                trailing: Text('${_totals[names[i]]} نقطة', style: GoogleFonts.cairo(color: Colors.white70)),
+                trailing: Text('${_totals[names[i]]} نقطة', style: flatCairo(color: Colors.white70)),
               ),
             const SizedBox(height: 16),
             ElevatedButton.icon(
               onPressed: () => Navigator.pop(context),
               icon: const Icon(Icons.door_back_door_outlined),
-              label: Text('ارجع للغرفة', style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
+              label: Text('ارجع للغرفة', style: flatCairo(fontWeight: FontWeight.bold)),
             ),
           ],
         ),

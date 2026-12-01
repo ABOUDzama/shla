@@ -1,3 +1,4 @@
+import '../../theme/flat_theme.dart';
 import 'package:flutter/material.dart';
 import 'dart:async';
 import 'package:google_fonts/google_fonts.dart';
@@ -219,7 +220,7 @@ class _TruthOrDareGameOnlineState extends State<TruthOrDareGameOnline>
         const SizedBox(height: 30),
         Text(
           'حقيقة أم جرأة',
-          style: GoogleFonts.cairo(
+          style: flatCairo(
             fontSize: 40,
             fontWeight: FontWeight.bold,
             color: Colors.white,
@@ -229,7 +230,7 @@ class _TruthOrDareGameOnlineState extends State<TruthOrDareGameOnline>
         const SizedBox(height: 10),
         Text(
           'استعد للمواجهة.. الصراحة أو المغامرة! 💥',
-          style: GoogleFonts.cairo(color: Colors.white54, fontSize: 16),
+          style: flatCairo(color: Colors.white54, fontSize: 16),
         ),
 
         const SizedBox(height: 50),
@@ -250,7 +251,7 @@ class _TruthOrDareGameOnlineState extends State<TruthOrDareGameOnline>
               ),
               child: Text(
                 'ابدأ اللعبة 🚀',
-                style: GoogleFonts.cairo(
+                style: flatCairo(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
                   color: Colors.white,
@@ -267,7 +268,7 @@ class _TruthOrDareGameOnlineState extends State<TruthOrDareGameOnline>
             ),
             child: Text(
               'بانتظار المضيف يبدأ... 💤',
-              style: GoogleFonts.cairo(color: Colors.white38, fontSize: 18),
+              style: flatCairo(color: Colors.white38, fontSize: 18),
             ),
           ),
       ],
@@ -296,7 +297,7 @@ class _TruthOrDareGameOnlineState extends State<TruthOrDareGameOnline>
           ),
           child: Text(
             isMyTurn ? 'دورك تختار! 🔥' : 'الدور على: $pName 👋',
-            style: GoogleFonts.cairo(
+            style: flatCairo(
               fontSize: 20,
               fontWeight: FontWeight.bold,
               color: Colors.white70,
@@ -310,7 +311,7 @@ class _TruthOrDareGameOnlineState extends State<TruthOrDareGameOnline>
           if (isMyTurn) ...[
             Text(
               'اختار مصيرك:',
-              style: GoogleFonts.cairo(color: Colors.white38, fontSize: 16),
+              style: flatCairo(color: Colors.white38, fontSize: 16),
             ),
             const SizedBox(height: 30),
             Row(
@@ -345,7 +346,7 @@ class _TruthOrDareGameOnlineState extends State<TruthOrDareGameOnline>
             const SizedBox(height: 20),
             Text(
               'ننتظر اختيار $pName...',
-              style: GoogleFonts.cairo(color: Colors.white38),
+              style: flatCairo(color: Colors.white38),
             ),
           ],
         ] else ...[
@@ -371,7 +372,7 @@ class _TruthOrDareGameOnlineState extends State<TruthOrDareGameOnline>
                     const SizedBox(width: 10),
                     Text(
                       'اللاعب التالي ➡️',
-                      style: GoogleFonts.cairo(
+                      style: flatCairo(
                         fontWeight: FontWeight.bold,
                         fontSize: 18,
                         color: Colors.white,
@@ -412,7 +413,7 @@ class _TruthOrDareGameOnlineState extends State<TruthOrDareGameOnline>
             else ...[
               Text(
                 label.split(' ')[0],
-                style: GoogleFonts.cairo(
+                style: flatCairo(
                   color: color,
                   fontSize: 26,
                   fontWeight: FontWeight.bold,
@@ -456,7 +457,7 @@ class _TruthOrDareGameOnlineState extends State<TruthOrDareGameOnline>
           const SizedBox(height: 25),
           Text(
             _isTruth ? 'الحقيقة' : 'الجرأة',
-            style: GoogleFonts.cairo(
+            style: flatCairo(
               fontSize: 16,
               color: color,
               fontWeight: FontWeight.bold,
@@ -467,7 +468,7 @@ class _TruthOrDareGameOnlineState extends State<TruthOrDareGameOnline>
           Text(
             _currentCard ?? 'جاري التحميل...',
             textAlign: TextAlign.center,
-            style: GoogleFonts.cairo(
+            style: flatCairo(
               fontSize: 24,
               fontWeight: FontWeight.bold,
               color: Colors.white,

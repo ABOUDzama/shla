@@ -33,7 +33,7 @@ void main() {
             '/sdk/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf')
         .readAsBytes();
     await (FontLoader('MaterialIcons')..addFont(Future.value(ByteData.sublistView(icons)))).load();
-    final emoji = await File('test/fonts_NotoColorEmoji.ttf').readAsBytes();
+    final emoji = await File('test/fonts_NotoEmoji_mono.ttf').readAsBytes();
     await (FontLoader('Noto Color Emoji')..addFont(Future.value(ByteData.sublistView(emoji)))).load();
   });
 
@@ -42,7 +42,14 @@ void main() {
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(MaterialApp(
-      theme: ThemeData(fontFamily: 'Cairo'),
+      theme: ThemeData(fontFamily: 'Cairo').copyWith(
+        textTheme: ThemeData(fontFamily: 'Cairo').textTheme.apply(fontFamilyFallback: const ['Noto Color Emoji'])),
+      builder: (context, child) => DefaultTextStyle(
+        style: DefaultTextStyle.of(context)
+            .style
+            .copyWith(fontFamilyFallback: const ['Noto Color Emoji']),
+        child: child!,
+      ),
       home: Directionality(
         textDirection: TextDirection.rtl,
         child: RepaintBoundary(key: boundaryKey, child: w),

@@ -1,3 +1,4 @@
+import '../../theme/flat_theme.dart';
 import 'package:flutter/material.dart';
 import 'dart:async';
 import 'package:google_fonts/google_fonts.dart';
@@ -254,7 +255,7 @@ class _ReverseQuizOnlineState extends State<ReverseQuizOnline> {
                           _statusText,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: GoogleFonts.cairo(
+                          style: flatCairo(
                             color: Colors.white70,
                             fontWeight: FontWeight.bold,
                           ),
@@ -275,7 +276,7 @@ class _ReverseQuizOnlineState extends State<ReverseQuizOnline> {
                           ),
                           child: Text(
                             '$_secondsLeft',
-                            style: GoogleFonts.cairo(
+                            style: flatCairo(
                               color: _secondsLeft < 5
                                   ? Colors.redAccent
                                   : Colors.cyanAccent,
@@ -397,7 +398,7 @@ class _ReverseQuizOnlineState extends State<ReverseQuizOnline> {
                                               ? currentQuestion['question']!
                                               : currentQuestion['answer']!,
                                           textAlign: TextAlign.center,
-                                          style: GoogleFonts.cairo(
+                                          style: flatCairo(
                                             fontSize: 30,
                                             fontWeight: FontWeight.bold,
                                             color: _isFlipped
@@ -426,7 +427,7 @@ class _ReverseQuizOnlineState extends State<ReverseQuizOnline> {
                                               ),
                                               child: Text(
                                                 hintText,
-                                                style: GoogleFonts.cairo(
+                                                style: flatCairo(
                                                   color: Colors.cyanAccent
                                                       .withValues(alpha: 0.7),
                                                   fontWeight: FontWeight.bold,
@@ -487,7 +488,7 @@ class _ReverseQuizOnlineState extends State<ReverseQuizOnline> {
                                 _gameActive
                                     ? 'السؤال التالي'
                                     : 'ابدأ المسابقة 🚀',
-                                style: GoogleFonts.cairo(
+                                style: flatCairo(
                                   fontWeight: FontWeight.bold,
                                   color: Colors.cyan[900],
                                   fontSize: 16,
@@ -509,7 +510,7 @@ class _ReverseQuizOnlineState extends State<ReverseQuizOnline> {
                         ),
                         child: Text(
                           'بانتظار المضيف يبدأ الجولة... 💤',
-                          style: GoogleFonts.cairo(color: Colors.white38),
+                          style: flatCairo(color: Colors.white38),
                         ),
                       ),
                     if (_gameActive && !_isFlipped && !_hintUsed)

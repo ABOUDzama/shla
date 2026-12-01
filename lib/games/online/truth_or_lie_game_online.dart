@@ -217,7 +217,7 @@ class _TruthOrLieGameOnlineState extends State<TruthOrLieGameOnline>
         const SizedBox(height: 30),
         Text(
           'حقيقة أو هبد؟',
-          style: GoogleFonts.cairo(
+          style: flatCairo(
             fontSize: 40,
             fontWeight: FontWeight.bold,
             color: FlatColors.ink,
@@ -227,7 +227,7 @@ class _TruthOrLieGameOnlineState extends State<TruthOrLieGameOnline>
         const SizedBox(height: 10),
         Text(
           'كشف المستور والتحفيل على الهبيدة! 😂',
-          style: GoogleFonts.cairo(color: FlatColors.ink, fontSize: 16),
+          style: flatCairo(color: FlatColors.ink, fontSize: 16),
         ),
 
         const SizedBox(height: 50),
@@ -243,7 +243,7 @@ class _TruthOrLieGameOnlineState extends State<TruthOrLieGameOnline>
             isHisTurn
                 ? 'أنت اللي هتقول الحين! 🎤'
                 : 'اللي هيقول الحين: $pName 👋',
-            style: GoogleFonts.cairo(
+            style: flatCairo(
               fontSize: 18,
               color: const Color(0xFF0E7490),
               fontWeight: FontWeight.bold,
@@ -273,7 +273,7 @@ class _TruthOrLieGameOnlineState extends State<TruthOrLieGameOnline>
                     )
                   : Text(
                       'ابدأ الجولة 🚀',
-                      style: GoogleFonts.cairo(
+                      style: flatCairo(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
                         color: Colors.white,
@@ -284,7 +284,7 @@ class _TruthOrLieGameOnlineState extends State<TruthOrLieGameOnline>
         else
           Text(
             'بانتظار المضيف يبدأ... 💤',
-            style: GoogleFonts.cairo(color: FlatColors.ink, fontSize: 18),
+            style: flatCairo(color: FlatColors.ink, fontSize: 18),
           ),
       ],
     );
@@ -315,7 +315,7 @@ class _TruthOrLieGameOnlineState extends State<TruthOrLieGameOnline>
             isMyTurn
                 ? 'أنت صاحب المعلومة 🗣️'
                 : 'توقع من $pName: حقيقة ولا هبد؟ 🤫',
-            style: GoogleFonts.cairo(
+            style: flatCairo(
               fontSize: 18,
               fontWeight: FontWeight.bold,
               color: FlatColors.ink,
@@ -352,7 +352,7 @@ class _TruthOrLieGameOnlineState extends State<TruthOrLieGameOnline>
               Text(
                 currentStatement,
                 textAlign: TextAlign.center,
-                style: GoogleFonts.cairo(
+                style: flatCairo(
                   fontSize: 24,
                   fontWeight: FontWeight.bold,
                   color: FlatColors.ink,
@@ -379,7 +379,7 @@ class _TruthOrLieGameOnlineState extends State<TruthOrLieGameOnline>
                   ),
                   child: Text(
                     isTruth ? 'حقيقة ✅' : 'هبد ❌',
-                    style: GoogleFonts.cairo(
+                    style: flatCairo(
                       fontSize: 30,
                       fontWeight: FontWeight.bold,
                       color: isTruth ? FlatColors.mintDark : FlatColors.playerRed,
@@ -390,7 +390,7 @@ class _TruthOrLieGameOnlineState extends State<TruthOrLieGameOnline>
                 Text(
                   explanation,
                   textAlign: TextAlign.center,
-                  style: GoogleFonts.cairo(
+                  style: flatCairo(
                     fontSize: 18,
                     color: FlatColors.ink,
                     fontStyle: FontStyle.italic,
@@ -431,7 +431,7 @@ class _TruthOrLieGameOnlineState extends State<TruthOrLieGameOnline>
                   const SizedBox(width: 10),
                   Text(
                     showResult ? 'الجولة التالية ➡️' : 'اكشف الحقيقة 🔥',
-                    style: GoogleFonts.cairo(
+                    style: flatCairo(
                       fontWeight: FontWeight.bold,
                       fontSize: 18,
                       color: showResult ? FlatColors.ink : Colors.black,

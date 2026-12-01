@@ -1,3 +1,4 @@
+import '../../theme/flat_theme.dart';
 import 'package:flutter/material.dart';
 import 'dart:async';
 import 'package:google_fonts/google_fonts.dart';
@@ -337,7 +338,7 @@ class _WhoAmIGameOnlineState extends State<WhoAmIGameOnline> {
           const SizedBox(height: 25),
           Text(
             'مين أنا؟',
-            style: GoogleFonts.cairo(
+            style: flatCairo(
               fontSize: 36,
               fontWeight: FontWeight.bold,
               color: Colors.white,
@@ -350,7 +351,7 @@ class _WhoAmIGameOnlineState extends State<WhoAmIGameOnline> {
               ? 'جهز اللعبة لشلتك بذكاء!' 
               : 'بانتظار المضيف يضبط الشخصيات...',
             textAlign: TextAlign.center,
-            style: GoogleFonts.cairo(fontSize: 16, color: Colors.white54),
+            style: flatCairo(fontSize: 16, color: Colors.white54),
           ),
           const SizedBox(height: 40),
           if (widget.isHost) ...[
@@ -386,7 +387,7 @@ class _WhoAmIGameOnlineState extends State<WhoAmIGameOnline> {
                         borderRadius: BorderRadius.circular(20),
                         border: Border.all(color: isSelected ? Colors.amberAccent : Colors.white10),
                       ),
-                      child: Text(cat, style: GoogleFonts.cairo(color: isSelected ? Colors.amberAccent : Colors.white38, fontSize: 13, fontWeight: isSelected ? FontWeight.bold : FontWeight.normal)),
+                      child: Text(cat, style: flatCairo(color: isSelected ? Colors.amberAccent : Colors.white38, fontSize: 13, fontWeight: isSelected ? FontWeight.bold : FontWeight.normal)),
                     ),
                   );
                 }).toList(),
@@ -404,7 +405,7 @@ class _WhoAmIGameOnlineState extends State<WhoAmIGameOnline> {
                       borderRadius: BorderRadius.circular(35),
                       boxShadow: [const BoxShadow(color: Colors.black26, blurRadius: 10)],
                     ),
-                    child: Text('ابدأ التحدي 🕵️', style: GoogleFonts.cairo(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.black)),
+                    child: Text('ابدأ التحدي 🕵️', style: flatCairo(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.black)),
                   ),
                 ).animate().scale(),
           ],
@@ -444,7 +445,7 @@ class _WhoAmIGameOnlineState extends State<WhoAmIGameOnline> {
                 const SizedBox(width: 12),
                 Text(
                   isMyTurn ? 'أنت الشخصية المجهولة! 🤐' : 'خمن الشخصية: $subjectName',
-                  style: GoogleFonts.cairo(
+                  style: flatCairo(
                     fontSize: 16, 
                     fontWeight: FontWeight.bold, 
                     color: isMyTurn ? Colors.greenAccent : Colors.amberAccent,
@@ -484,7 +485,7 @@ class _WhoAmIGameOnlineState extends State<WhoAmIGameOnline> {
                   Text(
                     currentCard['name']?.toString() ?? '؟؟؟',
                     textAlign: TextAlign.center,
-                    style: GoogleFonts.cairo(
+                    style: flatCairo(
                       fontSize: 36,
                       fontWeight: FontWeight.bold,
                       color: Colors.amberAccent,
@@ -497,7 +498,7 @@ class _WhoAmIGameOnlineState extends State<WhoAmIGameOnline> {
                         ? '؟؟؟'
                         : (currentCard['name']?.toString() ?? '؟؟؟'),
                     textAlign: TextAlign.center,
-                    style: GoogleFonts.cairo(
+                    style: flatCairo(
                       fontSize: isMyTurn ? 54 : 30,
                       fontWeight: FontWeight.bold,
                       color: isMyTurn ? Colors.white.withValues(alpha: 0.05) : Colors.white,
@@ -528,7 +529,7 @@ class _WhoAmIGameOnlineState extends State<WhoAmIGameOnline> {
                         Expanded(
                           child: Text(
                             hints[i],
-                            style: GoogleFonts.cairo(color: Colors.white.withValues(alpha: 0.9), fontSize: 18, fontWeight: FontWeight.w600, height: 1.4),
+                            style: flatCairo(color: Colors.white.withValues(alpha: 0.9), fontSize: 18, fontWeight: FontWeight.w600, height: 1.4),
                           ),
                         ),
                       ],
@@ -539,7 +540,7 @@ class _WhoAmIGameOnlineState extends State<WhoAmIGameOnline> {
                 if (!_answered && _hintsRevealed == 0)
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 20),
-                    child: Text('المضيف سيكشف التلميحات تدريجياً...', style: GoogleFonts.cairo(color: Colors.white24, fontSize: 13)),
+                    child: Text('المضيف سيكشف التلميحات تدريجياً...', style: flatCairo(color: Colors.white24, fontSize: 13)),
                   ).animate(onPlay: (c)=>c.repeat()).shimmer(duration: 2.seconds),
               ],
             ),
@@ -590,7 +591,7 @@ class _WhoAmIGameOnlineState extends State<WhoAmIGameOnline> {
           ] else if (!isMyTurn)
             Container(
               padding: const EdgeInsets.all(15),
-              child: Text('المضيف يقود اللعبة الآن، انتظر التلميحات!', style: GoogleFonts.cairo(color: Colors.white24, fontSize: 12)),
+              child: Text('المضيف يقود اللعبة الآن، انتظر التلميحات!', style: flatCairo(color: Colors.white24, fontSize: 12)),
             ),
           
           const SizedBox(height: 60),
@@ -616,7 +617,7 @@ class _WhoAmIGameOnlineState extends State<WhoAmIGameOnline> {
       child: ElevatedButton.icon(
         onPressed: onPressed,
         icon: Icon(icon, color: Colors.black, size: 20),
-        label: Text(label, style: GoogleFonts.cairo(fontWeight: FontWeight.bold, color: Colors.black, fontSize: 16)),
+        label: Text(label, style: flatCairo(fontWeight: FontWeight.bold, color: Colors.black, fontSize: 16)),
         style: ElevatedButton.styleFrom(
           backgroundColor: color,
           disabledBackgroundColor: color.withValues(alpha: 0.15),

@@ -207,7 +207,7 @@ class _TicTacToeGameOnlineState extends State<TicTacToeGameOnline> {
                     ),
                     child: Text(
                       statusText,
-                      style: GoogleFonts.cairo(
+                      style: flatCairo(
                         fontSize: 24,
                         fontWeight: FontWeight.bold,
                         color: winner != null
@@ -348,7 +348,7 @@ class _TicTacToeGameOnlineState extends State<TicTacToeGameOnline> {
                             const SizedBox(width: 10),
                             Text(
                               'إعادة اللعب',
-                              style: GoogleFonts.cairo(
+                              style: flatCairo(
                                 fontSize: 18,
                                 fontWeight: FontWeight.bold,
                                 color: FlatColors.ink,
@@ -431,7 +431,7 @@ class _TicTacToeGameOnlineState extends State<TicTacToeGameOnline> {
         const SizedBox(height: 8),
         Text(
           name,
-          style: GoogleFonts.cairo(
+          style: flatCairo(
             color: FlatColors.ink,
             fontWeight: FontWeight.bold,
             fontSize: 14,

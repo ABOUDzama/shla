@@ -263,7 +263,7 @@ class _OddOneOutOnlineState extends State<OddOneOutOnline> {
         const SizedBox(height: 30),
         Text(
           'طلع الغريب',
-          style: GoogleFonts.cairo(
+          style: flatCairo(
             fontSize: 40,
             fontWeight: FontWeight.bold,
             color: FlatColors.ink,
@@ -273,7 +273,7 @@ class _OddOneOutOnlineState extends State<OddOneOutOnline> {
         const SizedBox(height: 10),
         Text(
           'ركز وطلع الصورة المختلفة! 🔍',
-          style: GoogleFonts.cairo(color: FlatColors.ink, fontSize: 16),
+          style: flatCairo(color: FlatColors.ink, fontSize: 16),
         ),
 
         const SizedBox(height: 50),
@@ -289,7 +289,7 @@ class _OddOneOutOnlineState extends State<OddOneOutOnline> {
               ),
               child: Text(
                 'ابدأ اللعبة 🚀',
-                style: GoogleFonts.cairo(
+                style: flatCairo(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
                   color: Colors.white,
@@ -306,7 +306,7 @@ class _OddOneOutOnlineState extends State<OddOneOutOnline> {
             ),
             child: Text(
               'بانتظار المضيف يبدأ... 💤',
-              style: GoogleFonts.cairo(color: FlatColors.ink, fontSize: 16),
+              style: flatCairo(color: FlatColors.ink, fontSize: 16),
             ),
           ),
       ],
@@ -340,7 +340,7 @@ class _OddOneOutOnlineState extends State<OddOneOutOnline> {
               const SizedBox(width: 10),
               Text(
                 '$timeLeft',
-                style: GoogleFonts.cairo(
+                style: flatCairo(
                   fontSize: 24,
                   fontWeight: FontWeight.bold,
                   color: timeLeft < 4 ? FlatColors.playerRed : const Color(0xFFC2410C),
@@ -385,7 +385,7 @@ class _OddOneOutOnlineState extends State<OddOneOutOnline> {
                   _timedOut
                       ? 'خلص الوقت! ⏰'
                       : (_isCorrect ? 'صح! 🎉' : 'غلط! 🙈'),
-                  style: GoogleFonts.cairo(
+                  style: flatCairo(
                     fontSize: 24,
                     fontWeight: FontWeight.bold,
                     color: _isCorrect && !_timedOut
@@ -397,7 +397,7 @@ class _OddOneOutOnlineState extends State<OddOneOutOnline> {
                 Text(
                   'الغريب هو: $_oddOne',
                   textAlign: TextAlign.center,
-                  style: GoogleFonts.cairo(
+                  style: flatCairo(
                     fontSize: 20,
                     fontWeight: FontWeight.bold,
                     color: FlatColors.ink,
@@ -408,7 +408,7 @@ class _OddOneOutOnlineState extends State<OddOneOutOnline> {
                   Text(
                     _reason,
                     textAlign: TextAlign.center,
-                    style: GoogleFonts.cairo(
+                    style: flatCairo(
                       fontSize: 15,
                       color: FlatColors.ink,
                     ),
@@ -432,7 +432,7 @@ class _OddOneOutOnlineState extends State<OddOneOutOnline> {
                 ),
                 child: Text(
                   'السؤال اللي بعده ➡️',
-                  style: GoogleFonts.cairo(
+                  style: flatCairo(
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
                     color: Colors.white,

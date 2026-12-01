@@ -128,7 +128,11 @@ class _MyAppState extends State<MyApp> {
           tertiary: FunkyColors.lime,
           surface: FunkyColors.card,
         ),
-        textTheme: GoogleFonts.cairoTextTheme(ThemeData.dark().textTheme),
+        // Material wraps every page body in its own DefaultTextStyle taken from
+        // this theme, which replaces the builder's one above. The emoji
+        // fallback has to live here so plain Text widgets inherit it.
+        textTheme: GoogleFonts.cairoTextTheme(ThemeData.dark().textTheme)
+            .apply(fontFamilyFallback: const ['Noto Color Emoji']),
         appBarTheme: AppBarTheme(
           backgroundColor: Colors.transparent,
           elevation: 0,

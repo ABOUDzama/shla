@@ -1,3 +1,4 @@
+import '../../theme/flat_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -257,14 +258,14 @@ class _GobbletGameOnlineState extends State<GobbletGameOnline> {
           winnerPlayer != null
               ? '🎉 مبروك اللاعب ${winnerPlayer == 1 ? "الأحمر" : "الأزرق"} فاز!'
               : 'تعادل!',
-          style: GoogleFonts.cairo(fontWeight: FontWeight.bold),
+          style: flatCairo(fontWeight: FontWeight.bold),
           textAlign: TextAlign.center,
         ),
         content: Text(
           _isSpectator
               ? 'انتهت الجولة — أنت كنت بتتفرج 👀'
               : 'تحب تلعب دور تاني؟',
-          style: GoogleFonts.cairo(),
+          style: flatCairo(),
           textAlign: TextAlign.center,
         ),
         actionsAlignment: MainAxisAlignment.center,
@@ -279,7 +280,7 @@ class _GobbletGameOnlineState extends State<GobbletGameOnline> {
               ),
               child: Text(
                 'حسناً',
-                style: GoogleFonts.cairo(fontWeight: FontWeight.bold),
+                style: flatCairo(fontWeight: FontWeight.bold),
               ),
             )
           else
@@ -298,7 +299,7 @@ class _GobbletGameOnlineState extends State<GobbletGameOnline> {
               ),
               child: Text(
                 'العب تاني',
-                style: GoogleFonts.cairo(fontWeight: FontWeight.bold),
+                style: flatCairo(fontWeight: FontWeight.bold),
               ),
             ),
         ],
@@ -362,7 +363,7 @@ class _GobbletGameOnlineState extends State<GobbletGameOnline> {
             isMe
                 ? 'إمداداتك (أنت)'
                 : 'إمدادات ${widget.opponentName ?? "الخصم"}',
-            style: GoogleFonts.cairo(
+            style: flatCairo(
               color: player == 1 ? Colors.redAccent : Colors.blueAccent,
               fontWeight: FontWeight.bold,
               fontSize: 16,
@@ -416,7 +417,7 @@ class _GobbletGameOnlineState extends State<GobbletGameOnline> {
                           ),
                           child: Text(
                             'x$count',
-                            style: GoogleFonts.cairo(
+                            style: flatCairo(
                               color: Colors.white70,
                               fontWeight: FontWeight.bold,
                               fontSize: 12,

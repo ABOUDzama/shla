@@ -1,3 +1,4 @@
+import '../../theme/flat_theme.dart';
 import 'package:flutter/material.dart';
 import 'dart:async';
 import 'package:google_fonts/google_fonts.dart';
@@ -482,7 +483,7 @@ class _PictionaryGameOnlineState extends State<PictionaryGameOnline> {
                     _gameStarted
                         ? 'الفئة: $_currentCategory'
                         : 'استعدوا للرسم!',
-                    style: GoogleFonts.cairo(
+                    style: flatCairo(
                       color: Colors.white54,
                       fontSize: 12,
                     ),
@@ -490,7 +491,7 @@ class _PictionaryGameOnlineState extends State<PictionaryGameOnline> {
                   if (_gameStarted && _isMyTurn)
                     Text(
                       'ارسم: $_currentWord',
-                      style: GoogleFonts.cairo(
+                      style: flatCairo(
                         color: Colors.cyanAccent,
                         fontWeight: FontWeight.bold,
                         fontSize: 24,
@@ -505,7 +506,7 @@ class _PictionaryGameOnlineState extends State<PictionaryGameOnline> {
                   if (_gameStarted && !_isMyTurn)
                     Text(
                       'خمّن الآن...',
-                      style: GoogleFonts.cairo(
+                      style: flatCairo(
                         color: Colors.pinkAccent,
                         fontWeight: FontWeight.bold,
                         fontSize: 24,
@@ -577,7 +578,7 @@ class _PictionaryGameOnlineState extends State<PictionaryGameOnline> {
                         const SizedBox(width: 8),
                         Text(
                           pName,
-                          style: GoogleFonts.cairo(
+                          style: flatCairo(
                             color: isMe ? Colors.blueAccent : Colors.white60,
                             fontSize: 12,
                           ),
@@ -764,13 +765,13 @@ class _PictionaryGameOnlineState extends State<PictionaryGameOnline> {
               ),
               child: TextField(
                 controller: _guessCtrl,
-                style: GoogleFonts.cairo(
+                style: flatCairo(
                   color: Colors.white,
                   fontWeight: FontWeight.bold,
                 ),
                 decoration: InputDecoration(
                   hintText: 'وش تتوقع الرسمة؟...',
-                  hintStyle: GoogleFonts.cairo(color: Colors.white38),
+                  hintStyle: flatCairo(color: Colors.white38),
                   filled: true,
                   fillColor: Colors.white.withValues(alpha: 0.05),
                   contentPadding: const EdgeInsets.symmetric(
@@ -826,7 +827,7 @@ class _PictionaryGameOnlineState extends State<PictionaryGameOnline> {
         children: [
           Text(
             'اختر الفئات المفضلة:',
-            style: GoogleFonts.cairo(color: Colors.white60, fontSize: 14),
+            style: flatCairo(color: Colors.white60, fontSize: 14),
           ),
           const SizedBox(height: 15),
           Wrap(
@@ -865,7 +866,7 @@ class _PictionaryGameOnlineState extends State<PictionaryGameOnline> {
                   ),
                   child: Text(
                     cat,
-                    style: GoogleFonts.cairo(
+                    style: flatCairo(
                       color: sel ? Colors.blueAccent : Colors.white60,
                       fontSize: 13,
                       fontWeight: sel ? FontWeight.bold : FontWeight.normal,
@@ -900,7 +901,7 @@ class _PictionaryGameOnlineState extends State<PictionaryGameOnline> {
                 ),
                 child: Text(
                   'ابدأ الرسم 🚀',
-                  style: GoogleFonts.cairo(
+                  style: flatCairo(
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
                     color: Colors.black,

@@ -296,7 +296,7 @@ class _WordChainGameOnlineState extends State<WordChainGameOnline>
         Text(
           'تحدي التعريف',
           textAlign: TextAlign.center,
-          style: GoogleFonts.cairo(
+          style: flatCairo(
             fontSize: 38,
             fontWeight: FontWeight.bold,
             color: FlatColors.ink,
@@ -306,7 +306,7 @@ class _WordChainGameOnlineState extends State<WordChainGameOnline>
         const SizedBox(height: 10),
         Text(
           'اشرح الكلمة بدون ما تنطقها! 🗣️',
-          style: GoogleFonts.cairo(color: FlatColors.ink, fontSize: 16),
+          style: flatCairo(color: FlatColors.ink, fontSize: 16),
         ),
 
         const SizedBox(height: 40),
@@ -328,7 +328,7 @@ class _WordChainGameOnlineState extends State<WordChainGameOnline>
                 const SizedBox(width: 10),
                 Text(
                   'النتيجة الأخيرة: $_scoreCount ✅',
-                  style: GoogleFonts.cairo(
+                  style: flatCairo(
                     fontSize: 20,
                     fontWeight: FontWeight.bold,
                     color: const Color(0xFFB45309),
@@ -352,7 +352,7 @@ class _WordChainGameOnlineState extends State<WordChainGameOnline>
                 ? 'أنت اللي هتشرح الحين! 🎤'
                 : 'اللي هيشرح الحين: $pName 👋',
             textAlign: TextAlign.center,
-            style: GoogleFonts.cairo(
+            style: flatCairo(
               fontSize: 18,
               color: const Color(0xFF0F766E),
               fontWeight: FontWeight.bold,
@@ -378,7 +378,7 @@ class _WordChainGameOnlineState extends State<WordChainGameOnline>
                     ),
                     child: Text(
                       'ابدأ الجولة 🚀',
-                      style: GoogleFonts.cairo(
+                      style: flatCairo(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
                         color: Colors.black,
@@ -389,7 +389,7 @@ class _WordChainGameOnlineState extends State<WordChainGameOnline>
         else
           Text(
             'بانتظار المضيف يبدأ الغرفة...',
-            style: GoogleFonts.cairo(color: FlatColors.border, fontSize: 16),
+            style: flatCairo(color: FlatColors.border, fontSize: 16),
           ),
 
         if (widget.isHost && _roundPlayed)
@@ -409,7 +409,7 @@ class _WordChainGameOnlineState extends State<WordChainGameOnline>
                 ),
                 child: Text(
                   'اللاعب التالي ➡️',
-                  style: GoogleFonts.cairo(
+                  style: flatCairo(
                     color: FlatColors.ink,
                     fontWeight: FontWeight.bold,
                   ),
@@ -462,7 +462,7 @@ class _WordChainGameOnlineState extends State<WordChainGameOnline>
           ),
           child: Text(
             isMyTurn ? 'اشرح هذي الكلمة 🗣️' : 'خمّن الكلمة من شرح: $pName 👂',
-            style: GoogleFonts.cairo(
+            style: flatCairo(
               fontSize: 16,
               fontWeight: FontWeight.bold,
               color: FlatColors.ink,
@@ -496,7 +496,7 @@ class _WordChainGameOnlineState extends State<WordChainGameOnline>
                 Text(
                   currentWord,
                   textAlign: TextAlign.center,
-                  style: GoogleFonts.cairo(
+                  style: flatCairo(
                     fontSize: 48,
                     fontWeight: FontWeight.bold,
                     color: FlatColors.ink,
@@ -509,7 +509,7 @@ class _WordChainGameOnlineState extends State<WordChainGameOnline>
                 ),
                 Text(
                   'قـرّب لهم المعنى:',
-                  style: GoogleFonts.cairo(
+                  style: flatCairo(
                     color: FlatColors.ink,
                     fontSize: 13,
 
@@ -519,7 +519,7 @@ class _WordChainGameOnlineState extends State<WordChainGameOnline>
                 Text(
                   _currentDefinition,
                   textAlign: TextAlign.center,
-                  style: GoogleFonts.cairo(
+                  style: flatCairo(
                     fontSize: 20,
                     color: const Color(0xFF0F766E),
                     height: 1.4,
@@ -543,7 +543,7 @@ class _WordChainGameOnlineState extends State<WordChainGameOnline>
                 Text(
                   'اسمع الشرح بتركيز وحاول تحزر الكلمة!',
                   textAlign: TextAlign.center,
-                  style: GoogleFonts.cairo(
+                  style: flatCairo(
                     fontSize: 22,
                     color: FlatColors.ink,
                     fontWeight: FontWeight.bold,
@@ -589,7 +589,7 @@ class _WordChainGameOnlineState extends State<WordChainGameOnline>
               ),
               child: Text(
                 'العودة للمنصة 🏠',
-                style: GoogleFonts.cairo(
+                style: flatCairo(
                   color: FlatColors.ink,
                   fontWeight: FontWeight.bold,
                 ),
@@ -625,7 +625,7 @@ class _WordChainGameOnlineState extends State<WordChainGameOnline>
               const SizedBox(width: 8),
               Text(
                 label,
-                style: GoogleFonts.cairo(
+                style: flatCairo(
                   fontSize: 12,
                   color: color.withValues(alpha: 0.6),
                 ),
@@ -635,7 +635,7 @@ class _WordChainGameOnlineState extends State<WordChainGameOnline>
           const SizedBox(height: 5),
           Text(
             value,
-            style: GoogleFonts.cairo(
+            style: flatCairo(
               fontSize: 26,
               fontWeight: FontWeight.bold,
               color: color,
@@ -673,7 +673,7 @@ class _WordChainGameOnlineState extends State<WordChainGameOnline>
         ),
         child: Text(
           label,
-          style: GoogleFonts.cairo(
+          style: flatCairo(
             fontWeight: FontWeight.bold,
             fontSize: 18,
             color: textColor,

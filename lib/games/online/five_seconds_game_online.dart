@@ -1,3 +1,4 @@
+import '../../theme/flat_theme.dart';
 import 'package:flutter/material.dart';
 import 'dart:async';
 import 'package:google_fonts/google_fonts.dart';
@@ -240,7 +241,7 @@ class _FiveSecondsGameOnlineState extends State<FiveSecondsGameOnline>
         const SizedBox(height: 30),
         Text(
           'خمس ثواني',
-          style: GoogleFonts.cairo(
+          style: flatCairo(
             fontSize: 40,
             fontWeight: FontWeight.bold,
             color: Colors.white,
@@ -250,7 +251,7 @@ class _FiveSecondsGameOnlineState extends State<FiveSecondsGameOnline>
         const SizedBox(height: 10),
         Text(
           'أسرع تحدي في العالم! 🚀',
-          style: GoogleFonts.cairo(color: Colors.white54, fontSize: 16),
+          style: flatCairo(color: Colors.white54, fontSize: 16),
         ),
 
         const SizedBox(height: 40),
@@ -266,7 +267,7 @@ class _FiveSecondsGameOnlineState extends State<FiveSecondsGameOnline>
           ),
           child: Text(
             isHisTurn ? 'دورك الحين! استعد 🔥' : 'الدور على: $pName 👋',
-            style: GoogleFonts.cairo(
+            style: flatCairo(
               fontSize: 20,
               color: Colors.amberAccent,
               fontWeight: FontWeight.bold,
@@ -297,7 +298,7 @@ class _FiveSecondsGameOnlineState extends State<FiveSecondsGameOnline>
                     ),
                     child: Text(
                       'ابدأ السؤال 🚀',
-                      style: GoogleFonts.cairo(
+                      style: flatCairo(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
                         color: Colors.white,
@@ -308,7 +309,7 @@ class _FiveSecondsGameOnlineState extends State<FiveSecondsGameOnline>
         else
           Text(
             'بانتظار المضيف يبدأ الغرفة...',
-            style: GoogleFonts.cairo(color: Colors.white24, fontSize: 16),
+            style: flatCairo(color: Colors.white24, fontSize: 16),
           ),
       ],
     );
@@ -340,7 +341,7 @@ class _FiveSecondsGameOnlineState extends State<FiveSecondsGameOnline>
               ),
               child: Text(
                 isMyTurn ? 'جاوب بسرعة! 🗣️' : 'بانتظار إجابة: $pName 🤫',
-                style: GoogleFonts.cairo(
+                style: flatCairo(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
                   color: isMyTurn ? Colors.pinkAccent : Colors.white70,
@@ -375,7 +376,7 @@ class _FiveSecondsGameOnlineState extends State<FiveSecondsGameOnline>
           child: Center(
             child: Text(
               '$timeLeft',
-              style: GoogleFonts.cairo(
+              style: flatCairo(
                 fontSize: 80,
                 fontWeight: FontWeight.bold,
                 color: Colors.white,
@@ -412,7 +413,7 @@ class _FiveSecondsGameOnlineState extends State<FiveSecondsGameOnline>
               Text(
                 currentQuestion,
                 textAlign: TextAlign.center,
-                style: GoogleFonts.cairo(
+                style: flatCairo(
                   fontSize: 28,
                   fontWeight: FontWeight.bold,
                   color: Colors.white,
@@ -426,13 +427,13 @@ class _FiveSecondsGameOnlineState extends State<FiveSecondsGameOnline>
                 ),
                 Text(
                   '💡 أمثلة للإجابة:',
-                  style: GoogleFonts.cairo(color: Colors.white38, fontSize: 13),
+                  style: flatCairo(color: Colors.white38, fontSize: 13),
                 ),
                 const SizedBox(height: 12),
                 Text(
                   suggestedAnswer,
                   textAlign: TextAlign.center,
-                  style: GoogleFonts.cairo(
+                  style: flatCairo(
                     fontSize: 20,
                     color: Colors.amberAccent.withValues(alpha: 0.9),
                     fontWeight: FontWeight.bold,
@@ -460,7 +461,7 @@ class _FiveSecondsGameOnlineState extends State<FiveSecondsGameOnline>
                 children: [
                   Text(
                     'السؤال التالي ➡️',
-                    style: GoogleFonts.cairo(
+                    style: flatCairo(
                       fontWeight: FontWeight.bold,
                       fontSize: 18,
                       color: Colors.white,

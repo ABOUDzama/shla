@@ -1,3 +1,4 @@
+import '../../theme/flat_theme.dart';
 import 'package:flutter/material.dart';
 import 'dart:async';
 import 'dart:math';
@@ -219,7 +220,7 @@ class _CharadesGameOnlineState extends State<CharadesGameOnline> {
                     ),
                     child: Text(
                       'بانتظار المضيف يبدأ الغرفة... 💤',
-                      style: GoogleFonts.cairo(
+                      style: flatCairo(
                         color: Colors.white38,
                         fontSize: 16,
                       ),
@@ -252,7 +253,7 @@ class _CharadesGameOnlineState extends State<CharadesGameOnline> {
           const SizedBox(width: 10),
           Text(
             '$_secondsLeft ثانية',
-            style: GoogleFonts.cairo(
+            style: flatCairo(
               fontSize: 22,
               fontWeight: FontWeight.bold,
               color: color,
@@ -292,7 +293,7 @@ class _CharadesGameOnlineState extends State<CharadesGameOnline> {
             ),
             child: Text(
               _currentCategory?.split(' ').last ?? '---',
-              style: GoogleFonts.cairo(
+              style: flatCairo(
                 color: Colors.white54,
                 fontSize: 13,
                 fontWeight: FontWeight.bold,
@@ -313,7 +314,7 @@ class _CharadesGameOnlineState extends State<CharadesGameOnline> {
             Text(
                   _currentWord ?? '---',
                   textAlign: TextAlign.center,
-                  style: GoogleFonts.cairo(
+                  style: flatCairo(
                     fontSize: 42,
                     fontWeight: FontWeight.bold,
                     color: Colors.white,
@@ -327,7 +328,7 @@ class _CharadesGameOnlineState extends State<CharadesGameOnline> {
           else if (_gameActive)
             Text(
               'جاري التمثيل... 🤫',
-              style: GoogleFonts.cairo(
+              style: flatCairo(
                 color: Colors.indigoAccent,
                 fontSize: 26,
                 fontWeight: FontWeight.bold,
@@ -337,7 +338,7 @@ class _CharadesGameOnlineState extends State<CharadesGameOnline> {
             Text(
               _statusText,
               textAlign: TextAlign.center,
-              style: GoogleFonts.cairo(
+              style: flatCairo(
                 fontSize: 22,
                 fontWeight: FontWeight.bold,
                 color: _correctCount > 0
@@ -399,7 +400,7 @@ class _CharadesGameOnlineState extends State<CharadesGameOnline> {
         ),
         child: Text(
           label,
-          style: GoogleFonts.cairo(
+          style: flatCairo(
             fontWeight: FontWeight.bold,
             fontSize: 18,
             color: textColor,
@@ -427,7 +428,7 @@ class _CharadesGameOnlineState extends State<CharadesGameOnline> {
                 const SizedBox(width: 10),
                 Text(
                   'النتيجة: $_correctCount ✅',
-                  style: GoogleFonts.cairo(
+                  style: flatCairo(
                     fontSize: 22,
                     fontWeight: FontWeight.bold,
                     color: Colors.amberAccent,
@@ -451,7 +452,7 @@ class _CharadesGameOnlineState extends State<CharadesGameOnline> {
             ),
             child: Text(
               'ابدأ الغرفة 🚀',
-              style: GoogleFonts.cairo(
+              style: flatCairo(
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
                 color: Colors.white,

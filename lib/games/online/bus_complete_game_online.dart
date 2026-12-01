@@ -1,3 +1,4 @@
+import '../../theme/flat_theme.dart';
 import 'dart:async';
 import 'dart:math';
 import 'package:flutter/material.dart';
@@ -253,11 +254,11 @@ class _BusCompleteGameOnlineState extends State<BusCompleteGameOnline> {
                   ? 'إنت الكابتن! هيتحسب لكل واحد 10 نقط للإجابة المختلفة و5 للمكررة.'
                   : 'مستنيين الكابتن يبدأ الجولة...',
               textAlign: TextAlign.center,
-              style: GoogleFonts.cairo(color: Colors.white70, fontSize: 15, height: 1.6),
+              style: flatCairo(color: Colors.white70, fontSize: 15, height: 1.6),
             ),
             const SizedBox(height: 16),
             if (widget.isHost) ...[
-              Text('عدد الجولات', style: GoogleFonts.cairo(color: Colors.white54, fontSize: 13)),
+              Text('عدد الجولات', style: flatCairo(color: Colors.white54, fontSize: 13)),
               const SizedBox(height: 6),
               SegmentedButton<int>(
                 segments: const [
@@ -271,7 +272,7 @@ class _BusCompleteGameOnlineState extends State<BusCompleteGameOnline> {
               ElevatedButton.icon(
                 onPressed: _hostStartRound,
                 icon: const Icon(Icons.play_arrow_rounded, size: 28),
-                label: Text('ابدأ الجولة 1 🚀', style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 16)),
+                label: Text('ابدأ الجولة 1 🚀', style: flatCairo(fontWeight: FontWeight.bold, fontSize: 16)),
               ),
             ] else
               const CircularProgressIndicator(color: Colors.orange),
@@ -293,15 +294,15 @@ class _BusCompleteGameOnlineState extends State<BusCompleteGameOnline> {
                 backgroundColor: Colors.orange,
                 radius: 26,
                 child: Text(_letter,
-                    style: GoogleFonts.cairo(color: Colors.white, fontSize: 26, fontWeight: FontWeight.w900)),
+                    style: flatCairo(color: Colors.white, fontSize: 26, fontWeight: FontWeight.w900)),
               ),
               const SizedBox(width: 12),
               Expanded(
                 child: Text('الجولة $_round / $_totalRounds',
-                    style: GoogleFonts.cairo(color: Colors.white70, fontSize: 15)),
+                    style: flatCairo(color: Colors.white70, fontSize: 15)),
               ),
               Text('$_timeLeft',
-                  style: GoogleFonts.cairo(
+                  style: flatCairo(
                       color: urgent ? Colors.redAccent : Colors.white,
                       fontSize: 24,
                       fontWeight: FontWeight.w900)),
@@ -324,11 +325,11 @@ class _BusCompleteGameOnlineState extends State<BusCompleteGameOnline> {
                   child: TextField(
                     controller: _ctrls[c],
                     textAlign: TextAlign.right,
-                    style: GoogleFonts.cairo(color: Colors.white, fontSize: 17),
+                    style: flatCairo(color: Colors.white, fontSize: 17),
                     textInputAction: TextInputAction.next,
                     decoration: InputDecoration(
                       labelText: c,
-                      labelStyle: GoogleFonts.cairo(color: Colors.orange.shade200),
+                      labelStyle: flatCairo(color: Colors.orange.shade200),
                       filled: true,
                       fillColor: Colors.white.withValues(alpha: 0.07),
                       border: OutlineInputBorder(
@@ -352,7 +353,7 @@ class _BusCompleteGameOnlineState extends State<BusCompleteGameOnline> {
             child: ElevatedButton.icon(
               onPressed: () => _submitAnswers(),
               icon: const Icon(Icons.send),
-              label: Text('خلصت! ✅', style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 16)),
+              label: Text('خلصت! ✅', style: flatCairo(fontWeight: FontWeight.bold, fontSize: 16)),
             ),
           ),
         ),
@@ -371,14 +372,14 @@ class _BusCompleteGameOnlineState extends State<BusCompleteGameOnline> {
           const SizedBox(height: 12),
           Text(
             'إجابتك وصلت! $done / $total خلصوا',
-            style: GoogleFonts.cairo(color: Colors.white70, fontSize: 17),
+            style: flatCairo(color: Colors.white70, fontSize: 17),
           ),
           const SizedBox(height: 20),
           if (widget.isHost)
             ElevatedButton.icon(
               onPressed: _hostEndRound,
               icon: const Icon(Icons.flag),
-              label: Text('قفل الجولة', style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
+              label: Text('قفل الجولة', style: flatCairo(fontWeight: FontWeight.bold)),
             ),
         ],
       ),
@@ -394,16 +395,16 @@ class _BusCompleteGameOnlineState extends State<BusCompleteGameOnline> {
       child: Column(
         children: [
           Text('نتايج جولة "$_letter"',
-              style: GoogleFonts.cairo(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w900)),
+              style: flatCairo(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w900)),
           const SizedBox(height: 12),
           for (final cat in _categories) _categoryResult(cat, names),
           const SizedBox(height: 12),
           for (final p in sorted)
             ListTile(
               dense: true,
-              title: Text(p, style: GoogleFonts.cairo(color: Colors.white, fontWeight: FontWeight.bold)),
+              title: Text(p, style: flatCairo(color: Colors.white, fontWeight: FontWeight.bold)),
               trailing: Text('+${_lastRoundScores[p] ?? 0}  (المجموع: ${_totals[p] ?? 0})',
-                  style: GoogleFonts.cairo(color: Colors.greenAccent, fontSize: 13)),
+                  style: flatCairo(color: Colors.greenAccent, fontSize: 13)),
             ),
           const SizedBox(height: 10),
           if (widget.isHost)
@@ -414,12 +415,12 @@ class _BusCompleteGameOnlineState extends State<BusCompleteGameOnline> {
                 icon: Icon(_round >= _totalRounds ? Icons.emoji_events : Icons.skip_next),
                 label: Text(
                   _round >= _totalRounds ? 'النتيجة النهائية 🏆' : 'الجولة الجاية ▶️',
-                  style: GoogleFonts.cairo(fontWeight: FontWeight.bold),
+                  style: flatCairo(fontWeight: FontWeight.bold),
                 ),
               ),
             )
           else
-            Text('مستنيين الكابتن...', style: GoogleFonts.cairo(color: Colors.white38, fontSize: 13)),
+            Text('مستنيين الكابتن...', style: flatCairo(color: Colors.white38, fontSize: 13)),
         ],
       ),
     );
@@ -446,7 +447,7 @@ class _BusCompleteGameOnlineState extends State<BusCompleteGameOnline> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(cat, style: GoogleFonts.cairo(color: Colors.orangeAccent, fontWeight: FontWeight.bold)),
+          Text(cat, style: flatCairo(color: Colors.orangeAccent, fontWeight: FontWeight.bold)),
           const SizedBox(height: 4),
           for (final p in names)
             Builder(builder: (_) {
@@ -459,12 +460,12 @@ class _BusCompleteGameOnlineState extends State<BusCompleteGameOnline> {
                 children: [
                   SizedBox(
                     width: 90,
-                    child: Text(p, style: GoogleFonts.cairo(color: Colors.white70, fontSize: 12), overflow: TextOverflow.ellipsis),
+                    child: Text(p, style: flatCairo(color: Colors.white70, fontSize: 12), overflow: TextOverflow.ellipsis),
                   ),
                   Expanded(
                     child: Text(
                       raw.isEmpty ? '—' : raw,
-                      style: GoogleFonts.cairo(
+                      style: flatCairo(
                         color: valid ? Colors.white : Colors.red.shade300,
                         fontSize: 13,
                         decoration: valid ? null : TextDecoration.lineThrough,
@@ -472,7 +473,7 @@ class _BusCompleteGameOnlineState extends State<BusCompleteGameOnline> {
                     ),
                   ),
                   Text('+$pts',
-                      style: GoogleFonts.cairo(
+                      style: flatCairo(
                         color: pts == 10 ? Colors.greenAccent : (pts == 5 ? Colors.amber : Colors.white38),
                         fontSize: 12,
                         fontWeight: FontWeight.bold,
@@ -500,23 +501,23 @@ class _BusCompleteGameOnlineState extends State<BusCompleteGameOnline> {
             const SizedBox(height: 10),
             Text(
               names.isEmpty ? 'خلصت اللعبة!' : 'الكابتن: ${names.first}!',
-              style: GoogleFonts.cairo(color: Colors.amber, fontSize: 22, fontWeight: FontWeight.w900),
+              style: flatCairo(color: Colors.amber, fontSize: 22, fontWeight: FontWeight.w900),
             ),
             const SizedBox(height: 20),
             for (int i = 0; i < names.length; i++)
               ListTile(
                 leading: Text(i < 3 ? medals[i] : '${i + 1}', style: const TextStyle(fontSize: 20)),
                 title: Text(names[i],
-                    style: GoogleFonts.cairo(
+                    style: flatCairo(
                         color: Colors.white,
                         fontWeight: names[i] == widget.playerName ? FontWeight.w900 : FontWeight.normal)),
-                trailing: Text('${_totals[names[i]]} نقطة', style: GoogleFonts.cairo(color: Colors.white70)),
+                trailing: Text('${_totals[names[i]]} نقطة', style: flatCairo(color: Colors.white70)),
               ),
             const SizedBox(height: 16),
             ElevatedButton.icon(
               onPressed: () => Navigator.pop(context),
               icon: const Icon(Icons.door_back_door_outlined),
-              label: Text('ارجع للغرفة', style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
+              label: Text('ارجع للغرفة', style: flatCairo(fontWeight: FontWeight.bold)),
             ),
           ],
         ),

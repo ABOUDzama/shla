@@ -1,3 +1,4 @@
+import '../../theme/flat_theme.dart';
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -252,7 +253,7 @@ class _MostLikelyGameOnlineState extends State<MostLikelyGameOnline> {
               child: Text(
                 _prompt,
                 textAlign: TextAlign.center,
-                style: GoogleFonts.cairo(
+                style: flatCairo(
                   fontSize: 23,
                   fontWeight: FontWeight.w900,
                   color: Colors.white,

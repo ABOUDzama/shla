@@ -1,3 +1,4 @@
+import '../../theme/flat_theme.dart';
 import 'package:flutter/material.dart';
 import 'dart:async';
 import 'dart:math';
@@ -188,13 +189,13 @@ class _MultiTouchScreenOnlineState extends State<MultiTouchScreenOnline> {
                         ),
                         child: Text(
                           'الكل يحط صباعه! 👆', 
-                          style: GoogleFonts.cairo(color: Colors.white70, fontSize: 20, fontWeight: FontWeight.bold)
+                          style: flatCairo(color: Colors.white70, fontSize: 20, fontWeight: FontWeight.bold)
                         ),
                       ).animate(onPlay: (c)=>c.repeat()).shimmer(duration: 2.seconds),
                     
                     if (isSelecting) 
                       Text('$_countdown', 
-                        style: GoogleFonts.cairo(
+                        style: flatCairo(
                           fontSize: 120, 
                           fontWeight: FontWeight.bold, 
                           color: Colors.white,
@@ -208,7 +209,7 @@ class _MultiTouchScreenOnlineState extends State<MultiTouchScreenOnline> {
                     const SizedBox(height: 20),
                     Text(
                       'الموجودين: ${touches.length}', 
-                      style: GoogleFonts.cairo(color: Colors.white38, fontSize: 16)
+                      style: flatCairo(color: Colors.white38, fontSize: 16)
                     ),
 
                     if (widget.isHost && !isSelecting && !showResult && touches.length >= 2)
@@ -222,7 +223,7 @@ class _MultiTouchScreenOnlineState extends State<MultiTouchScreenOnline> {
                             padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 15),
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
                           ),
-                          child: Text('ابدأ الغرفة 🚀', style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
+                          child: Text('ابدأ الغرفة 🚀', style: flatCairo(fontWeight: FontWeight.bold)),
                         ),
                       ).animate().fadeIn().scale(),
 
@@ -232,7 +233,7 @@ class _MultiTouchScreenOnlineState extends State<MultiTouchScreenOnline> {
                         child: TextButton.icon(
                           onPressed: _emitReset,
                           icon: const Icon(Icons.refresh_rounded),
-                          label: Text('إعادة تعيين', style: GoogleFonts.cairo(color: Colors.white70)),
+                          label: Text('إعادة تعيين', style: flatCairo(color: Colors.white70)),
                         ),
                       ),
                   ],

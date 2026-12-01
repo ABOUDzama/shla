@@ -253,7 +253,7 @@ class _FirstLetterGameOnlineState extends State<FirstLetterGameOnline>
                 ),
                 child: Text(
                   'بانتظار المضيف يبدأ... 💤',
-                  style: GoogleFonts.cairo(color: FlatColors.ink, fontSize: 18),
+                  style: flatCairo(color: FlatColors.ink, fontSize: 18),
                 ),
               ),
             const SizedBox(height: 16),
@@ -277,7 +277,7 @@ class _FirstLetterGameOnlineState extends State<FirstLetterGameOnline>
       ),
       child: Text(
         '$_secondsLeft',
-        style: GoogleFonts.cairo(
+        style: flatCairo(
           fontSize: 40,
           fontWeight: FontWeight.bold,
           color: color,
@@ -307,7 +307,7 @@ class _FirstLetterGameOnlineState extends State<FirstLetterGameOnline>
             ),
             child: Text(
               _currentCategory ?? 'استعد للجولة!',
-              style: GoogleFonts.cairo(
+              style: flatCairo(
                 fontSize: 20,
                 color: Colors.deepOrangeAccent,
                 fontWeight: FontWeight.bold,
@@ -323,7 +323,7 @@ class _FirstLetterGameOnlineState extends State<FirstLetterGameOnline>
                 ),
                 child: Text(
                   _currentLetter ?? '؟',
-                  style: GoogleFonts.cairo(
+                  style: flatCairo(
                     fontSize: 120,
                     fontWeight: FontWeight.bold,
                     color: FlatColors.ink,
@@ -336,7 +336,7 @@ class _FirstLetterGameOnlineState extends State<FirstLetterGameOnline>
           Text(
             _statusText,
             textAlign: TextAlign.center,
-            style: GoogleFonts.cairo(
+            style: flatCairo(
               fontSize: 22,
               fontWeight: FontWeight.bold,
               color: FlatColors.ink,
@@ -396,7 +396,7 @@ class _FirstLetterGameOnlineState extends State<FirstLetterGameOnline>
         ),
         child: Text(
           label,
-          style: GoogleFonts.cairo(
+          style: flatCairo(
             fontWeight: FontWeight.bold,
             fontSize: 18,
             color: textColor,
@@ -440,7 +440,7 @@ class _FirstLetterGameOnlineState extends State<FirstLetterGameOnline>
                           ? 'ابدأ كرت جديد 🚀'
                           : 'الجولة التالية ➡️',
                       maxLines: 1,
-                      style: GoogleFonts.cairo(
+                      style: flatCairo(
                         fontWeight: FontWeight.bold,
                         fontSize: 18,
                         color: Colors.white,

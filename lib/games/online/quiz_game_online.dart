@@ -1,3 +1,4 @@
+import '../../theme/flat_theme.dart';
 import 'package:flutter/material.dart';
 import 'dart:async';
 import 'package:google_fonts/google_fonts.dart';
@@ -357,7 +358,7 @@ class _QuizGameOnlineState extends State<QuizGameOnline> {
             const SizedBox(height: 30),
             Text(
               widget.isHost ? 'اختر فئات الأسئلة:' : 'بانتظار المضيف...',
-              style: GoogleFonts.cairo(
+              style: flatCairo(
                 fontSize: 24,
                 fontWeight: FontWeight.bold,
                 color: Colors.white,
@@ -400,7 +401,7 @@ class _QuizGameOnlineState extends State<QuizGameOnline> {
                     ),
                     child: Text(
                       cat,
-                      style: GoogleFonts.cairo(
+                      style: flatCairo(
                         color: isSelected ? Colors.white : Colors.white60,
                         fontWeight: isSelected
                             ? FontWeight.bold
@@ -434,7 +435,7 @@ class _QuizGameOnlineState extends State<QuizGameOnline> {
                   ),
                   child: Text(
                     'ابدأ التحدي 🚀',
-                    style: GoogleFonts.cairo(
+                    style: flatCairo(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
                       color: Colors.white,
@@ -445,7 +446,7 @@ class _QuizGameOnlineState extends State<QuizGameOnline> {
             else
               Text(
                 'بانتظار المضيف يبدأ... 💤',
-                style: GoogleFonts.cairo(color: Colors.white38, fontSize: 18),
+                style: flatCairo(color: Colors.white38, fontSize: 18),
               ),
           ],
         ),
@@ -503,7 +504,7 @@ class _QuizGameOnlineState extends State<QuizGameOnline> {
           Text(
             _currentQuestion?['question'] ?? 'السؤال قادم...',
             textAlign: TextAlign.center,
-            style: GoogleFonts.cairo(
+            style: flatCairo(
               fontSize: 24,
               fontWeight: FontWeight.bold,
               color: Colors.white,
@@ -530,7 +531,7 @@ class _QuizGameOnlineState extends State<QuizGameOnline> {
                       children: [
                         Text(
                           'الإجابة الصحيحة:',
-                          style: GoogleFonts.cairo(
+                          style: flatCairo(
                             color: Colors.greenAccent,
                             fontSize: 12,
                             fontWeight: FontWeight.bold,
@@ -539,7 +540,7 @@ class _QuizGameOnlineState extends State<QuizGameOnline> {
                         const SizedBox(height: 5),
                         Text(
                           _currentQuestion?['answer'] ?? '',
-                          style: GoogleFonts.cairo(
+                          style: flatCairo(
                             fontSize: 22,
                             fontWeight: FontWeight.bold,
                             color: Colors.greenAccent,
@@ -552,7 +553,7 @@ class _QuizGameOnlineState extends State<QuizGameOnline> {
                     padding: const EdgeInsets.all(20),
                     child: Text(
                       'الإجابة مخفية ✨',
-                      style: GoogleFonts.cairo(
+                      style: flatCairo(
                         color: Colors.white24,
                         fontStyle: FontStyle.italic,
                         fontSize: 16,
@@ -587,7 +588,7 @@ class _QuizGameOnlineState extends State<QuizGameOnline> {
               const SizedBox(width: 15),
               Text(
                 'لوحة الصدارة',
-                style: GoogleFonts.cairo(
+                style: flatCairo(
                   color: Colors.white,
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
@@ -622,7 +623,7 @@ class _QuizGameOnlineState extends State<QuizGameOnline> {
                   Expanded(
                     child: Text(
                       e.key,
-                      style: GoogleFonts.cairo(
+                      style: flatCairo(
                         color: isMe ? Colors.blueAccent : Colors.white,
                         fontWeight: isMe ? FontWeight.bold : FontWeight.bold,
                         fontSize: 16,
@@ -644,7 +645,7 @@ class _QuizGameOnlineState extends State<QuizGameOnline> {
                       child: Center(
                         child: Text(
                           '${e.value}',
-                          style: GoogleFonts.cairo(
+                          style: flatCairo(
                             fontSize: 20,
                             fontWeight: FontWeight.bold,
                             color: Colors.amberAccent,
@@ -663,7 +664,7 @@ class _QuizGameOnlineState extends State<QuizGameOnline> {
                   ] else
                     Text(
                       '${e.value}',
-                      style: GoogleFonts.cairo(
+                      style: flatCairo(
                         fontSize: 20,
                         fontWeight: FontWeight.bold,
                         color: Colors.amberAccent,
@@ -706,7 +707,7 @@ class _QuizGameOnlineState extends State<QuizGameOnline> {
                 child: Center(
                   child: Text(
                     'اكشف الإجابة ✨',
-                    style: GoogleFonts.cairo(
+                    style: flatCairo(
                       fontWeight: FontWeight.bold,
                       color: _showAnswer ? Colors.white24 : Colors.orangeAccent,
                     ),
@@ -730,7 +731,7 @@ class _QuizGameOnlineState extends State<QuizGameOnline> {
                 child: Center(
                   child: Text(
                     'السؤال التالي ➡️',
-                    style: GoogleFonts.cairo(
+                    style: flatCairo(
                       fontWeight: FontWeight.bold,
                       color: Colors.white,
                     ),

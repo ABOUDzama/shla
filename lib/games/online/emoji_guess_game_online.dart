@@ -1,3 +1,4 @@
+import '../../theme/flat_theme.dart';
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -350,7 +351,7 @@ class _EmojiGuessGameOnlineState extends State<EmojiGuessGameOnline> {
             const SizedBox(height: 12),
             Text(
               _answer,
-              style: GoogleFonts.cairo(
+              style: flatCairo(
                 fontSize: 30,
                 fontWeight: FontWeight.w900,
                 color: FunkyColors.mint,

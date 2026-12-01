@@ -1,3 +1,4 @@
+import '../../theme/flat_theme.dart';
 import 'package:flutter/material.dart';
 import 'dart:async';
 import 'dart:math';
@@ -257,7 +258,7 @@ class _OppositeDayOnlineState extends State<OppositeDayOnline>
         const SizedBox(height: 30),
         Text(
           'عكس العكاس',
-          style: GoogleFonts.cairo(
+          style: flatCairo(
             fontSize: 40,
             fontWeight: FontWeight.bold,
             color: Colors.white,
@@ -267,7 +268,7 @@ class _OppositeDayOnlineState extends State<OppositeDayOnline>
         const SizedBox(height: 10),
         Text(
           'جاوب بالعكس في 5 ثواني! 🔄',
-          style: GoogleFonts.cairo(color: Colors.white54, fontSize: 16),
+          style: flatCairo(color: Colors.white54, fontSize: 16),
         ),
 
         const SizedBox(height: 50),
@@ -283,7 +284,7 @@ class _OppositeDayOnlineState extends State<OppositeDayOnline>
           ),
           child: Text(
             isMe ? 'دورك الحين! اقلب الدنيا! 🙃' : 'المستهدف الآن: $pName 👋',
-            style: GoogleFonts.cairo(
+            style: flatCairo(
               fontSize: 18,
               color: Colors.orangeAccent,
               fontWeight: FontWeight.bold,
@@ -318,7 +319,7 @@ class _OppositeDayOnlineState extends State<OppositeDayOnline>
                     )
                   : Text(
                       'ابدأ السؤال 🚀',
-                      style: GoogleFonts.cairo(
+                      style: flatCairo(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
                         color: Colors.black,
@@ -329,7 +330,7 @@ class _OppositeDayOnlineState extends State<OppositeDayOnline>
         else
           Text(
             'بانتظار المضيف يبدأ... 💤',
-            style: GoogleFonts.cairo(color: Colors.white38, fontSize: 18),
+            style: flatCairo(color: Colors.white38, fontSize: 18),
           ),
 
         if (widget.isHost && _hasPlayed)
@@ -357,7 +358,7 @@ class _OppositeDayOnlineState extends State<OppositeDayOnline>
                     const SizedBox(width: 10),
                     Text(
                       'اللاعب التالي ➡️',
-                      style: GoogleFonts.cairo(
+                      style: flatCairo(
                         color: Colors.white,
                         fontWeight: FontWeight.bold,
                       ),
@@ -404,7 +405,7 @@ class _OppositeDayOnlineState extends State<OppositeDayOnline>
               child: Center(
                 child: Text(
                   '$_secondsLeft',
-                  style: GoogleFonts.cairo(
+                  style: flatCairo(
                     fontSize: 60,
                     fontWeight: FontWeight.bold,
                     color: _secondsLeft <= 2 ? Colors.redAccent : Colors.white,
@@ -445,7 +446,7 @@ class _OppositeDayOnlineState extends State<OppositeDayOnline>
               const SizedBox(height: 25),
               Text(
                 isMe ? 'جاوب بالعكس:' : 'اسمع إجابة $pName:',
-                style: GoogleFonts.cairo(
+                style: flatCairo(
                   color: Colors.white38,
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
@@ -455,7 +456,7 @@ class _OppositeDayOnlineState extends State<OppositeDayOnline>
               Text(
                 isMe ? currentQuestion : 'السؤال سري مع $pName 🤫',
                 textAlign: TextAlign.center,
-                style: GoogleFonts.cairo(
+                style: flatCairo(
                   fontSize: 26,
                   fontWeight: FontWeight.bold,
                   color: Colors.white,
@@ -512,7 +513,7 @@ class _OppositeDayOnlineState extends State<OppositeDayOnline>
                           const SizedBox(width: 10),
                           Text(
                             'اللاعب التالي ➡️',
-                            style: GoogleFonts.cairo(
+                            style: flatCairo(
                               color: Colors.white,
                               fontWeight: FontWeight.bold,
                             ),
@@ -540,7 +541,7 @@ class _OppositeDayOnlineState extends State<OppositeDayOnline>
         ),
         child: Text(
           label,
-          style: GoogleFonts.cairo(
+          style: flatCairo(
             color: color,
             fontWeight: FontWeight.bold,
             fontSize: 16,

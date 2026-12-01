@@ -1,3 +1,4 @@
+import '../../theme/flat_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -236,7 +237,7 @@ class _SeegaGameOnlineState extends State<SeegaGameOnline> {
                       children: [
                         Text(
                           isPlacementPhase ? 'مرحلة التوزيع' : 'مرحلة التحريك',
-                          style: GoogleFonts.cairo(
+                          style: flatCairo(
                             color: Colors.amberAccent,
                             fontWeight: FontWeight.bold,
                             fontSize: 22,
@@ -248,7 +249,7 @@ class _SeegaGameOnlineState extends State<SeegaGameOnline> {
                               ? 'حط حصواتك الـ 3 في الأماكن الفاضية'
                               : 'حرك حصواتك جنب بعض عشان تكسب',
                           textAlign: TextAlign.center,
-                          style: GoogleFonts.cairo(
+                          style: flatCairo(
                             fontSize: 14,
                             color: Colors.white54,
                             fontWeight: FontWeight.bold,
@@ -283,7 +284,7 @@ class _SeegaGameOnlineState extends State<SeegaGameOnline> {
                     ),
                     child: Text(
                       statusText,
-                      style: GoogleFonts.cairo(
+                      style: flatCairo(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
                         color: winner != null
@@ -411,7 +412,7 @@ class _SeegaGameOnlineState extends State<SeegaGameOnline> {
                         ),
                         child: Text(
                           'إعادة التحدي 🔄',
-                          style: GoogleFonts.cairo(
+                          style: flatCairo(
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
                             color: Colors.amberAccent,

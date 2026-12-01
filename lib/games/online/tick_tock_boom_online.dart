@@ -1,3 +1,4 @@
+import '../../theme/flat_theme.dart';
 import 'package:flutter/material.dart';
 import 'dart:async';
 import 'dart:math';
@@ -240,7 +241,7 @@ class _TickTockBoomOnlineState extends State<TickTockBoomOnline>
         const SizedBox(height: 30),
         Text(
           'قنبلة الحروف',
-          style: GoogleFonts.cairo(
+          style: flatCairo(
             fontSize: 38,
             fontWeight: FontWeight.bold,
             color: Colors.white,
@@ -250,7 +251,7 @@ class _TickTockBoomOnlineState extends State<TickTockBoomOnline>
         const SizedBox(height: 10),
         Text(
           'مرر القنبلة قبل ما تنفجر في وجهك! 🔥',
-          style: GoogleFonts.cairo(color: Colors.white54, fontSize: 16),
+          style: flatCairo(color: Colors.white54, fontSize: 16),
         ),
 
         const SizedBox(height: 50),
@@ -276,7 +277,7 @@ class _TickTockBoomOnlineState extends State<TickTockBoomOnline>
                     ),
                     child: Text(
                       'ابدأ الغرفة 🚀',
-                      style: GoogleFonts.cairo(
+                      style: flatCairo(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
                         color: Colors.black,
@@ -294,7 +295,7 @@ class _TickTockBoomOnlineState extends State<TickTockBoomOnline>
             ),
             child: Text(
               'بانتظار المضيف يجهّز القنبلة...',
-              style: GoogleFonts.cairo(color: Colors.white30, fontSize: 16),
+              style: flatCairo(color: Colors.white30, fontSize: 16),
             ),
           ),
       ],
@@ -337,7 +338,7 @@ class _TickTockBoomOnlineState extends State<TickTockBoomOnline>
                 isMyTurn
                     ? 'القنبلة معك! صرّفها بسرعة! 🧨'
                     : 'القنبلة عند: $pName 🕵️',
-                style: GoogleFonts.cairo(
+                style: flatCairo(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
                   color: isMyTurn ? Colors.redAccent : Colors.amberAccent,
@@ -352,7 +353,7 @@ class _TickTockBoomOnlineState extends State<TickTockBoomOnline>
 
         Text(
           currentCategory,
-          style: GoogleFonts.cairo(
+          style: flatCairo(
             fontSize: 22,
             color: Colors.white54,
             fontWeight: FontWeight.bold,
@@ -388,7 +389,7 @@ class _TickTockBoomOnlineState extends State<TickTockBoomOnline>
               child: Center(
                 child: Text(
                   currentLetter,
-                  style: GoogleFonts.cairo(
+                  style: flatCairo(
                     fontSize: 120,
                     fontWeight: FontWeight.bold,
                     color: Colors.white,
@@ -434,7 +435,7 @@ class _TickTockBoomOnlineState extends State<TickTockBoomOnline>
                     children: [
                       Text(
                         'مرر القنبلة! 🏃',
-                        style: GoogleFonts.cairo(
+                        style: flatCairo(
                           fontWeight: FontWeight.bold,
                           fontSize: 20,
                           color: Colors.black,
@@ -474,7 +475,7 @@ class _TickTockBoomOnlineState extends State<TickTockBoomOnline>
         const SizedBox(height: 30),
         Text(
           'صارت رماد! 🔥',
-          style: GoogleFonts.cairo(
+          style: flatCairo(
             fontSize: 42,
             fontWeight: FontWeight.bold,
             color: Colors.redAccent,
@@ -484,7 +485,7 @@ class _TickTockBoomOnlineState extends State<TickTockBoomOnline>
         const SizedBox(height: 15),
         Text(
           'الخاسر في هذه الجولة: $pName 💀',
-          style: GoogleFonts.cairo(
+          style: flatCairo(
             fontSize: 18,
             color: Colors.white70,
             fontWeight: FontWeight.bold,
@@ -504,7 +505,7 @@ class _TickTockBoomOnlineState extends State<TickTockBoomOnline>
               children: [
                 Text(
                   '💡 بعض الكلمات المناسبة:',
-                  style: GoogleFonts.cairo(color: Colors.white38, fontSize: 13),
+                  style: flatCairo(color: Colors.white38, fontSize: 13),
                 ),
                 const SizedBox(height: 15),
                 Wrap(
@@ -524,7 +525,7 @@ class _TickTockBoomOnlineState extends State<TickTockBoomOnline>
                           ),
                           child: Text(
                             ex,
-                            style: GoogleFonts.cairo(
+                            style: flatCairo(
                               color: Colors.amberAccent,
                               fontSize: 16,
                               fontWeight: FontWeight.bold,
@@ -555,7 +556,7 @@ class _TickTockBoomOnlineState extends State<TickTockBoomOnline>
               ),
               child: Text(
                 'العودة للمنصة 🏠',
-                style: GoogleFonts.cairo(
+                style: flatCairo(
                   color: Colors.white,
                   fontWeight: FontWeight.bold,
                 ),
