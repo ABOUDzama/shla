@@ -45,6 +45,44 @@ import '../services/voice_chat_service.dart';
 import '../widgets/reaction_overlay.dart';
 import '../theme/flat_theme.dart';
 
+/// Covers for the online game picker: the same artwork the offline tile
+/// shows, so every game looks the same wherever it appears.
+const Map<String, String> _onlineCovers = {
+  'xo': 'assets/tiles/xo.png',
+  'seega': 'assets/tiles/seega.png',
+  'gobblet': 'assets/tiles/goblet.png',
+  'codenames': 'assets/tiles/codenames.png',
+  'spy': 'assets/tiles/spy.png',
+  'mafia': 'assets/tiles/mafia.png',
+  'undercover': 'assets/tiles/undercover.png',
+  'wavelength': 'assets/tiles/wavelength.png',
+  'heads_up': 'assets/tiles/heads_up.png',
+  'just_one': 'assets/tiles/just_one.png',
+  'psych': 'assets/tiles/psych.png',
+  'would_rather': 'assets/tiles/would_rather.png',
+  'five_seconds': 'assets/tiles/five_seconds.png',
+  'pictionary': 'assets/tiles/draw.png',
+  'truth_or_dare': 'assets/tiles/truth_dare.png',
+  'word_chain': 'assets/tiles/word_chain.png',
+  'first_letter': 'assets/tiles/first_letter.png',
+  'tick_tock_boom': 'assets/tiles/letter_bomb.png',
+  'quiz': 'assets/tiles/questions.png',
+  'who_am_i': 'assets/tiles/who_am_i.png',
+  'ranking_challenge': 'assets/tiles/ranking.png',
+  'bus_complete': 'assets/tiles/bus.png',
+  'most_likely': 'assets/tiles/most_likely.png',
+  'taboo': 'assets/tiles/taboo.png',
+  'memory_match': 'assets/tiles/memory.png',
+  'emoji_guess': 'assets/tiles/emoji_guess.png',
+  'multi_touch': 'assets/tiles/touch.png',
+  'balance_game': 'assets/tiles/balance.png',
+  'reverse_quiz': 'assets/tiles/reverse_quiz.png',
+  'odd_one_out': 'assets/tiles/odd_one.png',
+  'opposite_game': 'assets/tiles/opposite.png',
+  'truth_or_lie': 'assets/tiles/truth_cap.png',
+  'charades': 'assets/tiles/charades.png',
+};
+
 class RoomScreen extends StatefulWidget {
   final String roomCode;
   final bool isHost;
@@ -167,17 +205,17 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
 
     // Auto-sync mechanism (every 60 seconds)
     if (!ss.SocketService.isTesting)
-    _autoSyncTimer = Timer.periodic(const Duration(seconds: 60), (timer) {
-      if (mounted && ss.SocketService().isConnected) {
-        ss.SocketService().forceRoomSync();
-        if (VoiceChatService().isInitialized) {
-          VoiceChatService().makeCall(
-            widget.roomCode,
-            (ss.SocketService().socket.id ?? '').toString(),
-          );
+      _autoSyncTimer = Timer.periodic(const Duration(seconds: 60), (timer) {
+        if (mounted && ss.SocketService().isConnected) {
+          ss.SocketService().forceRoomSync();
+          if (VoiceChatService().isInitialized) {
+            VoiceChatService().makeCall(
+              widget.roomCode,
+              (ss.SocketService().socket.id ?? '').toString(),
+            );
+          }
         }
-      }
-    });
+      });
 
     _speakingSub = VoiceChatService().speakingStream.listen((ids) {
       if (!mounted) return;
@@ -597,7 +635,9 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
                 onPressed: () => Navigator.pop(context, false),
                 child: Text(
                   'إلغاء',
-                  style: flatCairo(color: FlatColors.ink.withValues(alpha: 0.55)),
+                  style: flatCairo(
+                    color: FlatColors.ink.withValues(alpha: 0.55),
+                  ),
                 ),
               ),
               if (widget.isHost)
@@ -637,57 +677,57 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
       child: Scaffold(
         backgroundColor: FlatColors.bg,
         body: Stack(
-            children: [
-              SafeArea(
+          children: [
+            SafeArea(
               child: Column(
-                  children: [
-                    StreamBuilder<bool>(
-                      stream: Stream.periodic(
-                        const Duration(seconds: 2),
-                        (_) => ss.SocketService().isConnected,
-                      ),
-                      initialData: ss.SocketService().isConnected,
-                      builder: (context, snapshot) {
-                        final bool connected = snapshot.data ?? true;
-                        if (connected) return const SizedBox.shrink();
-                        return Container(
-                          width: double.infinity,
-                          color: Colors.red.withAlpha(200),
-                          padding: const EdgeInsets.symmetric(vertical: 6),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              const SizedBox(
-                                width: 14,
-                                height: 14,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                  color: Colors.white,
-                                ),
-                              ),
-                              const SizedBox(width: 10),
-                              Text(
-                                'جاري استعادة الاتصال.. 🔄',
-                                style: flatCairo(
-                                  color: Colors.white,
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                            ],
-                          ),
-                        );
-                      },
+                children: [
+                  StreamBuilder<bool>(
+                    stream: Stream.periodic(
+                      const Duration(seconds: 2),
+                      (_) => ss.SocketService().isConnected,
                     ),
-                    _buildHeader(),
-                    Expanded(
-                      // Bottom inset keeps the scroll viewport above the
-                      // floating emoji picker (bottom: 20, ~64px tall), so
-                      // no content is ever hidden behind it at any scroll
-                      // position, not only when scrolled to the end.
-                      child: Padding(
-                        padding: const EdgeInsets.only(bottom: 100),
-                        child: SingleChildScrollView(
+                    initialData: ss.SocketService().isConnected,
+                    builder: (context, snapshot) {
+                      final bool connected = snapshot.data ?? true;
+                      if (connected) return const SizedBox.shrink();
+                      return Container(
+                        width: double.infinity,
+                        color: Colors.red.withAlpha(200),
+                        padding: const EdgeInsets.symmetric(vertical: 6),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            const SizedBox(
+                              width: 14,
+                              height: 14,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: Colors.white,
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            Text(
+                              'جاري استعادة الاتصال.. 🔄',
+                              style: flatCairo(
+                                color: Colors.white,
+                                fontSize: 13,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ],
+                        ),
+                      );
+                    },
+                  ),
+                  _buildHeader(),
+                  Expanded(
+                    // Bottom inset keeps the scroll viewport above the
+                    // floating emoji picker (bottom: 20, ~64px tall), so
+                    // no content is ever hidden behind it at any scroll
+                    // position, not only when scrolled to the end.
+                    child: Padding(
+                      padding: const EdgeInsets.only(bottom: 100),
+                      child: SingleChildScrollView(
                         padding: const EdgeInsets.all(20),
                         child: Column(
                           children: [
@@ -705,7 +745,9 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
                                   child: Text(
                                     'اللاعبون (${_players.length})',
                                     style: flatCairo(
-                                      color: FlatColors.ink.withValues(alpha: 0.55),
+                                      color: FlatColors.ink.withValues(
+                                        alpha: 0.55,
+                                      ),
                                       fontSize: 15,
                                     ),
                                     overflow: TextOverflow.ellipsis,
@@ -717,8 +759,10 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
                                       horizontal: 10,
                                       vertical: 4,
                                     ),
-                                    decoration:
-                                        FlatDecor.button(FlatColors.tilePastels[4], radius: 20),
+                                    decoration: FlatDecor.button(
+                                      FlatColors.tilePastels[4],
+                                      radius: 20,
+                                    ),
                                     child: Row(
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
@@ -749,8 +793,10 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
                                       horizontal: 10,
                                       vertical: 4,
                                     ),
-                                    decoration:
-                                        FlatDecor.button(FlatColors.tilePastels[2], radius: 20),
+                                    decoration: FlatDecor.button(
+                                      FlatColors.tilePastels[2],
+                                      radius: 20,
+                                    ),
                                     child: Row(
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
@@ -812,6 +858,7 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
                                 children: [
                                   _GameCard(
                                     title: 'إكس أو',
+                                    art: _onlineCovers['xo'],
                                     emoji: '❌⭕',
                                     color: FlatColors.tilePastels[2],
                                     onTap: (isReady && widget.isHost)
@@ -820,6 +867,7 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
                                   ),
                                   _GameCard(
                                     title: 'سيجَا',
+                                    art: _onlineCovers['seega'],
                                     emoji: '♟️',
                                     color: FlatColors.tilePastels[3],
                                     onTap: (isReady && widget.isHost)
@@ -828,6 +876,7 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
                                   ),
                                   _GameCard(
                                     title: 'الكبير ياكل',
+                                    art: _onlineCovers['gobblet'],
                                     emoji: '🔴🔵',
                                     color: FlatColors.tilePastels[0],
                                     onTap: (isReady && widget.isHost)
@@ -836,6 +885,7 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
                                   ),
                                   _GameCard(
                                     title: 'كود نيمز',
+                                    art: _onlineCovers['codenames'],
                                     emoji: '🕵️',
                                     color: FlatColors.tilePastels[4],
                                     onTap: (isReady && widget.isHost)
@@ -844,6 +894,7 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
                                   ),
                                   _GameCard(
                                     title: 'الجاسوس',
+                                    art: _onlineCovers['spy'],
                                     emoji: '🕵️',
                                     color: FlatColors.tilePastels[0],
                                     onTap: (isReady && widget.isHost)
@@ -852,6 +903,7 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
                                   ),
                                   _GameCard(
                                     title: 'مافيا',
+                                    art: _onlineCovers['mafia'],
                                     emoji: '🔫',
                                     color: FlatColors.tilePastels[3],
                                     onTap: (isReady && widget.isHost)
@@ -860,6 +912,7 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
                                   ),
                                   _GameCard(
                                     title: 'أندر كافر',
+                                    art: _onlineCovers['undercover'],
                                     emoji: '🥷',
                                     color: FlatColors.tilePastels[2],
                                     onTap: (isReady && widget.isHost)
@@ -868,6 +921,7 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
                                   ),
                                   _GameCard(
                                     title: 'المؤشر',
+                                    art: _onlineCovers['wavelength'],
                                     emoji: '📶',
                                     color: FlatColors.tilePastels[5],
                                     onTap: (isReady && widget.isHost)
@@ -876,6 +930,7 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
                                   ),
                                   _GameCard(
                                     title: 'خمّنها',
+                                    art: _onlineCovers['heads_up'],
                                     emoji: '🤔',
                                     color: FlatColors.tilePastels[1],
                                     onTap: (isReady && widget.isHost)
@@ -884,6 +939,7 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
                                   ),
                                   _GameCard(
                                     title: 'كلمة واحدة',
+                                    art: _onlineCovers['just_one'],
                                     emoji: '1️⃣',
                                     color: FlatColors.tilePastels[0],
                                     onTap: (isReady && widget.isHost)
@@ -892,6 +948,7 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
                                   ),
                                   _GameCard(
                                     title: 'أقنعهم',
+                                    art: _onlineCovers['psych'],
                                     emoji: '🤥',
                                     color: FlatColors.tilePastels[3],
                                     onTap: (isReady && widget.isHost)
@@ -900,6 +957,7 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
                                   ),
                                   _GameCard(
                                     title: 'لو خيروك',
+                                    art: _onlineCovers['would_rather'],
                                     emoji: '🤔',
                                     color: FlatColors.tilePastels[2],
                                     onTap: (isReady && widget.isHost)
@@ -908,6 +966,7 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
                                   ),
                                   _GameCard(
                                     title: 'خمس ثواني',
+                                    art: _onlineCovers['five_seconds'],
                                     emoji: '⏱️',
                                     color: FlatColors.tilePastels[5],
                                     onTap: (isReady && widget.isHost)
@@ -916,6 +975,7 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
                                   ),
                                   _GameCard(
                                     title: 'ارسم وخمّن',
+                                    art: _onlineCovers['pictionary'],
                                     emoji: '🎨',
                                     color: FlatColors.tilePastels[1],
                                     onTap: (isReady && widget.isHost)
@@ -924,6 +984,7 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
                                   ),
                                   _GameCard(
                                     title: 'حقيقة أم جرأة',
+                                    art: _onlineCovers['truth_or_dare'],
                                     emoji: '😈',
                                     color: FlatColors.tilePastels[5],
                                     onTap: (isReady && widget.isHost)
@@ -932,6 +993,7 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
                                   ),
                                   _GameCard(
                                     title: 'تحدي التعريف',
+                                    art: _onlineCovers['word_chain'],
                                     emoji: '⏱️',
                                     color: FlatColors.tilePastels[2],
                                     onTap: (isReady && widget.isHost)
@@ -940,6 +1002,7 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
                                   ),
                                   _GameCard(
                                     title: 'أول حرف',
+                                    art: _onlineCovers['first_letter'],
                                     emoji: '🔤',
                                     color: FlatColors.tilePastels[3],
                                     onTap: (isReady && widget.isHost)
@@ -948,6 +1011,7 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
                                   ),
                                   _GameCard(
                                     title: 'قنبلة الحروف',
+                                    art: _onlineCovers['tick_tock_boom'],
                                     emoji: '💣',
                                     color: FlatColors.tilePastels[3],
                                     onTap: (isReady && widget.isHost)
@@ -956,6 +1020,7 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
                                   ),
                                   _GameCard(
                                     title: 'تحدي الأسئلة',
+                                    art: _onlineCovers['quiz'],
                                     emoji: '🧠',
                                     color: FlatColors.tilePastels[4],
                                     onTap: (isReady && widget.isHost)
@@ -964,6 +1029,7 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
                                   ),
                                   _GameCard(
                                     title: 'مين أنا؟',
+                                    art: _onlineCovers['who_am_i'],
                                     emoji: '🎭',
                                     color: FlatColors.tilePastels[1],
                                     onTap: (isReady && widget.isHost)
@@ -972,6 +1038,7 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
                                   ),
                                   _GameCard(
                                     title: 'تحدي الترتيب',
+                                    art: _onlineCovers['ranking_challenge'],
                                     emoji: '🎯',
                                     color: FlatColors.tilePastels[3],
                                     onTap: (isReady && widget.isHost)
@@ -980,6 +1047,7 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
                                   ),
                                   _GameCard(
                                     title: 'أتوبيس كومبليت',
+                                    art: _onlineCovers['bus_complete'],
                                     emoji: '🚌',
                                     color: FlatColors.tilePastels[4],
                                     onTap: (isReady && widget.isHost)
@@ -988,6 +1056,7 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
                                   ),
                                   _GameCard(
                                     title: 'مين فينا؟',
+                                    art: _onlineCovers['most_likely'],
                                     emoji: '🫵',
                                     color: FlatColors.tilePastels[2],
                                     onTap: (isReady && widget.isHost)
@@ -996,6 +1065,7 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
                                   ),
                                   _GameCard(
                                     title: 'كلمات ممنوعة',
+                                    art: _onlineCovers['taboo'],
                                     emoji: '🙊',
                                     color: FlatColors.tilePastels[3],
                                     onTap: (isReady && widget.isHost)
@@ -1004,6 +1074,7 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
                                   ),
                                   _GameCard(
                                     title: 'ذاكرة الشلة',
+                                    art: _onlineCovers['memory_match'],
                                     emoji: '🧠',
                                     color: FlatColors.tilePastels[1],
                                     onTap: (isReady && widget.isHost)
@@ -1012,6 +1083,7 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
                                   ),
                                   _GameCard(
                                     title: 'إيموجي إيه؟',
+                                    art: _onlineCovers['emoji_guess'],
                                     emoji: '🧩',
                                     color: FlatColors.tilePastels[4],
                                     onTap: (isReady && widget.isHost)
@@ -1020,6 +1092,7 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
                                   ),
                                   _GameCard(
                                     title: 'تحدي اللمس',
+                                    art: _onlineCovers['multi_touch'],
                                     emoji: '👆',
                                     color: FlatColors.tilePastels[0],
                                     onTap: (isReady && widget.isHost)
@@ -1028,6 +1101,7 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
                                   ),
                                   _GameCard(
                                     title: 'تحدي التوازن',
+                                    art: _onlineCovers['balance_game'],
                                     emoji: '⚖️',
                                     color: FlatColors.tilePastels[2],
                                     onTap: (isReady && widget.isHost)
@@ -1036,6 +1110,7 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
                                   ),
                                   _GameCard(
                                     title: 'الأسئلة المعكوسة',
+                                    art: _onlineCovers['reverse_quiz'],
                                     emoji: '🔄',
                                     color: FlatColors.tilePastels[5],
                                     onTap: (isReady && widget.isHost)
@@ -1044,6 +1119,7 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
                                   ),
                                   _GameCard(
                                     title: 'طلع الغريب',
+                                    art: _onlineCovers['odd_one_out'],
                                     emoji: '🔍',
                                     color: FlatColors.tilePastels[1],
                                     onTap: (isReady && widget.isHost)
@@ -1052,6 +1128,7 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
                                   ),
                                   _GameCard(
                                     title: 'عكس العكاس',
+                                    art: _onlineCovers['opposite_game'],
                                     emoji: '🙃',
                                     color: FlatColors.tilePastels[3],
                                     onTap: (isReady && widget.isHost)
@@ -1060,6 +1137,7 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
                                   ),
                                   _GameCard(
                                     title: 'حقيقة أو هبد',
+                                    art: _onlineCovers['truth_or_lie'],
                                     emoji: '💡',
                                     color: FlatColors.tilePastels[4],
                                     onTap: (isReady && widget.isHost)
@@ -1068,6 +1146,7 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
                                   ),
                                   _GameCard(
                                     title: 'تمثيل صامت',
+                                    art: _onlineCovers['charades'],
                                     emoji: '🎭',
                                     color: FlatColors.tilePastels[2],
                                     onTap: (isReady && widget.isHost)
@@ -1084,11 +1163,11 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
                           ],
                         ),
                       ),
-                      ),
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
+            ),
             // Floating Reaction UI
             Positioned(bottom: 20, right: 20, child: _EmojiPicker()),
             // Reaction Overlay (Flying Emojis)
@@ -1099,7 +1178,7 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
                 ),
               ),
             ),
-            ],
+          ],
         ),
       ),
     );
@@ -1146,10 +1225,7 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
                 decoration: BoxDecoration(
                   color: Colors.white,
                   shape: BoxShape.circle,
-                  border: Border.all(
-                    color: FlatColors.border,
-                    width: 2,
-                  ),
+                  border: Border.all(color: FlatColors.border, width: 2),
                 ),
                 child: const Icon(
                   Icons.arrow_back_ios_new_rounded,
@@ -1212,10 +1288,7 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
                           decoration: BoxDecoration(
                             color: FlatColors.playerRed,
                             shape: BoxShape.circle,
-                            border: Border.all(
-                              color: Colors.white,
-                              width: 1.5,
-                            ),
+                            border: Border.all(color: Colors.white, width: 1.5),
                           ),
                           constraints: const BoxConstraints(
                             minWidth: 16,
@@ -1232,8 +1305,7 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
                           ),
                         ),
                       ),
-                    if (_previewMsg != null)
-                      _buildMessagePreview(_previewMsg!),
+                    if (_previewMsg != null) _buildMessagePreview(_previewMsg!),
                   ],
                 ),
               ],
@@ -1325,8 +1397,9 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
           Text(
             'كود الغرفة',
             style: flatCairo(
-                color: FlatColors.ink.withValues(alpha: 0.6),
-                fontSize: 14),
+              color: FlatColors.ink.withValues(alpha: 0.6),
+              fontSize: 14,
+            ),
           ),
           const SizedBox(height: 8),
           FittedBox(
@@ -1346,8 +1419,10 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
             onTap: _copyCode,
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              decoration:
-                  FlatDecor.button(FlatColors.tilePastels[0], radius: 20),
+              decoration: FlatDecor.button(
+                FlatColors.tilePastels[0],
+                radius: 20,
+              ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -1395,9 +1470,7 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
         color: Colors.white,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(
-          color: isMe
-              ? FlatColors.tilePastels[5]
-              : FlatColors.border,
+          color: isMe ? FlatColors.tilePastels[5] : FlatColors.border,
           width: 2,
         ),
       ),
@@ -1446,7 +1519,9 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
                   Text(
                     'مضيف',
                     style: flatCairo(
-                        color: const Color(0xFF9C6E00), fontSize: 12),
+                      color: const Color(0xFF9C6E00),
+                      fontSize: 12,
+                    ),
                   ),
               ],
             ),
@@ -1474,10 +1549,7 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               color: FlatColors.bg,
-              border: Border.all(
-                color: FlatColors.border,
-                width: 2,
-              ),
+              border: Border.all(color: FlatColors.border, width: 2),
             ),
             child: Icon(
               Icons.person_add_rounded,
@@ -1489,8 +1561,9 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
           Text(
             'بانتظار لاعب...',
             style: flatCairo(
-                color: FlatColors.ink.withValues(alpha: 0.35),
-                fontSize: 15),
+              color: FlatColors.ink.withValues(alpha: 0.35),
+              fontSize: 15,
+            ),
           ),
         ],
       ),
@@ -1502,12 +1575,14 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
 class _GameCard extends StatelessWidget {
   final String title;
   final String emoji;
+  final String? art;
   final Color color;
   final VoidCallback? onTap;
 
   const _GameCard({
     required this.title,
     required this.emoji,
+    this.art,
     required this.color,
     this.onTap,
   });
@@ -1529,52 +1604,64 @@ class _GameCard extends StatelessWidget {
         child: Container(
           decoration: FlatDecor.card(radius: 24),
           child: Stack(
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        // Flat solid pastel emoji disc
-                        Container(
-                          width: 70,
-                          height: 70,
-                          decoration: BoxDecoration(
-                            color: color,
-                            shape: BoxShape.circle,
-                          ),
-                          child: Center(
-                            child: Padding(
-                              padding: const EdgeInsets.all(8.0),
-                              child: FittedBox(
-                                fit: BoxFit.contain,
-                                child: Text(
-                                  emoji,
-                                  style: const TextStyle(
-                                    fontSize: 40,
-                                  ), // Increased font size since FittedBox will scale it down if needed
-                                  textAlign: TextAlign.center,
-                                ),
+            children: [
+              Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    // The game's own cover art; the pastel emoji disc
+                    // stays only for a game that has no cover yet.
+                    if (art != null)
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(18),
+                        child: Image.asset(
+                          art!,
+                          width: 84,
+                          height: 84,
+                          fit: BoxFit.cover,
+                        ),
+                      )
+                    else
+                      Container(
+                        width: 70,
+                        height: 70,
+                        decoration: BoxDecoration(
+                          color: color,
+                          shape: BoxShape.circle,
+                        ),
+                        child: Center(
+                          child: Padding(
+                            padding: const EdgeInsets.all(8.0),
+                            child: FittedBox(
+                              fit: BoxFit.contain,
+                              child: Text(
+                                emoji,
+                                style: const TextStyle(
+                                  fontSize: 40,
+                                ), // Increased font size since FittedBox will scale it down if needed
+                                textAlign: TextAlign.center,
                               ),
                             ),
                           ),
                         ),
-                        const SizedBox(height: 16),
-                        Text(
-                          title,
-                          textAlign: TextAlign.center,
-                          style: flatCairo(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                            color: FlatColors.ink,
-                          ),
-                        ),
-                      ],
+                      ),
+                    const SizedBox(height: 16),
+                    Text(
+                      title,
+                      textAlign: TextAlign.center,
+                      style: flatCairo(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                        color: FlatColors.ink,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -1602,9 +1689,7 @@ class _EmojiPickerState extends State<_EmojiPicker> {
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(30),
-              border: Border.all(
-                  color: FlatColors.border,
-                  width: 2),
+              border: Border.all(color: FlatColors.border, width: 2),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,

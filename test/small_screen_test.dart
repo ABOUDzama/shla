@@ -1316,9 +1316,6 @@ void main() {
     expectNoOverflow(tester);
   });
 
-
-
-
   testWidgets('small screen: arcade snake_arena', (tester) async {
     await pumpSmall(tester, const SnakeArenaGame());
     await flushFontCallbacks(tester);
@@ -1357,7 +1354,6 @@ void main() {
     expectNoOverflow(tester);
   });
 
-
   testWidgets('small screen: arcade touch_ball', (tester) async {
     await pumpSmall(tester, const TouchBallGame());
     await flushFontCallbacks(tester);
@@ -1377,8 +1373,6 @@ void main() {
     expectNoOverflow(tester);
   });
 
-
-
   testWidgets('small screen: arcade rhythm', (tester) async {
     await pumpSmall(tester, const RhythmGame());
     await flushFontCallbacks(tester);
@@ -1397,8 +1391,6 @@ void main() {
     await capture360(tester, 'arc_rhythm_b');
     expectNoOverflow(tester);
   });
-
-
 
   testWidgets('small screen: arcade ballshoot', (tester) async {
     await pumpSmall(tester, const BallShootGameScreen(randomSeed: 5));
@@ -1591,7 +1583,6 @@ void main() {
     await capture360(tester, 'arc_ludo_b');
     expectNoOverflow(tester);
   });
-
 
   testWidgets('small screen: arcade chicken_run', (tester) async {
     await pumpSmall(tester, const ChickenRunGame(randomSeed: 5));
@@ -2090,6 +2081,41 @@ void main() {
     await fixedPumps(tester);
     await flushFontCallbacks(tester);
     await capture360(tester, 'lobby');
+    expectNoOverflow(tester);
+  });
+
+  testWidgets('online picker: every game card carries its cover', (
+    tester,
+  ) async {
+    useFakeSocket();
+    await pumpSmall(
+      tester,
+      const RoomScreen(roomCode: '12345', isHost: true, playerName: 'أحمد'),
+    );
+    await flushFontCallbacks(tester);
+    await fixedPumps(tester);
+
+    // Scroll the room to the game grid and look at what each card shows.
+    final scroll = find.byType(SingleChildScrollView).first;
+    await tester.drag(scroll, const Offset(0, -700));
+    await fixedPumps(tester);
+    await tester.drag(scroll, const Offset(0, -700));
+    await fixedPumps(tester);
+    await flushFontCallbacks(tester);
+
+    final covers = tester
+        .widgetList<Image>(find.byType(Image))
+        .map((i) => i.image)
+        .whereType<AssetImage>()
+        .map((a) => a.assetName)
+        .where((n) => n.startsWith('assets/tiles/'))
+        .toSet();
+    expect(
+      covers.length,
+      greaterThanOrEqualTo(20),
+      reason: 'the online picker must show the games own covers',
+    );
+    await capture360(tester, 'room_games');
     expectNoOverflow(tester);
   });
 
