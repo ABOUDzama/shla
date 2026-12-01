@@ -674,7 +674,9 @@ class _PictionaryGameOnlineState extends State<PictionaryGameOnline> {
 
   Widget _buildGuessingInput() {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
+      // Right inset clears the scaffold's floating reactions button, which
+      // otherwise sits on top of the send button and swallows its taps.
+      padding: const EdgeInsets.fromLTRB(20, 15, 76, 15),
       child: Row(
         children: [
           Expanded(
