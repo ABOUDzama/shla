@@ -1,3 +1,6 @@
+import 'package:shella/games/online/balance_game_online.dart';
+import 'package:shella/games/online/charades_game_online.dart';
+import 'package:shella/games/online/emoji_guess_game_online.dart';
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -72,5 +75,17 @@ void main() {
 
   testWidgets('wc lobby', (tester) async {
     await shoot(tester, const WordChainGameOnline(isHost: true, roomCode: '1234', playerName: 'هوست'), 'ol_wc_host');
+  });
+
+  testWidgets('balance lobby', (tester) async {
+    await shoot(tester, const BalanceGameOnline(isHost: true, roomCode: '1234', playerName: 'هوست'), 'ol_balance_host');
+  });
+
+  testWidgets('charades lobby', (tester) async {
+    await shoot(tester, const CharadesGameOnline(isHost: true, roomCode: '1234', playerName: 'هوست'), 'ol_charades_host');
+  });
+
+  testWidgets('emoji lobby', (tester) async {
+    await shoot(tester, const EmojiGuessGameOnline(isHost: true, roomCode: '1234', playerName: 'هوست'), 'ol_emoji_host');
   });
 }

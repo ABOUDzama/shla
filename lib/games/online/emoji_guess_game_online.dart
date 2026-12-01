@@ -199,6 +199,7 @@ class _EmojiGuessGameOnlineState extends State<EmojiGuessGameOnline> {
       backgroundColor: FunkyColors.amber,
       roomCode: widget.roomCode,
       playerName: widget.playerName,
+      light: true,
       body: switch (_phase) {
         'lobby' => _buildLobby(),
         'guessing' => _buildGuessing(),
@@ -224,7 +225,7 @@ class _EmojiGuessGameOnlineState extends State<EmojiGuessGameOnline> {
                   ? 'إيموجي يطلع، والكل يكتب تخمينه. أول واحد يجيب صح ياخد النقطة!'
                   : 'مستنيين الكابتن يبدأ أول كارت...',
               textAlign: TextAlign.center,
-              style: FunkyText.body(size: 17),
+              style: FunkyText.body(size: 17, color: FlatColors.ink),
             ),
             const SizedBox(height: 24),
             if (widget.isHost)
@@ -247,26 +248,26 @@ class _EmojiGuessGameOnlineState extends State<EmojiGuessGameOnline> {
           children: [
             Text(
               'الجولة $_round من $_totalRounds',
-              style: FunkyText.body(size: 15, color: Colors.white.withOpacity(0.7)),
+              style: FunkyText.body(size: 15, color: FlatColors.ink.withOpacity(0.7)),
             ),
             const SizedBox(height: 12),
             Container(
               width: double.infinity,
               padding: const EdgeInsets.all(22),
-              decoration: FunkyDecor.glowCard(FunkyColors.amber),
+              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(26), border: Border.all(color: FlatColors.border, width: 1.5)),
               child: Column(
                 children: [
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                    decoration: FunkyDecor.pill(FunkyColors.sky),
+                    decoration: BoxDecoration(color: const Color(0xFFDCE8FF), borderRadius: BorderRadius.circular(20)),
                     child: Text(_category,
-                        style: FunkyText.body(size: 14, color: Colors.white)),
+                        style: FunkyText.body(size: 14, color: FlatColors.ink)),
                   ),
                   const SizedBox(height: 14),
                   Text(
                     _emojis,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(fontSize: 58, height: 1.3),
+                    style: const TextStyle(fontSize: 58, height: 1.3, color: FlatColors.ink),
                   ).animate(key: ValueKey(_round)).fadeIn().scale(begin: const Offset(0.8, 0.8)),
                 ],
               ),
@@ -277,13 +278,13 @@ class _EmojiGuessGameOnlineState extends State<EmojiGuessGameOnline> {
                 controller: _guessCtrl,
                 enabled: !_submitted,
                 textAlign: TextAlign.center,
-                style: FunkyText.title(size: 18, color: Colors.white),
+                style: FunkyText.title(size: 18, color: FlatColors.ink),
                 decoration: InputDecoration(
                   hintText: _submitted ? 'تخمينك اتبعت ✅' : 'اكتب تخمينك هنا...',
                   hintStyle: FunkyText.body(
-                      size: 15, color: Colors.white.withOpacity(0.45)),
+                      size: 15, color: FlatColors.ink.withOpacity(0.45)),
                   filled: true,
-                  fillColor: FunkyColors.card,
+                  fillColor: Colors.white,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(18),
                     borderSide: BorderSide.none,
@@ -304,7 +305,7 @@ class _EmojiGuessGameOnlineState extends State<EmojiGuessGameOnline> {
                         child: Text(
                           'مستني تخمينات الشلة... 👀',
                           style: FunkyText.body(
-                              size: 16, color: Colors.white.withOpacity(0.7)),
+                              size: 16, color: FlatColors.ink.withOpacity(0.7)),
                         ),
                       )
                     : ListView(
@@ -314,10 +315,10 @@ class _EmojiGuessGameOnlineState extends State<EmojiGuessGameOnline> {
                                 margin: const EdgeInsets.symmetric(vertical: 3),
                                 padding: const EdgeInsets.symmetric(
                                     horizontal: 14, vertical: 8),
-                                decoration: FunkyDecor.glowCard(FunkyColors.amber, radius: 14),
+                                decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14), border: Border.all(color: FlatColors.border, width: 1.5)),
                                 child: Text(
                                   '${g['name']}: ${g['text']}',
-                                  style: FunkyText.body(size: 15),
+                                  style: FunkyText.body(size: 15, color: FlatColors.ink),
                                 ),
                               ),
                             )
@@ -354,20 +355,20 @@ class _EmojiGuessGameOnlineState extends State<EmojiGuessGameOnline> {
               style: flatCairo(
                 fontSize: 30,
                 fontWeight: FontWeight.w900,
-                color: FunkyColors.mint,
+                color: FlatColors.mintDark,
               ),
             ),
             const SizedBox(height: 8),
             Text(
               _winner != null ? '🎉 $_winner خمّن صح!' : 'محدش خمّنها 😅',
-              style: FunkyText.title(size: 20, color: FunkyColors.amber),
+              style: FunkyText.title(size: 20, color: const Color(0xFFB45309)),
             ),
             const SizedBox(height: 16),
             ..._totals.entries.map(
               (e) => Padding(
                 padding: const EdgeInsets.symmetric(vertical: 2),
                 child: Text('${e.key} — ${e.value} نقطة',
-                    style: FunkyText.body(size: 16)),
+                    style: FunkyText.body(size: 16, color: FlatColors.ink)),
               ),
             ),
             const SizedBox(height: 16),
@@ -380,7 +381,7 @@ class _EmojiGuessGameOnlineState extends State<EmojiGuessGameOnline> {
             else
               Text(
                 'مستنيين الكابتن...',
-                style: FunkyText.body(size: 15, color: Colors.white.withOpacity(0.7)),
+                style: FunkyText.body(size: 15, color: FlatColors.ink.withOpacity(0.7)),
               ),
           ],
         ),
@@ -403,14 +404,14 @@ class _EmojiGuessGameOnlineState extends State<EmojiGuessGameOnline> {
             if (sorted.isNotEmpty)
               Text(
                 'عبقري الإيموجي: ${sorted.first.key}',
-                style: FunkyText.headline(size: 26, color: FunkyColors.amber),
+                style: FunkyText.headline(size: 26, color: const Color(0xFFB45309)),
                 textAlign: TextAlign.center,
               ),
             const SizedBox(height: 16),
             ...sorted.map(
               (e) => Padding(
                 padding: const EdgeInsets.symmetric(vertical: 3),
-                child: Text('${e.key} — ${e.value} نقطة', style: FunkyText.body(size: 17)),
+                child: Text('${e.key} — ${e.value} نقطة', style: FunkyText.body(size: 17, color: FlatColors.ink)),
               ),
             ),
           ],

@@ -10,6 +10,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:shella/games/online/emoji_guess_game_online.dart';
+import 'shot_util.dart';
 import 'package:shella/services/audio_service.dart';
 import 'package:shella/services/settings_service.dart';
 import 'package:shella/services/socket_service.dart';
@@ -27,6 +28,7 @@ void main() {
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
     GoogleFonts.config.allowRuntimeFetching = false;
+    await tester.runAsync(loadShotFonts);
     VoiceChatService.disabled = true;
     AudioService.mutedForTests = true;
     SharedPreferences.setMockInitialValues({'current_user_name': 'هوست'});
@@ -97,17 +99,12 @@ void main() {
       await Future.delayed(const Duration(milliseconds: 300));
     });
 
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: ThemeData(fontFamilyFallback: const ['Noto Color Emoji']),
-        home: EmojiGuessGameOnline(
-          isHost: true,
-          roomCode: roomCode!,
-          playerName: 'هوست',
-          roomPlayers: players,
-        ),
-      ),
-    );
+    await tester.pumpWidget(shotApp(EmojiGuessGameOnline(
+      isHost: true,
+      roomCode: roomCode!,
+      playerName: 'هوست',
+      roomPlayers: players,
+    )));
     await waitFor(() => true, stepMs: 800, timeoutMs: 1000);
 
     File('${dir.path}/host_ready.txt').writeAsStringSync('1');
@@ -137,6 +134,7 @@ void main() {
           isTrue,
           reason: 'guest guess never arrived (round $round)');
 
+      if (round == 1) await capture(tester, 'live_eg_host_guess');
       await tester.tap(find.textContaining('محدش عرف'));
       await tester.pump();
       expect(
@@ -144,6 +142,7 @@ void main() {
               () => find.textContaining('محدش خمّنها').evaluate().isNotEmpty),
           isTrue,
           reason: 'results never appeared (round $round)');
+      if (round == 1) await capture(tester, 'live_eg_host_results');
       debugPrint('HOST: round $round results shown');
 
       expect(

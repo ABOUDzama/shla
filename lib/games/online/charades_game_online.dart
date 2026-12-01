@@ -191,9 +191,10 @@ class _CharadesGameOnlineState extends State<CharadesGameOnline> {
       roomCode: widget.roomCode,
       myId: SocketService().socket.id,
       playerName: widget.playerName,
+      light: true,
       body: Center(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 40),
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
           child: AnimatedSwitcher(
             duration: 600.ms,
             switchInCurve: Curves.easeOut,
@@ -215,13 +216,13 @@ class _CharadesGameOnlineState extends State<CharadesGameOnline> {
                       vertical: 15,
                     ),
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.03),
+                      color: Colors.white,
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Text(
                       'بانتظار المضيف يبدأ الغرفة... 💤',
                       style: flatCairo(
-                        color: Colors.white38,
+                        color: FlatColors.ink,
                         fontSize: 16,
                       ),
                     ),
@@ -270,9 +271,9 @@ class _CharadesGameOnlineState extends State<CharadesGameOnline> {
       constraints: const BoxConstraints(maxWidth: 350, minHeight: 280),
       padding: const EdgeInsets.all(35),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.1),
+        color: Colors.white,
         borderRadius: BorderRadius.circular(45),
-        border: Border.all(color: Colors.white12, width: 1.5),
+        border: Border.all(color: FlatColors.border, width: 1.5),
         boxShadow: [
           const BoxShadow(color: Colors.black38, blurRadius: 40),
           BoxShadow(
@@ -288,13 +289,13 @@ class _CharadesGameOnlineState extends State<CharadesGameOnline> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 6),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.05),
+              color: Colors.white,
               borderRadius: BorderRadius.circular(12),
             ),
             child: Text(
               _currentCategory?.split(' ').last ?? '---',
               style: flatCairo(
-                color: Colors.white54,
+                color: FlatColors.ink,
                 fontSize: 13,
                 fontWeight: FontWeight.bold,
 
@@ -308,7 +309,7 @@ class _CharadesGameOnlineState extends State<CharadesGameOnline> {
           ),
           const Padding(
             padding: EdgeInsets.symmetric(vertical: 25),
-            child: Divider(color: Colors.white10, height: 1),
+            child: Divider(color: FlatColors.border, height: 1),
           ),
           if (isActor && _gameActive)
             Text(
@@ -317,7 +318,7 @@ class _CharadesGameOnlineState extends State<CharadesGameOnline> {
                   style: flatCairo(
                     fontSize: 42,
                     fontWeight: FontWeight.bold,
-                    color: Colors.white,
+                    color: FlatColors.ink,
                     shadows: [
                       const Shadow(color: Colors.indigoAccent, blurRadius: 20),
                     ],
@@ -343,7 +344,7 @@ class _CharadesGameOnlineState extends State<CharadesGameOnline> {
                 fontWeight: FontWeight.bold,
                 color: _correctCount > 0
                     ? Colors.greenAccent
-                    : Colors.amberAccent,
+                    : const Color(0xFFB45309),
                 height: 1.4,
               ),
             ),
@@ -358,9 +359,9 @@ class _CharadesGameOnlineState extends State<CharadesGameOnline> {
       children: [
         _buildActionButton(
           'تخطي ➡️',
-          Colors.white.withValues(alpha: 0.05),
+          Colors.white,
           () => _emitNext(false),
-          borderColor: Colors.white10,
+          borderColor: FlatColors.border,
         ),
         _buildActionButton(
           'صح ✅',
@@ -417,21 +418,21 @@ class _CharadesGameOnlineState extends State<CharadesGameOnline> {
           Container(
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.02),
+              color: Colors.white,
               borderRadius: BorderRadius.circular(25),
-              border: Border.all(color: Colors.white10),
+              border: Border.all(color: FlatColors.border),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.stars_rounded, color: Colors.amberAccent),
+                const Icon(Icons.stars_rounded, color: const Color(0xFFB45309)),
                 const SizedBox(width: 10),
                 Text(
                   'النتيجة: $_correctCount ✅',
                   style: flatCairo(
                     fontSize: 22,
                     fontWeight: FontWeight.bold,
-                    color: Colors.amberAccent,
+                    color: const Color(0xFFB45309),
                   ),
                 ),
               ],
@@ -444,18 +445,15 @@ class _CharadesGameOnlineState extends State<CharadesGameOnline> {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 60, vertical: 18),
             decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [Colors.indigoAccent, Colors.blueAccent],
-              ),
+              color: const Color(0xFFA5B4FC),
               borderRadius: BorderRadius.circular(35),
-              boxShadow: [BoxShadow(color: Colors.black26, blurRadius: 10)],
             ),
             child: Text(
               'ابدأ الغرفة 🚀',
               style: flatCairo(
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
-                color: Colors.white,
+                color: FlatColors.ink,
               ),
             ),
           ),

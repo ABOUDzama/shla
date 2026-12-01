@@ -325,6 +325,7 @@ class _BalanceGameOnlineState extends State<BalanceGameOnline>
       roomCode: widget.roomCode,
       myId: SocketService().socket.id,
       playerName: widget.playerName,
+      light: true,
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(vertical: 20),
@@ -355,7 +356,7 @@ class _BalanceGameOnlineState extends State<BalanceGameOnline>
           'الزمن',
           '$scoreث',
           Icons.timer_outlined,
-          Colors.cyanAccent,
+          const Color(0xFF0891B2),
         ),
         const SizedBox(width: 15),
         if (hasShield)
@@ -397,12 +398,12 @@ class _BalanceGameOnlineState extends State<BalanceGameOnline>
             children: [
               Text(
                 label,
-                style: flatCairo(color: Colors.white60, fontSize: 10),
+                style: flatCairo(color: FlatColors.ink, fontSize: 10),
               ),
               Text(
                 value,
                 style: flatCairo(
-                  color: Colors.white,
+                  color: FlatColors.ink,
                   fontWeight: FontWeight.bold,
                   fontSize: 16,
                 ),
@@ -419,10 +420,9 @@ class _BalanceGameOnlineState extends State<BalanceGameOnline>
       margin: const EdgeInsets.symmetric(horizontal: 20),
       padding: const EdgeInsets.all(15),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.08),
+        color: Colors.white,
         borderRadius: BorderRadius.circular(25),
-        border: Border.all(color: Colors.white10),
-        boxShadow: [BoxShadow(color: Colors.black26, blurRadius: 10)],
+        border: Border.all(color: FlatColors.border),
       ),
       child: Column(
         children: [
@@ -437,13 +437,13 @@ class _BalanceGameOnlineState extends State<BalanceGameOnline>
               Text(
                 'المنافسة الفضائية',
                 style: flatCairo(
-                  color: Colors.white70,
+                  color: FlatColors.ink,
                   fontWeight: FontWeight.bold,
                 ),
               ),
             ],
           ),
-          const Divider(color: Colors.white10),
+          const Divider(color: FlatColors.border),
           Wrap(
             spacing: 10,
             children: _playerStates.entries.map((e) {
@@ -491,15 +491,15 @@ class _BalanceGameOnlineState extends State<BalanceGameOnline>
         width: size,
         height: size,
         decoration: BoxDecoration(
-          color: Colors.black.withValues(alpha: 0.5),
+          color: Colors.white,
           shape: BoxShape.circle,
           border: Border.all(
-            color: Colors.cyanAccent.withValues(alpha: 0.3),
+            color: const Color(0xFF0891B2).withValues(alpha: 0.3),
             width: 2,
           ),
           boxShadow: [
             BoxShadow(
-              color: Colors.cyanAccent.withValues(alpha: 0.1),
+              color: const Color(0xFF0891B2).withValues(alpha: 0.1),
               blurRadius: 40,
               spreadRadius: 5,
             ),
@@ -519,13 +519,13 @@ class _BalanceGameOnlineState extends State<BalanceGameOnline>
                   border: Border.all(
                     color: shrinkFactor < 0.6
                         ? Colors.redAccent
-                        : Colors.cyanAccent,
+                        : const Color(0xFF0891B2),
                     width: 2,
                   ),
                   color:
                       (shrinkFactor < 0.6
                               ? Colors.redAccent
-                              : Colors.cyanAccent)
+                              : const Color(0xFF0891B2))
                           .withValues(alpha: 0.05),
                 ),
               ),
@@ -537,7 +537,7 @@ class _BalanceGameOnlineState extends State<BalanceGameOnline>
                 height: size,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  border: Border.all(color: Colors.white10, width: 1),
+                  border: Border.all(color: FlatColors.border, width: 1),
                 ),
               ),
             ),
@@ -553,14 +553,14 @@ class _BalanceGameOnlineState extends State<BalanceGameOnline>
                     gradient: const RadialGradient(
                       colors: [
                         Colors.white,
-                        Colors.cyanAccent,
+                        const Color(0xFF0891B2),
                         Colors.blueAccent,
                       ],
                       stops: [0.1, 0.4, 1.0],
                     ),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.cyanAccent.withValues(alpha: 0.6),
+                        color: const Color(0xFF0891B2).withValues(alpha: 0.6),
                         blurRadius: 15,
                         spreadRadius: 2,
                       ),
@@ -600,10 +600,10 @@ class _BalanceGameOnlineState extends State<BalanceGameOnline>
                           padding: const EdgeInsets.all(5),
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
-                            color: Colors.white.withValues(alpha: 0.1),
-                            border: Border.all(color: Colors.white30),
+                            color: Colors.white,
+                            border: Border.all(color: FlatColors.border),
                             boxShadow: [
-                              BoxShadow(color: Colors.white10, blurRadius: 10),
+                              BoxShadow(color: FlatColors.border, blurRadius: 10),
                             ],
                           ),
                           child: Text(
@@ -632,11 +632,8 @@ class _BalanceGameOnlineState extends State<BalanceGameOnline>
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 50, vertical: 15),
         decoration: BoxDecoration(
-          gradient: const LinearGradient(
-            colors: [Colors.cyanAccent, Colors.blueAccent],
-          ),
+          color: const Color(0xFF67E8F9),
           borderRadius: BorderRadius.circular(30),
-          boxShadow: [BoxShadow(color: Colors.black26, blurRadius: 10)],
         ),
         child: Text(
           'انطلاق بالمركبة 🚀',
@@ -655,11 +652,11 @@ class _BalanceGameOnlineState extends State<BalanceGameOnline>
       padding: const EdgeInsets.all(20),
       child: Column(
         children: [
-          const CircularProgressIndicator(color: Colors.cyanAccent),
+          const CircularProgressIndicator(color: const Color(0xFF0891B2)),
           const SizedBox(height: 15),
           Text(
             'المستضيف يستعد للإقلاع...',
-            style: flatCairo(color: Colors.white70),
+            style: flatCairo(color: FlatColors.ink),
           ),
         ],
       ),
@@ -681,14 +678,14 @@ class _BalanceGameOnlineState extends State<BalanceGameOnline>
           Text(
             'فقدت التوازن!',
             style: flatCairo(
-              color: Colors.white,
+              color: FlatColors.ink,
               fontSize: 24,
               fontWeight: FontWeight.bold,
             ),
           ),
           Text(
             _statusText,
-            style: flatCairo(color: Colors.white70, fontSize: 16),
+            style: flatCairo(color: FlatColors.ink, fontSize: 16),
           ),
           const SizedBox(height: 10),
           Text(
@@ -714,11 +711,11 @@ class NeonGridPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = Colors.cyanAccent.withValues(alpha: 0.05)
+      ..color = const Color(0xFF0891B2).withValues(alpha: 0.05)
       ..strokeWidth = 1.0;
 
     final dotPaint = Paint()
-      ..color = Colors.cyanAccent.withValues(alpha: 0.15)
+      ..color = const Color(0xFF0891B2).withValues(alpha: 0.15)
       ..strokeWidth = 2.0;
 
     double spacing = 40.0;
