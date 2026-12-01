@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import '../../widgets/base_game_scaffold.dart';
+import '../../theme/flat_theme.dart';
 import '../../services/socket_service.dart';
 import '../../services/audio_service.dart';
 import '../../services/ai_service.dart';
@@ -253,9 +254,10 @@ class _WordChainGameOnlineState extends State<WordChainGameOnline>
       roomCode: widget.roomCode,
       myId: SocketService().socket.id,
       playerName: widget.playerName,
+      light: true,
       body: Center(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 40),
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
           child: AnimatedSwitcher(
             duration: 600.ms,
             switchInCurve: Curves.easeOut,
@@ -281,9 +283,9 @@ class _WordChainGameOnlineState extends State<WordChainGameOnline>
         Container(
               padding: const EdgeInsets.all(30),
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.08),
+                color: Colors.white,
                 shape: BoxShape.circle,
-                border: Border.all(color: Colors.white10),
+                border: Border.all(color: FlatColors.border),
               ),
               child: const Text('⏱️', style: TextStyle(fontSize: 70)),
             )
@@ -297,14 +299,14 @@ class _WordChainGameOnlineState extends State<WordChainGameOnline>
           style: GoogleFonts.cairo(
             fontSize: 38,
             fontWeight: FontWeight.bold,
-            color: Colors.white,
+            color: FlatColors.ink,
 
           ),
         ),
         const SizedBox(height: 10),
         Text(
           'اشرح الكلمة بدون ما تنطقها! 🗣️',
-          style: GoogleFonts.cairo(color: Colors.white54, fontSize: 16),
+          style: GoogleFonts.cairo(color: FlatColors.ink, fontSize: 16),
         ),
 
         const SizedBox(height: 40),
@@ -322,14 +324,14 @@ class _WordChainGameOnlineState extends State<WordChainGameOnline>
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.stars_rounded, color: Colors.amberAccent),
+                const Icon(Icons.stars_rounded, color: Color(0xFFB45309)),
                 const SizedBox(width: 10),
                 Text(
                   'النتيجة الأخيرة: $_scoreCount ✅',
                   style: GoogleFonts.cairo(
                     fontSize: 20,
                     fontWeight: FontWeight.bold,
-                    color: Colors.amberAccent,
+                    color: const Color(0xFFB45309),
                   ),
                 ),
               ],
@@ -341,9 +343,9 @@ class _WordChainGameOnlineState extends State<WordChainGameOnline>
         Container(
           padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.02),
+            color: Colors.white,
             borderRadius: BorderRadius.circular(30),
-            border: Border.all(color: Colors.white10),
+            border: Border.all(color: FlatColors.border),
           ),
           child: Text(
             isHisTurn
@@ -352,7 +354,7 @@ class _WordChainGameOnlineState extends State<WordChainGameOnline>
             textAlign: TextAlign.center,
             style: GoogleFonts.cairo(
               fontSize: 18,
-              color: Colors.tealAccent,
+              color: const Color(0xFF0F766E),
               fontWeight: FontWeight.bold,
             ),
           ),
@@ -371,13 +373,8 @@ class _WordChainGameOnlineState extends State<WordChainGameOnline>
                       vertical: 18,
                     ),
                     decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        colors: [Colors.tealAccent, Colors.greenAccent],
-                      ),
+                      color: Colors.tealAccent,
                       borderRadius: BorderRadius.circular(35),
-                      boxShadow: [
-                        BoxShadow(color: Colors.black26, blurRadius: 10),
-                      ],
                     ),
                     child: Text(
                       'ابدأ الجولة 🚀',
@@ -392,7 +389,7 @@ class _WordChainGameOnlineState extends State<WordChainGameOnline>
         else
           Text(
             'بانتظار المضيف يبدأ الغرفة...',
-            style: GoogleFonts.cairo(color: Colors.white30, fontSize: 16),
+            style: GoogleFonts.cairo(color: FlatColors.border, fontSize: 16),
           ),
 
         if (widget.isHost && _roundPlayed)
@@ -406,14 +403,14 @@ class _WordChainGameOnlineState extends State<WordChainGameOnline>
                   vertical: 15,
                 ),
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.05),
+                  color: Colors.white,
                   borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: Colors.white10),
+                  border: Border.all(color: FlatColors.border),
                 ),
                 child: Text(
                   'اللاعب التالي ➡️',
                   style: GoogleFonts.cairo(
-                    color: Colors.white,
+                    color: FlatColors.ink,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
@@ -459,16 +456,16 @@ class _WordChainGameOnlineState extends State<WordChainGameOnline>
         Container(
           padding: const EdgeInsets.all(15),
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.08),
+            color: Colors.white,
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: Colors.white10),
+            border: Border.all(color: FlatColors.border),
           ),
           child: Text(
             isMyTurn ? 'اشرح هذي الكلمة 🗣️' : 'خمّن الكلمة من شرح: $pName 👂',
             style: GoogleFonts.cairo(
               fontSize: 16,
               fontWeight: FontWeight.bold,
-              color: Colors.white54,
+              color: FlatColors.ink,
             ),
           ),
         ).animate().fadeIn().slideY(begin: -0.2),
@@ -479,9 +476,9 @@ class _WordChainGameOnlineState extends State<WordChainGameOnline>
           width: double.infinity,
           padding: const EdgeInsets.all(35),
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.1),
+            color: Colors.white,
             borderRadius: BorderRadius.circular(40),
-            border: Border.all(color: Colors.white12, width: 1.5),
+            border: Border.all(color: FlatColors.border, width: 1.5),
             boxShadow: [
               BoxShadow(
                 color: Colors.black.withValues(alpha: 0.4),
@@ -502,20 +499,18 @@ class _WordChainGameOnlineState extends State<WordChainGameOnline>
                   style: GoogleFonts.cairo(
                     fontSize: 48,
                     fontWeight: FontWeight.bold,
-                    color: Colors.white,
-                    shadows: [
-                      const Shadow(color: Colors.tealAccent, blurRadius: 20),
-                    ],
+                    color: FlatColors.ink,
+                    
                   ),
                 ).animate().scale(duration: 400.ms, curve: Curves.easeOutBack),
                 const Padding(
                   padding: EdgeInsets.symmetric(vertical: 25),
-                  child: Divider(color: Colors.white10, height: 1),
+                  child: Divider(color: FlatColors.border, height: 1),
                 ),
                 Text(
                   'قـرّب لهم المعنى:',
                   style: GoogleFonts.cairo(
-                    color: Colors.white38,
+                    color: FlatColors.ink,
                     fontSize: 13,
 
                   ),
@@ -526,7 +521,7 @@ class _WordChainGameOnlineState extends State<WordChainGameOnline>
                   textAlign: TextAlign.center,
                   style: GoogleFonts.cairo(
                     fontSize: 20,
-                    color: Colors.tealAccent.withValues(alpha: 0.9),
+                    color: const Color(0xFF0F766E),
                     height: 1.4,
                     fontWeight: FontWeight.w600,
                   ),
@@ -535,13 +530,13 @@ class _WordChainGameOnlineState extends State<WordChainGameOnline>
                 Container(
                   padding: const EdgeInsets.all(25),
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.02),
+                    color: Colors.white,
                     shape: BoxShape.circle,
                   ),
                   child: const Icon(
                     Icons.psychology_alt_rounded,
                     size: 80,
-                    color: Colors.white10,
+                    color: FlatColors.border,
                   ),
                 ),
                 const SizedBox(height: 25),
@@ -550,7 +545,7 @@ class _WordChainGameOnlineState extends State<WordChainGameOnline>
                   textAlign: TextAlign.center,
                   style: GoogleFonts.cairo(
                     fontSize: 22,
-                    color: Colors.white,
+                    color: FlatColors.ink,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
@@ -567,9 +562,9 @@ class _WordChainGameOnlineState extends State<WordChainGameOnline>
             children: [
               _buildActionButton(
                 'تخطي ➡️',
-                Colors.white.withValues(alpha: 0.05),
+                Colors.white,
                 () => _emitNext(false),
-                borderColor: Colors.white10,
+                borderColor: FlatColors.border,
               ),
               _buildActionButton(
                 'صح ✅',
@@ -588,14 +583,14 @@ class _WordChainGameOnlineState extends State<WordChainGameOnline>
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 15),
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.05),
+                color: Colors.white,
                 borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: Colors.white10),
+                border: Border.all(color: FlatColors.border),
               ),
               child: Text(
                 'العودة للمنصة 🏠',
                 style: GoogleFonts.cairo(
-                  color: Colors.white,
+                  color: FlatColors.ink,
                   fontWeight: FontWeight.bold,
                 ),
               ),
@@ -655,7 +650,7 @@ class _WordChainGameOnlineState extends State<WordChainGameOnline>
     String label,
     Color color,
     VoidCallback? onTap, {
-    Color textColor = Colors.white,
+    Color textColor = FlatColors.ink,
     Color? borderColor,
     bool glow = false,
   }) {

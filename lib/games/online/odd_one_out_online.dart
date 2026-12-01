@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../widgets/base_game_scaffold.dart';
+import '../../theme/flat_theme.dart';
 import '../../services/socket_service.dart';
 import '../../services/audio_service.dart';
 import 'dart:async';
@@ -222,11 +223,12 @@ class _OddOneOutOnlineState extends State<OddOneOutOnline> {
       roomCode: widget.roomCode,
       myId: SocketService().socket.id,
       playerName: widget.playerName,
+      light: true,
       body: Stack(
         children: [
           Center(
             child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 40),
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
               child: AnimatedSwitcher(
                 duration: 600.ms,
                 child: _started ? _buildGameUI() : _buildWaitingUI(),
@@ -245,14 +247,14 @@ class _OddOneOutOnlineState extends State<OddOneOutOnline> {
         Container(
               padding: const EdgeInsets.all(35),
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.08),
+                color: Colors.white,
                 shape: BoxShape.circle,
-                border: Border.all(color: Colors.white10),
+                border: Border.all(color: FlatColors.border),
               ),
               child: const Icon(
                 Icons.search_rounded,
                 size: 80,
-                color: Colors.orangeAccent,
+                color: const Color(0xFFC2410C),
               ),
             )
             .animate(onPlay: (c) => c.repeat())
@@ -264,14 +266,14 @@ class _OddOneOutOnlineState extends State<OddOneOutOnline> {
           style: GoogleFonts.cairo(
             fontSize: 40,
             fontWeight: FontWeight.bold,
-            color: Colors.white,
+            color: FlatColors.ink,
 
           ),
         ),
         const SizedBox(height: 10),
         Text(
           'ركز وطلع الصورة المختلفة! 🔍',
-          style: GoogleFonts.cairo(color: Colors.white54, fontSize: 16),
+          style: GoogleFonts.cairo(color: FlatColors.ink, fontSize: 16),
         ),
 
         const SizedBox(height: 50),
@@ -282,13 +284,8 @@ class _OddOneOutOnlineState extends State<OddOneOutOnline> {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 60, vertical: 18),
               decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [Colors.orangeAccent, Colors.deepOrangeAccent],
-                ),
+                color: Colors.deepOrangeAccent,
                 borderRadius: BorderRadius.circular(35),
-                boxShadow: [
-                  const BoxShadow(color: Colors.black26, blurRadius: 10),
-                ],
               ),
               child: Text(
                 'ابدأ اللعبة 🚀',
@@ -304,12 +301,12 @@ class _OddOneOutOnlineState extends State<OddOneOutOnline> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 15),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.08),
+              color: Colors.white,
               borderRadius: BorderRadius.circular(20),
             ),
             child: Text(
               'بانتظار المضيف يبدأ... 💤',
-              style: GoogleFonts.cairo(color: Colors.white38, fontSize: 16),
+              style: GoogleFonts.cairo(color: FlatColors.ink, fontSize: 16),
             ),
           ),
       ],
@@ -323,11 +320,11 @@ class _OddOneOutOnlineState extends State<OddOneOutOnline> {
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 25, vertical: 12),
           decoration: BoxDecoration(
-            color: (timeLeft < 4 ? Colors.redAccent : Colors.orangeAccent)
+            color: (timeLeft < 4 ? FlatColors.playerRed : const Color(0xFFC2410C))
                 .withValues(alpha: 0.05),
             borderRadius: BorderRadius.circular(20),
             border: Border.all(
-              color: (timeLeft < 4 ? Colors.redAccent : Colors.orangeAccent)
+              color: (timeLeft < 4 ? FlatColors.playerRed : const Color(0xFFC2410C))
                   .withValues(alpha: 0.3),
               width: 1.5,
             ),
@@ -337,7 +334,7 @@ class _OddOneOutOnlineState extends State<OddOneOutOnline> {
             children: [
               Icon(
                 Icons.timer_outlined,
-                color: timeLeft < 4 ? Colors.redAccent : Colors.orangeAccent,
+                color: timeLeft < 4 ? FlatColors.playerRed : const Color(0xFFC2410C),
                 size: 20,
               ),
               const SizedBox(width: 10),
@@ -346,7 +343,7 @@ class _OddOneOutOnlineState extends State<OddOneOutOnline> {
                 style: GoogleFonts.cairo(
                   fontSize: 24,
                   fontWeight: FontWeight.bold,
-                  color: timeLeft < 4 ? Colors.redAccent : Colors.orangeAccent,
+                  color: timeLeft < 4 ? FlatColors.playerRed : const Color(0xFFC2410C),
                 ),
               ),
             ],
@@ -361,10 +358,9 @@ class _OddOneOutOnlineState extends State<OddOneOutOnline> {
           constraints: const BoxConstraints(maxWidth: 400),
           padding: const EdgeInsets.all(30),
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.1),
+            color: Colors.white,
             borderRadius: BorderRadius.circular(40),
-            border: Border.all(color: Colors.white10),
-            boxShadow: [const BoxShadow(color: Colors.black26, blurRadius: 10)],
+            border: Border.all(color: FlatColors.border),
           ),
           child: Wrap(
             spacing: 20,
@@ -379,9 +375,9 @@ class _OddOneOutOnlineState extends State<OddOneOutOnline> {
           Container(
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.08),
+              color: Colors.white,
               borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: Colors.white10),
+              border: Border.all(color: FlatColors.border),
             ),
             child: Column(
               children: [
@@ -393,8 +389,8 @@ class _OddOneOutOnlineState extends State<OddOneOutOnline> {
                     fontSize: 24,
                     fontWeight: FontWeight.bold,
                     color: _isCorrect && !_timedOut
-                        ? Colors.greenAccent
-                        : Colors.amberAccent,
+                        ? FlatColors.mintDark
+                        : const Color(0xFFB45309),
                   ),
                 ),
                 const SizedBox(height: 10),
@@ -404,7 +400,7 @@ class _OddOneOutOnlineState extends State<OddOneOutOnline> {
                   style: GoogleFonts.cairo(
                     fontSize: 20,
                     fontWeight: FontWeight.bold,
-                    color: Colors.white,
+                    color: FlatColors.ink,
                   ),
                 ),
                 if (_reason.isNotEmpty) ...[
@@ -414,7 +410,7 @@ class _OddOneOutOnlineState extends State<OddOneOutOnline> {
                     textAlign: TextAlign.center,
                     style: GoogleFonts.cairo(
                       fontSize: 15,
-                      color: Colors.white70,
+                      color: FlatColors.ink,
                     ),
                   ),
                 ],
@@ -431,13 +427,8 @@ class _OddOneOutOnlineState extends State<OddOneOutOnline> {
                   vertical: 16,
                 ),
                 decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [Colors.orangeAccent, Colors.deepOrangeAccent],
-                  ),
+                  color: Colors.deepOrangeAccent,
                   borderRadius: BorderRadius.circular(35),
-                  boxShadow: [
-                    const BoxShadow(color: Colors.black26, blurRadius: 10),
-                  ],
                 ),
                 child: Text(
                   'السؤال اللي بعده ➡️',
@@ -463,12 +454,9 @@ class _OddOneOutOnlineState extends State<OddOneOutOnline> {
                 width: 100,
                 height: 100,
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.05),
+                  color: Colors.white,
                   borderRadius: BorderRadius.circular(25),
-                  border: Border.all(color: Colors.white10),
-                  boxShadow: [
-                    const BoxShadow(color: Colors.black26, blurRadius: 10),
-                  ],
+                  border: Border.all(color: FlatColors.border),
                 ),
                 child: Center(
                   child: Text(icon, style: const TextStyle(fontSize: 50)),

@@ -10,6 +10,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:shella/games/online/first_letter_game_online.dart';
 import 'package:shella/games/online/truth_or_lie_game_online.dart';
+import 'package:shella/games/online/odd_one_out_online.dart';
+import 'package:shella/games/online/word_chain_game_online.dart';
 import 'package:shella/services/audio_service.dart';
 import 'package:shella/services/settings_service.dart';
 
@@ -57,11 +59,11 @@ void main() {
     File('/downloads/$name.png').writeAsBytesSync(data!.buffer.asUint8List());
   }
 
-  testWidgets('truth_or_lie lobby', (tester) async {
-    await shoot(tester, const TruthOrLieGameOnline(isHost: true, roomCode: '1234', playerName: 'هوست'), 'ol_tol_host');
+  testWidgets('odd lobby', (tester) async {
+    await shoot(tester, const OddOneOutOnline(isHost: true, roomCode: '1234', playerName: 'هوست'), 'ol_odd_host');
   });
 
-  testWidgets('first_letter guest', (tester) async {
-    await shoot(tester, const FirstLetterGameOnline(isHost: false, roomCode: '1234', playerName: 'جيست'), 'ol_fl_guest');
+  testWidgets('wc lobby', (tester) async {
+    await shoot(tester, const WordChainGameOnline(isHost: true, roomCode: '1234', playerName: 'هوست'), 'ol_wc_host');
   });
 }

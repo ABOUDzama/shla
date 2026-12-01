@@ -44,3 +44,6 @@ Limitations: balance sensor loss is injected (`player_lost` relay), not sensor-d
 | `cn_live_test.dart` (4 real screens) | NOT PASS: games advance correctly but the 2GB box freezes the 4 processes (ping timeouts); never reached game over on all four | live | e7f32ef | 7105a56 |
 
 Limitations: the 4-real-screen run never completed on this 2GB box; coverage is split: real host screen vs 3 bots, and real guest screen vs bot host. Both sides are real-screen tested, but never two real screens against each other. A guest intent from a socket id not yet in the host roster is retried for 15 s (found by the live runs). No devices.
+
+## Light flat theme conversion (online screens)
+Converted so far (host+guest headless pair vs live Render, 0 overflow): xo, first_letter, truth_or_lie, odd_one_out, word_chain. Same evidence label as above: headless clients, not two devices. Remaining dark screens are tracked in the task, not yet converted.
