@@ -83,7 +83,9 @@ void main() {
       }
     });
     expect(roomCode, isNotNull);
-    final dir = Directory('/tmp/shla_live_tol')..createSync(recursive: true);
+    final dir = Directory('/tmp/shla_live_tol');
+    if (dir.existsSync()) dir.deleteSync(recursive: true);
+    dir.createSync(recursive: true);
     File('${dir.path}/room_code.txt').writeAsStringSync(roomCode!);
     await tester.runAsync(() => socket.setRoomContext(roomCode!, 'هوست'));
     debugPrint('HOST: room $roomCode created');

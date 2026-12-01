@@ -1,0 +1,67 @@
+import 'dart:io';
+import 'dart:ui' as ui;
+
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'package:shella/games/online/first_letter_game_online.dart';
+import 'package:shella/games/online/truth_or_lie_game_online.dart';
+import 'package:shella/services/audio_service.dart';
+import 'package:shella/services/settings_service.dart';
+
+/// Screenshots of converted online screens (lobby state) for eyeballing.
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  final boundaryKey = GlobalKey();
+  setUp(() => AudioService.mutedForTests = true);
+
+  setUpAll(() async {
+    GoogleFonts.config.allowRuntimeFetching = false;
+    SharedPreferences.setMockInitialValues({});
+    await SettingsService.init();
+    for (final name in ['Regular', 'Medium', 'SemiBold', 'Bold', 'ExtraBold', 'Black']) {
+      final bytes = await File('assets/fonts/Cairo-$name.ttf').readAsBytes();
+      await (FontLoader('Cairo')..addFont(Future.value(ByteData.sublistView(bytes)))).load();
+    }
+    final icons = await File(Platform.environment['HOME']! +
+            '/sdk/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf')
+        .readAsBytes();
+    await (FontLoader('MaterialIcons')..addFont(Future.value(ByteData.sublistView(icons)))).load();
+    final emoji = await File('test/fonts_NotoColorEmoji.ttf').readAsBytes();
+    await (FontLoader('Noto Color Emoji')..addFont(Future.value(ByteData.sublistView(emoji)))).load();
+  });
+
+  Future<void> shoot(WidgetTester tester, Widget w, String name) async {
+    tester.view.physicalSize = const Size(412, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(MaterialApp(
+      theme: ThemeData(fontFamily: 'Cairo'),
+      home: Directionality(
+        textDirection: TextDirection.rtl,
+        child: RepaintBoundary(key: boundaryKey, child: w),
+      ),
+    ));
+    for (var i = 0; i < 5; i++) {
+      await tester.pump(const Duration(milliseconds: 120));
+    }
+    await tester.runAsync(() => Future.delayed(const Duration(milliseconds: 400)));
+    await tester.pump(const Duration(milliseconds: 120));
+    final b = boundaryKey.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+    final img = await tester.runAsync(() => b.toImage(pixelRatio: 2.0));
+    final data = await tester.runAsync(() => img!.toByteData(format: ui.ImageByteFormat.png));
+    File('/downloads/$name.png').writeAsBytesSync(data!.buffer.asUint8List());
+  }
+
+  testWidgets('truth_or_lie lobby', (tester) async {
+    await shoot(tester, const TruthOrLieGameOnline(isHost: true, roomCode: '1234', playerName: 'هوست'), 'ol_tol_host');
+  });
+
+  testWidgets('first_letter guest', (tester) async {
+    await shoot(tester, const FirstLetterGameOnline(isHost: false, roomCode: '1234', playerName: 'جيست'), 'ol_fl_guest');
+  });
+}

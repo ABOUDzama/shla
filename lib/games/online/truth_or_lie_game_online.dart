@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import '../../widgets/base_game_scaffold.dart';
+import '../../theme/flat_theme.dart';
 import '../../services/socket_service.dart';
 import '../../services/audio_service.dart';
 import '../../services/ai_service.dart';
@@ -176,9 +177,10 @@ class _TruthOrLieGameOnlineState extends State<TruthOrLieGameOnline>
       roomCode: widget.roomCode,
       myId: SocketService().socket.id,
       playerName: widget.playerName,
+      light: true,
       body: Center(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 40),
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
           child: AnimatedSwitcher(
             duration: 600.ms,
             child: isPlaying ? _buildGameUI() : _buildLobbyUI(),
@@ -203,9 +205,9 @@ class _TruthOrLieGameOnlineState extends State<TruthOrLieGameOnline>
         Container(
           padding: const EdgeInsets.all(40),
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.08),
+            color: Colors.white,
             shape: BoxShape.circle,
-            border: Border.all(color: Colors.white10),
+            border: Border.all(color: FlatColors.border, width: 2),
           ),
           child: const Text('🤔', style: TextStyle(fontSize: 80))
               .animate(onPlay: (c) => c.repeat())
@@ -218,14 +220,14 @@ class _TruthOrLieGameOnlineState extends State<TruthOrLieGameOnline>
           style: GoogleFonts.cairo(
             fontSize: 40,
             fontWeight: FontWeight.bold,
-            color: Colors.white,
+            color: FlatColors.ink,
 
           ),
         ),
         const SizedBox(height: 10),
         Text(
           'كشف المستور والتحفيل على الهبيدة! 😂',
-          style: GoogleFonts.cairo(color: Colors.white54, fontSize: 16),
+          style: GoogleFonts.cairo(color: FlatColors.ink, fontSize: 16),
         ),
 
         const SizedBox(height: 50),
@@ -243,7 +245,7 @@ class _TruthOrLieGameOnlineState extends State<TruthOrLieGameOnline>
                 : 'اللي هيقول الحين: $pName 👋',
             style: GoogleFonts.cairo(
               fontSize: 18,
-              color: Colors.cyanAccent,
+              color: const Color(0xFF0E7490),
               fontWeight: FontWeight.bold,
             ),
           ),
@@ -257,18 +259,15 @@ class _TruthOrLieGameOnlineState extends State<TruthOrLieGameOnline>
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 60, vertical: 18),
               decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [Colors.cyanAccent, Color(0xFF0891B2)],
-                ),
+                color: const Color(0xFF0891B2),
                 borderRadius: BorderRadius.circular(35),
-                boxShadow: [BoxShadow(color: Colors.black26, blurRadius: 10)],
               ),
               child: _isGeneratingAi
                   ? const SizedBox(
                       width: 20,
                       height: 20,
                       child: CircularProgressIndicator(
-                        color: Colors.black,
+                        color: Colors.white,
                         strokeWidth: 2,
                       ),
                     )
@@ -277,7 +276,7 @@ class _TruthOrLieGameOnlineState extends State<TruthOrLieGameOnline>
                       style: GoogleFonts.cairo(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
-                        color: Colors.black,
+                        color: Colors.white,
                       ),
                     ),
             ),
@@ -285,7 +284,7 @@ class _TruthOrLieGameOnlineState extends State<TruthOrLieGameOnline>
         else
           Text(
             'بانتظار المضيف يبدأ... 💤',
-            style: GoogleFonts.cairo(color: Colors.white38, fontSize: 18),
+            style: GoogleFonts.cairo(color: FlatColors.ink, fontSize: 18),
           ),
       ],
     );
@@ -308,9 +307,9 @@ class _TruthOrLieGameOnlineState extends State<TruthOrLieGameOnline>
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 25, vertical: 12),
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.08),
+            color: Colors.white,
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: Colors.white12),
+            border: Border.all(color: FlatColors.border, width: 2),
           ),
           child: Text(
             isMyTurn
@@ -319,7 +318,7 @@ class _TruthOrLieGameOnlineState extends State<TruthOrLieGameOnline>
             style: GoogleFonts.cairo(
               fontSize: 18,
               fontWeight: FontWeight.bold,
-              color: Colors.white70,
+              color: FlatColors.ink,
             ),
           ),
         ).animate().fadeIn().slideY(begin: -0.2),
@@ -331,13 +330,9 @@ class _TruthOrLieGameOnlineState extends State<TruthOrLieGameOnline>
           constraints: const BoxConstraints(maxWidth: 500),
           padding: const EdgeInsets.all(40),
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.1),
+            color: Colors.white,
             borderRadius: BorderRadius.circular(40),
-            border: Border.all(
-              color: Colors.cyanAccent.withValues(alpha: 0.4),
-              width: 1.5,
-            ),
-            boxShadow: [const BoxShadow(color: Colors.black26, blurRadius: 10)],
+            border: Border.all(color: FlatColors.border, width: 2),
           ),
           child: Column(
             children: [
@@ -360,13 +355,13 @@ class _TruthOrLieGameOnlineState extends State<TruthOrLieGameOnline>
                 style: GoogleFonts.cairo(
                   fontSize: 24,
                   fontWeight: FontWeight.bold,
-                  color: Colors.white,
+                  color: FlatColors.ink,
                   height: 1.4,
                 ),
               ),
               if (showResult) ...[
                 const SizedBox(height: 30),
-                const Divider(color: Colors.white12),
+                const Divider(color: FlatColors.border),
                 const SizedBox(height: 30),
                 Container(
                   padding: const EdgeInsets.symmetric(
@@ -375,7 +370,7 @@ class _TruthOrLieGameOnlineState extends State<TruthOrLieGameOnline>
                   ),
                   decoration: BoxDecoration(
                     color: (isTruth ? Colors.greenAccent : Colors.redAccent)
-                        .withValues(alpha: 0.1),
+                        .withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(20),
                     border: Border.all(
                       color: isTruth ? Colors.greenAccent : Colors.redAccent,
@@ -387,7 +382,7 @@ class _TruthOrLieGameOnlineState extends State<TruthOrLieGameOnline>
                     style: GoogleFonts.cairo(
                       fontSize: 30,
                       fontWeight: FontWeight.bold,
-                      color: isTruth ? Colors.greenAccent : Colors.redAccent,
+                      color: isTruth ? FlatColors.mintDark : FlatColors.playerRed,
                     ),
                   ),
                 ).animate().scale(duration: 500.ms, curve: Curves.elasticOut),
@@ -397,7 +392,7 @@ class _TruthOrLieGameOnlineState extends State<TruthOrLieGameOnline>
                   textAlign: TextAlign.center,
                   style: GoogleFonts.cairo(
                     fontSize: 18,
-                    color: Colors.white54,
+                    color: FlatColors.ink,
                     fontStyle: FontStyle.italic,
                   ),
                 ).animate().fadeIn(delay: 300.ms),
@@ -416,18 +411,13 @@ class _TruthOrLieGameOnlineState extends State<TruthOrLieGameOnline>
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   colors: showResult
-                      ? [Colors.white12, Colors.white12]
+                      ? [Colors.white, Colors.white]
                       : [Colors.cyanAccent, const Color(0xFF0891B2)],
                 ),
                 borderRadius: BorderRadius.circular(35),
-                boxShadow: [
-                  if (!showResult)
-                    BoxShadow(
-                      color: Colors.cyanAccent.withValues(alpha: 0.3),
-                      blurRadius: 20,
-                    ),
-                ],
-                border: showResult ? Border.all(color: Colors.white24) : null,
+                border: showResult
+                    ? Border.all(color: FlatColors.border, width: 2)
+                    : null,
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
@@ -436,7 +426,7 @@ class _TruthOrLieGameOnlineState extends State<TruthOrLieGameOnline>
                     showResult
                         ? Icons.skip_next_rounded
                         : Icons.visibility_rounded,
-                    color: showResult ? Colors.white : Colors.black,
+                    color: showResult ? FlatColors.ink : Colors.black,
                   ),
                   const SizedBox(width: 10),
                   Text(
@@ -444,7 +434,7 @@ class _TruthOrLieGameOnlineState extends State<TruthOrLieGameOnline>
                     style: GoogleFonts.cairo(
                       fontWeight: FontWeight.bold,
                       fontSize: 18,
-                      color: showResult ? Colors.white : Colors.black,
+                      color: showResult ? FlatColors.ink : Colors.black,
                     ),
                   ),
                 ],
