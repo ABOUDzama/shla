@@ -1,3 +1,6 @@
+import 'package:shella/games/online/most_likely_game_online.dart';
+import 'package:shella/games/online/opposite_day_online.dart';
+import 'package:shella/games/online/truth_or_dare_game_online.dart';
 import 'package:shella/games/online/balance_game_online.dart';
 import 'package:shella/games/online/charades_game_online.dart';
 import 'package:shella/games/online/emoji_guess_game_online.dart';
@@ -87,5 +90,17 @@ void main() {
 
   testWidgets('emoji lobby', (tester) async {
     await shoot(tester, const EmojiGuessGameOnline(isHost: true, roomCode: '1234', playerName: 'هوست'), 'ol_emoji_host');
+  });
+
+  testWidgets('ml lobby', (tester) async {
+    await shoot(tester, const MostLikelyGameOnline(isHost: true, roomCode: '1234', playerName: 'هوست'), 'ol_ml_host');
+  });
+
+  testWidgets('od lobby', (tester) async {
+    await shoot(tester, const OppositeDayOnline(isHost: true, roomCode: '1234', playerName: 'هوست'), 'ol_od_host');
+  });
+
+  testWidgets('tod lobby', (tester) async {
+    await shoot(tester, const TruthOrDareGameOnline(isHost: true, roomCode: '1234', playerName: 'هوست'), 'ol_tod_host');
   });
 }

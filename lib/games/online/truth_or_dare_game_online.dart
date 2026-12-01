@@ -185,11 +185,12 @@ class _TruthOrDareGameOnlineState extends State<TruthOrDareGameOnline>
       roomCode: widget.roomCode,
       myId: SocketService().socket.id,
       playerName: widget.playerName,
+      light: true,
       body: Stack(
         children: [
           Center(
             child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 40),
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
               child: AnimatedSwitcher(
                 duration: 600.ms,
                 child: _started ? _buildGameUI() : _buildWaitingUI(),
@@ -208,9 +209,9 @@ class _TruthOrDareGameOnlineState extends State<TruthOrDareGameOnline>
         Container(
           padding: const EdgeInsets.all(40),
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.08),
+            color: Colors.white,
             shape: BoxShape.circle,
-            border: Border.all(color: Colors.white10),
+            border: Border.all(color: FlatColors.border),
           ),
           child: const Text('🎲', style: TextStyle(fontSize: 80))
               .animate(onPlay: (c) => c.repeat())
@@ -223,14 +224,14 @@ class _TruthOrDareGameOnlineState extends State<TruthOrDareGameOnline>
           style: flatCairo(
             fontSize: 40,
             fontWeight: FontWeight.bold,
-            color: Colors.white,
+            color: FlatColors.ink,
 
           ),
         ),
         const SizedBox(height: 10),
         Text(
           'استعد للمواجهة.. الصراحة أو المغامرة! 💥',
-          style: flatCairo(color: Colors.white54, fontSize: 16),
+          style: flatCairo(color: FlatColors.ink, fontSize: 16),
         ),
 
         const SizedBox(height: 50),
@@ -241,20 +242,15 @@ class _TruthOrDareGameOnlineState extends State<TruthOrDareGameOnline>
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 60, vertical: 18),
               decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [Colors.redAccent, Color(0xFF991B1B)],
-                ),
+                color: const Color(0xFFA5B4FC),
                 borderRadius: BorderRadius.circular(35),
-                boxShadow: [
-                  const BoxShadow(color: Colors.black26, blurRadius: 10),
-                ],
               ),
               child: Text(
                 'ابدأ اللعبة 🚀',
                 style: flatCairo(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
-                  color: Colors.white,
+                  color: FlatColors.ink,
                 ),
               ),
             ),
@@ -263,12 +259,12 @@ class _TruthOrDareGameOnlineState extends State<TruthOrDareGameOnline>
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 15),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.08),
+              color: Colors.white,
               borderRadius: BorderRadius.circular(20),
             ),
             child: Text(
               'بانتظار المضيف يبدأ... 💤',
-              style: flatCairo(color: Colors.white38, fontSize: 18),
+              style: flatCairo(color: FlatColors.ink, fontSize: 18),
             ),
           ),
       ],
@@ -291,16 +287,16 @@ class _TruthOrDareGameOnlineState extends State<TruthOrDareGameOnline>
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 25, vertical: 12),
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.08),
+            color: Colors.white,
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: Colors.white12),
+            border: Border.all(color: FlatColors.border),
           ),
           child: Text(
             isMyTurn ? 'دورك تختار! 🔥' : 'الدور على: $pName 👋',
             style: flatCairo(
               fontSize: 20,
               fontWeight: FontWeight.bold,
-              color: Colors.white70,
+              color: FlatColors.ink,
             ),
           ),
         ).animate().fadeIn().slideY(begin: -0.2),
@@ -311,7 +307,7 @@ class _TruthOrDareGameOnlineState extends State<TruthOrDareGameOnline>
           if (isMyTurn) ...[
             Text(
               'اختار مصيرك:',
-              style: flatCairo(color: Colors.white38, fontSize: 16),
+              style: flatCairo(color: FlatColors.ink, fontSize: 16),
             ),
             const SizedBox(height: 30),
             Row(
@@ -334,19 +330,19 @@ class _TruthOrDareGameOnlineState extends State<TruthOrDareGameOnline>
             Container(
               padding: const EdgeInsets.all(40),
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.02),
+                color: Colors.white,
                 shape: BoxShape.circle,
               ),
               child: const Icon(
                 Icons.hourglass_empty,
-                color: Colors.white24,
+                color: FlatColors.border,
                 size: 60,
               ).animate(onPlay: (c) => c.repeat()).rotate(duration: 2.seconds),
             ),
             const SizedBox(height: 20),
             Text(
               'ننتظر اختيار $pName...',
-              style: flatCairo(color: Colors.white38),
+              style: flatCairo(color: FlatColors.ink),
             ),
           ],
         ] else ...[
@@ -361,9 +357,9 @@ class _TruthOrDareGameOnlineState extends State<TruthOrDareGameOnline>
                   vertical: 18,
                 ),
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.05),
+                  color: Colors.white,
                   borderRadius: BorderRadius.circular(30),
-                  border: Border.all(color: Colors.white10),
+                  border: Border.all(color: FlatColors.border),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -375,7 +371,7 @@ class _TruthOrDareGameOnlineState extends State<TruthOrDareGameOnline>
                       style: flatCairo(
                         fontWeight: FontWeight.bold,
                         fontSize: 18,
-                        color: Colors.white,
+                        color: FlatColors.ink,
                       ),
                     ),
                   ],
@@ -435,10 +431,9 @@ class _TruthOrDareGameOnlineState extends State<TruthOrDareGameOnline>
       constraints: const BoxConstraints(maxWidth: 450),
       padding: const EdgeInsets.all(40),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.1),
+        color: Colors.white,
         borderRadius: BorderRadius.circular(40),
         border: Border.all(color: color.withValues(alpha: 0.4), width: 1.5),
-        boxShadow: [const BoxShadow(color: Colors.black26, blurRadius: 10)],
       ),
       child: Column(
         children: [
@@ -471,7 +466,7 @@ class _TruthOrDareGameOnlineState extends State<TruthOrDareGameOnline>
             style: flatCairo(
               fontSize: 24,
               fontWeight: FontWeight.bold,
-              color: Colors.white,
+              color: FlatColors.ink,
               height: 1.4,
             ),
           ),
