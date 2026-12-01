@@ -69,7 +69,9 @@ io.on('connection', (socket) => {
     socket.on('join_room', ({ roomCode, playerName, avatar, lastMoveSeq }) => {
         const room = rooms[roomCode];
         // Replay moves this client missed while it was reconnecting.
-        const replayMissedMoves = () => {
+        // alsoAs: a reclaimed seat's previous socket id, so private moves
+        // targeted at the old id still reach the rejoining client.
+        const replayMissedMoves = (alsoAs) => {
             const since = parseInt(lastMoveSeq) || 0;
             if (room && room.moveLog) {
                 const n = room.moveLog.filter((m) => (m.__seq || 0) > (parseInt(lastMoveSeq) || 0)).length;
@@ -78,7 +80,7 @@ io.on('connection', (socket) => {
                     .filter((m) => (m.__seq || 0) > since)
                     // Targeted moves (__to) are private: replay them only to
                     // their addressee.
-                    .filter((m) => !m.__to || m.__to === socket.id)
+                    .filter((m) => !m.__to || m.__to === socket.id || (alsoAs && m.__to === alsoAs))
                     .forEach((m) => socket.emit('game_move', m));
             }
         };
@@ -103,6 +105,30 @@ io.on('connection', (socket) => {
                 console.log(`${playerName} reclaimed host of room ${roomCode}`);
                 io.to(roomCode).emit('players_updated', { players: room.players });
                 replayMissedMoves();
+                socket.emit('join_success', { roomCode });
+                return;
+            }
+
+            // Guest reclaiming within the disconnect grace window: same
+            // name, entry still parked as disconnected. Phones drop
+            // connections constantly, so the reconnect (new socket id)
+            // adopts the SAME slot instead of landing at the end of the
+            // list and stealing someone's seat / becoming a spectator.
+            const returning = room.players.find(p => p.name === playerName && p.disconnectedAt);
+            if (returning) {
+                const oldId = returning.id;
+                returning.id = socket.id;
+                delete returning.disconnectedAt;
+                if (avatar) returning.avatar = avatar;
+                if (room.guestGraceTimers && room.guestGraceTimers[oldId]) {
+                    clearTimeout(room.guestGraceTimers[oldId]);
+                    delete room.guestGraceTimers[oldId];
+                }
+                socket.join(roomCode);
+                socket.roomCode = roomCode;
+                console.log(`${playerName} reclaimed their seat in room ${roomCode}`);
+                io.to(roomCode).emit('players_updated', { players: room.players });
+                replayMissedMoves(oldId);
                 socket.emit('join_success', { roomCode });
                 return;
             }
@@ -348,23 +374,41 @@ io.on('connection', (socket) => {
                 return;
             }
 
-            // Remove player from list
-            room.players = room.players.filter(p => p.id !== socket.id);
-
-            if (room.players.length === 0 || wasHost) {
-                // If host left or room is empty, close the room
-                io.to(roomCode).emit('room_closed', {
-                    message: `👑 غادر المضيف "${leavingName}" الغرفة. انتهت الجلسة.`
-                });
-                delete rooms[roomCode];
-            } else {
-                // Notify remaining players with the name
-                io.to(roomCode).emit('player_left', {
-                    message: `👋 غادر "${leavingName}" الغرفة.`,
-                    players: room.players
-                });
-                io.to(roomCode).emit('players_updated', { players: room.players });
+            // Guest disconnect: 30s grace instead of instant removal. The
+            // entry keeps its slot (seat order is turn order in the games),
+            // a reconnecting client adopts it via join_room, and only a
+            // real absence removes it.
+            if (leavingPlayer) {
+                leavingPlayer.disconnectedAt = Date.now();
             }
+            io.to(roomCode).emit('player_disconnected', {
+                message: `⏳ "${leavingName}" انقطع مؤقتًا...`,
+                players: room.players
+            });
+            io.to(roomCode).emit('players_updated', { players: room.players });
+
+            room.guestGraceTimers = room.guestGraceTimers || {};
+            const droppedId = socket.id;
+            room.guestGraceTimers[droppedId] = setTimeout(() => {
+                const r = rooms[roomCode];
+                if (!r) return;
+                if (r.guestGraceTimers) delete r.guestGraceTimers[droppedId];
+                const still = r.players.find(p => p.id === droppedId && p.disconnectedAt);
+                if (!still) return; // reclaimed meanwhile
+                r.players = r.players.filter(p => p.id !== droppedId);
+                if (r.players.length === 0) {
+                    io.to(roomCode).emit('room_closed', {
+                        message: `👑 غادر المضيف "${leavingName}" الغرفة. انتهت الجلسة.`
+                    });
+                    delete rooms[roomCode];
+                } else {
+                    io.to(roomCode).emit('player_left', {
+                        message: `👋 غادر "${leavingName}" الغرفة.`,
+                        players: r.players
+                    });
+                    io.to(roomCode).emit('players_updated', { players: r.players });
+                }
+            }, 30000);
         }
     });
 });
