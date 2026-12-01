@@ -84,7 +84,11 @@ void main() {
       }
     });
     expect(roomCode, isNotNull);
-    final dir = Directory('/tmp/shla_live_fl')..createSync(recursive: true);
+    // Stale sync files from an earlier run let the host race past the
+    // guest's ack, so the guest never renders the intermediate state.
+    final dir = Directory('/tmp/shla_live_fl');
+    if (dir.existsSync()) dir.deleteSync(recursive: true);
+    dir.createSync(recursive: true);
     File('${dir.path}/room_code.txt').writeAsStringSync(roomCode!);
     await tester.runAsync(() => socket.setRoomContext(roomCode!, 'هوست'));
     debugPrint('HOST: room $roomCode created');
