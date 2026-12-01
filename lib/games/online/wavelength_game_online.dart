@@ -56,6 +56,9 @@ class WavelengthGameOnlineState extends State<WavelengthGameOnline> {
   double get debugTarget => _target;
 
   @visibleForTesting
+  double get debugDial => _dial;
+
+  @visibleForTesting
   void debugApply(Map<String, dynamic> s) => setState(() => _state = s);
 
   @visibleForTesting
