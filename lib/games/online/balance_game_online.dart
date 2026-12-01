@@ -112,29 +112,41 @@ class _BalanceGameOnlineState extends State<BalanceGameOnline>
     });
   }
 
-  void _startLogic() {
-    _accelerometerSubscription = accelerometerEventStream().listen((event) {
-      if (!isPlaying || hasLost) return;
-      setState(() {
-        tiltX = event.x;
-        tiltY = event.y;
+  void _onAccelerometer(AccelerometerEvent event) {
+    if (!isPlaying || hasLost) return;
+    setState(() {
+      tiltX = event.x;
+      tiltY = event.y;
 
-        double speed = isFrozen ? 1.0 : 2.5;
-        ballX -= event.x * speed;
-        ballY += event.y * speed;
+      final speed = isFrozen ? 1.0 : 2.5;
+      ballX -= event.x * speed;
+      ballY += event.y * speed;
 
-        final fullSize = 280.0;
-        final maxX = (fullSize * shrinkFactor) / 2 - 22;
-        final maxY = (fullSize * shrinkFactor) / 2 - 22;
+      final fullSize = 280.0;
+      final maxX = (fullSize * shrinkFactor) / 2 - 22;
+      final maxY = (fullSize * shrinkFactor) / 2 - 22;
 
-        ballX = ballX.clamp(-138.0, 138.0);
-        ballY = ballY.clamp(-138.0, 138.0);
+      ballX = ballX.clamp(-138.0, 138.0);
+      ballY = ballY.clamp(-138.0, 138.0);
 
-        if (ballX.abs() >= maxX || ballY.abs() >= maxY) {
-          _handleCollision('وقعت من على الثقب!');
-        }
-      });
+      if (ballX.abs() >= maxX || ballY.abs() >= maxY) {
+        _handleCollision('وقعت من على الثقب!');
+      }
     });
+  }
+
+  void _startLogic() {
+    // A device without a working accelerometer (or a failed sensor plugin)
+    // must not take the round down with it: the ball just keeps its last
+    // tilt and the obstacles still fall.
+    try {
+      _accelerometerSubscription =
+          accelerometerEventStream().listen(_onAccelerometer, onError: (e) {
+        debugPrint('Accelerometer unavailable: $e');
+      });
+    } catch (e) {
+      debugPrint('Accelerometer unavailable: $e');
+    }
 
     _scoreTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
       if (!isPlaying) return;
