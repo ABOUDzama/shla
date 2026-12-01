@@ -23,6 +23,7 @@ import '../games/online/undercover_game_online.dart';
 import '../games/online/mafia_game_online.dart';
 import '../games/online/wavelength_game_online.dart';
 import '../games/online/heads_up_game_online.dart';
+import '../games/online/just_one_game_online.dart';
 import '../games/online/charades_game_online.dart';
 import '../games/online/truth_or_lie_game_online.dart';
 import '../games/online/bus_complete_game_online.dart';
@@ -410,6 +411,14 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
           break;
         case 'heads_up':
           gameScreen = HeadsUpGameOnline(
+            isHost: widget.isHost,
+            roomCode: widget.roomCode,
+            playerName: widget.playerName,
+            roomPlayers: _players,
+          );
+          break;
+        case 'just_one':
+          gameScreen = JustOneGameOnline(
             isHost: widget.isHost,
             roomCode: widget.roomCode,
             playerName: widget.playerName,
@@ -853,6 +862,14 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
                                     color: FlatColors.tilePastels[1],
                                     onTap: (isReady && widget.isHost)
                                         ? () => _selectGame('heads_up')
+                                        : null,
+                                  ),
+                                  _GameCard(
+                                    title: 'كلمة واحدة',
+                                    emoji: '1️⃣',
+                                    color: FlatColors.tilePastels[0],
+                                    onTap: (isReady && widget.isHost)
+                                        ? () => _selectGame('just_one')
                                         : null,
                                   ),
                                   _GameCard(
