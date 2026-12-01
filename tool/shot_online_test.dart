@@ -1,3 +1,6 @@
+import 'package:shella/games/online/bus_complete_game_online.dart';
+import 'package:shella/games/online/tick_tock_boom_online.dart';
+import 'package:shella/games/online/who_am_i_game_online.dart';
 import 'package:shella/games/online/quiz_game_online.dart';
 import 'package:shella/games/online/reverse_quiz_online.dart';
 import 'package:shella/games/online/ranking_challenge_game_online.dart';
@@ -132,5 +135,17 @@ void main() {
 
   testWidgets('rc lobby', (tester) async {
     await shoot(tester, const RankingChallengeGameOnline(isHost: true, roomCode: '1234', playerName: 'هوست'), 'ol_rc_host');
+  });
+
+  testWidgets('bc lobby', (tester) async {
+    await shoot(tester, const BusCompleteGameOnline(isHost: true, roomCode: '1234', playerName: 'هوست'), 'ol_bc_host');
+  });
+
+  testWidgets('ttb lobby', (tester) async {
+    await shoot(tester, const TickTockBoomOnline(isHost: true, roomCode: '1234', playerName: 'هوست'), 'ol_ttb_host');
+  });
+
+  testWidgets('wai lobby', (tester) async {
+    await shoot(tester, const WhoAmIGameOnline(isHost: true, roomCode: '1234', playerName: 'هوست'), 'ol_wai_host');
   });
 }

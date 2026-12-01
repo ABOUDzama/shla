@@ -210,9 +210,10 @@ class _TickTockBoomOnlineState extends State<TickTockBoomOnline>
       roomCode: widget.roomCode,
       myId: SocketService().socket.id,
       playerName: widget.playerName,
+      light: true,
       body: Center(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 40),
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
@@ -232,9 +233,9 @@ class _TickTockBoomOnlineState extends State<TickTockBoomOnline>
         Container(
           padding: const EdgeInsets.all(30),
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.08),
+            color: Colors.white,
             shape: BoxShape.circle,
-            border: Border.all(color: Colors.white10),
+            border: Border.all(color: FlatColors.border),
           ),
           child: const Text('💣', style: TextStyle(fontSize: 80)),
         ).animate(onPlay: (c) => c.repeat()).shake(hz: 2, duration: 1.seconds),
@@ -244,21 +245,21 @@ class _TickTockBoomOnlineState extends State<TickTockBoomOnline>
           style: flatCairo(
             fontSize: 38,
             fontWeight: FontWeight.bold,
-            color: Colors.white,
+            color: FlatColors.ink,
 
           ),
         ),
         const SizedBox(height: 10),
         Text(
           'مرر القنبلة قبل ما تنفجر في وجهك! 🔥',
-          style: flatCairo(color: Colors.white54, fontSize: 16),
+          style: flatCairo(color: FlatColors.ink, fontSize: 16),
         ),
 
         const SizedBox(height: 50),
 
         if (widget.isHost)
           _isGeneratingAi
-              ? const CircularProgressIndicator(color: Colors.amberAccent)
+              ? const CircularProgressIndicator(color: const Color(0xFFB45309))
               : GestureDetector(
                   onTap: _start,
                   child: Container(
@@ -267,13 +268,8 @@ class _TickTockBoomOnlineState extends State<TickTockBoomOnline>
                       vertical: 18,
                     ),
                     decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        colors: [Colors.amberAccent, Colors.orangeAccent],
-                      ),
+                      color: const Color(0xFFA5B4FC),
                       borderRadius: BorderRadius.circular(35),
-                      boxShadow: [
-                        BoxShadow(color: Colors.black26, blurRadius: 10),
-                      ],
                     ),
                     child: Text(
                       'ابدأ الغرفة 🚀',
@@ -289,13 +285,13 @@ class _TickTockBoomOnlineState extends State<TickTockBoomOnline>
           Container(
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.02),
+              color: Colors.white,
               borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: Colors.white10),
+              border: Border.all(color: FlatColors.border),
             ),
             child: Text(
               'بانتظار المضيف يجهّز القنبلة...',
-              style: flatCairo(color: Colors.white30, fontSize: 16),
+              style: flatCairo(color: FlatColors.border, fontSize: 16),
             ),
           ),
       ],
@@ -355,7 +351,7 @@ class _TickTockBoomOnlineState extends State<TickTockBoomOnline>
           currentCategory,
           style: flatCairo(
             fontSize: 22,
-            color: Colors.white54,
+            color: FlatColors.ink,
             fontWeight: FontWeight.bold,
           ),
         ),
@@ -365,12 +361,12 @@ class _TickTockBoomOnlineState extends State<TickTockBoomOnline>
               width: 240,
               height: 240,
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.02),
+                color: Colors.white,
                 shape: BoxShape.circle,
                 border: Border.all(
                   color: isMyTurn
                       ? Colors.redAccent.withValues(alpha: 0.3)
-                      : Colors.white10,
+                      : FlatColors.border,
                   width: 4,
                 ),
                 boxShadow: [
@@ -392,7 +388,7 @@ class _TickTockBoomOnlineState extends State<TickTockBoomOnline>
                   style: flatCairo(
                     fontSize: 120,
                     fontWeight: FontWeight.bold,
-                    color: Colors.white,
+                    color: FlatColors.ink,
                     shadows: [
                       if (isMyTurn)
                         const Shadow(color: Colors.redAccent, blurRadius: 20),
@@ -419,9 +415,7 @@ class _TickTockBoomOnlineState extends State<TickTockBoomOnline>
                     vertical: 20,
                   ),
                   decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [Colors.redAccent, Colors.orangeAccent],
-                    ),
+                    color: const Color(0xFFA5B4FC),
                     borderRadius: BorderRadius.circular(35),
                     boxShadow: [
                       BoxShadow(
@@ -487,7 +481,7 @@ class _TickTockBoomOnlineState extends State<TickTockBoomOnline>
           'الخاسر في هذه الجولة: $pName 💀',
           style: flatCairo(
             fontSize: 18,
-            color: Colors.white70,
+            color: FlatColors.ink,
             fontWeight: FontWeight.bold,
           ),
         ),
@@ -497,15 +491,15 @@ class _TickTockBoomOnlineState extends State<TickTockBoomOnline>
           Container(
             padding: const EdgeInsets.all(25),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.08),
+              color: Colors.white,
               borderRadius: BorderRadius.circular(30),
-              border: Border.all(color: Colors.white10),
+              border: Border.all(color: FlatColors.border),
             ),
             child: Column(
               children: [
                 Text(
                   '💡 بعض الكلمات المناسبة:',
-                  style: flatCairo(color: Colors.white38, fontSize: 13),
+                  style: flatCairo(color: FlatColors.ink, fontSize: 13),
                 ),
                 const SizedBox(height: 15),
                 Wrap(
@@ -550,14 +544,14 @@ class _TickTockBoomOnlineState extends State<TickTockBoomOnline>
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 15),
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.05),
+                color: Colors.white,
                 borderRadius: BorderRadius.circular(25),
-                border: Border.all(color: Colors.white10),
+                border: Border.all(color: FlatColors.border),
               ),
               child: Text(
                 'العودة للمنصة 🏠',
                 style: flatCairo(
-                  color: Colors.white,
+                  color: FlatColors.ink,
                   fontWeight: FontWeight.bold,
                 ),
               ),

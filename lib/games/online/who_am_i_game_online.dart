@@ -298,6 +298,7 @@ class _WhoAmIGameOnlineState extends State<WhoAmIGameOnline> {
       roomCode: widget.roomCode,
       myId: SocketService().socket.id,
       playerName: widget.playerName,
+      light: true,
       body: Stack(
         children: [
           Center(
@@ -331,7 +332,7 @@ class _WhoAmIGameOnlineState extends State<WhoAmIGameOnline> {
             padding: const EdgeInsets.all(25),
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+              border: Border.all(color: Colors.white),
             ),
             child: const Text('🎭', style: TextStyle(fontSize: 60)),
           ).animate().scale(duration: 600.ms, curve: Curves.elasticOut),
@@ -341,7 +342,7 @@ class _WhoAmIGameOnlineState extends State<WhoAmIGameOnline> {
             style: flatCairo(
               fontSize: 36,
               fontWeight: FontWeight.bold,
-              color: Colors.white,
+              color: FlatColors.ink,
 
             ),
           ),
@@ -351,16 +352,16 @@ class _WhoAmIGameOnlineState extends State<WhoAmIGameOnline> {
               ? 'جهز اللعبة لشلتك بذكاء!' 
               : 'بانتظار المضيف يضبط الشخصيات...',
             textAlign: TextAlign.center,
-            style: flatCairo(fontSize: 16, color: Colors.white54),
+            style: flatCairo(fontSize: 16, color: FlatColors.ink),
           ),
           const SizedBox(height: 40),
           if (widget.isHost) ...[
             Container(
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.02),
+                color: Colors.white,
                 borderRadius: BorderRadius.circular(30),
-                border: Border.all(color: Colors.white10),
+                border: Border.all(color: FlatColors.border),
               ),
               child: Wrap(
                 spacing: 12,
@@ -383,11 +384,11 @@ class _WhoAmIGameOnlineState extends State<WhoAmIGameOnline> {
                       duration: 200.ms,
                       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                       decoration: BoxDecoration(
-                        color: isSelected ? Colors.amberAccent.withValues(alpha: 0.2) : Colors.white.withValues(alpha: 0.01),
+                        color: isSelected ? Colors.amberAccent.withValues(alpha: 0.2) : Colors.white,
                         borderRadius: BorderRadius.circular(20),
-                        border: Border.all(color: isSelected ? Colors.amberAccent : Colors.white10),
+                        border: Border.all(color: isSelected ? Colors.amberAccent : FlatColors.border),
                       ),
-                      child: Text(cat, style: flatCairo(color: isSelected ? Colors.amberAccent : Colors.white38, fontSize: 13, fontWeight: isSelected ? FontWeight.bold : FontWeight.normal)),
+                      child: Text(cat, style: flatCairo(color: isSelected ? Colors.amberAccent : FlatColors.ink, fontSize: 13, fontWeight: isSelected ? FontWeight.bold : FontWeight.normal)),
                     ),
                   );
                 }).toList(),
@@ -395,7 +396,7 @@ class _WhoAmIGameOnlineState extends State<WhoAmIGameOnline> {
             ).animate().fadeIn().slideY(begin: 0.1),
             const SizedBox(height: 50),
             _isGeneratingAi 
-              ? const CircularProgressIndicator(color: Colors.amberAccent)
+              ? const CircularProgressIndicator(color: const Color(0xFFB45309))
               : GestureDetector(
                   onTap: _start,
                   child: Container(
@@ -403,7 +404,6 @@ class _WhoAmIGameOnlineState extends State<WhoAmIGameOnline> {
                     decoration: BoxDecoration(
                       gradient: const LinearGradient(colors: [Colors.amberAccent, Colors.orangeAccent]),
                       borderRadius: BorderRadius.circular(35),
-                      boxShadow: [const BoxShadow(color: Colors.black26, blurRadius: 10)],
                     ),
                     child: Text('ابدأ التحدي 🕵️', style: flatCairo(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.black)),
                   ),
@@ -433,9 +433,9 @@ class _WhoAmIGameOnlineState extends State<WhoAmIGameOnline> {
           Container(
             padding: const EdgeInsets.all(15),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.08),
+              color: Colors.white,
               borderRadius: BorderRadius.circular(25),
-              border: Border.all(color: Colors.white10),
+              border: Border.all(color: FlatColors.border),
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -462,9 +462,9 @@ class _WhoAmIGameOnlineState extends State<WhoAmIGameOnline> {
             width: double.infinity,
             padding: const EdgeInsets.all(30),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.1),
+              color: Colors.white,
               borderRadius: BorderRadius.circular(35),
-              border: Border.all(color: Colors.white12),
+              border: Border.all(color: FlatColors.border),
               boxShadow: [
                 BoxShadow(color: Colors.black.withValues(alpha: 0.4), blurRadius: 30),
               ],
@@ -474,9 +474,9 @@ class _WhoAmIGameOnlineState extends State<WhoAmIGameOnline> {
                 Container(
                   padding: const EdgeInsets.all(20),
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.08),
+                    color: Colors.white,
                     shape: BoxShape.circle,
-                    border: Border.all(color: Colors.white10),
+                    border: Border.all(color: FlatColors.border),
                   ),
                   child: Text(currentCard['icon'] ?? '👤', style: const TextStyle(fontSize: 60)),
                 ),
@@ -501,13 +501,13 @@ class _WhoAmIGameOnlineState extends State<WhoAmIGameOnline> {
                     style: flatCairo(
                       fontSize: isMyTurn ? 54 : 30,
                       fontWeight: FontWeight.bold,
-                      color: isMyTurn ? Colors.white.withValues(alpha: 0.05) : Colors.white,
+                      color: isMyTurn ? FlatColors.ink : FlatColors.ink,
                     ),
                   ),
                 
                 const Padding(
                   padding: EdgeInsets.symmetric(vertical: 25),
-                  child: Divider(color: Colors.white10, height: 1),
+                  child: Divider(color: FlatColors.border, height: 1),
                 ),
 
                 // Hints Section
@@ -529,7 +529,7 @@ class _WhoAmIGameOnlineState extends State<WhoAmIGameOnline> {
                         Expanded(
                           child: Text(
                             hints[i],
-                            style: flatCairo(color: Colors.white.withValues(alpha: 0.9), fontSize: 18, fontWeight: FontWeight.w600, height: 1.4),
+                            style: flatCairo(color: FlatColors.ink, fontSize: 18, fontWeight: FontWeight.w600, height: 1.4),
                           ),
                         ),
                       ],
@@ -540,7 +540,7 @@ class _WhoAmIGameOnlineState extends State<WhoAmIGameOnline> {
                 if (!_answered && _hintsRevealed == 0)
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 20),
-                    child: Text('المضيف سيكشف التلميحات تدريجياً...', style: flatCairo(color: Colors.white24, fontSize: 13)),
+                    child: Text('المضيف سيكشف التلميحات تدريجياً...', style: flatCairo(color: FlatColors.border, fontSize: 13)),
                   ).animate(onPlay: (c)=>c.repeat()).shimmer(duration: 2.seconds),
               ],
             ),
@@ -591,7 +591,7 @@ class _WhoAmIGameOnlineState extends State<WhoAmIGameOnline> {
           ] else if (!isMyTurn)
             Container(
               padding: const EdgeInsets.all(15),
-              child: Text('المضيف يقود اللعبة الآن، انتظر التلميحات!', style: flatCairo(color: Colors.white24, fontSize: 12)),
+              child: Text('المضيف يقود اللعبة الآن، انتظر التلميحات!', style: flatCairo(color: FlatColors.border, fontSize: 12)),
             ),
           
           const SizedBox(height: 60),

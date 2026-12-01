@@ -540,9 +540,9 @@ class _EmojiPickerState extends State<_EmojiPicker> {
             padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
             margin: const EdgeInsets.only(bottom: 12),
             decoration: BoxDecoration(
-              color: Colors.black.withValues(alpha: 0.6),
+              color: Colors.white,
               borderRadius: BorderRadius.circular(30),
-              border: Border.all(color: Colors.white24),
+              border: Border.all(color: const Color(0xFFEFE3D0), width: 1.5),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -555,7 +555,7 @@ class _EmojiPickerState extends State<_EmojiPicker> {
                       },
                       child: Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 8),
-                        child: Text(e, style: const TextStyle(fontSize: 24)),
+                        child: Text(e, style: const TextStyle(fontSize: 24, fontFamilyFallback: ['Noto Color Emoji'])),
                       ),
                     ),
                   )
@@ -565,10 +565,15 @@ class _EmojiPickerState extends State<_EmojiPicker> {
 
         FloatingActionButton.small(
           onPressed: () => setState(() => _expanded = !_expanded),
-          backgroundColor: Colors.white.withValues(alpha: 0.2),
+          backgroundColor: Colors.white,
+          elevation: 0,
+          focusElevation: 0,
+          hoverElevation: 0,
+          highlightElevation: 0,
+          shape: const CircleBorder(side: BorderSide(color: Color(0xFFEFE3D0), width: 1.5)),
           child: Text(
             _expanded ? '❌' : '⚡',
-            style: const TextStyle(fontSize: 18),
+            style: const TextStyle(fontSize: 18, fontFamilyFallback: ['Noto Color Emoji']),
           ),
         ),
       ],

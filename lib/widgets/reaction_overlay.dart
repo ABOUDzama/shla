@@ -69,7 +69,7 @@ class _ReactionOverlayState extends State<ReactionOverlay> {
               Positioned(
                 left: e.xFraction * constraints.maxWidth,
                 bottom: 0,
-                child: Text(e.emoji, style: TextStyle(fontSize: e.size))
+                child: Text(e.emoji, style: TextStyle(fontSize: e.size, fontFamilyFallback: const ['Noto Color Emoji']))
                     .animate()
                     .moveY(
                       begin: 0,
