@@ -64,6 +64,7 @@ class CodenamesGameOnlineState extends State<CodenamesGameOnline> {
   // Host only.
   CodenamesEngine? _engine;
   int _gameId = 0;
+  final List<(DateTime, Map<String, dynamic>)> _pending = [];
 
   // Everyone: latest public snapshot, and my private key (spymasters only).
   Map<String, dynamic>? _state;
@@ -131,6 +132,16 @@ class CodenamesGameOnlineState extends State<CodenamesGameOnline> {
     }
     if (list == null || !mounted) return;
     setState(() => _roster = List<dynamic>.from(list!));
+    if (_host && _pending.isNotEmpty) {
+      final now = DateTime.now();
+      final todo = List.of(_pending);
+      _pending.clear();
+      for (final (t, m) in todo) {
+        if (now.difference(t).inSeconds > 15) continue;
+        final seat = _seatOfSid(m['sid']);
+        if (seat >= 0) _apply(seat, m);
+      }
+    }
   }
 
   // ------------------------------------------------------- team setup
@@ -299,7 +310,11 @@ class CodenamesGameOnlineState extends State<CodenamesGameOnline> {
       default:
         r = const CnReject('unknown');
     }
-    if (r == null) _publish();
+    if (r == null) {
+      _publish();
+    } else {
+      debugPrint('CN reject seat=$seat kind=${m['kind']}: ${r.reason}');
+    }
     return r;
   }
 
@@ -350,7 +365,17 @@ class CodenamesGameOnlineState extends State<CodenamesGameOnline> {
         if (_host) _sendKeyTo(_seatOfSid(m['sid']));
         break;
       case 'intent':
-        if (_host) _apply(_seatOfSid(m['sid']), m);
+        if (_host) {
+          final seat = _seatOfSid(m['sid']);
+          if (seat < 0) {
+            // The sender's socket id is not in my roster yet (it just
+            // reconnected and the roster update is still on its way): keep
+            // the intent briefly and retry when the roster changes.
+            _pending.add((DateTime.now(), m));
+          } else {
+            _apply(seat, m);
+          }
+        }
         break;
       case 'reset':
         if (!_host) {

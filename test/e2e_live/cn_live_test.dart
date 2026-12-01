@@ -188,8 +188,9 @@ void main() {
           expect(await waitFor(() => st().debugKey != null, timeoutMs: 20000), isTrue,
               reason: 'spymaster on turn never got the key');
           lastActed = tag;
+          File('${dir.path}/key.txt').writeAsStringSync(st().debugKey!.join(','));
           await tester.enterText(find.byKey(const ValueKey('cn_clue_field')), 'اشارة');
-          await tester.tap(find.byKey(const ValueKey('cn_num_4')));
+          await tester.tap(find.byKey(const ValueKey('cn_num_9')));
           await tester.pump();
           await tester.tap(find.byKey(const ValueKey('cn_send_clue')));
           await tester.pump();
@@ -199,7 +200,12 @@ void main() {
           final open = [for (var i = 0; i < 25; i++) if (!rev.containsKey('$i')) i];
           // Sometimes pass instead of guessing (covers end_turn), after at
           // least one card so the clue is not wasted.
-          if (rev.isNotEmpty && rng.nextInt(6) == 0) {
+          final kf = File('${dir.path}/key.txt');
+          final oracle = kf.existsSync() ? kf.readAsStringSync().split(',').map(int.parse).toList() : null;
+          final mine = oracle == null ? <int>[] : [for (final i in open) if (oracle[i] == team) i];
+          if (mine.isNotEmpty && rng.nextInt(10) != 0) {
+            await tester.tap(find.byKey(ValueKey('cn_card_${mine.first}')));
+          } else if (rev.isNotEmpty && rng.nextInt(6) == 0) {
             await tester.tap(find.byKey(const ValueKey('cn_end_turn')));
           } else {
             await tester.tap(find.byKey(ValueKey('cn_card_${open[rng.nextInt(open.length)]}')));
