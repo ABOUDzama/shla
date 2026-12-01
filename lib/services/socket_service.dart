@@ -266,6 +266,12 @@ class SocketService {
       'reconnectionAttempts': 100, // Reasonable cap
       'reconnectionDelay': 1000,
       'timeout': 20000,
+      // The server pings every 10s and waits 60s for the pong. The client
+      // default (25s ping + 20s timeout) gives up after ~45s of silence,
+      // which a cell handoff or a stalled tunnel can exceed - and a drop
+      // mid-move is what loses a player's turn. Match the server's patience.
+      'pingInterval': 25000,
+      'pingTimeout': 60000,
       'extraHeaders': {
         'connection': 'keep-alive',
         'x-client-platform': kIsWeb ? 'web' : 'mobile',
@@ -446,6 +452,16 @@ class SocketService {
 
   void forceRoomSync() {
     revalidateSession();
+  }
+
+  /// Hard reconnect for a transport that looks alive but is not passing
+  /// frames (a stalled proxy can keep the client's "connected" flag true).
+  /// A soft rejoin writes into that dead pipe, so the move never leaves.
+  void forceReconnect() {
+    if (_socket == null) return;
+    debugPrint('Forcing hard reconnect');
+    _socket!.disconnect();
+    _socket!.connect();
   }
 
   void revalidateSession() {
