@@ -324,6 +324,7 @@ class _QuizGameOnlineState extends State<QuizGameOnline> {
       roomCode: widget.roomCode,
       myId: SocketService().socket.id,
       playerName: widget.playerName,
+      light: true,
       body: _isLoadingAi
           ? const Center(
               child: PremiumLoadingIndicator(message: 'جاري استدعاء الـ AI...'),
@@ -345,9 +346,9 @@ class _QuizGameOnlineState extends State<QuizGameOnline> {
             Container(
               padding: const EdgeInsets.all(30),
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.08),
+                color: Colors.white,
                 shape: BoxShape.circle,
-                border: Border.all(color: Colors.white10),
+                border: Border.all(color: FlatColors.border),
               ),
               child: const Icon(
                 Icons.psychology,
@@ -361,7 +362,7 @@ class _QuizGameOnlineState extends State<QuizGameOnline> {
               style: flatCairo(
                 fontSize: 24,
                 fontWeight: FontWeight.bold,
-                color: Colors.white,
+                color: FlatColors.ink,
               ),
             ),
             const SizedBox(height: 30),
@@ -392,17 +393,17 @@ class _QuizGameOnlineState extends State<QuizGameOnline> {
                     decoration: BoxDecoration(
                       color: isSelected
                           ? Colors.blueAccent.withValues(alpha: 0.2)
-                          : Colors.white.withValues(alpha: 0.05),
+                          : Colors.white,
                       borderRadius: BorderRadius.circular(20),
                       border: Border.all(
-                        color: isSelected ? Colors.blueAccent : Colors.white12,
+                        color: isSelected ? Colors.blueAccent : FlatColors.border,
                         width: 1.5,
                       ),
                     ),
                     child: Text(
                       cat,
                       style: flatCairo(
-                        color: isSelected ? Colors.white : Colors.white60,
+                        color: isSelected ? FlatColors.ink : FlatColors.ink,
                         fontWeight: isSelected
                             ? FontWeight.bold
                             : FontWeight.normal,
@@ -422,9 +423,7 @@ class _QuizGameOnlineState extends State<QuizGameOnline> {
                     vertical: 18,
                   ),
                   decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [Colors.blueAccent, Colors.indigoAccent],
-                    ),
+                    color: const Color(0xFFA5B4FC),
                     borderRadius: BorderRadius.circular(35),
                     boxShadow: [
                       BoxShadow(
@@ -438,7 +437,7 @@ class _QuizGameOnlineState extends State<QuizGameOnline> {
                     style: flatCairo(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
-                      color: Colors.white,
+                      color: FlatColors.ink,
                     ),
                   ),
                 ),
@@ -446,7 +445,7 @@ class _QuizGameOnlineState extends State<QuizGameOnline> {
             else
               Text(
                 'بانتظار المضيف يبدأ... 💤',
-                style: flatCairo(color: Colors.white38, fontSize: 18),
+                style: flatCairo(color: FlatColors.ink, fontSize: 18),
               ),
           ],
         ),
@@ -481,10 +480,9 @@ class _QuizGameOnlineState extends State<QuizGameOnline> {
       constraints: const BoxConstraints(maxWidth: 600),
       padding: const EdgeInsets.all(40),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.1),
+        color: Colors.white,
         borderRadius: BorderRadius.circular(40),
-        border: Border.all(color: Colors.white12, width: 1.5),
-        boxShadow: [const BoxShadow(color: Colors.black26, blurRadius: 10)],
+        border: Border.all(color: FlatColors.border, width: 1.5),
       ),
       child: Column(
         children: [
@@ -507,7 +505,7 @@ class _QuizGameOnlineState extends State<QuizGameOnline> {
             style: flatCairo(
               fontSize: 24,
               fontWeight: FontWeight.bold,
-              color: Colors.white,
+              color: FlatColors.ink,
               height: 1.4,
             ),
           ),
@@ -554,7 +552,7 @@ class _QuizGameOnlineState extends State<QuizGameOnline> {
                     child: Text(
                       'الإجابة مخفية ✨',
                       style: flatCairo(
-                        color: Colors.white24,
+                        color: FlatColors.border,
                         fontStyle: FontStyle.italic,
                         fontSize: 16,
                       ),
@@ -572,9 +570,9 @@ class _QuizGameOnlineState extends State<QuizGameOnline> {
       constraints: const BoxConstraints(maxWidth: 600),
       padding: const EdgeInsets.all(30),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.05),
+        color: Colors.white,
         borderRadius: BorderRadius.circular(35),
-        border: Border.all(color: Colors.white10),
+        border: Border.all(color: FlatColors.border),
       ),
       child: Column(
         children: [
@@ -589,7 +587,7 @@ class _QuizGameOnlineState extends State<QuizGameOnline> {
               Text(
                 'لوحة الصدارة',
                 style: flatCairo(
-                  color: Colors.white,
+                  color: FlatColors.ink,
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
                 ),
@@ -598,7 +596,7 @@ class _QuizGameOnlineState extends State<QuizGameOnline> {
           ),
           const Padding(
             padding: EdgeInsets.symmetric(vertical: 20),
-            child: Divider(color: Colors.white10, height: 1),
+            child: Divider(color: FlatColors.border, height: 1),
           ),
           ..._scores.entries.map((e) {
             final isMe = e.key == widget.playerName;
@@ -608,7 +606,7 @@ class _QuizGameOnlineState extends State<QuizGameOnline> {
               decoration: BoxDecoration(
                 color: isMe
                     ? Colors.blueAccent.withValues(alpha: 0.1)
-                    : Colors.white.withValues(alpha: 0.08),
+                    : Colors.white,
                 borderRadius: BorderRadius.circular(20),
                 border: Border.all(
                   color: isMe
@@ -624,7 +622,7 @@ class _QuizGameOnlineState extends State<QuizGameOnline> {
                     child: Text(
                       e.key,
                       style: flatCairo(
-                        color: isMe ? Colors.blueAccent : Colors.white,
+                        color: isMe ? Colors.blueAccent : FlatColors.ink,
                         fontWeight: isMe ? FontWeight.bold : FontWeight.bold,
                         fontSize: 16,
                       ),
@@ -683,8 +681,8 @@ class _QuizGameOnlineState extends State<QuizGameOnline> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.08),
-        border: const Border(top: BorderSide(color: Colors.white10)),
+        color: Colors.white,
+        border: const Border(top: BorderSide(color: FlatColors.border)),
       ),
       child: Row(
         children: [
@@ -695,12 +693,12 @@ class _QuizGameOnlineState extends State<QuizGameOnline> {
                 padding: const EdgeInsets.symmetric(vertical: 18),
                 decoration: BoxDecoration(
                   color: _showAnswer
-                      ? Colors.white10
+                      ? FlatColors.border
                       : Colors.orangeAccent.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(25),
                   border: Border.all(
                     color: _showAnswer
-                        ? Colors.white10
+                        ? FlatColors.border
                         : Colors.orangeAccent.withValues(alpha: 0.5),
                   ),
                 ),
@@ -709,7 +707,7 @@ class _QuizGameOnlineState extends State<QuizGameOnline> {
                     'اكشف الإجابة ✨',
                     style: flatCairo(
                       fontWeight: FontWeight.bold,
-                      color: _showAnswer ? Colors.white24 : Colors.orangeAccent,
+                      color: _showAnswer ? FlatColors.border : Colors.orangeAccent,
                     ),
                   ),
                 ),
@@ -723,9 +721,7 @@ class _QuizGameOnlineState extends State<QuizGameOnline> {
               child: Container(
                 padding: const EdgeInsets.symmetric(vertical: 18),
                 decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [Colors.blueAccent, Colors.indigoAccent],
-                  ),
+                  color: const Color(0xFFA5B4FC),
                   borderRadius: BorderRadius.circular(25),
                 ),
                 child: Center(
@@ -733,7 +729,7 @@ class _QuizGameOnlineState extends State<QuizGameOnline> {
                     'السؤال التالي ➡️',
                     style: flatCairo(
                       fontWeight: FontWeight.bold,
-                      color: Colors.white,
+                      color: FlatColors.ink,
                     ),
                   ),
                 ),

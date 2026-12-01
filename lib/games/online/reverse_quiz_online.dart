@@ -224,10 +224,11 @@ class _ReverseQuizOnlineState extends State<ReverseQuizOnline> {
       isHost: widget.isHost,
       gameName: 'reverse_quiz',
       title: 'تحدي الإجابة المقلوبة (أونلاين)',
-      backgroundColor: FunkyColors.mint,
+      backgroundColor: FlatColors.mintDark,
       roomCode: widget.roomCode,
       myId: SocketService().socket.id,
       playerName: widget.playerName,
+      light: true,
       body: Stack(
         children: [
           Column(
@@ -243,9 +244,9 @@ class _ReverseQuizOnlineState extends State<ReverseQuizOnline> {
                   ),
                   margin: const EdgeInsets.symmetric(horizontal: 30),
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.08),
+                    color: Colors.white,
                     borderRadius: BorderRadius.circular(25),
-                    border: Border.all(color: Colors.white10),
+                    border: Border.all(color: FlatColors.border),
                   ),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -256,7 +257,7 @@ class _ReverseQuizOnlineState extends State<ReverseQuizOnline> {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: flatCairo(
-                            color: Colors.white70,
+                            color: FlatColors.ink,
                             fontWeight: FontWeight.bold,
                           ),
                         ),
@@ -340,12 +341,12 @@ class _ReverseQuizOnlineState extends State<ReverseQuizOnline> {
                                   decoration: BoxDecoration(
                                     color: _isFlipped
                                         ? Colors.white
-                                        : Colors.white.withValues(alpha: 0.1),
+                                        : Colors.white,
                                     borderRadius: BorderRadius.circular(45),
                                     border: Border.all(
                                       color: _isFlipped
                                           ? Colors.transparent
-                                          : Colors.white12,
+                                          : FlatColors.border,
                                       width: 1.5,
                                     ),
                                     boxShadow: [
@@ -468,13 +469,8 @@ class _ReverseQuizOnlineState extends State<ReverseQuizOnline> {
                             vertical: 18,
                           ),
                           decoration: BoxDecoration(
-                            gradient: const LinearGradient(
-                              colors: [Colors.cyanAccent, Colors.blueAccent],
-                            ),
+                            color: const Color(0xFFA5B4FC),
                             borderRadius: BorderRadius.circular(30),
-                            boxShadow: [
-                              BoxShadow(color: Colors.black26, blurRadius: 10),
-                            ],
                           ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
@@ -505,12 +501,12 @@ class _ReverseQuizOnlineState extends State<ReverseQuizOnline> {
                           vertical: 15,
                         ),
                         decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.08),
+                          color: Colors.white,
                           borderRadius: BorderRadius.circular(20),
                         ),
                         child: Text(
                           'بانتظار المضيف يبدأ الجولة... 💤',
-                          style: flatCairo(color: Colors.white38),
+                          style: flatCairo(color: FlatColors.ink),
                         ),
                       ),
                     if (_gameActive && !_isFlipped && !_hintUsed)

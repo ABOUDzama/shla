@@ -1,3 +1,6 @@
+import 'package:shella/games/online/quiz_game_online.dart';
+import 'package:shella/games/online/reverse_quiz_online.dart';
+import 'package:shella/games/online/ranking_challenge_game_online.dart';
 import 'package:shella/games/online/five_seconds_game_online.dart';
 import 'package:shella/games/online/memory_game_online.dart';
 import 'package:shella/games/online/taboo_game_online.dart';
@@ -117,5 +120,17 @@ void main() {
 
   testWidgets('tab lobby', (tester) async {
     await shoot(tester, const TabooGameOnline(isHost: true, roomCode: '1234', playerName: 'هوست'), 'ol_tab_host');
+  });
+
+  testWidgets('qz lobby', (tester) async {
+    await shoot(tester, const QuizGameOnline(isHost: true, roomCode: '1234', playerName: 'هوست'), 'ol_qz_host');
+  });
+
+  testWidgets('rq lobby', (tester) async {
+    await shoot(tester, const ReverseQuizOnline(isHost: true, roomCode: '1234', playerName: 'هوست'), 'ol_rq_host');
+  });
+
+  testWidgets('rc lobby', (tester) async {
+    await shoot(tester, const RankingChallengeGameOnline(isHost: true, roomCode: '1234', playerName: 'هوست'), 'ol_rc_host');
   });
 }
