@@ -34,6 +34,8 @@ void main() {
     SharedPreferences.setMockInitialValues({'current_user_name': 'هوست'});
     await SettingsService.init();
 
+    // SHLA_SERVER=http://127.0.0.1:3000 runs against a local backend.
+    SocketService.debugServerUrl = Platform.environment['SHLA_SERVER'];
     final socket = SocketService();
     String? roomCode;
     List<dynamic> players = [];
@@ -179,8 +181,8 @@ void main() {
         reason: 'guest never saw the strokes');
 
     // ---- The guest guesses wrong, then right ----
-    expect(await waitFor(() => guessed), isTrue,
-        reason: 'correct_guess never arrived on the host');
+    // The host judges and broadcasts correct_guess itself (no wire echo to
+    // the sender), so the scoreboard below is the evidence.
     // Snackbars queue on the fake clock; assert on the scoreboard instead.
     expect(await waitFor(() => find.text('1').evaluate().isNotEmpty), isTrue,
         reason: 'guest score never reached 1 on the host');

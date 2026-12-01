@@ -12,6 +12,8 @@ class SocketService {
   int _lastPlayerProcessTime = 0; // Throttling timer
 
   static const String _serverUrl = 'https://elshla-production.onrender.com';
+  /// Test seam: point the client at another server (e.g. a local backend).
+  static String? debugServerUrl;
 
   String? currentRoomCode;
   String? currentPlayerName;
@@ -255,7 +257,7 @@ class SocketService {
     // Try to load last session from SharedPreferences for auto-recovery
     _loadStoredSession();
 
-    _socket = io.io(_serverUrl, <String, dynamic>{
+    _socket = io.io(debugServerUrl ?? _serverUrl, <String, dynamic>{
       'transports': ['websocket'], // FORCED V2: Avoid polling upgrade issues
       'autoConnect': true,
       'forceNew': true,

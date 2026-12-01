@@ -33,6 +33,8 @@ void main() {
     SharedPreferences.setMockInitialValues({'current_user_name': 'جيست'});
     await SettingsService.init();
 
+    // SHLA_SERVER=http://127.0.0.1:3000 runs against a local backend.
+    SocketService.debugServerUrl = Platform.environment['SHLA_SERVER'];
     final socket = SocketService();
     var gameSelected = false;
     var roomClosed = false;
@@ -40,6 +42,9 @@ void main() {
     List<dynamic> players = [];
     final starts = <Map<String, dynamic>>[];
     var drawPoints = 0;
+    final seenTypes = <String>[];
+    String? leakedWord;
+    String? privateWord;
 
     addTearDown(() async {
       await tester.pumpWidget(const SizedBox());
@@ -79,8 +84,12 @@ void main() {
       socket.socket.on('game_move', (d) {
         // The server broadcasts the move FLAT; {roomCode, moveData} is only
         // what the SENDER emits.
+        if (d is Map) seenTypes.add(d['type'].toString());
         if (d is Map && d['type'] == 'start_game') {
+          if (d.containsKey('word')) leakedWord = d['word'].toString();
           starts.add(Map<String, dynamic>.from(d));
+        } else if (d is Map && d['type'] == 'start_word') {
+          privateWord = d['word'].toString();
         } else if (d is Map && d['type'] == 'draw_point') {
           drawPoints++;
         }
@@ -162,14 +171,23 @@ void main() {
     clearSnackbars();
     await tester.pump(const Duration(milliseconds: 400));
     await guess('كلمة-غلط-تماما');
-    // The wrong-guess snackbar lives only 500ms: pump the animation and
-    // check immediately instead of polling in 500ms slices.
-    await tester.pump(const Duration(milliseconds: 150));
-    expect(find.textContaining('خطأ! حاول تاني').evaluate().isNotEmpty, isTrue,
-        reason: 'wrong-guess feedback never shown');
-    clearSnackbars();
-    await tester.pump(const Duration(milliseconds: 400));
-    final word = starts[0]['word'].toString();
+    // The verdict now comes from the host over the wire, and the snackbar
+    // lives only 500ms: poll in short real-time slices with fake-clock pumps
+    // in between instead of one fixed delay.
+    var sawWrong = false;
+    for (var i = 0; i < 60 && !sawWrong; i++) {
+      await tester.runAsync(
+          () => Future.delayed(const Duration(milliseconds: 150)));
+      await tester.pump(const Duration(milliseconds: 100));
+      sawWrong = find.textContaining('خطأ! حاول تاني').evaluate().isNotEmpty;
+    }
+    expect(sawWrong, isTrue, reason: 'wrong-guess verdict never shown');
+    // The guest cannot know the word (it is host-only). With AI off the
+    // first fallback word is 'شجرة'; round 1 must NOT have leaked it.
+    expect(leakedWord, isNull, reason: 'start_game leaked the secret word');
+    expect(seenTypes.contains('start_word'), isFalse,
+        reason: 'guesser received the targeted drawer word in round 1');
+    const word = 'شجرة';
     await guess(word);
     // Snackbars queue behind earlier ones on the fake clock, so the win
     // is asserted on the scoreboard (the guest's score becomes 1).
@@ -182,6 +200,9 @@ void main() {
         reason: 'round 2 never started');
     expect(starts[1]['drawerId'].toString(), socket.socket.id,
         reason: 'round 2 drawer is not the guest seat');
+    expect(await waitFor(() => privateWord != null), isTrue,
+        reason: 'drawer never received its targeted word in round 2');
+    expect(leakedWord, isNull, reason: 'round 2 start_game leaked the word');
     expect(
         await waitFor(
             () => find.textContaining('ارسم:').evaluate().isNotEmpty),
