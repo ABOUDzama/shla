@@ -3,8 +3,11 @@ library;
 
 import 'dart:async';
 import 'dart:io';
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -122,8 +125,43 @@ void main() {
     expect(await waitFor(() => gameSelected), isTrue,
         reason: 'host never selected the game');
 
+
+    // ---- Visual proof: real bundled fonts + rasterize the screen to PNG ----
+    final shotKey = GlobalKey();
+    await tester.runAsync(() async {
+      for (final name in ['Regular', 'Medium', 'SemiBold', 'Bold', 'ExtraBold', 'Black']) {
+        final b = await File('assets/fonts/Cairo-$name.ttf').readAsBytes();
+        final l = FontLoader('Cairo')..addFont(Future.value(ByteData.sublistView(b)));
+        await l.load();
+      }
+      final eb = await File('test/fonts_NotoColorEmoji.ttf').readAsBytes();
+      final el = FontLoader('Noto Color Emoji')..addFont(Future.value(ByteData.sublistView(eb)));
+      await el.load();
+      final ib = await File(Platform.environment['HOME']! +
+              '/sdk/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf')
+          .readAsBytes();
+      final il = FontLoader('MaterialIcons')..addFont(Future.value(ByteData.sublistView(ib)));
+      await il.load();
+    });
+    Future<void> shot(String name) async {
+      await tester.runAsync(
+          () => Future.delayed(const Duration(milliseconds: 400)));
+      // Let the scale-in animation settle and expired snackbars leave.
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pump(const Duration(seconds: 3));
+      await tester.pump(const Duration(seconds: 1));
+      final boundary = shotKey.currentContext!.findRenderObject()!
+          as RenderRepaintBoundary;
+      final image = await tester.runAsync(() => boundary.toImage(pixelRatio: 2.0));
+      final data = await tester.runAsync(
+          () => image!.toByteData(format: ui.ImageByteFormat.png));
+      Directory('/downloads').createSync(recursive: true);
+      File('/downloads/$name.png').writeAsBytesSync(data!.buffer.asUint8List());
+      debugPrint('SHOT saved $name');
+    }
+
     await tester.pumpWidget(
-      MaterialApp(
+      RepaintBoundary(key: shotKey, child: MaterialApp(
         theme: ThemeData(fontFamilyFallback: const ['Noto Color Emoji']),
         home: PictionaryGameOnline(
           isHost: false,
@@ -131,7 +169,7 @@ void main() {
           playerName: 'جيست',
           roomPlayers: players,
         ),
-      ),
+      )),
     );
     await waitFor(() => true, stepMs: 800, timeoutMs: 1000);
     File('/tmp/shla_live_pic/guest_ready.txt').writeAsStringSync('1');
@@ -152,6 +190,8 @@ void main() {
         reason: 'host strokes never arrived (draw_point relay)');
     File('/tmp/shla_live_pic/guest_saw_strokes.txt').writeAsStringSync('1');
     debugPrint('GUEST: saw $drawPoints stroke points');
+    ScaffoldMessenger.of(tester.element(find.byType(TextField))).clearSnackBars();
+    await shot('shla_pictionary_guest_guesser_round1');
 
     // Replayed start_game moves queue several turn snackbars; the bottom one
     // covers the send button, so tests drop the queue before tapping.
@@ -210,6 +250,7 @@ void main() {
         reason: 'guest is not shown as the drawer in round 2');
     File('/tmp/shla_live_pic/guest_saw_r2.txt').writeAsStringSync('1');
     debugPrint('GUEST: round 2, guest draws');
+    await shot('shla_pictionary_guest_drawer_round2');
 
     File('/tmp/shla_live_pic/guest_done.txt').writeAsStringSync('1');
     // The host closes only after its own barrier chain, which can lag
