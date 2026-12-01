@@ -33,3 +33,13 @@ Evidence: two headless Flutter test clients (real game-screen code, real socket.
 | wc | PASS | 0 | 180 |
 
 Limitations: balance sensor loss is injected (`player_lost` relay), not sensor-driven. xo/odd-style stalls are healed by the harness, which hides how long a real phone would stay disconnected. App-restart rejoin through the lobby is covered only by the storage/clear-state test and the server protocol test, not by a device.
+
+## Code Names online (new game, not part of the 24)
+
+| Test | Result | Endpoint | Server | Client |
+|---|---|---|---|---|
+| `cn_bots_live_test.dart` x3 runs (real host screen + 3 plain socket.io bot seats) | PASS 3/3 (full game to game over, assassin not hit, rev 14-18; key == final key for both spymasters; non-spymasters got 0 key messages; no snapshot carried the key before game over; rematch reset reached all bots) | https://elshla-production.onrender.com | e7f32ef | 7105a56+ |
+| `codenames_engine_test.dart` | PASS 8/8 (rules) | none | n/a | local |
+| `cn_live_test.dart` (4 real screens) | NOT PASS: games advance correctly but the 2GB box freezes the 4 processes (ping timeouts); never reached game over on all four | live | e7f32ef | 7105a56 |
+
+Limitations: bots do not render the guest screen; the 4-screen run never completed. Guesser/spymaster flows on a real guest screen are therefore unverified end to end. A guest intent from a socket id not yet in the host roster is retried for 15 s (found by the live runs). No devices.

@@ -260,6 +260,7 @@ class CodenamesGameOnlineState extends State<CodenamesGameOnline> {
     final e = _engine;
     if (e == null) return;
     final snap = {...e.publicState(), 'names': _names, 'game': _gameId};
+    debugPrint('CN publish rev=${snap['rev']} connected=${SocketService().socket.connected}');
     SocketService().sendGameMove(widget.roomCode, snap);
     setState(() {
       _state = snap;
@@ -442,7 +443,12 @@ class CodenamesGameOnlineState extends State<CodenamesGameOnline> {
       myId: SocketService().socket.id,
       playerName: widget.playerName,
       showAi: false,
-      body: _state == null ? _buildSetup() : _buildPlay(),
+      // Flat light panel (the app's flat theme): dark ink text stays legible
+      // on top of the scaffold's dark gradient.
+      body: ColoredBox(
+        color: FlatColors.bg,
+        child: _state == null ? _buildSetup() : _buildPlay(),
+      ),
     );
   }
 
