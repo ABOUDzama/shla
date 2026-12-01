@@ -20,6 +20,7 @@ import '../games/online/pictionary_game_online.dart';
 import '../games/online/codenames_game_online.dart';
 import '../games/online/spy_game_online.dart';
 import '../games/online/undercover_game_online.dart';
+import '../games/online/mafia_game_online.dart';
 import '../games/online/charades_game_online.dart';
 import '../games/online/truth_or_lie_game_online.dart';
 import '../games/online/bus_complete_game_online.dart';
@@ -375,6 +376,14 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
           break;
         case 'spy':
           gameScreen = SpyGameOnline(
+            isHost: widget.isHost,
+            roomCode: widget.roomCode,
+            playerName: widget.playerName,
+            roomPlayers: _players,
+          );
+          break;
+        case 'mafia':
+          gameScreen = MafiaGameOnline(
             isHost: widget.isHost,
             roomCode: widget.roomCode,
             playerName: widget.playerName,
@@ -794,6 +803,14 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
                                     color: FlatColors.tilePastels[0],
                                     onTap: (isReady && widget.isHost)
                                         ? () => _selectGame('spy')
+                                        : null,
+                                  ),
+                                  _GameCard(
+                                    title: 'مافيا',
+                                    emoji: '🔫',
+                                    color: FlatColors.tilePastels[3],
+                                    onTap: (isReady && widget.isHost)
+                                        ? () => _selectGame('mafia')
                                         : null,
                                   ),
                                   _GameCard(
