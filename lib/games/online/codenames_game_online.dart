@@ -443,6 +443,7 @@ class CodenamesGameOnlineState extends State<CodenamesGameOnline> {
       myId: SocketService().socket.id,
       playerName: widget.playerName,
       showAi: false,
+      light: true,
       // Flat light panel (the app's flat theme): dark ink text stays legible
       // on top of the scaffold's dark gradient.
       body: ColoredBox(

@@ -33,6 +33,10 @@ class BaseGameScaffold extends StatefulWidget {
   final String? gameName;
   final bool showAi;
 
+  /// Flat light chrome (cream page, white bar, ink text): the app's flat
+  /// theme. Games not yet converted keep the old dark look (false).
+  final bool light;
+
   const BaseGameScaffold({
     super.key,
     required this.title,
@@ -52,6 +56,7 @@ class BaseGameScaffold extends StatefulWidget {
     this.isHost,
     this.gameName,
     this.showAi = false,
+    this.light = false,
   });
 
   @override
@@ -213,12 +218,22 @@ class _BaseGameScaffoldState extends State<BaseGameScaffold> {
         widget.roomCode ?? ss.SocketService().currentRoomCode;
 
     return Scaffold(
-      extendBodyBehindAppBar: true,
+      extendBodyBehindAppBar: !widget.light,
+      backgroundColor: widget.light ? FlatColors.bg : null,
       appBar: AppBar(
-        backgroundColor: Colors.transparent,
+        backgroundColor: widget.light ? Colors.white : Colors.transparent,
         elevation: 0,
         scrolledUnderElevation: 0,
-        flexibleSpace: Container(
+        flexibleSpace: widget.light
+            ? Container(
+                decoration: const BoxDecoration(
+                  color: Colors.white,
+                  border: Border(
+                    bottom: BorderSide(color: FlatColors.border, width: 2),
+                  ),
+                ),
+              )
+            : Container(
           decoration: BoxDecoration(
             gradient: LinearGradient(
               begin: Alignment.centerRight,
@@ -239,9 +254,9 @@ class _BaseGameScaffoldState extends State<BaseGameScaffold> {
         leading: widget.title.isEmpty
             ? null
             : IconButton(
-                icon: const Icon(
+                icon: Icon(
                   Icons.arrow_back_ios_new_rounded,
-                  color: Colors.white70,
+                  color: widget.light ? FlatColors.ink : Colors.white70,
                 ),
                 onPressed: () {
                   if (widget.isHost == true) {
@@ -264,7 +279,7 @@ class _BaseGameScaffoldState extends State<BaseGameScaffold> {
           style: flatCairo(
             fontWeight: FontWeight.bold,
             fontSize: 16,
-            color: Colors.white,
+            color: widget.light ? FlatColors.ink : Colors.white,
           ).copyWith(fontFamilyFallback: const ['Noto Color Emoji']),
         ),
         actions: [
@@ -348,7 +363,9 @@ class _BaseGameScaffoldState extends State<BaseGameScaffold> {
         children: [
           // Funky party background with accent glows
           Positioned.fill(
-            child: FunkyBackground(accent: widget.backgroundColor),
+            child: widget.light
+                ? const ColoredBox(color: FlatColors.bg)
+                : FunkyBackground(accent: widget.backgroundColor),
           ),
 
           // Main Content

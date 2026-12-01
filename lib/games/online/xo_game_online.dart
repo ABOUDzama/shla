@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../theme/flat_theme.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../widgets/base_game_scaffold.dart';
@@ -174,12 +175,13 @@ class _TicTacToeGameOnlineState extends State<TicTacToeGameOnline> {
       myId: ss.SocketService().socket.id,
       playerName: widget.playerName,
       showAi: false,
+      light: true,
       actions: [
         if (winner != null || isDraw)
           ...(widget.isHost
               ? [
                   IconButton(
-                    icon: const Icon(Icons.refresh, color: Colors.greenAccent),
+                    icon: const Icon(Icons.refresh, color: FlatColors.mintDark),
                     onPressed: _resetGame,
                   ),
                 ]
@@ -199,12 +201,9 @@ class _TicTacToeGameOnlineState extends State<TicTacToeGameOnline> {
                       vertical: 15,
                     ),
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.08),
+                      color: Colors.white,
                       borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: Colors.white10),
-                      boxShadow: [
-                        const BoxShadow(color: Colors.black26, blurRadius: 10),
-                      ],
+                      border: Border.all(color: FlatColors.border, width: 2),
                     ),
                     child: Text(
                       statusText,
@@ -212,8 +211,8 @@ class _TicTacToeGameOnlineState extends State<TicTacToeGameOnline> {
                         fontSize: 24,
                         fontWeight: FontWeight.bold,
                         color: winner != null
-                            ? Colors.amberAccent
-                            : Colors.white,
+                            ? FlatColors.mintDark
+                            : FlatColors.ink,
                       ),
                     ),
                   ).animate(key: ValueKey(statusText)).scale().fadeIn(),
@@ -242,12 +241,9 @@ class _TicTacToeGameOnlineState extends State<TicTacToeGameOnline> {
                     constraints: const BoxConstraints(maxWidth: 400),
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.1),
+                      color: Colors.white,
                       borderRadius: BorderRadius.circular(30),
-                      border: Border.all(color: Colors.white12, width: 2),
-                      boxShadow: [
-                        const BoxShadow(color: Colors.black26, blurRadius: 10),
-                      ],
+                      border: Border.all(color: FlatColors.border, width: 2),
                     ),
                     child: AspectRatio(
                       aspectRatio: 1,
@@ -275,14 +271,14 @@ class _TicTacToeGameOnlineState extends State<TicTacToeGameOnline> {
                                               ? Colors.blueAccent
                                               : Colors.redAccent)
                                           .withValues(alpha: 0.15)
-                                    : Colors.white.withValues(alpha: 0.02),
+                                    : FlatColors.bg,
                                 borderRadius: BorderRadius.circular(15),
                                 border: Border.all(
                                   color: isWinCell
                                       ? (value == 'X'
                                             ? Colors.blueAccent
                                             : Colors.redAccent)
-                                      : Colors.white10,
+                                      : FlatColors.border,
                                   width: isWinCell ? 2 : 1,
                                 ),
                               ),
@@ -338,22 +334,16 @@ class _TicTacToeGameOnlineState extends State<TicTacToeGameOnline> {
                           vertical: 15,
                         ),
                         decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.05),
+                          color: Colors.white,
                           borderRadius: BorderRadius.circular(25),
-                          border: Border.all(color: Colors.white12),
-                          boxShadow: [
-                            const BoxShadow(
-                              color: Colors.black26,
-                              blurRadius: 10,
-                            ),
-                          ],
+                          border: Border.all(color: FlatColors.border, width: 2),
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             const Icon(
                               Icons.refresh_rounded,
-                              color: Colors.white,
+                              color: FlatColors.ink,
                             ),
                             const SizedBox(width: 10),
                             Text(
@@ -361,7 +351,7 @@ class _TicTacToeGameOnlineState extends State<TicTacToeGameOnline> {
                               style: GoogleFonts.cairo(
                                 fontSize: 18,
                                 fontWeight: FontWeight.bold,
-                                color: Colors.white,
+                                color: FlatColors.ink,
                               ),
                             ),
                           ],
@@ -442,7 +432,7 @@ class _TicTacToeGameOnlineState extends State<TicTacToeGameOnline> {
         Text(
           name,
           style: GoogleFonts.cairo(
-            color: Colors.white,
+            color: FlatColors.ink,
             fontWeight: FontWeight.bold,
             fontSize: 14,
           ),
