@@ -46,6 +46,41 @@ class NeverHaveIGame extends StatefulWidget {
     'أنا عمري ما اتصورت أكتر من ٢٠ مرة في يوم واحد',
     'أنا عمري ما نسيت شاحن الموبايل في سفر',
     'أنا عمري ما حلمت إني بقع',
+    'أنا عمري ما قلت رأيي وبعدين غيرته عشان خاطر حد',
+    'أنا عمري ما عملت نفسي مشغول عشان أهرب من طلب',
+    'أنا عمري ما قفلت التليفون في وش حد',
+    'أنا عمري ما سافرت من غير ما أقول لحد',
+    'أنا عمري ما صرفت كل فلوس الشهر في أول أسبوع',
+    'أنا عمري ما كدبت في انترفيو',
+    'أنا عمري ما خبيت حاجة عن أصحابي',
+    'أنا عمري ما ندمت على رسالة بعتها',
+    'أنا عمري ما اتأخرت على معاد مهم',
+    'أنا عمري ما عملت لايك على صورة قديمة لحد',
+    'أنا عمري ما قلت بحبك وأنا مش قاصدها',
+    'أنا عمري ما قعدت أصيح على فيلم',
+    'أنا عمري ما كسرت حاجة وسكتت',
+    'أنا عمري ما اتخانقت مع حد في الشارع',
+    'أنا عمري ما اتبعتلي فلوس بالغلط ورجّعتها',
+    'أنا عمري ما نمت في السينما',
+    'أنا عمري ما سبت شغلة في النص',
+    'أنا عمري ما زوّرت إجابة في امتحان',
+    'أنا عمري ما خدت حاجة من غير ما أسأل',
+    'أنا عمري ما وعدت حد بحاجة وعملت غيرها',
+    'أنا عمري ما اتكلمت في ضهر حد',
+    'أنا عمري ما سافرت لوحدي',
+    'أنا عمري ما جربت أطبخ حاجة جديدة',
+    'أنا عمري ما نزلت مشوار ٣ ساعات على الفاضي',
+    'أنا عمري ما نسيت عيد ميلاد حد قريب',
+    'أنا عمري ما خسرت صاحب على حاجة تافهة',
+    'أنا عمري ما حلفت وأنا عارف إني غلط',
+    'أنا عمري ما اتظاهرت إني فاهم وأنا مش فاهم',
+    'أنا عمري ما رجعت من نص الطريق',
+    'أنا عمري ما قلت لحد إنه غلط قدام الناس',
+    'أنا عمري ما اتعلمت حاجة من فيديو على النت',
+    'أنا عمري ما شلت هم حد قبل ما يشيل همه',
+    'أنا عمري ما قعدت لوحدي يوم كامل من غير تليفون',
+    'أنا عمري ما عملت خير وقلت لحد',
+    'أنا عمري ما خفت أقول الحقيقة',
   ];
 
   /// Order of statement indices for a session: shuffled, no repeats.
@@ -59,8 +94,9 @@ class NeverHaveIGame extends StatefulWidget {
 }
 
 class _NeverHaveIGameState extends State<NeverHaveIGame> {
-  late final Random _rng =
-      widget.seed != null ? Random(widget.seed!) : Random();
+  late final Random _rng = widget.seed != null
+      ? Random(widget.seed!)
+      : Random();
   bool _showIntro = true;
   bool _started = false;
 
@@ -157,8 +193,10 @@ class _NeverHaveIGameState extends State<NeverHaveIGame> {
               textAlign: TextAlign.center,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style:
-                  flatCairo(fontSize: 14, color: FlatColors.ink.withValues(alpha: 0.7)),
+              style: flatCairo(
+                fontSize: 14,
+                color: FlatColors.ink.withValues(alpha: 0.7),
+              ),
             ),
             const SizedBox(height: 16),
             Container(
@@ -178,10 +216,10 @@ class _NeverHaveIGameState extends State<NeverHaveIGame> {
             Text(
               'مين عملها؟ دوس على اسمه — ودوس تاني لو غيّرت رأيك:',
               textAlign: TextAlign.center,
-              style:
-                  flatCairo(fontSize: 14, color: FlatColors.ink.withValues(alpha: 0.75))
-                      .copyWith(
-                          fontFamilyFallback: const ['Noto Color Emoji']),
+              style: flatCairo(
+                fontSize: 14,
+                color: FlatColors.ink.withValues(alpha: 0.75),
+              ).copyWith(fontFamilyFallback: const ['Noto Color Emoji']),
             ),
             const SizedBox(height: 10),
             Expanded(
@@ -195,11 +233,12 @@ class _NeverHaveIGameState extends State<NeverHaveIGame> {
                     onTap: () => _toggleConfession(n),
                     child: Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 18, vertical: 12),
+                        horizontal: 18,
+                        vertical: 12,
+                      ),
                       decoration: FlatDecor.card(radius: 18),
                       child: Row(
-                        mainAxisAlignment:
-                            MainAxisAlignment.spaceBetween,
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Expanded(
                             child: Text(
@@ -265,8 +304,7 @@ class _NeverHaveIGameState extends State<NeverHaveIGame> {
     final sorted = _confessions.keys.toList()
       ..sort((a, b) => _confessions[b]!.compareTo(_confessions[a]!));
     final best = sorted.isEmpty ? 0 : _confessions[sorted.first]!;
-    final topNames =
-        sorted.where((n) => _confessions[n] == best).toList();
+    final topNames = sorted.where((n) => _confessions[n] == best).toList();
     final topSeats = topNames.map((n) => _names.indexOf(n)).toList();
     return OfflineGameScaffold(
       title: '✋ أنا عمري ما',

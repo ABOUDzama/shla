@@ -38,14 +38,14 @@ class UndercoverGame extends StatefulWidget {
     ['شاطئ', 'حمام سباحة'],
     ['سينما', 'مسرح'],
     ['جيم', 'نادي'],
-    ['عربية', 'موتوسيكل'],
+    ['دراجة', 'سكوتر'],
     ['موبايل', 'تابلت'],
     ['بيتزا', 'برجر'],
     ['قطة', 'كلب'],
     ['شتاء', 'صيف'],
     ['دكتور', 'مهندس'],
     ['فرح', 'خطوبة'],
-    ['مدرسة', 'جامعة'],
+    ['حضانة', 'ابتدائي'],
     ['طيارة', 'قطار'],
     ['كورة قدم', 'كورة سلة'],
     ['شقة', 'فيلا'],
@@ -64,10 +64,44 @@ class UndercoverGame extends StatefulWidget {
     ['سناب شات', 'تيك توك'],
     ['واتساب', 'تليجرام'],
     ['محاضرة', 'سكشن'],
-    ['شمس', 'قمر'],
+    ['نجم', 'كوكب'],
     ['مطر', 'سحاب'],
     ['آيس كريم', 'كنافة'],
-    ['فيسبوك', 'انستجرام'],
+    ['فيسبوك', 'انستجرام'], ['مترو', 'أتوبيس'],
+    ['مكرونة بالبشاميل', 'فطيرة'],
+    ['مدرسة', 'جامعة'],
+    ['طبيب أسنان', 'صيدلي'],
+    ['تليفون', 'كمبيوتر'],
+    ['مطعم', 'كافيه'],
+    ['عيد', 'عزومة'],
+    ['ملعب', 'صالة جيم'],
+    ['بحر', 'نهر'],
+    ['شمس', 'قمر'],
+    ['قلم', 'قلم رصاص'],
+    ['كتاب', 'مجلة'],
+    ['عربية', 'موتوسيكل'],
+    ['مطار', 'محطة قطار'],
+    ['مغسلة', 'مطبخ'],
+    ['شغل', 'مذاكرة'],
+    ['نوم', 'قيلولة'],
+    ['قهوة تركي', 'شاي أخضر'],
+    ['مكيف', 'مروحة'],
+    ['شبشب', 'جزمة'],
+    ['نظارة', 'عدسة'],
+    ['مفتاح', 'قفل'],
+    ['شنطة', 'كرتونة'],
+    ['ساعة', 'منبه'],
+    ['شامبو', 'صابون'],
+    ['مكرونة', 'رز'],
+    ['بطيخ', 'شمام'],
+    ['مانجا', 'خوخ'],
+    ['عسل', 'مربى'],
+    ['مقرمشات', 'بونبون'],
+    ['فيلم', 'مسلسل'],
+    ['أغنية', 'قصيدة'],
+    ['فول', 'طعمية'],
+    ['معلم', 'مدير'],
+    ['جيران', 'أهل'],
   ];
 
   /// Conservative Arabic normalization for Mr. White's free-text guess:
@@ -192,7 +226,7 @@ class _UndercoverGameState extends State<UndercoverGame> {
     final roles = UndercoverGame.rolesFor(names.length, _rng);
     final available = <int>[
       for (var i = 0; i < UndercoverGame.wordPairs.length; i++)
-        if (!_usedPairs.contains(i)) i
+        if (!_usedPairs.contains(i)) i,
     ];
     final pairIndex = available[_rng.nextInt(available.length)];
     _usedPairs.add(pairIndex);
@@ -347,8 +381,8 @@ class _UndercoverGameState extends State<UndercoverGame> {
         child: _dealIndex < _alive.length
             ? _buildDeal()
             : _voteIndex < _alive.length
-                ? _buildVote()
-                : const SizedBox.shrink(),
+            ? _buildVote()
+            : const SizedBox.shrink(),
       ),
     );
   }
@@ -394,11 +428,16 @@ class _UndercoverGameState extends State<UndercoverGame> {
                             Text(
                               'مفيش كلمة ليك 😶\nإنت مستر وايت.. اتفرج وخمّن!',
                               textAlign: TextAlign.center,
-                              style: flatCairo(
-                                fontSize: 22,
-                                fontWeight: FontWeight.w900,
-                                color: FlatColors.ink,
-                              ).copyWith(fontFamilyFallback: const ['Noto Color Emoji']),
+                              style:
+                                  flatCairo(
+                                    fontSize: 22,
+                                    fontWeight: FontWeight.w900,
+                                    color: FlatColors.ink,
+                                  ).copyWith(
+                                    fontFamilyFallback: const [
+                                      'Noto Color Emoji',
+                                    ],
+                                  ),
                             )
                           else
                             Text(
@@ -436,7 +475,9 @@ class _UndercoverGameState extends State<UndercoverGame> {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: flatCairo(
-                              fontSize: 13, color: FlatColors.ink.withValues(alpha: 0.7)),
+                            fontSize: 13,
+                            color: FlatColors.ink.withValues(alpha: 0.7),
+                          ),
                         ),
                       ],
                     ),
@@ -446,9 +487,13 @@ class _UndercoverGameState extends State<UndercoverGame> {
         const SizedBox(height: 20),
         FunkyButton(
           label: _cardRevealed
-              ? (_dealIndex + 1 < _alive.length ? 'اللاعب اللي بعده' : 'ابدأ الوصف')
+              ? (_dealIndex + 1 < _alive.length
+                    ? 'اللاعب اللي بعده'
+                    : 'ابدأ الوصف')
               : 'استنى.. متبصش 👀',
-          accent: _cardRevealed ? FlatColors.tilePastels[2] : FlatColors.tilePastels[3],
+          accent: _cardRevealed
+              ? FlatColors.tilePastels[2]
+              : FlatColors.tilePastels[3],
           icon: _cardRevealed ? Icons.arrow_forward_rounded : Icons.block,
           onPressed: _cardRevealed
               ? () {
@@ -469,8 +514,7 @@ class _UndercoverGameState extends State<UndercoverGame> {
 
   Widget _buildVote() {
     final voter = _alive[_voteIndex];
-    final others =
-        _alive.where((n) => n != voter).toList(growable: false);
+    final others = _alive.where((n) => n != voter).toList(growable: false);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -502,8 +546,10 @@ class _UndercoverGameState extends State<UndercoverGame> {
               return GestureDetector(
                 onTap: () => _castVote(candidate),
                 child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 16,
+                  ),
                   decoration: FlatDecor.card(radius: 20),
                   child: Text(
                     candidate,
@@ -540,7 +586,10 @@ class _UndercoverGameState extends State<UndercoverGame> {
             Text(
               'اتصوّت عليه! ⚖️',
               textAlign: TextAlign.center,
-              style: flatCairo(fontSize: 16, color: FlatColors.ink.withValues(alpha: 0.75)).copyWith(fontFamilyFallback: const ['Noto Color Emoji']),
+              style: flatCairo(
+                fontSize: 16,
+                color: FlatColors.ink.withValues(alpha: 0.75),
+              ).copyWith(fontFamilyFallback: const ['Noto Color Emoji']),
             ),
             const SizedBox(height: 12),
             Text(
@@ -605,7 +654,10 @@ class _UndercoverGameState extends State<UndercoverGame> {
             Text(
               'لو خمّن كلمة المدنيين يكسب فورًا.. اكتب تخمينك:',
               textAlign: TextAlign.center,
-              style: flatCairo(fontSize: 15, color: FlatColors.ink.withValues(alpha: 0.75)),
+              style: flatCairo(
+                fontSize: 15,
+                color: FlatColors.ink.withValues(alpha: 0.75),
+              ),
             ),
             const SizedBox(height: 24),
             TextField(
@@ -618,7 +670,9 @@ class _UndercoverGameState extends State<UndercoverGame> {
               ),
               decoration: InputDecoration(
                 hintText: 'كلمة المدنيين...',
-                hintStyle: flatCairo(color: FlatColors.ink.withValues(alpha: 0.7)),
+                hintStyle: flatCairo(
+                  color: FlatColors.ink.withValues(alpha: 0.7),
+                ),
                 filled: true,
                 fillColor: FlatColors.bg,
                 border: OutlineInputBorder(
@@ -645,8 +699,8 @@ class _UndercoverGameState extends State<UndercoverGame> {
     final title = _mrWhiteCracker != null
         ? 'مستر وايت خمّن الكلمة! 👤'
         : _winnerSide == 'civilians'
-            ? 'المدنيون كسبوا! 🎉'
-            : 'المتسللون كسبوا! 🥷';
+        ? 'المدنيون كسبوا! 🎉'
+        : 'المتسللون كسبوا! 🥷';
     final sorted = _scores.keys.toList()
       ..sort((a, b) => _scores[b]!.compareTo(_scores[a]!));
     return OfflineGameScaffold(
@@ -671,7 +725,10 @@ class _UndercoverGameState extends State<UndercoverGame> {
             Text(
               'كلمة المدنيين كانت: $_civWord',
               textAlign: TextAlign.center,
-              style: flatCairo(fontSize: 15, color: FlatColors.ink.withValues(alpha: 0.75)),
+              style: flatCairo(
+                fontSize: 15,
+                color: FlatColors.ink.withValues(alpha: 0.75),
+              ),
             ),
             const SizedBox(height: 20),
             for (final n in sorted)
@@ -681,7 +738,9 @@ class _UndercoverGameState extends State<UndercoverGame> {
                   '$n (${_roleText(_roles[n]!)}): ${_scores[n]}',
                   textAlign: TextAlign.center,
                   style: flatCairo(
-                      fontSize: 16, color: FlatColors.ink.withValues(alpha: 0.75)),
+                    fontSize: 16,
+                    color: FlatColors.ink.withValues(alpha: 0.75),
+                  ),
                 ),
               ),
             const SizedBox(height: 24),
