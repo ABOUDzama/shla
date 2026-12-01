@@ -1,7 +1,6 @@
 import 'dart:ui';
 import 'dart:async';
 import 'package:flutter/material.dart';
-import 'package:shella/screens/settings_screen.dart';
 import 'package:shella/services/settings_service.dart';
 import 'package:shella/widgets/voice_chat_widget.dart';
 import 'package:shella/widgets/reaction_overlay.dart';
@@ -342,15 +341,6 @@ class _BaseGameScaffoldState extends State<BaseGameScaffold> {
               ],
             ),
           ...?widget.actions,
-          IconButton(
-            icon: const Icon(Icons.settings_outlined),
-            onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => const SettingsScreen()),
-              );
-            },
-          ),
           const SizedBox(width: 8),
         ],
       ),

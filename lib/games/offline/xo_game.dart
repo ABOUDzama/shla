@@ -9,7 +9,6 @@ import '../../services/audio_service.dart';
 import '../../widgets/game_intro_widget.dart';
 import '../../theme/funky_theme.dart';
 import '../../theme/flat_theme.dart';
-import '../../screens/settings_screen.dart';
 
 class TicTacToeGame extends StatefulWidget {
   final bool online;
@@ -206,21 +205,15 @@ class _TicTacToeGameState extends State<TicTacToeGame> {
               padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
               child: Row(
                 children: [
-                  _chromeButton(
-                    icon: Icons.settings,
-                    onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute(
-                          builder: (_) => const SettingsScreen()),
-                    ),
-                  ),
+                  const SizedBox(width: 44),
                   Expanded(
                     child: Center(
                       child: Text('إكس أو', style: FlatDecor.title(size: 24)),
                     ),
                   ),
                   _chromeButton(
-                    icon: Icons.home_rounded,
-                    onTap: () => setState(() => _showIntro = true),
+                    icon: Icons.arrow_forward_rounded,
+                    onTap: () => Navigator.of(context).maybePop(),
                   ),
                 ],
               ),

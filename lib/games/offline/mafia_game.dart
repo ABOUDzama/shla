@@ -478,7 +478,7 @@ class _MafiaGameState extends State<MafiaGame> {
               // Flat header: plain dark title + round white icon buttons.
               Row(
                 children: [
-                  _roundIcon(Icons.settings_rounded),
+                  const SizedBox(width: 40),
                   const Spacer(),
                   Text(
                     'مافيا',
