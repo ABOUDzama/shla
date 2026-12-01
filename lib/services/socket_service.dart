@@ -12,6 +12,7 @@ class SocketService {
   int _lastPlayerProcessTime = 0; // Throttling timer
 
   static const String _serverUrl = 'https://elshla-production.onrender.com';
+
   /// Test seam: point the client at another server (e.g. a local backend).
   static String? debugServerUrl;
 
@@ -101,14 +102,18 @@ class SocketService {
     await prefs.remove('last_player_name');
     await prefs.remove('last_avatar');
     await prefs.remove('last_session_time');
+    await prefs.remove('last_resume_token');
+    await prefs.remove('last_resume_room');
+    _resumeToken = null;
+    _resumeTokenRoom = null;
   }
 
   Map<String, dynamic> buildRoomPayload(Map<String, dynamic> base) {
     if (currentRoomCode == null) return base;
-    
+
     final code = currentRoomCode!;
     final int? codeInt = int.tryParse(code.toString());
-    
+
     return {
       ...base,
       'roomCode': code,
@@ -179,6 +184,27 @@ class SocketService {
     sendGameMove(currentRoomCode, {'type': 'chat', ...msgPayload});
   }
 
+  // Server-issued, unguessable credential for our seat in one room. The
+  // server only reclaims a seat for the socket that presents it, so a
+  // same-name stranger cannot take over a dropped seat or read its private
+  // replay. Held in memory plus prefs (survives an app restart inside the
+  // recovery window); tied to the room code it was issued for.
+  String? _resumeToken;
+  String? _resumeTokenRoom;
+
+  void _storeResumeToken(dynamic data) {
+    if (data is! Map) return;
+    final t = data['resumeToken'];
+    final code = (data['roomCode'] ?? currentRoomCode)?.toString();
+    if (t is! String || t.isEmpty || code == null) return;
+    _resumeToken = t;
+    _resumeTokenRoom = code;
+    SharedPreferences.getInstance().then((prefs) {
+      prefs.setString('last_resume_token', t);
+      prefs.setString('last_resume_room', code);
+    });
+  }
+
   // Highest game_move sequence number seen in the current room; sent with
   // join_room on reconnect so the server replays only what we missed.
   int _lastMoveSeq = 0;
@@ -204,7 +230,8 @@ class SocketService {
       'roomCode': roomCode,
       'moveData': <String, dynamic>{
         ...moveData,
-        '__moveId': 'mv-${_moveCounter++}-${DateTime.now().microsecondsSinceEpoch}',
+        '__moveId':
+            'mv-${_moveCounter++}-${DateTime.now().microsecondsSinceEpoch}',
       },
     };
     _unackedMoves.add(payload);
@@ -218,8 +245,9 @@ class SocketService {
     if (data is! Map) return;
     final mid = data['__moveId'];
     if (mid == null) return;
-    _unackedMoves.removeWhere((m) =>
-        m['moveData'] is Map && (m['moveData'] as Map)['__moveId'] == mid);
+    _unackedMoves.removeWhere(
+      (m) => m['moveData'] is Map && (m['moveData'] as Map)['__moveId'] == mid,
+    );
   }
 
   /// Resend everything unacked (the server dedupes what it already saw).
@@ -346,6 +374,8 @@ class SocketService {
       });
     }
     _socket!.on('move_ack', _onMoveAck);
+    _socket!.on('room_created', _storeResumeToken);
+    _socket!.on('join_success', _storeResumeToken);
 
     _socket!.onAny((event, data) {
       if ([
@@ -416,6 +446,8 @@ class SocketService {
       final lastName = prefs.getString('last_player_name');
       final lastAvatar = prefs.getString('last_avatar');
       final lastTime = prefs.getInt('last_session_time') ?? 0;
+      _resumeToken ??= prefs.getString('last_resume_token');
+      _resumeTokenRoom ??= prefs.getString('last_resume_room');
 
       // Only recover if session is less than 30 minutes old
       final now = DateTime.now().millisecondsSinceEpoch;
@@ -495,6 +527,8 @@ class SocketService {
         'username': currentPlayerName,
         'avatar': currentAvatar,
         'lastMoveSeq': _lastMoveSeq,
+        if (_resumeToken != null && _resumeTokenRoom == code.toString())
+          'resumeToken': _resumeToken,
       };
       _socket!.emit('join_room', joinPayload);
       _socket!.emit('join', joinPayload);

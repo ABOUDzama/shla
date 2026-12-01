@@ -24,6 +24,26 @@ const io = new Server(server, {
 const PORT = process.env.PORT || 3000;
 
 const rooms = {};
+const crypto = require('crypto');
+
+// Unguessable per-seat resume credential. It is returned only to the socket
+// that owns the seat (room_created / join_success) and is never part of any
+// broadcast roster, so a same-name stranger cannot reclaim a seat or read
+// its private replay.
+function newResumeToken() {
+    return crypto.randomBytes(24).toString('hex');
+}
+function bindToken(room, entry) {
+    room.resume = room.resume || {};
+    const token = newResumeToken();
+    room.resume[token] = entry;
+    return token;
+}
+function tokenEntry(room, token) {
+    if (typeof token !== 'string' || token.length < 32) return null;
+    const e = room.resume && room.resume[token];
+    return e && room.players.includes(e) ? e : null;
+}
 
 function generateRoomCode() {
     return Math.floor(10000 + Math.random() * 90000).toString();
@@ -57,7 +77,10 @@ io.on('connection', (socket) => {
         socket.join(roomCode);
         socket.roomCode = roomCode;
         console.log(`Room ${roomCode} created by ${playerName}`);
-        socket.emit('room_created', { roomCode });
+        socket.emit('room_created', {
+            roomCode,
+            resumeToken: bindToken(rooms[roomCode], rooms[roomCode].players[0])
+        });
 
         // Send updated player list to all in room
         io.to(roomCode).emit('players_updated', {
@@ -66,7 +89,7 @@ io.on('connection', (socket) => {
     });
 
     // Join a room - guests can have avatars too
-    socket.on('join_room', ({ roomCode, playerName, avatar, lastMoveSeq }) => {
+    socket.on('join_room', ({ roomCode, playerName, avatar, lastMoveSeq, resumeToken }) => {
         const room = rooms[roomCode];
         // Replay moves this client missed while it was reconnecting.
         // alsoAs: a reclaimed seat's previous socket id, so private moves
@@ -89,23 +112,21 @@ io.on('connection', (socket) => {
             // same name, host currently marked disconnected. Phones drop
             // connections constantly, so the reconnect (new socket id)
             // adopts the host seat instead of finding a deleted room.
-            if (room.hostDisconnected && room.hostName === playerName) {
-                const oldHost = room.players.find(p => p.name === playerName);
+            const tokenSeat = tokenEntry(room, resumeToken);
+            if (tokenSeat && tokenSeat.isHost) {
+                const oldHost = tokenSeat;
+                const oldHostId = oldHost.id;
                 room.host = socket.id;
                 room.hostDisconnected = false;
                 clearTimeout(room.hostGraceTimer);
-                if (oldHost) {
-                    oldHost.id = socket.id;
-                    if (avatar) oldHost.avatar = avatar;
-                } else {
-                    room.players.push({ id: socket.id, name: playerName, avatar: avatar || null, isHost: true });
-                }
+                oldHost.id = socket.id;
+                if (avatar) oldHost.avatar = avatar;
                 socket.join(roomCode);
                 socket.roomCode = roomCode;
-                console.log(`${playerName} reclaimed host of room ${roomCode}`);
+                console.log(`${oldHost.name} reclaimed host of room ${roomCode}`);
                 io.to(roomCode).emit('players_updated', { players: room.players });
-                replayMissedMoves();
-                socket.emit('join_success', { roomCode });
+                replayMissedMoves(oldHostId);
+                socket.emit('join_success', { roomCode, resumeToken });
                 return;
             }
 
@@ -114,7 +135,7 @@ io.on('connection', (socket) => {
             // connections constantly, so the reconnect (new socket id)
             // adopts the SAME slot instead of landing at the end of the
             // list and stealing someone's seat / becoming a spectator.
-            const returning = room.players.find(p => p.name === playerName && p.disconnectedAt);
+            const returning = (tokenSeat && !tokenSeat.isHost) ? tokenSeat : null;
             if (returning) {
                 const oldId = returning.id;
                 returning.id = socket.id;
@@ -129,20 +150,22 @@ io.on('connection', (socket) => {
                 console.log(`${playerName} reclaimed their seat in room ${roomCode}`);
                 io.to(roomCode).emit('players_updated', { players: room.players });
                 replayMissedMoves(oldId);
-                socket.emit('join_success', { roomCode });
+                socket.emit('join_success', { roomCode, resumeToken });
                 return;
             }
 
             // Check if player already in room (reconnect)
-            const existingPlayer = room.players.find(p => p.id === socket.id);
-            if (!existingPlayer) {
-                room.players.push({
+            let seat = room.players.find(p => p.id === socket.id);
+            if (!seat) {
+                seat = {
                     id: socket.id,
                     name: playerName,
                     avatar: avatar || null,
                     isHost: false
-                });
+                };
+                room.players.push(seat);
             }
+            const seatToken = bindToken(room, seat);
 
             socket.join(roomCode);
             socket.roomCode = roomCode;
@@ -154,7 +177,7 @@ io.on('connection', (socket) => {
             });
 
             replayMissedMoves();
-            socket.emit('join_success', { roomCode });
+            socket.emit('join_success', { roomCode, resumeToken: seatToken });
         } else {
             socket.emit('error_message', { message: 'الغرفة غير موجودة.' });
         }
@@ -311,9 +334,9 @@ io.on('connection', (socket) => {
         // The host seat can be reclaimed on a new socket id (see join_room),
         // but socket churn can also drop the roster entry. Fall back to the
         // seat flag and the remembered host name so a host close still closes.
-        const isHostSeat = room.host === socket.id ||
-            (leaving && leaving.isHost) ||
-            (room.hostName && leavingName === room.hostName);
+        // Never decided by display name: names are visible to every member,
+        // so a same-name client must not be able to close the room.
+        const isHostSeat = room.host === socket.id || (leaving && leaving.isHost);
 
         if (isHostSeat) {
             // socket.to: the host initiated the close, only guests need it
@@ -349,6 +372,9 @@ io.on('connection', (socket) => {
             // Find the leaving player's name BEFORE removing
             const leavingPlayer = room.players.find(p => p.id === socket.id);
             const leavingName = leavingPlayer ? leavingPlayer.name : 'لاعب';
+            // A stale socket whose seat was already reclaimed on a newer
+            // connection (resume token) owns nothing any more.
+            if (!leavingPlayer && !wasHost) return;
 
             // Host disconnect with guests present: 20s grace period. The
             // room and the host seat survive so a reconnect can reclaim
