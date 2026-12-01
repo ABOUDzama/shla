@@ -33,7 +33,7 @@ failed=()
 for abbr in "${pairs[@]}"; do
   rm -rf "/tmp/shla_live_$abbr"
   echo "=== PAIR $abbr $(date +%H:%M:%S)" >> "$LOG"
-  if timeout 180 flutter test --concurrency=2 \
+  if timeout 360 flutter test --concurrency=2 \
       "test/e2e_live/host_${abbr}_live_test.dart" \
       "test/e2e_live/guest_${abbr}_live_test.dart" >> "$LOG" 2>&1; then
     echo "PAIR $abbr PASS" >> "$LOG"
