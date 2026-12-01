@@ -230,34 +230,41 @@ class _FirstLetterGameOnlineState extends State<FirstLetterGameOnline>
       myId: SocketService().socket.id,
       playerName: widget.playerName,
       light: true,
-      body: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-        child: Column(
-          children: [
-            _buildTimer(),
-            const Spacer(),
-            _buildLetterCard(),
-            const Spacer(),
-            if (widget.isHost && _gameActive) _buildHostControls(),
-            if (widget.isHost && !_gameActive) _buildStartButton(),
-            if (!widget.isHost && !_gameActive)
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 30,
-                  vertical: 15,
-                ),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: FlatColors.border, width: 2),
-                ),
-                child: Text(
-                  'بانتظار المضيف يبدأ... 💤',
-                  style: flatCairo(color: FlatColors.ink, fontSize: 18),
-                ),
+      body: LayoutBuilder(
+        builder: (context, constraints) => SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: constraints.maxHeight - 24),
+            child: IntrinsicHeight(
+              child: Column(
+                children: [
+                  _buildTimer(),
+                  const Spacer(),
+                  _buildLetterCard(),
+                  const Spacer(),
+                  if (widget.isHost && _gameActive) _buildHostControls(),
+                  if (widget.isHost && !_gameActive) _buildStartButton(),
+                  if (!widget.isHost && !_gameActive)
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 30,
+                        vertical: 15,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: FlatColors.border, width: 2),
+                      ),
+                      child: Text(
+                        'بانتظار المضيف يبدأ... 💤',
+                        style: flatCairo(color: FlatColors.ink, fontSize: 18),
+                      ),
+                    ),
+                  const SizedBox(height: 16),
+                ],
               ),
-            const SizedBox(height: 16),
-          ],
+            ),
+          ),
         ),
       ),
     );

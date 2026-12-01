@@ -320,16 +320,25 @@ class _GobbletGameOnlineState extends State<GobbletGameOnline> {
       playerName: widget.playerName,
       showAi: false,
       body: SafeArea(
-        child: Column(
-          children: [
-            const SizedBox(height: 20),
-            _buildInventoryUI(2), // Blue Player (Top)
-            const Spacer(),
-            _buildBoardUI(),
-            const Spacer(),
-            _buildInventoryUI(1), // Red Player (Bottom)
-            const SizedBox(height: 30),
-          ],
+        child: LayoutBuilder(
+          builder: (context, constraints) => SingleChildScrollView(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: constraints.maxHeight),
+              child: IntrinsicHeight(
+                child: Column(
+                  children: [
+                    const SizedBox(height: 20),
+                    _buildInventoryUI(2), // Blue Player (Top)
+                    const Spacer(),
+                    _buildBoardUI(),
+                    const Spacer(),
+                    _buildInventoryUI(1), // Red Player (Bottom)
+                    const SizedBox(height: 30),
+                  ],
+                ),
+              ),
+            ),
+          ),
         ),
       ),
     );
@@ -345,9 +354,7 @@ class _GobbletGameOnlineState extends State<GobbletGameOnline> {
       margin: const EdgeInsets.symmetric(horizontal: 24),
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: isTurn
-            ? Colors.white
-            : Colors.white,
+        color: isTurn ? Colors.white : Colors.white,
         borderRadius: BorderRadius.circular(30),
         border: Border.all(
           color: isTurn
@@ -532,11 +539,7 @@ class _GobbletGameOnlineState extends State<GobbletGameOnline> {
             ],
           ),
           child: Center(
-            child: Icon(
-              Icons.lens,
-              size: baseSize * 0.4,
-              color: Colors.white,
-            ),
+            child: Icon(Icons.lens, size: baseSize * 0.4, color: Colors.white),
           ),
         )
         .animate(target: isSelected ? 1 : 0)

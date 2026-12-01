@@ -367,78 +367,79 @@ class _ReverseQuizOnlineState extends State<ReverseQuizOnline> {
                                   ),
                                   child: Padding(
                                     padding: const EdgeInsets.all(25.0),
-                                    child: Column(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.center,
-                                      children: [
-                                        Container(
-                                          padding: const EdgeInsets.all(20),
-                                          decoration: BoxDecoration(
-                                            color:
-                                                (_isFlipped
-                                                        ? const Color(
-                                                            0xFF0F172A,
-                                                          )
-                                                        : Colors.white)
-                                                    .withValues(alpha: 0.05),
-                                            shape: BoxShape.circle,
+                                    child: SingleChildScrollView(
+                                      child: Column(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                        children: [
+                                          Container(
+                                            padding: const EdgeInsets.all(20),
+                                            decoration: BoxDecoration(
+                                              color:
+                                                  (_isFlipped
+                                                          ? const Color(
+                                                              0xFF0F172A,
+                                                            )
+                                                          : Colors.white)
+                                                      .withValues(alpha: 0.05),
+                                              shape: BoxShape.circle,
+                                            ),
+                                            child: Text(
+                                              currentQuestion['icon']!,
+                                              style: const TextStyle(
+                                                fontSize: 70,
+                                              ),
+                                            ),
+                                          ).animate().scale(
+                                            duration: 400.ms,
+                                            curve: Curves.easeOutBack,
                                           ),
-                                          child: Text(
-                                            currentQuestion['icon']!,
-                                            style: const TextStyle(
-                                              fontSize: 70,
+                                          const SizedBox(height: 40),
+                                          Text(
+                                            _isFlipped
+                                                ? currentQuestion['question']!
+                                                : currentQuestion['answer']!,
+                                            textAlign: TextAlign.center,
+                                            style: flatCairo(
+                                              fontSize: 30,
+                                              fontWeight: FontWeight.bold,
+                                              color: _isFlipped
+                                                  ? const Color(0xFF0F172A)
+                                                  : Colors.white,
+                                              height: 1.3,
                                             ),
                                           ),
-                                        ).animate().scale(
-                                          duration: 400.ms,
-                                          curve: Curves.easeOutBack,
-                                        ),
-                                        const SizedBox(height: 40),
-                                        Text(
-                                          _isFlipped
-                                              ? currentQuestion['question']!
-                                              : currentQuestion['answer']!,
-                                          textAlign: TextAlign.center,
-                                          style: flatCairo(
-                                            fontSize: 30,
-                                            fontWeight: FontWeight.bold,
-                                            color: _isFlipped
-                                                ? const Color(0xFF0F172A)
-                                                : Colors.white,
-                                            height: 1.3,
-                                          ),
-                                        ),
-                                        if (!_isFlipped && _gameActive)
-                                          Padding(
-                                            padding: const EdgeInsets.only(
-                                              top: 30,
-                                            ),
-                                            child: Container(
-                                              padding:
-                                                  const EdgeInsets.symmetric(
-                                                    horizontal: 15,
-                                                    vertical: 8,
+                                          if (!_isFlipped && _gameActive)
+                                            Padding(
+                                              padding: const EdgeInsets.only(
+                                                top: 30,
+                                              ),
+                                              child: Container(
+                                                padding:
+                                                    const EdgeInsets.symmetric(
+                                                      horizontal: 15,
+                                                      vertical: 8,
+                                                    ),
+                                                decoration: BoxDecoration(
+                                                  color: Colors.white
+                                                      .withValues(alpha: 0.05),
+                                                  borderRadius:
+                                                      BorderRadius.circular(15),
+                                                ),
+                                                child: Text(
+                                                  hintText,
+                                                  style: flatCairo(
+                                                    color: Colors.cyanAccent
+                                                        .withValues(alpha: 0.7),
+                                                    fontWeight: FontWeight.bold,
                                                   ),
-                                              decoration: BoxDecoration(
-                                                color: Colors.white.withValues(
-                                                  alpha: 0.05,
-                                                ),
-                                                borderRadius:
-                                                    BorderRadius.circular(15),
-                                              ),
-                                              child: Text(
-                                                hintText,
-                                                style: flatCairo(
-                                                  color: Colors.cyanAccent
-                                                      .withValues(alpha: 0.7),
-                                                  fontWeight: FontWeight.bold,
                                                 ),
                                               ),
+                                            ).animate().fadeIn().slideY(
+                                              begin: 0.2,
                                             ),
-                                          ).animate().fadeIn().slideY(
-                                            begin: 0.2,
-                                          ),
-                                      ],
+                                        ],
+                                      ),
                                     ),
                                   ),
                                 ),
