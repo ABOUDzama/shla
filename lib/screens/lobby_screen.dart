@@ -131,22 +131,19 @@ class _LobbyScreenState extends State<LobbyScreen>
     }
   }
 
-  void _rejoinRoom() {
+  Future<void> _rejoinRoom() async {
     if (_lastRoomCode == null) return;
     setState(() => _isLoading = true);
 
-    // Set context first
-    ss.SocketService().setRoomContext(
+    // Set context first, then rejoin through the service so the stored
+    // resume token rides along: the server only hands the old seat (and
+    // its private replay) back to the client that holds it.
+    await ss.SocketService().setRoomContext(
       _lastRoomCode!,
       _lastPlayerName ?? SettingsService.userName,
       avatar: _lastAvatar ?? SettingsService.userAvatar,
     );
-
-    ss.SocketService().socket.emit('join_room', {
-      'roomCode': _lastRoomCode,
-      'playerName': _lastPlayerName ?? SettingsService.userName,
-      'avatar': _lastAvatar ?? SettingsService.userAvatar,
-    });
+    ss.SocketService().revalidateSession();
 
     _roomCodeController.text = _lastRoomCode!; // For navigation logic
   }
@@ -467,12 +464,11 @@ class _LobbyScreenState extends State<LobbyScreen>
                                       child: Image(
                                         image: avatarProvider,
                                         fit: BoxFit.cover,
-                                        errorBuilder: (_, _, _) =>
-                                            const Icon(
-                                              Icons.person,
-                                              color: Colors.white,
-                                              size: 28,
-                                            ),
+                                        errorBuilder: (_, _, _) => const Icon(
+                                          Icons.person,
+                                          color: Colors.white,
+                                          size: 28,
+                                        ),
                                       ),
                                     );
                                   }
@@ -487,8 +483,7 @@ class _LobbyScreenState extends State<LobbyScreen>
                             const SizedBox(width: 14),
                             Expanded(
                               child: Column(
-                                crossAxisAlignment:
-                                    CrossAxisAlignment.start,
+                                crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
                                     SettingsService.userName.isNotEmpty
@@ -517,8 +512,7 @@ class _LobbyScreenState extends State<LobbyScreen>
                                 Navigator.push(
                                   context,
                                   MaterialPageRoute(
-                                    builder: (context) =>
-                                        const ProfileScreen(),
+                                    builder: (context) => const ProfileScreen(),
                                   ),
                                 ).then((_) => setState(() {}));
                               },
@@ -557,8 +551,7 @@ class _LobbyScreenState extends State<LobbyScreen>
                           color: _pink,
                           icon: Icons.add_circle_outline_rounded,
                           fontSize: 18,
-                          onPressed:
-                              _isLoading ? () {} : _createRoom,
+                          onPressed: _isLoading ? () {} : _createRoom,
                         ),
                       ),
                       const SizedBox(height: 28),
@@ -566,23 +559,21 @@ class _LobbyScreenState extends State<LobbyScreen>
                       Row(
                         children: [
                           const Expanded(
-                              child:
-                                  Divider(color: FlatColors.border)),
+                            child: Divider(color: FlatColors.border),
+                          ),
                           Padding(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 12),
+                            padding: const EdgeInsets.symmetric(horizontal: 12),
                             child: Text(
                               'أو انضم لغرفة موجودة',
                               style: flatCairo(
-                                color: FlatColors.ink
-                                    .withValues(alpha: 0.5),
+                                color: FlatColors.ink.withValues(alpha: 0.5),
                                 fontSize: 14,
                               ),
                             ),
                           ),
                           const Expanded(
-                              child:
-                                  Divider(color: FlatColors.border)),
+                            child: Divider(color: FlatColors.border),
+                          ),
                         ],
                       ),
 
@@ -612,9 +603,7 @@ class _LobbyScreenState extends State<LobbyScreen>
                       if (_isLoading)
                         const Padding(
                           padding: EdgeInsets.only(top: 28),
-                          child: CircularProgressIndicator(
-                            color: _pink,
-                          ),
+                          child: CircularProgressIndicator(color: _pink),
                         ),
                     ],
                   ),
@@ -650,10 +639,14 @@ class _LobbyScreenState extends State<LobbyScreen>
         decoration: InputDecoration(
           labelText: label,
           labelStyle: flatCairo(
-              color: FlatColors.ink.withValues(alpha: 0.5),
-              fontSize: 14),
-          prefixIcon: Icon(icon,
-              color: FlatColors.ink.withValues(alpha: 0.4), size: 20),
+            color: FlatColors.ink.withValues(alpha: 0.5),
+            fontSize: 14,
+          ),
+          prefixIcon: Icon(
+            icon,
+            color: FlatColors.ink.withValues(alpha: 0.4),
+            size: 20,
+          ),
           border: InputBorder.none,
           contentPadding: const EdgeInsets.symmetric(
             horizontal: 16,
@@ -686,8 +679,9 @@ class _LobbyScreenState extends State<LobbyScreen>
                 Text(
                   'غرفة $_lastRoomCode لا تزال نشطة',
                   style: flatCairo(
-                      color: FlatColors.ink.withValues(alpha: 0.7),
-                      fontSize: 12),
+                    color: FlatColors.ink.withValues(alpha: 0.7),
+                    fontSize: 12,
+                  ),
                 ),
               ],
             ),
@@ -695,8 +689,7 @@ class _LobbyScreenState extends State<LobbyScreen>
           GestureDetector(
             onTap: _rejoinRoom,
             child: Container(
-              padding: const EdgeInsets.symmetric(
-                  horizontal: 18, vertical: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
               decoration: FlatDecor.button(_mint, radius: 12),
               child: Text(
                 'عودة',
@@ -708,9 +701,17 @@ class _LobbyScreenState extends State<LobbyScreen>
             ),
           ),
           IconButton(
-            onPressed: () => setState(() => _lastRoomCode = null),
-            icon: Icon(Icons.close,
-                color: FlatColors.ink.withValues(alpha: 0.4), size: 20),
+            onPressed: () {
+              // Dismissing means we are not coming back: drop the stored
+              // session and its resume credential too.
+              ss.SocketService().clearRoomContext();
+              setState(() => _lastRoomCode = null);
+            },
+            icon: Icon(
+              Icons.close,
+              color: FlatColors.ink.withValues(alpha: 0.4),
+              size: 20,
+            ),
           ),
         ],
       ),

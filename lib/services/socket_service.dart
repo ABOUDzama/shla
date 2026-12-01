@@ -376,6 +376,13 @@ class SocketService {
     _socket!.on('move_ack', _onMoveAck);
     _socket!.on('room_created', _storeResumeToken);
     _socket!.on('join_success', _storeResumeToken);
+    // A closed or expired room leaves nothing to recover: drop the stored
+    // session and credential so a later reconnect cannot chase a dead room.
+    _socket!.on('room_closed', (_) => clearRoomContext());
+    _socket!.on('error_message', (d) {
+      final m = d is Map ? d['message']?.toString() ?? '' : '';
+      if (m.contains('الغرفة غير موجودة')) clearRoomContext();
+    });
 
     _socket!.onAny((event, data) {
       if ([
@@ -387,7 +394,11 @@ class SocketService {
       ].contains(event)) {
         return;
       }
-      debugPrint('SOCKET_ANY: $event -> $data');
+      // The resume credential must never reach logs.
+      final shown = (data is Map && data.containsKey('resumeToken'))
+          ? {...data, 'resumeToken': '<redacted>'}
+          : data;
+      debugPrint('SOCKET_ANY: $event -> $shown');
       // If we see an unknown event, let the user know for debugging
       if (!chatEvents.contains(event) && !playerEvents.contains(event)) {
         // _addSystemMessage('حدث مستلم: $event'); // Can be noisy, keep for deep debug
