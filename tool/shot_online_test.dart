@@ -1,3 +1,7 @@
+import 'package:shella/games/online/gobblet_game_online.dart';
+import 'package:shella/games/online/multi_touch_screen_online.dart';
+import 'package:shella/games/online/pictionary_game_online.dart';
+import 'package:shella/games/online/seega_game_online.dart';
 import 'package:shella/games/online/bus_complete_game_online.dart';
 import 'package:shella/games/online/tick_tock_boom_online.dart';
 import 'package:shella/games/online/who_am_i_game_online.dart';
@@ -147,5 +151,21 @@ void main() {
 
   testWidgets('wai lobby', (tester) async {
     await shoot(tester, const WhoAmIGameOnline(isHost: true, roomCode: '1234', playerName: 'هوست'), 'ol_wai_host');
+  });
+
+  testWidgets('gb lobby', (tester) async {
+    await shoot(tester, const GobbletGameOnline(isHost: true, roomCode: '1234', playerName: 'هوست'), 'ol_gb_host');
+  });
+
+  testWidgets('mt lobby', (tester) async {
+    await shoot(tester, const MultiTouchScreenOnline(isHost: true, roomCode: '1234', playerName: 'هوست'), 'ol_mt_host');
+  });
+
+  testWidgets('pic lobby', (tester) async {
+    await shoot(tester, const PictionaryGameOnline(isHost: true, roomCode: '1234', playerName: 'هوست'), 'ol_pic_host');
+  });
+
+  testWidgets('sg lobby', (tester) async {
+    await shoot(tester, const SeegaGameOnline(isHost: true, roomCode: '1234', playerName: 'هوست'), 'ol_sg_host');
   });
 }

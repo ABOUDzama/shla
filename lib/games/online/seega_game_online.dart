@@ -207,6 +207,7 @@ class _SeegaGameOnlineState extends State<SeegaGameOnline> {
               : 'دور ${widget.opponentName ?? "الخصم"} ⏳');
 
     return BaseGameScaffold(
+      light: true,
       isHost: widget.isHost,
       gameName: 'seega',
       title: 'لعبة السيجة (أونلاين)',
@@ -219,26 +220,23 @@ class _SeegaGameOnlineState extends State<SeegaGameOnline> {
         children: [
           Center(
             child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 40),
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Container(
                     padding: const EdgeInsets.all(25),
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.08),
+                      color: Colors.white,
                       borderRadius: BorderRadius.circular(30),
-                      border: Border.all(color: Colors.white10),
-                      boxShadow: [
-                        const BoxShadow(color: Colors.black26, blurRadius: 10),
-                      ],
+                      border: Border.all(color: FlatColors.border),
                     ),
                     child: Column(
                       children: [
                         Text(
                           isPlacementPhase ? 'مرحلة التوزيع' : 'مرحلة التحريك',
                           style: flatCairo(
-                            color: Colors.amberAccent,
+                            color: const Color(0xFFB45309),
                             fontWeight: FontWeight.bold,
                             fontSize: 22,
                           ),
@@ -251,7 +249,7 @@ class _SeegaGameOnlineState extends State<SeegaGameOnline> {
                           textAlign: TextAlign.center,
                           style: flatCairo(
                             fontSize: 14,
-                            color: Colors.white54,
+                            color: FlatColors.ink,
                             fontWeight: FontWeight.bold,
                           ),
                         ),
@@ -269,14 +267,14 @@ class _SeegaGameOnlineState extends State<SeegaGameOnline> {
                     decoration: BoxDecoration(
                       color:
                           (currentPlayer == 1
-                                  ? Colors.redAccent
+                                  ? FlatColors.playerRed
                                   : Colors.blueAccent)
                               .withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(20),
                       border: Border.all(
                         color:
                             (currentPlayer == 1
-                                    ? Colors.redAccent
+                                    ? FlatColors.playerRed
                                     : Colors.blueAccent)
                                 .withValues(alpha: 0.5),
                         width: 1.5,
@@ -288,8 +286,8 @@ class _SeegaGameOnlineState extends State<SeegaGameOnline> {
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
                         color: winner != null
-                            ? Colors.amberAccent
-                            : Colors.white,
+                            ? const Color(0xFFB45309)
+                            : FlatColors.ink,
                       ),
                     ),
                   ).animate(key: ValueKey(statusText)).scale().fadeIn(),
@@ -300,12 +298,9 @@ class _SeegaGameOnlineState extends State<SeegaGameOnline> {
                     constraints: const BoxConstraints(maxWidth: 450),
                     padding: const EdgeInsets.all(20),
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.1),
+                      color: Colors.white,
                       borderRadius: BorderRadius.circular(40),
-                      border: Border.all(color: Colors.white12, width: 2),
-                      boxShadow: [
-                        const BoxShadow(color: Colors.black26, blurRadius: 10),
-                      ],
+                      border: Border.all(color: FlatColors.border, width: 2),
                     ),
                     child: AspectRatio(
                       aspectRatio: 1,
@@ -329,12 +324,12 @@ class _SeegaGameOnlineState extends State<SeegaGameOnline> {
                               decoration: BoxDecoration(
                                 color: isSelected
                                     ? Colors.amberAccent.withValues(alpha: 0.2)
-                                    : Colors.white.withValues(alpha: 0.02),
+                                    : Colors.white,
                                 borderRadius: BorderRadius.circular(20),
                                 border: Border.all(
                                   color: isSelected
                                       ? Colors.amberAccent
-                                      : Colors.white10,
+                                      : FlatColors.border,
                                   width: isSelected ? 2.5 : 1,
                                 ),
                               ),
@@ -371,7 +366,7 @@ class _SeegaGameOnlineState extends State<SeegaGameOnline> {
                                             ),
                                           ],
                                           border: Border.all(
-                                            color: Colors.white24,
+                                            color: FlatColors.border,
                                             width: 2,
                                           ),
                                         ),
@@ -398,11 +393,9 @@ class _SeegaGameOnlineState extends State<SeegaGameOnline> {
                           vertical: 18,
                         ),
                         decoration: BoxDecoration(
-                          gradient: const LinearGradient(
-                            colors: [Color(0xFF1E293B), Color(0xFF0F172A)],
-                          ),
+                          color: const Color(0xFFA5B4FC),
                           borderRadius: BorderRadius.circular(35),
-                          border: Border.all(color: Colors.white10),
+                          border: Border.all(color: FlatColors.border),
                           boxShadow: [
                             const BoxShadow(
                               color: Colors.black26,
@@ -415,7 +408,7 @@ class _SeegaGameOnlineState extends State<SeegaGameOnline> {
                           style: flatCairo(
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
-                            color: Colors.amberAccent,
+                            color: const Color(0xFFB45309),
                           ),
                         ),
                       ),

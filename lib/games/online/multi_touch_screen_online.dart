@@ -161,11 +161,12 @@ class _MultiTouchScreenOnlineState extends State<MultiTouchScreenOnline> {
       isHost: widget.isHost,
       gameName: 'multi_touch',
       title: 'تحدى اللمس المتعدد (أونلاين)',
-      backgroundColor: FunkyColors.mint,
+      backgroundColor: FlatColors.mintDark,
       showAi: false,
       roomCode: widget.roomCode,
       myId: SocketService().socket.id,
       playerName: widget.playerName,
+      light: true,
       body: Listener(
         onPointerDown: (e) => _updateTouch(e.localPosition, e.pointer),
         onPointerMove: (e) => _updateTouch(e.localPosition, e.pointer),
@@ -183,13 +184,13 @@ class _MultiTouchScreenOnlineState extends State<MultiTouchScreenOnline> {
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 25, vertical: 12),
                         decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.08),
+                          color: Colors.white,
                           borderRadius: BorderRadius.circular(20),
-                          border: Border.all(color: Colors.white10),
+                          border: Border.all(color: FlatColors.border),
                         ),
                         child: Text(
                           'الكل يحط صباعه! 👆', 
-                          style: flatCairo(color: Colors.white70, fontSize: 20, fontWeight: FontWeight.bold)
+                          style: flatCairo(color: FlatColors.ink, fontSize: 20, fontWeight: FontWeight.bold)
                         ),
                       ).animate(onPlay: (c)=>c.repeat()).shimmer(duration: 2.seconds),
                     
@@ -198,7 +199,7 @@ class _MultiTouchScreenOnlineState extends State<MultiTouchScreenOnline> {
                         style: flatCairo(
                           fontSize: 120, 
                           fontWeight: FontWeight.bold, 
-                          color: Colors.white,
+                          color: FlatColors.ink,
                           shadows: [const Shadow(color: Colors.black26, blurRadius: 10)],
                         )
                       ).animate(key: ValueKey(_countdown)).scale(duration: 300.ms, curve: Curves.elasticOut),
@@ -209,7 +210,7 @@ class _MultiTouchScreenOnlineState extends State<MultiTouchScreenOnline> {
                     const SizedBox(height: 20),
                     Text(
                       'الموجودين: ${touches.length}', 
-                      style: flatCairo(color: Colors.white38, fontSize: 16)
+                      style: flatCairo(color: FlatColors.ink, fontSize: 16)
                     ),
 
                     if (widget.isHost && !isSelecting && !showResult && touches.length >= 2)
@@ -233,7 +234,7 @@ class _MultiTouchScreenOnlineState extends State<MultiTouchScreenOnline> {
                         child: TextButton.icon(
                           onPressed: _emitReset,
                           icon: const Icon(Icons.refresh_rounded),
-                          label: Text('إعادة تعيين', style: flatCairo(color: Colors.white70)),
+                          label: Text('إعادة تعيين', style: flatCairo(color: FlatColors.ink)),
                         ),
                       ),
                   ],

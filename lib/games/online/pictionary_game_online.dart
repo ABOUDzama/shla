@@ -447,6 +447,7 @@ class _PictionaryGameOnlineState extends State<PictionaryGameOnline> {
       roomCode: widget.roomCode,
       myId: SocketService().socket.id,
       playerName: widget.playerName,
+      light: true,
       body: Column(
         children: [
           _buildTopPanel(),
@@ -466,10 +467,9 @@ class _PictionaryGameOnlineState extends State<PictionaryGameOnline> {
       margin: const EdgeInsets.all(15),
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.08),
+        color: Colors.white,
         borderRadius: BorderRadius.circular(30),
-        border: Border.all(color: Colors.white10),
-        boxShadow: [BoxShadow(color: Colors.black26, blurRadius: 10)],
+        border: Border.all(color: FlatColors.border),
       ),
       child: Column(
         children: [
@@ -484,7 +484,7 @@ class _PictionaryGameOnlineState extends State<PictionaryGameOnline> {
                         ? 'الفئة: $_currentCategory'
                         : 'استعدوا للرسم!',
                     style: flatCairo(
-                      color: Colors.white54,
+                      color: FlatColors.ink,
                       fontSize: 12,
                     ),
                   ),
@@ -492,30 +492,18 @@ class _PictionaryGameOnlineState extends State<PictionaryGameOnline> {
                     Text(
                       'ارسم: $_currentWord',
                       style: flatCairo(
-                        color: Colors.cyanAccent,
+                        color: const Color(0xFF0E7490),
                         fontWeight: FontWeight.bold,
                         fontSize: 24,
-                        shadows: [
-                          const Shadow(
-                            color: Colors.cyanAccent,
-                            blurRadius: 10,
-                          ),
-                        ],
                       ),
                     ),
                   if (_gameStarted && !_isMyTurn)
                     Text(
                       'خمّن الآن...',
                       style: flatCairo(
-                        color: Colors.pinkAccent,
+                        color: const Color(0xFFB0246E),
                         fontWeight: FontWeight.bold,
                         fontSize: 24,
-                        shadows: [
-                          const Shadow(
-                            color: Colors.pinkAccent,
-                            blurRadius: 10,
-                          ),
-                        ],
                       ),
                     ),
                 ],
@@ -540,7 +528,7 @@ class _PictionaryGameOnlineState extends State<PictionaryGameOnline> {
           if (_gameStarted) ...[
             const Padding(
               padding: EdgeInsets.symmetric(vertical: 15),
-              child: Divider(color: Colors.white10, height: 1),
+              child: Divider(color: FlatColors.border, height: 1),
             ),
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,
@@ -569,7 +557,7 @@ class _PictionaryGameOnlineState extends State<PictionaryGameOnline> {
                       border: Border.all(
                         color: isMe
                             ? Colors.blueAccent.withValues(alpha: 0.3)
-                            : Colors.white.withValues(alpha: 0.05),
+                            : Colors.white,
                       ),
                     ),
                     child: Row(
@@ -579,7 +567,7 @@ class _PictionaryGameOnlineState extends State<PictionaryGameOnline> {
                         Text(
                           pName,
                           style: flatCairo(
-                            color: isMe ? Colors.blueAccent : Colors.white60,
+                            color: isMe ? Colors.blueAccent : FlatColors.ink,
                             fontSize: 12,
                           ),
                         ),
@@ -657,9 +645,9 @@ class _PictionaryGameOnlineState extends State<PictionaryGameOnline> {
       padding: const EdgeInsets.all(20),
       margin: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.08),
+        color: Colors.white,
         borderRadius: BorderRadius.circular(30),
-        border: Border.all(color: Colors.white10),
+        border: Border.all(color: FlatColors.border),
       ),
       child: Column(
         children: [
@@ -685,7 +673,7 @@ class _PictionaryGameOnlineState extends State<PictionaryGameOnline> {
                         border: Border.all(
                           color: _selectedColor == c
                               ? Colors.white
-                              : Colors.white24,
+                              : FlatColors.border,
                           width: 3,
                         ),
                         boxShadow: [
@@ -724,7 +712,7 @@ class _PictionaryGameOnlineState extends State<PictionaryGameOnline> {
           const SizedBox(height: 10),
           Row(
             children: [
-              const Icon(Icons.line_weight, color: Colors.white38, size: 18),
+              const Icon(Icons.line_weight, color: FlatColors.ink, size: 18),
               Expanded(
                 child: Slider(
                   value: _strokeWidth,
@@ -732,12 +720,12 @@ class _PictionaryGameOnlineState extends State<PictionaryGameOnline> {
                   max: 24,
                   onChanged: (v) => setState(() => _strokeWidth = v),
                   activeColor: Colors.cyanAccent,
-                  inactiveColor: Colors.white10,
+                  inactiveColor: FlatColors.border,
                 ),
               ),
               Text(
                 '${_strokeWidth.toInt()}',
-                style: const TextStyle(color: Colors.white38, fontSize: 12),
+                style: const TextStyle(color: FlatColors.ink, fontSize: 12),
               ),
             ],
           ),
@@ -766,21 +754,21 @@ class _PictionaryGameOnlineState extends State<PictionaryGameOnline> {
               child: TextField(
                 controller: _guessCtrl,
                 style: flatCairo(
-                  color: Colors.white,
+                  color: FlatColors.ink,
                   fontWeight: FontWeight.bold,
                 ),
                 decoration: InputDecoration(
                   hintText: 'وش تتوقع الرسمة؟...',
-                  hintStyle: flatCairo(color: Colors.white38),
+                  hintStyle: flatCairo(color: FlatColors.ink),
                   filled: true,
-                  fillColor: Colors.white.withValues(alpha: 0.05),
+                  fillColor: Colors.white,
                   contentPadding: const EdgeInsets.symmetric(
                     horizontal: 25,
                     vertical: 18,
                   ),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(35),
-                    borderSide: const BorderSide(color: Colors.white10),
+                    borderSide: const BorderSide(color: FlatColors.border),
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(35),
@@ -801,9 +789,7 @@ class _PictionaryGameOnlineState extends State<PictionaryGameOnline> {
               height: 60,
               width: 60,
               decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [Colors.pinkAccent, Colors.purpleAccent],
-                ),
+                color: const Color(0xFFA5B4FC),
                 shape: BoxShape.circle,
                 boxShadow: [
                   BoxShadow(
@@ -827,7 +813,7 @@ class _PictionaryGameOnlineState extends State<PictionaryGameOnline> {
         children: [
           Text(
             'اختر الفئات المفضلة:',
-            style: flatCairo(color: Colors.white60, fontSize: 14),
+            style: flatCairo(color: FlatColors.ink, fontSize: 14),
           ),
           const SizedBox(height: 15),
           Wrap(
@@ -858,16 +844,16 @@ class _PictionaryGameOnlineState extends State<PictionaryGameOnline> {
                   decoration: BoxDecoration(
                     color: sel
                         ? Colors.blueAccent.withValues(alpha: 0.2)
-                        : Colors.white.withValues(alpha: 0.08),
+                        : Colors.white,
                     borderRadius: BorderRadius.circular(20),
                     border: Border.all(
-                      color: sel ? Colors.blueAccent : Colors.white10,
+                      color: sel ? Colors.blueAccent : FlatColors.border,
                     ),
                   ),
                   child: Text(
                     cat,
                     style: flatCairo(
-                      color: sel ? Colors.blueAccent : Colors.white60,
+                      color: sel ? Colors.blueAccent : FlatColors.ink,
                       fontSize: 13,
                       fontWeight: sel ? FontWeight.bold : FontWeight.normal,
                     ),
@@ -888,9 +874,7 @@ class _PictionaryGameOnlineState extends State<PictionaryGameOnline> {
                   vertical: 18,
                 ),
                 decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [Colors.blueAccent, Colors.cyanAccent],
-                  ),
+                  color: const Color(0xFFA5B4FC),
                   borderRadius: BorderRadius.circular(35),
                   boxShadow: [
                     BoxShadow(

@@ -310,6 +310,7 @@ class _GobbletGameOnlineState extends State<GobbletGameOnline> {
   @override
   Widget build(BuildContext context) {
     return BaseGameScaffold(
+      light: true,
       isHost: widget.isHost,
       gameName: 'gobblet',
       title: 'جووبليت (أونلاين)',
@@ -345,15 +346,15 @@ class _GobbletGameOnlineState extends State<GobbletGameOnline> {
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: isTurn
-            ? Colors.white.withValues(alpha: 0.08)
-            : Colors.white.withValues(alpha: 0.08),
+            ? Colors.white
+            : Colors.white,
         borderRadius: BorderRadius.circular(30),
         border: Border.all(
           color: isTurn
               ? (player == 1 ? Colors.redAccent : Colors.blueAccent).withValues(
                   alpha: 0.5,
                 )
-              : Colors.white10,
+              : FlatColors.border,
           width: 2,
         ),
       ),
@@ -400,7 +401,7 @@ class _GobbletGameOnlineState extends State<GobbletGameOnline> {
                                 color: Colors.transparent,
                                 child: const Icon(
                                   Icons.close,
-                                  color: Colors.white24,
+                                  color: FlatColors.border,
                                 ),
                               ),
                           ],
@@ -418,7 +419,7 @@ class _GobbletGameOnlineState extends State<GobbletGameOnline> {
                           child: Text(
                             'x$count',
                             style: flatCairo(
-                              color: Colors.white70,
+                              color: FlatColors.ink,
                               fontWeight: FontWeight.bold,
                               fontSize: 12,
                             ),
@@ -444,10 +445,9 @@ class _GobbletGameOnlineState extends State<GobbletGameOnline> {
       margin: const EdgeInsets.symmetric(horizontal: 24),
       padding: const EdgeInsets.all(15),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.05),
+        color: Colors.white,
         borderRadius: BorderRadius.circular(40),
-        border: Border.all(color: Colors.white10, width: 2),
-        boxShadow: [const BoxShadow(color: Colors.black26, blurRadius: 10)],
+        border: Border.all(color: FlatColors.border, width: 2),
       ),
       child: AspectRatio(
         aspectRatio: 1,
@@ -478,10 +478,10 @@ class _GobbletGameOnlineState extends State<GobbletGameOnline> {
       child: Container(
         margin: const EdgeInsets.all(6),
         decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.02),
+          color: Colors.white,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: isSelected ? Colors.amberAccent : Colors.white10,
+            color: isSelected ? Colors.amberAccent : FlatColors.border,
             width: isSelected ? 3 : 1,
           ),
           boxShadow: isSelected
@@ -521,7 +521,7 @@ class _GobbletGameOnlineState extends State<GobbletGameOnline> {
                   ? [const Color(0xFFF87171), const Color(0xFFB91C1C)]
                   : [const Color(0xFF60A5FA), const Color(0xFF1D4ED8)],
             ),
-            border: Border.all(color: Colors.white24, width: 2),
+            border: Border.all(color: FlatColors.border, width: 2),
             boxShadow: [
               BoxShadow(
                 color: (player == 1 ? Colors.redAccent : Colors.blueAccent)
@@ -535,7 +535,7 @@ class _GobbletGameOnlineState extends State<GobbletGameOnline> {
             child: Icon(
               Icons.lens,
               size: baseSize * 0.4,
-              color: Colors.white.withValues(alpha: 0.2),
+              color: Colors.white,
             ),
           ),
         )
