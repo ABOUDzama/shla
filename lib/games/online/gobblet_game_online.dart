@@ -128,7 +128,8 @@ class _GobbletGameOnlineState extends State<GobbletGameOnline> {
 
     if (!isFromNetwork) {
       if (_isSpectator) return;
-      final myTurn = (_mySeat == 0 && _currentPlayer == 1) ||
+      final myTurn =
+          (_mySeat == 0 && _currentPlayer == 1) ||
           (_mySeat == 1 && _currentPlayer == 2);
       if (!myTurn) return;
     }
@@ -192,7 +193,8 @@ class _GobbletGameOnlineState extends State<GobbletGameOnline> {
     if (_isGameOver) return;
     if (!isFromNetwork) {
       if (_isSpectator) return;
-      final myTurn = (_mySeat == 0 && _currentPlayer == 1) ||
+      final myTurn =
+          (_mySeat == 0 && _currentPlayer == 1) ||
           (_mySeat == 1 && _currentPlayer == 2);
       if (!myTurn) return;
     }
@@ -259,7 +261,9 @@ class _GobbletGameOnlineState extends State<GobbletGameOnline> {
           textAlign: TextAlign.center,
         ),
         content: Text(
-          _isSpectator ? 'انتهت الجولة — أنت كنت بتتفرج 👀' : 'تحب تلعب دور تاني؟',
+          _isSpectator
+              ? 'انتهت الجولة — أنت كنت بتتفرج 👀'
+              : 'تحب تلعب دور تاني؟',
           style: GoogleFonts.cairo(),
           textAlign: TextAlign.center,
         ),
@@ -280,22 +284,23 @@ class _GobbletGameOnlineState extends State<GobbletGameOnline> {
             )
           else
             ElevatedButton(
-            onPressed: () {
-              Navigator.pop(ctx);
-              _initGame();
-              SocketService().socket.emit('reset_game', {
-                'roomCode': widget.roomCode,
-              });
-            },
-            style: ElevatedButton.styleFrom(elevation: 0, 
-              backgroundColor: Colors.orange,
-              foregroundColor: Colors.white,
+              onPressed: () {
+                Navigator.pop(ctx);
+                _initGame();
+                SocketService().socket.emit('reset_game', {
+                  'roomCode': widget.roomCode,
+                });
+              },
+              style: ElevatedButton.styleFrom(
+                elevation: 0,
+                backgroundColor: Colors.orange,
+                foregroundColor: Colors.white,
+              ),
+              child: Text(
+                'العب تاني',
+                style: GoogleFonts.cairo(fontWeight: FontWeight.bold),
+              ),
             ),
-            child: Text(
-              'العب تاني',
-              style: GoogleFonts.cairo(fontWeight: FontWeight.bold),
-            ),
-          ),
         ],
       ),
     );
@@ -321,10 +326,6 @@ class _GobbletGameOnlineState extends State<GobbletGameOnline> {
             _buildBoardUI(),
             const Spacer(),
             _buildInventoryUI(1), // Red Player (Bottom)
-            if (_isGameOver) ...[
-              const SizedBox(height: 20),
-              _buildResetButton(),
-            ],
             const SizedBox(height: 30),
           ],
         ),
@@ -333,7 +334,8 @@ class _GobbletGameOnlineState extends State<GobbletGameOnline> {
   }
 
   Widget _buildInventoryUI(int player) {
-    final isMe = !_isSpectator &&
+    final isMe =
+        !_isSpectator &&
         ((_mySeat == 0 && player == 1) || (_mySeat == 1 && player == 2));
     bool isTurn = _currentPlayer == player && !_isGameOver && isMe;
 
@@ -539,32 +541,5 @@ class _GobbletGameOnlineState extends State<GobbletGameOnline> {
         .animate(target: isSelected ? 1 : 0)
         .shimmer(duration: const Duration(seconds: 2))
         .scale(begin: const Offset(1, 1), end: const Offset(1.1, 1.1));
-  }
-
-  Widget _buildResetButton() {
-    return GestureDetector(
-      onTap: () {
-        _initGame();
-        SocketService().socket.emit('reset_game', {
-          'roomCode': widget.roomCode,
-        });
-      },
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 15),
-        decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.08),
-          borderRadius: BorderRadius.circular(30),
-          border: Border.all(color: Colors.white12),
-        ),
-        child: Text(
-          'العب مرة ثانية 🔄',
-          style: GoogleFonts.cairo(
-            fontSize: 18,
-            fontWeight: FontWeight.bold,
-            color: Colors.orangeAccent,
-          ),
-        ),
-      ),
-    ).animate().fadeIn();
   }
 }
