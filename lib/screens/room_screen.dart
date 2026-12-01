@@ -22,6 +22,7 @@ import '../games/online/spy_game_online.dart';
 import '../games/online/undercover_game_online.dart';
 import '../games/online/mafia_game_online.dart';
 import '../games/online/wavelength_game_online.dart';
+import '../games/online/heads_up_game_online.dart';
 import '../games/online/charades_game_online.dart';
 import '../games/online/truth_or_lie_game_online.dart';
 import '../games/online/bus_complete_game_online.dart';
@@ -401,6 +402,14 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
           break;
         case 'wavelength':
           gameScreen = WavelengthGameOnline(
+            isHost: widget.isHost,
+            roomCode: widget.roomCode,
+            playerName: widget.playerName,
+            roomPlayers: _players,
+          );
+          break;
+        case 'heads_up':
+          gameScreen = HeadsUpGameOnline(
             isHost: widget.isHost,
             roomCode: widget.roomCode,
             playerName: widget.playerName,
@@ -836,6 +845,14 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
                                     color: FlatColors.tilePastels[5],
                                     onTap: (isReady && widget.isHost)
                                         ? () => _selectGame('wavelength')
+                                        : null,
+                                  ),
+                                  _GameCard(
+                                    title: 'خمّنها',
+                                    emoji: '🤔',
+                                    color: FlatColors.tilePastels[1],
+                                    onTap: (isReady && widget.isHost)
+                                        ? () => _selectGame('heads_up')
                                         : null,
                                   ),
                                   _GameCard(
