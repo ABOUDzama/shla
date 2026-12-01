@@ -852,9 +852,9 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
                                 crossAxisCount: 2,
                                 shrinkWrap: true,
                                 physics: const NeverScrollableScrollPhysics(),
-                                crossAxisSpacing: 20,
-                                mainAxisSpacing: 20,
-                                childAspectRatio: 0.82,
+                                crossAxisSpacing: 14,
+                                mainAxisSpacing: 14,
+                                childAspectRatio: 0.95,
                                 children: [
                                   _GameCard(
                                     title: 'إكس أو',
@@ -1505,11 +1505,15 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
                     ),
                     if (isMe) ...[
                       const SizedBox(width: 6),
-                      Text(
-                        '(أنت)',
-                        style: flatCairo(
-                          color: FlatColors.mintDark,
-                          fontSize: 13,
+                      Flexible(
+                        child: Text(
+                          '(أنت)',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: flatCairo(
+                            color: FlatColors.mintDark,
+                            fontSize: 13,
+                          ),
                         ),
                       ),
                     ],
@@ -1518,6 +1522,8 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
                 if (isHost)
                   Text(
                     'مضيف',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: flatCairo(
                       color: const Color(0xFF9C6E00),
                       fontSize: 12,
@@ -1558,11 +1564,15 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
             ),
           ),
           const SizedBox(width: 12),
-          Text(
-            'بانتظار لاعب...',
-            style: flatCairo(
-              color: FlatColors.ink.withValues(alpha: 0.35),
-              fontSize: 15,
+          Expanded(
+            child: Text(
+              'بانتظار لاعب...',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: flatCairo(
+                color: FlatColors.ink.withValues(alpha: 0.35),
+                fontSize: 15,
+              ),
             ),
           ),
         ],
@@ -1603,64 +1613,84 @@ class _GameCard extends StatelessWidget {
         duration: const Duration(milliseconds: 200),
         child: Container(
           decoration: FlatDecor.card(radius: 24),
-          child: Stack(
-            children: [
-              Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
+          clipBehavior: Clip.antiAlias,
+          child: art == null
+              ? Stack(
                   children: [
-                    // The game's own cover art; the pastel emoji disc
-                    // stays only for a game that has no cover yet.
-                    if (art != null)
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(18),
-                        child: Image.asset(
-                          art!,
-                          width: 84,
-                          height: 84,
-                          fit: BoxFit.cover,
-                        ),
-                      )
-                    else
-                      Container(
-                        width: 70,
-                        height: 70,
-                        decoration: BoxDecoration(
-                          color: color,
-                          shape: BoxShape.circle,
-                        ),
-                        child: Center(
-                          child: Padding(
-                            padding: const EdgeInsets.all(8.0),
-                            child: FittedBox(
-                              fit: BoxFit.contain,
-                              child: Text(
-                                emoji,
-                                style: const TextStyle(
-                                  fontSize: 40,
-                                ), // Increased font size since FittedBox will scale it down if needed
-                                textAlign: TextAlign.center,
+                    Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          // No cover for this game yet: a pastel emoji disc.
+                          Container(
+                            width: 70,
+                            height: 70,
+                            decoration: BoxDecoration(
+                              color: color,
+                              shape: BoxShape.circle,
+                            ),
+                            child: Center(
+                              child: Padding(
+                                padding: const EdgeInsets.all(8.0),
+                                child: FittedBox(
+                                  fit: BoxFit.contain,
+                                  child: Text(
+                                    emoji,
+                                    style: const TextStyle(
+                                      fontSize: 40,
+                                    ), // Increased font size since FittedBox will scale it down if needed
+                                    textAlign: TextAlign.center,
+                                  ),
+                                ),
                               ),
                             ),
                           ),
-                        ),
+                          const SizedBox(height: 16),
+                          Text(
+                            title,
+                            textAlign: TextAlign.center,
+                            style: flatCairo(
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                              color: FlatColors.ink,
+                            ),
+                          ),
+                        ],
                       ),
-                    const SizedBox(height: 16),
-                    Text(
-                      title,
-                      textAlign: TextAlign.center,
-                      style: flatCairo(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                        color: FlatColors.ink,
+                    ),
+                  ],
+                )
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(
+                      child: Image.asset(
+                        art!,
+                        fit: BoxFit.cover,
+                        filterQuality: FilterQuality.medium,
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 10,
+                      ),
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          title,
+                          maxLines: 1,
+                          style: flatCairo(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w900,
+                            color: FlatColors.ink,
+                          ),
+                        ),
                       ),
                     ),
                   ],
                 ),
-              ),
-            ],
-          ),
         ),
       ),
     );
