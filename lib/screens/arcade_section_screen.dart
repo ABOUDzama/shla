@@ -115,6 +115,7 @@ class ArcadeSectionScreen extends StatefulWidget {
     'حرب الدبابات': 'assets/covers/tank_fight.png',
     'الارتداد': 'assets/covers/rebound.png',
     'تصويب السلة': 'assets/covers/swish_shot.png',
+    'كورة اللمسة': 'assets/covers/touch_ball.png',
   };
 
   /// Emoji fallback for a ١٢٣٤ game title (used by the cup screens too).
