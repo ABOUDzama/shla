@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:shella/services/pool_deck.dart';
 import 'package:shella/services/settings_service.dart';
 import 'package:shella/games/offline/memory_game.dart';
 import 'package:shella/games/offline/password_game.dart';
@@ -907,10 +908,12 @@ void main() {
   });
   group('would rather: vote concealment, tally, rounds, end, replay, back',
       () {
-    /// Mirrors the game's seeded question order for deterministic picks.
-    List<int> seededOrder(int seed) =>
-        List.generate(WouldRatherGame.questions.length, (i) => i)
-          ..shuffle(Random(seed));
+    /// Mirrors the game's own persistent-deck draw for deterministic picks.
+    List<int> seededOrder(int seed) => PoolDeck(
+          key: 'would_rather.questions',
+          size: WouldRatherGame.questions.length,
+          random: Random(seed),
+        ).takeOrder(WouldRatherGame.questions.length);
 
     testWidgets(
         'per-player gate hides options between voters, reveal tally correct',
@@ -1018,9 +1021,11 @@ void main() {
 
   group('never have i: confession tally, reader rotation, end, replay',
       () {
-    List<int> seededOrder(int seed) =>
-        List.generate(NeverHaveIGame.statements.length, (i) => i)
-          ..shuffle(Random(seed));
+    List<int> seededOrder(int seed) => PoolDeck(
+          key: 'never_have_i.statements',
+          size: NeverHaveIGame.statements.length,
+          random: Random(seed),
+        ).takeOrder(NeverHaveIGame.statements.length);
 
     testWidgets(
         'taps increment exact confession counts, reader rotates, end sorted, replay',

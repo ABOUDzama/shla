@@ -8,6 +8,7 @@ import '../../services/audio_service.dart';
 import '../../data/fake_artist_data.dart';
 import '../../theme/funky_theme.dart';
 import '../../theme/flat_theme.dart';
+import '../../services/pool_deck.dart';
 
 /// الرسام المزيف — exact clone of "A Fake Artist Goes to New York"
 /// (Oink Games): a Question Master picks a title in an announced
@@ -62,7 +63,6 @@ class _FakeArtistGameState extends State<FakeArtistGame> {
 
   /// Categories already used this session, so a pack never repeats until
   /// every pack has had a turn.
-  final List<Map<String, dynamic>> _usedCategories = [];
   List<String> _options = [];
   String _title = '';
 
@@ -111,14 +111,11 @@ class _FakeArtistGameState extends State<FakeArtistGame> {
         if (i != _qmIndex) i,
     ];
     _fakeIndex = artistIdxs[_rng.nextInt(artistIdxs.length)];
-    if (_usedCategories.length >= fakeArtistCategories.length) {
-      _usedCategories.clear();
-    }
-    final freeCats = fakeArtistCategories
-        .where((c) => !_usedCategories.contains(c))
-        .toList(growable: false);
-    _category = freeCats[_rng.nextInt(freeCats.length)];
-    _usedCategories.add(_category);
+    _category = fakeArtistCategories[PoolDeck(
+      key: 'fake_artist.categories',
+      size: fakeArtistCategories.length,
+      random: _rng,
+    ).next()];
     final titles = (_category['titles'] as List).cast<String>().toList()
       ..shuffle(_rng);
     _options = titles.take(3).toList();

@@ -9,6 +9,7 @@ import '../../widgets/game_intro_widget.dart';
 import '../../services/audio_service.dart';
 import '../../theme/funky_theme.dart';
 import '../../theme/flat_theme.dart';
+import '../../services/pool_deck.dart';
 
 class OddOneOut extends StatefulWidget {
   const OddOneOut({super.key});
@@ -105,7 +106,10 @@ class _OddOneOutState extends State<OddOneOut> {
         questions = parsedQuestions.isNotEmpty
             ? parsedQuestions
             : List.from(_fallbackQuestions);
-        _shuffledIndices = List.generate(questions.length, (i) => i)..shuffle();
+        _shuffledIndices = PoolDeck(
+          key: 'odd_one_out.questions',
+          size: questions.length,
+        ).takeOrder(questions.length);
         _pointer = 0;
         currentIndex = _shuffledIndices[0];
         _prepareQuestion();
@@ -260,7 +264,10 @@ class _OddOneOutState extends State<OddOneOut> {
     setState(() {
       _pointer++;
       if (_pointer >= _shuffledIndices.length) {
-        _shuffledIndices.shuffle();
+        _shuffledIndices = PoolDeck(
+          key: 'odd_one_out.questions',
+          size: questions.length,
+        ).takeOrder(questions.length);
         _pointer = 0;
       }
       currentIndex = _shuffledIndices[_pointer];
@@ -276,7 +283,10 @@ class _OddOneOutState extends State<OddOneOut> {
       _score = 0;
       isGameOver = false;
       _pointer = 0;
-      _shuffledIndices.shuffle();
+      _shuffledIndices = PoolDeck(
+        key: 'odd_one_out.questions',
+        size: questions.length,
+      ).takeOrder(questions.length);
       currentIndex = _shuffledIndices[0];
       selectedAnswer = null;
       answered = false;

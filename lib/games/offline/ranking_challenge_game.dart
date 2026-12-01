@@ -8,6 +8,7 @@ import '../../services/haptic_service.dart';
 import '../../data/ranking_challenge_data.dart';
 import '../../theme/funky_theme.dart';
 import '../../theme/flat_theme.dart';
+import '../../services/pool_deck.dart';
 
 /// تحدي الترتيب: a secret ranking appears shuffled, every player arranges it
 /// privately, then scores are given by closeness to the correct order.
@@ -49,7 +50,6 @@ class _RankingChallengeGameState extends State<RankingChallengeGame> {
   int _currentPlayer = 0;
   final Map<String, List<String>> _guesses = {};
   final Map<String, int> _totalScores = {};
-  final List<int> _usedDecks = [];
   final Random _rng = Random();
 
   List<String> get _truth => List<String>.from(_deck['items']);
@@ -84,11 +84,11 @@ class _RankingChallengeGameState extends State<RankingChallengeGame> {
   }
 
   void _pickDeck() {
-    int idx;
-    do {
-      idx = _rng.nextInt(rankingChallengeDecks.length);
-    } while (_usedDecks.contains(idx) && _usedDecks.length < rankingChallengeDecks.length);
-    _usedDecks.add(idx);
+    final idx = PoolDeck(
+      key: 'ranking_challenge.decks',
+      size: rankingChallengeDecks.length,
+      random: _rng,
+    ).next();
     _deck = rankingChallengeDecks[idx];
     _shuffled = List<String>.from(_deck['items'])..shuffle(_rng);
     // Avoid accidentally showing the correct order.

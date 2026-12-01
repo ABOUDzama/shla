@@ -12,6 +12,7 @@ import '../../widgets/game_intro_widget.dart';
 import '../../services/audio_service.dart';
 import '../../theme/funky_theme.dart';
 import '../../theme/flat_theme.dart';
+import '../../services/pool_deck.dart';
 
 // ─── Drawing model ───────────────────────────────
 class DrawPoint {
@@ -210,7 +211,6 @@ class _PictionaryGameState extends State<PictionaryGame> {
   final _playerCtrl = TextEditingController();
   final _guessCtrl = TextEditingController();
   bool _started = false;
-  final Set<int> _usedWordIndices = {};
 
   final List<Color> _palette = [
     Colors.black,
@@ -272,21 +272,19 @@ class _PictionaryGameState extends State<PictionaryGame> {
   }
 
   void _pickWord() {
+    final deck = PoolDeck(
+      key: 'pictionary.categories',
+      size: wordCategories.length,
+      random: _rand,
+    );
     if (SettingsService.isAiEnabled &&
         _started &&
         !_isGeneratingAi &&
-        _usedWordIndices.length >= wordCategories.length - 2) {
+        deck.remaining <= 2) {
       _generateAiContent(); // Auto-fetch in background
     }
 
-    if (_usedWordIndices.length >= wordCategories.length) {
-      _usedWordIndices.clear();
-    }
-    int idx;
-    do {
-      idx = _rand.nextInt(wordCategories.length);
-    } while (_usedWordIndices.contains(idx));
-    _usedWordIndices.add(idx);
+    final idx = deck.next();
     setState(() {
       _currentWord = wordCategories[idx];
       _points = [];

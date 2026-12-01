@@ -13,6 +13,7 @@ import '../../widgets/game_intro_widget.dart';
 import '../../services/audio_service.dart';
 import '../../theme/funky_theme.dart';
 import '../../theme/flat_theme.dart';
+import '../../services/pool_deck.dart';
 
 class FiveSecondsGame extends StatefulWidget {
   const FiveSecondsGame({super.key});
@@ -150,7 +151,10 @@ class _FiveSecondsGameState extends State<FiveSecondsGame> {
   }
 
   void _setupInitialGame() {
-    _shuffledIndices = List.generate(questions.length, (i) => i)..shuffle();
+    _shuffledIndices = PoolDeck(
+      key: 'five_seconds.questions',
+      size: questions.length,
+    ).takeOrder(questions.length);
     if (_shuffledIndices.isNotEmpty) {
       currentQuestionIndex = _shuffledIndices[0];
     }

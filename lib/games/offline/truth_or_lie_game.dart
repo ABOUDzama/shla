@@ -13,6 +13,7 @@ import '../../services/audio_service.dart';
 import '../../theme/funky_theme.dart';
 import '../../theme/flat_theme.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../services/pool_deck.dart';
 
 class TruthOrLieGame extends StatefulWidget {
   const TruthOrLieGame({super.key, this.randomSeed});
@@ -138,8 +139,11 @@ class _TruthOrLieGameState extends State<TruthOrLieGame> {
 
     setState(() {
       _currentData = truthOrLieData;
-      _shuffledIndices = List.generate(_currentData.length, (i) => i)
-        ..shuffle(_rng);
+      _shuffledIndices = PoolDeck(
+        key: 'truth_or_lie.facts',
+        size: _currentData.length,
+        random: _rng,
+      ).takeOrder(_currentData.length);
       _currentIndex = 0;
     });
     _startTextAnimation();

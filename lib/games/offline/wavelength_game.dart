@@ -8,6 +8,7 @@ import '../../services/audio_service.dart';
 import '../../data/wavelength_data.dart';
 import '../../theme/funky_theme.dart';
 import '../../theme/flat_theme.dart';
+import '../../services/pool_deck.dart';
 
 /// المؤشر — exact clone of Wavelength, adapted for one phone:
 /// - 2 teams, rotating Psychic. The Psychic secretly sees the hidden
@@ -59,10 +60,11 @@ class _WavelengthGameState extends State<WavelengthGame> {
 
   /// Shuffled pair order for this match, so no two rounds share a
   /// spectrum pair before the pool runs out.
-  late final List<int> _pairOrder = List<int>.generate(
-    wavelengthPairs.length,
-    (i) => i,
-  )..shuffle(_rng);
+  late List<int> _pairOrder = PoolDeck(
+    key: 'wavelength.pairs',
+    size: wavelengthPairs.length,
+    random: _rng,
+  ).takeOrder(wavelengthPairs.length);
   int _pairIdx = 0;
   double _target = 50;
   double _dial = 50;
@@ -94,7 +96,14 @@ class _WavelengthGameState extends State<WavelengthGame> {
   }
 
   void _newRound() {
-    if (_pairIdx >= _pairOrder.length) _pairIdx = 0;
+    if (_pairIdx >= _pairOrder.length) {
+      _pairOrder = PoolDeck(
+        key: 'wavelength.pairs',
+        size: wavelengthPairs.length,
+        random: _rng,
+      ).takeOrder(wavelengthPairs.length);
+      _pairIdx = 0;
+    }
     _pair = wavelengthPairs[_pairOrder[_pairIdx++]];
     // Keep the 4-pt wedge fully on the dial, like the physical wheel.
     _target = 12 + _rng.nextDouble() * 76;

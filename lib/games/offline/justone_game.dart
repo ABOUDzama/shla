@@ -8,6 +8,7 @@ import '../../services/audio_service.dart';
 import '../../data/justone_data.dart';
 import '../../theme/funky_theme.dart';
 import '../../theme/flat_theme.dart';
+import '../../services/pool_deck.dart';
 
 /// كلمة واحدة — exact clone of Just One (Spiel des Jahres 2019), adapted
 /// for one phone:
@@ -106,8 +107,11 @@ class _JustOneGameState extends State<JustOneGame> {
     setState(() {
       _players = names;
       _started = true;
-      _deck = List.of(justOneWords)..shuffle(_rng);
-      _deck = _deck.take(13).toList();
+      _deck = PoolDeck(
+        key: 'justone.words',
+        size: justOneWords.length,
+        random: _rng,
+      ).takeOrder(13).map((i) => justOneWords[i]).toList();
       _guesserIndex = 0;
       _won = 0;
       _personalWins.clear();

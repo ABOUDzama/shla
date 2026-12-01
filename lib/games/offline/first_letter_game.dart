@@ -12,6 +12,7 @@ import '../../widgets/game_intro_widget.dart';
 import '../../services/audio_service.dart';
 import '../../theme/funky_theme.dart';
 import '../../theme/flat_theme.dart';
+import '../../services/pool_deck.dart';
 
 class FirstLetterGame extends StatefulWidget {
   const FirstLetterGame({super.key});
@@ -422,7 +423,13 @@ class _FirstLetterGameState extends State<FirstLetterGame> {
   void generateNew() {
     if (_shuffledCategories.isEmpty ||
         _catIndex >= _shuffledCategories.length) {
-      _shuffledCategories = categories.keys.toList()..shuffle();
+      _shuffledCategories = PoolDeck(
+        key: 'first_letter.categories',
+        size: categories.length,
+      )
+          .takeOrder(categories.length)
+          .map((i) => categories.keys.elementAt(i))
+          .toList();
       _catIndex = 0;
     }
 
@@ -541,7 +548,13 @@ class _FirstLetterGameState extends State<FirstLetterGame> {
         setState(() {
           categories = aiCategories;
           examples = aiExamples;
-          _shuffledCategories = categories.keys.toList()..shuffle();
+          _shuffledCategories = PoolDeck(
+            key: 'first_letter.categories',
+            size: categories.length,
+          )
+              .takeOrder(categories.length)
+              .map((i) => categories.keys.elementAt(i))
+              .toList();
           _catIndex = 0;
           _setupDone = false;
         });

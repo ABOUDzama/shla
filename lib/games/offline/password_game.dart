@@ -8,6 +8,7 @@ import '../../widgets/game_intro_widget.dart';
 import '../../theme/funky_theme.dart';
 import '../../theme/flat_theme.dart';
 import '../../services/audio_service.dart';
+import '../../services/pool_deck.dart';
 
 /// كلمة السر (Password): each round one player is the clue-giver. Only the
 /// clue-giver sees the secret word, says one-word clues out loud, and the
@@ -58,7 +59,6 @@ class _PasswordGameState extends State<PasswordGame> {
   // Gates scoring/skip until the clue-giver has seen the word at least once,
   // so a premature tap cannot score or skip the round (parent review).
   bool _wordSeen = false;
-  final Set<String> _usedWords = {};
 
   int get _totalRounds => _players.length;
 
@@ -73,10 +73,11 @@ class _PasswordGameState extends State<PasswordGame> {
   }
 
   void _nextWord() {
-    final available =
-        _words.where((w) => !_usedWords.contains(w)).toList(growable: false);
-    _word = available[_rng.nextInt(available.length)];
-    _usedWords.add(_word!);
+    _word = _words[PoolDeck(
+      key: 'password.words',
+      size: _words.length,
+      random: _rng,
+    ).next()];
     _wordRevealed = false;
     _wordSeen = false;
   }
@@ -177,7 +178,7 @@ class _PasswordGameState extends State<PasswordGame> {
                     _started = false;
                     _showIntro = true;
                     _players = [];
-                    _usedWords.clear();
+                    PoolDeck.forget('password.words').ignore();
                   }),
                 ),
               ],

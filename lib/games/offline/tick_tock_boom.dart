@@ -9,6 +9,7 @@ import '../../services/audio_service.dart';
 import '../../services/haptic_service.dart';
 import '../../theme/funky_theme.dart';
 import '../../theme/flat_theme.dart';
+import '../../services/pool_deck.dart';
 
 class TickTockBoom extends StatefulWidget {
   const TickTockBoom({super.key});
@@ -70,7 +71,13 @@ class _TickTockBoomState extends State<TickTockBoom>
         setState(() {
           categoryLetters = parsedCategories;
           allExamples = parsedExamples;
-          _shuffledCategories = categoryLetters.keys.toList()..shuffle();
+          _shuffledCategories = PoolDeck(
+      key: 'tick_tock_boom.categories',
+      size: categoryLetters.length,
+    )
+        .takeOrder(categoryLetters.length)
+        .map((i) => categoryLetters.keys.elementAt(i))
+        .toList();
           _categoryIndex = 0;
         });
         if (mounted) {
@@ -447,7 +454,13 @@ class _TickTockBoomState extends State<TickTockBoom>
           setState(() {
             categoryLetters = parsedCategories;
             allExamples = parsedExamples;
-            _shuffledCategories = categoryLetters.keys.toList()..shuffle();
+            _shuffledCategories = PoolDeck(
+              key: 'tick_tock_boom.categories',
+              size: categoryLetters.length,
+            )
+                .takeOrder(categoryLetters.length)
+                .map((i) => categoryLetters.keys.elementAt(i))
+                .toList();
             isLoadingData = false;
           });
         }
@@ -458,7 +471,13 @@ class _TickTockBoomState extends State<TickTockBoom>
     if (mounted) {
       setState(() {
         categoryLetters = _fallbackCategoryLetters;
-        _shuffledCategories = categoryLetters.keys.toList()..shuffle();
+        _shuffledCategories = PoolDeck(
+          key: 'tick_tock_boom.categories',
+          size: categoryLetters.length,
+        )
+            .takeOrder(categoryLetters.length)
+            .map((i) => categoryLetters.keys.elementAt(i))
+            .toList();
         isLoadingData = false;
       });
     }
@@ -479,7 +498,13 @@ class _TickTockBoomState extends State<TickTockBoom>
       tickCount = 0;
 
       if (_categoryIndex >= _shuffledCategories.length) {
-        _shuffledCategories.shuffle();
+        _shuffledCategories = PoolDeck(
+          key: 'tick_tock_boom.categories',
+          size: categoryLetters.length,
+        )
+            .takeOrder(categoryLetters.length)
+            .map((i) => categoryLetters.keys.elementAt(i))
+            .toList();
         _categoryIndex = 0;
       }
       currentCategory = _shuffledCategories[_categoryIndex++];

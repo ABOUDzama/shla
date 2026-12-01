@@ -9,6 +9,7 @@ import '../../services/audio_service.dart';
 import '../../data/heads_up_data.dart';
 import '../../theme/funky_theme.dart';
 import '../../theme/flat_theme.dart';
+import '../../services/pool_deck.dart';
 
 /// خمّنها — exact clone of the forehead guessing game (Heads Up! /
 /// Lammah «خمن الكلمة» / GamesUP «خمّنها»):
@@ -35,6 +36,8 @@ class _HeadsUpGameState extends State<HeadsUpGame> {
 
   // Deck state
   List<String> _deck = [];
+  List<String> _deckWords = [];
+  String _deckKey = 'heads_up.deck';
   int _deckPointer = 0;
   final List<String> _passedQueue = [];
 
@@ -57,12 +60,21 @@ class _HeadsUpGameState extends State<HeadsUpGame> {
   DateTime _lastTilt = DateTime.fromMillisecondsSinceEpoch(0);
 
   void _buildDeck() {
-    _deck = [];
+    _deckWords = [];
     for (final i in _selectedCategories) {
       final words = headsUpCategories[i]['words'] as List;
-      _deck.addAll(words.map((w) => w.toString()));
+      _deckWords.addAll(words.map((w) => w.toString()));
     }
-    _deck.shuffle();
+    _deckKey =
+        'heads_up.deck.${(_selectedCategories.toList()..sort()).join("|")}';
+    _drawDeck();
+  }
+
+  void _drawDeck() {
+    _deck = PoolDeck(
+      key: _deckKey,
+      size: _deckWords.length,
+    ).takeOrder(_deckWords.length).map((i) => _deckWords[i]).toList();
     _deckPointer = 0;
   }
 
@@ -74,9 +86,8 @@ class _HeadsUpGameState extends State<HeadsUpGame> {
       // Passed words come back (reference rule)
       return _passedQueue.removeAt(0);
     }
-    // Deck exhausted: reshuffle
-    _deck.shuffle();
-    _deckPointer = 0;
+    // Deck exhausted: start the next cycle from the persistent deck.
+    _drawDeck();
     return _deck[_deckPointer++];
   }
 

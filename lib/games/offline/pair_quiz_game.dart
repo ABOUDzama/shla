@@ -8,6 +8,7 @@ import '../../services/audio_service.dart';
 import '../../data/pair_quiz_data.dart';
 import '../../theme/funky_theme.dart';
 import '../../theme/flat_theme.dart';
+import '../../services/pool_deck.dart';
 
 /// مين يعرف مين؟ — clone of the classic "Who Knows Me Best?" party game:
 /// each player in turn becomes the SUBJECT. The subject answers a
@@ -69,8 +70,11 @@ class _PairQuizGameState extends State<PairQuizGame> {
       ..addAll({for (var i = 0; i < _players.length; i++) i: 0});
     _pairMatches.clear();
     _subjectOrder = List.generate(_players.length, (i) => i)..shuffle(_rng);
-    _questions = List<Map<String, dynamic>>.from(pairQuizQuestions)
-      ..shuffle(_rng);
+    _questions = PoolDeck(
+      key: 'pair_quiz.questions',
+      size: pairQuizQuestions.length,
+      random: _rng,
+    ).takeOrder(pairQuizQuestions.length).map((i) => pairQuizQuestions[i]).toList();
     _subjectRound = 0;
     _setupSubject();
   }

@@ -8,6 +8,7 @@ import '../../services/audio_service.dart';
 import '../../data/ai_real_data.dart';
 import '../../theme/funky_theme.dart';
 import '../../theme/flat_theme.dart';
+import '../../services/pool_deck.dart';
 
 /// حقيقي ولا AI — the "real photograph or AI-generated?" voting game.
 /// Same exact mechanics as the reference real-or-fake photo game: a photo
@@ -48,8 +49,11 @@ class _AiRealGameState extends State<AiRealGame> {
     _scores
       ..clear()
       ..addAll({for (var i = 0; i < _players.length; i++) i: 0});
-    final pool = List<Map<String, dynamic>>.from(aiRealItems)..shuffle(_rng);
-    _items = pool.take(_roundsPerMatch).toList();
+    _items = PoolDeck(
+      key: 'ai_real.items',
+      size: aiRealItems.length,
+      random: _rng,
+    ).takeOrder(_roundsPerMatch).map((i) => aiRealItems[i]).toList();
     _round = 0;
     _setupRound();
   }

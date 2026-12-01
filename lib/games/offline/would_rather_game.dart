@@ -10,6 +10,7 @@ import '../../theme/funky_theme.dart';
 import '../../theme/flat_theme.dart';
 import '../../services/audio_service.dart';
 import '../../services/results_service.dart';
+import '../../services/pool_deck.dart';
 
 /// لو خيروك (Would You Rather): a party conversation game for gatherings.
 /// The group sees a question with two options; every player votes secretly
@@ -149,8 +150,13 @@ class _WouldRatherGameState extends State<WouldRatherGame> {
   void _start(List<String> names) {
     setState(() {
       _names = names;
-      _order = List.generate(WouldRatherGame.questions.length, (i) => i)
-        ..shuffle(_rng);
+      // Persistent deck: a reopened app continues where the last session
+      // stopped instead of showing the same questions again.
+      _order = PoolDeck(
+        key: 'would_rather.questions',
+        size: WouldRatherGame.questions.length,
+        random: _rng,
+      ).takeOrder(WouldRatherGame.questions.length);
       _round = 0;
       _points.clear();
       for (final n in names) {

@@ -13,6 +13,7 @@ import '../../services/settings_service.dart';
 import '../../services/audio_service.dart';
 import '../../theme/funky_theme.dart';
 import '../../theme/flat_theme.dart';
+import '../../services/pool_deck.dart';
 
 class ReverseQuiz extends StatefulWidget {
   const ReverseQuiz({super.key});
@@ -446,7 +447,10 @@ class _ReverseQuizState extends State<ReverseQuiz> {
         questions = parsedQuestions.isNotEmpty
             ? parsedQuestions
             : _fallbackQuestions;
-        _shuffledIndices = List.generate(questions.length, (i) => i)..shuffle();
+        _shuffledIndices = PoolDeck(
+          key: 'reverse_quiz.questions',
+          size: questions.length,
+        ).takeOrder(questions.length);
         currentIndex = _shuffledIndices[0];
         _pointer = 0;
         isLoadingData = false;
@@ -519,7 +523,10 @@ class _ReverseQuizState extends State<ReverseQuiz> {
 
   void generateNew() {
     if (_shuffledIndices.isEmpty || _pointer >= _shuffledIndices.length) {
-      _shuffledIndices = List.generate(questions.length, (i) => i)..shuffle();
+      _shuffledIndices = PoolDeck(
+        key: 'reverse_quiz.questions',
+        size: questions.length,
+      ).takeOrder(questions.length);
       _pointer = 0;
     }
 

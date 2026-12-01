@@ -9,6 +9,7 @@ import '../../services/haptic_service.dart';
 import '../../theme/funky_theme.dart';
 import '../../theme/flat_theme.dart';
 import '../../data/emoji_guess_data.dart';
+import '../../services/pool_deck.dart';
 
 /// إيموجي إيه؟ — مجموعة إيموجي على الشاشة، والشلة تخمّن الكلمة أو الموقف.
 class EmojiGuessGame extends StatefulWidget {
@@ -31,7 +32,10 @@ class _EmojiGuessGameState extends State<EmojiGuessGame> {
   void _start(List<String> names) {
     setState(() {
       _players = names.map((n) => {'name': n, 'score': 0}).toList();
-      _order = List.generate(emojiGuessCards.length, (i) => i)..shuffle();
+      _order = PoolDeck(
+        key: 'emoji_guess.cards',
+        size: emojiGuessCards.length,
+      ).takeOrder(emojiGuessCards.length);
       _round = 0;
       _revealed = false;
       _started = true;

@@ -11,6 +11,7 @@ import '../../widgets/game_intro_widget.dart';
 import '../../services/audio_service.dart';
 import '../../theme/funky_theme.dart';
 import '../../theme/flat_theme.dart';
+import '../../services/pool_deck.dart';
 
 class CharadesGame extends StatefulWidget {
   const CharadesGame({super.key});
@@ -444,15 +445,21 @@ class _CharadesGameState extends State<CharadesGame> {
       return;
     }
 
-    if (_shuffledWords.isEmpty) {
-      for (String cat in _selectedCategories) {
-        if (categoryWords.containsKey(cat)) {
-          _shuffledWords.addAll(categoryWords[cat]!);
-        }
+    final poolWords = <String>[];
+    for (String cat in _selectedCategories) {
+      if (categoryWords.containsKey(cat)) {
+        poolWords.addAll(categoryWords[cat]!);
       }
     }
-    // Reshuffle every round so each round starts with different words.
-    _shuffledWords.shuffle(_rand);
+    if (poolWords.isNotEmpty) {
+      // Every round draws its own order from the persistent deck, so a word
+      // does not come back until the whole pool has been played.
+      _shuffledWords = PoolDeck(
+        key: 'charades.words.${(_selectedCategories.toList()..sort()).join("|")}',
+        size: poolWords.length,
+        random: _rand,
+      ).takeOrder(poolWords.length).map((i) => poolWords[i]).toList();
+    }
 
     if (_shuffledWords.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(

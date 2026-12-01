@@ -9,6 +9,7 @@ import '../../services/haptic_service.dart';
 import '../../theme/funky_theme.dart';
 import '../../theme/flat_theme.dart';
 import '../../data/most_likely_data.dart';
+import '../../services/pool_deck.dart';
 
 /// مين فينا؟ — سؤال مضحك، الشلة تشاور على شخص، والمختار ياخد نقطة.
 class MostLikelyGame extends StatefulWidget {
@@ -31,7 +32,10 @@ class _MostLikelyGameState extends State<MostLikelyGame> {
   void _start(List<String> names) {
     setState(() {
       _players = names.map((n) => {'name': n, 'score': 0}).toList();
-      _order = List.generate(mostLikelyPrompts.length, (i) => i)..shuffle();
+      _order = PoolDeck(
+        key: 'most_likely.prompts',
+        size: mostLikelyPrompts.length,
+      ).takeOrder(mostLikelyPrompts.length);
       _round = 0;
       _counted = false;
       _started = true;

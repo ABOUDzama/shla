@@ -12,6 +12,7 @@ import '../../widgets/game_intro_widget.dart';
 import '../../services/audio_service.dart';
 import '../../theme/funky_theme.dart';
 import '../../theme/flat_theme.dart';
+import '../../services/pool_deck.dart';
 
 class TruthOrDareGame extends StatefulWidget {
   const TruthOrDareGame({super.key});
@@ -450,11 +451,19 @@ class _TruthOrDareGameState extends State<TruthOrDareGame> {
 
   void _pick(bool truth) {
     if (_shuffledTruths.isEmpty && truths.isNotEmpty) {
-      _shuffledTruths = List.from(truths)..shuffle(_rand);
+      _shuffledTruths = PoolDeck(
+        key: 'truth_or_dare.truths',
+        size: truths.length,
+        random: _rand,
+      ).takeOrder(truths.length).map((i) => truths[i]).toList();
       _truthIndex = 0;
     }
     if (_shuffledDares.isEmpty && dares.isNotEmpty) {
-      _shuffledDares = List.from(dares)..shuffle(_rand);
+      _shuffledDares = PoolDeck(
+        key: 'truth_or_dare.dares',
+        size: dares.length,
+        random: _rand,
+      ).takeOrder(dares.length).map((i) => dares[i]).toList();
       _dareIndex = 0;
     }
     setState(() {
@@ -462,13 +471,21 @@ class _TruthOrDareGameState extends State<TruthOrDareGame> {
       _typeChosen = true;
       if (truth) {
         if (_truthIndex >= _shuffledTruths.length) {
-          _shuffledTruths.shuffle(_rand);
+          _shuffledTruths = PoolDeck(
+            key: 'truth_or_dare.truths',
+            size: truths.length,
+            random: _rand,
+          ).takeOrder(truths.length).map((i) => truths[i]).toList();
           _truthIndex = 0;
         }
         _currentCard = _shuffledTruths[_truthIndex++];
       } else {
         if (_dareIndex >= _shuffledDares.length) {
-          _shuffledDares.shuffle(_rand);
+          _shuffledDares = PoolDeck(
+            key: 'truth_or_dare.dares',
+            size: dares.length,
+            random: _rand,
+          ).takeOrder(dares.length).map((i) => dares[i]).toList();
           _dareIndex = 0;
         }
         _currentCard = _shuffledDares[_dareIndex++];

@@ -10,6 +10,7 @@ import '../../theme/funky_theme.dart';
 import '../../theme/flat_theme.dart';
 import '../../services/audio_service.dart';
 import '../../services/results_service.dart';
+import '../../services/pool_deck.dart';
 
 /// أنا عمري ما (Never Have I Ever): the classic party confession game.
 /// Each turn one player reads the statement out loud; everyone who DID it
@@ -117,7 +118,11 @@ class _NeverHaveIGameState extends State<NeverHaveIGame> {
   void _start(List<String> names) {
     setState(() {
       _names = names;
-      _order = NeverHaveIGame.shuffledOrder(_rng);
+      _order = PoolDeck(
+        key: 'never_have_i.statements',
+        size: NeverHaveIGame.statements.length,
+        random: _rng,
+      ).takeOrder(NeverHaveIGame.statements.length);
       _confessions = {for (final n in names) n: 0};
       _confessedThisStatement.clear();
       _turn = 0;

@@ -11,6 +11,7 @@ import '../../services/haptic_service.dart';
 import '../../theme/funky_theme.dart';
 import '../../theme/flat_theme.dart';
 import '../../data/taboo_data.dart';
+import '../../services/pool_deck.dart';
 
 /// كلمات ممنوعة — وصّف الكلمة من غير ما تقول الكلمات الممنوعة.
 class TabooGame extends StatefulWidget {
@@ -40,7 +41,10 @@ class _TabooGameState extends State<TabooGame> {
   void _start(List<String> names) {
     setState(() {
       _players = names.map((n) => {'name': n, 'score': 0}).toList();
-      _order = List.generate(tabooCards.length, (i) => i)..shuffle();
+      _order = PoolDeck(
+        key: 'taboo.cards',
+        size: tabooCards.length,
+      ).takeOrder(tabooCards.length);
       _cardIndex = 0;
       _describerTurn = 0;
       _turnsPlayed = 0;

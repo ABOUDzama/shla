@@ -8,6 +8,7 @@ import '../../services/audio_service.dart';
 import '../../data/psych_data.dart';
 import '../../theme/funky_theme.dart';
 import '../../theme/flat_theme.dart';
+import '../../services/pool_deck.dart';
 
 /// أقنعهم — exact clone of Psych! / Fibbage adapted for one phone:
 /// 1. A trivia question is shown. Every player secretly writes a fake
@@ -91,8 +92,11 @@ class _PsychGameState extends State<PsychGame> {
       _started = true;
       _questionOrder
         ..clear()
-        ..addAll(List.generate(psychQuestions.length, (i) => i))
-        ..shuffle(_rng);
+        ..addAll(PoolDeck(
+          key: 'psych.questions',
+          size: psychQuestions.length,
+          random: _rng,
+        ).takeOrder(psychQuestions.length));
       _round = 1;
       _resetRound();
     });

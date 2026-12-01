@@ -9,6 +9,7 @@ import 'dart:async';
 
 import 'services/online_data_service.dart';
 import 'services/supabase_service.dart';
+import 'services/pool_deck.dart';
 
 final GlobalKey<ScaffoldMessengerState> scaffoldMessengerKey =
     GlobalKey<ScaffoldMessengerState>();
@@ -17,6 +18,7 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   GoogleFonts.config.allowRuntimeFetching = false; // Cairo bundled in assets/fonts
   await SettingsService.init();
+  await PoolDeck.init();
   await SupabaseService.initialize();
 
   // Sync user profile on startup (registers device even if name is empty)

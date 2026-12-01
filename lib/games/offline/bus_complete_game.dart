@@ -8,6 +8,7 @@ import '../../services/audio_service.dart';
 import '../../services/haptic_service.dart';
 import '../../theme/funky_theme.dart';
 import '../../theme/flat_theme.dart';
+import '../../services/pool_deck.dart';
 
 /// أتوبيس كومبليت (لعبة الأتوبيس): letter + categories, fill fast, unique
 /// answers score double. Pass-and-play on one device.
@@ -101,7 +102,6 @@ class _BusCompleteGameState extends State<BusCompleteGame> {
   final Map<String, TextEditingController> _fieldCtrls = {};
   final Map<String, Map<String, String>> _answers = {};
   final Map<String, int> _totalScores = {};
-  final List<String> _usedLetters = [];
   final Random _rng = Random();
   Timer? _timer;
   int _timeLeft = _turnSeconds;
@@ -121,7 +121,6 @@ class _BusCompleteGameState extends State<BusCompleteGame> {
     setState(() {
       _round = 1;
       _answers.clear();
-      _usedLetters.clear();
       for (final p in _players) _totalScores[p] = 0;
       _pickLetter();
       _currentPlayer = 0;
@@ -131,12 +130,11 @@ class _BusCompleteGameState extends State<BusCompleteGame> {
   }
 
   void _pickLetter() {
-    String l;
-    do {
-      l = BusCompleteGame.letters[_rng.nextInt(BusCompleteGame.letters.length)];
-    } while (_usedLetters.contains(l));
-    _usedLetters.add(l);
-    _letter = l;
+    _letter = BusCompleteGame.letters[PoolDeck(
+      key: 'bus_complete.letters',
+      size: BusCompleteGame.letters.length,
+      random: _rng,
+    ).next()];
   }
 
   void _startTurn() {

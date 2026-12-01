@@ -8,6 +8,7 @@ import '../../widgets/game_intro_widget.dart';
 import '../../theme/funky_theme.dart';
 import '../../theme/flat_theme.dart';
 import '../../services/audio_service.dart';
+import '../../services/pool_deck.dart';
 
 /// Shared by the offline and online Spy games.
 const List<String> spyLocations = [
@@ -63,7 +64,6 @@ class _SpyGameState extends State<SpyGame> {
   List<Map<String, dynamic>> _players = [];
   int _spyIndex = 0;
   String? _location;
-  final Set<String> _usedLocations = {};
   int _roundsPlayed = 0;
 
   // Deal phase: pass the phone around; each player taps to peek their card.
@@ -83,11 +83,11 @@ class _SpyGameState extends State<SpyGame> {
   }
 
   void _dealRound() {
-    final available = spyLocations
-        .where((l) => !_usedLocations.contains(l))
-        .toList(growable: false);
-    _location = available[_rng.nextInt(available.length)];
-    _usedLocations.add(_location!);
+    _location = spyLocations[PoolDeck(
+      key: 'spy.locations',
+      size: spyLocations.length,
+      random: _rng,
+    ).next()];
     _spyIndex = _rng.nextInt(_players.length);
     _dealIndex = 0;
     _cardRevealed = false;
@@ -186,7 +186,7 @@ class _SpyGameState extends State<SpyGame> {
                     _started = false;
                     _showIntro = true;
                     _players = [];
-                    _usedLocations.clear();
+                    PoolDeck.forget('spy.locations').ignore();
                   }),
                 ),
               ],

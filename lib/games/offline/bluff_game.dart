@@ -8,6 +8,7 @@ import '../../services/audio_service.dart';
 import '../../data/bluff_data.dart';
 import '../../theme/funky_theme.dart';
 import '../../theme/flat_theme.dart';
+import '../../services/pool_deck.dart';
 
 /// حقيقي ولا خدعة — the classic "real or fake?" photo voting game.
 /// A photo is shown to the whole group; half the photos are real, half hide
@@ -48,8 +49,11 @@ class _BluffGameState extends State<BluffGame> {
     _scores
       ..clear()
       ..addAll({for (var i = 0; i < _players.length; i++) i: 0});
-    final pool = List<Map<String, dynamic>>.from(bluffItems)..shuffle(_rng);
-    _items = pool.take(_roundsPerMatch).toList();
+    _items = PoolDeck(
+      key: 'bluff.items',
+      size: bluffItems.length,
+      random: _rng,
+    ).takeOrder(_roundsPerMatch).map((i) => bluffItems[i]).toList();
     _round = 0;
     _setupRound();
   }

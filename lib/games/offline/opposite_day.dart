@@ -10,6 +10,7 @@ import '../../services/raw_data_manager.dart';
 import '../../services/audio_service.dart';
 import '../../theme/funky_theme.dart';
 import '../../theme/flat_theme.dart';
+import '../../services/pool_deck.dart';
 
 class OppositeDay extends StatefulWidget {
   const OppositeDay({super.key});
@@ -458,7 +459,10 @@ class _OppositeDayState extends State<OppositeDay> {
 
   void generateNew() {
     if (_shuffledIndices.isEmpty || _pointer >= _shuffledIndices.length) {
-      _shuffledIndices = List.generate(questions.length, (i) => i)..shuffle();
+      _shuffledIndices = PoolDeck(
+        key: 'opposite_day.questions',
+        size: questions.length,
+      ).takeOrder(questions.length);
       _pointer = 0;
     }
 
