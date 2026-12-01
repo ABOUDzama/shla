@@ -36,10 +36,18 @@ class CodenamesGameOnline extends StatefulWidget {
   });
 
   @override
-  State<CodenamesGameOnline> createState() => _CodenamesGameOnlineState();
+  State<CodenamesGameOnline> createState() => CodenamesGameOnlineState();
 }
 
-class _CodenamesGameOnlineState extends State<CodenamesGameOnline> {
+class CodenamesGameOnlineState extends State<CodenamesGameOnline> {
+  /// Test hooks (read-only views of what this client knows).
+  @visibleForTesting
+  Map<String, dynamic>? get debugState => _state;
+  @visibleForTesting
+  List<int>? get debugKey => _key;
+  @visibleForTesting
+  int get debugSeat => _mySeat;
+
   static const _teamColors = [Color(0xFFE53935), Color(0xFF1E88E5)];
   static const _teamNames = ['الأحمر', 'الأزرق'];
   static const _teamEmojis = ['🔴', '🔵'];
@@ -659,7 +667,8 @@ class _CodenamesGameOnlineState extends State<CodenamesGameOnline> {
                 : teams[1].contains(seat)
                     ? 1
                     : -1;
-    final spyOnTurn = phase == 'clue' && spies[team] == seat;
+    // A spymaster without the key must not give a blind clue.
+    final spyOnTurn = phase == 'clue' && spies[team] == seat && _key != null;
     final guesserOnTurn = phase == 'guessing' && teams[team].contains(seat);
 
     if (phase == 'over') {
