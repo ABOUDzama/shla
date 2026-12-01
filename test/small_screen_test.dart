@@ -8,6 +8,32 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shella/services/settings_service.dart';
+import 'package:shella/games/offline/balloon_pop_game.dart';
+import 'package:shella/games/offline/blocade_game.dart';
+import 'package:shella/games/offline/bomb_tennis_game.dart';
+import 'package:shella/games/offline/bone_bandits_game.dart';
+import 'package:shella/games/offline/cash_dash_game.dart';
+import 'package:shella/games/offline/colour_match_game.dart';
+import 'package:shella/games/offline/crab_snap_game.dart';
+import 'package:shella/games/offline/fish_catch_game.dart';
+import 'package:shella/games/offline/flip_runner_game.dart';
+import 'package:shella/games/offline/fuse_pass_game.dart';
+import 'package:shella/games/offline/keepy_kick_game.dart';
+import 'package:shella/games/offline/knife_throw_game.dart';
+import 'package:shella/games/offline/knockout_arena_game.dart';
+import 'package:shella/games/offline/lava_escape_game.dart';
+import 'package:shella/games/offline/pattern_memory_game.dart';
+import 'package:shella/games/offline/reactor_quiz_game.dart';
+import 'package:shella/games/offline/rebound_game.dart';
+import 'package:shella/games/offline/snail_trail_game.dart';
+import 'package:shella/games/offline/snowball_fight_game.dart';
+import 'package:shella/games/offline/stack_tower_game.dart';
+import 'package:shella/games/offline/swish_shot_game.dart';
+import 'package:shella/games/offline/tank_fight_game.dart';
+import 'package:shella/games/offline/tap_race_game.dart';
+import 'package:shella/games/offline/timing_bar_game.dart';
+import 'package:shella/games/offline/twin_lanes_game.dart';
+import 'package:shella/games/offline/vanishing_floor_game.dart';
 import 'package:shella/games/offline/most_likely_game.dart';
 import 'package:shella/games/offline/taboo_game.dart';
 import 'package:shella/games/offline/memory_game.dart';
@@ -2266,6 +2292,291 @@ void main() {
     await fixedPumps(tester);
     await flushFontCallbacks(tester);
     await capture360(tester, 'scoreboard');
+    expectNoOverflow(tester);
+  });
+  testWidgets('small screen: arcade blocade', (tester) async {
+    await pumpSmall(tester, const BlocadeGameScreen());
+    await flushFontCallbacks(tester);
+    await capture360(tester, 'arc_blocade_intro');
+    await tapIf(tester, find.text('ابدأ اللعبة 🚀'));
+    await fixedPumps(tester);
+    await flushFontCallbacks(tester);
+    await capture360(tester, 'arc_blocade_play');
+    expectNoOverflow(tester);
+  });
+
+  testWidgets('small screen: arcade stack_tower', (tester) async {
+    await pumpSmall(tester, const StackTowerGame());
+    await flushFontCallbacks(tester);
+    await capture360(tester, 'arc_stack_tower_intro');
+    await tapIf(tester, find.text('ابدأ اللعبة 🚀'));
+    await fixedPumps(tester);
+    await flushFontCallbacks(tester);
+    await capture360(tester, 'arc_stack_tower_play');
+    expectNoOverflow(tester);
+  });
+
+  testWidgets('small screen: arcade colour_match', (tester) async {
+    await pumpSmall(tester, const ColourMatchGame());
+    await flushFontCallbacks(tester);
+    await capture360(tester, 'arc_colour_match_intro');
+    await tapIf(tester, find.text('ابدأ اللعبة 🚀'));
+    await fixedPumps(tester);
+    await flushFontCallbacks(tester);
+    await capture360(tester, 'arc_colour_match_play');
+    expectNoOverflow(tester);
+  });
+
+  testWidgets('small screen: arcade timing_bar', (tester) async {
+    await pumpSmall(tester, const TimingBarGame());
+    await flushFontCallbacks(tester);
+    await capture360(tester, 'arc_timing_bar_intro');
+    await tapIf(tester, find.text('ابدأ اللعبة 🚀'));
+    await fixedPumps(tester);
+    await flushFontCallbacks(tester);
+    await capture360(tester, 'arc_timing_bar_play');
+    expectNoOverflow(tester);
+  });
+
+  testWidgets('small screen: arcade pattern_memory', (tester) async {
+    await pumpSmall(tester, const PatternMemoryGame());
+    await flushFontCallbacks(tester);
+    await capture360(tester, 'arc_pattern_memory_intro');
+    await tapIf(tester, find.text('ابدأ اللعبة 🚀'));
+    await fixedPumps(tester);
+    await flushFontCallbacks(tester);
+    await capture360(tester, 'arc_pattern_memory_play');
+    expectNoOverflow(tester);
+  });
+
+  testWidgets('small screen: arcade tap_race', (tester) async {
+    await pumpSmall(tester, const TapRaceGame());
+    await flushFontCallbacks(tester);
+    await capture360(tester, 'arc_tap_race_intro');
+    await tapIf(tester, find.text('ابدأ اللعبة 🚀'));
+    await fixedPumps(tester);
+    await flushFontCallbacks(tester);
+    await capture360(tester, 'arc_tap_race_play');
+    expectNoOverflow(tester);
+  });
+
+  testWidgets('small screen: arcade balloon_pop', (tester) async {
+    await pumpSmall(tester, const BalloonPopGame());
+    await flushFontCallbacks(tester);
+    await capture360(tester, 'arc_balloon_pop_intro');
+    await tapIf(tester, find.text('ابدأ اللعبة 🚀'));
+    await fixedPumps(tester);
+    await flushFontCallbacks(tester);
+    await capture360(tester, 'arc_balloon_pop_play');
+    expectNoOverflow(tester);
+  });
+
+  testWidgets('small screen: arcade fish_catch', (tester) async {
+    await pumpSmall(tester, const FishCatchGame());
+    await flushFontCallbacks(tester);
+    await capture360(tester, 'arc_fish_catch_intro');
+    await tapIf(tester, find.text('ابدأ اللعبة 🚀'));
+    await fixedPumps(tester);
+    await flushFontCallbacks(tester);
+    await capture360(tester, 'arc_fish_catch_play');
+    expectNoOverflow(tester);
+  });
+
+  testWidgets('small screen: arcade crab_snap', (tester) async {
+    await pumpSmall(tester, const CrabSnapGame());
+    await flushFontCallbacks(tester);
+    await capture360(tester, 'arc_crab_snap_intro');
+    await tapIf(tester, find.text('ابدأ اللعبة 🚀'));
+    await fixedPumps(tester);
+    await flushFontCallbacks(tester);
+    await capture360(tester, 'arc_crab_snap_play');
+    expectNoOverflow(tester);
+  });
+
+  testWidgets('small screen: arcade snail_trail', (tester) async {
+    await pumpSmall(tester, const SnailTrailGame());
+    await flushFontCallbacks(tester);
+    await capture360(tester, 'arc_snail_trail_intro');
+    await tapIf(tester, find.text('ابدأ اللعبة 🚀'));
+    await fixedPumps(tester);
+    await flushFontCallbacks(tester);
+    await capture360(tester, 'arc_snail_trail_play');
+    expectNoOverflow(tester);
+  });
+
+  testWidgets('small screen: arcade cash_dash', (tester) async {
+    await pumpSmall(tester, const CashDashGame());
+    await flushFontCallbacks(tester);
+    await capture360(tester, 'arc_cash_dash_intro');
+    await tapIf(tester, find.text('ابدأ اللعبة 🚀'));
+    await fixedPumps(tester);
+    await flushFontCallbacks(tester);
+    await capture360(tester, 'arc_cash_dash_play');
+    expectNoOverflow(tester);
+  });
+
+  testWidgets('small screen: arcade reactor_quiz', (tester) async {
+    await pumpSmall(tester, const ReactorQuizGame());
+    await flushFontCallbacks(tester);
+    await capture360(tester, 'arc_reactor_quiz_intro');
+    await tapIf(tester, find.text('ابدأ اللعبة 🚀'));
+    await fixedPumps(tester);
+    await flushFontCallbacks(tester);
+    await capture360(tester, 'arc_reactor_quiz_play');
+    expectNoOverflow(tester);
+  });
+
+  testWidgets('small screen: arcade knife_throw', (tester) async {
+    await pumpSmall(tester, const KnifeThrowGame());
+    await flushFontCallbacks(tester);
+    await capture360(tester, 'arc_knife_throw_intro');
+    await tapIf(tester, find.text('ابدأ اللعبة 🚀'));
+    await fixedPumps(tester);
+    await flushFontCallbacks(tester);
+    await capture360(tester, 'arc_knife_throw_play');
+    expectNoOverflow(tester);
+  });
+
+  testWidgets('small screen: arcade fuse_pass', (tester) async {
+    await pumpSmall(tester, const FusePassGame());
+    await flushFontCallbacks(tester);
+    await capture360(tester, 'arc_fuse_pass_intro');
+    await tapIf(tester, find.text('ابدأ اللعبة 🚀'));
+    await fixedPumps(tester);
+    await flushFontCallbacks(tester);
+    await capture360(tester, 'arc_fuse_pass_play');
+    expectNoOverflow(tester);
+  });
+
+  testWidgets('small screen: arcade bone_bandits', (tester) async {
+    await pumpSmall(tester, const BoneBanditsGame());
+    await flushFontCallbacks(tester);
+    await capture360(tester, 'arc_bone_bandits_intro');
+    await tapIf(tester, find.text('ابدأ اللعبة 🚀'));
+    await fixedPumps(tester);
+    await flushFontCallbacks(tester);
+    await capture360(tester, 'arc_bone_bandits_play');
+    expectNoOverflow(tester);
+  });
+
+  testWidgets('small screen: arcade keepy_kick', (tester) async {
+    await pumpSmall(tester, const KeepyKickGame());
+    await flushFontCallbacks(tester);
+    await capture360(tester, 'arc_keepy_kick_intro');
+    await tapIf(tester, find.text('ابدأ اللعبة 🚀'));
+    await fixedPumps(tester);
+    await flushFontCallbacks(tester);
+    await capture360(tester, 'arc_keepy_kick_play');
+    expectNoOverflow(tester);
+  });
+
+  testWidgets('small screen: arcade flip_runner', (tester) async {
+    await pumpSmall(tester, const FlipRunnerGame());
+    await flushFontCallbacks(tester);
+    await capture360(tester, 'arc_flip_runner_intro');
+    await tapIf(tester, find.text('ابدأ اللعبة 🚀'));
+    await fixedPumps(tester);
+    await flushFontCallbacks(tester);
+    await capture360(tester, 'arc_flip_runner_play');
+    expectNoOverflow(tester);
+  });
+
+  testWidgets('small screen: arcade bomb_tennis', (tester) async {
+    await pumpSmall(tester, const BombTennisGame());
+    await flushFontCallbacks(tester);
+    await capture360(tester, 'arc_bomb_tennis_intro');
+    await tapIf(tester, find.text('ابدأ اللعبة 🚀'));
+    await fixedPumps(tester);
+    await flushFontCallbacks(tester);
+    await capture360(tester, 'arc_bomb_tennis_play');
+    expectNoOverflow(tester);
+  });
+
+  testWidgets('small screen: arcade knockout_arena', (tester) async {
+    await pumpSmall(tester, const KnockoutArenaGame());
+    await flushFontCallbacks(tester);
+    await capture360(tester, 'arc_knockout_arena_intro');
+    await tapIf(tester, find.text('ابدأ اللعبة 🚀'));
+    await fixedPumps(tester);
+    await flushFontCallbacks(tester);
+    await capture360(tester, 'arc_knockout_arena_play');
+    expectNoOverflow(tester);
+  });
+
+  testWidgets('small screen: arcade vanishing_floor', (tester) async {
+    await pumpSmall(tester, const VanishingFloorGame());
+    await flushFontCallbacks(tester);
+    await capture360(tester, 'arc_vanishing_floor_intro');
+    await tapIf(tester, find.text('ابدأ اللعبة 🚀'));
+    await fixedPumps(tester);
+    await flushFontCallbacks(tester);
+    await capture360(tester, 'arc_vanishing_floor_play');
+    expectNoOverflow(tester);
+  });
+
+  testWidgets('small screen: arcade snowball_fight', (tester) async {
+    await pumpSmall(tester, const SnowballFightGame());
+    await flushFontCallbacks(tester);
+    await capture360(tester, 'arc_snowball_fight_intro');
+    await tapIf(tester, find.text('ابدأ اللعبة 🚀'));
+    await fixedPumps(tester);
+    await flushFontCallbacks(tester);
+    await capture360(tester, 'arc_snowball_fight_play');
+    expectNoOverflow(tester);
+  });
+
+  testWidgets('small screen: arcade twin_lanes', (tester) async {
+    await pumpSmall(tester, const TwinLanesGame());
+    await flushFontCallbacks(tester);
+    await capture360(tester, 'arc_twin_lanes_intro');
+    await tapIf(tester, find.text('ابدأ اللعبة 🚀'));
+    await fixedPumps(tester);
+    await flushFontCallbacks(tester);
+    await capture360(tester, 'arc_twin_lanes_play');
+    expectNoOverflow(tester);
+  });
+
+  testWidgets('small screen: arcade lava_escape', (tester) async {
+    await pumpSmall(tester, const LavaEscapeGame());
+    await flushFontCallbacks(tester);
+    await capture360(tester, 'arc_lava_escape_intro');
+    await tapIf(tester, find.text('ابدأ اللعبة 🚀'));
+    await fixedPumps(tester);
+    await flushFontCallbacks(tester);
+    await capture360(tester, 'arc_lava_escape_play');
+    expectNoOverflow(tester);
+  });
+
+  testWidgets('small screen: arcade tank_fight', (tester) async {
+    await pumpSmall(tester, const TankFightGame());
+    await flushFontCallbacks(tester);
+    await capture360(tester, 'arc_tank_fight_intro');
+    await tapIf(tester, find.text('ابدأ اللعبة 🚀'));
+    await fixedPumps(tester);
+    await flushFontCallbacks(tester);
+    await capture360(tester, 'arc_tank_fight_play');
+    expectNoOverflow(tester);
+  });
+
+  testWidgets('small screen: arcade rebound', (tester) async {
+    await pumpSmall(tester, const ReboundGame());
+    await flushFontCallbacks(tester);
+    await capture360(tester, 'arc_rebound_intro');
+    await tapIf(tester, find.text('ابدأ اللعبة 🚀'));
+    await fixedPumps(tester);
+    await flushFontCallbacks(tester);
+    await capture360(tester, 'arc_rebound_play');
+    expectNoOverflow(tester);
+  });
+
+  testWidgets('small screen: arcade swish_shot', (tester) async {
+    await pumpSmall(tester, const SwishShotGame());
+    await flushFontCallbacks(tester);
+    await capture360(tester, 'arc_swish_shot_intro');
+    await tapIf(tester, find.text('ابدأ اللعبة 🚀'));
+    await fixedPumps(tester);
+    await flushFontCallbacks(tester);
+    await capture360(tester, 'arc_swish_shot_play');
     expectNoOverflow(tester);
   });
 }
