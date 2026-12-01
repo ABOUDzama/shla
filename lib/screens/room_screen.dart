@@ -19,6 +19,7 @@ import '../games/online/truth_or_dare_game_online.dart';
 import '../games/online/pictionary_game_online.dart';
 import '../games/online/codenames_game_online.dart';
 import '../games/online/spy_game_online.dart';
+import '../games/online/undercover_game_online.dart';
 import '../games/online/charades_game_online.dart';
 import '../games/online/truth_or_lie_game_online.dart';
 import '../games/online/bus_complete_game_online.dart';
@@ -374,6 +375,14 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
           break;
         case 'spy':
           gameScreen = SpyGameOnline(
+            isHost: widget.isHost,
+            roomCode: widget.roomCode,
+            playerName: widget.playerName,
+            roomPlayers: _players,
+          );
+          break;
+        case 'undercover':
+          gameScreen = UndercoverGameOnline(
             isHost: widget.isHost,
             roomCode: widget.roomCode,
             playerName: widget.playerName,
@@ -785,6 +794,14 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
                                     color: FlatColors.tilePastels[0],
                                     onTap: (isReady && widget.isHost)
                                         ? () => _selectGame('spy')
+                                        : null,
+                                  ),
+                                  _GameCard(
+                                    title: 'أندر كافر',
+                                    emoji: '🥷',
+                                    color: FlatColors.tilePastels[2],
+                                    onTap: (isReady && widget.isHost)
+                                        ? () => _selectGame('undercover')
                                         : null,
                                   ),
                                   _GameCard(
