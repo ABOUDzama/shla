@@ -153,7 +153,7 @@ void main() {
     // best-effort.
     final sawBanner = await waitFor(
         () => find.textContaining('دورك تقول كلمة').evaluate().isNotEmpty,
-        timeoutMs: 20000);
+        timeoutMs: 6000);
     debugPrint('GUEST: own-turn banner shown: $sawBanner');
     expect(
         await waitFor(
