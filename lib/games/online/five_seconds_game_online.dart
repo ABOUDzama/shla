@@ -199,9 +199,10 @@ class _FiveSecondsGameOnlineState extends State<FiveSecondsGameOnline>
       roomCode: widget.roomCode,
       myId: SocketService().socket.id,
       playerName: widget.playerName,
+      light: true,
       body: Center(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 40),
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
           child: AnimatedSwitcher(
             duration: 600.ms,
             switchInCurve: Curves.easeOut,
@@ -229,9 +230,9 @@ class _FiveSecondsGameOnlineState extends State<FiveSecondsGameOnline>
         Container(
               padding: const EdgeInsets.all(35),
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.08),
+                color: Colors.white,
                 shape: BoxShape.circle,
-                border: Border.all(color: Colors.white10),
+                border: Border.all(color: FlatColors.border),
               ),
               child: const Text('⏱️', style: TextStyle(fontSize: 80)),
             )
@@ -244,14 +245,14 @@ class _FiveSecondsGameOnlineState extends State<FiveSecondsGameOnline>
           style: flatCairo(
             fontSize: 40,
             fontWeight: FontWeight.bold,
-            color: Colors.white,
+            color: FlatColors.ink,
 
           ),
         ),
         const SizedBox(height: 10),
         Text(
           'أسرع تحدي في العالم! 🚀',
-          style: flatCairo(color: Colors.white54, fontSize: 16),
+          style: flatCairo(color: FlatColors.ink, fontSize: 16),
         ),
 
         const SizedBox(height: 40),
@@ -269,7 +270,7 @@ class _FiveSecondsGameOnlineState extends State<FiveSecondsGameOnline>
             isHisTurn ? 'دورك الحين! استعد 🔥' : 'الدور على: $pName 👋',
             style: flatCairo(
               fontSize: 20,
-              color: Colors.amberAccent,
+              color: const Color(0xFFB45309),
               fontWeight: FontWeight.bold,
             ),
           ),
@@ -288,20 +289,15 @@ class _FiveSecondsGameOnlineState extends State<FiveSecondsGameOnline>
                       vertical: 18,
                     ),
                     decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        colors: [Colors.pinkAccent, Colors.purpleAccent],
-                      ),
+                      color: const Color(0xFFA5B4FC),
                       borderRadius: BorderRadius.circular(35),
-                      boxShadow: [
-                        BoxShadow(color: Colors.black26, blurRadius: 10),
-                      ],
                     ),
                     child: Text(
                       'ابدأ السؤال 🚀',
                       style: flatCairo(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
-                        color: Colors.white,
+                        color: FlatColors.ink,
                       ),
                     ),
                   ),
@@ -309,7 +305,7 @@ class _FiveSecondsGameOnlineState extends State<FiveSecondsGameOnline>
         else
           Text(
             'بانتظار المضيف يبدأ الغرفة...',
-            style: flatCairo(color: Colors.white24, fontSize: 16),
+            style: flatCairo(color: FlatColors.border, fontSize: 16),
           ),
       ],
     );
@@ -333,10 +329,10 @@ class _FiveSecondsGameOnlineState extends State<FiveSecondsGameOnline>
               decoration: BoxDecoration(
                 color: isMyTurn
                     ? Colors.pink.withValues(alpha: 0.1)
-                    : Colors.white.withValues(alpha: 0.1),
+                    : Colors.white,
                 borderRadius: BorderRadius.circular(15),
                 border: Border.all(
-                  color: isMyTurn ? Colors.pinkAccent : Colors.white10,
+                  color: isMyTurn ? Colors.pinkAccent : FlatColors.border,
                 ),
               ),
               child: Text(
@@ -344,7 +340,7 @@ class _FiveSecondsGameOnlineState extends State<FiveSecondsGameOnline>
                 style: flatCairo(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
-                  color: isMyTurn ? Colors.pinkAccent : Colors.white70,
+                  color: isMyTurn ? Colors.pinkAccent : FlatColors.ink,
                 ),
               ),
             )
@@ -360,7 +356,7 @@ class _FiveSecondsGameOnlineState extends State<FiveSecondsGameOnline>
           height: 160,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: Colors.white.withValues(alpha: 0.02),
+            color: Colors.white,
             border: Border.all(
               color: timeLeft <= 2 ? Colors.redAccent : Colors.pinkAccent,
               width: 10,
@@ -379,7 +375,7 @@ class _FiveSecondsGameOnlineState extends State<FiveSecondsGameOnline>
               style: flatCairo(
                 fontSize: 80,
                 fontWeight: FontWeight.bold,
-                color: Colors.white,
+                color: FlatColors.ink,
                 shadows: [
                   Shadow(
                     color: timeLeft <= 2 ? Colors.redAccent : Colors.pinkAccent,
@@ -397,9 +393,9 @@ class _FiveSecondsGameOnlineState extends State<FiveSecondsGameOnline>
           width: double.infinity,
           padding: const EdgeInsets.all(35),
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.1),
+            color: Colors.white,
             borderRadius: BorderRadius.circular(40),
-            border: Border.all(color: Colors.white10, width: 1.5),
+            border: Border.all(color: FlatColors.border, width: 1.5),
             boxShadow: [
               const BoxShadow(color: Colors.black45, blurRadius: 40),
               BoxShadow(
@@ -416,18 +412,18 @@ class _FiveSecondsGameOnlineState extends State<FiveSecondsGameOnline>
                 style: flatCairo(
                   fontSize: 28,
                   fontWeight: FontWeight.bold,
-                  color: Colors.white,
+                  color: FlatColors.ink,
                   height: 1.4,
                 ),
               ),
               if (showAnswer) ...[
                 const Padding(
                   padding: EdgeInsets.symmetric(vertical: 20),
-                  child: Divider(color: Colors.white10),
+                  child: Divider(color: FlatColors.border),
                 ),
                 Text(
                   '💡 أمثلة للإجابة:',
-                  style: flatCairo(color: Colors.white38, fontSize: 13),
+                  style: flatCairo(color: FlatColors.ink, fontSize: 13),
                 ),
                 const SizedBox(height: 12),
                 Text(
@@ -435,7 +431,7 @@ class _FiveSecondsGameOnlineState extends State<FiveSecondsGameOnline>
                   textAlign: TextAlign.center,
                   style: flatCairo(
                     fontSize: 20,
-                    color: Colors.amberAccent.withValues(alpha: 0.9),
+                    color: const Color(0xFFB45309),
                     fontWeight: FontWeight.bold,
                   ),
                 ).animate().fadeIn().scale(duration: 400.ms),
@@ -452,9 +448,9 @@ class _FiveSecondsGameOnlineState extends State<FiveSecondsGameOnline>
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 50, vertical: 20),
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.05),
+                color: Colors.white,
                 borderRadius: BorderRadius.circular(30),
-                border: Border.all(color: Colors.white10),
+                border: Border.all(color: FlatColors.border),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
@@ -464,7 +460,7 @@ class _FiveSecondsGameOnlineState extends State<FiveSecondsGameOnline>
                     style: flatCairo(
                       fontWeight: FontWeight.bold,
                       fontSize: 18,
-                      color: Colors.white,
+                      color: FlatColors.ink,
                     ),
                   ),
                 ],

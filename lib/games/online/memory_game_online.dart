@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import '../../widgets/base_game_scaffold.dart';
+import '../../theme/flat_theme.dart';
 import '../../services/socket_service.dart';
 import '../../services/audio_service.dart';
 import '../../services/haptic_service.dart';
@@ -173,6 +174,7 @@ class _MemoryGameOnlineState extends State<MemoryGameOnline> {
       backgroundColor: FunkyColors.sky,
       roomCode: widget.roomCode,
       playerName: widget.playerName,
+      light: true,
       body: switch (_phase) {
         'lobby' => _buildLobby(),
         'playing' => _buildPlaying(),
@@ -197,7 +199,7 @@ class _MemoryGameOnlineState extends State<MemoryGameOnline> {
                   ? 'بورد واحد لكل الشلة! اقلب كارتين في دورك، المتشابه ليك وتكمل.'
                   : 'مستنيين الكابتن يوزع الكروت...',
               textAlign: TextAlign.center,
-              style: FunkyText.body(size: 17),
+              style: FunkyText.body(size: 17, color: FlatColors.ink),
             ),
             const SizedBox(height: 24),
             if (widget.isHost)
@@ -222,10 +224,10 @@ class _MemoryGameOnlineState extends State<MemoryGameOnline> {
           children: [
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-              decoration: FunkyDecor.pill(accent),
+              decoration: BoxDecoration(color: const Color(0xFFDCE8FF), borderRadius: BorderRadius.circular(20)),
               child: Text(
                 _myTurn ? 'دورك! اقلب كارتين 👆' : 'دور: $_currentPlayer',
-                style: FunkyText.title(size: 15, color: Colors.white),
+                style: FunkyText.title(size: 15, color: FlatColors.ink),
               ),
             ),
             const SizedBox(height: 8),
@@ -262,7 +264,7 @@ class _MemoryGameOnlineState extends State<MemoryGameOnline> {
                       duration: const Duration(milliseconds: 250),
                       decoration: shown
                           ? FunkyDecor.glowCard(
-                              _matched.contains(i) ? FunkyColors.mint : accent,
+                              _matched.contains(i) ? FlatColors.mintDark : accent,
                               radius: 14,
                             )
                           : BoxDecoration(
@@ -315,7 +317,7 @@ class _MemoryGameOnlineState extends State<MemoryGameOnline> {
             ...sorted.map(
               (e) => Padding(
                 padding: const EdgeInsets.symmetric(vertical: 3),
-                child: Text('${e.key} — ${e.value} زوج', style: FunkyText.body(size: 17)),
+                child: Text('${e.key} — ${e.value} زوج', style: FunkyText.body(size: 17, color: FlatColors.ink)),
               ),
             ),
           ],

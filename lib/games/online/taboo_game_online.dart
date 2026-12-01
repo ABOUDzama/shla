@@ -203,6 +203,7 @@ class _TabooGameOnlineState extends State<TabooGameOnline> {
       backgroundColor: FunkyColors.coral,
       roomCode: widget.roomCode,
       playerName: widget.playerName,
+      light: true,
       body: switch (_phase) {
         'lobby' => _buildLobby(),
         'turn' => _buildTurn(),
@@ -227,7 +228,7 @@ class _TabooGameOnlineState extends State<TabooGameOnline> {
                   ? 'كل واحد يوصف كروت في 60 ثانية من غير الكلمات الممنوعة. كل كلمة صح = نقطة!'
                   : 'مستنيين الكابتن يبدأ...',
               textAlign: TextAlign.center,
-              style: FunkyText.body(size: 17),
+              style: FunkyText.body(size: 17, color: FlatColors.ink),
             ),
             const SizedBox(height: 24),
             if (widget.isHost)
@@ -253,16 +254,15 @@ class _TabooGameOnlineState extends State<TabooGameOnline> {
               children: [
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                  decoration: FunkyDecor.pill(FunkyColors.violet),
+                  decoration: BoxDecoration(color: const Color(0xFFDCE8FF), borderRadius: BorderRadius.circular(20)),
                   child: Text('الواصف: $_describer',
-                      style: FunkyText.title(size: 15, color: Colors.white)),
+                      style: FunkyText.title(size: 15, color: FlatColors.ink)),
                 ),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                  decoration: FunkyDecor.pill(
-                      _secondsLeft <= 10 ? FunkyColors.coral : FunkyColors.mint),
+                  decoration: BoxDecoration(color: const Color(0xFFDCE8FF), borderRadius: BorderRadius.circular(20)),
                   child: Text('⏱ $_secondsLeft',
-                      style: FunkyText.title(size: 16, color: Colors.white)),
+                      style: FunkyText.title(size: 16, color: FlatColors.ink)),
                 ),
               ],
             ),
@@ -272,7 +272,7 @@ class _TabooGameOnlineState extends State<TabooGameOnline> {
                 child: Container(
                   width: double.infinity,
                   padding: const EdgeInsets.all(20),
-                  decoration: FunkyDecor.glowCard(FunkyColors.coral),
+                  decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(22), border: Border.all(color: FlatColors.border, width: 1.5)),
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
@@ -281,7 +281,7 @@ class _TabooGameOnlineState extends State<TabooGameOnline> {
                         style: flatCairo(
                           fontSize: 34,
                           fontWeight: FontWeight.w900,
-                          color: Colors.white,
+                          color: FlatColors.ink,
                         ),
                       ).animate(key: ValueKey(_word)).fadeIn().slideY(begin: -0.2),
                       const SizedBox(height: 14),
@@ -297,9 +297,9 @@ class _TabooGameOnlineState extends State<TabooGameOnline> {
                               (w) => Container(
                                 padding: const EdgeInsets.symmetric(
                                     horizontal: 12, vertical: 6),
-                                decoration: FunkyDecor.pill(FunkyColors.magenta),
+                                decoration: BoxDecoration(color: const Color(0xFFDCE8FF), borderRadius: BorderRadius.circular(20)),
                                 child: Text(w,
-                                    style: FunkyText.body(size: 14, color: Colors.white)),
+                                    style: FunkyText.body(size: 14, color: FlatColors.ink)),
                               ),
                             )
                             .toList(),
@@ -343,7 +343,7 @@ class _TabooGameOnlineState extends State<TabooGameOnline> {
                     flex: 2,
                     child: FunkyButton(
                       label: 'خمّنوها! +1 ✅',
-                      accent: FunkyColors.mint,
+                      accent: FlatColors.mintDark,
                       onPressed: _hostGuessed,
                     ),
                   ),
@@ -385,7 +385,7 @@ class _TabooGameOnlineState extends State<TabooGameOnline> {
             ...sorted.map(
               (e) => Padding(
                 padding: const EdgeInsets.symmetric(vertical: 3),
-                child: Text('${e.key} — ${e.value} نقطة', style: FunkyText.body(size: 17)),
+                child: Text('${e.key} — ${e.value} نقطة', style: FunkyText.body(size: 17, color: FlatColors.ink)),
               ),
             ),
           ],

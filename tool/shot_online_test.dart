@@ -1,3 +1,6 @@
+import 'package:shella/games/online/five_seconds_game_online.dart';
+import 'package:shella/games/online/memory_game_online.dart';
+import 'package:shella/games/online/taboo_game_online.dart';
 import 'package:shella/games/online/most_likely_game_online.dart';
 import 'package:shella/games/online/opposite_day_online.dart';
 import 'package:shella/games/online/truth_or_dare_game_online.dart';
@@ -102,5 +105,17 @@ void main() {
 
   testWidgets('tod lobby', (tester) async {
     await shoot(tester, const TruthOrDareGameOnline(isHost: true, roomCode: '1234', playerName: 'هوست'), 'ol_tod_host');
+  });
+
+  testWidgets('fs lobby', (tester) async {
+    await shoot(tester, const FiveSecondsGameOnline(isHost: true, roomCode: '1234', playerName: 'هوست'), 'ol_fs_host');
+  });
+
+  testWidgets('mem lobby', (tester) async {
+    await shoot(tester, const MemoryGameOnline(isHost: true, roomCode: '1234', playerName: 'هوست'), 'ol_mem_host');
+  });
+
+  testWidgets('tab lobby', (tester) async {
+    await shoot(tester, const TabooGameOnline(isHost: true, roomCode: '1234', playerName: 'هوست'), 'ol_tab_host');
   });
 }
