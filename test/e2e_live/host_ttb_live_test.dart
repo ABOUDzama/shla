@@ -143,8 +143,11 @@ void main() {
           while (!socket.isConnected && sw.elapsedMilliseconds < 20000) {
             await Future.delayed(const Duration(milliseconds: 500));
           }
-          socket.revalidateSession();
-          await Future.delayed(const Duration(seconds: 1));
+          // Hard reconnect: a soft rejoin writes into a stalled pipe and is
+          // silently lost; a fresh transport reclaims the seat via the
+          // resume token and flushes the unacked-move outbox.
+          socket.forceReconnect();
+          await Future.delayed(const Duration(seconds: 3));
         });
       }
       return waitFor(() => File('${dir.path}/$name.txt').existsSync(),
