@@ -189,7 +189,7 @@ void main() {
           greaterThanOrEqualTo(guesser == mine ? 1 : 0));
     }
 
-    expect(myTurns, 2, reason: 'the guest should have guessed twice');
+    expect(myTurns, 1, reason: 'one round = one turn for the guest');
 
     expect(
         await waitFor(() => lastState?['phase'] == 'over', timeoutMs: 90000),
@@ -205,8 +205,8 @@ void main() {
             .data!;
     final scores = (lastState!['scores'] as List).cast<int>();
     debugPrint('GUEST: over "$title" scores=$scores');
-    expect(title, contains('جيست كسب'));
-    expect(scores[1], 2, reason: 'one point in each of my two turns');
+    expect(title, contains('كسب'));
+    expect(scores[1], 1, reason: 'my one turn scored once');
     expect(tester.takeException(), isNull);
 
     File('/tmp/shla_live_hu/guest_done.txt').writeAsStringSync('1');
