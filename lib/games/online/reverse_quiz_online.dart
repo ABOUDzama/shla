@@ -249,14 +249,19 @@ class _ReverseQuizOnlineState extends State<ReverseQuizOnline> {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
-                        _statusText,
-                        style: GoogleFonts.cairo(
-                          color: Colors.white70,
-                          fontWeight: FontWeight.bold,
+                      Flexible(
+                        child: Text(
+                          _statusText,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: GoogleFonts.cairo(
+                            color: Colors.white70,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                       ),
-                      if (_gameActive && !_isFlipped)
+                      if (_gameActive && !_isFlipped) ...[
+                        const SizedBox(width: 8),
                         Container(
                           padding: const EdgeInsets.symmetric(
                             horizontal: 12,
@@ -279,6 +284,7 @@ class _ReverseQuizOnlineState extends State<ReverseQuizOnline> {
                             ),
                           ),
                         ).animate(target: _secondsLeft < 5 ? 1 : 0).shake(),
+                      ],
                     ],
                   ),
                 ),
@@ -446,8 +452,11 @@ class _ReverseQuizOnlineState extends State<ReverseQuizOnline> {
               // Controls
               Padding(
                 padding: const EdgeInsets.only(bottom: 50),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
+                child: Wrap(
+                  alignment: WrapAlignment.center,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 20,
+                  runSpacing: 12,
                   children: [
                     if (widget.isHost)
                       GestureDetector(
@@ -503,8 +512,6 @@ class _ReverseQuizOnlineState extends State<ReverseQuizOnline> {
                           style: GoogleFonts.cairo(color: Colors.white38),
                         ),
                       ),
-                    if (_gameActive && !_isFlipped && !_hintUsed)
-                      const SizedBox(width: 20),
                     if (_gameActive && !_isFlipped && !_hintUsed)
                       GestureDetector(
                             onTap: _emitHint,

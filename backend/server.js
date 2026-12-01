@@ -282,7 +282,14 @@ io.on('connection', (socket) => {
         const leaving = room.players.find(p => p.id === socket.id);
         const leavingName = leaving ? leaving.name : 'لاعب';
 
-        if (room.host === socket.id) {
+        // The host seat can be reclaimed on a new socket id (see join_room),
+        // but socket churn can also drop the roster entry. Fall back to the
+        // seat flag and the remembered host name so a host close still closes.
+        const isHostSeat = room.host === socket.id ||
+            (leaving && leaving.isHost) ||
+            (room.hostName && leavingName === room.hostName);
+
+        if (isHostSeat) {
             // socket.to: the host initiated the close, only guests need it
             socket.to(code).emit('room_closed', {
                 message: `👑 أغلق المضيف "${leavingName}" الغرفة. انتهت الجلسة.`
