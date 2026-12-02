@@ -27,8 +27,6 @@ enum _CrocPhase { pickPlayers, pickBots, playing, over }
 
 class _CrocGameScreenState extends State<CrocGameScreen> {
   static const _emojiFallback = ['Noto Color Emoji'];
-  static const _croc = Color(0xFF35C99E);
-  static const _crocDark = Color(0xFF17795A);
 
   bool _showIntro = true;
   _CrocPhase _phase = _CrocPhase.pickPlayers;
@@ -317,127 +315,59 @@ class _CrocGameScreenState extends State<CrocGameScreen> {
     );
   }
 
-  /// Original flat croc head: eyes + snout on top, a row of tappable teeth,
-  /// bottom jaw. The top jaw slams shut on a chomp.
+  /// Crocodile head drawn in code (free, original): domed head with brow
+  /// bumps, googly eyes and scales on top, red mouth with tongue and gum,
+  /// the tappable teeth standing on the lower jaw. The upper jaw slams down
+  /// over the teeth on a chomp.
+  static const double _crocW = 360;
+  static const double _crocH = 390;
+  static const double _jawOpen = 150;
+  static const double _jawShut = 300;
+
   Widget _crocHead() {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 18),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          // Head with eyes, nostrils and back bumps
-          ClipRect(
-            clipBehavior: Clip.none,
-            child: Stack(
-              clipBehavior: Clip.none,
-              children: [
-                Container(
-                  height: 92,
-                  decoration: const BoxDecoration(
-                    color: _croc,
-                    borderRadius:
-                        BorderRadius.vertical(top: Radius.circular(60)),
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                    children: [
-                      _eye(),
-                      const SizedBox(width: 40),
-                      _eye(),
-                    ],
-                  ),
-                ),
-                // Back bumps along the top ridge.
-                for (var b = 0; b < 5; b++)
-                  Positioned(
-                    top: -7,
-                    left: 30.0 + b * 34,
-                    child: Container(
-                      width: 16,
-                      height: 16,
-                      decoration: const BoxDecoration(
-                          color: _crocDark, shape: BoxShape.circle),
-                    ),
-                  ),
-                // Nostrils.
-                Positioned(
-                  bottom: 10,
-                  left: 0,
-                  right: 0,
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      _nostril(),
-                      const SizedBox(width: 14),
-                      _nostril(),
-                    ],
-                  ),
-                ),
-              ],
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      child: SizedBox(
+        width: _crocW,
+        height: _crocH,
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            Positioned(
+              left: 0,
+              right: 0,
+              top: 120,
+              height: _crocH - 120,
+              child: CustomPaint(painter: _CrocLowerPainter()),
             ),
-          ),
-          // Upper jaw
-          AnimatedContainer(
-            duration: const Duration(milliseconds: 220),
-            height: _chomping ? 34 : 18,
-            decoration: BoxDecoration(
-              color: _crocDark,
-              borderRadius: BorderRadius.circular(10),
+            Positioned(
+              left: 30,
+              right: 30,
+              top: 300 - 64.0,
+              height: 64,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  for (var t = 0; t < _game.toothCount; t++) _tooth(t),
+                ],
+              ),
             ),
-          ),
-          const SizedBox(height: 4),
-          // Teeth row
-          SizedBox(
-            height: 64,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                for (var t = 0; t < _game.toothCount; t++) _tooth(t),
-              ],
+            AnimatedPositioned(
+              duration: const Duration(milliseconds: 220),
+              curve: Curves.easeIn,
+              left: 0,
+              right: 0,
+              top: 0,
+              height: _chomping ? _jawShut : _jawOpen,
+              child: CustomPaint(
+                key: const ValueKey('croc_upper_jaw'),
+                painter: _CrocUpperPainter(chomping: _chomping),
+              ),
             ),
-          ),
-          const SizedBox(height: 4),
-          // Lower jaw / chin
-          AnimatedContainer(
-            duration: const Duration(milliseconds: 220),
-            height: _chomping ? 40 : 26,
-            decoration: const BoxDecoration(
-              color: _croc,
-              borderRadius: BorderRadius.vertical(bottom: Radius.circular(50)),
-            ),
-          ),
-        ],
-      ),
-    ).animate(target: _chomping ? 1 : 0).shake(duration: 500.ms, hz: 5);
-  }
-
-  Widget _nostril() {
-    return Container(
-      width: 9,
-      height: 9,
-      decoration:
-          const BoxDecoration(color: _crocDark, shape: BoxShape.circle),
-    );
-  }
-
-  Widget _eye() {
-    return Container(
-      width: 34,
-      height: 34,
-      margin: const EdgeInsets.only(top: 22),
-      decoration: const BoxDecoration(
-          color: Colors.white, shape: BoxShape.circle),
-      child: Center(
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 180),
-          width: _chomping ? 16 : 12,
-          height: _chomping ? 16 : 12,
-          decoration:
-              const BoxDecoration(color: FlatColors.ink, shape: BoxShape.circle),
+          ],
         ),
       ),
-    );
+    ).animate(target: _chomping ? 1 : 0).shake(duration: 500.ms, hz: 5);
   }
 
   Widget _tooth(int t) {
@@ -447,24 +377,37 @@ class _CrocGameScreenState extends State<CrocGameScreen> {
     return Expanded(
       child: GestureDetector(
         key: ValueKey('tooth_$t'),
+        behavior: HitTestBehavior.opaque,
         onTap: tappable ? () => _humanPull(t) : null,
         child: Align(
           alignment: Alignment.bottomCenter,
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 200),
-            height: pulled ? 14 : 46,
-            margin: const EdgeInsets.symmetric(horizontal: 2),
+            height: pulled ? 12 : 50,
+            margin: const EdgeInsets.symmetric(horizontal: 1.5),
             decoration: BoxDecoration(
+              gradient: sore || pulled
+                  ? null
+                  : const LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [Colors.white, Color(0xFFE9E4D6)],
+                    ),
               color: sore
                   ? FlatColors.mafia
                   : pulled
-                      ? FlatColors.border
-                      : Colors.white,
-              borderRadius:
-                  const BorderRadius.vertical(top: Radius.circular(10)),
+                      ? const Color(0xFFD9768A)
+                      : null,
+              borderRadius: BorderRadius.vertical(
+                  top: Radius.circular(pulled ? 6 : 14),
+                  bottom: const Radius.circular(3)),
               border: Border.all(
-                  color: sore ? FlatColors.mafia : FlatColors.ink,
-                  width: pulled ? 1.5 : 2),
+                  color: sore
+                      ? FlatColors.mafia
+                      : pulled
+                          ? const Color(0xFF8E2A40)
+                          : const Color(0xFF6B5B4B),
+                  width: 2),
             ),
             child: sore
                 ? const Center(
@@ -557,4 +500,180 @@ class _CrocGameScreenState extends State<CrocGameScreen> {
       ),
     );
   }
+}
+
+
+const Color _crocLight = Color(0xFF7BE495);
+const Color _crocMid = Color(0xFF3DBB6E);
+const Color _crocShade = Color(0xFF248A52);
+const Color _crocLine = Color(0xFF14573A);
+
+/// Upper jaw + head: the painter fills the whole box, the lip is the bottom
+/// edge, so growing the box closes the mouth. Eyes/nose stay put near the top.
+class _CrocUpperPainter extends CustomPainter {
+  _CrocUpperPainter({required this.chomping});
+
+  final bool chomping;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width, h = size.height;
+    final line = Paint()
+      ..color = _crocLine
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 4
+      ..strokeJoin = StrokeJoin.round;
+
+    // body
+    final body = RRect.fromRectAndCorners(
+      Rect.fromLTWH(6, 24, w - 12, h - 24),
+      topLeft: const Radius.circular(120),
+      topRight: const Radius.circular(120),
+      bottomLeft: const Radius.circular(26),
+      bottomRight: const Radius.circular(26),
+    );
+    canvas.drawRRect(
+      body,
+      Paint()
+        ..shader = const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [_crocLight, _crocMid, _crocShade],
+          stops: [0, 0.55, 1],
+        ).createShader(body.outerRect),
+    );
+    // scale patches on the forehead
+    final scale = Paint()..color = _crocShade.withValues(alpha: 0.35);
+    for (var i = 0; i < 5; i++) {
+      final cx = w * (0.30 + i * 0.10);
+      canvas.drawOval(Rect.fromCenter(center: Offset(cx, 46 + (i.isEven ? 0 : 10)), width: 22, height: 12), scale);
+    }
+    for (final dx in [0.14, 0.86]) {
+      for (var j = 0; j < 3; j++) {
+        canvas.drawOval(
+            Rect.fromCenter(center: Offset(w * dx, 90 + j * 18.0), width: 14, height: 9),
+            scale);
+      }
+    }
+    canvas.drawRRect(body, line);
+
+    // brow bumps + eyes
+    for (final dx in [0.27, 0.73]) {
+      final c = Offset(w * dx, 52);
+      canvas.drawCircle(c, 38,
+          Paint()..color = const Color(0xFF58D17F));
+      canvas.drawCircle(c, 38, line);
+      canvas.drawCircle(c, 26, Paint()..color = Colors.white);
+      canvas.drawCircle(
+          c, 26, Paint()..color = _crocLine..style = PaintingStyle.stroke..strokeWidth = 3);
+      final pupil = c + Offset(chomping ? 0 : 3, chomping ? 3 : 2);
+      canvas.drawOval(
+          Rect.fromCenter(
+              center: pupil, width: chomping ? 22 : 15, height: chomping ? 22 : 24),
+          Paint()..color = FlatColors.ink);
+      canvas.drawCircle(pupil + const Offset(-4, -6), 4.5,
+          Paint()..color = Colors.white);
+    }
+
+    // nostrils
+    for (final dx in [0.43, 0.57]) {
+      canvas.drawOval(
+          Rect.fromCenter(center: Offset(w * dx, 108), width: 12, height: 8),
+          Paint()..color = _crocLine);
+    }
+    // lip highlight just above the edge
+    canvas.drawLine(Offset(40, h - 12), Offset(w - 40, h - 12),
+        Paint()..color = Colors.white.withValues(alpha: 0.25)..strokeWidth = 3..strokeCap = StrokeCap.round);
+
+    // upper fangs hanging below the lip
+    final fang = Paint()..color = Colors.white;
+    final fangLine = Paint()
+      ..color = const Color(0xFF6B5B4B)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2;
+    for (final dx in [0.10, 0.30, 0.50, 0.70, 0.90]) {
+      final x = w * dx;
+      final path = Path()
+        ..moveTo(x - 11, h - 2)
+        ..lineTo(x + 11, h - 2)
+        ..lineTo(x, h + 20)
+        ..close();
+      canvas.drawPath(path, fang);
+      canvas.drawPath(path, fangLine);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _CrocUpperPainter old) =>
+      old.chomping != chomping;
+}
+
+/// Mouth interior, gum line, tongue and chin.
+class _CrocLowerPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width, h = size.height;
+    final line = Paint()
+      ..color = _crocLine
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 4
+      ..strokeJoin = StrokeJoin.round;
+    // mouth interior (visible between the jaws)
+    final inner = RRect.fromRectAndCorners(
+      Rect.fromLTWH(14, 0, w - 28, h - 80),
+      bottomLeft: const Radius.circular(30),
+      bottomRight: const Radius.circular(30),
+    );
+    canvas.drawRRect(
+      inner,
+      Paint()
+        ..shader = const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0xFF6E1228), Color(0xFFB3263F)],
+        ).createShader(inner.outerRect),
+    );
+    // tongue
+    canvas.drawOval(
+        Rect.fromCenter(center: Offset(w / 2, h - 105), width: w * 0.62, height: 46),
+        Paint()..color = const Color(0xFFE8627A));
+    canvas.drawLine(Offset(w / 2, h - 122), Offset(w / 2, h - 90),
+        Paint()..color = const Color(0xFFB3263F)..strokeWidth = 3..strokeCap = StrokeCap.round);
+    // gum strip the teeth stand on
+    final gum = RRect.fromRectAndRadius(
+        Rect.fromLTWH(22, h - 96, w - 44, 24), const Radius.circular(12));
+    canvas.drawRRect(gum, Paint()..color = const Color(0xFFFF8FA3));
+    canvas.drawRRect(gum, Paint()..color = const Color(0xFF8E2A40)..style = PaintingStyle.stroke..strokeWidth = 2.5);
+    // chin / lower jaw
+    final chin = RRect.fromRectAndCorners(
+      Rect.fromLTWH(6, h - 84, w - 12, 84),
+      topLeft: const Radius.circular(18),
+      topRight: const Radius.circular(18),
+      bottomLeft: const Radius.circular(70),
+      bottomRight: const Radius.circular(70),
+    );
+    canvas.drawRRect(
+      chin,
+      Paint()
+        ..shader = const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [_crocMid, _crocLight],
+        ).createShader(chin.outerRect),
+    );
+    // belly stripes
+    final stripe = Paint()
+      ..color = Colors.white.withValues(alpha: 0.3)
+      ..strokeWidth = 3
+      ..strokeCap = StrokeCap.round;
+    for (var i = 0; i < 4; i++) {
+      final y = h - 52 + i * 11.0;
+      final inset = 70.0 + i * 20;
+      canvas.drawLine(Offset(inset, y), Offset(w - inset, y), stripe);
+    }
+    canvas.drawRRect(chin, line);
+  }
+
+  @override
+  bool shouldRepaint(covariant _CrocLowerPainter old) => false;
 }

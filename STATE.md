@@ -179,3 +179,6 @@ HEAD: 55ef081 pushed to origin/main (GitHub push authorized by user WhatsApp 23:
 
 ## Batch 30 (2026-12-02): هوكي الشلة (air hockey) - LOCAL ONLY, not pushed
 - New 1-2 player game (JindoBlu official roster names Air hockey): drag your mallet in your half, first to 5 or higher score at 150s. 1 human = bot on the top seat. lib/games/offline/air_hockey_{logic,game}.dart, 6 logic + 3 widget tests green, cover assets/covers/air_hockey.png (generated, same eight-friend cast). Registry 91 games. Goldens cup_setup + home_arcade_full refreshed (new card). Physics numbers and bot are my tuning; no real-device feel test.
+
+## Batch 31 (2026-12-02): crocodile redrawn - LOCAL ONLY
+- User: croc drawing looked like a flat green blob. Replaced the widget-box head with code-drawn painters (free, no assets): domed head with gradient, brow bumps with googly eyes (pupils widen on chomp), nostrils, scale patches, upper fangs, red mouth with gum + tongue, striped chin; teeth are white shaded tappable widgets (keys tooth_N unchanged) standing on the gum. Upper jaw animates down over the teeth on a chomp. New croc_chomp golden + widget assertion that the jaw grows. croc 5/5 widget, 7 logic, small360 + audit croc captures refreshed and inspected.
