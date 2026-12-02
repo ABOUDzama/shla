@@ -77,6 +77,32 @@ void main() {
     await end(tester);
   });
 
+  for (final n in [1, 2, 3, 4]) {
+    testWidgets('$n players: tooth count ${[10, 10, 14, 18][n - 1]} fits and is tappable', (tester) async {
+      await pumpGame(tester);
+      await tester.tap(find.text('ابدأ اللعبة 🚀'));
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.tap(find.text(n == 1 ? 'لاعب واحد' : '$n لاعبين'));
+      await tester.pump(const Duration(milliseconds: 300));
+      if (n < 4) {
+        await tester.tap(find.text(n == 1 ? 'لا' : 'لا'));
+        await tester.pump(const Duration(milliseconds: 400));
+      }
+      await tester.pump(const Duration(milliseconds: 400));
+      final g = (tester.state(find.byType(CrocGameScreen)) as dynamic).debugGame;
+      final expected = [10, 10, 14, 18][n - 1];
+      expect(g.toothCount, expected);
+      for (var t = 0; t < expected; t++) {
+        expect(find.byKey(ValueKey('tooth_$t')), findsOneWidget);
+        expect(tester.getSize(find.byKey(ValueKey('tooth_$t'))).width, greaterThan(24));
+      }
+      expect(find.byKey(ValueKey('tooth_$expected')), findsNothing);
+      await expectLater(find.byType(CrocGameScreen),
+          matchesGoldenFile('goldens/croc_play_${n}p.png'));
+      await end(tester);
+    });
+  }
+
   testWidgets('chomp: upper jaw closes over the teeth, golden', (tester) async {
     await toPlaying(tester);
     final g0 = (tester.state(find.byType(CrocGameScreen)) as dynamic).debugGame;

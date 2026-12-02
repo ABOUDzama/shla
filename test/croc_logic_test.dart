@@ -15,6 +15,21 @@ class _ScriptedRandom implements Random {
 }
 
 void main() {
+  test('tooth count grows with the table: 1-2 seats 10, 3 seats 14, 4 seats 18', () {
+    expect(CrocGame.teethFor(1), 10);
+    expect(CrocGame.teethFor(2), 10);
+    expect(CrocGame.teethFor(3), 14);
+    expect(CrocGame.teethFor(4), 18);
+    for (final n in [1, 2, 3, 4]) {
+      final g = CrocGame(playerCount: n);
+      expect(g.toothCount, CrocGame.teethFor(n));
+      expect(g.standing.length, g.toothCount);
+      expect(g.soreTooth, inInclusiveRange(0, g.toothCount - 1));
+    }
+    expect(CrocGame(playerCount: 4, toothCount: 6).toothCount, 6,
+        reason: 'explicit override still honoured');
+  });
+
   test('a safe pull advances the turn to the next player', () {
     // soreTooth = 5
     final g = CrocGame(playerCount: 3, random: _ScriptedRandom([5]));
@@ -38,7 +53,7 @@ void main() {
     expect(g.lastChomped, 0);
     expect(g.winner, isNull);
     // Fresh round: teeth reset, new sore tooth (2), next alive player starts.
-    expect(g.standing.length, 10);
+    expect(g.standing.length, 14); // 3 seats = 14 teeth, round reset keeps the count
     expect(g.soreTooth, 2);
     expect(g.currentPlayer, 1);
   });

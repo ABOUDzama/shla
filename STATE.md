@@ -182,3 +182,6 @@ HEAD: 55ef081 pushed to origin/main (GitHub push authorized by user WhatsApp 23:
 
 ## Batch 31 (2026-12-02): crocodile redrawn - LOCAL ONLY
 - User: croc drawing looked like a flat green blob. Replaced the widget-box head with code-drawn painters (free, no assets): domed head with gradient, brow bumps with googly eyes (pupils widen on chomp), nostrils, scale patches, upper fangs, red mouth with gum + tongue, striped chin; teeth are white shaded tappable widgets (keys tooth_N unchanged) standing on the gum. Upper jaw animates down over the teeth on a chomp. New croc_chomp golden + widget assertion that the jaw grows. croc 5/5 widget, 7 logic, small360 + audit croc captures refreshed and inspected.
+
+## Batch 32 (2026-12-02): croc teeth grow with seats - LOCAL ONLY
+- User yes (via Main 13:18). CrocGame.teethFor(seats): 1-2 -> 10, 3 -> 14, 4 -> 18 (seats include bots). 14/18 render as two rows of teeth with a second gum strip, rows ride up with the lower jaw on a chomp. Tests: logic teethFor + per-N widget goldens croc_play_{1..4}p (count, all teeth tappable width>24), existing sore-tooth test updated to 14.

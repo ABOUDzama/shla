@@ -325,6 +325,31 @@ class _CrocGameScreenState extends State<CrocGameScreen> {
   /// How far the lower jaw rises to close the mouth.
   static const double _jawRise = 146;
 
+  /// Teeth in one row up to 10, otherwise two rows (top row gets the extra
+  /// tooth). Positioned widgets that ride up with the lower jaw.
+  List<Widget> _teethRows() {
+    final n = _game.toothCount;
+    final two = n > 10;
+    final topCount = two ? (n + 1) ~/ 2 : 0;
+    final rise = _chomping ? _jawRise : 0.0;
+    Widget row(int from, int to, double base) => AnimatedPositioned(
+          duration: const Duration(milliseconds: 220),
+          curve: Curves.easeIn,
+          left: 30,
+          right: 30,
+          top: base - rise - 56,
+          height: 56,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [for (var t = from; t < to; t++) _tooth(t)],
+          ),
+        );
+    return [
+      if (two) row(0, topCount, 236),
+      row(topCount, n, 300),
+    ];
+  }
+
   Widget _crocHead() {
     return FittedBox(
       fit: BoxFit.scaleDown,
@@ -351,23 +376,10 @@ class _CrocGameScreenState extends State<CrocGameScreen> {
                   height: _crocH - 120,
                   child: CustomPaint(
                     key: const ValueKey('croc_lower_jaw'),
-                    painter: _CrocLowerPainter(),
+                    painter: _CrocLowerPainter(twoRows: _game.toothCount > 10),
                   ),
                 ),
-                AnimatedPositioned(
-                  duration: const Duration(milliseconds: 220),
-                  curve: Curves.easeIn,
-                  left: 30,
-                  right: 30,
-                  top: (_chomping ? 300 - _jawRise : 300) - 64.0,
-                  height: 64,
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      for (var t = 0; t < _game.toothCount; t++) _tooth(t),
-                    ],
-                  ),
-                ),
+                ..._teethRows(),
                   ],
                 ),
               ),
@@ -652,6 +664,10 @@ class _CrocUpperPainter extends CustomPainter {
 
 /// Mouth interior, gum line, tongue and chin.
 class _CrocLowerPainter extends CustomPainter {
+  _CrocLowerPainter({required this.twoRows});
+
+  final bool twoRows;
+
   @override
   void paint(Canvas canvas, Size size) {
     final w = size.width, h = size.height;
@@ -686,6 +702,18 @@ class _CrocLowerPainter extends CustomPainter {
         Rect.fromLTWH(22, h - 96, w - 44, 24), const Radius.circular(12));
     canvas.drawRRect(gum, Paint()..color = const Color(0xFFFF8FA3));
     canvas.drawRRect(gum, Paint()..color = const Color(0xFF8E2A40)..style = PaintingStyle.stroke..strokeWidth = 2.5);
+    if (twoRows) {
+      // second gum strip for the upper row of teeth
+      final gum2 = RRect.fromRectAndRadius(
+          Rect.fromLTWH(22, h - 160, w - 44, 20), const Radius.circular(10));
+      canvas.drawRRect(gum2, Paint()..color = const Color(0xFFFF8FA3));
+      canvas.drawRRect(
+          gum2,
+          Paint()
+            ..color = const Color(0xFF8E2A40)
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 2.5);
+    }
     // chin / lower jaw
     final chin = RRect.fromRectAndCorners(
       Rect.fromLTWH(6, h - 84, w - 12, 84),
@@ -717,5 +745,6 @@ class _CrocLowerPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _CrocLowerPainter old) => false;
+  bool shouldRepaint(covariant _CrocLowerPainter old) =>
+      old.twoRows != twoRows;
 }

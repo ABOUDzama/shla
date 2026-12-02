@@ -9,14 +9,22 @@ class CrocGame {
   CrocGame({
     required this.playerCount,
     Set<int> botSeats = const {},
-    int toothCount = 10,
+    int? toothCount,
     Random? random,
   })  : assert(playerCount >= 1 && playerCount <= 4),
-        toothCount = toothCount,
+        toothCount = toothCount ?? teethFor(playerCount),
         botSeats = Set.of(botSeats),
         _random = random ?? Random() {
     _newRound();
   }
+
+  /// Teeth grow with the number of seats so a bigger table gets a longer
+  /// row to survive: 1-2 seats 10, 3 seats 14, 4 seats 18.
+  static int teethFor(int players) => switch (players) {
+        <= 2 => 10,
+        3 => 14,
+        _ => 18,
+      };
 
   final int playerCount;
   final Set<int> botSeats;
