@@ -78,7 +78,7 @@ void main() {
   });
 
   for (final n in [1, 2, 3, 4]) {
-    testWidgets('$n players: tooth count ${[10, 10, 14, 18][n - 1]} fits and is tappable', (tester) async {
+    testWidgets('$n players: tooth count ${[10, 10, 14, 18][n - 1]} fits in one row and is tappable', (tester) async {
       await pumpGame(tester);
       await tester.tap(find.text('ابدأ اللعبة 🚀'));
       await tester.pump(const Duration(milliseconds: 300));
@@ -94,7 +94,10 @@ void main() {
       expect(g.toothCount, expected);
       for (var t = 0; t < expected; t++) {
         expect(find.byKey(ValueKey('tooth_$t')), findsOneWidget);
-        expect(tester.getSize(find.byKey(ValueKey('tooth_$t'))).width, greaterThan(24));
+        expect(tester.getSize(find.byKey(ValueKey('tooth_$t'))).width, greaterThan(16));
+        // one row: every tooth sits on the same baseline
+        expect(tester.getBottomLeft(find.byKey(ValueKey('tooth_$t'))).dy,
+            tester.getBottomLeft(find.byKey(const ValueKey('tooth_0'))).dy);
       }
       expect(find.byKey(ValueKey('tooth_$expected')), findsNothing);
       await expectLater(find.byType(CrocGameScreen),
@@ -102,6 +105,25 @@ void main() {
       await end(tester);
     });
   }
+
+  testWidgets('360px wide, 4 players: 18 teeth in one row, slot width stays tappable', (tester) async {
+    await pumpGame(tester);
+    tester.view.physicalSize = const Size(360, 640);
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.tap(find.text('ابدأ اللعبة 🚀'));
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.text('4 لاعبين'));
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(tester.takeException(), isNull);
+    final w = tester.getSize(find.byKey(const ValueKey('tooth_0'))).width;
+    final h = tester.getSize(find.byKey(const ValueKey('tooth_0'))).height;
+    // ignore: avoid_print
+    print('TOOTH360 slot ${w.toStringAsFixed(1)} x ${h.toStringAsFixed(1)}');
+    expect(w, greaterThan(14));
+    await expectLater(find.byType(CrocGameScreen),
+        matchesGoldenFile('goldens/croc_play_4p_360.png'));
+    await end(tester);
+  });
 
   testWidgets('chomp: upper jaw closes over the teeth, golden', (tester) async {
     await toPlaying(tester);
