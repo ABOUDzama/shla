@@ -126,4 +126,21 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(milliseconds: 1));
   });
+
+  testWidgets('small 360x640 screen: picker and table render without overflow', (tester) async {
+    await open(tester);
+    tester.view.physicalSize = const Size(360, 640);
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.tap(find.byKey(const ValueKey('hockey_one')));
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(tester.takeException(), isNull);
+    final rect = tester.getRect(find.byKey(const ValueKey('hockey_table')));
+    expect(rect.height, greaterThan(300));
+    expect(rect.bottom, lessThanOrEqualTo(640));
+    await capture(tester, 'small360_air_hockey');
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(milliseconds: 1));
+  });
 }
