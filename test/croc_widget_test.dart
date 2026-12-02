@@ -80,13 +80,13 @@ void main() {
   testWidgets('chomp: upper jaw closes over the teeth, golden', (tester) async {
     await toPlaying(tester);
     final g0 = (tester.state(find.byType(CrocGameScreen)) as dynamic).debugGame;
-    final closedBefore = tester.getSize(find.byKey(const ValueKey('croc_upper_jaw'))).height;
+    final closedBefore = tester.getTopLeft(find.byKey(const ValueKey('croc_lower_jaw'))).dy;
     await tester.tap(find.byKey(ValueKey('tooth_${g0.soreTooth}')));
     for (var i = 0; i < 10; i++) {
       await tester.pump(const Duration(milliseconds: 80));
     }
-    final closedAfter = tester.getSize(find.byKey(const ValueKey('croc_upper_jaw'))).height;
-    expect(closedAfter, greaterThan(closedBefore));
+    final closedAfter = tester.getTopLeft(find.byKey(const ValueKey('croc_lower_jaw'))).dy;
+    expect(closedAfter, lessThan(closedBefore), reason: 'lower jaw rises to close');
     await expectLater(find.byType(CrocGameScreen),
         matchesGoldenFile('goldens/croc_chomp.png'));
     await tester.pump(const Duration(milliseconds: 1500));

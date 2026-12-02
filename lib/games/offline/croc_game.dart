@@ -322,7 +322,8 @@ class _CrocGameScreenState extends State<CrocGameScreen> {
   static const double _crocW = 360;
   static const double _crocH = 390;
   static const double _jawOpen = 150;
-  static const double _jawShut = 300;
+  /// How far the lower jaw rises to close the mouth.
+  static const double _jawRise = 146;
 
   Widget _crocHead() {
     return FittedBox(
@@ -333,32 +334,49 @@ class _CrocGameScreenState extends State<CrocGameScreen> {
         child: Stack(
           clipBehavior: Clip.none,
           children: [
-            Positioned(
-              left: 0,
-              right: 0,
-              top: 120,
-              height: _crocH - 120,
-              child: CustomPaint(painter: _CrocLowerPainter()),
-            ),
-            Positioned(
-              left: 30,
-              right: 30,
-              top: 300 - 64.0,
-              height: 64,
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  for (var t = 0; t < _game.toothCount; t++) _tooth(t),
-                ],
+            Positioned.fill(
+              child: ClipRect(
+                clipper: const _TopClip(140),
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                // Lower jaw (mouth interior, gum, chin) + teeth rise together
+                // to meet the upper jaw on a chomp.
+                AnimatedPositioned(
+                  duration: const Duration(milliseconds: 220),
+                  curve: Curves.easeIn,
+                  left: 0,
+                  right: 0,
+                  top: _chomping ? 120 - _jawRise : 120,
+                  height: _crocH - 120,
+                  child: CustomPaint(
+                    key: const ValueKey('croc_lower_jaw'),
+                    painter: _CrocLowerPainter(),
+                  ),
+                ),
+                AnimatedPositioned(
+                  duration: const Duration(milliseconds: 220),
+                  curve: Curves.easeIn,
+                  left: 30,
+                  right: 30,
+                  top: (_chomping ? 300 - _jawRise : 300) - 64.0,
+                  height: 64,
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      for (var t = 0; t < _game.toothCount; t++) _tooth(t),
+                    ],
+                  ),
+                ),
+                  ],
+                ),
               ),
             ),
-            AnimatedPositioned(
-              duration: const Duration(milliseconds: 220),
-              curve: Curves.easeIn,
+            Positioned(
               left: 0,
               right: 0,
               top: 0,
-              height: _chomping ? _jawShut : _jawOpen,
+              height: _jawOpen,
               child: CustomPaint(
                 key: const ValueKey('croc_upper_jaw'),
                 painter: _CrocUpperPainter(chomping: _chomping),
@@ -503,6 +521,17 @@ class _CrocGameScreenState extends State<CrocGameScreen> {
 }
 
 
+/// Clips everything above [top] (the lower jaw never shows above the head).
+class _TopClip extends CustomClipper<Rect> {
+  const _TopClip(this.top);
+  final double top;
+  @override
+  Rect getClip(Size size) =>
+      Rect.fromLTRB(-40, top, size.width + 40, size.height + 60);
+  @override
+  bool shouldReclip(covariant _TopClip old) => old.top != top;
+}
+
 const Color _crocLight = Color(0xFF7BE495);
 const Color _crocMid = Color(0xFF3DBB6E);
 const Color _crocShade = Color(0xFF248A52);
@@ -566,13 +595,26 @@ class _CrocUpperPainter extends CustomPainter {
       canvas.drawCircle(c, 26, Paint()..color = Colors.white);
       canvas.drawCircle(
           c, 26, Paint()..color = _crocLine..style = PaintingStyle.stroke..strokeWidth = 3);
-      final pupil = c + Offset(chomping ? 0 : 3, chomping ? 3 : 2);
+      final pupil = c + Offset(chomping ? 0 : 3, chomping ? 6 : 2);
       canvas.drawOval(
           Rect.fromCenter(
-              center: pupil, width: chomping ? 22 : 15, height: chomping ? 22 : 24),
+              center: pupil, width: chomping ? 22 : 15, height: chomping ? 18 : 24),
           Paint()..color = FlatColors.ink);
-      canvas.drawCircle(pupil + const Offset(-4, -6), 4.5,
+      canvas.drawCircle(pupil + const Offset(-4, -5), 4.5,
           Paint()..color = Colors.white);
+      if (chomping) {
+        // squeezed eyelid: green lid over the top half of the eye
+        final lid = Path()
+          ..moveTo(c.dx - 26, c.dy - 6)
+          ..arcTo(Rect.fromCircle(center: c, radius: 26), pi, pi, false)
+          ..close();
+        canvas.save();
+        canvas.clipPath(Path()..addOval(Rect.fromCircle(center: c, radius: 26)));
+        canvas.drawPath(lid, Paint()..color = const Color(0xFF58D17F));
+        canvas.drawLine(Offset(c.dx - 26, c.dy - 6), Offset(c.dx + 26, c.dy - 6),
+            Paint()..color = _crocLine..strokeWidth = 4..strokeCap = StrokeCap.round);
+        canvas.restore();
+      }
     }
 
     // nostrils
