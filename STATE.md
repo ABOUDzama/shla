@@ -185,3 +185,10 @@ HEAD: 55ef081 pushed to origin/main (GitHub push authorized by user WhatsApp 23:
 
 ## Batch 32 (2026-12-02): croc teeth grow with seats - LOCAL ONLY
 - User yes (via Main 13:18). CrocGame.teethFor(seats): 1-2 -> 10, 3 -> 14, 4 -> 18 (seats include bots). SUPERSEDED same day: user disliked two rows, so ALL teeth are ONE row squeezed in (18 teeth = 17.6px-wide x 64px-tall tap slot at 360px, ~16px visible tooth). Tests: logic teethFor + per-N widget goldens croc_play_{1..4}p (count, all teeth tappable width>24), existing sore-tooth test updated to 14.
+
+## 2026-12-02 widgets (local only, not pushed)
+- 5 home-screen widgets: StreakWidgetProvider (time-of-day scene + streak + today progress), PlayNow (featured game/day), Board (all-time top3), Cup (progress + leader), Dice (random game). Kotlin + XML in android/, data via HomeWidgets.sync (home_widget 0.7.0). Deep links shla://random, shla://play?game=N handled in main.dart.
+- StreakService: played-days set + today counter, goal 3/day, hooked into ResultsService.recordWin. 7 unit tests.
+- Mockup: test/widget_mockup_test.dart renders 3-panel composite (5th widget = نرد الشلة per user pick); /downloads/widgets_mockup_v5.png.
+- Verified: compileDebugKotlin BUILD SUCCESSFUL (JDK17 at ~/sdk/jdk17, bumped ~/.gradle jvmargs), consumer suite 53 green. No device: widget behavior on a real launcher unverified.
+- HEAD 5f5850f local only. Gates: push needs fresh ارفع; APK needs ودي.
