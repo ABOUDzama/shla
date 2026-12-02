@@ -13,6 +13,7 @@ dependencies:
   vibration: ^2.0.0
   audioplayers: ^6.1.0
   shared_preferences: ^2.2.2
+  home_widget: ^0.7.0
   google_fonts: ^6.1.0
   flutter_animate: ^4.5.0
   http: ^1.6.0
@@ -67,5 +68,6 @@ flutter:
     - assets/aireal/
     - assets/avatars/
     - assets/avatars_2d/
+    - assets/widgets/
     - assets/sounds/
     - google_fonts/

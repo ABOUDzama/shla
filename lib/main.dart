@@ -10,9 +10,16 @@ import 'dart:async';
 import 'services/online_data_service.dart';
 import 'services/supabase_service.dart';
 import 'services/pool_deck.dart';
+import 'services/game_registry.dart';
+import 'services/home_widgets.dart';
+import 'package:home_widget/home_widget.dart';
+import 'dart:math';
 
 final GlobalKey<ScaffoldMessengerState> scaffoldMessengerKey =
     GlobalKey<ScaffoldMessengerState>();
+
+/// Navigation target for home-screen widget taps (shla://random, shla://play).
+final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -33,6 +40,9 @@ void main() async {
   // Start syncing game data in the background (no await to not block startup)
   OnlineDataService.syncData();
 
+  // Push streak/board/cup data to the home-screen widgets.
+  unawaited(HomeWidgets.sync());
+
   runApp(const MyApp());
 }
 
@@ -45,18 +55,43 @@ class MyApp extends StatefulWidget {
 
 class _MyAppState extends State<MyApp> {
   late StreamSubscription<List<ConnectivityResult>> _subscription;
+  StreamSubscription<Uri?>? _widgetSub;
   bool? _isOffline;
 
   @override
   void initState() {
     super.initState();
     _subscription = Connectivity().onConnectivityChanged.listen(_updateConnectionStatus);
+    // Home-screen widget taps arrive as shla:// URIs (see HomeWidgets).
+    HomeWidget.initiallyLaunchedFromHomeWidget().then(_handleWidgetUri);
+    _widgetSub = HomeWidget.widgetClicked.listen(_handleWidgetUri);
   }
 
   @override
   void dispose() {
     _subscription.cancel();
+    _widgetSub?.cancel();
     super.dispose();
+  }
+
+  void _handleWidgetUri(Uri? uri) {
+    if (uri == null) return;
+    if (uri.host == 'random') {
+      // نرد الشلة: open a random game.
+      final g = GameRegistry
+          .games[Random().nextInt(GameRegistry.games.length)];
+      navigatorKey.currentState
+          ?.push(MaterialPageRoute(builder: (_) => g.screen));
+    } else if (uri.host == 'play') {
+      // العب دلوقتي: the featured game of the day.
+      final i = int.tryParse(uri.queryParameters['game'] ?? '');
+      if (i != null && i >= 0 && i < GameRegistry.games.length) {
+        final g = GameRegistry.games[i];
+        navigatorKey.currentState
+            ?.push(MaterialPageRoute(builder: (_) => g.screen));
+      }
+    }
+    // Other hosts (streak/board/cup) just open the app.
   }
 
   void _updateConnectionStatus(List<ConnectivityResult> result) {
@@ -106,6 +141,7 @@ class _MyAppState extends State<MyApp> {
   Widget build(BuildContext context) {
     return MaterialApp(
       scaffoldMessengerKey: scaffoldMessengerKey,
+      navigatorKey: navigatorKey,
       debugShowCheckedModeBanner: false,
       title: 'شِلَّة',
       // Global emoji fallback: explicit TextStyles (e.g. raw GoogleFonts.cairo

@@ -1,6 +1,10 @@
+import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import 'home_widgets.dart';
+import 'streak_service.dart';
 
 /// The exact label recorded when bots win a match. CupService counts these
 /// rounds with no points; the leaderboard skips the label.
@@ -137,6 +141,10 @@ class ResultsService extends ChangeNotifier {
       debugPrint('ResultsService.record failed: $e');
       return false;
     }
+    // Streak + home-screen widgets follow every finished round.
+    unawaited(StreakService.instance
+        .recordRound(DateTime.fromMillisecondsSinceEpoch(t)));
+    unawaited(HomeWidgets.sync());
     notifyListeners();
     return true;
   }
