@@ -78,6 +78,7 @@ import '../games/offline/orbit_game.dart';
 import '../games/offline/koala_game.dart';
 import '../games/offline/ludo_game.dart';
 import '../games/offline/rhythm_game.dart';
+import '../games/offline/air_hockey_game.dart';
 import '../games/offline/who_said_game.dart';
 import '../games/offline/heads_up_game.dart';
 import '../games/offline/psych_game.dart';
@@ -496,6 +497,15 @@ class GameRegistry {
       icon: Icons.music_note,
       color: FunkyColors.violet,
       screen: const RhythmGame(),
+      arcade1234: true,
+    ),
+    GameModel(
+      title: 'هوكي الشلة',
+      description:
+          'اسحب المضرب واضرب القرص في جون الخصم! لاعبين وش في وش أو ضد بوت.. أول واحد يسجّل ٥ يكسب',
+      icon: Icons.sports_hockey,
+      color: FunkyColors.sky,
+      screen: const AirHockeyGame(),
       arcade1234: true,
     ),
     GameModel(

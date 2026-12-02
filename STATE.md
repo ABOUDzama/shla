@@ -176,3 +176,6 @@ HEAD: 55ef081 pushed to origin/main (GitHub push authorized by user WhatsApp 23:
 ## Batch 29b — bigger bottom-nav cards (2026-11-26)
 - User ask: bigger nav buttons. Cards 58→76px tall, emoji 18→24, label 12→14, radius 18→20; floating container side padding 24→14, gaps 10→8. Bottom clearances grew with the taller bar: games feed 130→150, online tab 105→127, شلتي 110→132, الترتيب 130→150, ١٢٣٤ 110→132, الكأس 130→150.
 - Goldens regenerated (nav-strip diffs; home_screen_new_games shifted from the larger bottom inset), 360px readability verified; golden_home/leaderboard/cup/shellty/verification suites green.
+
+## Batch 30 (2026-12-02): هوكي الشلة (air hockey) - LOCAL ONLY, not pushed
+- New 1-2 player game (JindoBlu official roster names Air hockey): drag your mallet in your half, first to 5 or higher score at 150s. 1 human = bot on the top seat. lib/games/offline/air_hockey_{logic,game}.dart, 6 logic + 3 widget tests green, cover assets/covers/air_hockey.png (generated, same eight-friend cast). Registry 91 games. Goldens cup_setup + home_arcade_full refreshed (new card). Physics numbers and bot are my tuning; no real-device feel test.
