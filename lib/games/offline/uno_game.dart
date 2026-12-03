@@ -4,6 +4,7 @@ import '../../services/audio_service.dart';
 import '../../services/player_names.dart';
 import '../../theme/flat_theme.dart';
 import '../../widgets/game_intro_widget.dart';
+import '../../widgets/game_table_surface.dart';
 import '../../widgets/offline_game_scaffold.dart';
 import '../../widgets/victory_friends.dart';
 import 'uno_logic.dart';
@@ -227,69 +228,70 @@ class _UnoGameState extends State<UnoGame> {
         const SizedBox(height: 4),
         Text('دور ${_players[_game.turn - 1]}', style: _t(15, w: FontWeight.w900)),
         const SizedBox(height: 6),
-        // The table: one panel holding the other player's hand and the two piles,
-        // hugging its content and sitting just above the hand area, so the space
-        // left over is a single gap under the header instead of a void mid-screen.
+        // The table fills the room between the header and the hand, the same
+        // warm surface the board games use, with the opponent's hand and the
+        // two piles centred inside it.
         Expanded(
-          child: Align(
-            alignment: Alignment.bottomCenter,
-            child: Container(
-              margin: const EdgeInsets.fromLTRB(16, 6, 16, 12),
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-              decoration: BoxDecoration(
-                color: FlatColors.tileWhite,
-                borderRadius: BorderRadius.circular(24),
-                border: Border.all(color: FlatColors.border, width: 2),
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  _opponentHand(),
-                  const SizedBox(height: 18),
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Column(
-                        children: [
-                          _card(_game.top, width: 84, height: 120),
-                          const SizedBox(height: 4),
-                          Text('على الأرض',
-                              style: _t(11,
-                                  color: FlatColors.ink.withValues(alpha: 0.6))),
-                        ],
-                      ),
-                      const SizedBox(width: 22),
-                      Column(
-                        children: [
-                          GestureDetector(
-                            onTap: _draw,
-                            child: Container(
-                              width: 84,
-                              height: 120,
-                              decoration: BoxDecoration(
-                                color: FlatColors.ink,
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              child: Center(
-                                child: Text('اسحب\n${_game.cardsLeft}',
-                                    textAlign: TextAlign.center,
-                                    style: _t(14,
-                                        w: FontWeight.w900, color: Colors.white)),
+          child: GameTableSurface(
+            margin: const EdgeInsets.fromLTRB(14, 4, 14, 10),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+            child: LayoutBuilder(builder: (context, c) {
+              final cardW = (c.maxWidth * 0.29).clamp(70.0, 130.0);
+              final cardH = cardW * 1.42;
+              return Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    _opponentHand(),
+                    const SizedBox(height: 24),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Column(
+                          children: [
+                            _card(_game.top, width: cardW, height: cardH),
+                            const SizedBox(height: 6),
+                            Text('على الأرض',
+                                style: _t(12,
+                                    color:
+                                        FlatColors.ink.withValues(alpha: 0.6))),
+                          ],
+                        ),
+                        const SizedBox(width: 28),
+                        Column(
+                          children: [
+                            GestureDetector(
+                              onTap: _draw,
+                              child: Container(
+                                width: cardW,
+                                height: cardH,
+                                decoration: BoxDecoration(
+                                  color: FlatColors.ink,
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: Center(
+                                  child: Text('اسحب\n${_game.cardsLeft}',
+                                      textAlign: TextAlign.center,
+                                      style: _t(16,
+                                          w: FontWeight.w900,
+                                          color: Colors.white)),
+                                ),
                               ),
                             ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text('المخزن',
-                              style: _t(11,
-                                  color: FlatColors.ink.withValues(alpha: 0.6))),
-                        ],
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
+                            const SizedBox(height: 6),
+                            Text('المخزن',
+                                style: _t(12,
+                                    color:
+                                        FlatColors.ink.withValues(alpha: 0.6))),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              );
+            }),
           ),
         ),
         if (_msg.isNotEmpty) ...[

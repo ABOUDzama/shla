@@ -245,81 +245,99 @@ class _HangmanGameState extends State<HangmanGame> {
 
   Widget _guess() {
     final engine = _engine!;
-    return Center(
-      child: SingleChildScrollView(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
+    return LayoutBuilder(builder: (context, c) {
+      // The whole guess screen fills the height: hearts at the top, the gallows
+      // sized to the room left, the word in the middle and the keyboard filling
+      // the width at the bottom. No band of empty background anywhere.
+      const pad = 16.0;
+      const gap = 6.0;
+      final usableW = c.maxWidth - pad * 2;
+      final keySize = ((usableW - gap * 5) / 6).clamp(36.0, 62.0);
+      final gallowsH =
+          ((c.maxHeight - 330) * 0.62).clamp(150.0, 320.0);
+      final gallowsW = (gallowsH * 1.15).clamp(0.0, usableW);
+      return SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(pad, 10, pad, 10),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: c.maxHeight - 20),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
-              Text(engine.heartsLeft.toString(),
-                  style: _t(20, w: FontWeight.w900)),
-              const SizedBox(width: 6),
-              for (var i = 0; i < engine.maxWrong; i++)
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 2),
-                  child: Icon(
-                    i < engine.heartsLeft
-                        ? Icons.favorite_rounded
-                        : Icons.favorite_border_rounded,
-                    size: 18,
-                    color: i < engine.heartsLeft
-                        ? const Color(0xFFE5484D)
-                        : FlatColors.ink.withValues(alpha: 0.25),
-                  ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(engine.heartsLeft.toString(),
+                      style: _t(22, w: FontWeight.w900)),
+                  const SizedBox(width: 8),
+                  for (var i = 0; i < engine.maxWrong; i++)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 2),
+                      child: Icon(
+                        i < engine.heartsLeft
+                            ? Icons.favorite_rounded
+                            : Icons.favorite_border_rounded,
+                        size: 22,
+                        color: i < engine.heartsLeft
+                            ? const Color(0xFFE5484D)
+                            : FlatColors.ink.withValues(alpha: 0.25),
+                      ),
+                    ),
+                ],
+              ),
+              SizedBox(
+                height: gallowsH,
+                width: gallowsW,
+                child: CustomPaint(
+                  painter: _GallowsPainter(wrong: engine.wrongCount),
+                  size: Size(gallowsW, gallowsH),
                 ),
+              ),
+              Column(
+                children: [
+                  if (_picked != null)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 6),
+                      child: Text('التصنيف: ${_picked!.category}',
+                          style: _t(13,
+                              color: FlatColors.ink.withValues(alpha: 0.55))),
+                    ),
+                  Text(
+                    engine.masked,
+                    textDirection: TextDirection.rtl,
+                    textAlign: TextAlign.center,
+                    style: _t(34, w: FontWeight.w900),
+                  ),
+                  if (engine.wrongLetters.isNotEmpty) ...[
+                    const SizedBox(height: 8),
+                    Text('غلط: ${engine.wrongLetters.join(' ')}',
+                        textDirection: TextDirection.rtl,
+                        textAlign: TextAlign.center,
+                        style: _t(15, color: const Color(0xFFD93025))),
+                  ],
+                ],
+              ),
+              Wrap(
+                spacing: gap,
+                runSpacing: gap,
+                alignment: WrapAlignment.center,
+                children: [
+                  for (final letter in HangmanEngine.letters)
+                    _key(letter, engine, keySize),
+                ],
+              ),
             ],
           ),
-          const SizedBox(height: 10),
-          SizedBox(
-            height: 150,
-            child: CustomPaint(
-              painter: _GallowsPainter(wrong: engine.wrongCount),
-              size: const Size(160, 150),
-            ),
-          ),
-          if (_picked != null)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 6),
-              child: Text('التصنيف: ${_picked!.category}',
-                  style: _t(12, color: FlatColors.ink.withValues(alpha: 0.55))),
-            ),
-          const SizedBox(height: 12),
-          Text(
-            engine.masked,
-            textDirection: TextDirection.rtl,
-            textAlign: TextAlign.center,
-            style: _t(30, w: FontWeight.w900),
-          ),
-          if (engine.wrongLetters.isNotEmpty) ...[
-            const SizedBox(height: 6),
-            Text('غلط: ${engine.wrongLetters.join(' ')}',
-                textDirection: TextDirection.rtl,
-                style: _t(13, color: const Color(0xFFD93025))),
-          ],
-          const SizedBox(height: 16),
-          Wrap(
-            spacing: 6,
-            runSpacing: 6,
-            alignment: WrapAlignment.center,
-            children: [
-              for (final letter in HangmanEngine.letters)
-                _key(letter, engine),
-            ],
-          ),
-        ],
         ),
-      ),
-    );
+      );
+    });
   }
 
-  Widget _key(String letter, HangmanEngine engine) {
+  Widget _key(String letter, HangmanEngine engine, double size) {
     final used = engine.alreadyGuessed(letter);
     final right = used && engine.word.contains(letter);
     return SizedBox(
-      width: 40,
-      height: 40,
+      width: size,
+      height: size,
       child: OutlinedButton(
         onPressed: used ? null : () => _guessLetter(letter),
         style: OutlinedButton.styleFrom(
@@ -333,7 +351,7 @@ class _HangmanGameState extends State<HangmanGame> {
           shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(12)),
         ),
-        child: Text(letter, style: _t(17, w: FontWeight.w900)),
+        child: Text(letter, style: _t(size * 0.42, w: FontWeight.w900)),
       ),
     );
   }
