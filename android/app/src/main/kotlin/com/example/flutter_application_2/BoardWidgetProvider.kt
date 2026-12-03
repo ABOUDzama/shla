@@ -23,8 +23,10 @@ class BoardWidgetProvider : HomeWidgetProvider() {
       appWidgetIds: IntArray,
       widgetData: SharedPreferences
   ) {
+    val anyNames = (0..2).any { !widgetData.getString("board_name_$it", null).isNullOrEmpty() }
     for (widgetId in appWidgetIds) {
       val views = RemoteViews(context.packageName, R.layout.widget_board)
+      views.setViewVisibility(R.id.board_empty, if (anyNames) View.GONE else View.VISIBLE)
       for (i in 0..2) {
         val name = widgetData.getString("board_name_$i", null).orEmpty()
         if (name.isEmpty()) {

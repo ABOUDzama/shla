@@ -36,7 +36,8 @@ class StreakWidgetProvider : HomeWidgetProvider() {
       hour in 17..21 -> "السلسلة هتقع! جولة واحدة تنقذها"
       else -> "لسه فاضل وقت.. جولة قبل النوم؟"
     }
-    val chip = if (done) "اليوم خلص ✅   🔥 $streak" else "اليوم $count/$goal جولات   🔥 $streak"
+    val flame = if (streak > 0) "   🔥 $streak" else ""
+    val chip = if (done) "اليوم خلص ✅$flame" else "اليوم $count/$goal جولات$flame"
 
     for (widgetId in appWidgetIds) {
       val views = RemoteViews(context.packageName, R.layout.widget_streak)
