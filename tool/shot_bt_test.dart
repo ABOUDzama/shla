@@ -82,16 +82,16 @@ void main() {
       await tester.pump(const Duration(milliseconds: 120));
     }
     // The permission check runs async; let it settle before capturing.
-    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 200)));
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 700)));
     await tester.pump();
     await tester.runAsync(() async {
       final boundary = boundaryKey.currentContext!.findRenderObject()!
           as RenderRepaintBoundary;
       final image = await boundary.toImage(pixelRatio: 1.0);
       final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
-      File('/downloads/bt_entry.png').writeAsBytesSync(bytes!.buffer.asUint8List());
+      File('/downloads/bt_entry3.png').writeAsBytesSync(bytes!.buffer.asUint8List());
     });
-    debugPrint('SHOT /downloads/bt_entry.png');
+    debugPrint('SHOT /downloads/bt_entry3.png');
     await tester.pumpWidget(const SizedBox.shrink());
   });
 }

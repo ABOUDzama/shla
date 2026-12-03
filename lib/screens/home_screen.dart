@@ -356,19 +356,19 @@ class _HomeScreenState extends State<HomeScreen> {
       },
       destinations: const <ShlaNavDestination>[
         ShlaNavDestination(
-            index: 0, label: 'الألعاب', emoji: '🎮', color: Color(0xFFFF8A5C)),
+        index: 0, label: 'الألعاب', icon: Icons.sports_esports_rounded),
         ShlaNavDestination(
-            index: 5, label: 'أونلاين', emoji: '🌐', color: Color(0xFF4D8DFF)),
+        index: 5, label: 'أونلاين', icon: Icons.public_rounded),
         ShlaNavDestination(
-            index: 6, label: 'بلوتوث', emoji: '📶', color: Color(0xFF2BB8D9)),
+        index: 6, label: 'بلوتوث', icon: Icons.bluetooth_rounded),
         ShlaNavDestination(
-            index: 1, label: 'شلتي', emoji: '👥', color: Color(0xFF35C99E)),
+        index: 1, label: 'شلتي', icon: Icons.groups_rounded),
         ShlaNavDestination(
-            index: 2, label: '1234', emoji: '⚡', color: Color(0xFFFFC233)),
+        index: 2, label: '1234', icon: Icons.bolt_rounded),
         ShlaNavDestination(
-            index: 4, label: 'الكأس', emoji: '🏆', color: Color(0xFFFF6FA5)),
+        index: 4, label: 'الكأس', icon: Icons.emoji_events_rounded),
         ShlaNavDestination(
-            index: 3, label: 'الترتيب', emoji: '🥇', color: Color(0xFF8B7CFF)),
+        index: 3, label: 'الترتيب', icon: Icons.leaderboard_rounded),
       ],
     );
   }

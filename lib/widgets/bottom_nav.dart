@@ -7,90 +7,89 @@ class ShlaNavDestination {
   const ShlaNavDestination({
     required this.index,
     required this.label,
-    required this.emoji,
-    required this.color,
+    required this.icon,
+    this.activeIcon,
   });
 
   /// The tab index this destination selects.
   final int index;
   final String label;
-  final String emoji;
-  final Color color;
+  final IconData icon;
+  final IconData? activeIcon;
 }
 
-/// The app's bottom navigation: one chunky colour card per destination, in the
-/// same visual language as the game tiles (bright colour + white label pill),
-/// with no enclosing bar.
-///
-/// The bar is built from a list so the number of destinations is a data
-/// question, not a layout one. Up to eight cards share the row: the gap and the
-/// label size step down as the count grows, labels shrink to fit their card, and
-/// the whole row sits above the gesture bar via the bottom safe-area inset.
+/// The app's bottom navigation: a flat bar on the app surface, drawn icons and
+/// short labels, one accent colour. The selected tab carries the accent through
+/// a filled pill behind a heavier icon and a bold label.
 class ShlaBottomNav extends StatelessWidget {
   const ShlaBottomNav({
     super.key,
     required this.destinations,
     required this.current,
     required this.onSelect,
-    this.height = 76,
+    this.dark = false,
   });
+
+  static const Color accent = Color(0xFF6C5CE7);
 
   final List<ShlaNavDestination> destinations;
   final int current;
   final ValueChanged<int> onSelect;
-  final double height;
+  final bool dark;
 
   @override
   Widget build(BuildContext context) {
-    final count = destinations.length;
-    final gap = count >= 7 ? 5.0 : 8.0;
-    final labelSize = count >= 7 ? 11.0 : 14.0;
-    final emojiSize = count >= 7 ? 20.0 : 24.0;
     final inset = MediaQuery.of(context).viewPadding.bottom;
+    final surface = dark ? const Color(0xFF1F1A2E) : Colors.white;
+    final line = dark ? const Color(0xFF3A3352) : FlatColors.border;
+    final idle = dark ? const Color(0xFFB5AECB) : const Color(0xFF7A7090);
+    final pill = dark ? const Color(0xFF3B3366) : const Color(0xFFEAE6FF);
+    final on = dark ? const Color(0xFFB9AEFF) : accent;
     return Container(
-      color: FlatColors.bg,
-      padding: EdgeInsets.fromLTRB(12, 8, 12, 10 + inset),
+      decoration: BoxDecoration(
+        color: surface,
+        border: Border(top: BorderSide(color: line, width: 1.5)),
+      ),
+      padding: EdgeInsets.fromLTRB(4, 8, 4, 8 + inset),
       child: Row(
         children: <Widget>[
-          for (var i = 0; i < count; i++) ...<Widget>[
-            if (i > 0) SizedBox(width: gap),
+          for (final d in destinations)
             Expanded(
-              child: _NavCard(
-                destination: destinations[i],
-                active: destinations[i].index == current,
-                height: height,
-                labelSize: labelSize,
-                emojiSize: emojiSize,
-                onTap: () => onSelect(destinations[i].index),
+              child: _NavItem(
+                destination: d,
+                active: d.index == current,
+                onColor: on,
+                idleColor: idle,
+                pillColor: pill,
+                onTap: () => onSelect(d.index),
               ),
             ),
-          ],
         ],
       ),
     );
   }
 }
 
-class _NavCard extends StatelessWidget {
-  const _NavCard({
+class _NavItem extends StatelessWidget {
+  const _NavItem({
     required this.destination,
     required this.active,
-    required this.height,
-    required this.labelSize,
-    required this.emojiSize,
+    required this.onColor,
+    required this.idleColor,
+    required this.pillColor,
     required this.onTap,
   });
 
   final ShlaNavDestination destination;
   final bool active;
-  final double height;
-  final double labelSize;
-  final double emojiSize;
+  final Color onColor;
+  final Color idleColor;
+  final Color pillColor;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final color = destination.color;
+    final color = active ? onColor : idleColor;
     return Semantics(
       selected: active,
       button: true,
@@ -98,67 +97,45 @@ class _NavCard extends StatelessWidget {
       child: GestureDetector(
         onTap: onTap,
         behavior: HitTestBehavior.opaque,
-        child: AnimatedScale(
-          duration: const Duration(milliseconds: 200),
-          scale: active ? 1.0 : 0.93,
-          child: Container(
-            height: height,
-            decoration: BoxDecoration(
-              color: active ? color : Color.lerp(color, Colors.white, 0.25),
-              borderRadius: BorderRadius.circular(18),
-              border: active ? Border.all(color: Colors.white, width: 3) : null,
-              boxShadow: <BoxShadow>[
-                BoxShadow(
-                  color: color.withValues(alpha: active ? 0.45 : 0.22),
-                  blurRadius: active ? 14 : 6,
-                  offset: const Offset(0, 5),
+        child: SizedBox(
+          height: 56,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: <Widget>[
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 180),
+                width: 52,
+                height: 30,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: active ? pillColor : Colors.transparent,
+                  borderRadius: BorderRadius.circular(15),
                 ),
-              ],
-            ),
-            padding: const EdgeInsets.symmetric(horizontal: 3),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: <Widget>[
-                Text(
-                  destination.emoji,
-                  style: TextStyle(fontSize: emojiSize)
-                      .copyWith(fontFamilyFallback: const <String>[
-                    'Noto Color Emoji',
-                  ]),
+                child: Icon(
+                  active
+                      ? (destination.activeIcon ?? destination.icon)
+                      : destination.icon,
+                  size: 24,
+                  color: color,
                 ),
-                const SizedBox(height: 3),
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(
-                      destination.label,
-                      maxLines: 1,
-                      softWrap: false,
-                      style: FlatDecor.title(size: labelSize),
-                    ),
+              ),
+              const SizedBox(height: 2),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  destination.label,
+                  maxLines: 1,
+                  softWrap: false,
+                  style: TextStyle(
+                    fontFamily: 'Cairo',
+                    fontSize: 11,
+                    height: 1.2,
+                    fontWeight: active ? FontWeight.w800 : FontWeight.w600,
+                    color: color,
                   ),
                 ),
-                // The current tab gets a dot under the label as well as the
-                // bright fill, so it reads at a glance.
-                const SizedBox(height: 3),
-                Container(
-                  width: 5,
-                  height: 5,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: active
-                        ? Colors.white
-                        : Colors.white.withValues(alpha: 0.0),
-                  ),
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),

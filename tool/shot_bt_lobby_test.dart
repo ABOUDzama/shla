@@ -129,10 +129,10 @@ void main() {
           hostKey.currentContext!.findRenderObject()! as RenderRepaintBoundary;
       final image = await boundary.toImage(pixelRatio: 1.0);
       final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
-      File('/downloads/bt_lobby.png')
+      File('/downloads/bt_lobby3.png')
           .writeAsBytesSync(bytes!.buffer.asUint8List());
     });
-    debugPrint('SHOT /downloads/bt_lobby.png');
+    debugPrint('SHOT /downloads/bt_lobby3.png');
     await tester.pumpWidget(const SizedBox.shrink());
   });
 }
