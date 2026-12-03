@@ -172,7 +172,7 @@ void main() {
     // games -> شلتي inline
     await tester.tap(find.text('شلتي'));
     await tester.pump(const Duration(milliseconds: 400));
-    expect(find.text('شلتي'), findsOneWidget);
+    expect(find.text('شلتي'), findsNWidgets(2), reason: 'screen title + footer label');
     expect(find.byIcon(Icons.arrow_forward_rounded), findsNothing,
         reason: 'embedded tab has no back arrow');
     expect(find.text('الألعاب'), findsOneWidget,
