@@ -123,6 +123,16 @@ class _DominoGameState extends State<DominoGame> {
     );
   }
 
+  /// A short chain gets big tiles so the board looks played on, not empty.
+  double get _chainTileWidth {
+    final n = _game.chain.length;
+    if (n == 0) return 84;
+    if (n <= 3) return 104;
+    if (n <= 6) return 84;
+    if (n <= 10) return 66;
+    return 52;
+  }
+
   Widget _board() {
     final hand = _game.handOf(_game.turn);
     final canPlay = _game.hasPlay(_game.turn);
@@ -168,8 +178,8 @@ class _DominoGameState extends State<DominoGame> {
                           _DominoTileView(
                             tile: _game.chain[i],
                             end: i == 0 || i == _game.chain.length - 1,
-                            width: 54,
-                            height: 27,
+                            width: _chainTileWidth,
+                            height: _chainTileWidth / 2,
                           ),
                       ],
                       ),
