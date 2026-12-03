@@ -216,7 +216,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           Align(
                             alignment: Alignment.centerRight,
                             child: Text(
-                              'كل الألعاب 🎮',
+                              'كل الألعاب',
                               style: FlatDecor.title(size: 18),
                             ),
                           ),
@@ -280,8 +280,8 @@ class _HomeScreenState extends State<HomeScreen> {
               Text('شِلَّة', style: FlatDecor.title(size: 28)),
               Text(
                 SettingsService.userName.isEmpty
-                    ? 'اختاروا لعبتكم وشعّلوا الدنيا 🎉'
-                    : 'أهلاً يا ${SettingsService.userName} 👋',
+                    ? 'اختاروا لعبتكم وشعّلوا الدنيا'
+                    : 'أهلاً يا ${SettingsService.userName}',
                 style: FlatDecor.body(size: 12.5),
               ),
             ],

@@ -218,7 +218,7 @@ class _ArcadeSectionScreenState extends State<ArcadeSectionScreen> {
           SliverToBoxAdapter(
             child: Center(
               child: Text(
-                'اختار اللعبة، وبعدين حددوا عدد اللاعبين جواها 🎮',
+                'اختار اللعبة، وبعدين حددوا عدد اللاعبين جواها',
                 style: GoogleFonts.cairo(
                   fontSize: 13,
                   color: FlatColors.ink.withValues(alpha: 0.75),
@@ -437,10 +437,10 @@ class _CupBanner extends StatelessWidget {
         final running = cup.active && !cup.finished;
         final done = cup.active && cup.finished;
         final label = running
-            ? 'الكأس شغال: الجولة ${cup.roundNumber} من ${cup.rounds} — كمّل 🏆'
+            ? 'الكأس شغال: الجولة ${cup.roundNumber} من ${cup.rounds} — كمّل'
             : done
-                ? 'الكأس خلص! شوف البطل 🏆'
-                : 'كأس الشلة 🏆';
+                ? 'الكأس خلص! شوف البطل'
+                : 'كأس الشلة';
         final sub = running
             ? 'ارجع كمّل البطولة من حيث وقفت'
             : done

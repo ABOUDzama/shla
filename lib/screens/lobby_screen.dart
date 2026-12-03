@@ -64,7 +64,7 @@ class _LobbyScreenState extends State<LobbyScreen>
     if (roomCode == null) {
       debugPrint('WebRTC: ERROR - Received room_created but roomCode is null');
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('⚠️ فشل في إنشاء الغرفة، حاول مرة أخرى')),
+        const SnackBar(content: Text('فشل في إنشاء الغرفة، حاول مرة أخرى')),
       );
       return;
     }
@@ -193,7 +193,7 @@ class _LobbyScreenState extends State<LobbyScreen>
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            'برجاء إعداد اسمك في الملف الشخصي أولاً 👤',
+            'برجاء إعداد اسمك في الملف الشخصي أولاً',
             style: flatCairo(),
           ),
           backgroundColor: Colors.amber.shade900,
@@ -250,7 +250,7 @@ class _LobbyScreenState extends State<LobbyScreen>
         setState(() => _isLoading = false);
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('⚠️ تعذر الاتصال، تحقق من الإنترنت وأعد المحاولة'),
+            content: Text('تعذر الاتصال، تحقق من الإنترنت وأعد المحاولة'),
             backgroundColor: Colors.red,
             duration: Duration(seconds: 4),
           ),
@@ -322,7 +322,7 @@ class _LobbyScreenState extends State<LobbyScreen>
         setState(() => _isLoading = false);
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('⚠️ الغرفة غير موجودة أو تعذر الاتصال'),
+            content: Text('الغرفة غير موجودة أو تعذر الاتصال'),
             backgroundColor: Colors.red,
             duration: Duration(seconds: 4),
           ),
@@ -368,7 +368,7 @@ class _LobbyScreenState extends State<LobbyScreen>
                       ),
                     Expanded(
                       child: Text(
-                        'اللعب أونلاين 🎮',
+                        'اللعب أونلاين',
                         textAlign: TextAlign.center,
                         textDirection: TextDirection.rtl,
                         style: flatCairo(

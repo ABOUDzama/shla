@@ -172,7 +172,7 @@ void main() {
     // games -> شلتي inline
     await tester.tap(find.text('شلتي'));
     await tester.pump(const Duration(milliseconds: 400));
-    expect(find.text('شلتي 👥'), findsOneWidget);
+    expect(find.text('شلتي'), findsOneWidget);
     expect(find.byIcon(Icons.arrow_forward_rounded), findsNothing,
         reason: 'embedded tab has no back arrow');
     expect(find.text('الألعاب'), findsOneWidget,
@@ -184,7 +184,7 @@ void main() {
     await tester.tap(find.text('الألعاب'), warnIfMissed: false);
     await tester.pump(const Duration(milliseconds: 400));
     // ignore: avoid_print
-    print('DBG after back-tab: shellty=${find.text('شلتي 👥').evaluate().length} games=${find.textContaining('كل الألعاب').evaluate().length}');
+    print('DBG after back-tab: shellty=${find.text('شلتي').evaluate().length} games=${find.textContaining('كل الألعاب').evaluate().length}');
     expect(find.textContaining('كل الألعاب'), findsWidgets);
     // Games content is back; the old شلتي title element lingers in the
     // tree under fake-async (same route-teardown artifact), so the
@@ -210,7 +210,7 @@ void main() {
     await tester.tap(find.text('push'));
     await tester.pump(); // build the pushed route so its transition starts
     await tester.pump(const Duration(milliseconds: 600));
-    expect(find.text('شلتي 👥'), findsOneWidget);
+    expect(find.text('شلتي'), findsOneWidget);
     expect(find.byIcon(Icons.arrow_forward_rounded), findsOneWidget,
         reason: 'standalone push shows the back arrow');
     await tester.tap(find.byType(IconButton).first);

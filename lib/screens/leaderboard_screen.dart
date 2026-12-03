@@ -70,7 +70,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
       child: ListView(
         padding: EdgeInsets.fromLTRB(20, 12, 20, ShlaBottomNav.reserve(context) + 16),
         children: [
-          Center(child: Text('الترتيب 🏆', style: FlatDecor.title(size: 28))),
+          Center(child: Text('الترتيب', style: FlatDecor.title(size: 28))),
           Center(child: Text('مين بطل الشلة؟', style: FlatDecor.body(size: 13))),
           const SizedBox(height: 18),
           if (!_loaded)

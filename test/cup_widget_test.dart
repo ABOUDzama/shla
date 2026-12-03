@@ -117,9 +117,9 @@ void main() {
         () => Future.delayed(const Duration(milliseconds: 800)));
     await tester.pump(const Duration(milliseconds: 300));
 
-    expect(find.text('كأس الشلة 🏆'), findsOneWidget);
+    expect(find.text('كأس الشلة'), findsOneWidget);
     expect(find.text('عدد الجولات'), findsOneWidget);
-    expect(find.text('عشوائية 🎲'), findsOneWidget);
+    expect(find.text('عشوائية'), findsOneWidget);
 
     // Manual mode: the pick grid with covers, decoded, is the golden.
     await tester.tap(find.text('اختارها بنفسك'));
@@ -133,7 +133,7 @@ void main() {
         matchesGoldenFile('goldens/cup_setup.png'));
 
     // The start button sits at the bottom of a lazy ListView: scroll to it.
-    final startFinder = find.widgetWithText(ElevatedButton, 'ابدأ الكأس 🏆');
+    final startFinder = find.widgetWithText(ElevatedButton, 'ابدأ الكأس');
     await tester.dragUntilVisible(startFinder, find.byType(ListView),
         const Offset(0, -200));
     await tester.pump();
@@ -143,10 +143,10 @@ void main() {
     expect(startBtn2.onPressed, isNull);
 
     // Random mode enables it with no picks.
-    await tester.dragUntilVisible(find.text('عشوائية 🎲'), find.byType(ListView),
+    await tester.dragUntilVisible(find.text('عشوائية'), find.byType(ListView),
         const Offset(0, 200));
     await tester.pump();
-    await tester.tap(find.text('عشوائية 🎲'), warnIfMissed: false);
+    await tester.tap(find.text('عشوائية'), warnIfMissed: false);
     await tester.pump();
     await tester.dragUntilVisible(startFinder, find.byType(ListView),
         const Offset(0, -200));
@@ -161,7 +161,7 @@ void main() {
     await warmGoogleFonts(tester);
     await tester.pumpWidget(app(const ArcadeSectionScreen()));
     await tester.pump(const Duration(milliseconds: 300));
-    expect(find.text('كأس الشلة 🏆'), findsOneWidget);
+    expect(find.text('كأس الشلة'), findsOneWidget);
     expect(find.textContaining('بطولة جولات'), findsOneWidget);
 
     await CupService.instance
@@ -185,7 +185,7 @@ void main() {
     });
     expect(CupService.instance.finished, isTrue);
     await tester.pump();
-    expect(find.text('الكأس خلص! شوف البطل 🏆'), findsOneWidget);
+    expect(find.text('الكأس خلص! شوف البطل'), findsOneWidget);
   });
 
   testWidgets('cup screen: round card, win folds into standings, golden',
@@ -235,7 +235,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 600));
     await tester.pump();
     expect(find.text('الكأس خلص!'), findsOneWidget);
-    expect(find.text('بطل الكأس 👑'), findsOneWidget);
+    expect(find.text('بطل الكأس'), findsOneWidget);
     expect(find.text('لاعب 2'), findsWidgets);
     expect(find.text('2 نقاط من 2 جولات'), findsOneWidget);
 
@@ -258,7 +258,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
 
     // تم ends the cup; embedded as a home tab it must NOT pop the route.
-    await tester.tap(find.text('تم 🏆'));
+    await tester.tap(find.text('تم'));
     await tester.pump(const Duration(milliseconds: 300));
     expect(CupService.instance.active, isFalse);
     expect(find.byType(CupScreen), findsOneWidget);
@@ -278,6 +278,6 @@ void main() {
     await winRound(tester, CupService.botsLabel);
     expect(CupService.instance.finished, isTrue);
     await tester.pump(const Duration(milliseconds: 600));
-    expect(find.text('الكأس بلا بطل 🤖'), findsOneWidget);
+    expect(find.text('الكأس بلا بطل'), findsOneWidget);
   });
 }

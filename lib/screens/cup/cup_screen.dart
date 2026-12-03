@@ -97,7 +97,7 @@ class _CupScreenState extends State<CupScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text('الجولة مخلصتش 🤔',
+              Text('الجولة مخلصتش',
                   style: _t(18, w: FontWeight.w900)),
               const SizedBox(height: 6),
               Text(
@@ -196,7 +196,7 @@ class _CupScreenState extends State<CupScreen> {
                         MaterialPageRoute(
                             builder: (_) => const CupSetupScreen()),
                       ),
-                      child: Text('ابدأ كأس جديد 🏆',
+                      child: Text('ابدأ كأس جديد',
                           style: _t(15,
                               w: FontWeight.w900, c: Colors.white)),
                     ),
@@ -231,7 +231,7 @@ class _CupScreenState extends State<CupScreen> {
                   ],
                 ),
                 Center(
-                  child: Text('كأس الشلة 🏆',
+                  child: Text('كأس الشلة',
                       style: _t(26, w: FontWeight.w900)),
                 ),
                 Center(
@@ -342,7 +342,7 @@ class _CupScreenState extends State<CupScreen> {
       child: Column(
         children: [
           if (leaders.isEmpty) ...[
-            Text('الكأس بلا بطل 🤖',
+            Text('الكأس بلا بطل',
                 style: _t(22, w: FontWeight.w900)),
             const SizedBox(height: 6),
             Text(
@@ -354,7 +354,7 @@ class _CupScreenState extends State<CupScreen> {
             ),
           ] else ...[
             Text(
-              leaders.length == 1 ? 'بطل الكأس 👑' : 'أبطال الكأس 👑',
+              leaders.length == 1 ? 'بطل الكأس' : 'أبطال الكأس',
               style: _t(22, w: FontWeight.w900),
             ),
             const SizedBox(height: 8),
@@ -387,7 +387,7 @@ class _CupScreenState extends State<CupScreen> {
                 shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(14)),
               ),
-              child: Text('تم 🏆', style: _t(16, w: FontWeight.w900)),
+              child: Text('تم', style: _t(16, w: FontWeight.w900)),
             ),
           ),
         ],
@@ -415,7 +415,7 @@ class _CupScreenState extends State<CupScreen> {
               padding: const EdgeInsets.symmetric(vertical: 12),
               child: Center(
                 child: Text(
-                  'لسه مفيش نقاط — أول جولة هي اللي هتحسم 🔥',
+                  'لسه مفيش نقاط — أول جولة هي اللي هتحسم',
                   style: _t(12, w: FontWeight.w700)
                       .copyWith(color: FlatColors.ink.withValues(alpha: 0.65)),
                 ),

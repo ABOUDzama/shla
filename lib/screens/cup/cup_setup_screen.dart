@@ -79,7 +79,7 @@ class _CupSetupScreenState extends State<CupSetupScreen> {
               ],
             ),
             Center(
-                child: Text('كأس الشلة 🏆', style: _t(28, w: FontWeight.w900))),
+                child: Text('كأس الشلة', style: _t(28, w: FontWeight.w900))),
             const SizedBox(height: 6),
             Center(
               child: Text(
@@ -115,7 +115,7 @@ class _CupSetupScreenState extends State<CupSetupScreen> {
               children: [
                 Expanded(
                   child: _ModeChip(
-                    label: 'عشوائية 🎲',
+                    label: 'عشوائية',
                     selected: _random,
                     onTap: () => setState(() => _random = true),
                   ),
@@ -182,7 +182,7 @@ class _CupSetupScreenState extends State<CupSetupScreen> {
                   shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(16)),
                 ),
-                child: Text('ابدأ الكأس 🏆', style: _t(18, w: FontWeight.w900)),
+                child: Text('ابدأ الكأس', style: _t(18, w: FontWeight.w900)),
               ),
             ),
           ],

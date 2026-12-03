@@ -46,7 +46,7 @@ void main() {
     await pumpShellty(tester);
     await flushFontCallbacks(tester);
 
-    expect(find.text('شلتي 👥'), findsOneWidget);
+    expect(find.text('شلتي'), findsOneWidget);
     expect(find.textContaining('شلتك فاضية'), findsOneWidget);
 
     // open the avatar sheet and pick the first built-in character

@@ -228,7 +228,7 @@ class _ShelltyScreenState extends State<ShelltyScreen> {
               onPressed: () => Navigator.pop(context),
             ),
           ),
-        Text('شلتي 👥', style: FlatDecor.title(size: 24),
+        Text('شلتي', style: FlatDecor.title(size: 24),
             textAlign: TextAlign.center),
         Text('ضيف صحابك بأسمائهم وصورهم، وهتلاقيهم في اختيار اللاعبين',
             style: FlatDecor.body(size: 12.5), textAlign: TextAlign.center),
@@ -279,7 +279,7 @@ class _ShelltyScreenState extends State<ShelltyScreen> {
         if (_players.isEmpty)
           Padding(
             padding: const EdgeInsets.all(32),
-            child: Text('شلتك فاضية لسه.. ضيف أول واحد! 🎉',
+            child: Text('شلتك فاضية لسه.. ضيف أول واحد!',
                 style: FlatDecor.body(size: 14),
                 textAlign: TextAlign.center),
           )
