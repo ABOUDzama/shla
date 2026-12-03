@@ -61,6 +61,12 @@ class _NeverHaveIOnlineState extends State<NeverHaveIOnline> {
 
   void _emit(Map<String, dynamic> moveData) {
     moveData['gameName'] = _game;
+    // The server relays a move to everyone except its sender, so a host would
+    // never see its own state changes. Apply it locally first, exactly the way
+    // guests apply it when it arrives.
+    if (widget.isHost) {
+      _onMove({'moveData': Map<String, dynamic>.from(moveData)});
+    }
     SocketService().sendGameMove(widget.roomCode, moveData);
   }
 

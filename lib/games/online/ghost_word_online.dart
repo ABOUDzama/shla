@@ -63,6 +63,12 @@ class _GhostWordOnlineState extends State<GhostWordOnline> {
 
   void _emit(Map<String, dynamic> moveData) {
     moveData['gameName'] = _game;
+    // The server relays a move to everyone except its sender, so a host would
+    // never see its own state changes. Apply it locally first, exactly the way
+    // guests apply it when it arrives.
+    if (widget.isHost) {
+      _onMove({'moveData': Map<String, dynamic>.from(moveData)});
+    }
     SocketService().sendGameMove(widget.roomCode, moveData);
   }
 
@@ -234,7 +240,7 @@ class _GhostWordOnlineState extends State<GhostWordOnline> {
     return BaseGameScaffold(
       isHost: widget.isHost,
       gameName: _game,
-      title: '🪢 كلمة عالحبل (أونلاين)',
+      title: '👻 كلمة عالحبل (أونلاين)',
       backgroundColor: FunkyColors.mint,
       roomCode: widget.roomCode,
       myId: SocketService().socket.id,
@@ -255,7 +261,7 @@ class _GhostWordOnlineState extends State<GhostWordOnline> {
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        const Text('🪢', style: TextStyle(fontSize: 64)),
+        const Text('👻', style: TextStyle(fontSize: 64)),
         const SizedBox(height: 14),
         Text(
           'كلمة عالحبل',
@@ -268,7 +274,7 @@ class _GhostWordOnlineState extends State<GhostWordOnline> {
         ),
         const SizedBox(height: 8),
         Text(
-          'كل واحد بيضيف حرف بالدور. اللي يكمّل كلمة حقيقية بيخسر قلب 💔 و٣ قلوب وتخرج.',
+          'كل واحد بيضيف حرف على الكلمة بالدور. ممنوع تكمّل كلمة حقيقية: اللي يكمّلها بيخسر قلب من ٣ قلوب، واللي قلوبه تخلص بيخرج.',
           textAlign: TextAlign.center,
           style: flatCairo(
             fontSize: 14,
