@@ -123,19 +123,22 @@ class _DominoGameState extends State<DominoGame> {
     );
   }
 
-  /// A short chain gets big tiles so the board looks played on, not empty.
-  double get _chainTileWidth {
-    final n = _game.chain.length;
-    if (n == 0) return 84;
-    if (n <= 3) return 124;
-    if (n <= 6) return 96;
-    if (n <= 10) return 72;
-    return 54;
+  Widget _endChip(String value) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: const Color(0xFFDCC29C), width: 1.5),
+      ),
+      child: Text(value, style: _t(12, w: FontWeight.w900)),
+    );
   }
 
   Widget _board() {
     final hand = _game.handOf(_game.turn);
     final canPlay = _game.hasPlay(_game.turn);
+    final chain = _game.chain;
     return Column(
       children: [
         const SizedBox(height: 4),
@@ -149,82 +152,103 @@ class _DominoGameState extends State<DominoGame> {
         ),
         const SizedBox(height: 4),
         Text('دور ${_players[_game.turn - 1]}', style: _t(15, w: FontWeight.w900)),
-        const SizedBox(height: 6),
-        // The chain.
-        Expanded(
-          flex: 2,
-          child: Container(
-            margin: const EdgeInsets.symmetric(horizontal: 10),
-            padding: const EdgeInsets.all(8),
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [Color(0xFFF6E7CF), Color(0xFFEAD5B4)],
-              ),
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: const Color(0xFFDCC29C), width: 2),
+        const SizedBox(height: 8),
+        // The board hugs the chain: fixed padding, as tall as the chain needs.
+        // A long chain scrolls inside it instead of stretching the board.
+        Container(
+          margin: const EdgeInsets.symmetric(horizontal: 10),
+          padding: const EdgeInsets.fromLTRB(10, 10, 10, 8),
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [Color(0xFFF6E7CF), Color(0xFFEAD5B4)],
             ),
-            child: _game.chain.isEmpty
-                ? Center(
-                    child: Text('السلسلة فاضية، ابدأ بأي حجر',
-                        style: _t(13, color: FlatColors.ink.withValues(alpha: 0.6))),
-                  )
-                : SingleChildScrollView(
-                    child: Center(
-                      child: Wrap(
-                      spacing: 4,
-                      runSpacing: 4,
-                      alignment: WrapAlignment.center,
-                      children: [
-                        for (var i = 0; i < _game.chain.length; i++)
-                          _DominoTileView(
-                            tile: _game.chain[i],
-                            end: i == 0 || i == _game.chain.length - 1,
-                            width: _chainTileWidth,
-                            height: _chainTileWidth / 2,
-                          ),
-                      ],
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: const Color(0xFFDCC29C), width: 2),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxHeight: 300),
+                child: chain.isEmpty
+                    ? Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 26),
+                        child: Text('السلسلة فاضية، ابدأ بأي حجر',
+                            style: _t(13,
+                                color: FlatColors.ink.withValues(alpha: 0.6))),
+                      )
+                    : SingleChildScrollView(
+                        child: LayoutBuilder(builder: (context, c) {
+                          final n = chain.length;
+                          const spacing = 4.0;
+                          // Size the tiles to the chain so a short chain spans
+                          // the board width instead of clustering in the middle.
+                          final usable = c.maxWidth;
+                          final w =
+                              ((usable - spacing * (n - 1)) / n).clamp(52.0, 168.0);
+                          return Wrap(
+                            spacing: spacing,
+                            runSpacing: spacing,
+                            alignment: WrapAlignment.center,
+                            children: [
+                              for (var i = 0; i < n; i++)
+                                _DominoTileView(
+                                  tile: chain[i],
+                                  end: i == 0 || i == n - 1,
+                                  width: w,
+                                  height: w / 2,
+                                ),
+                            ],
+                          );
+                        }),
                       ),
-                    ),
-                  ),
+              ),
+              const SizedBox(height: 8),
+              // Open ends belong to the board, next to the chain.
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text('الأطراف',
+                      style:
+                          _t(11, color: FlatColors.ink.withValues(alpha: 0.6))),
+                  const SizedBox(width: 6),
+                  _endChip(chain.isEmpty ? '—' : '${_game.leftEnd}'),
+                  const SizedBox(width: 4),
+                  _endChip(chain.isEmpty ? '—' : '${_game.rightEnd}'),
+                ],
+              ),
+            ],
           ),
         ),
-        const SizedBox(height: 6),
-        if (_game.chain.isNotEmpty)
-          Text(
-            'الأطراف: ${_game.leftEnd} و ${_game.rightEnd}',
-            style: _t(12, color: FlatColors.ink.withValues(alpha: 0.65)),
-          ),
-        const SizedBox(height: 6),
+        const Spacer(),
         Text('حجر ${_players[_game.turn - 1]}', style: _t(13, w: FontWeight.w900)),
-        const SizedBox(height: 4),
-        // The current player's hand: sized to its rows, not a fixed 132 box
-        // that left dead space and clipped a third row.
-        SizedBox(
-          height: 74,
-          child: SingleChildScrollView(
-            child: Wrap(
-              spacing: 6,
-              runSpacing: 6,
-              alignment: WrapAlignment.center,
-              children: [
-                for (final tile in hand)
-                  GestureDetector(
-                    onTap: () => _tapTile(tile),
-                    child: _DominoTileView(
-                      tile: tile,
-                      width: 58,
-                      height: 29,
-                      playable: _game.canPlay(tile),
-                      selected: _choosing != null &&
-                          _choosing!.a == tile.a &&
-                          _choosing!.b == tile.b,
-                    ),
+        const SizedBox(height: 6),
+        // The hand wraps to as many rows as it needs and stays inside the
+        // bottom safe area, so no tile is ever clipped.
+        Padding(
+          padding: EdgeInsets.fromLTRB(
+              10, 0, 10, 10 + MediaQuery.of(context).viewPadding.bottom),
+          child: Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            alignment: WrapAlignment.center,
+            children: [
+              for (final tile in hand)
+                GestureDetector(
+                  onTap: () => _tapTile(tile),
+                  child: _DominoTileView(
+                    tile: tile,
+                    width: 58,
+                    height: 29,
+                    playable: _game.canPlay(tile),
+                    selected: _choosing != null &&
+                        _choosing!.a == tile.a &&
+                        _choosing!.b == tile.b,
                   ),
-              ],
-            ),
+                ),
+            ],
           ),
         ),
         if (_choosing != null)
@@ -248,7 +272,8 @@ class _DominoGameState extends State<DominoGame> {
           )
         else if (!canPlay)
           Padding(
-            padding: const EdgeInsets.only(bottom: 8),
+            padding: EdgeInsets.only(
+                bottom: 8 + MediaQuery.of(context).viewPadding.bottom),
             child: _game.stock.isNotEmpty
                 ? TextButton(
                     onPressed: _drawTile,
