@@ -285,7 +285,6 @@ class _ThreeRoundsOnlineState extends State<ThreeRoundsOnline> {
     _timer?.cancel();
     _teamGuessed = 0;
     _secondsLeft = seconds ?? _turnSeconds;
-    _hostDrawNext();
     final cluegiver = _teams[_team][_clueIdx[_team] % _teams[_team].length];
     _emit({
       'type': 'turn_start',
@@ -301,6 +300,7 @@ class _ThreeRoundsOnlineState extends State<ThreeRoundsOnline> {
               ? 'كلمة واحدة بس!'
               : 'تمثيل من غير كلام',
     });
+    _hostDrawNext();
     _timer = Timer.periodic(const Duration(seconds: 1), (t) {
       if (!mounted) {
         t.cancel();
@@ -514,14 +514,14 @@ class _ThreeRoundsOnlineState extends State<ThreeRoundsOnline> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'جولة $_round / 3',
+                'الجولة $_round من 3',
                 style: flatCairo(
                   fontSize: 13,
                   color: FlatColors.ink.withValues(alpha: 0.6),
                 ),
               ),
               Text(
-                '$_secondsLeft ث',
+                '⏱️ $_secondsLeft',
                 style: flatCairo(
                   fontSize: 18,
                   fontWeight: FontWeight.w900,
@@ -604,7 +604,7 @@ class _ThreeRoundsOnlineState extends State<ThreeRoundsOnline> {
           ],
           const SizedBox(height: 14),
           Text(
-            'الفريق ده خمّن $_teamGuessed كارت الدور ده',
+            'الفريق ده خمّن $_teamGuessed كارت في الدور ده',
             style: flatCairo(
               fontSize: 13,
               color: FlatColors.ink.withValues(alpha: 0.7),

@@ -299,7 +299,7 @@ class _BusCompleteGameOnlineState extends State<BusCompleteGameOnline> {
               ),
               const SizedBox(width: 12),
               Expanded(
-                child: Text('الجولة $_round / $_totalRounds',
+                child: Text('الجولة $_round من $_totalRounds',
                     style: flatCairo(color: FlatColors.ink, fontSize: 15)),
               ),
               Text('$_timeLeft',

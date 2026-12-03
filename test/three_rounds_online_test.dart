@@ -62,12 +62,22 @@ void main() {
     await tester.tap(find.text('ابدأ اللعبة'));
     await tester.pump(const Duration(milliseconds: 300));
 
-    expect(find.text('جولة 1 / 3'), findsOneWidget);
+    expect(find.text('الجولة 1 من 3'), findsOneWidget);
     expect(find.textContaining('الشارح:'), findsOneWidget);
 
-    // Clock ticks down.
+    // When the host is the cluegiver it must actually see a word.
+    if (find.text('صح ✅').evaluate().isNotEmpty) {
+      expect(find.text('—'), findsNothing);
+    }
+
+    // Clock ticks down and stays readable at 30, 9 and 0.
+    expect(find.text('⏱️ 30'), findsOneWidget);
     await tester.pump(const Duration(seconds: 1));
-    expect(find.text('29 ث'), findsOneWidget);
+    expect(find.text('⏱️ 29'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 20));
+    expect(find.text('⏱️ 9'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 9));
+    expect(find.text('خلص وقت الفريق'), findsOneWidget);
 
     // Leaving the screen cancels the turn timer.
     await tester.pumpWidget(const SizedBox.shrink());

@@ -168,6 +168,26 @@ void main() {
         });
   });
 
+  testWidgets('three rounds clock 9', (tester) async {
+    await shoot(
+        tester,
+        const ThreeRoundsOnline(
+            isHost: true,
+            roomCode: '1234',
+            playerName: 'هوست',
+            roomPlayers: [
+              {'id': 'h', 'name': 'هوست', 'isHost': true},
+              {'id': 'g1', 'name': 'كريم'},
+              {'id': 'g2', 'name': 'سارة'},
+              {'id': 'g3', 'name': 'منة'},
+            ]),
+        'ol_three_clock9',
+        after: (t) async {
+          await t.tap(find.text('ابدأ اللعبة'));
+          await t.pump(const Duration(seconds: 21));
+        });
+  });
+
   testWidgets('ghost lobby', (tester) async {
     await shoot(tester, const GhostWordOnline(isHost: true, roomCode: '1234', playerName: 'هوست'), 'ol_ghost_host');
   });

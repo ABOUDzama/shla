@@ -384,7 +384,7 @@ class _PairQuizOnlineState extends State<PairQuizOnline> {
       child: Column(
         children: [
           Text(
-            'جولة $_round / $_totalRounds',
+            'الجولة $_round من $_totalRounds',
             style: flatCairo(
               fontSize: 13,
               color: FlatColors.ink.withValues(alpha: 0.6),

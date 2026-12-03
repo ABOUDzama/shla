@@ -62,7 +62,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
 
     expect(find.text('انت المحور 👑'), findsOneWidget);
-    expect(find.text('جولة 1 / 2'), findsOneWidget);
+    expect(find.text('الجولة 1 من 2'), findsOneWidget);
 
     await tester.pump();
     await tester.runAsync(

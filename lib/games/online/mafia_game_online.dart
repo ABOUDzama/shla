@@ -1138,7 +1138,7 @@ class MafiaGameOnlineState extends State<MafiaGameOnline> {
             color: FlatColors.tilePastels[4],
             borderRadius: BorderRadius.circular(20),
           ),
-          child: Text('⏱️ وقت المناقشة: ${_clock(s)} ث',
+          child: Text('⏱️ وقت المناقشة: ${_clock(s)}',
               key: const ValueKey('mafia_discuss_timer'),
               textAlign: TextAlign.center,
               style: _t(16)),

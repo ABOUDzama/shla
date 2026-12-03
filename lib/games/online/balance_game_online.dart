@@ -354,7 +354,7 @@ class _BalanceGameOnlineState extends State<BalanceGameOnline>
       children: [
         _buildStatCard(
           'الزمن',
-          '$scoreث',
+          '⏱️ $score',
           Icons.timer_outlined,
           const Color(0xFF0891B2),
         ),
@@ -364,7 +364,7 @@ class _BalanceGameOnlineState extends State<BalanceGameOnline>
         if (isFrozen)
           _buildStatCard(
             'تجميد',
-            '${5 - (_freezeTicks ~/ 30)}ث',
+            '⏱️ ${5 - (_freezeTicks ~/ 30)}',
             Icons.ac_unit,
             Colors.blueAccent,
           ),

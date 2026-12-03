@@ -1067,7 +1067,7 @@ class JustOneGameOnlineState extends State<JustOneGameOnline> {
             const Text('🏁', style: TextStyle(fontSize: 60))
                 .animate()
                 .scale(duration: 500.ms, curve: Curves.elasticOut),
-            Text('$won / $cards',
+            Text('$won من $cards',
                 key: const ValueKey('jo_over_score'),
                 style: _t(30)),
             const SizedBox(height: 6),
