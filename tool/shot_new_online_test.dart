@@ -1,6 +1,7 @@
 import 'package:shella/games/online/ai_real_online.dart';
 import 'package:shella/games/online/pair_quiz_online.dart';
 import 'package:shella/games/online/fake_artist_online.dart';
+import 'package:shella/games/online/reactor_quiz_online.dart';
 import 'package:shella/games/online/three_rounds_online.dart';
 import 'package:shella/games/online/wink_murder_online.dart';
 import 'package:shella/games/online/ghost_word_online.dart';
@@ -211,6 +212,23 @@ void main() {
           await t.tap(find.text('ابدأ اللعبة'));
           await t.pump(const Duration(milliseconds: 200));
           await t.tap(find.byType(FunkyButton).first);
+        });
+  });
+
+  testWidgets('reactor quiz play', (tester) async {
+    await shoot(
+        tester,
+        const ReactorQuizOnline(
+            isHost: true,
+            roomCode: '1234',
+            playerName: 'هوست',
+            roomPlayers: [
+              {'id': 'h', 'name': 'هوست', 'isHost': true},
+              {'id': 'g1', 'name': 'كريم'},
+            ]),
+        'ol_reactor_play',
+        after: (t) async {
+          await t.tap(find.text('ابدأ اللعبة'));
         });
   });
 

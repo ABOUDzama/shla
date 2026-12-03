@@ -34,6 +34,7 @@ import '../games/online/pair_quiz_online.dart';
 import '../games/online/wink_murder_online.dart';
 import '../games/online/three_rounds_online.dart';
 import '../games/online/fake_artist_online.dart';
+import '../games/online/reactor_quiz_online.dart';
 import '../games/online/bluff_online.dart';
 import '../games/online/password_online.dart';
 import '../games/online/travel_bag_online.dart';
@@ -105,6 +106,7 @@ const Map<String, String> _onlineCovers = {
   'wink_murder': 'assets/tiles/wink_murder.png',
   'three_rounds': 'assets/tiles/three_rounds.png',
   'fake_artist': 'assets/tiles/fake_artist.png',
+  'reactor_quiz': 'assets/tiles/reactor_quiz.png',
 };
 
 class RoomScreen extends StatefulWidget {
@@ -539,6 +541,14 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
           break;
         case 'fake_artist':
           gameScreen = FakeArtistOnline(
+            isHost: widget.isHost,
+            roomCode: widget.roomCode,
+            playerName: widget.playerName,
+            roomPlayers: _players,
+          );
+          break;
+        case 'reactor_quiz':
+          gameScreen = ReactorQuizOnline(
             isHost: widget.isHost,
             roomCode: widget.roomCode,
             playerName: widget.playerName,
@@ -1324,6 +1334,15 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
                                     color: FlatColors.tilePastels[1],
                                     onTap: (isReady && widget.isHost)
                                         ? () => _selectGame('fake_artist')
+                                        : null,
+                                  ),
+                                  _GameCard(
+                                    title: 'صح ولا غلط؟',
+                                    art: _onlineCovers['reactor_quiz'],
+                                    emoji: '⚡',
+                                    color: FlatColors.tilePastels[5],
+                                    onTap: (isReady && widget.isHost)
+                                        ? () => _selectGame('reactor_quiz')
                                         : null,
                                   ),
                                   _GameCard(
