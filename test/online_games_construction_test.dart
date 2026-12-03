@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:socket_io_client/socket_io_client.dart' as sio;
 
 import 'package:shella/games/online/balance_game_online.dart';
+import 'package:shella/games/online/blocade_online.dart';
 import 'package:shella/games/online/bus_complete_game_online.dart';
 import 'package:shella/games/online/charades_game_online.dart';
 import 'package:shella/games/online/emoji_guess_game_online.dart';
@@ -136,6 +137,8 @@ void main() {
         'reactor_quiz': (h) => ReactorQuizOnline(
             isHost: h, roomCode: '12345', roomPlayers: roomPlayers),
         'love_letter': (h) => LoveLetterOnline(
+            isHost: h, roomCode: '12345', roomPlayers: roomPlayers),
+        'blocade': (h) => BlocadeOnline(
             isHost: h, roomCode: '12345', roomPlayers: roomPlayers),
       };
 
