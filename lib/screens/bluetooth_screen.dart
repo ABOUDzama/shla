@@ -287,26 +287,45 @@ class _BluetoothScreenState extends State<BluetoothScreen> {
         inner = _status('🔗', 'بنوصّل...', 'ثواني');
       case LinkState.ready:
         final g = _game!;
-        inner = Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-          PlayerAvatar(name: s.peer?.name ?? '', avatar: s.peer?.avatar, size: 80),
-          const SizedBox(height: 10),
-          Text('اتوصلت مع ${s.peer?.name ?? ''} ✅', style: FlatDecor.title(size: 20)),
-          const SizedBox(height: 16),
-          if (s.isHost)
-            Wrap(spacing: 8, runSpacing: 8, alignment: WrapAlignment.center, children: [
-              _pick('bt_start_xo', '❌⭕ XO', g.start),
-              _pick('bt_start_password', '🔑 كلمة السر', _ctl['password']!.start),
-              _pick('bt_start_never_have_i', '🙊 أنا عمري ما', _ctl['never_have_i']!.start),
-              _pick('bt_start_ludo', '🎲 لودو', _ctl['ludo']!.start),
-              _pick('bt_start_blocade', '🧱 بلوكيد', _ctl['blocade']!.start),
-              _pick('bt_start_gobblet', '🔴 جوبلت', _ctl['gobblet']!.start),
-              _pick('bt_start_seega', '♟️ السيجة', _ctl['seega']!.start),
-              _pick('bt_start_memory', '🧠 ذاكرة الشلة', _ctl['memory']!.start),
-              _pick('bt_start_croc', '🐊 تمساح الشلة', _ctl['croc']!.start),
-              _pick('bt_start_penguins', '🐧 حرب البطاريق', _ctl['penguins']!.start),
-            ])
-          else
-            Text('استنى الهوست يختار اللعبة', style: FlatDecor.body(size: 15)),
+        inner = Column(children: [
+          const SizedBox(height: 8),
+          PlayerAvatar(name: s.peer?.name ?? '', avatar: s.peer?.avatar, size: 64),
+          const SizedBox(height: 8),
+          Text('اتوصلت مع ${s.peer?.name ?? ''} ✅', style: FlatDecor.title(size: 18)),
+          const SizedBox(height: 4),
+          Text(s.isHost ? 'اختار لعبة' : 'استنى الهوست يختار اللعبة',
+              style: FlatDecor.body(size: 13)),
+          const SizedBox(height: 12),
+          Expanded(
+            child: GridView.count(
+              crossAxisCount: 2,
+              childAspectRatio: 0.86,
+              mainAxisSpacing: 12,
+              crossAxisSpacing: 12,
+              padding: const EdgeInsets.fromLTRB(4, 0, 4, 16),
+              children: [
+                _gameCard('bt_start_xo', 'XO', 'assets/tiles/xo.png', g.start, s.isHost),
+                _gameCard('bt_start_password', 'كلمة السر',
+                    'assets/tiles/password.png', _ctl['password']!.start, s.isHost),
+                _gameCard('bt_start_never_have_i', 'أنا عمري ما',
+                    'assets/tiles/never_have_i.png', _ctl['never_have_i']!.start, s.isHost),
+                _gameCard('bt_start_ludo', 'لودو', 'assets/tiles/ludo.png',
+                    _ctl['ludo']!.start, s.isHost),
+                _gameCard('bt_start_blocade', 'بلوكيد',
+                    'assets/tiles/blocade.png', _ctl['blocade']!.start, s.isHost),
+                _gameCard('bt_start_gobblet', 'جوبلت', 'assets/tiles/goblet.png',
+                    _ctl['gobblet']!.start, s.isHost),
+                _gameCard('bt_start_seega', 'السيجة', 'assets/tiles/seega.png',
+                    _ctl['seega']!.start, s.isHost),
+                _gameCard('bt_start_memory', 'ذاكرة الشلة',
+                    'assets/tiles/memory.png', _ctl['memory']!.start, s.isHost),
+                _gameCard('bt_start_croc', 'تمساح الشلة',
+                    'assets/tiles/crocodile.png', _ctl['croc']!.start, s.isHost),
+                _gameCard('bt_start_penguins', 'حرب البطاريق',
+                    'assets/tiles/penguins.png', _ctl['penguins']!.start, s.isHost),
+              ],
+            ),
+          ),
         ]);
       case LinkState.versionMismatch:
         inner = _status('⚠️', 'نسخة التطبيق مختلفة',
@@ -320,6 +339,67 @@ class _BluetoothScreenState extends State<BluetoothScreen> {
         inner = const SizedBox();
     }
     return _frame(inner);
+  }
+
+  /// One game in the Bluetooth lobby, in the same language as the home grid:
+  /// illustrated cover, the game's name in a white pill, and the player count.
+  Widget _gameCard(
+    String key,
+    String title,
+    String cover,
+    Future<void> Function() go,
+    bool enabled,
+  ) {
+    return GestureDetector(
+      key: Key(key),
+      onTap: enabled ? () => go() : null,
+      child: Opacity(
+        opacity: enabled ? 1 : 0.55,
+        child: Container(
+          decoration: BoxDecoration(
+            color: FlatColors.tileWhite,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: FlatColors.border, width: 2),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: Column(
+            children: [
+              Expanded(
+                child: SizedBox(
+                  width: double.infinity,
+                  child: Image.asset(cover, fit: BoxFit.cover),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(8, 6, 8, 8),
+                child: Column(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 8, vertical: 3),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(title,
+                            maxLines: 1,
+                            softWrap: false,
+                            style: FlatDecor.title(size: 14)),
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text('لاعبين اتنين · بلوتوث',
+                        style: FlatDecor.body(size: 10)),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
   Widget _pick(String key, String label, Future<void> Function() go) => FilledButton(

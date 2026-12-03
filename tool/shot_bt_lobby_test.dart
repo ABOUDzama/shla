@@ -118,6 +118,12 @@ void main() {
       await settle();
     }
 
+    // Let the cover images load (asset decoding needs real async).
+    await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 600)));
+    for (var i = 0; i < 4; i++) {
+      await tester.pump(const Duration(milliseconds: 80));
+    }
     await tester.runAsync(() async {
       final boundary =
           hostKey.currentContext!.findRenderObject()! as RenderRepaintBoundary;
