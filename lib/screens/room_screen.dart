@@ -35,6 +35,7 @@ import '../games/online/wink_murder_online.dart';
 import '../games/online/three_rounds_online.dart';
 import '../games/online/fake_artist_online.dart';
 import '../games/online/reactor_quiz_online.dart';
+import '../games/online/love_letter_online.dart';
 import '../games/online/bluff_online.dart';
 import '../games/online/password_online.dart';
 import '../games/online/travel_bag_online.dart';
@@ -107,6 +108,7 @@ const Map<String, String> _onlineCovers = {
   'three_rounds': 'assets/tiles/three_rounds.png',
   'fake_artist': 'assets/tiles/fake_artist.png',
   'reactor_quiz': 'assets/tiles/reactor_quiz.png',
+  'love_letter': 'assets/tiles/love_letter.png',
 };
 
 class RoomScreen extends StatefulWidget {
@@ -549,6 +551,14 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
           break;
         case 'reactor_quiz':
           gameScreen = ReactorQuizOnline(
+            isHost: widget.isHost,
+            roomCode: widget.roomCode,
+            playerName: widget.playerName,
+            roomPlayers: _players,
+          );
+          break;
+        case 'love_letter':
+          gameScreen = LoveLetterOnline(
             isHost: widget.isHost,
             roomCode: widget.roomCode,
             playerName: widget.playerName,
@@ -1343,6 +1353,15 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
                                     color: FlatColors.tilePastels[5],
                                     onTap: (isReady && widget.isHost)
                                         ? () => _selectGame('reactor_quiz')
+                                        : null,
+                                  ),
+                                  _GameCard(
+                                    title: 'رسالة حب',
+                                    art: _onlineCovers['love_letter'],
+                                    emoji: '💌',
+                                    color: FlatColors.tilePastels[3],
+                                    onTap: (isReady && widget.isHost)
+                                        ? () => _selectGame('love_letter')
                                         : null,
                                   ),
                                   _GameCard(
