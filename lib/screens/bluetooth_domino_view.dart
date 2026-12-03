@@ -10,7 +10,7 @@ import '../widgets/domino_tile.dart';
 /// دومينو over Bluetooth: the same board as the offline game, but each phone
 /// shows only its own hand and the table between them.
 class DominoLinkView extends StatefulWidget {
-  final LinkGameController<DominoLinkEngine> c;
+  final SeatedLinkGame<DominoLinkEngine> c;
   const DominoLinkView(this.c, {super.key});
 
   @override
@@ -20,7 +20,7 @@ class DominoLinkView extends StatefulWidget {
 class _DominoLinkViewState extends State<DominoLinkView> {
   DominoTile? _choosing;
 
-  LinkGameController<DominoLinkEngine> get c => widget.c;
+  SeatedLinkGame<DominoLinkEngine> get c => widget.c;
 
   @override
   Widget build(BuildContext context) {
@@ -53,7 +53,10 @@ class _DominoLinkViewState extends State<DominoLinkView> {
     final status = e.over
         ? (g.winner == null
               ? 'السلسلة اتقفلت'
-              : (g.winner == me + 1 ? 'كسبت!' : 'خسرت'))
+              : ((g.winner == me + 1 ||
+                        (g.players == 4 && (g.winner! - 1 + 2) % 4 == me))
+                    ? 'كسبت!'
+                    : 'خسرت'))
         : myTurn
         ? 'دورك'
         : 'دور ${e.names.length > e.turnSeat ? e.names[e.turnSeat] : ''}';
@@ -113,14 +116,25 @@ class _DominoLinkViewState extends State<DominoLinkView> {
                 child: Column(
                   children: [
                     // The opponent's hand: face-down stones at the top of the table.
-                    if (g.handOf(2 - me).isNotEmpty || true)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 4),
-                        child: DominoHiddenHand(
-                          count: g.handOf(2 - me).length,
-                          tileWidth: 16,
-                        ),
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 4),
+                      child: Wrap(
+                        alignment: WrapAlignment.center,
+                        spacing: 6,
+                        runSpacing: 4,
+                        children: [
+                          for (var seat = 0; seat < g.players; seat++)
+                            if (seat != me)
+                              DominoHiddenHand(
+                                count: g.handOf(seat + 1).length,
+                                name: g.players == 4 && seat < e.names.length
+                                    ? e.names[seat]
+                                    : null,
+                                tileWidth: g.players == 4 ? 15 : 16,
+                              ),
+                        ],
                       ),
+                    ),
                     SizedBox(
                       height: 250,
                       child: chain.isEmpty

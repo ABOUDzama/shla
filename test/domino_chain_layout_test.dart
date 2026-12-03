@@ -65,6 +65,7 @@ void checkChain(List<DominoTile> chain, double fieldW, double fieldH) {
 
 void main() {
   main2();
+  main3();
   for (final players in [2, 4]) {
     test('$players players: touching ends match in every chain, before and after wraps', () {
       final rng = Random(players);
@@ -170,4 +171,82 @@ void renderedCheck(String name, int players) {
 void main2() {
   renderedCheck('2 players', 2);
   renderedCheck('4 players', 4);
+}
+
+/// All 28 stones in one valid chain (an Euler path over the double-six set).
+List<DominoTile> fullChain() {
+  final left = <(int, int)>{
+    for (var a = 0; a <= 6; a++)
+      for (var b = a; b <= 6; b++) (a, b),
+  };
+  final out = <DominoTile>[];
+  bool go(int end) {
+    if (left.isEmpty) return true;
+    for (final s in left.toList()) {
+      if (s.$1 == end || s.$2 == end) {
+        final a = s.$1 == end ? s.$1 : s.$2;
+        final b = s.$1 == end ? s.$2 : s.$1;
+        left.remove(s);
+        out.add(DominoTile(a, b));
+        if (go(b)) return true;
+        out.removeLast();
+        left.add(s);
+      }
+    }
+    return false;
+  }
+
+  left.remove((0, 0));
+  out.add(const DominoTile(0, 0));
+  expect(go(0), true);
+  return out;
+}
+
+void main3() {
+  for (final size in [const Size(360, 480), const Size(340, 400), const Size(412, 600)]) {
+    testWidgets('all 28 stones fit a ${size.width.toInt()}x${size.height.toInt()} table, nothing clipped or overlapping', (tester) async {
+      final chain = fullChain();
+      expect(chain.length, 28);
+      for (var i = 0; i + 1 < 28; i++) {
+        expect(chain[i].b, chain[i + 1].a);
+      }
+      tester.view.physicalSize = const Size(800, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(Directionality(
+        textDirection: TextDirection.rtl,
+        child: Align(
+          alignment: Alignment.topLeft,
+          child: SizedBox(
+            key: const Key('table'),
+            width: size.width,
+            height: size.height,
+            child: Center(child: DominoChain(chain: chain, tileWidth: 88)),
+          ),
+        ),
+      ));
+      final table = tester.getRect(find.byKey(const Key('table')));
+      final rects = <Rect>[
+        for (final e in find.byType(DominoTileView).evaluate())
+          tester.getRect(find.byWidget(e.widget)),
+      ];
+      expect(rects.length, 28);
+      for (final r in rects) {
+        expect(table.inflate(0.5).contains(r.topLeft) && table.inflate(0.5).contains(r.bottomRight), true,
+            reason: 'stone $r leaves the table $table');
+      }
+      // Hit areas: the visible stone body (the drawn depth edge excluded).
+      for (var i = 0; i < rects.length; i++) {
+        for (var j = i + 1; j < rects.length; j++) {
+          final x = rects[i].deflate(2).intersect(rects[j].deflate(2));
+          expect(x.width > 1 && x.height > 1, false,
+              reason: 'stones $i and $j overlap');
+        }
+      }
+      final shortSide = rects.map((r) => min(r.width, r.height)).reduce(min);
+      // ignore: avoid_print
+      print('${size.width.toInt()}x${size.height.toInt()}: smallest stone short side ${shortSide.toStringAsFixed(1)} px');
+      expect(shortSide, greaterThan(14));
+    });
+  }
 }

@@ -8,20 +8,34 @@ import 'link_session.dart';
 /// Host: validates and applies every action, then sends each seat its own
 /// view. Guest: sends action requests and renders the host's view; it never
 /// changes its own state optimistically.
-class LinkGameController<E extends LinkEngine> extends ChangeNotifier {
+/// What a game screen needs from whoever runs the game on this phone: the
+/// engine to read, which seat it is, and a way to act.
+abstract class SeatedLinkGame<E extends LinkEngine> implements Listenable {
+  E get engine;
+  int get mySeat;
+  bool get started;
+  Future<void> act(Map<String, dynamic> action);
+}
+
+class LinkGameController<E extends LinkEngine> extends ChangeNotifier
+    implements SeatedLinkGame<E> {
   final LinkSession session;
+  @override
   final E engine;
   final Random rng;
   List<int>? Function()? poolOrder; // optional persisted-deck order (host)
   late final StreamSubscription<Map<String, dynamic>> _sub;
+  @override
   bool started = false;
+  int _seat = 1;
 
   LinkGameController(this.session, this.engine, {Random? rng, this.poolOrder})
     : rng = rng ?? Random() {
     _sub = session.gameMessages.listen(_onMsg);
   }
 
-  int get mySeat => session.isHost ? 0 : 1;
+  @override
+  int get mySeat => session.isHost ? 0 : _seat;
   String get myName => session.myName;
   String get peerName => session.peer?.name ?? '';
 
@@ -43,6 +57,7 @@ class LinkGameController<E extends LinkEngine> extends ChangeNotifier {
       session.sendGame({'g': engine.id, 'a': 'view', 'view': engine.view(1)});
 
   /// Local player action.
+  @override
   Future<void> act(Map<String, dynamic> action) async {
     if (!started) return;
     if (session.isHost) {
@@ -72,6 +87,8 @@ class LinkGameController<E extends LinkEngine> extends ChangeNotifier {
         final v = m['view'];
         if (v is Map) {
           engine.loadView(Map<String, dynamic>.from(v));
+          // A host with several guests tells each phone which seat it is.
+          if (m['seat'] is int) _seat = m['seat'] as int;
           started = true;
           notifyListeners();
         }

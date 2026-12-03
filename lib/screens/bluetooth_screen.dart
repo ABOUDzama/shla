@@ -14,6 +14,7 @@ import '../bluetooth/never_have_engine.dart';
 import '../bluetooth/password_engine.dart';
 import '../games/shared/domino_link_engine.dart';
 import 'bluetooth_domino_view.dart';
+import 'bluetooth_domino_room.dart';
 import 'bluetooth_game_views.dart';
 import 'bluetooth_duel_views.dart';
 import '../bluetooth/croc_engine.dart';
@@ -368,6 +369,20 @@ class _BluetoothScreenState extends State<BluetoothScreen> {
                 const Color(0xFF35C99E),
                 _search,
                 key: const Key('bt_join'),
+              ),
+              _card(
+                Icons.groups_rounded,
+                'دومينو ٤ لاعبين',
+                'اعمل غرفة لـ٣ أصحاب، فريقين',
+                const Color(0xFFFF8A3D),
+                () => Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => BluetoothDominoRoom(
+                      transportFactory: widget.transportFactory,
+                    ),
+                  ),
+                ),
+                key: const Key('bt_host_domino4'),
               ),
               const SizedBox(height: 4),
               Text('١٠ ألعاب على البلوتوث', style: FlatDecor.title(size: 16)),

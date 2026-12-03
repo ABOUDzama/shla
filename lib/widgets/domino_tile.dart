@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 
 import '../games/offline/domino_logic.dart';
@@ -350,13 +352,20 @@ class DominoChain extends StatelessWidget {
     if (chain.isEmpty) return const SizedBox.shrink();
     return LayoutBuilder(
       builder: (context, c) {
-        final w = tileWidth;
-        final h = tileWidth / 2;
         final maxW = c.maxWidth.isFinite ? c.maxWidth : 360.0;
         final maxH = c.maxHeight.isFinite ? c.maxHeight : 360.0;
+        // The biggest stone size at which the whole chain fits the table.
+        final w = dominoFitWidth(
+          chain,
+          maxW: maxW,
+          maxH: maxH,
+          start: tileWidth,
+          gap: gap,
+        );
+        final h = w / 2;
         // Layout in a virtual field the size of the table; if the chain still
         // spills over, the whole picture is scaled down to fit.
-        final fieldW = maxW;
+        final fieldW = maxW - 2 * _kChainPad;
         final fieldH = maxH;
         final layout = layoutDominoChain(
           chain,
@@ -383,7 +392,7 @@ class DominoChain extends StatelessWidget {
           maxX = r.right > maxX ? r.right : maxX;
           maxY = r.bottom > maxY ? r.bottom : maxY;
         }
-        final pad = 16.0;
+        const pad = _kChainPad;
         minX -= pad;
         minY -= pad;
         maxX += pad;
@@ -456,6 +465,47 @@ class DominoChain extends StatelessWidget {
       },
     );
   }
+}
+
+const double _kChainPad = 6;
+
+/// Size of the box that holds every stone of the laid-out chain.
+Size dominoBounds(DominoLayout l, double w) {
+  final h = w / 2;
+  var minX = double.infinity, minY = double.infinity;
+  var maxX = -double.infinity, maxY = -double.infinity;
+  for (final p in l.placed) {
+    final cw = p.horizontal ? (p.dbl ? h : w) : (p.dbl ? w : h);
+    final ch = p.horizontal ? (p.dbl ? w : h) : (p.dbl ? h : w);
+    minX = min(minX, p.center.dx - cw / 2);
+    maxX = max(maxX, p.center.dx + cw / 2);
+    minY = min(minY, p.center.dy - ch / 2);
+    maxY = max(maxY, p.center.dy + ch / 2);
+  }
+  return Size(maxX - minX + 2 * _kChainPad, maxY - minY + 2 * _kChainPad);
+}
+
+/// Largest stone width (from [start] down) at which the chain fits in a
+/// table of [maxW] x [maxH]. A full 28-stone chain still fits, just smaller.
+double dominoFitWidth(
+  List<DominoTile> chain, {
+  required double maxW,
+  required double maxH,
+  required double start,
+  required double gap,
+}) {
+  for (var w = start; w >= 24; w -= 2) {
+    final l = layoutDominoChain(
+      chain,
+      w: w,
+      gap: gap,
+      fieldW: maxW - 2 * _kChainPad,
+      fieldH: maxH,
+    );
+    final b = dominoBounds(l, w);
+    if (b.width <= maxW && b.height <= maxH) return w;
+  }
+  return 24;
 }
 
 class DominoLayout {

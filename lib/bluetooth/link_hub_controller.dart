@@ -1,0 +1,81 @@
+import 'dart:async';
+import 'dart:math';
+import 'package:flutter/foundation.dart';
+import 'link_engine.dart';
+import 'link_game_controller.dart';
+import 'link_hub.dart';
+
+/// Host-authoritative game for a room of several phones. The host holds the
+/// one real engine, applies every action (its own seat 0 and each guest's),
+/// and sends every phone only the view its seat may see. Guests run the
+/// ordinary [LinkGameController]; the seat they play comes in with the view.
+class LinkHubController<E extends LinkEngine> extends ChangeNotifier
+    implements SeatedLinkGame<E> {
+  final LinkHub hub;
+  @override
+  final E engine;
+  final Random rng;
+  late final StreamSubscription<Map<String, dynamic>> _sub;
+  @override
+  bool started = false;
+
+  LinkHubController(this.hub, this.engine, {Random? rng})
+    : rng = rng ?? Random() {
+    _sub = hub.gameMessages.listen(_onMsg);
+    hub.addListener(notifyListeners);
+  }
+
+  @override
+  int get mySeat => 0;
+
+  /// Host first, then the guests in seat order.
+  List<String> get seatNames => [
+    hub.myName,
+    for (final g in hub.guests) g.name,
+  ];
+
+  Future<void> start() async {
+    if (!hub.full) return;
+    engine.begin(rng, seatNames);
+    started = true;
+    notifyListeners();
+    await _broadcast();
+  }
+
+  Future<void> _broadcast() async {
+    for (final g in hub.guests) {
+      await hub.sendTo(g.seat, {
+        'g': engine.id,
+        'a': 'view',
+        'seat': g.seat,
+        'view': engine.view(g.seat),
+      });
+    }
+  }
+
+  @override
+  Future<void> act(Map<String, dynamic> action) async {
+    if (!started) return;
+    if (engine.apply(0, action)) notifyListeners();
+    await _broadcast();
+  }
+
+  void _onMsg(Map<String, dynamic> m) {
+    if (m['g'] != engine.id || m['a'] != 'act' || !started) return;
+    final seat = m['seat'];
+    final act = m['act'];
+    if (seat is int && act is Map) {
+      engine.apply(seat, Map<String, dynamic>.from(act));
+      notifyListeners();
+    }
+    // Always answer with the truth: resyncs a stale or illegal request.
+    _broadcast();
+  }
+
+  @override
+  void dispose() {
+    _sub.cancel();
+    hub.removeListener(notifyListeners);
+    super.dispose();
+  }
+}
