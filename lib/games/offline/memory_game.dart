@@ -13,16 +13,20 @@ import '../../theme/flat_theme.dart';
 class MemoryGame extends StatefulWidget {
   const MemoryGame({super.key});
 
+  /// Card faces (shared with the Bluetooth version).
+  static const List<String> emojiPool = [
+    '🍕', '🚀', '🎸', '🐱', '🌈', '⚽', '🎁', '🍉',
+    '🐸', '👑', '🎯', '🚗', '🍩', '🦁', '🎨', '⭐',
+    '🐎', '🍔', '🎲', '🐢',
+  ];
+
+
   @override
   State<MemoryGame> createState() => _MemoryGameState();
 }
 
 class _MemoryGameState extends State<MemoryGame> {
-  static const List<String> _emojiPool = [
-    '🍕', '🚀', '🎸', '🐱', '🌈', '⚽', '🎁', '🍉',
-    '🐸', '👑', '🎯', '🚗', '🍩', '🦁', '🎨', '⭐',
-    '🐎', '🍔', '🎲', '🐢',
-  ];
+  static const List<String> _emojiPool = MemoryGame.emojiPool;
 
   bool _showIntro = true;
   bool _started = false;

@@ -1,3 +1,4 @@
+import 'dart:math';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -173,6 +174,119 @@ void main() {
       await t.tap(find.byKey(const Key('bt_blocade_confirm')));
       await settle(t);
       expect(find.text('حيطانك: 9  •  حيطان Aboud: 10'), findsOneWidget);
+      await finish(t);
+    });
+
+    testWidgets('جوبلت: three in a row over two screens', (t) async {
+      await connect(t, FakeLink());
+      await t.tap(find.byKey(const Key('bt_start_gobblet')));
+      await settle(t);
+      Future<void> put(int side, int size, int cell) async {
+        await t.tap(find.byKey(Key('bt_gob_hand_$size')).at(side));
+        await settle(t);
+        await t.tap(find.byKey(Key('bt_gob_cell_$cell')).at(side));
+        await settle(t);
+      }
+      await put(0, 0, 0);
+      await put(1, 0, 3);
+      await put(0, 0, 1);
+      await put(1, 0, 4);
+      await expectLater(find.byType(MaterialApp), matchesGoldenFile('/tmp/shot_gobblet.png'));
+      await put(0, 0, 2);
+      expect(find.text('كسبت! 🏆'), findsOneWidget);
+      expect(find.text('خسرت 😅'), findsOneWidget);
+      await finish(t);
+    });
+
+    testWidgets('السيجة: placement win shows on both phones', (t) async {
+      await connect(t, FakeLink());
+      await t.tap(find.byKey(const Key('bt_start_seega')));
+      await settle(t);
+      Future<void> tap(int side, int i) async {
+        await t.tap(find.byKey(Key('bt_seega_cell_$i')).at(side));
+        await settle(t);
+      }
+      await tap(0, 0);
+      await tap(1, 3);
+      await tap(0, 1);
+      await tap(1, 4);
+      await tap(0, 2);
+      expect(find.text('كسبت! 🏆'), findsOneWidget);
+      expect(find.text('خسرت 😅'), findsOneWidget);
+      await finish(t);
+    });
+
+    testWidgets('ذاكرة الشلة: flipping shows the face on both phones, mismatch flips back', (t) async {
+      await connect(t, FakeLink());
+      await t.tap(find.byKey(const Key('bt_start_memory')));
+      await settle(t);
+      expect(find.text('❓'), findsNWidgets(32));
+      await t.tap(find.byKey(const Key('bt_mem_0')).first);
+      await settle(t);
+      expect(find.text('❓'), findsNWidgets(30)); // one card face up on each phone
+      // guest cannot flip on host's turn
+      await t.tap(find.byKey(const Key('bt_mem_5')).last, warnIfMissed: false);
+      await settle(t);
+      expect(find.text('❓'), findsNWidgets(30));
+      await t.tap(find.byKey(const Key('bt_mem_1')).first);
+      await settle(t);
+      await expectLater(find.byType(MaterialApp), matchesGoldenFile('/tmp/shot_memory.png'));
+      // either matched (stay up) or mismatched (flip back after the pause)
+      await t.pump(const Duration(milliseconds: 1200));
+      await settle(t);
+      final faceDown = find.text('❓').evaluate().length;
+      expect(faceDown == 32 || faceDown == 28, isTrue);
+      await finish(t);
+    });
+
+    testWidgets('تمساح الشلة: pull teeth until someone is chomped', (t) async {
+      await connect(t, FakeLink());
+      await t.tap(find.byKey(const Key('bt_start_croc')));
+      await settle(t);
+      for (var n = 0; n < 10; n++) {
+        if (find.byKey(const Key('bt_status')).evaluate().any((e) => (e.widget as Text).data!.contains('🐊') || (e.widget as Text).data!.contains('🏆'))) break;
+        // whoever's turn it is pulls the first standing tooth
+        final mine = find.text('دورك: اسحب سنة');
+        if (mine.evaluate().isEmpty) break;
+        final side = t.getRect(mine.first).left < 450 ? 0 : 1;
+        final teeth = [for (var k = 0; k < 10; k++) k];
+        var done = false;
+        for (final k in teeth) {
+          final f = find.byKey(Key('bt_croc_$k')).at(side);
+          final txt = find.descendant(of: f, matching: find.text('🦷'));
+          if (txt.evaluate().isNotEmpty) {
+            await t.tap(f);
+            await settle(t);
+            done = true;
+            break;
+          }
+        }
+        if (!done) break;
+      }
+      expect(find.text('كسبت! 🏆 التمساح قضم صاحبك'), findsOneWidget);
+      expect(find.text('اتقضمت! 🐊'), findsOneWidget);
+      await finish(t);
+    });
+
+    testWidgets('حرب البطاريق: drag-shoot animates on both phones and passes the turn', (t) async {
+      await connect(t, FakeLink());
+      await t.tap(find.byKey(const Key('bt_start_penguins')));
+      await settle(t);
+      final field = find.byKey(const Key('bt_peng_field')).first;
+      final r = t.getRect(field);
+      final scale = min(r.width / 480, r.height / 300);
+      final ox = r.left + (r.width - 480 * scale) / 2;
+      final oy = r.top + (r.height - 300 * scale) / 2;
+      final penguin = Offset(ox + 40 * scale, oy + 224 * scale);
+      await t.dragFrom(penguin, const Offset(-60, 60));
+      for (var i = 0; i < 25; i++) {
+        await t.pump(const Duration(milliseconds: 16));
+      }
+      await expectLater(find.byType(MaterialApp), matchesGoldenFile('/tmp/shot_penguins.png'));
+      for (var i = 0; i < 400; i++) {
+        await t.pump(const Duration(milliseconds: 16));
+      }
+      expect(find.byKey(const Key('bt_peng_banner')), findsNWidgets(2));
       await finish(t);
     });
   });

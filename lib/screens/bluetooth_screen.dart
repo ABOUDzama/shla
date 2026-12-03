@@ -12,6 +12,12 @@ import '../bluetooth/ludo_engine.dart';
 import '../bluetooth/never_have_engine.dart';
 import '../bluetooth/password_engine.dart';
 import 'bluetooth_game_views.dart';
+import 'bluetooth_duel_views.dart';
+import '../bluetooth/croc_engine.dart';
+import '../bluetooth/gobblet_engine.dart';
+import '../bluetooth/memory_engine.dart';
+import '../bluetooth/penguins_engine.dart';
+import '../bluetooth/seega_engine.dart';
 import '../services/settings_service.dart';
 import '../theme/flat_theme.dart';
 import '../widgets/player_avatar.dart';
@@ -118,6 +124,11 @@ class _BluetoothScreenState extends State<BluetoothScreen> {
       reg(NeverHaveEngine());
       reg(LudoEngine());
       reg(BlocadeEngine());
+      reg(GobbletEngine());
+      reg(SeegaEngine());
+      reg(MemoryEngine());
+      reg(CrocEngine());
+      reg(PenguinsEngine());
     }
     setState(() {});
   }
@@ -249,7 +260,7 @@ class _BluetoothScreenState extends State<BluetoothScreen> {
       _card('🔎', 'ادخل غرفة', 'دوّر على غرفة صاحبك', const Color(0xFF35C99E), _search,
           key: const Key('bt_join')),
       const SizedBox(height: 6),
-      Text('الألعاب: XO، كلمة السر، أنا عمري ما، لودو، بلوكيد.', style: FlatDecor.body(size: 13)),
+      Text('١٠ ألعاب: XO، كلمة السر، أنا عمري ما، لودو، بلوكيد، جوبلت، السيجة، الذاكرة، التمساح، البطاريق.', style: FlatDecor.body(size: 13)),
     ]);
   }
 
@@ -285,6 +296,11 @@ class _BluetoothScreenState extends State<BluetoothScreen> {
               _pick('bt_start_never_have_i', '🙊 أنا عمري ما', _ctl['never_have_i']!.start),
               _pick('bt_start_ludo', '🎲 لودو', _ctl['ludo']!.start),
               _pick('bt_start_blocade', '🧱 بلوكيد', _ctl['blocade']!.start),
+              _pick('bt_start_gobblet', '🔴 جوبلت', _ctl['gobblet']!.start),
+              _pick('bt_start_seega', '♟️ السيجة', _ctl['seega']!.start),
+              _pick('bt_start_memory', '🧠 ذاكرة الشلة', _ctl['memory']!.start),
+              _pick('bt_start_croc', '🐊 تمساح الشلة', _ctl['croc']!.start),
+              _pick('bt_start_penguins', '🐧 حرب البطاريق', _ctl['penguins']!.start),
             ])
           else
             Text('استنى الهوست يختار اللعبة', style: FlatDecor.body(size: 15)),
@@ -341,7 +357,12 @@ class _BluetoothScreenState extends State<BluetoothScreen> {
       'password' => PasswordLinkView(c as LinkGameController<PasswordEngine>),
       'never_have_i' => NeverHaveLinkView(c as LinkGameController<NeverHaveEngine>),
       'ludo' => LudoLinkView(c as LinkGameController<LudoEngine>),
-      _ => BlocadeLinkView(c as LinkGameController<BlocadeEngine>),
+      'blocade' => BlocadeLinkView(c as LinkGameController<BlocadeEngine>),
+      'gobblet' => GobbletLinkView(c as LinkGameController<GobbletEngine>),
+      'seega' => SeegaLinkView(c as LinkGameController<SeegaEngine>),
+      'memory' => MemoryLinkView(c as LinkGameController<MemoryEngine>),
+      'croc' => CrocLinkView(c as LinkGameController<CrocEngine>),
+      _ => PenguinsLinkView(c as LinkGameController<PenguinsEngine>),
     };
     return _frame(Column(mainAxisAlignment: MainAxisAlignment.center, children: [
       Flexible(child: SingleChildScrollView(child: view)),

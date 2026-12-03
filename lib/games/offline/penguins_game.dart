@@ -313,7 +313,7 @@ void _startMatch(int humans, bool withBots) {
                 onPanEnd: _onPanEnd,
                 child: CustomPaint(
                   size: Size(constraints.maxWidth, constraints.maxHeight),
-                  painter: _PenguinPainter(
+                  painter: PenguinPainter(
                     duel: _duel,
                     water: _water,
                     ice: _ice,
@@ -382,8 +382,8 @@ void _startMatch(int humans, bool withBots) {
   }
 }
 
-class _PenguinPainter extends CustomPainter {
-  _PenguinPainter({
+class PenguinPainter extends CustomPainter {
+  PenguinPainter({
     required this.duel,
     required this.water,
     required this.ice,
@@ -581,5 +581,5 @@ class _PenguinPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _PenguinPainter old) => true;
+  bool shouldRepaint(covariant PenguinPainter old) => true;
 }
