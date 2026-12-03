@@ -189,7 +189,10 @@ class _BluetoothScreenState extends State<BluetoothScreen> {
         padding: const EdgeInsets.all(18),
         decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(22)),
         child: Row(children: [
-          Text(emoji, style: const TextStyle(fontSize: 34)),
+          Text(emoji,
+              style: const TextStyle(
+                  fontSize: 34,
+                  fontFamilyFallback: ['Noto Color Emoji'])),
           const SizedBox(width: 14),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
