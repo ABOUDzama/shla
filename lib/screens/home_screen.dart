@@ -133,6 +133,7 @@ class _HomeScreenState extends State<HomeScreen> {
     'مين أنا؟': 'assets/tiles/who_am_i.png',
     'سلسلة الكلمات': 'assets/tiles/word_chain.png',
     'كود نيمز': 'assets/tiles/codenames.png',
+    'تليفون الرسم': 'assets/tiles/telestrations.png',
     'حقيقي ولا خدعة': 'assets/tiles/truth_lie.png',
     'حقيقي ولا AI': 'assets/tiles/ai_real.png',
     'مين يعرف مين؟': 'assets/tiles/pair_quiz.png',
