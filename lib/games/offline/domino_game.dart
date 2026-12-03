@@ -127,10 +127,10 @@ class _DominoGameState extends State<DominoGame> {
   double get _chainTileWidth {
     final n = _game.chain.length;
     if (n == 0) return 84;
-    if (n <= 3) return 104;
-    if (n <= 6) return 84;
-    if (n <= 10) return 66;
-    return 52;
+    if (n <= 3) return 124;
+    if (n <= 6) return 96;
+    if (n <= 10) return 72;
+    return 54;
   }
 
   Widget _board() {
@@ -158,9 +158,13 @@ class _DominoGameState extends State<DominoGame> {
             padding: const EdgeInsets.all(8),
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: FlatColors.tileWhite,
+              gradient: const LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [Color(0xFFF6E7CF), Color(0xFFEAD5B4)],
+              ),
               borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: FlatColors.border, width: 2),
+              border: Border.all(color: const Color(0xFFDCC29C), width: 2),
             ),
             child: _game.chain.isEmpty
                 ? Center(
@@ -196,9 +200,10 @@ class _DominoGameState extends State<DominoGame> {
         const SizedBox(height: 6),
         Text('حجر ${_players[_game.turn - 1]}', style: _t(13, w: FontWeight.w900)),
         const SizedBox(height: 4),
-        // The current player's hand.
+        // The current player's hand: sized to its rows, not a fixed 132 box
+        // that left dead space and clipped a third row.
         SizedBox(
-          height: 132,
+          height: 74,
           child: SingleChildScrollView(
             child: Wrap(
               spacing: 6,
@@ -210,8 +215,8 @@ class _DominoGameState extends State<DominoGame> {
                     onTap: () => _tapTile(tile),
                     child: _DominoTileView(
                       tile: tile,
-                      width: 62,
-                      height: 31,
+                      width: 58,
+                      height: 29,
                       playable: _game.canPlay(tile),
                       selected: _choosing != null &&
                           _choosing!.a == tile.a &&

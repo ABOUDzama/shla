@@ -78,5 +78,19 @@ void main() {
     final img3 = await tester.runAsync(() => b.toImage(pixelRatio: 2.0));
     final data3 = await tester.runAsync(() => img3!.toByteData(format: ui.ImageByteFormat.png));
     File('/downloads/arcade_covers3.png').writeAsBytesSync(data3!.buffer.asUint8List());
+    // Scroll to the very end so the six newest 1234 games show up.
+    for (var d = 0; d < 5; d++) {
+      await tester.drag(find.byType(CustomScrollView).first, const Offset(0, -2000));
+      for (var i = 0; i < 3; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+    }
+    await tester.runAsync(() => Future.delayed(const Duration(milliseconds: 600)));
+    for (var i = 0; i < 4; i++) {
+      await tester.pump(const Duration(milliseconds: 120));
+    }
+    final img4 = await tester.runAsync(() => b.toImage(pixelRatio: 2.0));
+    final data4 = await tester.runAsync(() => img4!.toByteData(format: ui.ImageByteFormat.png));
+    File('/downloads/arcade_covers4.png').writeAsBytesSync(data4!.buffer.asUint8List());
   });
 }
