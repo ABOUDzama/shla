@@ -60,8 +60,13 @@ class _WheelPainter extends CustomPainter {
       ..color = const Color(0xFF35C99E)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 16;
-    canvas.drawArc(rect, _rad(-zoneWidth / 2), zoneWidth * pi / 180, false,
-        targetPaint);
+    canvas.drawArc(
+      rect,
+      _rad(-zoneWidth / 2),
+      zoneWidth * pi / 180,
+      false,
+      targetPaint,
+    );
 
     // Red danger zone around the bottom.
     final redPaint = Paint()
@@ -118,8 +123,9 @@ class _KnifeThrowGameState extends State<KnifeThrowGame> {
   bool _showIntro = true;
   bool _entranceFaded = false;
   _Phase _phase = _Phase.pickPlayers;
-  late final Random _random =
-      widget.randomSeed != null ? Random(widget.randomSeed!) : Random();
+  late final Random _random = widget.randomSeed != null
+      ? Random(widget.randomSeed!)
+      : Random();
   final List<Timer> _timers = [];
 
   static const List<Color> _playerColors = [
@@ -247,8 +253,7 @@ class _KnifeThrowGameState extends State<KnifeThrowGame> {
         _hits[player] = max(0, _hits[player] - 1);
         _message = '$name رمى في المنطقة الحمرا! 🔴 −١';
       });
-    } else if (_knives[player]
-        .any((k) => _angDist(angle, k) <= 10)) {
+    } else if (_knives[player].any((k) => _angDist(angle, k) <= 10)) {
       ArcadeJuice.fail();
       setState(() {
         _hits[player] = max(0, _hits[player] - 1);
@@ -290,63 +295,70 @@ class _KnifeThrowGameState extends State<KnifeThrowGame> {
     }
   }
 
-  TextStyle _t(double size,
-          {Color? color, FontWeight w = FontWeight.w800}) =>
-      flatCairo(fontSize: size, fontWeight: w, color: color ?? FlatColors.ink)
-          .copyWith(fontFamilyFallback: const ['Noto Color Emoji']);
+  TextStyle _t(double size, {Color? color, FontWeight w = FontWeight.w800}) =>
+      flatCairo(
+        fontSize: size,
+        fontWeight: w,
+        color: color ?? FlatColors.ink,
+      ).copyWith(fontFamilyFallback: const ['Noto Color Emoji']);
 
   Widget _bigChoice(String label, VoidCallback onTap) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 6),
-        child: SizedBox(
-          width: 220,
-          child: FilledButton(
-              onPressed: onTap,
-              child: Text(label, style: _t(18, color: Colors.white))),
-        ),
-      );
+    padding: const EdgeInsets.symmetric(vertical: 6),
+    child: SizedBox(
+      width: 220,
+      child: FilledButton(
+        onPressed: onTap,
+        child: Text(label, style: _t(18, color: Colors.white)),
+      ),
+    ),
+  );
 
   Widget _buildPicker() => Center(
-        child: SingleChildScrollView(
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Text('كام لاعب؟', style: _t(26)),
-            const SizedBox(height: 20),
-            _bigChoice('لاعب واحد', () {
-              _humans = 1;
-              setState(() => _phase = _Phase.pickBots);
+    child: SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text('كام لاعب؟', style: _t(26)),
+          const SizedBox(height: 20),
+          _bigChoice('لاعب واحد', () {
+            _humans = 1;
+            setState(() => _phase = _Phase.pickBots);
+          }),
+          for (final n in [2, 3, 4])
+            _bigChoice('${_arNum(n)} لاعبين', () {
+              _humans = n;
+              if (n == 4) {
+                _startMatch(4, false);
+              } else {
+                setState(() => _phase = _Phase.pickBots);
+              }
             }),
-            for (final n in [2, 3, 4])
-              _bigChoice('${_arNum(n)} لاعبين', () {
-                _humans = n;
-                if (n == 4) {
-                  _startMatch(4, false);
-                } else {
-                  setState(() => _phase = _Phase.pickBots);
-                }
-              }),
-          ]),
-        ),
-      );
+        ],
+      ),
+    ),
+  );
 
   Widget _buildBots() => Center(
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Text('نضيف بوتات؟', style: _t(26)),
-          const SizedBox(height: 8),
-          Text(
-            _humans == 1
-                ? 'من غير بوتات هتتدرب لوحدك وتشوف أعلى عدد رميات صح'
-                : 'البوتات بتكمّل لحد ٤ لاعبين',
-            style: _t(14, w: FontWeight.w600),
-          ),
-          const SizedBox(height: 20),
-          _bigChoice('اه 🤖', () => _startMatch(_humans, true)),
-          _bigChoice('لا', () => _startMatch(_humans, false)),
-        ]),
-      );
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text('نضيف بوتات؟', style: _t(26)),
+        const SizedBox(height: 8),
+        Text(
+          _humans == 1
+              ? 'من غير بوتات هتتدرب لوحدك وتشوف أعلى عدد رميات صح'
+              : 'البوتات بتكمّل لحد ٤ لاعبين',
+          style: _t(14, w: FontWeight.w600),
+        ),
+        const SizedBox(height: 20),
+        _bigChoice('اه 🤖', () => _startMatch(_humans, true)),
+        _bigChoice('لا', () => _startMatch(_humans, false)),
+      ],
+    ),
+  );
 
   Widget _buildWheel(int player) {
-    final isTop = _seats == 2
-        ? player == 1
-        : _seats > 2 && player < 2;
+    final isTop = _seats == 2 ? player == 1 : _seats > 2 && player < 2;
     final label = _botSeats.contains(player)
         ? 'بوت ${_arNum(player + 1)}'
         : PlayerNames.name(player);
@@ -354,8 +366,7 @@ class _KnifeThrowGameState extends State<KnifeThrowGame> {
     final content = Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text('$label — ${_arNum(_hits[player])} 🎯',
-            style: _t(15)),
+        Text('$label — ${_arNum(_hits[player])} 🎯', style: _t(15)),
         const SizedBox(height: 4),
         SizedBox(
           width: 120,
@@ -370,8 +381,10 @@ class _KnifeThrowGameState extends State<KnifeThrowGame> {
           ),
         ),
         const SizedBox(height: 4),
-        Text(_botSeats.contains(player) ? 'بوت بيرمي لوحده' : 'دوس على العجلة!',
-            style: _t(12, w: FontWeight.w700)),
+        Text(
+          _botSeats.contains(player) ? 'بوت بيرمي لوحده' : 'دوس على العجلة!',
+          style: _t(12, w: FontWeight.w700),
+        ),
       ],
     );
     return Expanded(
@@ -408,32 +421,34 @@ class _KnifeThrowGameState extends State<KnifeThrowGame> {
           textAlign: TextAlign.center,
         ),
         const SizedBox(height: 2),
-        Text('باقي ${_arNum(_secondsLeft)} ثانية',
-            style: _t(16, w: FontWeight.w700)),
+        Text(
+          'باقي ${_arNum(_secondsLeft)} ثانية',
+          style: _t(16, w: FontWeight.w700),
+        ),
         const SizedBox(height: 4),
-        Text(_message, style: _t(14, w: FontWeight.w700),
-            textAlign: TextAlign.center),
+        Text(
+          _message,
+          style: _t(14, w: FontWeight.w700),
+          textAlign: TextAlign.center,
+        ),
         const SizedBox(height: 6),
         Expanded(
           child: _seats == 1
               ? Column(children: [wheels[0]])
               : _seats == 2
-                  ? Column(children: [wheels[1], wheels[0]])
-                  : Column(
-                      children: [
-                        Expanded(child: Row(children: [wheels[1], wheels[0]])),
-                        Expanded(
-                          child: Row(
-                            children: _seats == 4
-                                ? [wheels[3], wheels[2]]
-                                : [
-                                    const Expanded(child: SizedBox()),
-                                    wheels[2]
-                                  ],
-                          ),
-                        ),
-                      ],
+              ? Column(children: [wheels[1], wheels[0]])
+              : Column(
+                  children: [
+                    Expanded(child: Row(children: [wheels[1], wheels[0]])),
+                    Expanded(
+                      child: Row(
+                        children: _seats == 4
+                            ? [wheels[3], wheels[2]]
+                            : [const Expanded(child: SizedBox()), wheels[2]],
+                      ),
                     ),
+                  ],
+                ),
         ),
         const SizedBox(height: 12),
       ],
@@ -449,44 +464,49 @@ class _KnifeThrowGameState extends State<KnifeThrowGame> {
   Widget _buildOver() {
     return Center(
       child: SingleChildScrollView(
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          if (_practice) ...[
-            Text('خلص الوقت!', style: _t(26)),
-            const SizedBox(height: 8),
-            Text('رميت ${_arNum(_bestHits)} رميات صح 🎯',
-                style: _t(20)),
-          ] else if (_winners.isEmpty) ...[
-            Text('تعادل! محدش رمى صح', style: _t(24)),
-          ] else if (_winners.every((w) => _botSeats.contains(w))) ...[
-            BotsWinLabel(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (_practice) ...[
+              Text('خلص الوقت!', style: _t(26)),
+              const SizedBox(height: 8),
+              Text('رميت ${_arNum(_bestHits)} رميات صح 🎯', style: _t(20)),
+            ] else if (_winners.isEmpty) ...[
+              Text('تعادل! محدش رمى صح', style: _t(24)),
+            ] else if (_winners.every((w) => _botSeats.contains(w))) ...[
+              BotsWinLabel(
                 gameTitle: 'ارمِ السكين',
                 roundId: _roundId,
-                players: [for (var i = 0; i < _humans; i++) PlayerNames.name(i)],
-                style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
-          ] else ...[
-            VictoryFriends(
-              gameTitle: 'ارمِ السكين',
-              winnerName: _humanWinners
-                  .map((w) => PlayerNames.name(w))
-                  .join(' و '),
-              winnerSeats: _humanWinners,
-              playerCount: _seats,
-              roundId: _roundId,
-              players: [for (var i = 0; i < _humans; i++) PlayerNames.name(i)],
-            ),
-            if (_humanWinners.length < _winners.length) ...[
-              const SizedBox(height: 8),
-              Text('تعادل مع البوت! 🤖',
-                  style: _t(16, w: FontWeight.w700)),
+                players: [
+                  for (var i = 0; i < _humans; i++) PlayerNames.name(i),
+                ],
+                style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900),
+              ),
+            ] else ...[
+              VictoryFriends(
+                gameTitle: 'ارمِ السكين',
+                winnerName: _humanWinners
+                    .map((w) => PlayerNames.name(w))
+                    .join(' و '),
+                winnerSeats: _humanWinners,
+                playerCount: _seats,
+                roundId: _roundId,
+                players: [
+                  for (var i = 0; i < _humans; i++) PlayerNames.name(i),
+                ],
+              ),
+              if (_humanWinners.length < _winners.length) ...[
+                const SizedBox(height: 8),
+                Text('تعادل مع البوت! 🤖', style: _t(16, w: FontWeight.w700)),
+              ],
             ],
+            const SizedBox(height: 16),
+            FilledButton(
+              onPressed: () => setState(() => _phase = _Phase.pickPlayers),
+              child: Text('العب تاني', style: _t(18, color: Colors.white)),
+            ),
           ],
-          const SizedBox(height: 16),
-          FilledButton(
-            onPressed: () => setState(() => _phase = _Phase.pickPlayers),
-            child: Text('العب تاني',
-                style: _t(18, color: Colors.white)),
-          ),
-        ]),
+        ),
       ),
     );
   }

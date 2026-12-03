@@ -106,14 +106,18 @@ class _EmojiGuessGameState extends State<EmojiGuessGame> {
               children: [
                 const Text('🧠✨', style: TextStyle(fontSize: 70))
                     .animate(onPlay: (c) => c.repeat(reverse: true))
-                    .scale(duration: 800.ms, begin: const Offset(1, 1), end: const Offset(1.1, 1.1)),
+                    .scale(
+                      duration: 800.ms,
+                      begin: const Offset(1, 1),
+                      end: const Offset(1.1, 1.1),
+                    ),
                 const SizedBox(height: 16),
                 Text(
                   sorted.isEmpty
                       ? 'مفيش نتيجة!'
                       : bestScore == 0
-                          ? 'تعادل! محدش جاب ولا نقطة 🤝'
-                          : 'عبقري الإيموجي: $topNames',
+                      ? 'تعادل! محدش جاب ولا نقطة 🤝'
+                      : 'عبقري الإيموجي: $topNames',
                   style: FunkyText.title(size: 26, color: FlatColors.ink),
                   textAlign: TextAlign.center,
                 ),
@@ -129,7 +133,7 @@ class _EmojiGuessGameState extends State<EmojiGuessGame> {
                 ),
                 const SizedBox(height: 24),
                 FunkyButton(
-          label: 'العب تاني 🔄',
+                  label: 'العب تاني 🔄',
                   accent: FlatColors.tilePastels[4],
                   onPressed: () => setState(() {
                     _started = false;
@@ -156,7 +160,9 @@ class _EmojiGuessGameState extends State<EmojiGuessGame> {
               Text(
                 'الجولة ${_round + 1} من $totalRounds',
                 style: FunkyText.body(
-                    size: 16, color: FlatColors.ink.withValues(alpha: 0.75)),
+                  size: 16,
+                  color: FlatColors.ink.withValues(alpha: 0.75),
+                ),
               ),
               const SizedBox(height: 12),
               Container(
@@ -167,19 +173,27 @@ class _EmojiGuessGameState extends State<EmojiGuessGame> {
                   children: [
                     Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 12, vertical: 6),
+                        horizontal: 12,
+                        vertical: 6,
+                      ),
                       decoration: FlatDecor.tag(),
                       child: Text(
                         card.category,
-                        style: FunkyText.body(size: 15, color: FlatColors.tilePastels[1]),
+                        style: FunkyText.body(
+                          size: 15,
+                          color: FlatColors.tilePastels[1],
+                        ),
                       ),
                     ),
                     const SizedBox(height: 16),
                     Text(
-                      card.emojis,
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(fontSize: 64, height: 1.3),
-                    ).animate(key: ValueKey(_round)).fadeIn(duration: 400.ms).scale(
+                          card.emojis,
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(fontSize: 64, height: 1.3),
+                        )
+                        .animate(key: ValueKey(_round))
+                        .fadeIn(duration: 400.ms)
+                        .scale(
                           begin: const Offset(0.8, 0.8),
                           duration: 400.ms,
                           curve: Curves.easeOutBack,
@@ -215,12 +229,19 @@ class _EmojiGuessGameState extends State<EmojiGuessGame> {
                         onTap: () => _award(i),
                         child: Container(
                           decoration: FlatDecor.tile(
-                            FlatColors.tilePastels[i % FlatColors.tilePastels.length],
+                            FlatColors.tilePastels[i %
+                                FlatColors.tilePastels.length],
                           ),
                           child: Center(
                             child: Text(
                               '${_players[i]['name']} (${_players[i]['score']})',
-                              style: FunkyText.title(size: 16, color: FlatDecor.textOn(FlatColors.tilePastels[i % FlatColors.tilePastels.length])),
+                              style: FunkyText.title(
+                                size: 16,
+                                color: FlatDecor.textOn(
+                                  FlatColors.tilePastels[i %
+                                      FlatColors.tilePastels.length],
+                                ),
+                              ),
                               overflow: TextOverflow.ellipsis,
                             ),
                           ),
@@ -230,7 +251,7 @@ class _EmojiGuessGameState extends State<EmojiGuessGame> {
                   ),
                 ),
                 FunkyButton(
-          label: 'محدش عرف 😅 اعرض الإجابة',
+                  label: 'محدش عرف 😅 اعرض الإجابة',
                   accent: FlatColors.tilePastels[3],
                   onPressed: () {
                     setState(() => _revealed = true);
@@ -239,7 +260,7 @@ class _EmojiGuessGameState extends State<EmojiGuessGame> {
                 ),
               ] else
                 FunkyButton(
-          label: 'الكارت اللي بعده ⏭️',
+                  label: 'الكارت اللي بعده ⏭️',
                   accent: FlatColors.tilePastels[4],
                   onPressed: _next,
                 ),

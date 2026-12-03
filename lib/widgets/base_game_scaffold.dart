@@ -234,23 +234,23 @@ class _BaseGameScaffoldState extends State<BaseGameScaffold> {
                 ),
               )
             : Container(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.centerRight,
-              end: Alignment.centerLeft,
-              colors: [
-                FunkyColors.bgDeep.withValues(alpha: 0.92),
-                widget.backgroundColor.withValues(alpha: 0.85),
-              ],
-            ),
-            border: Border(
-              bottom: BorderSide(
-                color: widget.backgroundColor.withValues(alpha: 0.8),
-                width: 2,
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.centerRight,
+                    end: Alignment.centerLeft,
+                    colors: [
+                      FunkyColors.bgDeep.withValues(alpha: 0.92),
+                      widget.backgroundColor.withValues(alpha: 0.85),
+                    ],
+                  ),
+                  border: Border(
+                    bottom: BorderSide(
+                      color: widget.backgroundColor.withValues(alpha: 0.8),
+                      width: 2,
+                    ),
+                  ),
+                ),
               ),
-            ),
-          ),
-        ),
         leading: widget.title.isEmpty
             ? null
             : IconButton(
@@ -470,23 +470,34 @@ class _BaseGameScaffoldState extends State<BaseGameScaffold> {
                                   children: [
                                     Text(
                                       name,
-                                      style: flatCairo(
-                                        fontSize: 13,
-                                        fontWeight: FontWeight.w900,
-                                        color: Colors.white,
-
-                                      ).copyWith(fontFamilyFallback: const ['Noto Color Emoji']),
+                                      style:
+                                          flatCairo(
+                                            fontSize: 13,
+                                            fontWeight: FontWeight.w900,
+                                            color: Colors.white,
+                                          ).copyWith(
+                                            fontFamilyFallback: const [
+                                              'Noto Color Emoji',
+                                            ],
+                                          ),
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                     ),
                                     Text(
                                       text,
-                                      style: flatCairo(
-                                        fontSize: 14,
-                                        color: Colors.white.withOpacity(0.9),
-                                        height: 1.1,
-                                        fontWeight: FontWeight.w500,
-                                      ).copyWith(fontFamilyFallback: const ['Noto Color Emoji']),
+                                      style:
+                                          flatCairo(
+                                            fontSize: 14,
+                                            color: Colors.white.withOpacity(
+                                              0.9,
+                                            ),
+                                            height: 1.1,
+                                            fontWeight: FontWeight.w500,
+                                          ).copyWith(
+                                            fontFamilyFallback: const [
+                                              'Noto Color Emoji',
+                                            ],
+                                          ),
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                     ),
@@ -555,7 +566,13 @@ class _EmojiPickerState extends State<_EmojiPicker> {
                       },
                       child: Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 8),
-                        child: Text(e, style: const TextStyle(fontSize: 24, fontFamilyFallback: ['Noto Color Emoji'])),
+                        child: Text(
+                          e,
+                          style: const TextStyle(
+                            fontSize: 24,
+                            fontFamilyFallback: ['Noto Color Emoji'],
+                          ),
+                        ),
                       ),
                     ),
                   )
@@ -570,7 +587,9 @@ class _EmojiPickerState extends State<_EmojiPicker> {
           focusElevation: 0,
           hoverElevation: 0,
           highlightElevation: 0,
-          shape: const CircleBorder(side: BorderSide(color: Color(0xFFEFE3D0), width: 1.5)),
+          shape: const CircleBorder(
+            side: BorderSide(color: Color(0xFFEFE3D0), width: 1.5),
+          ),
           // A drawn icon, not an emoji: chrome in this app never relies on an
           // emoji glyph (a phone without the emoji font showed an empty box).
           child: Icon(

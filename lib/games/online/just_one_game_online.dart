@@ -156,7 +156,7 @@ class JustOneGameOnlineState extends State<JustOneGameOnline> {
     }
     final hits = [
       for (var i = 0; i < _names.length; i++)
-        if (_names[i] == name) i
+        if (_names[i] == name) i,
     ];
     return hits.length == 1 ? hits.first : -1;
   }
@@ -168,17 +168,19 @@ class JustOneGameOnlineState extends State<JustOneGameOnline> {
   }
 
   Map<String, dynamic> get _who => {
-        'sid': SocketService().socket.id,
-        'name': _myName,
-        'seat': _mySeat,
-      };
+    'sid': SocketService().socket.id,
+    'name': _myName,
+    'seat': _mySeat,
+  };
 
   // ------------------------------------------------------------ host
 
   int get _cluesPerWriter => _names.length == 3 ? 2 : 1;
 
-  List<int> get _givers =>
-      [for (var i = 0; i < _names.length; i++) if (i != _guesser) i];
+  List<int> get _givers => [
+    for (var i = 0; i < _names.length; i++)
+      if (i != _guesser) i,
+  ];
 
   int _cluesBy(int seat) => _clues.where((c) => c['seat'] == '$seat').length;
 
@@ -233,7 +235,8 @@ class JustOneGameOnlineState extends State<JustOneGameOnline> {
   }
 
   Map<String, dynamic> _snapshot() {
-    final revealClues = _phase == 'compare' ||
+    final revealClues =
+        _phase == 'compare' ||
         _phase == 'guess' ||
         _phase == 'turnEnd' ||
         _phase == 'over';
@@ -251,14 +254,16 @@ class JustOneGameOnlineState extends State<JustOneGameOnline> {
       'cluesPerWriter': _cluesPerWriter,
       'submitted': [
         for (final i in _givers)
-          if (_cluesBy(i) >= _cluesPerWriter) i
+          if (_cluesBy(i) >= _cluesPerWriter) i,
       ],
       'counts': {for (final i in _givers) '$i': _cluesBy(i)},
       if (revealClues)
-        'kept': [for (final c in _kept) {'seat': c['seat'], 'text': c['text']}],
+        'kept': [
+          for (final c in _kept) {'seat': c['seat'], 'text': c['text']},
+        ],
       if (revealClues)
         'cancelled': [
-          for (final c in _cancelled) {'seat': c['seat'], 'text': c['text']}
+          for (final c in _cancelled) {'seat': c['seat'], 'text': c['text']},
         ],
       if (_lastResult != null) 'lastResult': _lastResult,
       if ((_phase == 'turnEnd' || _phase == 'over') && _mystery != null)
@@ -462,11 +467,13 @@ class JustOneGameOnlineState extends State<JustOneGameOnline> {
         break;
       case 'secret':
         if (!_host) {
-          setState(() => _secret = {
-                'game': m['game'],
-                'turn': m['turn'],
-                'mystery': m['mystery']?.toString(),
-              });
+          setState(
+            () => _secret = {
+              'game': m['game'],
+              'turn': m['turn'],
+              'mystery': m['mystery']?.toString(),
+            },
+          );
         }
         break;
       case 'clue_error':
@@ -488,8 +495,11 @@ class JustOneGameOnlineState extends State<JustOneGameOnline> {
         if (_host) {
           final seat = _seatOfMsg(m);
           if (seat >= 0) {
-            _answer(seat,
-                skipped: m['skip'] == true, guess: (m['guess'] ?? '').toString());
+            _answer(
+              seat,
+              skipped: m['skip'] == true,
+              guess: (m['guess'] ?? '').toString(),
+            );
           }
         }
         break;
@@ -577,8 +587,11 @@ class JustOneGameOnlineState extends State<JustOneGameOnline> {
   // ------------------------------------------------------------- UI
 
   TextStyle _t(double size, {Color? color, FontWeight w = FontWeight.w900}) =>
-      flatCairo(fontSize: size, fontWeight: w, color: color ?? FlatColors.ink)
-          .copyWith(fontFamilyFallback: const ['Noto Color Emoji']);
+      flatCairo(
+        fontSize: size,
+        fontWeight: w,
+        color: color ?? FlatColors.ink,
+      ).copyWith(fontFamilyFallback: const ['Noto Color Emoji']);
 
   Widget _btn(String label, VoidCallback? onTap, {Color? color, Key? key}) {
     return SizedBox(
@@ -590,7 +603,9 @@ class JustOneGameOnlineState extends State<JustOneGameOnline> {
           backgroundColor: color ?? FlatColors.mintDark,
           foregroundColor: Colors.white,
           padding: const EdgeInsets.symmetric(vertical: 14),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(30),
+          ),
           elevation: 0,
         ),
         child: Text(label, style: _t(16), textDirection: TextDirection.rtl),
@@ -599,12 +614,12 @@ class JustOneGameOnlineState extends State<JustOneGameOnline> {
   }
 
   Widget _card(Widget child, {Key? key}) => Container(
-        key: key,
-        width: double.infinity,
-        padding: const EdgeInsets.all(18),
-        decoration: FlatDecor.card(radius: 24),
-        child: child,
-      );
+    key: key,
+    width: double.infinity,
+    padding: const EdgeInsets.all(18),
+    decoration: FlatDecor.card(radius: 24),
+    child: child,
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -663,13 +678,18 @@ class JustOneGameOnlineState extends State<JustOneGameOnline> {
               textDirection: TextDirection.rtl,
             ),
             const SizedBox(height: 8),
-            Text('اللاعبين: ${_roster.length} (أقل حاجة ${widget.minPlayers})',
-                style: _t(13, w: FontWeight.w600),
-                textDirection: TextDirection.rtl),
+            Text(
+              'اللاعبين: ${_roster.length} (أقل حاجة ${widget.minPlayers})',
+              style: _t(13, w: FontWeight.w600),
+              textDirection: TextDirection.rtl,
+            ),
             const SizedBox(height: 18),
             if (_host)
-              _btn('ابدأ اللعبة', enough ? _startGame : null,
-                  key: const ValueKey('jo_start'))
+              _btn(
+                'ابدأ اللعبة',
+                enough ? _startGame : null,
+                key: const ValueKey('jo_start'),
+              )
             else
               Text('استنى الهوست يبدأ ⏳', style: _t(15)),
           ],
@@ -694,10 +714,12 @@ class JustOneGameOnlineState extends State<JustOneGameOnline> {
               borderRadius: BorderRadius.circular(14),
               border: Border.all(color: FlatColors.ink, width: 2),
             ),
-            child: Text('فاض ${s['deckLeft']} كارت',
-                key: const ValueKey('jo_deck'),
-                style: _t(14),
-                textDirection: TextDirection.rtl),
+            child: Text(
+              'فاض ${s['deckLeft']} كارت',
+              key: const ValueKey('jo_deck'),
+              style: _t(14),
+              textDirection: TextDirection.rtl,
+            ),
           ),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
@@ -706,10 +728,12 @@ class JustOneGameOnlineState extends State<JustOneGameOnline> {
               borderRadius: BorderRadius.circular(14),
               border: Border.all(color: FlatColors.ink, width: 2),
             ),
-            child: Text('كسبتوا ${s['won']} ⭐',
-                key: const ValueKey('jo_won'),
-                style: _t(14, color: Colors.white),
-                textDirection: TextDirection.rtl),
+            child: Text(
+              'كسبتوا ${s['won']} ⭐',
+              key: const ValueKey('jo_won'),
+              style: _t(14, color: Colors.white),
+              textDirection: TextDirection.rtl,
+            ),
           ),
         ],
       ),
@@ -731,16 +755,20 @@ class JustOneGameOnlineState extends State<JustOneGameOnline> {
               _header(s),
               const Text('🙈', style: TextStyle(fontSize: 64)),
               const SizedBox(height: 12),
-              Text('$guesserName مغمّض!',
-                  key: const ValueKey('jo_blind'),
-                  textAlign: TextAlign.center,
-                  style: _t(24),
-                  textDirection: TextDirection.rtl),
+              Text(
+                '$guesserName مغمّض!',
+                key: const ValueKey('jo_blind'),
+                textAlign: TextAlign.center,
+                style: _t(24),
+                textDirection: TextDirection.rtl,
+              ),
               const SizedBox(height: 8),
-              Text('متبصش على الشاشة.. الباقي بيكتبوا تلميحاتهم في سرية',
-                  textAlign: TextAlign.center,
-                  style: _t(14, w: FontWeight.w600),
-                  textDirection: TextDirection.rtl),
+              Text(
+                'متبصش على الشاشة.. الباقي بيكتبوا تلميحاتهم في سرية',
+                textAlign: TextAlign.center,
+                style: _t(14, w: FontWeight.w600),
+                textDirection: TextDirection.rtl,
+              ),
             ],
           ),
         ),
@@ -755,27 +783,33 @@ class JustOneGameOnlineState extends State<JustOneGameOnline> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _header(s),
-          Text('${names[mine]}، اكتب تلميحك${per == 2 ? ' (${_myClues + 1}/2)' : ''} 🤫',
-              key: const ValueKey('jo_clue_title'),
-              textAlign: TextAlign.center,
-              style: _t(18),
-              textDirection: TextDirection.rtl),
+          Text(
+            '${names[mine]}، اكتب تلميحك${per == 2 ? ' (${_myClues + 1}/2)' : ''} 🤫',
+            key: const ValueKey('jo_clue_title'),
+            textAlign: TextAlign.center,
+            style: _t(18),
+            textDirection: TextDirection.rtl,
+          ),
           const SizedBox(height: 8),
           _card(
             Center(
               child: haveSecret
-                  ? Text(sec['mystery']?.toString() ?? '',
+                  ? Text(
+                      sec['mystery']?.toString() ?? '',
                       key: const ValueKey('jo_mystery'),
                       textAlign: TextAlign.center,
-                      style: _t(34))
+                      style: _t(34),
+                    )
                   : Text('بيجيلك الكلمة.. ⏳', style: _t(18)),
             ),
           ),
           const SizedBox(height: 8),
-          Text('كلمة واحدة بس.. وخليه أصلي عشان لو حد كتب زيك هيتلغوا!',
-              textAlign: TextAlign.center,
-              style: _t(12, w: FontWeight.w600),
-              textDirection: TextDirection.rtl),
+          Text(
+            'كلمة واحدة بس.. وخليه أصلي عشان لو حد كتب زيك هيتلغوا!',
+            textAlign: TextAlign.center,
+            style: _t(12, w: FontWeight.w600),
+            textDirection: TextDirection.rtl,
+          ),
           const SizedBox(height: 10),
           if (!done) ...[
             TextField(
@@ -786,9 +820,11 @@ class JustOneGameOnlineState extends State<JustOneGameOnline> {
               style: _t(20, w: FontWeight.w700),
               decoration: InputDecoration(
                 hintText: 'التلميح...',
-                hintStyle: _t(16,
-                    color: FlatColors.ink.withValues(alpha: 0.4),
-                    w: FontWeight.w600),
+                hintStyle: _t(
+                  16,
+                  color: FlatColors.ink.withValues(alpha: 0.4),
+                  w: FontWeight.w600,
+                ),
                 filled: true,
                 fillColor: Colors.white,
                 border: OutlineInputBorder(
@@ -804,20 +840,27 @@ class JustOneGameOnlineState extends State<JustOneGameOnline> {
             ),
             if (_entryError != null) ...[
               const SizedBox(height: 6),
-              Text(_entryError!,
-                  key: const ValueKey('jo_clue_error'),
-                  textAlign: TextAlign.center,
-                  style: _t(13, color: FlatColors.mafia, w: FontWeight.w800),
-                  textDirection: TextDirection.rtl),
+              Text(
+                _entryError!,
+                key: const ValueKey('jo_clue_error'),
+                textAlign: TextAlign.center,
+                style: _t(13, color: FlatColors.mafia, w: FontWeight.w800),
+                textDirection: TextDirection.rtl,
+              ),
             ],
             const SizedBox(height: 10),
-            _btn('ثبّت التلميح 🔐', _sendClue,
-                key: const ValueKey('jo_clue_send')),
+            _btn(
+              'ثبّت التلميح 🔐',
+              _sendClue,
+              key: const ValueKey('jo_clue_send'),
+            ),
           ] else
-            Text('تمام ✅ استنى الباقي..',
-                key: const ValueKey('jo_submitted'),
-                textAlign: TextAlign.center,
-                style: _t(15)),
+            Text(
+              'تمام ✅ استنى الباقي..',
+              key: const ValueKey('jo_submitted'),
+              textAlign: TextAlign.center,
+              style: _t(15),
+            ),
         ],
       ),
     );
@@ -844,16 +887,24 @@ class JustOneGameOnlineState extends State<JustOneGameOnline> {
               child: Row(
                 children: [
                   Expanded(
-                    child: Text(c['text'].toString(),
-                        textAlign: TextAlign.center,
-                        style: _t(18, color: color)),
+                    child: Text(
+                      c['text'].toString(),
+                      textAlign: TextAlign.center,
+                      style: _t(18, color: color),
+                    ),
                   ),
-                  Text(names[(int.tryParse('${c['seat']}') ?? 0)
-                          .clamp(0, names.length - 1)],
-                      style: _t(11,
-                          color: FlatColors.ink.withValues(alpha: 0.55),
-                          w: FontWeight.w600),
-                      textDirection: TextDirection.rtl),
+                  Text(
+                    names[(int.tryParse('${c['seat']}') ?? 0).clamp(
+                      0,
+                      names.length - 1,
+                    )],
+                    style: _t(
+                      11,
+                      color: FlatColors.ink.withValues(alpha: 0.55),
+                      w: FontWeight.w600,
+                    ),
+                    textDirection: TextDirection.rtl,
+                  ),
                 ],
               ),
             ),
@@ -870,15 +921,19 @@ class JustOneGameOnlineState extends State<JustOneGameOnline> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _header(s),
-        Text('المقارنة! ⚖️',
-            key: const ValueKey('jo_compare_title'),
-            textAlign: TextAlign.center,
-            style: _t(20)),
+        Text(
+          'المقارنة! ⚖️',
+          key: const ValueKey('jo_compare_title'),
+          textAlign: TextAlign.center,
+          style: _t(20),
+        ),
         const SizedBox(height: 4),
-        Text('${guesser < names.length ? names[guesser] : ''} لسه مغمّض.. دي التلميحات بعد الإلغاء',
-            textAlign: TextAlign.center,
-            style: _t(12, w: FontWeight.w600),
-            textDirection: TextDirection.rtl),
+        Text(
+          '${guesser < names.length ? names[guesser] : ''} لسه مغمّض.. دي التلميحات بعد الإلغاء',
+          textAlign: TextAlign.center,
+          style: _t(12, w: FontWeight.w600),
+          textDirection: TextDirection.rtl,
+        ),
         const SizedBox(height: 8),
         Expanded(
           child: SingleChildScrollView(
@@ -886,19 +941,26 @@ class JustOneGameOnlineState extends State<JustOneGameOnline> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 if (kept.isEmpty)
-                  Text('كل التلميحات اتلغت! 😱 الكارت ضاع',
-                      textAlign: TextAlign.center,
-                      style: _t(16, color: FlatColors.mafia, w: FontWeight.w800),
-                      textDirection: TextDirection.rtl)
+                  Text(
+                    'كل التلميحات اتلغت! 😱 الكارت ضاع',
+                    textAlign: TextAlign.center,
+                    style: _t(16, color: FlatColors.mafia, w: FontWeight.w800),
+                    textDirection: TextDirection.rtl,
+                  )
                 else
                   _clueList(s, 'kept', FlatColors.mintDark),
                 if ((s['cancelled'] as List? ?? const []).isNotEmpty) ...[
                   const SizedBox(height: 10),
-                  Text('اتلغوا:',
-                      style: _t(13, w: FontWeight.w700),
-                      textDirection: TextDirection.rtl),
-                  _clueList(s, 'cancelled',
-                      FlatColors.mafia.withValues(alpha: 0.7)),
+                  Text(
+                    'اتلغوا:',
+                    style: _t(13, w: FontWeight.w700),
+                    textDirection: TextDirection.rtl,
+                  ),
+                  _clueList(
+                    s,
+                    'cancelled',
+                    FlatColors.mafia.withValues(alpha: 0.7),
+                  ),
                 ],
               ],
             ),
@@ -923,23 +985,30 @@ class JustOneGameOnlineState extends State<JustOneGameOnline> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _header(s),
-          Text('${guesser < names.length ? names[guesser] : ''}، عينك على التلميحات! 👀',
-              textAlign: TextAlign.center,
-              style: _t(18),
-              textDirection: TextDirection.rtl),
+          Text(
+            '${guesser < names.length ? names[guesser] : ''}، عينك على التلميحات! 👀',
+            textAlign: TextAlign.center,
+            style: _t(18),
+            textDirection: TextDirection.rtl,
+          ),
           const SizedBox(height: 10),
           Expanded(
             child: SingleChildScrollView(
               child: kept.isEmpty
-                  ? Text('مفيش تلميحات.. الكارت ضاع',
+                  ? Text(
+                      'مفيش تلميحات.. الكارت ضاع',
                       textAlign: TextAlign.center,
-                      style: _t(16, color: FlatColors.mafia, w: FontWeight.w800),
-                      textDirection: TextDirection.rtl)
+                      style: _t(
+                        16,
+                        color: FlatColors.mafia,
+                        w: FontWeight.w800,
+                      ),
+                      textDirection: TextDirection.rtl,
+                    )
                   : _clueList(s, 'kept', FlatColors.mintDark),
             ),
           ),
-          Text('مستنيين تخمينه ⏳',
-              textAlign: TextAlign.center, style: _t(14)),
+          Text('مستنيين تخمينه ⏳', textAlign: TextAlign.center, style: _t(14)),
         ],
       );
     }
@@ -948,16 +1017,20 @@ class JustOneGameOnlineState extends State<JustOneGameOnline> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _header(s),
-          Text('تخمينك الوحيد.. إيه الكلمة؟ 🎯',
-              textAlign: TextAlign.center,
-              style: _t(18),
-              textDirection: TextDirection.rtl),
+          Text(
+            'تخمينك الوحيد.. إيه الكلمة؟ 🎯',
+            textAlign: TextAlign.center,
+            style: _t(18),
+            textDirection: TextDirection.rtl,
+          ),
           const SizedBox(height: 10),
           if (kept.isEmpty)
-            Text('كل التلميحات اتلغت! 😱 الكارت ضاع',
-                textAlign: TextAlign.center,
-                style: _t(16, color: FlatColors.mafia, w: FontWeight.w800),
-                textDirection: TextDirection.rtl)
+            Text(
+              'كل التلميحات اتلغت! 😱 الكارت ضاع',
+              textAlign: TextAlign.center,
+              style: _t(16, color: FlatColors.mafia, w: FontWeight.w800),
+              textDirection: TextDirection.rtl,
+            )
           else
             _clueList(s, 'kept', FlatColors.mintDark),
           const SizedBox(height: 12),
@@ -970,9 +1043,11 @@ class JustOneGameOnlineState extends State<JustOneGameOnline> {
               style: _t(20, w: FontWeight.w700),
               decoration: InputDecoration(
                 hintText: 'تخمينك الوحيد...',
-                hintStyle: _t(16,
-                    color: FlatColors.ink.withValues(alpha: 0.4),
-                    w: FontWeight.w600),
+                hintStyle: _t(
+                  16,
+                  color: FlatColors.ink.withValues(alpha: 0.4),
+                  w: FontWeight.w600,
+                ),
                 filled: true,
                 fillColor: Colors.white,
                 border: OutlineInputBorder(
@@ -988,29 +1063,40 @@ class JustOneGameOnlineState extends State<JustOneGameOnline> {
             ),
             if (_entryError != null) ...[
               const SizedBox(height: 6),
-              Text(_entryError!,
-                  textAlign: TextAlign.center,
-                  style: _t(13, color: FlatColors.mafia, w: FontWeight.w800),
-                  textDirection: TextDirection.rtl),
+              Text(
+                _entryError!,
+                textAlign: TextAlign.center,
+                style: _t(13, color: FlatColors.mafia, w: FontWeight.w800),
+                textDirection: TextDirection.rtl,
+              ),
             ],
             const SizedBox(height: 10),
             Row(
               children: [
                 Expanded(
-                  child: _btn('تخطي ⏭️', () => _sendGuess(skip: true),
-                      key: const ValueKey('jo_skip'),
-                      color: FlatColors.day),
+                  child: _btn(
+                    'تخطي ⏭️',
+                    () => _sendGuess(skip: true),
+                    key: const ValueKey('jo_skip'),
+                    color: FlatColors.day,
+                  ),
                 ),
                 const SizedBox(width: 10),
                 Expanded(
-                  child: _btn('خمّن! 🎯', () => _sendGuess(skip: false),
-                      key: const ValueKey('jo_guess_send')),
+                  child: _btn(
+                    'خمّن! 🎯',
+                    () => _sendGuess(skip: false),
+                    key: const ValueKey('jo_guess_send'),
+                  ),
                 ),
               ],
             ),
           ] else
-            Text('اتبعت.. استنى النتيجة ⏳',
-                textAlign: TextAlign.center, style: _t(15)),
+            Text(
+              'اتبعت.. استنى النتيجة ⏳',
+              textAlign: TextAlign.center,
+              style: _t(15),
+            ),
         ],
       ),
     );
@@ -1020,7 +1106,11 @@ class JustOneGameOnlineState extends State<JustOneGameOnline> {
     final result = s['lastResult']?.toString();
     final (emoji, head, sub) = switch (result) {
       'correct' => ('🎉', 'صح!', 'كارت في الجيب.. كملوا!'),
-      'wrong' => ('💔', 'غلط.. كانت "${s['mystery']}"', 'الكارت ده واللي بعده راحوا'),
+      'wrong' => (
+        '💔',
+        'غلط.. كانت "${s['mystery']}"',
+        'الكارت ده واللي بعده راحوا',
+      ),
       _ => ('⏭️', 'اتخطّت.. كانت "${s['mystery']}"', 'الكارت ده بس اللي راح'),
     };
     return Center(
@@ -1029,22 +1119,28 @@ class JustOneGameOnlineState extends State<JustOneGameOnline> {
           mainAxisSize: MainAxisSize.min,
           children: [
             _header(s),
-            Text('$emoji  $head',
-                    key: const ValueKey('jo_result'),
-                    textAlign: TextAlign.center,
-                    style: _t(24))
-                .animate()
-                .scale(duration: 400.ms, curve: Curves.easeOutBack),
+            Text(
+              '$emoji  $head',
+              key: const ValueKey('jo_result'),
+              textAlign: TextAlign.center,
+              style: _t(24),
+            ).animate().scale(duration: 400.ms, curve: Curves.easeOutBack),
             const SizedBox(height: 6),
-            Text(sub,
-                textAlign: TextAlign.center,
-                style: _t(14, w: FontWeight.w600),
-                textDirection: TextDirection.rtl),
+            Text(
+              sub,
+              textAlign: TextAlign.center,
+              style: _t(14, w: FontWeight.w600),
+              textDirection: TextDirection.rtl,
+            ),
             const SizedBox(height: 18),
             if (_host)
-              _btn((s['deckLeft'] as int) <= 0 ? 'النتيجة النهائية 🏁' : 'الدور الجاي ⏭️',
-                  _nextTurn,
-                  key: const ValueKey('jo_next'))
+              _btn(
+                (s['deckLeft'] as int) <= 0
+                    ? 'النتيجة النهائية 🏁'
+                    : 'الدور الجاي ⏭️',
+                _nextTurn,
+                key: const ValueKey('jo_next'),
+              )
             else
               Text('استنى الهوست ⏳', style: _t(14)),
           ],
@@ -1055,8 +1151,9 @@ class JustOneGameOnlineState extends State<JustOneGameOnline> {
 
   Widget _over(Map<String, dynamic> s) {
     final names = _names0(s);
-    final personal =
-        Map<String, dynamic>.from(s['personalWins'] as Map? ?? const {});
+    final personal = Map<String, dynamic>.from(
+      s['personalWins'] as Map? ?? const {},
+    );
     final won = s['won'] as int;
     final cards = (s['cards'] as int?) ?? 13;
     return Center(
@@ -1064,25 +1161,33 @@ class JustOneGameOnlineState extends State<JustOneGameOnline> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text('🏁', style: TextStyle(fontSize: 60))
-                .animate()
-                .scale(duration: 500.ms, curve: Curves.elasticOut),
-            Text('$won من $cards',
-                key: const ValueKey('jo_over_score'),
-                style: _t(30)),
+            const Text(
+              '🏁',
+              style: TextStyle(fontSize: 60),
+            ).animate().scale(duration: 500.ms, curve: Curves.elasticOut),
+            Text(
+              '$won من $cards',
+              key: const ValueKey('jo_over_score'),
+              style: _t(30),
+            ),
             const SizedBox(height: 6),
-            Text(s['rating']?.toString() ?? '',
-                key: const ValueKey('jo_over_title'),
-                textAlign: TextAlign.center,
-                style: _t(18, color: FlatColors.mintDark, w: FontWeight.w800),
-                textDirection: TextDirection.rtl),
+            Text(
+              s['rating']?.toString() ?? '',
+              key: const ValueKey('jo_over_title'),
+              textAlign: TextAlign.center,
+              style: _t(18, color: FlatColors.mintDark, w: FontWeight.w800),
+              textDirection: TextDirection.rtl,
+            ),
             const SizedBox(height: 14),
             _card(
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('تخمين كل واحد:',
-                      style: _t(14), textDirection: TextDirection.rtl),
+                  Text(
+                    'تخمين كل واحد:',
+                    style: _t(14),
+                    textDirection: TextDirection.rtl,
+                  ),
                   const SizedBox(height: 6),
                   for (final n in names)
                     Padding(
@@ -1090,13 +1195,20 @@ class JustOneGameOnlineState extends State<JustOneGameOnline> {
                       child: Row(
                         children: [
                           Expanded(
-                            child: Text(n,
-                                style: _t(15, w: FontWeight.w700),
-                                textDirection: TextDirection.rtl),
+                            child: Text(
+                              n,
+                              style: _t(15, w: FontWeight.w700),
+                              textDirection: TextDirection.rtl,
+                            ),
                           ),
-                          Text('${personal[n] ?? 0} صح ⭐',
-                              style: _t(15,
-                                  color: FlatColors.mintDark, w: FontWeight.w800)),
+                          Text(
+                            '${personal[n] ?? 0} صح ⭐',
+                            style: _t(
+                              15,
+                              color: FlatColors.mintDark,
+                              w: FontWeight.w800,
+                            ),
+                          ),
                         ],
                       ),
                     ),
@@ -1105,8 +1217,7 @@ class JustOneGameOnlineState extends State<JustOneGameOnline> {
             ),
             const SizedBox(height: 14),
             if (_host)
-              _btn('العبوا تاني!', _rematch,
-                  key: const ValueKey('jo_again')),
+              _btn('العبوا تاني!', _rematch, key: const ValueKey('jo_again')),
           ],
         ),
       ),

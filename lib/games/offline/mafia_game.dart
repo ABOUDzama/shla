@@ -43,9 +43,15 @@ class MafiaGame extends StatefulWidget {
       for (var i = 0; i < mafiaCount; i++) mafia,
       if (hasDoctor) doctor,
       if (hasDetective) detective,
-      for (var i = 0;
-          i < playerCount - mafiaCount - (hasDoctor ? 1 : 0) - (hasDetective ? 1 : 0);
-          i++)
+      for (
+        var i = 0;
+        i <
+            playerCount -
+                mafiaCount -
+                (hasDoctor ? 1 : 0) -
+                (hasDetective ? 1 : 0);
+        i++
+      )
         villager,
     ];
     roles.shuffle(rng);
@@ -254,8 +260,9 @@ class _MafiaGameState extends State<MafiaGame> {
       } else if (role == MafiaGame.doctor && choice != null) {
         _protectedName = choice;
       } else if (role == MafiaGame.detective && choice != null) {
-        _investigateResult =
-            _roles[choice] == MafiaGame.mafia ? 'مافيا 🔫' : 'مش مافيا 😶';
+        _investigateResult = _roles[choice] == MafiaGame.mafia
+            ? 'مافيا 🔫'
+            : 'مش مافيا 😶';
       }
     });
     AudioService.playClick();
@@ -300,8 +307,6 @@ class _MafiaGameState extends State<MafiaGame> {
     // Day breaks: 60s of discussion, then the vote starts by itself.
     if (_winnerSide == null) _startDiscussionTimer();
   }
-
-
 
   void _castDayVote(String suspect) {
     _dayVotes[_aliveList[_voteIndex]] = suspect;
@@ -435,7 +440,8 @@ class _MafiaGameState extends State<MafiaGame> {
   }) {
     final dark = HSLColor.fromColor(color)
         .withLightness(
-            (HSLColor.fromColor(color).lightness - 0.18).clamp(0.0, 1.0))
+          (HSLColor.fromColor(color).lightness - 0.18).clamp(0.0, 1.0),
+        )
         .toColor();
     return GestureDetector(
       onTap: onPressed,
@@ -489,8 +495,10 @@ class _MafiaGameState extends State<MafiaGame> {
                     ),
                   ),
                   const Spacer(),
-                  _roundIcon(Icons.arrow_forward_rounded,
-                      onTap: () => Navigator.of(context).maybePop()),
+                  _roundIcon(
+                    Icons.arrow_forward_rounded,
+                    onTap: () => Navigator.of(context).maybePop(),
+                  ),
                 ],
               ),
               const SizedBox(height: 14),
@@ -498,7 +506,9 @@ class _MafiaGameState extends State<MafiaGame> {
               Center(
                 child: Container(
                   padding: const EdgeInsets.symmetric(
-                      horizontal: 14, vertical: 5),
+                    horizontal: 14,
+                    vertical: 5,
+                  ),
                   decoration: BoxDecoration(
                     color: FlatColors.ink,
                     borderRadius: BorderRadius.circular(20),
@@ -510,8 +520,7 @@ class _MafiaGameState extends State<MafiaGame> {
                       fontSize: 13,
                       fontWeight: FontWeight.bold,
                       color: Colors.white,
-                    ).copyWith(
-                        fontFamilyFallback: const ['Noto Color Emoji']),
+                    ).copyWith(fontFamilyFallback: const ['Noto Color Emoji']),
                   ),
                 ),
               ),
@@ -560,40 +569,45 @@ class _MafiaGameState extends State<MafiaGame> {
                     color: _cardRevealed ? accent : Colors.white,
                     borderRadius: BorderRadius.circular(24),
                     border: Border.all(
-                        color: _cardRevealed ? accent : _flatBorder,
-                        width: 2),
+                      color: _cardRevealed ? accent : _flatBorder,
+                      width: 2,
+                    ),
                   ),
                   child: Center(
                     child: _cardRevealed
                         ? Column(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              Text(heroEmoji,
-                                      style:
-                                          const TextStyle(fontSize: 84))
-                                  .animate()
-                                  .scale(
-                                      duration: 350.ms,
-                                      curve: Curves.elasticOut),
+                              Text(
+                                heroEmoji,
+                                style: const TextStyle(fontSize: 84),
+                              ).animate().scale(
+                                duration: 350.ms,
+                                curve: Curves.elasticOut,
+                              ),
                               const SizedBox(height: 10),
                               Text(
                                 roleTitle,
                                 textAlign: TextAlign.center,
-                                style: flatCairo(
-                                  fontSize: 38,
-                                  fontWeight: FontWeight.w900,
-                                  color: Colors.white,
-                                ).copyWith(
-                                    fontFamilyFallback: const [
-                                      'Noto Color Emoji'
-                                    ]),
+                                style:
+                                    flatCairo(
+                                      fontSize: 38,
+                                      fontWeight: FontWeight.w900,
+                                      color: Colors.white,
+                                    ).copyWith(
+                                      fontFamilyFallback: const [
+                                        'Noto Color Emoji',
+                                      ],
+                                    ),
                               ).animate().fadeIn(duration: 250.ms),
                               const SizedBox(height: 6),
                               Text(
                                 'افتكر دورك كويس.. ومتوريهوش لحد!',
                                 textAlign: TextAlign.center,
                                 style: flatCairo(
-                                    fontSize: 13, color: FlatColors.ink.withValues(alpha: 0.75)),
+                                  fontSize: 13,
+                                  color: FlatColors.ink.withValues(alpha: 0.75),
+                                ),
                               ),
                             ],
                           )
@@ -615,18 +629,20 @@ class _MafiaGameState extends State<MafiaGame> {
                                 ),
                               ),
                               Padding(
-                                padding:
-                                    const EdgeInsets.only(bottom: 14),
+                                padding: const EdgeInsets.only(bottom: 14),
                                 child: Text(
                                   'بس $name اللي يشوف! 🤫',
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: flatCairo(
-                                          fontSize: 13, color: _flatInk)
-                                      .copyWith(
-                                          fontFamilyFallback: const [
-                                            'Noto Color Emoji'
-                                          ]),
+                                  style:
+                                      flatCairo(
+                                        fontSize: 13,
+                                        color: _flatInk,
+                                      ).copyWith(
+                                        fontFamilyFallback: const [
+                                          'Noto Color Emoji',
+                                        ],
+                                      ),
                                 ),
                               ),
                             ],
@@ -684,8 +700,7 @@ class _MafiaGameState extends State<MafiaGame> {
   Widget _buildNight() {
     final player = _aliveList[_nightIndex];
     final role = _roles[player]!;
-    final others =
-        _aliveList.where((n) => n != player).toList(growable: false);
+    final others = _aliveList.where((n) => n != player).toList(growable: false);
 
     if (!_nightRevealed) {
       return Column(
@@ -694,8 +709,10 @@ class _MafiaGameState extends State<MafiaGame> {
           Text(
             'الليل $_dayNumber 🌙',
             textAlign: TextAlign.center,
-            style: flatCairo(fontSize: 14, color: FlatColors.ink.withValues(alpha: 0.7))
-                .copyWith(fontFamilyFallback: const ['Noto Color Emoji']),
+            style: flatCairo(
+              fontSize: 14,
+              color: FlatColors.ink.withValues(alpha: 0.7),
+            ).copyWith(fontFamilyFallback: const ['Noto Color Emoji']),
           ),
           const SizedBox(height: 20),
           Expanded(
@@ -713,8 +730,7 @@ class _MafiaGameState extends State<MafiaGame> {
                         label: 'شوف مهمتك يا $player',
                         accent: FunkyColors.violet,
                         icon: Icons.visibility_rounded,
-                        onPressed: () =>
-                            setState(() => _nightRevealed = true),
+                        onPressed: () => setState(() => _nightRevealed = true),
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -723,7 +739,9 @@ class _MafiaGameState extends State<MafiaGame> {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: flatCairo(
-                          fontSize: 13, color: FlatColors.ink.withValues(alpha: 0.7)),
+                        fontSize: 13,
+                        color: FlatColors.ink.withValues(alpha: 0.7),
+                      ),
                     ),
                   ],
                 ),
@@ -741,8 +759,10 @@ class _MafiaGameState extends State<MafiaGame> {
           Text(
             'الليل $_dayNumber 🌙',
             textAlign: TextAlign.center,
-            style: flatCairo(fontSize: 14, color: FlatColors.ink.withValues(alpha: 0.7))
-                .copyWith(fontFamilyFallback: const ['Noto Color Emoji']),
+            style: flatCairo(
+              fontSize: 14,
+              color: FlatColors.ink.withValues(alpha: 0.7),
+            ).copyWith(fontFamilyFallback: const ['Noto Color Emoji']),
           ),
           const SizedBox(height: 20),
           Expanded(
@@ -787,8 +807,10 @@ class _MafiaGameState extends State<MafiaGame> {
           textAlign: TextAlign.center,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: flatCairo(fontSize: 14, color: FlatColors.ink.withValues(alpha: 0.7))
-              .copyWith(fontFamilyFallback: const ['Noto Color Emoji']),
+          style: flatCairo(
+            fontSize: 14,
+            color: FlatColors.ink.withValues(alpha: 0.7),
+          ).copyWith(fontFamilyFallback: const ['Noto Color Emoji']),
         ),
         const SizedBox(height: 8),
         Text(
@@ -820,8 +842,9 @@ class _MafiaGameState extends State<MafiaGame> {
                   : others.length,
               separatorBuilder: (_, _) => const SizedBox(height: 10),
               itemBuilder: (context, i) {
-                final candidate =
-                    role == MafiaGame.doctor ? _aliveList[i] : others[i];
+                final candidate = role == MafiaGame.doctor
+                    ? _aliveList[i]
+                    : others[i];
                 return GestureDetector(
                   onTap: () {
                     _nightAction(candidate);
@@ -829,9 +852,10 @@ class _MafiaGameState extends State<MafiaGame> {
                   },
                   child: Container(
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 20, vertical: 14),
-                    decoration:
-                        FlatDecor.card(radius: 20),
+                      horizontal: 20,
+                      vertical: 14,
+                    ),
+                    decoration: FlatDecor.card(radius: 20),
                     child: Text(
                       candidate,
                       textAlign: TextAlign.center,
@@ -863,8 +887,10 @@ class _MafiaGameState extends State<MafiaGame> {
           Text(
             'الصبح $_dayNumber ☀',
             textAlign: TextAlign.center,
-            style: flatCairo(fontSize: 14, color: FlatColors.ink.withValues(alpha: 0.7))
-                .copyWith(fontFamilyFallback: const ['Noto Color Emoji']),
+            style: flatCairo(
+              fontSize: 14,
+              color: FlatColors.ink.withValues(alpha: 0.7),
+            ).copyWith(fontFamilyFallback: const ['Noto Color Emoji']),
           ),
           const SizedBox(height: 20),
           Expanded(
@@ -877,15 +903,14 @@ class _MafiaGameState extends State<MafiaGame> {
                     _nightVictim == null
                         ? 'الليلة دي عدّت بسلام 😴'
                         : _victimSaved
-                            ? 'المافيا حاولت تاخد ${_nightVictim!} بس الدكتور أنقذه! 🩺'
-                            : 'المافيا أخدت ${_nightVictim!} 💀',
+                        ? 'المافيا حاولت تاخد ${_nightVictim!} بس الدكتور أنقذه! 🩺'
+                        : 'المافيا أخدت ${_nightVictim!} 💀',
                     textAlign: TextAlign.center,
                     style: flatCairo(
                       fontSize: 24,
                       fontWeight: FontWeight.w900,
                       color: FlatColors.ink,
-                    ).copyWith(
-                        fontFamilyFallback: const ['Noto Color Emoji']),
+                    ).copyWith(fontFamilyFallback: const ['Noto Color Emoji']),
                   ),
                 ),
               ),
@@ -895,13 +920,15 @@ class _MafiaGameState extends State<MafiaGame> {
           Text(
             'اتناقشوا.. وبعدين صوّتوا تشيلوا أكتر واحد مشكوك فيه',
             textAlign: TextAlign.center,
-            style: flatCairo(fontSize: 14, color: FlatColors.ink.withValues(alpha: 0.75)),
+            style: flatCairo(
+              fontSize: 14,
+              color: FlatColors.ink.withValues(alpha: 0.75),
+            ),
           ),
           if (_inDiscussion) ...[
             const SizedBox(height: 12),
             Container(
-              padding: const EdgeInsets.symmetric(
-                  horizontal: 16, vertical: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               decoration: BoxDecoration(
                 color: FlatColors.tilePastels[4],
                 borderRadius: BorderRadius.circular(20),
@@ -933,16 +960,17 @@ class _MafiaGameState extends State<MafiaGame> {
 
   Widget _buildDayVote() {
     final voter = _aliveList[_voteIndex];
-    final others =
-        _aliveList.where((n) => n != voter).toList(growable: false);
+    final others = _aliveList.where((n) => n != voter).toList(growable: false);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
           'التصويت ⚖️',
           textAlign: TextAlign.center,
-          style: flatCairo(fontSize: 14, color: FlatColors.ink.withValues(alpha: 0.7))
-              .copyWith(fontFamilyFallback: const ['Noto Color Emoji']),
+          style: flatCairo(
+            fontSize: 14,
+            color: FlatColors.ink.withValues(alpha: 0.7),
+          ).copyWith(fontFamilyFallback: const ['Noto Color Emoji']),
         ),
         const SizedBox(height: 4),
         Text(
@@ -979,9 +1007,10 @@ class _MafiaGameState extends State<MafiaGame> {
                 onTap: () => _castDayVote(candidate),
                 child: Container(
                   padding: const EdgeInsets.symmetric(
-                      horizontal: 20, vertical: 16),
-                  decoration:
-                      FlatDecor.card(radius: 20),
+                    horizontal: 20,
+                    vertical: 16,
+                  ),
+                  decoration: FlatDecor.card(radius: 20),
                   child: Text(
                     candidate,
                     textAlign: TextAlign.center,
@@ -1019,8 +1048,10 @@ class _MafiaGameState extends State<MafiaGame> {
             Text(
               'المجموعة قررت! ⚖️',
               textAlign: TextAlign.center,
-              style: flatCairo(fontSize: 16, color: FlatColors.ink.withValues(alpha: 0.75))
-                  .copyWith(fontFamilyFallback: const ['Noto Color Emoji']),
+              style: flatCairo(
+                fontSize: 16,
+                color: FlatColors.ink.withValues(alpha: 0.75),
+              ).copyWith(fontFamilyFallback: const ['Noto Color Emoji']),
             ),
             const SizedBox(height: 12),
             Text(
@@ -1091,8 +1122,7 @@ class _MafiaGameState extends State<MafiaGame> {
                   style: flatCairo(
                     fontSize: 16,
                     color: FlatColors.ink.withValues(alpha: 0.75),
-                  ).copyWith(
-                      fontFamilyFallback: const ['Noto Color Emoji']),
+                  ).copyWith(fontFamilyFallback: const ['Noto Color Emoji']),
                 ),
               ),
             const SizedBox(height: 24),
@@ -1111,5 +1141,4 @@ class _MafiaGameState extends State<MafiaGame> {
       ),
     );
   }
-
 }

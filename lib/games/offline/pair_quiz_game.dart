@@ -70,11 +70,15 @@ class _PairQuizGameState extends State<PairQuizGame> {
       ..addAll({for (var i = 0; i < _players.length; i++) i: 0});
     _pairMatches.clear();
     _subjectOrder = List.generate(_players.length, (i) => i)..shuffle(_rng);
-    _questions = PoolDeck(
-      key: 'pair_quiz.questions',
-      size: pairQuizQuestions.length,
-      random: _rng,
-    ).takeOrder(pairQuizQuestions.length).map((i) => pairQuizQuestions[i]).toList();
+    _questions =
+        PoolDeck(
+              key: 'pair_quiz.questions',
+              size: pairQuizQuestions.length,
+              random: _rng,
+            )
+            .takeOrder(pairQuizQuestions.length)
+            .map((i) => pairQuizQuestions[i])
+            .toList();
     _subjectRound = 0;
     _setupSubject();
   }

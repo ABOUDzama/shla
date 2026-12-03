@@ -29,10 +29,12 @@ class RankingChallengeGameOnline extends StatefulWidget {
   });
 
   @override
-  State<RankingChallengeGameOnline> createState() => _RankingChallengeGameOnlineState();
+  State<RankingChallengeGameOnline> createState() =>
+      _RankingChallengeGameOnlineState();
 }
 
-class _RankingChallengeGameOnlineState extends State<RankingChallengeGameOnline> {
+class _RankingChallengeGameOnlineState
+    extends State<RankingChallengeGameOnline> {
   static const String _game = 'ranking_challenge';
   final Random _rng = Random();
 
@@ -83,7 +85,8 @@ class _RankingChallengeGameOnlineState extends State<RankingChallengeGameOnline>
       case 'round_start':
         _topic = move['topic']?.toString() ?? '';
         _icon = move['icon']?.toString() ?? '🔢';
-        _shuffled = (move['items'] as List?)?.map((e) => e.toString()).toList() ?? [];
+        _shuffled =
+            (move['items'] as List?)?.map((e) => e.toString()).toList() ?? [];
         _round = move['round'] ?? 1;
         _totalRounds = move['totalRounds'] ?? 3;
         _guesses.clear();
@@ -102,7 +105,8 @@ class _RankingChallengeGameOnlineState extends State<RankingChallengeGameOnline>
         setState(() {});
         break;
       case 'round_end':
-        _truth = (move['truth'] as List?)?.map((e) => e.toString()).toList() ?? [];
+        _truth =
+            (move['truth'] as List?)?.map((e) => e.toString()).toList() ?? [];
         _finishRound();
         break;
       case 'game_over':
@@ -121,7 +125,9 @@ class _RankingChallengeGameOnlineState extends State<RankingChallengeGameOnline>
     _lastScores = {};
     for (final n in names) {
       final g = _guesses[n];
-      final s = (g == null || _truth.isEmpty) ? 0 : RankingChallengeGame.scoreGuess(g, _truth);
+      final s = (g == null || _truth.isEmpty)
+          ? 0
+          : RankingChallengeGame.scoreGuess(g, _truth);
       _lastScores[n] = s;
       _totals[n] = (_totals[n] ?? 0) + s;
     }
@@ -137,7 +143,8 @@ class _RankingChallengeGameOnlineState extends State<RankingChallengeGameOnline>
     int idx;
     do {
       idx = _rng.nextInt(rankingChallengeDecks.length);
-    } while (_usedDecks.contains(idx) && _usedDecks.length < rankingChallengeDecks.length);
+    } while (_usedDecks.contains(idx) &&
+        _usedDecks.length < rankingChallengeDecks.length);
     _usedDecks.add(idx);
     final deck = rankingChallengeDecks[idx];
     _truth = List<String>.from(deck['items']);
@@ -212,18 +219,29 @@ class _RankingChallengeGameOnlineState extends State<RankingChallengeGameOnline>
           children: [
             const Text('🧠', style: TextStyle(fontSize: 64))
                 .animate(onPlay: (c) => c.repeat(reverse: true))
-                .scale(begin: const Offset(1, 1), end: const Offset(1.1, 1.1), duration: 900.ms),
+                .scale(
+                  begin: const Offset(1, 1),
+                  end: const Offset(1.1, 1.1),
+                  duration: 900.ms,
+                ),
             const SizedBox(height: 12),
             Text(
               widget.isHost
                   ? 'رتّب العناصر صح واكسب: 3 نقط للمكان المظبوط ونقطة لو جنبه.'
                   : 'مستنيين الكابتن يختار التحدي...',
               textAlign: TextAlign.center,
-              style: flatCairo(color: FlatColors.ink, fontSize: 15, height: 1.6),
+              style: flatCairo(
+                color: FlatColors.ink,
+                fontSize: 15,
+                height: 1.6,
+              ),
             ),
             const SizedBox(height: 16),
             if (widget.isHost) ...[
-              Text('عدد الجولات', style: flatCairo(color: FlatColors.ink, fontSize: 13)),
+              Text(
+                'عدد الجولات',
+                style: flatCairo(color: FlatColors.ink, fontSize: 13),
+              ),
               const SizedBox(height: 6),
               SegmentedButton<int>(
                 segments: const [
@@ -231,13 +249,17 @@ class _RankingChallengeGameOnlineState extends State<RankingChallengeGameOnline>
                   ButtonSegment(value: 5, label: Text('5')),
                 ],
                 selected: {_totalRounds},
-                onSelectionChanged: (s) => setState(() => _totalRounds = s.first),
+                onSelectionChanged: (s) =>
+                    setState(() => _totalRounds = s.first),
               ),
               const SizedBox(height: 20),
               ElevatedButton.icon(
                 onPressed: _hostStartRound,
                 icon: const Icon(Icons.play_arrow_rounded, size: 28),
-                label: Text('ابدأ التحدي 🚀', style: flatCairo(fontWeight: FontWeight.bold, fontSize: 16)),
+                label: Text(
+                  'ابدأ التحدي 🚀',
+                  style: flatCairo(fontWeight: FontWeight.bold, fontSize: 16),
+                ),
               ),
             ] else
               const CircularProgressIndicator(color: Color(0xFFBA68C8)),
@@ -256,22 +278,35 @@ class _RankingChallengeGameOnlineState extends State<RankingChallengeGameOnline>
           decoration: BoxDecoration(
             color: const Color(0xFF6A1B9A).withValues(alpha: 0.35),
             borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: const Color(0xFFBA68C8).withValues(alpha: 0.4)),
+            border: Border.all(
+              color: const Color(0xFFBA68C8).withValues(alpha: 0.4),
+            ),
           ),
           child: Row(
             children: [
               Text(_icon, style: const TextStyle(fontSize: 30)),
               const SizedBox(width: 12),
               Expanded(
-                child: Text(_topic,
-                    style: flatCairo(color: FlatColors.ink, fontSize: 15, fontWeight: FontWeight.bold)),
+                child: Text(
+                  _topic,
+                  style: flatCairo(
+                    color: FlatColors.ink,
+                    fontSize: 15,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
               ),
-              Text('جولة $_round/$_totalRounds',
-                  style: flatCairo(color: FlatColors.ink, fontSize: 12)),
+              Text(
+                'جولة $_round/$_totalRounds',
+                style: flatCairo(color: FlatColors.ink, fontSize: 12),
+              ),
             ],
           ),
         ),
-        Text('اسحب ورتّب من الأول للأخير', style: flatCairo(color: FlatColors.ink, fontSize: 13)),
+        Text(
+          'اسحب ورتّب من الأول للأخير',
+          style: flatCairo(color: FlatColors.ink, fontSize: 13),
+        ),
         Expanded(
           child: ReorderableListView.builder(
             padding: const EdgeInsets.all(16),
@@ -294,10 +329,22 @@ class _RankingChallengeGameOnlineState extends State<RankingChallengeGameOnline>
               child: ListTile(
                 leading: CircleAvatar(
                   backgroundColor: FunkyColors.coral,
-                  child: Text('${i + 1}', style: flatCairo(color: FlatColors.ink, fontWeight: FontWeight.bold)),
+                  child: Text(
+                    '${i + 1}',
+                    style: flatCairo(
+                      color: FlatColors.ink,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
                 ),
-                title: Text(_guess[i], style: flatCairo(color: FlatColors.ink, fontSize: 16)),
-                trailing: const Icon(Icons.drag_indicator, color: FlatColors.ink),
+                title: Text(
+                  _guess[i],
+                  style: flatCairo(color: FlatColors.ink, fontSize: 16),
+                ),
+                trailing: const Icon(
+                  Icons.drag_indicator,
+                  color: FlatColors.ink,
+                ),
               ),
             ),
           ),
@@ -309,7 +356,10 @@ class _RankingChallengeGameOnlineState extends State<RankingChallengeGameOnline>
             child: ElevatedButton.icon(
               onPressed: _submit,
               icon: const Icon(Icons.send),
-              label: Text('ثبت الترتيب ✅', style: flatCairo(fontWeight: FontWeight.bold, fontSize: 16)),
+              label: Text(
+                'ثبت الترتيب ✅',
+                style: flatCairo(fontWeight: FontWeight.bold, fontSize: 16),
+              ),
             ),
           ),
         ),
@@ -326,14 +376,19 @@ class _RankingChallengeGameOnlineState extends State<RankingChallengeGameOnline>
         children: [
           const Text('⏳', style: TextStyle(fontSize: 60)),
           const SizedBox(height: 12),
-          Text('ترتيبك اتبعت! $done / $total خلصوا',
-              style: flatCairo(color: FlatColors.ink, fontSize: 17)),
+          Text(
+            'ترتيبك اتبعت! $done / $total خلصوا',
+            style: flatCairo(color: FlatColors.ink, fontSize: 17),
+          ),
           const SizedBox(height: 20),
           if (widget.isHost)
             ElevatedButton.icon(
               onPressed: _hostEndRound,
               icon: const Icon(Icons.visibility),
-              label: Text('اكشف الترتيب الصح', style: flatCairo(fontWeight: FontWeight.bold)),
+              label: Text(
+                'اكشف الترتيب الصح',
+                style: flatCairo(fontWeight: FontWeight.bold),
+              ),
             ),
         ],
       ),
@@ -347,8 +402,14 @@ class _RankingChallengeGameOnlineState extends State<RankingChallengeGameOnline>
       padding: const EdgeInsets.all(16),
       child: Column(
         children: [
-          Text('الترتيب الصح ✅',
-              style: flatCairo(color: FlatColors.ink, fontSize: 19, fontWeight: FontWeight.w900)),
+          Text(
+            'الترتيب الصح ✅',
+            style: flatCairo(
+              color: FlatColors.ink,
+              fontSize: 19,
+              fontWeight: FontWeight.w900,
+            ),
+          ),
           const SizedBox(height: 10),
           Container(
             padding: const EdgeInsets.all(12),
@@ -364,33 +425,49 @@ class _RankingChallengeGameOnlineState extends State<RankingChallengeGameOnline>
                     children: [
                       SizedBox(
                         width: 26,
-                        child: Text('${i + 1}',
-                            style: flatCairo(color: Colors.greenAccent, fontWeight: FontWeight.bold)),
+                        child: Text(
+                          '${i + 1}',
+                          style: flatCairo(
+                            color: Colors.greenAccent,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
                       ),
-                      Expanded(child: Text(_truth[i], style: flatCairo(color: FlatColors.ink, fontSize: 14))),
+                      Expanded(
+                        child: Text(
+                          _truth[i],
+                          style: flatCairo(color: FlatColors.ink, fontSize: 14),
+                        ),
+                      ),
                     ],
                   ),
               ],
             ),
           ),
           const SizedBox(height: 16),
-          for (final n in names)
-            _playerResultTile(n),
+          for (final n in names) _playerResultTile(n),
           const SizedBox(height: 12),
           if (widget.isHost)
             SizedBox(
               width: double.infinity,
               child: ElevatedButton.icon(
                 onPressed: _hostNext,
-                icon: Icon(_round >= _totalRounds ? Icons.emoji_events : Icons.skip_next),
+                icon: Icon(
+                  _round >= _totalRounds ? Icons.emoji_events : Icons.skip_next,
+                ),
                 label: Text(
-                  _round >= _totalRounds ? 'النتيجة النهائية 🏆' : 'التحدي الجاي ▶️',
+                  _round >= _totalRounds
+                      ? 'النتيجة النهائية 🏆'
+                      : 'التحدي الجاي ▶️',
                   style: flatCairo(fontWeight: FontWeight.bold),
                 ),
               ),
             )
           else
-            Text('مستنيين الكابتن...', style: flatCairo(color: FlatColors.ink, fontSize: 13)),
+            Text(
+              'مستنيين الكابتن...',
+              style: flatCairo(color: FlatColors.ink, fontSize: 13),
+            ),
         ],
       ),
     );
@@ -411,16 +488,28 @@ class _RankingChallengeGameOnlineState extends State<RankingChallengeGameOnline>
           Row(
             children: [
               Expanded(
-                child: Text(name,
-                    style: flatCairo(
-                        color: FlatColors.ink,
-                        fontWeight: name == widget.playerName ? FontWeight.w900 : FontWeight.bold)),
+                child: Text(
+                  name,
+                  style: flatCairo(
+                    color: FlatColors.ink,
+                    fontWeight: name == widget.playerName
+                        ? FontWeight.w900
+                        : FontWeight.bold,
+                  ),
+                ),
               ),
-              Text('+${_lastScores[name] ?? 0}',
-                  style: flatCairo(color: Colors.greenAccent, fontWeight: FontWeight.bold)),
+              Text(
+                '+${_lastScores[name] ?? 0}',
+                style: flatCairo(
+                  color: Colors.greenAccent,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
               const SizedBox(width: 10),
-              Text('المجموع: ${_totals[name] ?? 0}',
-                  style: flatCairo(color: FlatColors.ink, fontSize: 12)),
+              Text(
+                'المجموع: ${_totals[name] ?? 0}',
+                style: flatCairo(color: FlatColors.ink, fontSize: 12),
+              ),
             ],
           ),
           if (g.isNotEmpty) ...[
@@ -431,7 +520,10 @@ class _RankingChallengeGameOnlineState extends State<RankingChallengeGameOnline>
               children: [
                 for (int i = 0; i < g.length; i++)
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 3,
+                    ),
                     decoration: BoxDecoration(
                       color: i < _truth.length && _truth[i] == g[i]
                           ? Colors.green.withValues(alpha: 0.3)
@@ -442,7 +534,9 @@ class _RankingChallengeGameOnlineState extends State<RankingChallengeGameOnline>
                       '${i + 1}. ${g[i]}',
                       style: flatCairo(
                         fontSize: 11,
-                        color: i < _truth.length && _truth[i] == g[i] ? Colors.greenAccent : Colors.red.shade200,
+                        color: i < _truth.length && _truth[i] == g[i]
+                            ? Colors.greenAccent
+                            : Colors.red.shade200,
                       ),
                     ),
                   ),
@@ -469,23 +563,41 @@ class _RankingChallengeGameOnlineState extends State<RankingChallengeGameOnline>
             const SizedBox(height: 10),
             Text(
               names.isEmpty ? 'خلصت اللعبة!' : 'أدق واحد: ${names.first}!',
-              style: flatCairo(color: Colors.amber, fontSize: 22, fontWeight: FontWeight.w900),
+              style: flatCairo(
+                color: Colors.amber,
+                fontSize: 22,
+                fontWeight: FontWeight.w900,
+              ),
             ),
             const SizedBox(height: 20),
             for (int i = 0; i < names.length; i++)
               ListTile(
-                leading: Text(i < 3 ? medals[i] : '${i + 1}', style: const TextStyle(fontSize: 20)),
-                title: Text(names[i],
-                    style: flatCairo(
-                        color: FlatColors.ink,
-                        fontWeight: names[i] == widget.playerName ? FontWeight.w900 : FontWeight.normal)),
-                trailing: Text('${_totals[names[i]]} نقطة', style: flatCairo(color: FlatColors.ink)),
+                leading: Text(
+                  i < 3 ? medals[i] : '${i + 1}',
+                  style: const TextStyle(fontSize: 20),
+                ),
+                title: Text(
+                  names[i],
+                  style: flatCairo(
+                    color: FlatColors.ink,
+                    fontWeight: names[i] == widget.playerName
+                        ? FontWeight.w900
+                        : FontWeight.normal,
+                  ),
+                ),
+                trailing: Text(
+                  '${_totals[names[i]]} نقطة',
+                  style: flatCairo(color: FlatColors.ink),
+                ),
               ),
             const SizedBox(height: 16),
             ElevatedButton.icon(
               onPressed: () => Navigator.pop(context),
               icon: const Icon(Icons.door_back_door_outlined),
-              label: Text('ارجع للغرفة', style: flatCairo(fontWeight: FontWeight.bold)),
+              label: Text(
+                'ارجع للغرفة',
+                style: flatCairo(fontWeight: FontWeight.bold),
+              ),
             ),
           ],
         ),

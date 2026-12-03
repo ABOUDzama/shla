@@ -92,7 +92,10 @@ class UndercoverGameOnlineState extends State<UndercoverGameOnline> {
     s.on('game_move', _onMove);
     s.on('players_updated', _onPlayers);
     if (!_host) {
-      _askTimer = Timer.periodic(const Duration(seconds: 3), (_) => _maybeAsk());
+      _askTimer = Timer.periodic(
+        const Duration(seconds: 3),
+        (_) => _maybeAsk(),
+      );
     }
   }
 
@@ -148,7 +151,7 @@ class UndercoverGameOnlineState extends State<UndercoverGameOnline> {
     }
     final hits = [
       for (var i = 0; i < _names.length; i++)
-        if (_names[i] == name) i
+        if (_names[i] == name) i,
     ];
     return hits.length == 1 ? hits.first : -1;
   }
@@ -160,13 +163,15 @@ class UndercoverGameOnlineState extends State<UndercoverGameOnline> {
   }
 
   Map<String, dynamic> get _who => {
-        'sid': SocketService().socket.id,
-        'name': _myName,
-        'seat': _mySeat,
-      };
+    'sid': SocketService().socket.id,
+    'name': _myName,
+    'seat': _mySeat,
+  };
 
-  List<int> get _aliveSeats =>
-      [for (var i = 0; i < _names.length; i++) if (!_ousted.contains(i)) i];
+  List<int> get _aliveSeats => [
+    for (var i = 0; i < _names.length; i++)
+      if (!_ousted.contains(i)) i,
+  ];
 
   // ------------------------------------------------------------ host
 
@@ -180,7 +185,7 @@ class UndercoverGameOnlineState extends State<UndercoverGameOnline> {
         : UndercoverGame.rolesFor(names.length, _rng);
     final available = <int>[
       for (var i = 0; i < UndercoverGame.wordPairs.length; i++)
-        if (!_usedPairs.contains(i)) i
+        if (!_usedPairs.contains(i)) i,
     ];
     final pairIndex = available[_rng.nextInt(available.length)];
     _usedPairs.add(pairIndex);
@@ -208,11 +213,11 @@ class UndercoverGameOnlineState extends State<UndercoverGameOnline> {
   }
 
   Map<String, dynamic> _roleFor(int seat) => {
-        'game': _gameId,
-        'round': _round,
-        if (_roles[seat] != UndercoverGame.mrWhite)
-          'word': _roles[seat] == UndercoverGame.civilian ? _civWord : _ucWord,
-      };
+    'game': _gameId,
+    'round': _round,
+    if (_roles[seat] != UndercoverGame.mrWhite)
+      'word': _roles[seat] == UndercoverGame.civilian ? _civWord : _ucWord,
+  };
 
   void _sendRole(int seat) {
     if (seat <= 0 || seat >= _roster.length || _phase == 'lobby') return;
@@ -241,10 +246,7 @@ class UndercoverGameOnlineState extends State<UndercoverGameOnline> {
       if (_oustedSeat != null) 'oustedSeat': _oustedSeat,
       if (_oustedSeat != null &&
           (_phase == 'mrwhite' || _phase == 'reveal' || _phase == 'over'))
-        'reveal': {
-          'seat': _oustedSeat,
-          'role': _roles[_oustedSeat!],
-        },
+        'reveal': {'seat': _oustedSeat, 'role': _roles[_oustedSeat!]},
       if (_winnerSide != null) 'winnerSide': _winnerSide,
       if (_mrWhiteCracker != null) 'mrWhiteCracker': _mrWhiteCracker,
       if (_phase == 'over') 'civWord': _civWord,
@@ -317,11 +319,13 @@ class UndercoverGameOnlineState extends State<UndercoverGameOnline> {
     _publish();
   }
 
-  Map<String, String> get _rolesBySeat =>
-      {for (var i = 0; i < _names.length; i++) '$i': _roles[i]};
+  Map<String, String> get _rolesBySeat => {
+    for (var i = 0; i < _names.length; i++) '$i': _roles[i],
+  };
 
-  Map<String, int> get _scoresBySeat =>
-      {for (var i = 0; i < _names.length; i++) '$i': _scores[i]};
+  Map<String, int> get _scoresBySeat => {
+    for (var i = 0; i < _names.length; i++) '$i': _scores[i],
+  };
 
   Set<String> get _oustedKeys => {for (final i in _ousted) '$i'};
 
@@ -427,11 +431,13 @@ class UndercoverGameOnlineState extends State<UndercoverGameOnline> {
         break;
       case 'role':
         if (!_host) {
-          setState(() => _role = {
-                'game': m['game'],
-                'round': m['round'],
-                if (m['word'] != null) 'word': m['word'].toString(),
-              });
+          setState(
+            () => _role = {
+              'game': m['game'],
+              'round': m['round'],
+              if (m['word'] != null) 'word': m['word'].toString(),
+            },
+          );
         }
         break;
       case 'role_request':
@@ -523,10 +529,7 @@ class UndercoverGameOnlineState extends State<UndercoverGameOnline> {
     if (_host) {
       if (_ready.add(seat)) _publish();
     } else {
-      SocketService().sendGameMove(widget.roomCode, {
-        'type': 'ready',
-        ..._who,
-      });
+      SocketService().sendGameMove(widget.roomCode, {'type': 'ready', ..._who});
     }
   }
 
@@ -549,8 +552,11 @@ class UndercoverGameOnlineState extends State<UndercoverGameOnline> {
   // ------------------------------------------------------------- UI
 
   TextStyle _t(double size, {Color? color, FontWeight w = FontWeight.w900}) =>
-      flatCairo(fontSize: size, fontWeight: w, color: color ?? FlatColors.ink)
-          .copyWith(fontFamilyFallback: const ['Noto Color Emoji']);
+      flatCairo(
+        fontSize: size,
+        fontWeight: w,
+        color: color ?? FlatColors.ink,
+      ).copyWith(fontFamilyFallback: const ['Noto Color Emoji']);
 
   Widget _btn(String label, VoidCallback? onTap, {Color? color, Key? key}) {
     return SizedBox(
@@ -562,7 +568,9 @@ class UndercoverGameOnlineState extends State<UndercoverGameOnline> {
           backgroundColor: color ?? FlatColors.tilePastels[2],
           foregroundColor: FlatColors.ink,
           padding: const EdgeInsets.symmetric(vertical: 14),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(30),
+          ),
           elevation: 0,
         ),
         child: Text(label, style: _t(16), textDirection: TextDirection.rtl),
@@ -571,12 +579,12 @@ class UndercoverGameOnlineState extends State<UndercoverGameOnline> {
   }
 
   Widget _card(Widget child, {Key? key}) => Container(
-        key: key,
-        width: double.infinity,
-        padding: const EdgeInsets.all(20),
-        decoration: FlatDecor.card(radius: 26),
-        child: child,
-      );
+    key: key,
+    width: double.infinity,
+    padding: const EdgeInsets.all(20),
+    decoration: FlatDecor.card(radius: 26),
+    child: child,
+  );
 
   String _roleText(String role) {
     switch (role) {
@@ -648,13 +656,18 @@ class UndercoverGameOnlineState extends State<UndercoverGameOnline> {
               textDirection: TextDirection.rtl,
             ),
             const SizedBox(height: 8),
-            Text('اللاعبين: ${_roster.length} (أقل حاجة ${widget.minPlayers})',
-                style: _t(13, w: FontWeight.w600),
-                textDirection: TextDirection.rtl),
+            Text(
+              'اللاعبين: ${_roster.length} (أقل حاجة ${widget.minPlayers})',
+              style: _t(13, w: FontWeight.w600),
+              textDirection: TextDirection.rtl,
+            ),
             const SizedBox(height: 20),
             if (_host)
-              _btn('ابدأ اللعبة', enough ? _startGame : null,
-                  key: const ValueKey('uc_start'))
+              _btn(
+                'ابدأ اللعبة',
+                enough ? _startGame : null,
+                key: const ValueKey('uc_start'),
+              )
             else
               Text('استنى الهوست يبدأ ⏳', style: _t(15)),
           ],
@@ -679,15 +692,16 @@ class UndercoverGameOnlineState extends State<UndercoverGameOnline> {
     final alive = _seats(s, 'alive');
     final readyCount = _host
         ? _ready.length
-        : readySeats.length +
-            (_readyMe && !readySeats.contains(seat) ? 1 : 0);
+        : readySeats.length + (_readyMe && !readySeats.contains(seat) ? 1 : 0);
     final done = _host ? _ready.contains(seat) : _readyMe;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text('توزيع الأدوار 🤫',
-            textAlign: TextAlign.center,
-            style: _t(20, color: FlatColors.ink)),
+        Text(
+          'توزيع الأدوار 🤫',
+          textAlign: TextAlign.center,
+          style: _t(20, color: FlatColors.ink),
+        ),
         const SizedBox(height: 12),
         Expanded(
           child: _card(
@@ -695,63 +709,70 @@ class UndercoverGameOnlineState extends State<UndercoverGameOnline> {
               child: !ready
                   ? Text('بيجيلك كلمتك.. ⏳', style: _t(18))
                   : _peek
-                      ? Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Text(
-                              names.isEmpty ? '' : names[seat],
-                              textAlign: TextAlign.center,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: _t(18,
-                                  color: FlatColors.ink.withValues(alpha: 0.75),
-                                  w: FontWeight.w600),
-                            ),
-                            const SizedBox(height: 16),
-                            if (word == null)
-                              Text(
-                                'مفيش كلمة ليك 😶\nإنت مستر وايت.. اتفرج وخمّن!',
-                                key: const ValueKey('uc_card_text'),
-                                textAlign: TextAlign.center,
-                                style: _t(22),
-                              )
-                            else
-                              Text(
-                                word,
-                                key: const ValueKey('uc_card_text'),
-                                textAlign: TextAlign.center,
-                                style: _t(40),
-                              ),
-                            const SizedBox(height: 14),
-                            TextButton(
-                              key: const ValueKey('uc_hide'),
-                              onPressed: () => setState(() => _peek = false),
-                              child: Text('خبّي الكارت', style: _t(14)),
-                            ),
-                          ],
-                        )
-                      : Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            const Text('🤫', style: TextStyle(fontSize: 52)),
-                            const SizedBox(height: 12),
-                            _btn(
-                                names.isEmpty
-                                    ? 'شوف كلمتك'
-                                    : 'شوف كلمتك يا ${names[seat]}',
-                                () {
-                              AudioService.playClick();
-                              setState(() => _peek = true);
-                            },
-                                key: const ValueKey('uc_peek'),
-                                color: FlatColors.tilePastels[0]),
-                            const SizedBox(height: 8),
-                            Text('بس إنت اللي يشوف!',
-                                style: _t(13,
-                                    color: FlatColors.ink.withValues(alpha: 0.7),
-                                    w: FontWeight.w600)),
-                          ],
+                  ? Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(
+                          names.isEmpty ? '' : names[seat],
+                          textAlign: TextAlign.center,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: _t(
+                            18,
+                            color: FlatColors.ink.withValues(alpha: 0.75),
+                            w: FontWeight.w600,
+                          ),
                         ),
+                        const SizedBox(height: 16),
+                        if (word == null)
+                          Text(
+                            'مفيش كلمة ليك 😶\nإنت مستر وايت.. اتفرج وخمّن!',
+                            key: const ValueKey('uc_card_text'),
+                            textAlign: TextAlign.center,
+                            style: _t(22),
+                          )
+                        else
+                          Text(
+                            word,
+                            key: const ValueKey('uc_card_text'),
+                            textAlign: TextAlign.center,
+                            style: _t(40),
+                          ),
+                        const SizedBox(height: 14),
+                        TextButton(
+                          key: const ValueKey('uc_hide'),
+                          onPressed: () => setState(() => _peek = false),
+                          child: Text('خبّي الكارت', style: _t(14)),
+                        ),
+                      ],
+                    )
+                  : Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Text('🤫', style: TextStyle(fontSize: 52)),
+                        const SizedBox(height: 12),
+                        _btn(
+                          names.isEmpty
+                              ? 'شوف كلمتك'
+                              : 'شوف كلمتك يا ${names[seat]}',
+                          () {
+                            AudioService.playClick();
+                            setState(() => _peek = true);
+                          },
+                          key: const ValueKey('uc_peek'),
+                          color: FlatColors.tilePastels[0],
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          'بس إنت اللي يشوف!',
+                          style: _t(
+                            13,
+                            color: FlatColors.ink.withValues(alpha: 0.7),
+                            w: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
             ),
           ),
         ),
@@ -759,17 +780,28 @@ class UndercoverGameOnlineState extends State<UndercoverGameOnline> {
         Text(
           '${done ? 'تمام ✅' : 'لسه مستنيين'} $readyCount من ${alive.length} شافوا كلمتهم',
           textAlign: TextAlign.center,
-          style: _t(13,
-              color: FlatColors.ink.withValues(alpha: 0.7), w: FontWeight.w600),
+          style: _t(
+            13,
+            color: FlatColors.ink.withValues(alpha: 0.7),
+            w: FontWeight.w600,
+          ),
           textDirection: TextDirection.rtl,
         ),
         const SizedBox(height: 8),
         if (!done && ready)
-          _btn('فهمت ✅', _markReady,
-              key: const ValueKey('uc_ready'), color: FlatColors.tilePastels[2])
+          _btn(
+            'فهمت ✅',
+            _markReady,
+            key: const ValueKey('uc_ready'),
+            color: FlatColors.tilePastels[2],
+          )
         else if (_host)
-          _btn('ابدأ الوصف', _beginDescribing,
-              key: const ValueKey('uc_describe'), color: FlatColors.tilePastels[2])
+          _btn(
+            'ابدأ الوصف',
+            _beginDescribing,
+            key: const ValueKey('uc_describe'),
+            color: FlatColors.tilePastels[2],
+          )
         else
           Text('استنى الهوست يبدأ الوصف ⏳', style: _t(14)),
       ],
@@ -780,15 +812,14 @@ class UndercoverGameOnlineState extends State<UndercoverGameOnline> {
   /// their word while describing; the offline game keeps it in their head).
   Widget _myWordChip(Map<String, dynamic> s) {
     final role = _role;
-    if (role == null || role['game'] != s['game']) return const SizedBox.shrink();
+    if (role == null || role['game'] != s['game'])
+      return const SizedBox.shrink();
     final word = role['word']?.toString();
     return TextButton(
       key: const ValueKey('uc_mypeek'),
       onPressed: () => setState(() => _peek = !_peek),
       child: Text(
-        _peek
-            ? (word ?? 'إنت مستر وايت 👤')
-            : 'شوف كلمتك 👀',
+        _peek ? (word ?? 'إنت مستر وايت 👤') : 'شوف كلمتك 👀',
         key: const ValueKey('uc_myword'),
         style: _t(15, color: FlatColors.ink, w: FontWeight.w900),
       ),
@@ -801,16 +832,22 @@ class UndercoverGameOnlineState extends State<UndercoverGameOnline> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text('الوصف 🗣️',
-            textAlign: TextAlign.center,
-            style: _t(20, color: FlatColors.ink)),
+        Text(
+          'الوصف 🗣️',
+          textAlign: TextAlign.center,
+          style: _t(20, color: FlatColors.ink),
+        ),
         const SizedBox(height: 6),
-        Text('كل واحد يوصف كلمته من غير ما ينطقها.. وخلوا بالكم من اللي بيتهرب!',
-            textAlign: TextAlign.center,
-            style: _t(13,
-                color: FlatColors.ink.withValues(alpha: 0.7),
-                w: FontWeight.w600),
-            textDirection: TextDirection.rtl),
+        Text(
+          'كل واحد يوصف كلمته من غير ما ينطقها.. وخلوا بالكم من اللي بيتهرب!',
+          textAlign: TextAlign.center,
+          style: _t(
+            13,
+            color: FlatColors.ink.withValues(alpha: 0.7),
+            w: FontWeight.w600,
+          ),
+          textDirection: TextDirection.rtl,
+        ),
         const SizedBox(height: 10),
         _myWordChip(s),
         const SizedBox(height: 6),
@@ -823,22 +860,34 @@ class UndercoverGameOnlineState extends State<UndercoverGameOnline> {
                   padding: const EdgeInsets.only(bottom: 8),
                   child: Container(
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 16, vertical: 12),
+                      horizontal: 16,
+                      vertical: 12,
+                    ),
                     decoration: FlatDecor.card(radius: 18),
-                    child: Text(names[i],
-                        textAlign: TextAlign.center,
-                        style: _t(16, w: FontWeight.w700),
-                        textDirection: TextDirection.rtl),
+                    child: Text(
+                      names[i],
+                      textAlign: TextAlign.center,
+                      style: _t(16, w: FontWeight.w700),
+                      textDirection: TextDirection.rtl,
+                    ),
                   ),
                 ),
             ],
           ),
         ),
         if (_host)
-          _btn('خلصنا الوصف.. التصويت ⚖️', _beginVoting,
-              key: const ValueKey('uc_to_vote'), color: FlatColors.tilePastels[4])
+          _btn(
+            'خلصنا الوصف.. التصويت ⚖️',
+            _beginVoting,
+            key: const ValueKey('uc_to_vote'),
+            color: FlatColors.tilePastels[4],
+          )
         else
-          Text('استنى الهوست يفتح التصويت ⏳', textAlign: TextAlign.center, style: _t(14)),
+          Text(
+            'استنى الهوست يفتح التصويت ⏳',
+            textAlign: TextAlign.center,
+            style: _t(14),
+          ),
       ],
     );
   }
@@ -861,12 +910,16 @@ class UndercoverGameOnlineState extends State<UndercoverGameOnline> {
               const SizedBox(height: 12),
               Text('إنت بره اللعب', style: _t(24)),
               const SizedBox(height: 8),
-              Text('اتفرج على الباقي وهما بيتصوّتوا',
-                  textAlign: TextAlign.center,
-                  style: _t(14,
-                      color: FlatColors.ink.withValues(alpha: 0.7),
-                      w: FontWeight.w600),
-                  textDirection: TextDirection.rtl),
+              Text(
+                'اتفرج على الباقي وهما بيتصوّتوا',
+                textAlign: TextAlign.center,
+                style: _t(
+                  14,
+                  color: FlatColors.ink.withValues(alpha: 0.7),
+                  w: FontWeight.w600,
+                ),
+                textDirection: TextDirection.rtl,
+              ),
             ],
           ),
         ),
@@ -875,13 +928,21 @@ class UndercoverGameOnlineState extends State<UndercoverGameOnline> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text('التصويت ⚖️',
-            textAlign: TextAlign.center,
-            style: _t(14, color: FlatColors.ink.withValues(alpha: 0.7),
-                w: FontWeight.w600)),
+        Text(
+          'التصويت ⚖️',
+          textAlign: TextAlign.center,
+          style: _t(
+            14,
+            color: FlatColors.ink.withValues(alpha: 0.7),
+            w: FontWeight.w600,
+          ),
+        ),
         const SizedBox(height: 4),
-        Text('يا $myName، مين أكتر واحد مشكوك فيه؟',
-            textAlign: TextAlign.center, style: _t(20)),
+        Text(
+          'يا $myName، مين أكتر واحد مشكوك فيه؟',
+          textAlign: TextAlign.center,
+          style: _t(20),
+        ),
         const SizedBox(height: 12),
         Expanded(
           child: mine != null
@@ -891,20 +952,32 @@ class UndercoverGameOnlineState extends State<UndercoverGameOnline> {
                     children: [
                       const Text('✅', style: TextStyle(fontSize: 48)),
                       const SizedBox(height: 10),
-                      Text('صوتك اتسجل', key: const ValueKey('uc_voted'), style: _t(20)),
+                      Text(
+                        'صوتك اتسجل',
+                        key: const ValueKey('uc_voted'),
+                        style: _t(20),
+                      ),
                       const SizedBox(height: 8),
-                      Text('${voted.length} من ${alive.length} صوّتوا',
-                          key: const ValueKey('uc_voted_count'),
-                          style: _t(14,
-                              color: FlatColors.ink.withValues(alpha: 0.7),
-                              w: FontWeight.w600),
-                          textDirection: TextDirection.rtl),
+                      Text(
+                        '${voted.length} من ${alive.length} صوّتوا',
+                        key: const ValueKey('uc_voted_count'),
+                        style: _t(
+                          14,
+                          color: FlatColors.ink.withValues(alpha: 0.7),
+                          w: FontWeight.w600,
+                        ),
+                        textDirection: TextDirection.rtl,
+                      ),
                       const SizedBox(height: 6),
-                      Text('التصويت سرّي.. محدش يعرف صوت مين',
-                          style: _t(12,
-                              color: FlatColors.ink.withValues(alpha: 0.6),
-                              w: FontWeight.w600),
-                          textDirection: TextDirection.rtl),
+                      Text(
+                        'التصويت سرّي.. محدش يعرف صوت مين',
+                        style: _t(
+                          12,
+                          color: FlatColors.ink.withValues(alpha: 0.6),
+                          w: FontWeight.w600,
+                        ),
+                        textDirection: TextDirection.rtl,
+                      ),
                     ],
                   ),
                 )
@@ -918,28 +991,41 @@ class UndercoverGameOnlineState extends State<UndercoverGameOnline> {
                       onTap: _host ? () => _castVote(i) : () => _sendVote(i),
                       child: Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 20, vertical: 16),
+                          horizontal: 20,
+                          vertical: 16,
+                        ),
                         decoration: FlatDecor.card(radius: 20),
-                        child: Text(names[i],
-                            textAlign: TextAlign.center,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: _t(18),
-                            textDirection: TextDirection.rtl),
+                        child: Text(
+                          names[i],
+                          textAlign: TextAlign.center,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: _t(18),
+                          textDirection: TextDirection.rtl,
+                        ),
                       ),
                     );
                   },
                 ),
         ),
         if (_host)
-          _btn('احسب الأصوات ⚖️', _votes.isEmpty ? null : _hostTally,
-              key: const ValueKey('uc_tally'), color: FlatColors.tilePastels[4])
+          _btn(
+            'احسب الأصوات ⚖️',
+            _votes.isEmpty ? null : _hostTally,
+            key: const ValueKey('uc_tally'),
+            color: FlatColors.tilePastels[4],
+          )
         else
-          Text('${voted.length} من ${alive.length} صوّتوا',
-              textAlign: TextAlign.center,
-              style: _t(14, color: FlatColors.ink.withValues(alpha: 0.7),
-                  w: FontWeight.w600),
-              textDirection: TextDirection.rtl),
+          Text(
+            '${voted.length} من ${alive.length} صوّتوا',
+            textAlign: TextAlign.center,
+            style: _t(
+              14,
+              color: FlatColors.ink.withValues(alpha: 0.7),
+              w: FontWeight.w600,
+            ),
+            textDirection: TextDirection.rtl,
+          ),
       ],
     );
   }
@@ -954,26 +1040,39 @@ class UndercoverGameOnlineState extends State<UndercoverGameOnline> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text('اتصوّت عليه! ⚖️',
-                style: _t(16, color: FlatColors.ink.withValues(alpha: 0.75),
-                    w: FontWeight.w600)),
+            Text(
+              'اتصوّت عليه! ⚖️',
+              style: _t(
+                16,
+                color: FlatColors.ink.withValues(alpha: 0.75),
+                w: FontWeight.w600,
+              ),
+            ),
             const SizedBox(height: 12),
-            Text(names[seat],
-                key: const ValueKey('uc_reveal_name'),
-                textAlign: TextAlign.center,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: _t(34)),
+            Text(
+              names[seat],
+              key: const ValueKey('uc_reveal_name'),
+              textAlign: TextAlign.center,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: _t(34),
+            ),
             const SizedBox(height: 8),
-            Text('كان ${_roleText(role)}',
-                key: const ValueKey('uc_reveal_role'),
-                textAlign: TextAlign.center,
-                style: _t(20, w: FontWeight.bold),
-                textDirection: TextDirection.rtl),
+            Text(
+              'كان ${_roleText(role)}',
+              key: const ValueKey('uc_reveal_role'),
+              textAlign: TextAlign.center,
+              style: _t(20, w: FontWeight.bold),
+              textDirection: TextDirection.rtl,
+            ),
             const SizedBox(height: 28),
             if (_host)
-              _btn('كمّلوا', _nextRound,
-                  key: const ValueKey('uc_next'), color: FlatColors.tilePastels[4])
+              _btn(
+                'كمّلوا',
+                _nextRound,
+                key: const ValueKey('uc_next'),
+                color: FlatColors.tilePastels[4],
+              )
             else
               Text('استنى الهوست ⏳', style: _t(14)),
           ],
@@ -992,25 +1091,33 @@ class UndercoverGameOnlineState extends State<UndercoverGameOnline> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('مستر وايت انكشف! 👤',
-                key: const ValueKey('uc_white_title'),
-                textAlign: TextAlign.center,
-                style: _t(22)),
+            Text(
+              'مستر وايت انكشف! 👤',
+              key: const ValueKey('uc_white_title'),
+              textAlign: TextAlign.center,
+              style: _t(22),
+            ),
             const SizedBox(height: 8),
             Text(names[seat], textAlign: TextAlign.center, style: _t(26)),
             const SizedBox(height: 8),
-            Text('كان مستر وايت 👤',
-                textAlign: TextAlign.center,
-                style: _t(18, w: FontWeight.bold),
-                textDirection: TextDirection.rtl),
+            Text(
+              'كان مستر وايت 👤',
+              textAlign: TextAlign.center,
+              style: _t(18, w: FontWeight.bold),
+              textDirection: TextDirection.rtl,
+            ),
             const SizedBox(height: 20),
             if (iAmWhite && !_guessSent) ...[
-              Text('لو خمّنت كلمة المدنيين تكسب فورًا.. اكتب تخمينك:',
-                  textAlign: TextAlign.center,
-                  style: _t(15,
-                      color: FlatColors.ink.withValues(alpha: 0.75),
-                      w: FontWeight.w600),
-                  textDirection: TextDirection.rtl),
+              Text(
+                'لو خمّنت كلمة المدنيين تكسب فورًا.. اكتب تخمينك:',
+                textAlign: TextAlign.center,
+                style: _t(
+                  15,
+                  color: FlatColors.ink.withValues(alpha: 0.75),
+                  w: FontWeight.w600,
+                ),
+                textDirection: TextDirection.rtl,
+              ),
               const SizedBox(height: 16),
               TextField(
                 key: const ValueKey('uc_guess_field'),
@@ -1020,9 +1127,11 @@ class UndercoverGameOnlineState extends State<UndercoverGameOnline> {
                 style: _t(20, w: FontWeight.bold),
                 decoration: InputDecoration(
                   hintText: 'كلمة المدنيين...',
-                  hintStyle: _t(16,
-                      color: FlatColors.ink.withValues(alpha: 0.5),
-                      w: FontWeight.w600),
+                  hintStyle: _t(
+                    16,
+                    color: FlatColors.ink.withValues(alpha: 0.5),
+                    w: FontWeight.w600,
+                  ),
                   filled: true,
                   fillColor: FlatColors.bg,
                   border: OutlineInputBorder(
@@ -1033,14 +1142,24 @@ class UndercoverGameOnlineState extends State<UndercoverGameOnline> {
                 onSubmitted: (_) => _sendGuess(),
               ),
               const SizedBox(height: 14),
-              _btn('خمّن!', _sendGuess,
-                  key: const ValueKey('uc_guess_btn'),
-                  color: FlatColors.tilePastels[4]),
+              _btn(
+                'خمّن!',
+                _sendGuess,
+                key: const ValueKey('uc_guess_btn'),
+                color: FlatColors.tilePastels[4],
+              ),
             ] else if (iAmWhite)
-              Text('مستنيين نتيجة تخمينك.. ⏳', textAlign: TextAlign.center, style: _t(15))
+              Text(
+                'مستنيين نتيجة تخمينك.. ⏳',
+                textAlign: TextAlign.center,
+                style: _t(15),
+              )
             else
-              Text('مستنيين تخمين مستر وايت... ⏳',
-                  textAlign: TextAlign.center, style: _t(15)),
+              Text(
+                'مستنيين تخمين مستر وايت... ⏳',
+                textAlign: TextAlign.center,
+                style: _t(15),
+              ),
           ],
         ),
       ),
@@ -1054,8 +1173,8 @@ class UndercoverGameOnlineState extends State<UndercoverGameOnline> {
     final title = s['mrWhiteCracker'] != null
         ? 'مستر وايت خمّن الكلمة! 👤'
         : s['winnerSide'] == 'civilians'
-            ? 'المدنيون كسبوا! 🎉'
-            : 'المتسللون كسبوا! 🥷';
+        ? 'المدنيون كسبوا! 🎉'
+        : 'المتسللون كسبوا! 🥷';
     final order = [for (var i = 0; i < names.length; i++) i]
       ..sort((a, b) => scores[b].compareTo(scores[a]));
     return Center(
@@ -1063,29 +1182,47 @@ class UndercoverGameOnlineState extends State<UndercoverGameOnline> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(title, key: const ValueKey('uc_over_title'),
-                textAlign: TextAlign.center, style: _t(26)),
+            Text(
+              title,
+              key: const ValueKey('uc_over_title'),
+              textAlign: TextAlign.center,
+              style: _t(26),
+            ),
             const SizedBox(height: 8),
-            Text('كلمة المدنيين كانت: ${s['civWord']}',
-                key: const ValueKey('uc_civ_word'),
-                textAlign: TextAlign.center,
-                style: _t(15, color: FlatColors.ink.withValues(alpha: 0.75),
-                    w: FontWeight.w600),
-                textDirection: TextDirection.rtl),
+            Text(
+              'كلمة المدنيين كانت: ${s['civWord']}',
+              key: const ValueKey('uc_civ_word'),
+              textAlign: TextAlign.center,
+              style: _t(
+                15,
+                color: FlatColors.ink.withValues(alpha: 0.75),
+                w: FontWeight.w600,
+              ),
+              textDirection: TextDirection.rtl,
+            ),
             const SizedBox(height: 20),
             for (final i in order)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 4),
-                child: Text('${names[i]} (${_roleText(roles[i])}): ${scores[i]}',
-                    textAlign: TextAlign.center,
-                    style: _t(16, color: FlatColors.ink.withValues(alpha: 0.8),
-                        w: FontWeight.w600),
-                    textDirection: TextDirection.rtl),
+                child: Text(
+                  '${names[i]} (${_roleText(roles[i])}): ${scores[i]}',
+                  textAlign: TextAlign.center,
+                  style: _t(
+                    16,
+                    color: FlatColors.ink.withValues(alpha: 0.8),
+                    w: FontWeight.w600,
+                  ),
+                  textDirection: TextDirection.rtl,
+                ),
               ),
             const SizedBox(height: 24),
             if (_host)
-              _btn('العب تاني', _rematch,
-                  key: const ValueKey('uc_again'), color: FlatColors.tilePastels[2]),
+              _btn(
+                'العب تاني',
+                _rematch,
+                key: const ValueKey('uc_again'),
+                color: FlatColors.tilePastels[2],
+              ),
           ],
         ),
       ),

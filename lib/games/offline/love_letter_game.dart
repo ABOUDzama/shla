@@ -161,8 +161,8 @@ class _LoveLetterGameState extends State<LoveLetterGame> {
       body: _stage == _Stage.pass
           ? _buildPass()
           : _stage == _Stage.result
-              ? _buildResultBody()
-              : _buildTurn(),
+          ? _buildResultBody()
+          : _buildTurn(),
     );
   }
 
@@ -202,8 +202,10 @@ class _LoveLetterGameState extends State<LoveLetterGame> {
         children: [
           _buildScoreStrip(),
           const SizedBox(height: 18),
-          Text('الجولة ${_engine.roundNumber}',
-              style: flatCairo(fontSize: 15, color: FlatColors.ink)),
+          Text(
+            'الجولة ${_engine.roundNumber}',
+            style: flatCairo(fontSize: 15, color: FlatColors.ink),
+          ),
           const SizedBox(height: 8),
           const Text('📱', style: TextStyle(fontSize: 60)),
           const SizedBox(height: 10),
@@ -327,7 +329,9 @@ class _LoveLetterGameState extends State<LoveLetterGame> {
                     },
                     child: Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 16, vertical: 10),
+                        horizontal: 16,
+                        vertical: 10,
+                      ),
                       decoration: BoxDecoration(
                         color: _target == p
                             ? FlatColors.tilePastels[2]
@@ -366,7 +370,9 @@ class _LoveLetterGameState extends State<LoveLetterGame> {
                         onTap: () => _play(_picked!, _target, c),
                         child: Container(
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 12, vertical: 8),
+                            horizontal: 12,
+                            vertical: 8,
+                          ),
                           decoration: BoxDecoration(
                             color: Colors.white,
                             borderRadius: BorderRadius.circular(12),
@@ -402,7 +408,11 @@ class _LoveLetterGameState extends State<LoveLetterGame> {
     );
   }
 
-  Widget _cardTile(LlCard c, {required bool enabled, required VoidCallback onTap}) {
+  Widget _cardTile(
+    LlCard c, {
+    required bool enabled,
+    required VoidCallback onTap,
+  }) {
     return Opacity(
       opacity: enabled ? 1 : 0.45,
       child: GestureDetector(

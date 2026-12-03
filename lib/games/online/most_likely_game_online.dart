@@ -214,7 +214,11 @@ class _MostLikelyGameOnlineState extends State<MostLikelyGameOnline> {
           children: [
             const Text('👉', style: TextStyle(fontSize: 64))
                 .animate(onPlay: (c) => c.repeat(reverse: true))
-                .scale(begin: const Offset(1, 1), end: const Offset(1.15, 1.15), duration: 900.ms),
+                .scale(
+                  begin: const Offset(1, 1),
+                  end: const Offset(1.15, 1.15),
+                  duration: 900.ms,
+                ),
             const SizedBox(height: 12),
             Text(
               widget.isHost
@@ -244,24 +248,34 @@ class _MostLikelyGameOnlineState extends State<MostLikelyGameOnline> {
           children: [
             Text(
               'الجولة $_round من $_totalRounds • صوّتوا: ${_votes.length}/${_playerNames.length}',
-              style: FunkyText.body(size: 15, color: FlatColors.ink.withOpacity(0.7)),
+              style: FunkyText.body(
+                size: 15,
+                color: FlatColors.ink.withOpacity(0.7),
+              ),
             ),
             const SizedBox(height: 12),
             Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(22),
-              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(22), border: Border.all(color: FlatColors.border, width: 1.5)),
-              child: Text(
-                _prompt,
-                textAlign: TextAlign.center,
-                style: flatCairo(
-                  fontSize: 23,
-                  fontWeight: FontWeight.w900,
-                  color: FlatColors.ink,
-                  height: 1.5,
-                ),
-              ),
-            ).animate(key: ValueKey(_round)).fadeIn().scale(begin: const Offset(0.92, 0.92)),
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(22),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(22),
+                    border: Border.all(color: FlatColors.border, width: 1.5),
+                  ),
+                  child: Text(
+                    _prompt,
+                    textAlign: TextAlign.center,
+                    style: flatCairo(
+                      fontSize: 23,
+                      fontWeight: FontWeight.w900,
+                      color: FlatColors.ink,
+                      height: 1.5,
+                    ),
+                  ),
+                )
+                .animate(key: ValueKey(_round))
+                .fadeIn()
+                .scale(begin: const Offset(0.92, 0.92)),
             const SizedBox(height: 16),
             Expanded(
               child: GridView.count(
@@ -275,18 +289,34 @@ class _MostLikelyGameOnlineState extends State<MostLikelyGameOnline> {
                   return GestureDetector(
                     onTap: _voted ? null : () => _vote(name),
                     child: Container(
-                      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(22), border: Border.all(color: FlatColors.border, width: 1.5)),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(22),
+                        border: Border.all(
+                          color: FlatColors.border,
+                          width: 1.5,
+                        ),
+                      ),
                       child: Center(
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Text(
                               name,
-                              style: FunkyText.title(size: 17, color: FlatColors.ink),
+                              style: FunkyText.title(
+                                size: 17,
+                                color: FlatColors.ink,
+                              ),
                               overflow: TextOverflow.ellipsis,
                             ),
                             if (isMine)
-                              Text('✅ صوتك', style: FunkyText.body(size: 13, color: FlatColors.mintDark)),
+                              Text(
+                                '✅ صوتك',
+                                style: FunkyText.body(
+                                  size: 13,
+                                  color: FlatColors.mintDark,
+                                ),
+                              ),
                           ],
                         ),
                       ),
@@ -304,7 +334,10 @@ class _MostLikelyGameOnlineState extends State<MostLikelyGameOnline> {
             else if (_voted)
               Text(
                 'استنى باقي الشلة... ⏳',
-                style: FunkyText.body(size: 15, color: FlatColors.ink.withOpacity(0.7)),
+                style: FunkyText.body(
+                  size: 15,
+                  color: FlatColors.ink.withOpacity(0.7),
+                ),
               ),
             const SizedBox(height: 8),
           ],
@@ -324,7 +357,10 @@ class _MostLikelyGameOnlineState extends State<MostLikelyGameOnline> {
         child: Column(
           children: [
             const SizedBox(height: 8),
-            Text('😂 النتيجة', style: FunkyText.headline(size: 26, color: FlatColors.mintDark)),
+            Text(
+              '😂 النتيجة',
+              style: FunkyText.headline(size: 26, color: FlatColors.mintDark),
+            ),
             const SizedBox(height: 8),
             if (topVotes > 0)
               Text(
@@ -332,7 +368,10 @@ class _MostLikelyGameOnlineState extends State<MostLikelyGameOnline> {
                 style: FunkyText.title(size: 20, color: FlatColors.ink),
               )
             else
-              Text('محدش اتصوّت لحد 🤷', style: FunkyText.title(size: 18, color: FlatColors.ink)),
+              Text(
+                'محدش اتصوّت لحد 🤷',
+                style: FunkyText.title(size: 18, color: FlatColors.ink),
+              ),
             const SizedBox(height: 16),
             Expanded(
               child: ListView(
@@ -340,15 +379,34 @@ class _MostLikelyGameOnlineState extends State<MostLikelyGameOnline> {
                     .map(
                       (n) => Container(
                         margin: const EdgeInsets.symmetric(vertical: 4),
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(22), border: Border.all(color: FlatColors.border, width: 1.5)),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 10,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(22),
+                          border: Border.all(
+                            color: FlatColors.border,
+                            width: 1.5,
+                          ),
+                        ),
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text(n, style: FunkyText.title(size: 16, color: FlatColors.ink)),
+                            Text(
+                              n,
+                              style: FunkyText.title(
+                                size: 16,
+                                color: FlatColors.ink,
+                              ),
+                            ),
                             Text(
                               '+${_lastGained[n] ?? 0} (المجموع: ${_totals[n] ?? 0})',
-                              style: FunkyText.body(size: 15, color: FlatColors.mintDark),
+                              style: FunkyText.body(
+                                size: 15,
+                                color: FlatColors.mintDark,
+                              ),
                             ),
                           ],
                         ),
@@ -359,14 +417,19 @@ class _MostLikelyGameOnlineState extends State<MostLikelyGameOnline> {
             ),
             if (widget.isHost)
               FunkyButton(
-                label: _round >= _totalRounds ? 'النتيجة النهائية 🏆' : 'السؤال اللي بعده ⏭️',
+                label: _round >= _totalRounds
+                    ? 'النتيجة النهائية 🏆'
+                    : 'السؤال اللي بعده ⏭️',
                 accent: FunkyColors.lime,
                 onPressed: _hostNext,
               )
             else
               Text(
                 'مستنيين الكابتن...',
-                style: FunkyText.body(size: 15, color: FlatColors.ink.withOpacity(0.7)),
+                style: FunkyText.body(
+                  size: 15,
+                  color: FlatColors.ink.withOpacity(0.7),
+                ),
               ),
             const SizedBox(height: 8),
           ],
@@ -376,7 +439,8 @@ class _MostLikelyGameOnlineState extends State<MostLikelyGameOnline> {
   }
 
   Widget _buildGameOver() {
-    final sorted = _totals.entries.toList()..sort((a, b) => b.value.compareTo(a.value));
+    final sorted = _totals.entries.toList()
+      ..sort((a, b) => b.value.compareTo(a.value));
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(20),
@@ -385,7 +449,11 @@ class _MostLikelyGameOnlineState extends State<MostLikelyGameOnline> {
           children: [
             const Text('🏆', style: TextStyle(fontSize: 72))
                 .animate(onPlay: (c) => c.repeat(reverse: true))
-                .scale(begin: const Offset(1, 1), end: const Offset(1.12, 1.12), duration: 800.ms),
+                .scale(
+                  begin: const Offset(1, 1),
+                  end: const Offset(1.12, 1.12),
+                  duration: 800.ms,
+                ),
             const SizedBox(height: 12),
             if (sorted.isNotEmpty)
               Text(
@@ -397,7 +465,10 @@ class _MostLikelyGameOnlineState extends State<MostLikelyGameOnline> {
             ...sorted.map(
               (e) => Padding(
                 padding: const EdgeInsets.symmetric(vertical: 3),
-                child: Text('${e.key} — ${e.value} نقطة', style: FunkyText.body(size: 17, color: FlatColors.ink)),
+                child: Text(
+                  '${e.key} — ${e.value} نقطة',
+                  style: FunkyText.body(size: 17, color: FlatColors.ink),
+                ),
               ),
             ),
             if (widget.isHost) ...[

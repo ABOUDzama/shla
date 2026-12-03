@@ -39,13 +39,15 @@ class _ReactionOverlayState extends State<ReactionOverlay> {
     setState(() {
       // Cap concurrent particles to keep the UI smooth.
       if (_emojis.length >= 24) _emojis.removeAt(0);
-      _emojis.add(_FlyingEmoji(
-        _nextId++,
-        emoji,
-        0.1 + _random.nextDouble() * 0.8,
-        (_random.nextDouble() - 0.5) * 60,
-        28 + _random.nextDouble() * 22,
-      ));
+      _emojis.add(
+        _FlyingEmoji(
+          _nextId++,
+          emoji,
+          0.1 + _random.nextDouble() * 0.8,
+          (_random.nextDouble() - 0.5) * 60,
+          28 + _random.nextDouble() * 22,
+        ),
+      );
     });
     final id = _nextId - 1;
     Timer(const Duration(milliseconds: 2600), () {
@@ -69,16 +71,23 @@ class _ReactionOverlayState extends State<ReactionOverlay> {
               Positioned(
                 left: e.xFraction * constraints.maxWidth,
                 bottom: 0,
-                child: Text(e.emoji, style: TextStyle(fontSize: e.size, fontFamilyFallback: const ['Noto Color Emoji']))
-                    .animate()
-                    .moveY(
-                      begin: 0,
-                      end: -constraints.maxHeight * 0.85,
-                      duration: 2400.ms,
-                      curve: Curves.easeOut,
-                    )
-                    .moveX(begin: 0, end: e.drift, duration: 2400.ms)
-                    .fadeOut(delay: 1600.ms, duration: 800.ms),
+                child:
+                    Text(
+                          e.emoji,
+                          style: TextStyle(
+                            fontSize: e.size,
+                            fontFamilyFallback: const ['Noto Color Emoji'],
+                          ),
+                        )
+                        .animate()
+                        .moveY(
+                          begin: 0,
+                          end: -constraints.maxHeight * 0.85,
+                          duration: 2400.ms,
+                          curve: Curves.easeOut,
+                        )
+                        .moveX(begin: 0, end: e.drift, duration: 2400.ms)
+                        .fadeOut(delay: 1600.ms, duration: 800.ms),
               ),
           ],
         );

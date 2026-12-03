@@ -206,7 +206,6 @@ class _WhoAmIGameState extends State<WhoAmIGame> {
     });
   }
 
-
   @override
   Widget build(BuildContext context) {
     if (_showIntro) {
@@ -236,10 +235,10 @@ class _WhoAmIGameState extends State<WhoAmIGame> {
 
     if (!_gameStarted) {
       return OfflineGameScaffold(
-      title: '🎭 مين أنا؟',
-      backgroundColor: FlatColors.bg,
-      onAiRefresh: _generateAiContent,
-      actions: const [],
+        title: '🎭 مين أنا؟',
+        backgroundColor: FlatColors.bg,
+        onAiRefresh: _generateAiContent,
+        actions: const [],
         body: Center(
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(24),
@@ -259,7 +258,10 @@ class _WhoAmIGameState extends State<WhoAmIGame> {
                 Text(
                   'الشاشة تظهر شخصية معينة\nوالمطلوب تخمينها من التلميحات!',
                   textAlign: TextAlign.center,
-                  style: flatCairo(fontSize: 16, color: FlatColors.ink.withValues(alpha: 0.7)),
+                  style: flatCairo(
+                    fontSize: 16,
+                    color: FlatColors.ink.withValues(alpha: 0.7),
+                  ),
                 ),
                 const SizedBox(height: 50),
                 FunkyButton(
@@ -309,9 +311,7 @@ class _WhoAmIGameState extends State<WhoAmIGame> {
 
     if (_matchOver) {
       final sorted = List<Map<String, dynamic>>.from(_players)
-        ..sort(
-          (a, b) => (b['score'] as int).compareTo(a['score'] as int),
-        );
+        ..sort((a, b) => (b['score'] as int).compareTo(a['score'] as int));
       final bestScore = sorted.isEmpty ? 0 : sorted.first['score'] as int;
       final topNames = [
         for (final p in sorted)
@@ -386,10 +386,7 @@ class _WhoAmIGameState extends State<WhoAmIGame> {
                   icon: const Icon(Icons.refresh_rounded),
                   label: Text(
                     'العب تاني',
-                    style: flatCairo(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: flatCairo(fontSize: 18, fontWeight: FontWeight.bold),
                   ),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: FlatColors.day,
@@ -570,7 +567,9 @@ class _WhoAmIGameState extends State<WhoAmIGame> {
                                               Icons.lightbulb,
                                               color: i < _hintsRevealed
                                                   ? FlatColors.day
-                                                  : FlatColors.ink.withValues(alpha: 0.25),
+                                                  : FlatColors.ink.withValues(
+                                                      alpha: 0.25,
+                                                    ),
                                               size: 20,
                                             ),
                                             const SizedBox(width: 8),
@@ -581,7 +580,10 @@ class _WhoAmIGameState extends State<WhoAmIGame> {
                                                   fontSize: 18,
                                                   color: i < _hintsRevealed
                                                       ? FlatColors.ink
-                                                      : FlatColors.ink.withValues(alpha: 0.45),
+                                                      : FlatColors.ink
+                                                            .withValues(
+                                                              alpha: 0.45,
+                                                            ),
                                                   fontWeight: FontWeight.bold,
                                                 ),
                                               ),
@@ -637,11 +639,10 @@ class _WhoAmIGameState extends State<WhoAmIGame> {
                                 icon: const Icon(Icons.lightbulb_outline),
                                 label: Text(
                                   'تلميح 💡',
-                                  style: flatCairo(
-                                    fontWeight: FontWeight.bold,
-                                  ),
+                                  style: flatCairo(fontWeight: FontWeight.bold),
                                 ),
-                                style: ElevatedButton.styleFrom(elevation: 0,
+                                style: ElevatedButton.styleFrom(
+                                  elevation: 0,
                                   backgroundColor: FlatColors.day,
                                   foregroundColor: FlatColors.ink,
                                   padding: const EdgeInsets.symmetric(
@@ -660,14 +661,16 @@ class _WhoAmIGameState extends State<WhoAmIGame> {
                                 icon: const Icon(Icons.visibility),
                                 label: Text(
                                   'اكشف الجواب',
-                                  style: flatCairo(
-                                    fontWeight: FontWeight.bold,
-                                  ),
+                                  style: flatCairo(fontWeight: FontWeight.bold),
                                 ),
-                                style: ElevatedButton.styleFrom(elevation: 0,
+                                style: ElevatedButton.styleFrom(
+                                  elevation: 0,
                                   backgroundColor: Colors.white,
                                   foregroundColor: FlatColors.ink,
-                                  side: const BorderSide(color: FlatColors.border, width: 2),
+                                  side: const BorderSide(
+                                    color: FlatColors.border,
+                                    width: 2,
+                                  ),
                                   padding: const EdgeInsets.symmetric(
                                     vertical: 16,
                                   ),
@@ -706,7 +709,8 @@ class _WhoAmIGameState extends State<WhoAmIGame> {
                                       fontSize: 13,
                                     ),
                                   ),
-                                  style: ElevatedButton.styleFrom(elevation: 0,
+                                  style: ElevatedButton.styleFrom(
+                                    elevation: 0,
                                     backgroundColor: FlatColors.mintDark,
                                     foregroundColor: Colors.white,
                                     padding: const EdgeInsets.symmetric(
@@ -732,7 +736,8 @@ class _WhoAmIGameState extends State<WhoAmIGame> {
                                       fontWeight: FontWeight.bold,
                                     ),
                                   ),
-                                  style: ElevatedButton.styleFrom(elevation: 0,
+                                  style: ElevatedButton.styleFrom(
+                                    elevation: 0,
                                     backgroundColor: FlatColors.mafia,
                                     foregroundColor: Colors.white,
                                     padding: const EdgeInsets.symmetric(
@@ -757,7 +762,8 @@ class _WhoAmIGameState extends State<WhoAmIGame> {
                                 fontSize: 18,
                               ),
                             ),
-                            style: ElevatedButton.styleFrom(elevation: 0,
+                            style: ElevatedButton.styleFrom(
+                              elevation: 0,
                               backgroundColor: FlatColors.day,
                               foregroundColor: FlatColors.ink,
                               padding: const EdgeInsets.symmetric(
@@ -781,5 +787,3 @@ class _WhoAmIGameState extends State<WhoAmIGame> {
     );
   }
 }
-
-

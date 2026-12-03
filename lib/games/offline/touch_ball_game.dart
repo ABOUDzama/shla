@@ -22,9 +22,9 @@ import '../../theme/flat_theme.dart';
 /// scores. First to [targetScore] points wins the match.
 class TouchBallMatch {
   TouchBallMatch({required this.players, this.targetScore = 5, Random? random})
-      : assert(players >= 1 && players <= 4),
-        assert(targetScore >= 1),
-        _random = random ?? Random();
+    : assert(players >= 1 && players <= 4),
+      assert(targetScore >= 1),
+      _random = random ?? Random();
 
   final int players;
   final int targetScore;
@@ -122,7 +122,9 @@ class _TouchBallGameState extends State<TouchBallGame> {
   late bool _showIntro = !widget.skipIntro;
   _BallPhase _phase = _BallPhase.pickPlayers;
   late TouchBallMatch _match;
-  late final Random _random = widget.randomSeed != null ? Random(widget.randomSeed!) : Random();
+  late final Random _random = widget.randomSeed != null
+      ? Random(widget.randomSeed!)
+      : Random();
   Timer? _ticker;
   Timer? _nextTimer;
   Timer? _botTapTimer;
@@ -156,7 +158,7 @@ class _TouchBallGameState extends State<TouchBallGame> {
     super.dispose();
   }
 
-    void _juiceEnd() {
+  void _juiceEnd() {
     final w = _match.matchWinner;
     if (w == null) return;
     if (_practice) {
@@ -166,7 +168,7 @@ class _TouchBallGameState extends State<TouchBallGame> {
     _botSeats.contains(w) ? ArcadeJuice.lose() : ArcadeJuice.win();
   }
 
-void _startMatch(int humans, bool withBots) {
+  void _startMatch(int humans, bool withBots) {
     ArcadeJuice.tap();
     _roundId = ResultsService.newRoundId();
     _ticker?.cancel();
@@ -194,7 +196,9 @@ void _startMatch(int humans, bool withBots) {
     final w = _arenaW, h = _arenaH;
     if (_match.players == 1) return Rect.fromLTWH(0, 0, w, h);
     if (_match.players == 2) {
-      return player == 0 ? Rect.fromLTWH(0, 0, w, h / 2) : Rect.fromLTWH(0, h / 2, w, h / 2);
+      return player == 0
+          ? Rect.fromLTWH(0, 0, w, h / 2)
+          : Rect.fromLTWH(0, h / 2, w, h / 2);
     }
     // RTL: seat 0 sits on the visual right, so raw x starts at w/2.
     if (_match.players == 3) {
@@ -226,13 +230,20 @@ void _startMatch(int humans, bool withBots) {
     setState(() {
       _elapsed = 0;
       final zr = _zoneRect(owner);
-      _x = zr.left + 20 + _random.nextDouble() * (zr.width - 180).clamp(1, 10000);
-      _y = zr.top + 20 + _random.nextDouble() * (zr.height - 180).clamp(1, 10000);
+      _x =
+          zr.left +
+          20 +
+          _random.nextDouble() * (zr.width - 180).clamp(1, 10000);
+      _y =
+          zr.top +
+          20 +
+          _random.nextDouble() * (zr.height - 180).clamp(1, 10000);
       final angle = _random.nextDouble() * 2 * pi;
       const speed = 9.0;
       _vx = cos(angle) * speed;
       _vy = sin(angle) * speed;
-      _banner = 'كورة ${_botSeats.contains(owner) ? 'بوت ${owner + 1}' : PlayerNames.name(owner)}! هو بس اللي يلمسها ⚽';
+      _banner =
+          'كورة ${_botSeats.contains(owner) ? 'بوت ${owner + 1}' : PlayerNames.name(owner)}! هو بس اللي يلمسها ⚽';
     });
     _ticker = Timer.periodic(const Duration(milliseconds: 50), (_) => _tick());
   }
@@ -330,77 +341,89 @@ void _startMatch(int humans, bool withBots) {
   }
 
   TextStyle _t(double size, {Color? color, FontWeight w = FontWeight.w800}) =>
-      flatCairo(fontSize: size, fontWeight: w, color: color ?? FlatColors.ink)
-          .copyWith(fontFamilyFallback: const ['Noto Color Emoji']);
+      flatCairo(
+        fontSize: size,
+        fontWeight: w,
+        color: color ?? FlatColors.ink,
+      ).copyWith(fontFamilyFallback: const ['Noto Color Emoji']);
 
   Widget _bigChoice(String label, VoidCallback onTap) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 6),
-        child: SizedBox(
-          width: 220,
-          child: FilledButton(onPressed: onTap, child: Text(label, style: _t(18, color: Colors.white))),
-        ),
-      );
+    padding: const EdgeInsets.symmetric(vertical: 6),
+    child: SizedBox(
+      width: 220,
+      child: FilledButton(
+        onPressed: onTap,
+        child: Text(label, style: _t(18, color: Colors.white)),
+      ),
+    ),
+  );
 
   Widget _buildPicker() => Center(
-        child: SingleChildScrollView(
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Text('كام لاعب؟', style: _t(26)),
-            const SizedBox(height: 20),
-            _bigChoice('لاعب واحد', () {
-              _humans = 1;
-              setState(() => _phase = _BallPhase.pickBots);
+    child: SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text('كام لاعب؟', style: _t(26)),
+          const SizedBox(height: 20),
+          _bigChoice('لاعب واحد', () {
+            _humans = 1;
+            setState(() => _phase = _BallPhase.pickBots);
+          }),
+          for (final n in [2, 3, 4])
+            _bigChoice('$n لاعبين', () {
+              _humans = n;
+              if (n == 4) {
+                _startMatch(4, false);
+              } else {
+                setState(() => _phase = _BallPhase.pickBots);
+              }
             }),
-            for (final n in [2, 3, 4])
-              _bigChoice('$n لاعبين', () {
-                _humans = n;
-                if (n == 4) {
-                  _startMatch(4, false);
-                } else {
-                  setState(() => _phase = _BallPhase.pickBots);
-                }
-              }),
-          ]),
-        ),
-      );
+        ],
+      ),
+    ),
+  );
 
   Widget _buildBots() => Center(
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Text('نضيف بوتات؟', style: _t(26)),
-          const SizedBox(height: 8),
-          Text(
-            _humans == 1
-                ? 'من غير بوتات هتتدرب: كل الكور بتاعتك، جمّع ٥ نقط'
-                : 'البوتات بتكمّل لحد ٤ لاعبين وبتلعب لوحدها',
-            style: _t(14, w: FontWeight.w600),
-          ),
-          const SizedBox(height: 20),
-          _bigChoice('اه 🤖', () => _startMatch(_humans, true)),
-          _bigChoice('لا', () => _startMatch(_humans, false)),
-        ]),
-      );
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text('نضيف بوتات؟', style: _t(26)),
+        const SizedBox(height: 8),
+        Text(
+          _humans == 1
+              ? 'من غير بوتات هتتدرب: كل الكور بتاعتك، جمّع ٥ نقط'
+              : 'البوتات بتكمّل لحد ٤ لاعبين وبتلعب لوحدها',
+          style: _t(14, w: FontWeight.w600),
+        ),
+        const SizedBox(height: 20),
+        _bigChoice('اه 🤖', () => _startMatch(_humans, true)),
+        _bigChoice('لا', () => _startMatch(_humans, false)),
+      ],
+    ),
+  );
 
   Widget _buildZoneBackground() {
     Widget cell(int p) => Expanded(
-          child: Container(
-            margin: const EdgeInsets.all(4),
-            decoration: BoxDecoration(
-              color: _zoneColors[p].withValues(alpha: 0.25),
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: _zoneColors[p], width: 1.4),
-            ),
-            child: Center(
-              child: Text(
-                '${p + 1}',
-                style: flatCairo(
-                  fontSize: 40,
-                  fontWeight: FontWeight.w900,
-                  // faded so the moving ball stays readable over it
-                  color: FlatColors.ink.withValues(alpha: 0.28),
-                ),
-              ),
+      child: Container(
+        margin: const EdgeInsets.all(4),
+        decoration: BoxDecoration(
+          color: _zoneColors[p].withValues(alpha: 0.25),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: _zoneColors[p], width: 1.4),
+        ),
+        child: Center(
+          child: Text(
+            '${p + 1}',
+            style: flatCairo(
+              fontSize: 40,
+              fontWeight: FontWeight.w900,
+              // faded so the moving ball stays readable over it
+              color: FlatColors.ink.withValues(alpha: 0.28),
             ),
           ),
-        );
+        ),
+      ),
+    );
     if (_match.players == 1) {
       return Column(children: [cell(0)]);
     }
@@ -426,14 +449,14 @@ void _startMatch(int humans, bool withBots) {
         title: widget.gameTitle,
         backgroundColor: FlatColors.bg,
         body: GameIntroWidget(
-        title: widget.gameTitle,
-            playersLabel: '١-٤ لاعبين',
-            showBotsChip: true,
-        description:
-            '١-٤ لاعبين على نفس الموبايل، وتقدر تضيف بوتات. كورة ملونة بتلف على الشاشة وبتصغّر.. اللون بيحدد صاحبها، وهو بس اللي يلمسها قبل ما تطير! لو حد تاني لمسها يتخصم منه نقطة. أول واحد يوصل ٥ نقط يكسب ⚽',
-        icon: '⚽',
-        onStart: () => setState(() => _showIntro = false),
-      ),
+          title: widget.gameTitle,
+          playersLabel: '١-٤ لاعبين',
+          showBotsChip: true,
+          description:
+              '١-٤ لاعبين على نفس الموبايل، وتقدر تضيف بوتات. كورة ملونة بتلف على الشاشة وبتصغّر.. اللون بيحدد صاحبها، وهو بس اللي يلمسها قبل ما تطير! لو حد تاني لمسها يتخصم منه نقطة. أول واحد يوصل ٥ نقط يكسب ⚽',
+          icon: '⚽',
+          onStart: () => setState(() => _showIntro = false),
+        ),
       );
     }
     return OfflineGameScaffold(
@@ -443,8 +466,8 @@ void _startMatch(int humans, bool withBots) {
         child: _phase == _BallPhase.pickPlayers
             ? _buildPicker()
             : _phase == _BallPhase.pickBots
-                ? _buildBots()
-                : Column(
+            ? _buildBots()
+            : Column(
                 children: [
                   if (_phase == _BallPhase.matchOver)
                     _practice
@@ -456,18 +479,30 @@ void _startMatch(int humans, bool withBots) {
                             ),
                           )
                         : _botSeats.contains(_match.matchWinner)
-                            ? Padding(
-                                padding: const EdgeInsets.all(8),
-                                child: BotsWinLabel(gameTitle: widget.gameTitle, style: _t(22), roundId: _roundId, players: [for (var i = 0; i < _humans; i++) PlayerNames.name(i)]),
-                              )
-                            : VictoryFriends(
-                                gameTitle: widget.gameTitle,
-                                winnerName:
-                                    '${PlayerNames.name(_match.matchWinner!)}',
-                                winnerSeats: [_match.matchWinner!],
-                                playerCount: _match.players,
-                                roundId: _roundId,
-                                players: [for (var i = 0; i < _humans; i++) PlayerNames.name(i)]),
+                        ? Padding(
+                            padding: const EdgeInsets.all(8),
+                            child: BotsWinLabel(
+                              gameTitle: widget.gameTitle,
+                              style: _t(22),
+                              roundId: _roundId,
+                              players: [
+                                for (var i = 0; i < _humans; i++)
+                                  PlayerNames.name(i),
+                              ],
+                            ),
+                          )
+                        : VictoryFriends(
+                            gameTitle: widget.gameTitle,
+                            winnerName:
+                                '${PlayerNames.name(_match.matchWinner!)}',
+                            winnerSeats: [_match.matchWinner!],
+                            playerCount: _match.players,
+                            roundId: _roundId,
+                            players: [
+                              for (var i = 0; i < _humans; i++)
+                                PlayerNames.name(i),
+                            ],
+                          ),
                   Padding(
                     padding: const EdgeInsets.fromLTRB(12, 10, 12, 4),
                     child: Row(
@@ -476,7 +511,9 @@ void _startMatch(int humans, bool withBots) {
                         for (int i = 0; i < _match.players; i++)
                           Container(
                             padding: const EdgeInsets.symmetric(
-                                horizontal: 12, vertical: 4),
+                              horizontal: 12,
+                              vertical: 4,
+                            ),
                             decoration: BoxDecoration(
                               color: _zoneColors[i].withValues(alpha: 0.3),
                               borderRadius: BorderRadius.circular(999),
@@ -516,11 +553,11 @@ void _startMatch(int humans, bool withBots) {
                                       height: 80,
                                       decoration: BoxDecoration(
                                         shape: BoxShape.circle,
-                                        color:
-                                            _zoneColors[_match.owner ?? 0],
+                                        color: _zoneColors[_match.owner ?? 0],
                                         border: Border.all(
-                                            color: FlatColors.ink, width: 3),
-                                        
+                                          color: FlatColors.ink,
+                                          width: 3,
+                                        ),
                                       ),
                                       child: Center(
                                         child: Text(
@@ -554,23 +591,25 @@ void _startMatch(int humans, bool withBots) {
                       _banner,
                       textAlign: TextAlign.center,
                       textDirection: TextDirection.rtl,
-                      style: flatCairo(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w800,
-                        color: FlatColors.ink,
-                      ).copyWith(
-                          fontFamilyFallback: const ['Noto Color Emoji']),
+                      style:
+                          flatCairo(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w800,
+                            color: FlatColors.ink,
+                          ).copyWith(
+                            fontFamilyFallback: const ['Noto Color Emoji'],
+                          ),
                     ),
                   ),
                   if (_phase == _BallPhase.matchOver)
                     Padding(
                       padding: const EdgeInsets.only(bottom: 12),
                       child: FilledButton(
-                        onPressed: () => setState(() => _phase = _BallPhase.pickPlayers),
+                        onPressed: () =>
+                            setState(() => _phase = _BallPhase.pickPlayers),
                         child: Text(
                           'العبوا تاني ⚽',
-                          style:
-                              flatCairo(fontWeight: FontWeight.w800),
+                          style: flatCairo(fontWeight: FontWeight.w800),
                         ),
                       ),
                     ),

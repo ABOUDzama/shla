@@ -37,8 +37,9 @@ class _KeepyKickGameState extends State<KeepyKickGame> {
   bool _showIntro = true;
   bool _entranceFaded = false;
   _Phase _phase = _Phase.pickPlayers;
-  late final Random _random =
-      widget.randomSeed != null ? Random(widget.randomSeed!) : Random();
+  late final Random _random = widget.randomSeed != null
+      ? Random(widget.randomSeed!)
+      : Random();
 
   static const List<Color> _playerColors = [
     Color(0xFFFF8A5C),
@@ -127,9 +128,7 @@ class _KeepyKickGameState extends State<KeepyKickGame> {
     for (var i = 0; i < _seats; i++) {
       if (!_alive[i]) continue;
       // Bots kick when the ball gets low.
-      if (_botSeats.contains(i) &&
-          _y[i] > 0.55 &&
-          _random.nextDouble() < 0.5) {
+      if (_botSeats.contains(i) && _y[i] > 0.55 && _random.nextDouble() < 0.5) {
         _kick(i, silent: true);
       }
       _vy[i] += _gravity * dt;
@@ -202,63 +201,73 @@ class _KeepyKickGameState extends State<KeepyKickGame> {
     }
   }
 
-  TextStyle _t(double size,
-          {Color? color, FontWeight w = FontWeight.w800}) =>
-      flatCairo(fontSize: size, fontWeight: w, color: color ?? FlatColors.ink)
-          .copyWith(fontFamilyFallback: const ['Noto Color Emoji']);
+  TextStyle _t(double size, {Color? color, FontWeight w = FontWeight.w800}) =>
+      flatCairo(
+        fontSize: size,
+        fontWeight: w,
+        color: color ?? FlatColors.ink,
+      ).copyWith(fontFamilyFallback: const ['Noto Color Emoji']);
 
   Widget _bigChoice(String label, VoidCallback onTap) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 6),
-        child: SizedBox(
-          width: 220,
-          child: FilledButton(
-              onPressed: onTap,
-              child: Text(label, style: _t(18, color: Colors.white))),
-        ),
-      );
+    padding: const EdgeInsets.symmetric(vertical: 6),
+    child: SizedBox(
+      width: 220,
+      child: FilledButton(
+        onPressed: onTap,
+        child: Text(label, style: _t(18, color: Colors.white)),
+      ),
+    ),
+  );
 
   Widget _buildPicker() => Center(
-        child: SingleChildScrollView(
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Text('كام لاعب؟', style: _t(26)),
-            const SizedBox(height: 20),
-            _bigChoice('لاعب واحد', () {
-              _humans = 1;
-              setState(() => _phase = _Phase.pickBots);
+    child: SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text('كام لاعب؟', style: _t(26)),
+          const SizedBox(height: 20),
+          _bigChoice('لاعب واحد', () {
+            _humans = 1;
+            setState(() => _phase = _Phase.pickBots);
+          }),
+          for (final n in [2, 3, 4])
+            _bigChoice('${_arNum(n)} لاعبين', () {
+              _humans = n;
+              if (n == 4) {
+                _startMatch(4, false);
+              } else {
+                setState(() => _phase = _Phase.pickBots);
+              }
             }),
-            for (final n in [2, 3, 4])
-              _bigChoice('${_arNum(n)} لاعبين', () {
-                _humans = n;
-                if (n == 4) {
-                  _startMatch(4, false);
-                } else {
-                  setState(() => _phase = _Phase.pickBots);
-                }
-              }),
-          ]),
-        ),
-      );
+        ],
+      ),
+    ),
+  );
 
   Widget _buildBots() => Center(
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Text('نضيف بوتات؟', style: _t(26)),
-          const SizedBox(height: 8),
-          Text(
-            _humans == 1
-                ? 'من غير بوتات هتتدرب لوحدك وتعدّ شوطاتك'
-                : 'البوتات بتكمّل لحد ٤ لاعبين',
-            style: _t(14, w: FontWeight.w600),
-          ),
-          const SizedBox(height: 20),
-          _bigChoice('اه 🤖', () => _startMatch(_humans, true)),
-          _bigChoice('لا', () => _startMatch(_humans, false)),
-        ]),
-      );
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text('نضيف بوتات؟', style: _t(26)),
+        const SizedBox(height: 8),
+        Text(
+          _humans == 1
+              ? 'من غير بوتات هتتدرب لوحدك وتعدّ شوطاتك'
+              : 'البوتات بتكمّل لحد ٤ لاعبين',
+          style: _t(14, w: FontWeight.w600),
+        ),
+        const SizedBox(height: 20),
+        _bigChoice('اه 🤖', () => _startMatch(_humans, true)),
+        _bigChoice('لا', () => _startMatch(_humans, false)),
+      ],
+    ),
+  );
 
   Widget _buildZone(int player) {
     final color = _playerColors[player];
     final onZone = FlatDecor.textOn(color);
-    final lives = '❤️' * _livesLeft[player] + '💔' * (_lives - _livesLeft[player]);
+    final lives =
+        '❤️' * _livesLeft[player] + '💔' * (_lives - _livesLeft[player]);
     return Expanded(
       child: GestureDetector(
         key: ValueKey('zone_$player'),
@@ -287,41 +296,54 @@ class _KeepyKickGameState extends State<KeepyKickGame> {
                       left: 0,
                       right: 0,
                       top: 8,
-                      child: Column(children: [
-                        Text(_name(player),
+                      child: Column(
+                        children: [
+                          Text(
+                            _name(player),
                             style: flatCairo(
-                                fontSize: 17,
-                                fontWeight: FontWeight.w800,
-                                color: onZone)),
-                        Text(lives,
+                              fontSize: 17,
+                              fontWeight: FontWeight.w800,
+                              color: onZone,
+                            ),
+                          ),
+                          Text(
+                            lives,
                             style: const TextStyle(fontSize: 14).copyWith(
-                                fontFamilyFallback: const [
-                                  'Noto Color Emoji'
-                                ])),
-                        Text('شوطات: ${_arNum(_kicks[player])}',
+                              fontFamilyFallback: const ['Noto Color Emoji'],
+                            ),
+                          ),
+                          Text(
+                            'شوطات: ${_arNum(_kicks[player])}',
                             style: flatCairo(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w700,
-                                color: onZone)),
-                      ]),
+                              fontSize: 14,
+                              fontWeight: FontWeight.w700,
+                              color: onZone,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                     if (_alive[player])
                       Positioned(
                         left: _x[player] * constraints.maxWidth - 18,
                         top: _y[player] * constraints.maxHeight - 18,
-                        child: Text('⚽',
-                            style: TextStyle(fontSize: 36).copyWith(
-                                fontFamilyFallback: const [
-                                  'Noto Color Emoji'
-                                ])),
+                        child: Text(
+                          '⚽',
+                          style: TextStyle(fontSize: 36).copyWith(
+                            fontFamilyFallback: const ['Noto Color Emoji'],
+                          ),
+                        ),
                       )
                     else
                       const Positioned.fill(
                         child: Center(
-                          child: Text('💥 طلع برّه!',
-                              style: TextStyle(
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.w900)),
+                          child: Text(
+                            '💥 طلع برّه!',
+                            style: TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.w900,
+                            ),
+                          ),
                         ),
                       ),
                     const Positioned(
@@ -329,9 +351,13 @@ class _KeepyKickGameState extends State<KeepyKickGame> {
                       right: 0,
                       bottom: 6,
                       child: Center(
-                        child: Text('دوس هنا تشوط! 👆',
-                            style: TextStyle(
-                                fontSize: 13, fontWeight: FontWeight.w700)),
+                        child: Text(
+                          'دوس هنا تشوط! 👆',
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
                       ),
                     ),
                   ],
@@ -356,29 +382,28 @@ class _KeepyKickGameState extends State<KeepyKickGame> {
           textAlign: TextAlign.center,
         ),
         const SizedBox(height: 2),
-        Text('باقي ${_arNum(_secondsLeft)} ثانية',
-            style: _t(16, w: FontWeight.w700)),
+        Text(
+          'باقي ${_arNum(_secondsLeft)} ثانية',
+          style: _t(16, w: FontWeight.w700),
+        ),
         const SizedBox(height: 6),
         Expanded(
           child: _seats == 1
               ? Column(children: [zones[0]])
               : _seats == 2
-                  ? Column(children: [zones[1], zones[0]])
-                  : Column(
-                      children: [
-                        Expanded(child: Row(children: [zones[1], zones[0]])),
-                        Expanded(
-                          child: Row(
-                            children: _seats == 4
-                                ? [zones[3], zones[2]]
-                                : [
-                                    const Expanded(child: SizedBox()),
-                                    zones[2]
-                                  ],
-                          ),
-                        ),
-                      ],
+              ? Column(children: [zones[1], zones[0]])
+              : Column(
+                  children: [
+                    Expanded(child: Row(children: [zones[1], zones[0]])),
+                    Expanded(
+                      child: Row(
+                        children: _seats == 4
+                            ? [zones[3], zones[2]]
+                            : [const Expanded(child: SizedBox()), zones[2]],
+                      ),
                     ),
+                  ],
+                ),
         ),
         const SizedBox(height: 12),
       ],
@@ -391,44 +416,49 @@ class _KeepyKickGameState extends State<KeepyKickGame> {
   Widget _buildOver() {
     return Center(
       child: SingleChildScrollView(
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          if (_practice) ...[
-            Text('خلص الوقت!', style: _t(26)),
-            const SizedBox(height: 8),
-            Text('شطت ${_arNum(_bestKicks)} شوطة ⚽',
-                style: _t(20)),
-          ] else if (_winners.isEmpty) ...[
-            Text('تعادل! محدش شاط ولا شوطة 🤝', style: _t(24)),
-          ] else if (_winners.every((w) => _botSeats.contains(w))) ...[
-            BotsWinLabel(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (_practice) ...[
+              Text('خلص الوقت!', style: _t(26)),
+              const SizedBox(height: 8),
+              Text('شطت ${_arNum(_bestKicks)} شوطة ⚽', style: _t(20)),
+            ] else if (_winners.isEmpty) ...[
+              Text('تعادل! محدش شاط ولا شوطة 🤝', style: _t(24)),
+            ] else if (_winners.every((w) => _botSeats.contains(w))) ...[
+              BotsWinLabel(
                 gameTitle: 'شوط وما توقعهاش',
                 roundId: _roundId,
-                players: [for (var i = 0; i < _humans; i++) PlayerNames.name(i)],
-                style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
-          ] else ...[
-            VictoryFriends(
-              gameTitle: 'شوط وما توقعهاش',
-              winnerName: _humanWinners
-                  .map((w) => PlayerNames.name(w))
-                  .join(' و '),
-              winnerSeats: _humanWinners,
-              playerCount: _seats,
-              roundId: _roundId,
-              players: [for (var i = 0; i < _humans; i++) PlayerNames.name(i)],
-            ),
-            if (_humanWinners.length < _winners.length) ...[
-              const SizedBox(height: 8),
-              Text('تعادل مع البوت! 🤖',
-                  style: _t(16, w: FontWeight.w700)),
+                players: [
+                  for (var i = 0; i < _humans; i++) PlayerNames.name(i),
+                ],
+                style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900),
+              ),
+            ] else ...[
+              VictoryFriends(
+                gameTitle: 'شوط وما توقعهاش',
+                winnerName: _humanWinners
+                    .map((w) => PlayerNames.name(w))
+                    .join(' و '),
+                winnerSeats: _humanWinners,
+                playerCount: _seats,
+                roundId: _roundId,
+                players: [
+                  for (var i = 0; i < _humans; i++) PlayerNames.name(i),
+                ],
+              ),
+              if (_humanWinners.length < _winners.length) ...[
+                const SizedBox(height: 8),
+                Text('تعادل مع البوت! 🤖', style: _t(16, w: FontWeight.w700)),
+              ],
             ],
+            const SizedBox(height: 16),
+            FilledButton(
+              onPressed: () => setState(() => _phase = _Phase.pickPlayers),
+              child: Text('العب تاني', style: _t(18, color: Colors.white)),
+            ),
           ],
-          const SizedBox(height: 16),
-          FilledButton(
-            onPressed: () => setState(() => _phase = _Phase.pickPlayers),
-            child: Text('العب تاني',
-                style: _t(18, color: Colors.white)),
-          ),
-        ]),
+        ),
       ),
     );
   }

@@ -91,8 +91,11 @@ class FunkyDecor {
 
   /// A glowing rounded card lifted off the background: accent wash from
   /// the bottom, a bright top sheen, and a two-tone accent edge.
-  static BoxDecoration glowCard(Color accent,
-      {double radius = 26, double alpha = 0.22}) {
+  static BoxDecoration glowCard(
+    Color accent, {
+    double radius = 26,
+    double alpha = 0.22,
+  }) {
     return BoxDecoration(
       color: FunkyColors.card,
       borderRadius: BorderRadius.circular(radius),
@@ -160,7 +163,11 @@ class FunkyBackground extends StatelessWidget {
   final Color accent;
   final Widget? child;
 
-  const FunkyBackground({super.key, this.accent = FunkyColors.violet, this.child});
+  const FunkyBackground({
+    super.key,
+    this.accent = FunkyColors.violet,
+    this.child,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -251,14 +258,21 @@ class FunkyButton extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   if (icon != null) ...[
-                    Icon(icon, color: FlatDecor.textOn(accent), size: fontSize + 4),
+                    Icon(
+                      icon,
+                      color: FlatDecor.textOn(accent),
+                      size: fontSize + 4,
+                    ),
                     const SizedBox(width: 8),
                   ],
                   Flexible(
                     child: Text(
                       label,
                       textAlign: TextAlign.center,
-                      style: FunkyText.headline(size: fontSize, color: FlatDecor.textOn(accent)),
+                      style: FunkyText.headline(
+                        size: fontSize,
+                        color: FlatDecor.textOn(accent),
+                      ),
                     ),
                   ),
                 ],

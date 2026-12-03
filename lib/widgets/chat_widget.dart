@@ -123,42 +123,42 @@ class _ChatWidgetState extends State<ChatWidget> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                    Text(
-                      'غرفة الدردشة',
-                      style: flatCairo(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w900,
-                        color: FlatColors.ink,
+                      Text(
+                        'غرفة الدردشة',
+                        style: flatCairo(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w900,
+                          color: FlatColors.ink,
+                        ),
                       ),
-                    ),
-                    Row(
-                      children: [
-                        Container(
-                          width: 8,
-                          height: 8,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: SocketService().isConnected
-                                ? FlatColors.mintDark
-                                : FlatColors.playerRed,
+                      Row(
+                        children: [
+                          Container(
+                            width: 8,
+                            height: 8,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: SocketService().isConnected
+                                  ? FlatColors.mintDark
+                                  : FlatColors.playerRed,
+                            ),
                           ),
-                        ),
-                        const SizedBox(width: 6),
-                        Flexible(
-                          child: Text(
-                          SocketService().isConnected
-                              ? 'متصل'
-                              : 'فارغ من الاتصال',
-                          style: flatCairo(
-                            fontSize: 10,
-                            color: FlatColors.ink.withValues(alpha: 0.6),
-                            fontWeight: FontWeight.bold,
+                          const SizedBox(width: 6),
+                          Flexible(
+                            child: Text(
+                              SocketService().isConnected
+                                  ? 'متصل'
+                                  : 'فارغ من الاتصال',
+                              style: flatCairo(
+                                fontSize: 10,
+                                color: FlatColors.ink.withValues(alpha: 0.6),
+                                fontWeight: FontWeight.bold,
+                              ),
+                              overflow: TextOverflow.ellipsis,
+                            ),
                           ),
-                          overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                      ],
-                    ),
+                        ],
+                      ),
                     ],
                   ),
                 ),
@@ -175,8 +175,10 @@ class _ChatWidgetState extends State<ChatWidget> {
                     tooltip: 'إعادة الاتصال',
                   ),
                 IconButton(
-                  icon: Icon(Icons.close_rounded,
-                      color: FlatColors.ink.withValues(alpha: 0.4)),
+                  icon: Icon(
+                    Icons.close_rounded,
+                    color: FlatColors.ink.withValues(alpha: 0.4),
+                  ),
                   onPressed: () => Navigator.pop(context),
                   style: IconButton.styleFrom(
                     backgroundColor: Colors.white,
@@ -204,13 +206,16 @@ class _ChatWidgetState extends State<ChatWidget> {
                               color: Colors.white,
                               shape: BoxShape.circle,
                               border: Border.all(
-                                  color: FlatColors.border, width: 2),
+                                color: FlatColors.border,
+                                width: 2,
+                              ),
                             ),
                             child: Icon(
                               Icons.chat_bubble_rounded,
                               size: 70,
-                              color: FlatColors.tilePastels[1]
-                                  .withValues(alpha: 0.5),
+                              color: FlatColors.tilePastels[1].withValues(
+                                alpha: 0.5,
+                              ),
                             ),
                           ),
                           const SizedBox(height: 25),
@@ -376,7 +381,9 @@ class _ChatWidgetState extends State<ChatWidget> {
                     style: flatCairo(
                       fontSize: 13,
                       fontWeight: FontWeight.w900,
-                      color: isMe ? FlatColors.playerBlue : const Color(0xFF9C6E00),
+                      color: isMe
+                          ? FlatColors.playerBlue
+                          : const Color(0xFF9C6E00),
                     ),
                   ),
                 ),
@@ -403,8 +410,7 @@ class _ChatWidgetState extends State<ChatWidget> {
                       Text(
                         msg['message'] ?? '',
                         style: flatCairo(
-                          color:
-                              isMe ? Colors.white : FlatColors.ink,
+                          color: isMe ? Colors.white : FlatColors.ink,
                           fontSize: 16,
                           fontWeight: FontWeight.w500,
                         ),

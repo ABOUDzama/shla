@@ -43,8 +43,9 @@ class _FlipRunnerGameState extends State<FlipRunnerGame> {
   bool _showIntro = true;
   bool _entranceFaded = false;
   _Phase _phase = _Phase.pickPlayers;
-  late final Random _random =
-      widget.randomSeed != null ? Random(widget.randomSeed!) : Random();
+  late final Random _random = widget.randomSeed != null
+      ? Random(widget.randomSeed!)
+      : Random();
 
   static const List<Color> _playerColors = [
     Color(0xFFFF8A5C),
@@ -135,7 +136,8 @@ class _FlipRunnerGameState extends State<FlipRunnerGame> {
 
   void _step(double dt) {
     _roundLeft -= dt;
-    final speed = 0.22 + (_round - 1) * 0.03 + (1 - _roundLeft / _roundSeconds) * 0.08;
+    final speed =
+        0.22 + (_round - 1) * 0.03 + (1 - _roundLeft / _roundSeconds) * 0.08;
     for (var i = 0; i < _seats; i++) {
       if (!_alive[i]) continue;
       _dist[i] += dt;
@@ -181,8 +183,10 @@ class _FlipRunnerGameState extends State<FlipRunnerGame> {
   }
 
   void _checkRoundEnd() {
-    final aliveCount =
-        [for (var i = 0; i < _seats; i++) if (_alive[i]) i].length;
+    final aliveCount = [
+      for (var i = 0; i < _seats; i++)
+        if (_alive[i]) i,
+    ].length;
     if (aliveCount > 0 && _roundLeft > 0) return;
     _running = false;
     _tickTimer?.cancel();
@@ -196,8 +200,7 @@ class _FlipRunnerGameState extends State<FlipRunnerGame> {
       ];
     } else {
       // Everyone out: furthest in this round wins it alone (ties share).
-      final best =
-          [for (var i = 0; i < _seats; i++) _dist[i]].reduce(max);
+      final best = [for (var i = 0; i < _seats; i++) _dist[i]].reduce(max);
       roundWinners = [
         for (var i = 0; i < _seats; i++)
           if ((_dist[i] - best).abs() < 0.01) i,
@@ -214,8 +217,7 @@ class _FlipRunnerGameState extends State<FlipRunnerGame> {
     });
     ArcadeJuice.score();
     if (!_practice) {
-      final best =
-          [for (var i = 0; i < _seats; i++) _roundWins[i]].reduce(max);
+      final best = [for (var i = 0; i < _seats; i++) _roundWins[i]].reduce(max);
       if (best >= _roundsToWin) {
         _finish([
           for (var i = 0; i < _seats; i++)
@@ -229,8 +231,7 @@ class _FlipRunnerGameState extends State<FlipRunnerGame> {
         _finish([]);
         return;
       }
-      final best =
-          [for (var i = 0; i < _seats; i++) _roundWins[i]].reduce(max);
+      final best = [for (var i = 0; i < _seats; i++) _roundWins[i]].reduce(max);
       if (best == 0) {
         _finish([]);
         return;
@@ -244,8 +245,7 @@ class _FlipRunnerGameState extends State<FlipRunnerGame> {
         _finish(tied);
         return;
       }
-      final bestDist =
-          [for (final i in tied) _totalDist[i]].reduce(max);
+      final bestDist = [for (final i in tied) _totalDist[i]].reduce(max);
       _finish([
         for (final i in tied)
           if ((_totalDist[i] - bestDist).abs() < 0.01) i,
@@ -279,58 +279,67 @@ class _FlipRunnerGameState extends State<FlipRunnerGame> {
     }
   }
 
-  TextStyle _t(double size,
-          {Color? color, FontWeight w = FontWeight.w800}) =>
-      flatCairo(fontSize: size, fontWeight: w, color: color ?? FlatColors.ink)
-          .copyWith(fontFamilyFallback: const ['Noto Color Emoji']);
+  TextStyle _t(double size, {Color? color, FontWeight w = FontWeight.w800}) =>
+      flatCairo(
+        fontSize: size,
+        fontWeight: w,
+        color: color ?? FlatColors.ink,
+      ).copyWith(fontFamilyFallback: const ['Noto Color Emoji']);
 
   Widget _bigChoice(String label, VoidCallback onTap) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 6),
-        child: SizedBox(
-          width: 220,
-          child: FilledButton(
-              onPressed: onTap,
-              child: Text(label, style: _t(18, color: Colors.white))),
-        ),
-      );
+    padding: const EdgeInsets.symmetric(vertical: 6),
+    child: SizedBox(
+      width: 220,
+      child: FilledButton(
+        onPressed: onTap,
+        child: Text(label, style: _t(18, color: Colors.white)),
+      ),
+    ),
+  );
 
   Widget _buildPicker() => Center(
-        child: SingleChildScrollView(
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Text('كام لاعب؟', style: _t(26)),
-            const SizedBox(height: 20),
-            _bigChoice('لاعب واحد', () {
-              _humans = 1;
-              setState(() => _phase = _Phase.pickBots);
+    child: SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text('كام لاعب؟', style: _t(26)),
+          const SizedBox(height: 20),
+          _bigChoice('لاعب واحد', () {
+            _humans = 1;
+            setState(() => _phase = _Phase.pickBots);
+          }),
+          for (final n in [2, 3, 4])
+            _bigChoice('${_arNum(n)} لاعبين', () {
+              _humans = n;
+              if (n == 4) {
+                _startMatch(4, false);
+              } else {
+                setState(() => _phase = _Phase.pickBots);
+              }
             }),
-            for (final n in [2, 3, 4])
-              _bigChoice('${_arNum(n)} لاعبين', () {
-                _humans = n;
-                if (n == 4) {
-                  _startMatch(4, false);
-                } else {
-                  setState(() => _phase = _Phase.pickBots);
-                }
-              }),
-          ]),
-        ),
-      );
+        ],
+      ),
+    ),
+  );
 
   Widget _buildBots() => Center(
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Text('نضيف بوتات؟', style: _t(26)),
-          const SizedBox(height: 8),
-          Text(
-            _humans == 1
-                ? 'من غير بوتات هتتدرب لوحدك ٣ جولات'
-                : 'البوتات بتكمّل لحد ٤ لاعبين',
-            style: _t(14, w: FontWeight.w600),
-          ),
-          const SizedBox(height: 20),
-          _bigChoice('اه 🤖', () => _startMatch(_humans, true)),
-          _bigChoice('لا', () => _startMatch(_humans, false)),
-        ]),
-      );
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text('نضيف بوتات؟', style: _t(26)),
+        const SizedBox(height: 8),
+        Text(
+          _humans == 1
+              ? 'من غير بوتات هتتدرب لوحدك ٣ جولات'
+              : 'البوتات بتكمّل لحد ٤ لاعبين',
+          style: _t(14, w: FontWeight.w600),
+        ),
+        const SizedBox(height: 20),
+        _bigChoice('اه 🤖', () => _startMatch(_humans, true)),
+        _bigChoice('لا', () => _startMatch(_humans, false)),
+      ],
+    ),
+  );
 
   Widget _buildBand(int player) {
     final color = _playerColors[player];
@@ -370,15 +379,16 @@ class _FlipRunnerGameState extends State<FlipRunnerGame> {
                         decoration: BoxDecoration(
                           color: const Color(0xFF8D6E63),
                           borderRadius: BorderRadius.circular(5),
-                          border:
-                              Border.all(color: FlatColors.ink, width: 1.5),
+                          border: Border.all(color: FlatColors.ink, width: 1.5),
                         ),
                         child: Center(
-                            child: Text('🧱',
-                                style: TextStyle(fontSize: 14).copyWith(
-                                    fontFamilyFallback: const [
-                                      'Noto Color Emoji'
-                                    ]))),
+                          child: Text(
+                            '🧱',
+                            style: TextStyle(fontSize: 14).copyWith(
+                              fontFamilyFallback: const ['Noto Color Emoji'],
+                            ),
+                          ),
+                        ),
                       ),
                     ),
                   Positioned(
@@ -387,7 +397,8 @@ class _FlipRunnerGameState extends State<FlipRunnerGame> {
                     child: Text(
                       _alive[player] ? '🏃' : '💥',
                       style: const TextStyle(fontSize: 26).copyWith(
-                          fontFamilyFallback: const ['Noto Color Emoji']),
+                        fontFamilyFallback: const ['Noto Color Emoji'],
+                      ),
                     ),
                   ),
                   Positioned(
@@ -395,7 +406,9 @@ class _FlipRunnerGameState extends State<FlipRunnerGame> {
                     top: h / 2 - 10,
                     child: Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 6, vertical: 2),
+                        horizontal: 6,
+                        vertical: 2,
+                      ),
                       decoration: BoxDecoration(
                         color: color,
                         borderRadius: BorderRadius.circular(999),
@@ -448,49 +461,57 @@ class _FlipRunnerGameState extends State<FlipRunnerGame> {
       _winners.where((w) => !_botSeats.contains(w)).toList();
 
   Widget _buildOver() {
-    final bestDist =
-        [for (var i = 0; i < _seats; i++) _totalDist[i]].reduce(max);
+    final bestDist = [
+      for (var i = 0; i < _seats; i++) _totalDist[i],
+    ].reduce(max);
     return Center(
       child: SingleChildScrollView(
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          if (_practice) ...[
-            Text('خلصت الجولات!', style: _t(26)),
-            const SizedBox(height: 8),
-            Text(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (_practice) ...[
+              Text('خلصت الجولات!', style: _t(26)),
+              const SizedBox(height: 8),
+              Text(
                 'أطول مسافة: ${bestDist.toStringAsFixed(0)} ثانية 🏃',
-                style: _t(20)),
-          ] else if (_winners.isEmpty) ...[
-            Text('تعادل! محدش كسب جولتين 🤝', style: _t(24)),
-          ] else if (_winners.every((w) => _botSeats.contains(w))) ...[
-            BotsWinLabel(
+                style: _t(20),
+              ),
+            ] else if (_winners.isEmpty) ...[
+              Text('تعادل! محدش كسب جولتين 🤝', style: _t(24)),
+            ] else if (_winners.every((w) => _botSeats.contains(w))) ...[
+              BotsWinLabel(
                 gameTitle: 'العدّاء المقلوب',
                 roundId: _roundId,
-                players: [for (var i = 0; i < _humans; i++) PlayerNames.name(i)],
-                style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
-          ] else ...[
-            VictoryFriends(
-              gameTitle: 'العدّاء المقلوب',
-              winnerName: _humanWinners
-                  .map((w) => PlayerNames.name(w))
-                  .join(' و '),
-              winnerSeats: _humanWinners,
-              playerCount: _seats,
-              roundId: _roundId,
-              players: [for (var i = 0; i < _humans; i++) PlayerNames.name(i)],
-            ),
-            if (_humanWinners.length < _winners.length) ...[
-              const SizedBox(height: 8),
-              Text('تعادل مع البوت! 🤖',
-                  style: _t(16, w: FontWeight.w700)),
+                players: [
+                  for (var i = 0; i < _humans; i++) PlayerNames.name(i),
+                ],
+                style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900),
+              ),
+            ] else ...[
+              VictoryFriends(
+                gameTitle: 'العدّاء المقلوب',
+                winnerName: _humanWinners
+                    .map((w) => PlayerNames.name(w))
+                    .join(' و '),
+                winnerSeats: _humanWinners,
+                playerCount: _seats,
+                roundId: _roundId,
+                players: [
+                  for (var i = 0; i < _humans; i++) PlayerNames.name(i),
+                ],
+              ),
+              if (_humanWinners.length < _winners.length) ...[
+                const SizedBox(height: 8),
+                Text('تعادل مع البوت! 🤖', style: _t(16, w: FontWeight.w700)),
+              ],
             ],
+            const SizedBox(height: 16),
+            FilledButton(
+              onPressed: () => setState(() => _phase = _Phase.pickPlayers),
+              child: Text('العب تاني', style: _t(18, color: Colors.white)),
+            ),
           ],
-          const SizedBox(height: 16),
-          FilledButton(
-            onPressed: () => setState(() => _phase = _Phase.pickPlayers),
-            child: Text('العب تاني',
-                style: _t(18, color: Colors.white)),
-          ),
-        ]),
+        ),
       ),
     );
   }

@@ -86,13 +86,13 @@ class _FakeArtistOnlineState extends State<FakeArtistOnline> {
   }
 
   Map<String, dynamic> _ownMove(Map<String, dynamic> moveData) => {
-        for (final e in moveData.entries)
-          e.key: e.value is Map
-              ? Map<String, dynamic>.from(e.value as Map)
-              : e.value is List
-                  ? List<dynamic>.from(e.value as List)
-                  : e.value,
-      };
+    for (final e in moveData.entries)
+      e.key: e.value is Map
+          ? Map<String, dynamic>.from(e.value as Map)
+          : e.value is List
+          ? List<dynamic>.from(e.value as List)
+          : e.value,
+  };
 
   String? _socketIdOf(String name) {
     for (final p in widget.roomPlayers ?? const []) {
@@ -160,7 +160,7 @@ class _FakeArtistOnlineState extends State<FakeArtistOnline> {
       case 'qm_pick':
         _options =
             (move['options'] as List?)?.map((e) => e.toString()).toList() ??
-                const [];
+            const [];
         setState(() => _phase = 'pick');
         break;
       case 'pick':
@@ -181,17 +181,21 @@ class _FakeArtistOnlineState extends State<FakeArtistOnline> {
         setState(() {});
         break;
       case 'stroke':
-        final pts = (move['points'] as List?)
-                ?.map((p) => Offset(
-                      ((p as List)[0] as num).toDouble(),
-                      (p[1] as num).toDouble(),
-                    ))
+        final pts =
+            (move['points'] as List?)
+                ?.map(
+                  (p) => Offset(
+                    ((p as List)[0] as num).toDouble(),
+                    (p[1] as num).toDouble(),
+                  ),
+                )
                 .toList() ??
             const <Offset>[];
         if (pts.length >= 2) {
           _strokes.add(pts);
           _strokeColors.add(
-              Color((move['color'] as num?)?.toInt() ?? 0xFF222222));
+            Color((move['color'] as num?)?.toInt() ?? 0xFF222222),
+          );
         }
         _turnName = move['next']?.toString() ?? _turnName;
         _drawRound = (move['round'] as num?)?.toInt() ?? _drawRound;
@@ -199,25 +203,28 @@ class _FakeArtistOnlineState extends State<FakeArtistOnline> {
         break;
       case 'draw':
         if (!widget.isHost) return;
-        final pts = (move['points'] as List?)
-                ?.map((p) => Offset(
-                      ((p as List)[0] as num).toDouble(),
-                      (p[1] as num).toDouble(),
-                    ))
+        final pts =
+            (move['points'] as List?)
+                ?.map(
+                  (p) => Offset(
+                    ((p as List)[0] as num).toDouble(),
+                    (p[1] as num).toDouble(),
+                  ),
+                )
                 .toList() ??
             const <Offset>[];
         _hostStroke(pts, (move['color'] as num?)?.toInt() ?? 0xFF222222);
         break;
       case 'vote':
         if (!widget.isHost) return;
-        _hostVote(move['voter']?.toString() ?? '',
-            move['suspect']?.toString() ?? '');
+        _hostVote(
+          move['voter']?.toString() ?? '',
+          move['suspect']?.toString() ?? '',
+        );
         break;
       case 'guess':
         if (!widget.isHost) return;
-        _applyScore(
-            fakeGuessedRight:
-                move['title']?.toString() == _hostTitle);
+        _applyScore(fakeGuessedRight: move['title']?.toString() == _hostTitle);
         break;
       case 'vote_start':
         _votes.clear();
@@ -235,8 +242,11 @@ class _FakeArtistOnlineState extends State<FakeArtistOnline> {
         if (move['scores'] is Map) {
           _scores
             ..clear()
-            ..addAll((move['scores'] as Map).map(
-                (k, v) => MapEntry(k.toString(), (v as num).toInt())));
+            ..addAll(
+              (move['scores'] as Map).map(
+                (k, v) => MapEntry(k.toString(), (v as num).toInt()),
+              ),
+            );
         }
         _note = move['note']?.toString() ?? '';
         AudioService.playSuccess();
@@ -245,15 +255,18 @@ class _FakeArtistOnlineState extends State<FakeArtistOnline> {
       case 'guess_title':
         _options =
             (move['options'] as List?)?.map((e) => e.toString()).toList() ??
-                const [];
+            const [];
         setState(() => _phase = 'guess');
         break;
       case 'game_over':
         if (move['scores'] is Map) {
           _scores
             ..clear()
-            ..addAll((move['scores'] as Map).map(
-                (k, v) => MapEntry(k.toString(), (v as num).toInt())));
+            ..addAll(
+              (move['scores'] as Map).map(
+                (k, v) => MapEntry(k.toString(), (v as num).toInt()),
+              ),
+            );
         }
         AudioService.playWinVoice();
         setState(() => _phase = 'over');
@@ -275,7 +288,8 @@ class _FakeArtistOnlineState extends State<FakeArtistOnline> {
     return names;
   }
 
-  bool get _isMyTurn => _phase == 'draw' && _turnName == (widget.playerName ?? '');
+  bool get _isMyTurn =>
+      _phase == 'draw' && _turnName == (widget.playerName ?? '');
 
   // ---- Host ----
 
@@ -308,11 +322,7 @@ class _FakeArtistOnlineState extends State<FakeArtistOnline> {
     _drawTurn = 0;
     _hostVotes.clear();
 
-    _emit({
-      'type': 'round_start',
-      'qm': _qm,
-      'category': _category,
-    });
+    _emit({'type': 'round_start', 'qm': _qm, 'category': _category});
 
     // صاحب الفئة بيختار الكلمة من 3، وبعدها بنوزّع الأدوار.
     if (_qm == widget.playerName && widget.isHost) {
@@ -327,11 +337,7 @@ class _FakeArtistOnlineState extends State<FakeArtistOnline> {
 
   void _hostBeginRound(String title) {
     _hostTitle = title;
-    _emit({
-      'type': 'round_start',
-      'qm': _qm,
-      'category': _category,
-    });
+    _emit({'type': 'round_start', 'qm': _qm, 'category': _category});
     // After the broadcast: round_start clears the local card/role state.
     if (_qm == widget.playerName && widget.isHost) {
       setState(() {
@@ -358,15 +364,15 @@ class _FakeArtistOnlineState extends State<FakeArtistOnline> {
             _title = _hostTitle;
           });
         } else {
-          _emitToPlayer(n, {'type': 'role', 'fake': false, 'title': _hostTitle});
+          _emitToPlayer(n, {
+            'type': 'role',
+            'fake': false,
+            'title': _hostTitle,
+          });
         }
       }
     }
-    _emit({
-      'type': 'stroke_turn',
-      'player': _artists[_drawTurn],
-      'round': 1,
-    });
+    _emit({'type': 'stroke_turn', 'player': _artists[_drawTurn], 'round': 1});
   }
 
   void _hostStroke(List<Offset> pts, int colorValue) {
@@ -382,7 +388,7 @@ class _FakeArtistOnlineState extends State<FakeArtistOnline> {
         _emit({
           'type': 'stroke',
           'points': [
-            for (final p in pts) [p.dx, p.dy]
+            for (final p in pts) [p.dx, p.dy],
           ],
           'color': colorValue,
           'next': '',
@@ -396,7 +402,7 @@ class _FakeArtistOnlineState extends State<FakeArtistOnline> {
     _emit({
       'type': 'stroke',
       'points': [
-        for (final p in pts) [p.dx, p.dy]
+        for (final p in pts) [p.dx, p.dy],
       ],
       'color': colorValue,
       'next': _artists[_drawTurn],
@@ -497,7 +503,7 @@ class _FakeArtistOnlineState extends State<FakeArtistOnline> {
       _emitToHost({
         'type': 'draw',
         'points': [
-          for (final p in pts) [p.dx, p.dy]
+          for (final p in pts) [p.dx, p.dy],
         ],
         'color': colorValue,
       });
@@ -644,41 +650,40 @@ class _FakeArtistOnlineState extends State<FakeArtistOnline> {
             ),
             child: ClipRRect(
               borderRadius: BorderRadius.circular(16),
-              child: LayoutBuilder(builder: (context, c) {
-                final size = Size(c.maxWidth, c.maxHeight);
-                return GestureDetector(
-                  onPanStart: (d) {
-                    if (!_isMyTurn) return;
-                    setState(() => _current = [d.localPosition]);
-                  },
-                  onPanUpdate: (d) {
-                    if (!_isMyTurn || _current == null) return;
-                    setState(() => _current!.add(d.localPosition));
-                  },
-                  onPanEnd: (d) {
-                    if (_current == null) return;
-                    final pts = _current!;
-                    setState(() => _current = null);
-                    if (pts.length < 2) return;
-                    _endStroke(
-                      [
+              child: LayoutBuilder(
+                builder: (context, c) {
+                  final size = Size(c.maxWidth, c.maxHeight);
+                  return GestureDetector(
+                    onPanStart: (d) {
+                      if (!_isMyTurn) return;
+                      setState(() => _current = [d.localPosition]);
+                    },
+                    onPanUpdate: (d) {
+                      if (!_isMyTurn || _current == null) return;
+                      setState(() => _current!.add(d.localPosition));
+                    },
+                    onPanEnd: (d) {
+                      if (_current == null) return;
+                      final pts = _current!;
+                      setState(() => _current = null);
+                      if (pts.length < 2) return;
+                      _endStroke([
                         for (final p in pts)
-                          Offset(p.dx / size.width, p.dy / size.height)
-                      ],
-                      0xFF222222,
-                    );
-                  },
-                  child: CustomPaint(
-                    painter: _SharedPainter(
-                      strokes: _strokes,
-                      colors: _strokeColors,
-                      current: _current,
-                      currentColor: const Color(0xFF222222),
+                          Offset(p.dx / size.width, p.dy / size.height),
+                      ], 0xFF222222);
+                    },
+                    child: CustomPaint(
+                      painter: _SharedPainter(
+                        strokes: _strokes,
+                        colors: _strokeColors,
+                        current: _current,
+                        currentColor: const Color(0xFF222222),
+                      ),
+                      size: Size.infinite,
                     ),
-                    size: Size.infinite,
-                  ),
-                );
-              }),
+                  );
+                },
+              ),
             ),
           ),
         ),
@@ -800,7 +805,8 @@ class _FakeArtistOnlineState extends State<FakeArtistOnline> {
               width: double.infinity,
               child: FunkyButton(
                 label: _options[i],
-                accent: FlatColors.tilePastels[i % FlatColors.tilePastels.length],
+                accent:
+                    FlatColors.tilePastels[i % FlatColors.tilePastels.length],
                 onPressed: () => _guess(_options[i]),
               ),
             ),
@@ -838,8 +844,9 @@ class _FakeArtistOnlineState extends State<FakeArtistOnline> {
             ),
           ),
           const SizedBox(height: 16),
-          for (final e in (_scores.entries.toList()
-            ..sort((a, b) => b.value.compareTo(a.value))))
+          for (final e
+              in (_scores.entries.toList()
+                ..sort((a, b) => b.value.compareTo(a.value))))
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 3),
               child: Text(

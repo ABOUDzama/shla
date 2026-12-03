@@ -104,54 +104,66 @@ class _WhackMoleGameState extends State<WhackMoleGame> {
   }
 
   TextStyle _t(double size, {Color? color, FontWeight w = FontWeight.w800}) =>
-      flatCairo(fontSize: size, fontWeight: w, color: color ?? FlatColors.ink)
-          .copyWith(fontFamilyFallback: _emojiFallback);
+      flatCairo(
+        fontSize: size,
+        fontWeight: w,
+        color: color ?? FlatColors.ink,
+      ).copyWith(fontFamilyFallback: _emojiFallback);
 
   Widget _bigChoice(String label, VoidCallback onTap) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 6),
-        child: SizedBox(
-          width: 220,
-          child: FilledButton(onPressed: onTap, child: Text(label, style: _t(18, color: Colors.white))),
-        ),
-      );
+    padding: const EdgeInsets.symmetric(vertical: 6),
+    child: SizedBox(
+      width: 220,
+      child: FilledButton(
+        onPressed: onTap,
+        child: Text(label, style: _t(18, color: Colors.white)),
+      ),
+    ),
+  );
 
   Widget _buildPicker() => Center(
-        child: SingleChildScrollView(
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Text('كام لاعب؟', style: _t(26)),
-            const SizedBox(height: 20),
-            _bigChoice('لاعب واحد', () {
-              _humans = 1;
-              setState(() => _phase = _MolePhase.pickBots);
+    child: SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text('كام لاعب؟', style: _t(26)),
+          const SizedBox(height: 20),
+          _bigChoice('لاعب واحد', () {
+            _humans = 1;
+            setState(() => _phase = _MolePhase.pickBots);
+          }),
+          for (final n in [2, 3, 4])
+            _bigChoice('$n لاعبين', () {
+              _humans = n;
+              if (n == 4) {
+                _startMatch(4, false);
+              } else {
+                setState(() => _phase = _MolePhase.pickBots);
+              }
             }),
-            for (final n in [2, 3, 4])
-              _bigChoice('$n لاعبين', () {
-                _humans = n;
-                if (n == 4) {
-                  _startMatch(4, false);
-                } else {
-                  setState(() => _phase = _MolePhase.pickBots);
-                }
-              }),
-          ]),
-        ),
-      );
+        ],
+      ),
+    ),
+  );
 
   Widget _buildBots() => Center(
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Text('نضيف بوتات؟', style: _t(26)),
-          const SizedBox(height: 8),
-          Text(
-            _humans == 1
-                ? 'من غير بوتات هتتدرب لوحدك وتشوف جبت كام خلد'
-                : 'البوتات بتكمّل لحد ٤ لاعبين',
-            style: _t(14, w: FontWeight.w600),
-          ),
-          const SizedBox(height: 20),
-          _bigChoice('اه 🤖', () => _startMatch(_humans, true)),
-          _bigChoice('لا', () => _startMatch(_humans, false)),
-        ]),
-      );
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text('نضيف بوتات؟', style: _t(26)),
+        const SizedBox(height: 8),
+        Text(
+          _humans == 1
+              ? 'من غير بوتات هتتدرب لوحدك وتشوف جبت كام خلد'
+              : 'البوتات بتكمّل لحد ٤ لاعبين',
+          style: _t(14, w: FontWeight.w600),
+        ),
+        const SizedBox(height: 20),
+        _bigChoice('اه 🤖', () => _startMatch(_humans, true)),
+        _bigChoice('لا', () => _startMatch(_humans, false)),
+      ],
+    ),
+  );
 
   Widget _playerPanel(int p) {
     return Column(
@@ -195,12 +207,14 @@ class _WhackMoleGameState extends State<WhackMoleGame> {
   }
 
   Widget _bigPanel(int p, {bool rotated = false}) {
-    return LayoutBuilder(builder: (context, c) {
-      final side = min(c.maxWidth, c.maxHeight - 28);
-      Widget panel = SizedBox(width: side, child: _playerPanel(p));
-      if (rotated) panel = Transform.rotate(angle: pi, child: panel);
-      return Center(child: panel);
-    });
+    return LayoutBuilder(
+      builder: (context, c) {
+        final side = min(c.maxWidth, c.maxHeight - 28);
+        Widget panel = SizedBox(width: side, child: _playerPanel(p));
+        if (rotated) panel = Transform.rotate(angle: pi, child: panel);
+        return Center(child: panel);
+      },
+    );
   }
 
   Widget _buildPlaying() {
@@ -222,36 +236,38 @@ class _WhackMoleGameState extends State<WhackMoleGame> {
           Expanded(
             child: Padding(
               padding: const EdgeInsets.all(10),
-              child: Column(children: [
-                // the top grid faces the player sitting at the top
-                if (players == 2)
-                  Expanded(child: _bigPanel(1, rotated: true)),
-                Expanded(child: _bigPanel(0)),
-              ]),
+              child: Column(
+                children: [
+                  // the top grid faces the player sitting at the top
+                  if (players == 2)
+                    Expanded(child: _bigPanel(1, rotated: true)),
+                  Expanded(child: _bigPanel(0)),
+                ],
+              ),
             ),
           )
         else
-        Expanded(
-          child: Padding(
-            padding: const EdgeInsets.all(10),
-            child: Column(
-              children: [
-                for (var r = 0; r < rows; r++)
-                  Expanded(
-                    child: Row(
-                      children: [
-                        for (var c = 0; c < 2; c++)
-                          if (r * 2 + c < players)
-                            Expanded(child: _playerPanel(r * 2 + c))
-                          else
-                            const Expanded(child: SizedBox.shrink()),
-                      ],
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.all(10),
+              child: Column(
+                children: [
+                  for (var r = 0; r < rows; r++)
+                    Expanded(
+                      child: Row(
+                        children: [
+                          for (var c = 0; c < 2; c++)
+                            if (r * 2 + c < players)
+                              Expanded(child: _playerPanel(r * 2 + c))
+                            else
+                              const Expanded(child: SizedBox.shrink()),
+                        ],
+                      ),
                     ),
-                  ),
-              ],
+                ],
+              ),
             ),
           ),
-        ),
       ],
     );
   }
@@ -264,22 +280,45 @@ class _WhackMoleGameState extends State<WhackMoleGame> {
     } else if (w == null) {
       head = Text('تعادل! الكل ضرب نفس العدد', style: _t(20));
     } else if (w >= _humans) {
-      head = BotsWinLabel(gameTitle: 'اضرب الخلد', style: _t(22), roundId: _roundId, players: [for (var i = 0; i < _match.playerCount; i++) if (!_match.botSeats.contains(i)) PlayerNames.name(i)]);
+      head = BotsWinLabel(
+        gameTitle: 'اضرب الخلد',
+        style: _t(22),
+        roundId: _roundId,
+        players: [
+          for (var i = 0; i < _match.playerCount; i++)
+            if (!_match.botSeats.contains(i)) PlayerNames.name(i),
+        ],
+      );
     } else {
-      head = VictoryFriends(gameTitle: 'اضرب الخلد', winnerName: '${PlayerNames.name(w)}', winnerSeats: [w], playerCount: _match.playerCount, roundId: _roundId, players: [for (var i = 0; i < _match.playerCount; i++) if (!_match.botSeats.contains(i)) PlayerNames.name(i)]);
+      head = VictoryFriends(
+        gameTitle: 'اضرب الخلد',
+        winnerName: '${PlayerNames.name(w)}',
+        winnerSeats: [w],
+        playerCount: _match.playerCount,
+        roundId: _roundId,
+        players: [
+          for (var i = 0; i < _match.playerCount; i++)
+            if (!_match.botSeats.contains(i)) PlayerNames.name(i),
+        ],
+      );
     }
-    return Column(mainAxisSize: MainAxisSize.min, children: [
-      head,
-      const SizedBox(height: 12),
-      for (var p = 0; p < _match.playerCount; p++)
-        Text('${p >= _humans ? 'بوت ${p + 1}' : PlayerNames.name(p)}: ${_match.scores[p]}',
-            style: _t(16, color: _colors[p], w: FontWeight.w700)),
-      const SizedBox(height: 16),
-      FilledButton(
-        onPressed: () => setState(() => _phase = _MolePhase.pickPlayers),
-        child: Text('العبوا تاني', style: _t(18, color: Colors.white)),
-      ),
-    ]);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        head,
+        const SizedBox(height: 12),
+        for (var p = 0; p < _match.playerCount; p++)
+          Text(
+            '${p >= _humans ? 'بوت ${p + 1}' : PlayerNames.name(p)}: ${_match.scores[p]}',
+            style: _t(16, color: _colors[p], w: FontWeight.w700),
+          ),
+        const SizedBox(height: 16),
+        FilledButton(
+          onPressed: () => setState(() => _phase = _MolePhase.pickPlayers),
+          child: Text('العبوا تاني', style: _t(18, color: Colors.white)),
+        ),
+      ],
+    );
   }
 
   @override
@@ -289,14 +328,14 @@ class _WhackMoleGameState extends State<WhackMoleGame> {
         title: 'اضرب الخلد',
         backgroundColor: FlatColors.bg,
         body: GameIntroWidget(
-        title: 'اضرب الخلد',
-            playersLabel: '١-٤ لاعبين',
-            showBotsChip: true,
-        description:
-            'لكل لاعب مربع فيه ٤ جحور.. الخلد بيطلع وينزل بسرعة، اضربه في مربعك بس قبل ما يهرب! كل واحد بيطلعله نفس عدد الخلدان، واللي يجيب أكتر قبل ما الوقت يخلص يكسب',
-        icon: '🔨',
-        onStart: () => setState(() => _showIntro = false),
-      ),
+          title: 'اضرب الخلد',
+          playersLabel: '١-٤ لاعبين',
+          showBotsChip: true,
+          description:
+              'لكل لاعب مربع فيه ٤ جحور.. الخلد بيطلع وينزل بسرعة، اضربه في مربعك بس قبل ما يهرب! كل واحد بيطلعله نفس عدد الخلدان، واللي يجيب أكتر قبل ما الوقت يخلص يكسب',
+          icon: '🔨',
+          onStart: () => setState(() => _showIntro = false),
+        ),
       );
     }
     return OfflineGameScaffold(
@@ -306,10 +345,10 @@ class _WhackMoleGameState extends State<WhackMoleGame> {
         child: _phase == _MolePhase.pickPlayers
             ? _buildPicker()
             : _phase == _MolePhase.pickBots
-                ? _buildBots()
-                : _phase == _MolePhase.playing
-                ? _buildPlaying()
-                : Center(child: _buildOver()),
+            ? _buildBots()
+            : _phase == _MolePhase.playing
+            ? _buildPlaying()
+            : Center(child: _buildOver()),
       ),
     );
   }
@@ -344,9 +383,10 @@ class _MoleGridPainter extends CustomPainter {
         // mole: head + ears + eyes + nose
         final moleBase = center.translate(0, r * 0.32);
         final head = Rect.fromCenter(
-            center: moleBase.translate(0, -r * 0.35),
-            width: r * 1.5,
-            height: r * 1.5);
+          center: moleBase.translate(0, -r * 0.35),
+          width: r * 1.5,
+          height: r * 1.5,
+        );
         canvas.drawOval(head, Paint()..color = const Color(0xFFB08050));
         for (final dx in [-r * 0.55, r * 0.55]) {
           canvas.drawCircle(

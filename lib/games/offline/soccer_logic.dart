@@ -30,8 +30,8 @@ class SoccerPlayer {
 
 class SoccerMatch {
   SoccerMatch({required this.teamSizes, Random? random})
-      : assert(teamSizes.length == 2),
-        _random = random ?? Random() {
+    : assert(teamSizes.length == 2),
+      _random = random ?? Random() {
     _kickoff();
   }
 
@@ -91,12 +91,7 @@ class SoccerMatch {
       final heading = team == 0 ? -pi / 2 : pi / 2;
       for (var i = 0; i < n; i++) {
         final x = n == 1 ? 0.5 : (i == 0 ? 0.3 : 0.7);
-        players.add(SoccerPlayer(
-          team: team,
-          x: x,
-          y: y,
-          heading: heading,
-        ));
+        players.add(SoccerPlayer(team: team, x: x, y: y, heading: heading));
       }
     }
   }

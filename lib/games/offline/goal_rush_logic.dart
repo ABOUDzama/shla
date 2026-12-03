@@ -23,8 +23,8 @@ class RushGoal {
 
 class GoalRushMatch {
   GoalRushMatch({required this.seats, Random? random})
-      : assert(seats >= 1 && seats <= 4),
-        _random = random ?? Random() {
+    : assert(seats >= 1 && seats <= 4),
+      _random = random ?? Random() {
     _setup();
   }
 
@@ -112,7 +112,11 @@ class GoalRushMatch {
       [50, fieldH * 0.22, pi / 2],
       [fieldW * 0.22, fieldH / 2, 0],
     ];
-    final use = seats == 4 ? spots4 : seats == 3 ? spots3 : spots;
+    final use = seats == 4
+        ? spots4
+        : seats == 3
+        ? spots3
+        : spots;
     runners.clear();
     for (var i = 0; i < seats; i++) {
       runners.add(RushRunner(use[i][0], use[i][1], use[i][2]));
@@ -150,8 +154,12 @@ class GoalRushMatch {
         ballX = r.x + nx * minD;
         ballY = r.y + ny * minD;
         final speed = r.holding ? runSpeed : runSpeed * 0.4;
-        ballVx = nx * speed * bumpPower + (r.holding ? cos(r.heading) * runSpeed * 0.5 : 0);
-        ballVy = ny * speed * bumpPower + (r.holding ? sin(r.heading) * runSpeed * 0.5 : 0);
+        ballVx =
+            nx * speed * bumpPower +
+            (r.holding ? cos(r.heading) * runSpeed * 0.5 : 0);
+        ballVy =
+            ny * speed * bumpPower +
+            (r.holding ? sin(r.heading) * runSpeed * 0.5 : 0);
         lastToucher = i;
       }
     }
@@ -180,7 +188,10 @@ class GoalRushMatch {
   }
 
   void _ballWalls() {
-    var openTop = false, openBottom = false, openLeft = false, openRight = false;
+    var openTop = false,
+        openBottom = false,
+        openLeft = false,
+        openRight = false;
     for (final g in goals) {
       final horizontal = g.cy == 0 || g.cy == fieldH;
       if (horizontal && (ballX - g.cx).abs() < g.halfWidth) {

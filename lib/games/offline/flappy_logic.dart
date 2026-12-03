@@ -64,8 +64,7 @@ class FlappyRun {
     _nextPipeX -= scrollSpeed * dt;
     if (_nextPipeX < 520) {
       final margin = gapHeight / 2 + 40;
-      final gapY =
-          margin + _random.nextDouble() * (worldHeight - 2 * margin);
+      final gapY = margin + _random.nextDouble() * (worldHeight - 2 * margin);
       pipes.add((_nextPipeX + 200, gapY));
       _nextPipeX += pipeSpacing;
     }
@@ -83,7 +82,8 @@ class FlappyRun {
     // Pipe collision + scoring.
     for (final (px, gapY) in pipes) {
       final overlapX =
-          px - pipeWidth / 2 < birdX + birdRadius && px + pipeWidth / 2 > birdX - birdRadius;
+          px - pipeWidth / 2 < birdX + birdRadius &&
+          px + pipeWidth / 2 > birdX - birdRadius;
       if (overlapX) {
         final inGap = (birdY - gapY).abs() + birdRadius < gapHeight / 2;
         if (!inGap) {

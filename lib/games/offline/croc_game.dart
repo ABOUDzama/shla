@@ -138,10 +138,16 @@ class _CrocGameScreenState extends State<CrocGameScreen> {
     });
   }
 
-  TextStyle _t(double size,
-          {Color? color, FontWeight w = FontWeight.w800, double? h}) =>
-      flatCairo(fontSize: size, fontWeight: w, color: color ?? FlatColors.ink)
-          .copyWith(fontFamilyFallback: _emojiFallback, height: h);
+  TextStyle _t(
+    double size, {
+    Color? color,
+    FontWeight w = FontWeight.w800,
+    double? h,
+  }) => flatCairo(
+    fontSize: size,
+    fontWeight: w,
+    color: color ?? FlatColors.ink,
+  ).copyWith(fontFamilyFallback: _emojiFallback, height: h);
 
   @override
   Widget build(BuildContext context) {
@@ -163,24 +169,28 @@ class _CrocGameScreenState extends State<CrocGameScreen> {
     switch (_phase) {
       case _CrocPhase.pickPlayers:
         return OfflineGameScaffold(
-            title: 'تمساح الشلة',
-            backgroundColor: FlatColors.bg,
-            body: _pickPlayers());
+          title: 'تمساح الشلة',
+          backgroundColor: FlatColors.bg,
+          body: _pickPlayers(),
+        );
       case _CrocPhase.pickBots:
         return OfflineGameScaffold(
-            title: 'تمساح الشلة',
-            backgroundColor: FlatColors.bg,
-            body: _pickBots());
+          title: 'تمساح الشلة',
+          backgroundColor: FlatColors.bg,
+          body: _pickBots(),
+        );
       case _CrocPhase.playing:
         return OfflineGameScaffold(
-            title: 'تمساح الشلة',
-            backgroundColor: FlatColors.bg,
-            body: _playing());
+          title: 'تمساح الشلة',
+          backgroundColor: FlatColors.bg,
+          body: _playing(),
+        );
       case _CrocPhase.over:
         return OfflineGameScaffold(
-            title: 'تمساح الشلة',
-            backgroundColor: FlatColors.bg,
-            body: _over());
+          title: 'تمساح الشلة',
+          backgroundColor: FlatColors.bg,
+          body: _over(),
+        );
     }
   }
 
@@ -191,8 +201,10 @@ class _CrocGameScreenState extends State<CrocGameScreen> {
         children: [
           Text('كام لاعب؟ 🐊', style: _t(22, w: FontWeight.w900)),
           const SizedBox(height: 8),
-          Text('كل دور ضرسة.. والموجوعة بتقضم!',
-              style: _t(13, color: FlatColors.ink.withValues(alpha: 0.6))),
+          Text(
+            'كل دور ضرسة.. والموجوعة بتقضم!',
+            style: _t(13, color: FlatColors.ink.withValues(alpha: 0.6)),
+          ),
           const SizedBox(height: 20),
           for (final n in [1, 2, 3, 4])
             _bigChoice(n == 1 ? 'لاعب واحد' : '$n لاعبين', () {
@@ -233,14 +245,15 @@ class _CrocGameScreenState extends State<CrocGameScreen> {
   }
 
   Widget _bigChoice(String label, VoidCallback onTap) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 6),
-        child: SizedBox(
-          width: 220,
-          child: FilledButton(
-              onPressed: onTap,
-              child: Text(label, style: _t(18, color: Colors.white))),
-        ),
-      );
+    padding: const EdgeInsets.symmetric(vertical: 6),
+    child: SizedBox(
+      width: 220,
+      child: FilledButton(
+        onPressed: onTap,
+        child: Text(label, style: _t(18, color: Colors.white)),
+      ),
+    ),
+  );
 
   // ---------------------------------------------------------------- game ---
 
@@ -254,18 +267,16 @@ class _CrocGameScreenState extends State<CrocGameScreen> {
           _chomping
               ? 'قضم!! 😱'
               : _currentIsBot
-                  ? 'البوت بيلعب…'
-                  : 'دوس على ضرسة 🦷',
-          style: _t(14,
-              w: FontWeight.w900,
-              color: _chomping ? FlatColors.mafia : _colors[current]),
+              ? 'البوت بيلعب…'
+              : 'دوس على ضرسة 🦷',
+          style: _t(
+            14,
+            w: FontWeight.w900,
+            color: _chomping ? FlatColors.mafia : _colors[current],
+          ),
           textDirection: TextDirection.rtl,
         ),
-        Expanded(
-          child: Center(
-            child: _crocHead(),
-          ),
-        ),
+        Expanded(child: Center(child: _crocHead())),
         Text(
           'الواقفين: ${_game.alive.length} من ${_game.playerCount}',
           style: _t(12, color: FlatColors.ink.withValues(alpha: 0.55)),
@@ -304,9 +315,10 @@ class _CrocGameScreenState extends State<CrocGameScreen> {
                 child: Text(
                   _game.eliminated.contains(p) ? '❌' : '🐊',
                   style: TextStyle(
-                      fontSize: 13,
-                      color: _colors[p],
-                      fontFamilyFallback: _emojiFallback),
+                    fontSize: 13,
+                    color: _colors[p],
+                    fontFamilyFallback: _emojiFallback,
+                  ),
                 ),
               ),
             ),
@@ -322,6 +334,7 @@ class _CrocGameScreenState extends State<CrocGameScreen> {
   static const double _crocW = 360;
   static const double _crocH = 390;
   static const double _jawOpen = 150;
+
   /// How far the lower jaw rises to close the mouth.
   static const double _jawRise = 146;
 
@@ -361,21 +374,21 @@ class _CrocGameScreenState extends State<CrocGameScreen> {
                 child: Stack(
                   clipBehavior: Clip.none,
                   children: [
-                // Lower jaw (mouth interior, gum, chin) + teeth rise together
-                // to meet the upper jaw on a chomp.
-                AnimatedPositioned(
-                  duration: const Duration(milliseconds: 220),
-                  curve: Curves.easeIn,
-                  left: 0,
-                  right: 0,
-                  top: _chomping ? 120 - _jawRise : 120,
-                  height: _crocH - 120,
-                  child: CustomPaint(
-                    key: const ValueKey('croc_lower_jaw'),
-                    painter: _CrocLowerPainter(),
-                  ),
-                ),
-                ..._teethRows(),
+                    // Lower jaw (mouth interior, gum, chin) + teeth rise together
+                    // to meet the upper jaw on a chomp.
+                    AnimatedPositioned(
+                      duration: const Duration(milliseconds: 220),
+                      curve: Curves.easeIn,
+                      left: 0,
+                      right: 0,
+                      top: _chomping ? 120 - _jawRise : 120,
+                      height: _crocH - 120,
+                      child: CustomPaint(
+                        key: const ValueKey('croc_lower_jaw'),
+                        painter: _CrocLowerPainter(),
+                      ),
+                    ),
+                    ..._teethRows(),
                   ],
                 ),
               ),
@@ -411,7 +424,8 @@ class _CrocGameScreenState extends State<CrocGameScreen> {
             duration: const Duration(milliseconds: 200),
             height: pulled ? 12 : 50,
             margin: EdgeInsets.symmetric(
-                horizontal: _game.toothCount > 14 ? 0.75 : 1.5),
+              horizontal: _game.toothCount > 14 ? 0.75 : 1.5,
+            ),
             decoration: BoxDecoration(
               gradient: sore || pulled
                   ? null
@@ -423,23 +437,29 @@ class _CrocGameScreenState extends State<CrocGameScreen> {
               color: sore
                   ? FlatColors.mafia
                   : pulled
-                      ? const Color(0xFFD9768A)
-                      : null,
+                  ? const Color(0xFFD9768A)
+                  : null,
               borderRadius: BorderRadius.vertical(
-                  top: Radius.circular(pulled ? 6 : 14),
-                  bottom: const Radius.circular(3)),
+                top: Radius.circular(pulled ? 6 : 14),
+                bottom: const Radius.circular(3),
+              ),
               border: Border.all(
-                  color: sore
-                      ? FlatColors.mafia
-                      : pulled
-                          ? const Color(0xFF8E2A40)
-                          : const Color(0xFF6B5B4B),
-                  width: 2),
+                color: sore
+                    ? FlatColors.mafia
+                    : pulled
+                    ? const Color(0xFF8E2A40)
+                    : const Color(0xFF6B5B4B),
+                width: 2,
+              ),
             ),
             child: sore
                 ? const Center(
-                    child: Icon(Icons.warning_rounded,
-                        color: Colors.white, size: 14))
+                    child: Icon(
+                      Icons.warning_rounded,
+                      color: Colors.white,
+                      size: 14,
+                    ),
+                  )
                 : null,
           ),
         ),
@@ -455,8 +475,11 @@ class _CrocGameScreenState extends State<CrocGameScreen> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Text('اتقضمت! 🐊', style: _t(26, w: FontWeight.w900),
-                textDirection: TextDirection.rtl),
+            Text(
+              'اتقضمت! 🐊',
+              style: _t(26, w: FontWeight.w900),
+              textDirection: TextDirection.rtl,
+            ),
             const SizedBox(height: 8),
             Text(
               'نجوت من ${_game.practiceStreak} ${_game.practiceStreak == 1 ? 'ضرسة' : 'ضروس'} قبل القضمة',
@@ -464,9 +487,12 @@ class _CrocGameScreenState extends State<CrocGameScreen> {
               textDirection: TextDirection.rtl,
             ),
             const SizedBox(height: 20),
-            _bigChoice('العب تاني 🔁', () => setState(() {
-                  _phase = _CrocPhase.pickPlayers;
-                })),
+            _bigChoice(
+              'العب تاني 🔁',
+              () => setState(() {
+                _phase = _CrocPhase.pickPlayers;
+              }),
+            ),
           ],
         ),
       );
@@ -479,12 +505,18 @@ class _CrocGameScreenState extends State<CrocGameScreen> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Text('تعادل! 🤝', style: _t(26, w: FontWeight.w900),
-                textDirection: TextDirection.rtl),
+            Text(
+              'تعادل! 🤝',
+              style: _t(26, w: FontWeight.w900),
+              textDirection: TextDirection.rtl,
+            ),
             const SizedBox(height: 20),
-            _bigChoice('العبوا تاني 🔁', () => setState(() {
-                  _phase = _CrocPhase.pickPlayers;
-                })),
+            _bigChoice(
+              'العبوا تاني 🔁',
+              () => setState(() {
+                _phase = _CrocPhase.pickPlayers;
+              }),
+            ),
           ],
         ),
       );
@@ -495,15 +527,25 @@ class _CrocGameScreenState extends State<CrocGameScreen> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            BotsWinLabel(gameTitle: 'تمساح الشلة', style: _t(24, w: FontWeight.w900), roundId: _roundId, players: [for (var i = 0; i < _humans; i++) PlayerNames.name(i)]),
+            BotsWinLabel(
+              gameTitle: 'تمساح الشلة',
+              style: _t(24, w: FontWeight.w900),
+              roundId: _roundId,
+              players: [for (var i = 0; i < _humans; i++) PlayerNames.name(i)],
+            ),
             const SizedBox(height: 8),
-            Text('بوت ${w + 1} هو آخر تمساح واقف',
-                style: _t(13, color: FlatColors.ink.withValues(alpha: 0.6)),
-                textDirection: TextDirection.rtl),
+            Text(
+              'بوت ${w + 1} هو آخر تمساح واقف',
+              style: _t(13, color: FlatColors.ink.withValues(alpha: 0.6)),
+              textDirection: TextDirection.rtl,
+            ),
             const SizedBox(height: 20),
-            _bigChoice('العبوا تاني 🔁', () => setState(() {
-                  _phase = _CrocPhase.pickPlayers;
-                })),
+            _bigChoice(
+              'العبوا تاني 🔁',
+              () => setState(() {
+                _phase = _CrocPhase.pickPlayers;
+              }),
+            ),
           ],
         ),
       );
@@ -513,22 +555,25 @@ class _CrocGameScreenState extends State<CrocGameScreen> {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           VictoryFriends(
-              gameTitle: 'تمساح الشلة',
-              winnerName: PlayerNames.name(w),
-              winnerSeats: [w],
-              playerCount: _game.playerCount,
-              roundId: _roundId,
-              players: [for (var i = 0; i < _humans; i++) PlayerNames.name(i)]),
+            gameTitle: 'تمساح الشلة',
+            winnerName: PlayerNames.name(w),
+            winnerSeats: [w],
+            playerCount: _game.playerCount,
+            roundId: _roundId,
+            players: [for (var i = 0; i < _humans; i++) PlayerNames.name(i)],
+          ),
           const SizedBox(height: 20),
-          _bigChoice('العبوا تاني 🔁', () => setState(() {
-                _phase = _CrocPhase.pickPlayers;
-              })),
+          _bigChoice(
+            'العبوا تاني 🔁',
+            () => setState(() {
+              _phase = _CrocPhase.pickPlayers;
+            }),
+          ),
         ],
       ),
     );
   }
 }
-
 
 /// Clips everything above [top] (the lower jaw never shows above the head).
 class _TopClip extends CustomClipper<Rect> {
@@ -584,13 +629,25 @@ class _CrocUpperPainter extends CustomPainter {
     final scale = Paint()..color = _crocShade.withValues(alpha: 0.35);
     for (var i = 0; i < 5; i++) {
       final cx = w * (0.30 + i * 0.10);
-      canvas.drawOval(Rect.fromCenter(center: Offset(cx, 46 + (i.isEven ? 0 : 10)), width: 22, height: 12), scale);
+      canvas.drawOval(
+        Rect.fromCenter(
+          center: Offset(cx, 46 + (i.isEven ? 0 : 10)),
+          width: 22,
+          height: 12,
+        ),
+        scale,
+      );
     }
     for (final dx in [0.14, 0.86]) {
       for (var j = 0; j < 3; j++) {
         canvas.drawOval(
-            Rect.fromCenter(center: Offset(w * dx, 90 + j * 18.0), width: 14, height: 9),
-            scale);
+          Rect.fromCenter(
+            center: Offset(w * dx, 90 + j * 18.0),
+            width: 14,
+            height: 9,
+          ),
+          scale,
+        );
       }
     }
     canvas.drawRRect(body, line);
@@ -598,19 +655,31 @@ class _CrocUpperPainter extends CustomPainter {
     // brow bumps + eyes
     for (final dx in [0.27, 0.73]) {
       final c = Offset(w * dx, 52);
-      canvas.drawCircle(c, 38,
-          Paint()..color = const Color(0xFF58D17F));
+      canvas.drawCircle(c, 38, Paint()..color = const Color(0xFF58D17F));
       canvas.drawCircle(c, 38, line);
       canvas.drawCircle(c, 26, Paint()..color = Colors.white);
       canvas.drawCircle(
-          c, 26, Paint()..color = _crocLine..style = PaintingStyle.stroke..strokeWidth = 3);
+        c,
+        26,
+        Paint()
+          ..color = _crocLine
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 3,
+      );
       final pupil = c + Offset(chomping ? 0 : 3, chomping ? 6 : 2);
       canvas.drawOval(
-          Rect.fromCenter(
-              center: pupil, width: chomping ? 22 : 15, height: chomping ? 18 : 24),
-          Paint()..color = FlatColors.ink);
-      canvas.drawCircle(pupil + const Offset(-4, -5), 4.5,
-          Paint()..color = Colors.white);
+        Rect.fromCenter(
+          center: pupil,
+          width: chomping ? 22 : 15,
+          height: chomping ? 18 : 24,
+        ),
+        Paint()..color = FlatColors.ink,
+      );
+      canvas.drawCircle(
+        pupil + const Offset(-4, -5),
+        4.5,
+        Paint()..color = Colors.white,
+      );
       if (chomping) {
         // squeezed eyelid: green lid over the top half of the eye
         final lid = Path()
@@ -618,10 +687,18 @@ class _CrocUpperPainter extends CustomPainter {
           ..arcTo(Rect.fromCircle(center: c, radius: 26), pi, pi, false)
           ..close();
         canvas.save();
-        canvas.clipPath(Path()..addOval(Rect.fromCircle(center: c, radius: 26)));
+        canvas.clipPath(
+          Path()..addOval(Rect.fromCircle(center: c, radius: 26)),
+        );
         canvas.drawPath(lid, Paint()..color = const Color(0xFF58D17F));
-        canvas.drawLine(Offset(c.dx - 26, c.dy - 6), Offset(c.dx + 26, c.dy - 6),
-            Paint()..color = _crocLine..strokeWidth = 4..strokeCap = StrokeCap.round);
+        canvas.drawLine(
+          Offset(c.dx - 26, c.dy - 6),
+          Offset(c.dx + 26, c.dy - 6),
+          Paint()
+            ..color = _crocLine
+            ..strokeWidth = 4
+            ..strokeCap = StrokeCap.round,
+        );
         canvas.restore();
       }
     }
@@ -629,12 +706,19 @@ class _CrocUpperPainter extends CustomPainter {
     // nostrils
     for (final dx in [0.43, 0.57]) {
       canvas.drawOval(
-          Rect.fromCenter(center: Offset(w * dx, 108), width: 12, height: 8),
-          Paint()..color = _crocLine);
+        Rect.fromCenter(center: Offset(w * dx, 108), width: 12, height: 8),
+        Paint()..color = _crocLine,
+      );
     }
     // lip highlight just above the edge
-    canvas.drawLine(Offset(40, h - 12), Offset(w - 40, h - 12),
-        Paint()..color = Colors.white.withValues(alpha: 0.25)..strokeWidth = 3..strokeCap = StrokeCap.round);
+    canvas.drawLine(
+      Offset(40, h - 12),
+      Offset(w - 40, h - 12),
+      Paint()
+        ..color = Colors.white.withValues(alpha: 0.25)
+        ..strokeWidth = 3
+        ..strokeCap = StrokeCap.round,
+    );
 
     // upper fangs hanging below the lip
     final fang = Paint()..color = Colors.white;
@@ -686,15 +770,34 @@ class _CrocLowerPainter extends CustomPainter {
     );
     // tongue
     canvas.drawOval(
-        Rect.fromCenter(center: Offset(w / 2, h - 105), width: w * 0.62, height: 46),
-        Paint()..color = const Color(0xFFE8627A));
-    canvas.drawLine(Offset(w / 2, h - 122), Offset(w / 2, h - 90),
-        Paint()..color = const Color(0xFFB3263F)..strokeWidth = 3..strokeCap = StrokeCap.round);
+      Rect.fromCenter(
+        center: Offset(w / 2, h - 105),
+        width: w * 0.62,
+        height: 46,
+      ),
+      Paint()..color = const Color(0xFFE8627A),
+    );
+    canvas.drawLine(
+      Offset(w / 2, h - 122),
+      Offset(w / 2, h - 90),
+      Paint()
+        ..color = const Color(0xFFB3263F)
+        ..strokeWidth = 3
+        ..strokeCap = StrokeCap.round,
+    );
     // gum strip the teeth stand on
     final gum = RRect.fromRectAndRadius(
-        Rect.fromLTWH(22, h - 96, w - 44, 24), const Radius.circular(12));
+      Rect.fromLTWH(22, h - 96, w - 44, 24),
+      const Radius.circular(12),
+    );
     canvas.drawRRect(gum, Paint()..color = const Color(0xFFFF8FA3));
-    canvas.drawRRect(gum, Paint()..color = const Color(0xFF8E2A40)..style = PaintingStyle.stroke..strokeWidth = 2.5);
+    canvas.drawRRect(
+      gum,
+      Paint()
+        ..color = const Color(0xFF8E2A40)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.5,
+    );
     // chin / lower jaw
     final chin = RRect.fromRectAndCorners(
       Rect.fromLTWH(6, h - 84, w - 12, 84),

@@ -1,5 +1,5 @@
 const List<Map<String, dynamic>> whoAmIData = [
-    {
+  {
     'name': 'ألبرت أينشتاين',
     'hints': ['عالم فيزياء', 'ألماني', 'نظرية النسبية', 'E=mc²'],
     'icon': '🧠',
@@ -9,7 +9,7 @@ const List<Map<String, dynamic>> whoAmIData = [
     'hints': ['ملكة مصرية', 'أنثى', 'تحدثت 9 لغات', 'عاشت قبل الميلاد'],
     'icon': '👸',
   },
-    {
+  {
     'name': 'ستيف جوبز',
     'hints': ['مؤسس شركة تقنية', 'أمركي', 'أبل', 'غيّر عالم الهواتف'],
     'icon': '📱',
@@ -829,7 +829,7 @@ const List<Map<String, dynamic>> whoAmIData = [
     ],
     'icon': '⚡',
   },
-    {
+  {
     'name': 'الرجل الحديدي (Iron Man)',
     'hints': [
       'عبقري وملياردير ومخترع',
@@ -1309,7 +1309,7 @@ const List<Map<String, dynamic>> whoAmIData = [
     ],
     'icon': '🇪🇬',
   },
-    {
+  {
     'name': 'كيليان مبابي',
     'hints': [
       'جوهرة فرنسا ونجم المستقبل',
@@ -1859,7 +1859,7 @@ const List<Map<String, dynamic>> whoAmIData = [
     ],
     'icon': '🔍',
   },
-    {
+  {
     'name': 'هاري هوديني',
     'hints': [
       'أشهر ساحر ولاعب خفة في التاريخ',

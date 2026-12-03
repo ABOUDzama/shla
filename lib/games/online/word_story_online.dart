@@ -66,13 +66,13 @@ class _WordStoryOnlineState extends State<WordStoryOnline> {
   /// host's own state: a handler that clears a map or list before refilling it
   /// from the move would otherwise wipe the very data it is reading.
   Map<String, dynamic> _ownMove(Map<String, dynamic> moveData) => {
-        for (final e in moveData.entries)
-          e.key: e.value is Map
-              ? Map<String, dynamic>.from(e.value as Map)
-              : e.value is List
-                  ? List<dynamic>.from(e.value as List)
-                  : e.value,
-      };
+    for (final e in moveData.entries)
+      e.key: e.value is Map
+          ? Map<String, dynamic>.from(e.value as Map)
+          : e.value is List
+          ? List<dynamic>.from(e.value as List)
+          : e.value,
+  };
 
   List<String> get _names {
     final out = <String>{};
@@ -124,10 +124,14 @@ class _WordStoryOnlineState extends State<WordStoryOnline> {
         if (move['words'] is List) {
           _words
             ..clear()
-            ..addAll((move['words'] as List).map((e) => {
+            ..addAll(
+              (move['words'] as List).map(
+                (e) => {
                   'name': (e as Map)['name']?.toString() ?? '',
                   'word': e['word']?.toString() ?? '',
-                }));
+                },
+              ),
+            );
         }
         HapticService.success();
         setState(() => _phase = 'reveal');
@@ -144,7 +148,9 @@ class _WordStoryOnlineState extends State<WordStoryOnline> {
       'type': 'story_start',
       'story': _story,
       'wordsPerStory': _wordsPerStory,
-      'currentPlayer': names.isEmpty ? (widget.playerName ?? 'لاعب') : names.first,
+      'currentPlayer': names.isEmpty
+          ? (widget.playerName ?? 'لاعب')
+          : names.first,
     });
   }
 

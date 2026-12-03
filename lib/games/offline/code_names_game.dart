@@ -30,15 +30,69 @@ class CodeNamesGame extends StatefulWidget {
 
   /// Original Egyptian-Arabic-friendly word pool (written for Shla).
   static const List<String> wordPool = [
-    'قهوة', 'كشري', 'ميكروباص', 'كوبري', 'بلكونة', 'عجل', 'كورنيش',
-    'مول', 'كشك', 'ترابيزة', 'مروحة', 'تلاجة', 'غسالة', 'موبايل',
-    'شاحن', 'ريموت', 'كنبة', 'سجادة', 'لمبة', 'مفتاح', 'باب',
-    'شباك', 'سلم', 'أسانسير', 'جرس', 'طرشي', 'فول', 'طعمية',
-    'عيش', 'جبنة', 'بطيخ', 'مانجو', 'بلح', 'قصب', 'ذرة',
-    'سمك', 'فراخ', 'رز', 'مكرونة', 'شاي', 'عصير', 'مياه',
-    'شمس', 'بحر', 'رملة', 'مركب', 'شاطئ', 'مظلة', 'نضارة',
-    'كابينة', 'موجة', 'قمر', 'نجمة', 'سحابة', 'مطر', 'رعد',
-    'مدرسة', 'دفتر', 'قلم', 'شنطة', 'مدرس', 'امتحان', 'طابور',
+    'قهوة',
+    'كشري',
+    'ميكروباص',
+    'كوبري',
+    'بلكونة',
+    'عجل',
+    'كورنيش',
+    'مول',
+    'كشك',
+    'ترابيزة',
+    'مروحة',
+    'تلاجة',
+    'غسالة',
+    'موبايل',
+    'شاحن',
+    'ريموت',
+    'كنبة',
+    'سجادة',
+    'لمبة',
+    'مفتاح',
+    'باب',
+    'شباك',
+    'سلم',
+    'أسانسير',
+    'جرس',
+    'طرشي',
+    'فول',
+    'طعمية',
+    'عيش',
+    'جبنة',
+    'بطيخ',
+    'مانجو',
+    'بلح',
+    'قصب',
+    'ذرة',
+    'سمك',
+    'فراخ',
+    'رز',
+    'مكرونة',
+    'شاي',
+    'عصير',
+    'مياه',
+    'شمس',
+    'بحر',
+    'رملة',
+    'مركب',
+    'شاطئ',
+    'مظلة',
+    'نضارة',
+    'كابينة',
+    'موجة',
+    'قمر',
+    'نجمة',
+    'سحابة',
+    'مطر',
+    'رعد',
+    'مدرسة',
+    'دفتر',
+    'قلم',
+    'شنطة',
+    'مدرس',
+    'امتحان',
+    'طابور',
   ];
 
   /// One deal: 25 grid words + the secret key (25 cells: starting team has
@@ -110,8 +164,7 @@ class _CodeNamesGameState extends State<CodeNamesGame> {
 
   final TextEditingController _clueController = TextEditingController();
 
-  String get _spyName =>
-      (_turn == 'red' ? _red : _blue).first;
+  String get _spyName => (_turn == 'red' ? _red : _blue).first;
 
   void _start(List<String> names) {
     final rng = Random(widget.seed);
@@ -244,10 +297,10 @@ class _CodeNamesGameState extends State<CodeNamesGame> {
         child: !_gateOpen && _clue == null && !_cluePhase
             ? _buildGate()
             : _cluePhase
-                ? _buildClueEntry()
-                : _gateOpen
-                    ? _buildKeyMap()
-                    : _buildGuessing(),
+            ? _buildClueEntry()
+            : _gateOpen
+            ? _buildKeyMap()
+            : _buildGuessing(),
       ),
     );
   }
@@ -293,7 +346,9 @@ class _CodeNamesGameState extends State<CodeNamesGame> {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: flatCairo(
-                        fontSize: 13, color: FlatColors.ink.withValues(alpha: 0.7)),
+                      fontSize: 13,
+                      color: FlatColors.ink.withValues(alpha: 0.7),
+                    ),
                   ),
                 ],
               ),
@@ -319,9 +374,7 @@ class _CodeNamesGameState extends State<CodeNamesGame> {
           ).copyWith(fontFamilyFallback: const ['Noto Color Emoji']),
         ),
         const SizedBox(height: 10),
-        Expanded(
-          child: _grid(reveal: (i) => true),
-        ),
+        Expanded(child: _grid(reveal: (i) => true)),
         const SizedBox(height: 10),
         FunkyButton(
           label: 'اكتب التلميح ✍',
@@ -343,17 +396,26 @@ class _CodeNamesGameState extends State<CodeNamesGame> {
         Text(
           'يا $_spyName، اكتب تلميح من كلمة واحدة وعدد الكلمات:',
           textAlign: TextAlign.center,
-          style: flatCairo(fontSize: 14, color: FlatColors.ink.withValues(alpha: 0.75)),
+          style: flatCairo(
+            fontSize: 14,
+            color: FlatColors.ink.withValues(alpha: 0.75),
+          ),
         ),
         const SizedBox(height: 14),
         TextField(
           controller: _clueController,
           textAlign: TextAlign.center,
           style: flatCairo(
-              fontSize: 18, fontWeight: FontWeight.bold, color: FlatColors.ink),
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
+            color: FlatColors.ink,
+          ),
           decoration: InputDecoration(
             hintText: 'التلميح..',
-            hintStyle: flatCairo(color: FlatColors.ink.withValues(alpha: 0.5), fontSize: 15),
+            hintStyle: flatCairo(
+              color: FlatColors.ink.withValues(alpha: 0.5),
+              fontSize: 15,
+            ),
             errorText: _clueError,
             errorStyle: flatCairo(fontSize: 13),
             filled: true,
@@ -377,9 +439,7 @@ class _CodeNamesGameState extends State<CodeNamesGame> {
                     width: 44,
                     height: 44,
                     decoration: BoxDecoration(
-                      color: _clueCount == n
-                          ? _teamColor(_turn)
-                          : Colors.white,
+                      color: _clueCount == n ? _teamColor(_turn) : Colors.white,
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Center(
@@ -388,7 +448,9 @@ class _CodeNamesGameState extends State<CodeNamesGame> {
                         style: flatCairo(
                           fontSize: 18,
                           fontWeight: FontWeight.w900,
-                          color: _clueCount == n ? Colors.white : FlatColors.ink,
+                          color: _clueCount == n
+                              ? Colors.white
+                              : FlatColors.ink,
                         ),
                       ),
                     ),
@@ -452,10 +514,10 @@ class _CodeNamesGameState extends State<CodeNamesGame> {
               decoration: BoxDecoration(
                 color: reveal(i)
                     ? _key[i] == 'neutral'
-                        ? const Color(0xFFB8A88A)
-                        : _key[i] == 'assassin'
-                            ? const Color(0xFF22242E)
-                            : _teamColor(_key[i])
+                          ? const Color(0xFFB8A88A)
+                          : _key[i] == 'assassin'
+                          ? const Color(0xFF22242E)
+                          : _teamColor(_key[i])
                     : Colors.white.withValues(alpha: 0.92),
                 borderRadius: BorderRadius.circular(8),
               ),
@@ -469,9 +531,7 @@ class _CodeNamesGameState extends State<CodeNamesGame> {
                     fontSize: 10.5,
                     fontWeight: FontWeight.bold,
                     color: reveal(i)
-                        ? (_key[i] == 'neutral'
-                            ? FlatColors.ink
-                            : Colors.white)
+                        ? (_key[i] == 'neutral' ? FlatColors.ink : Colors.white)
                         : FlatColors.ink,
                   ),
                 ),
@@ -507,8 +567,10 @@ class _CodeNamesGameState extends State<CodeNamesGame> {
             Text(
               winners.join('، '),
               textAlign: TextAlign.center,
-              style:
-                  flatCairo(fontSize: 16, color: FlatColors.ink.withValues(alpha: 0.75)),
+              style: flatCairo(
+                fontSize: 16,
+                color: FlatColors.ink.withValues(alpha: 0.75),
+              ),
             ),
             const SizedBox(height: 24),
             FunkyButton(

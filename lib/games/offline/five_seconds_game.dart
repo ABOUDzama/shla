@@ -315,10 +315,7 @@ class _FiveSecondsGameState extends State<FiveSecondsGame> {
                   icon: const Icon(Icons.people_alt, size: 28),
                   label: Text(
                     'اختار شلتك وابدأ!',
-                    style: flatCairo(
-                      fontSize: 22,
-                      fontWeight: FontWeight.w900,
-                    ),
+                    style: flatCairo(fontSize: 22, fontWeight: FontWeight.w900),
                   ),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.white,
@@ -342,13 +339,9 @@ class _FiveSecondsGameState extends State<FiveSecondsGame> {
 
     if (_gameOver) {
       final sorted = List<Map<String, dynamic>>.from(_players)
-        ..sort(
-          (a, b) => (b['score'] as int).compareTo(a['score'] as int),
-        );
+        ..sort((a, b) => (b['score'] as int).compareTo(a['score'] as int));
       final topScore = sorted.isNotEmpty ? sorted.first['score'] as int : 0;
-      final tied = sorted
-          .where((p) => p['score'] as int == topScore)
-          .toList();
+      final tied = sorted.where((p) => p['score'] as int == topScore).toList();
       final isDraw = tied.length > 1;
       return OfflineGameScaffold(
         title: '⏱️ تحدي الـ ٥ ثواني',
@@ -407,10 +400,7 @@ class _FiveSecondsGameState extends State<FiveSecondsGame> {
                   icon: const Icon(Icons.refresh_rounded),
                   label: Text(
                     'العب تاني',
-                    style: flatCairo(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: flatCairo(fontSize: 18, fontWeight: FontWeight.bold),
                   ),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.white,
@@ -438,91 +428,91 @@ class _FiveSecondsGameState extends State<FiveSecondsGame> {
       backgroundColor: FunkyColors.pink,
       showAi: false,
       body: SafeArea(
-          child: Column(
-            children: [
-              // Live scoreboard + current turn.
-              if (_players.isNotEmpty) ...[
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-                  child: Text(
-                    'دور: ${_players[_currentPlayer]['name']}  •  الجولة ${_roundsPlayed + 1} من ${_players.length * _roundsPerPlayer}',
-                    style: flatCairo(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w900,
-                      color: FlatColors.ink,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 8),
-                SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: _players.asMap().entries.map((entry) {
-                      final i = entry.key;
-                      final p = entry.value;
-                      final isActive = i == _currentPlayer;
-                      return Container(
-                        margin: const EdgeInsets.only(left: 8),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 8,
-                        ),
-                        decoration: BoxDecoration(
-                          color: isActive
-                              ? Colors.white
-                              : Colors.white.withValues(alpha: 0.55),
-                          borderRadius: BorderRadius.circular(20),
-                          border: isActive
-                              ? Border.all(color: Colors.pink, width: 2)
-                              : null,
-                        ),
-                        child: Text(
-                          '${p['name']}: ${p['score']} ⭐',
-                          style: flatCairo(
-                            fontSize: 14,
-                            fontWeight: isActive
-                                ? FontWeight.w900
-                                : FontWeight.bold,
-                            color: FlatColors.ink,
-                          ),
-                        ),
-                      );
-                    }).toList(),
-                  ),
-                ),
-              ],
-              Expanded(
-                child: Center(
-                  child: SingleChildScrollView(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        // Timer Circle
-                        _buildTimerUI(),
-
-                        const SizedBox(height: 30),
-
-                        // Question Card
-                        AnimatedSwitcher(
-                          duration: const Duration(milliseconds: 500),
-                          transitionBuilder: (child, animation) =>
-                              ScaleTransition(scale: animation, child: child),
-                          child: _buildQuestionCard(currentQuestion),
-                        ),
-
-                        const SizedBox(height: 30),
-
-                        // Action Buttons
-                        _buildActionButtons(),
-                      ],
-                    ),
+        child: Column(
+          children: [
+            // Live scoreboard + current turn.
+            if (_players.isNotEmpty) ...[
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                child: Text(
+                  'دور: ${_players[_currentPlayer]['name']}  •  الجولة ${_roundsPlayed + 1} من ${_players.length * _roundsPerPlayer}',
+                  style: flatCairo(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w900,
+                    color: FlatColors.ink,
                   ),
                 ),
               ),
+              const SizedBox(height: 8),
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: _players.asMap().entries.map((entry) {
+                    final i = entry.key;
+                    final p = entry.value;
+                    final isActive = i == _currentPlayer;
+                    return Container(
+                      margin: const EdgeInsets.only(left: 8),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 8,
+                      ),
+                      decoration: BoxDecoration(
+                        color: isActive
+                            ? Colors.white
+                            : Colors.white.withValues(alpha: 0.55),
+                        borderRadius: BorderRadius.circular(20),
+                        border: isActive
+                            ? Border.all(color: Colors.pink, width: 2)
+                            : null,
+                      ),
+                      child: Text(
+                        '${p['name']}: ${p['score']} ⭐',
+                        style: flatCairo(
+                          fontSize: 14,
+                          fontWeight: isActive
+                              ? FontWeight.w900
+                              : FontWeight.bold,
+                          color: FlatColors.ink,
+                        ),
+                      ),
+                    );
+                  }).toList(),
+                ),
+              ),
             ],
-          ),
+            Expanded(
+              child: Center(
+                child: SingleChildScrollView(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      // Timer Circle
+                      _buildTimerUI(),
+
+                      const SizedBox(height: 30),
+
+                      // Question Card
+                      AnimatedSwitcher(
+                        duration: const Duration(milliseconds: 500),
+                        transitionBuilder: (child, animation) =>
+                            ScaleTransition(scale: animation, child: child),
+                        child: _buildQuestionCard(currentQuestion),
+                      ),
+
+                      const SizedBox(height: 30),
+
+                      // Action Buttons
+                      _buildActionButtons(),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -576,7 +566,6 @@ class _FiveSecondsGameState extends State<FiveSecondsGame> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(32),
-        
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -713,10 +702,7 @@ class _FiveSecondsGameState extends State<FiveSecondsGame> {
             icon: const Icon(Icons.check_circle_outline, size: 32),
             label: Text(
               'جاوبت صح! ✅',
-              style: flatCairo(
-                fontSize: 24,
-                fontWeight: FontWeight.w900,
-              ),
+              style: flatCairo(fontSize: 24, fontWeight: FontWeight.w900),
             ),
             style: ElevatedButton.styleFrom(
               backgroundColor: FlatColors.mintDark,
@@ -743,10 +729,7 @@ class _FiveSecondsGameState extends State<FiveSecondsGame> {
               icon: const Icon(Icons.bolt_rounded, size: 30),
               label: Text(
                 'التحدي التالي ➡️',
-                style: flatCairo(
-                  fontSize: 22,
-                  fontWeight: FontWeight.w900,
-                ),
+                style: flatCairo(fontSize: 22, fontWeight: FontWeight.w900),
               ),
               style: ElevatedButton.styleFrom(
                 backgroundColor: Colors.white,

@@ -520,7 +520,6 @@ class _ReverseQuizState extends State<ReverseQuiz> {
     }
   }
 
-
   void generateNew() {
     if (_shuffledIndices.isEmpty || _pointer >= _shuffledIndices.length) {
       _shuffledIndices = PoolDeck(
@@ -646,8 +645,7 @@ class _ReverseQuizState extends State<ReverseQuiz> {
         title: '🔄 الأسئلة المعكوسة',
         backgroundColor: FunkyColors.mint,
         showAi: false,
-        actions: [
-        ],
+        actions: [],
         body: Center(
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(24),
@@ -670,7 +668,10 @@ class _ReverseQuizState extends State<ReverseQuiz> {
                 Text(
                   'اللعبة محتاجة تركيز وسرعة بديهة!\nالتايمر 15 ثانية! خمن السؤال أو خد تلميح ⏳',
                   textAlign: TextAlign.center,
-                  style: flatCairo(fontSize: 15, color: FlatColors.ink.withValues(alpha: 0.75)),
+                  style: flatCairo(
+                    fontSize: 15,
+                    color: FlatColors.ink.withValues(alpha: 0.75),
+                  ),
                 ),
                 const SizedBox(height: 50),
                 ElevatedButton.icon(
@@ -701,12 +702,12 @@ class _ReverseQuizState extends State<ReverseQuiz> {
                               },
                             ),
                           ),
-                          ).then((_) {
-                            if (mounted && !_setupDone) {
-                              setState(() => _showIntro = true);
-                            }
-                          });
-                        },
+                        ).then((_) {
+                          if (mounted && !_setupDone) {
+                            setState(() => _showIntro = true);
+                          }
+                        });
+                      },
                       icon: const Icon(Icons.people_alt, size: 28),
                       label: Text(
                         'اختار اللعيبة وابدأ!',
@@ -715,7 +716,8 @@ class _ReverseQuizState extends State<ReverseQuiz> {
                           fontWeight: FontWeight.w900,
                         ),
                       ),
-                      style: ElevatedButton.styleFrom(elevation: 0, 
+                      style: ElevatedButton.styleFrom(
+                        elevation: 0,
                         backgroundColor: Colors.white,
                         foregroundColor: FlatColors.ink,
                         padding: const EdgeInsets.symmetric(
@@ -742,9 +744,7 @@ class _ReverseQuizState extends State<ReverseQuiz> {
 
     if (_gameOver) {
       final sorted = List<Map<String, dynamic>>.from(_players)
-        ..sort(
-          (a, b) => (b['score'] as int).compareTo(a['score'] as int),
-        );
+        ..sort((a, b) => (b['score'] as int).compareTo(a['score'] as int));
       final bestScore = sorted.isEmpty ? 0 : sorted.first['score'] as int;
       final topIndices = [
         for (var i = 0; i < _players.length; i++)
@@ -821,10 +821,7 @@ class _ReverseQuizState extends State<ReverseQuiz> {
                   icon: const Icon(Icons.refresh_rounded),
                   label: Text(
                     'العب تاني',
-                    style: flatCairo(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: flatCairo(fontSize: 18, fontWeight: FontWeight.bold),
                   ),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.white,
@@ -888,7 +885,9 @@ class _ReverseQuizState extends State<ReverseQuiz> {
                       vertical: 10,
                     ),
                     decoration: BoxDecoration(
-                      color: isActive ? Colors.white : Colors.white.withValues(alpha: 0.55),
+                      color: isActive
+                          ? Colors.white
+                          : Colors.white.withValues(alpha: 0.55),
                       borderRadius: BorderRadius.circular(25),
                     ),
                     child: Column(
@@ -1038,15 +1037,11 @@ class _ReverseQuizState extends State<ReverseQuiz> {
                                 _hintUsed
                                     ? hintText
                                     : 'تلميح (أول كلمتين من السؤال)',
-                                style: flatCairo(
-                                  fontWeight: FontWeight.bold,
-                                ),
+                                style: flatCairo(fontWeight: FontWeight.bold),
                               ),
                               style: OutlinedButton.styleFrom(
                                 foregroundColor: FlatColors.ink,
-                                side: const BorderSide(
-                                  color: FlatColors.ink,
-                                ),
+                                side: const BorderSide(color: FlatColors.ink),
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: 20,
                                   vertical: 12,
@@ -1067,7 +1062,8 @@ class _ReverseQuizState extends State<ReverseQuiz> {
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),
-                              style: ElevatedButton.styleFrom(elevation: 0, 
+                              style: ElevatedButton.styleFrom(
+                                elevation: 0,
                                 backgroundColor: Colors.white,
                                 foregroundColor: FlatColors.ink,
                                 padding: const EdgeInsets.symmetric(
@@ -1096,7 +1092,8 @@ class _ReverseQuizState extends State<ReverseQuiz> {
                                       fontWeight: FontWeight.bold,
                                     ),
                                   ),
-                                  style: ElevatedButton.styleFrom(elevation: 0, 
+                                  style: ElevatedButton.styleFrom(
+                                    elevation: 0,
                                     backgroundColor: Colors.white,
                                     foregroundColor: FlatColors.mintDark,
                                     padding: const EdgeInsets.symmetric(
@@ -1119,7 +1116,8 @@ class _ReverseQuizState extends State<ReverseQuiz> {
                                       fontWeight: FontWeight.bold,
                                     ),
                                   ),
-                                  style: ElevatedButton.styleFrom(elevation: 0, 
+                                  style: ElevatedButton.styleFrom(
+                                    elevation: 0,
                                     backgroundColor: Colors.black26,
                                     foregroundColor: Colors.white,
                                     padding: const EdgeInsets.symmetric(
@@ -1149,7 +1147,8 @@ class _ReverseQuizState extends State<ReverseQuiz> {
                             const SizedBox(height: 20),
                             ElevatedButton(
                               onPressed: _nextPlayer,
-                              style: ElevatedButton.styleFrom(elevation: 0, 
+                              style: ElevatedButton.styleFrom(
+                                elevation: 0,
                                 backgroundColor: Colors.white,
                                 foregroundColor: FlatColors.ink,
                                 padding: const EdgeInsets.symmetric(
@@ -1190,7 +1189,6 @@ class _ReverseQuizState extends State<ReverseQuiz> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(24),
-        
       ),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -1237,7 +1235,6 @@ class _ReverseQuizState extends State<ReverseQuiz> {
           color: Colors.cyanAccent.withValues(alpha: 0.5),
           width: 3,
         ),
-        
       ),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -1245,7 +1242,10 @@ class _ReverseQuizState extends State<ReverseQuiz> {
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(Icons.help_outline, color: FlatColors.ink.withValues(alpha: 0.75)),
+              Icon(
+                Icons.help_outline,
+                color: FlatColors.ink.withValues(alpha: 0.75),
+              ),
               const SizedBox(width: 8),
               Text(
                 'السؤال كان:',
@@ -1272,5 +1272,3 @@ class _ReverseQuizState extends State<ReverseQuiz> {
     );
   }
 }
-
-

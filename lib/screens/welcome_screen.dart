@@ -54,8 +54,10 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                   borderRadius: BorderRadius.circular(24),
                   child: AspectRatio(
                     aspectRatio: 4 / 3,
-                    child: Image.asset('assets/avatars_2d/group.jpg',
-                        fit: BoxFit.contain),
+                    child: Image.asset(
+                      'assets/avatars_2d/group.jpg',
+                      fit: BoxFit.contain,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -67,8 +69,10 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                     children: [
                       Text('رسالة من الشلة', style: FlatDecor.body(size: 12.5)),
                       const SizedBox(height: 4),
-                      Text('أهلاً بيك في الشلة! 🎉',
-                          style: FlatDecor.title(size: 22)),
+                      Text(
+                        'أهلاً بيك في الشلة! 🎉',
+                        style: FlatDecor.title(size: 22),
+                      ),
                       const SizedBox(height: 6),
                       Text(
                         'كنا مستنيينك. ألعاب وضحك ومنافسة مع صحابك. عرّفنا بنفسك الأول وبعدها نبدأ.',
@@ -99,7 +103,10 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
           padding: const EdgeInsets.symmetric(vertical: 14),
           decoration: FlatDecor.button(FlatColors.day, radius: 20),
           alignment: Alignment.center,
-          child: Text(label, style: FlatDecor.title(size: 18, color: Colors.white)),
+          child: Text(
+            label,
+            style: FlatDecor.title(size: 18, color: Colors.white),
+          ),
         ),
       ),
     );
@@ -126,16 +133,22 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                           ? null
                           : DecorationImage(
                               image: AvatarService.providerFor(_avatar)!,
-                              fit: BoxFit.cover),
+                              fit: BoxFit.cover,
+                            ),
                     ),
                     child: _avatar == null
-                        ? const Icon(Icons.person, size: 44, color: FlatColors.ink)
+                        ? const Icon(
+                            Icons.person,
+                            size: 44,
+                            color: FlatColors.ink,
+                          )
                         : null,
                   ),
                 ),
                 const SizedBox(height: 14),
                 Center(
-                    child: Text('اسمك إيه؟', style: FlatDecor.title(size: 22))),
+                  child: Text('اسمك إيه؟', style: FlatDecor.title(size: 22)),
+                ),
                 const SizedBox(height: 10),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -157,8 +170,8 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                 ),
                 const SizedBox(height: 18),
                 Center(
-                    child: Text('اختار شخصيتك',
-                        style: FlatDecor.title(size: 18))),
+                  child: Text('اختار شخصيتك', style: FlatDecor.title(size: 18)),
+                ),
                 const SizedBox(height: 10),
                 Wrap(
                   alignment: WrapAlignment.center,
@@ -169,23 +182,25 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                       GestureDetector(
                         key: ValueKey('pick_$a'),
                         onTap: () => setState(
-                            () => _avatar = '${AvatarService.assetPrefix}$a'),
+                          () => _avatar = '${AvatarService.assetPrefix}$a',
+                        ),
                         child: Container(
                           width: 70,
                           height: 70,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
                             border: Border.all(
-                                color: _avatar ==
-                                        '${AvatarService.assetPrefix}$a'
-                                    ? FlatColors.ink
-                                    : FlatColors.border,
-                                width: _avatar ==
-                                        '${AvatarService.assetPrefix}$a'
-                                    ? 4
-                                    : 2),
+                              color: _avatar == '${AvatarService.assetPrefix}$a'
+                                  ? FlatColors.ink
+                                  : FlatColors.border,
+                              width: _avatar == '${AvatarService.assetPrefix}$a'
+                                  ? 4
+                                  : 2,
+                            ),
                             image: DecorationImage(
-                                image: AssetImage(a), fit: BoxFit.cover),
+                              image: AssetImage(a),
+                              fit: BoxFit.cover,
+                            ),
                           ),
                         ),
                       ),
@@ -212,7 +227,8 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
           ? AppBar(
               backgroundColor: FlatColors.bg,
               iconTheme: const IconThemeData(color: FlatColors.ink),
-              title: Text('بروفايلي', style: FlatDecor.title(size: 20)))
+              title: Text('بروفايلي', style: FlatDecor.title(size: 20)),
+            )
           : null,
       body: SafeArea(
         child: Padding(

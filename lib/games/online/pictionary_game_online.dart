@@ -321,11 +321,7 @@ class _PictionaryGameOnlineState extends State<PictionaryGameOnline> {
 
   void _emitTurn(String word, String cat, String pid) {
     _hostWord = word;
-    final moveData = {
-      'type': 'start_game',
-      'category': cat,
-      'drawerId': pid,
-    };
+    final moveData = {'type': 'start_game', 'category': cat, 'drawerId': pid};
 
     // Public move: no word. The room (guessers included) cannot read it.
     SocketService().sendGameMove(widget.roomCode, moveData);
@@ -372,8 +368,10 @@ class _PictionaryGameOnlineState extends State<PictionaryGameOnline> {
     } else if (playerId == SocketService().socket.id) {
       _showWrongGuess();
     } else {
-      SocketService().sendGameMove(
-          widget.roomCode, {'type': 'wrong_guess', 'playerId': playerId});
+      SocketService().sendGameMove(widget.roomCode, {
+        'type': 'wrong_guess',
+        'playerId': playerId,
+      });
     }
   }
 
@@ -483,10 +481,7 @@ class _PictionaryGameOnlineState extends State<PictionaryGameOnline> {
                     _gameStarted
                         ? 'الفئة: $_currentCategory'
                         : 'استعدوا للرسم!',
-                    style: flatCairo(
-                      color: FlatColors.ink,
-                      fontSize: 12,
-                    ),
+                    style: flatCairo(color: FlatColors.ink, fontSize: 12),
                   ),
                   if (_gameStarted && _isMyTurn)
                     Text(

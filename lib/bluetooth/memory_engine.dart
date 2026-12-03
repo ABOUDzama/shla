@@ -79,7 +79,10 @@ class MemoryEngine implements LinkEngine {
 
   List<int> get winners {
     final top = scores.reduce(max);
-    return [for (var i = 0; i < 2; i++) if (scores[i] == top) i];
+    return [
+      for (var i = 0; i < 2; i++)
+        if (scores[i] == top) i,
+    ];
   }
 
   @override
@@ -96,9 +99,13 @@ class MemoryEngine implements LinkEngine {
   void loadView(Map<String, dynamic> v) {
     names = asNames(v['names']);
     final s = v['shown'];
-    shown = s is List && s.length == 16 ? [for (final e in s) e is String ? e : null] : List.filled(16, null);
+    shown = s is List && s.length == 16
+        ? [for (final e in s) e is String ? e : null]
+        : List.filled(16, null);
     final m = v['matched'];
-    matched = m is List && m.length == 16 ? [for (final e in m) e == true] : List.filled(16, false);
+    matched = m is List && m.length == 16
+        ? [for (final e in m) e == true]
+        : List.filled(16, false);
     final sc = asInts(v['scores']);
     scores = sc.length == 2 ? sc : [0, 0];
     turn = v['turn'] == 1 ? 1 : 0;

@@ -267,7 +267,6 @@ class _OddOneOutOnlineState extends State<OddOneOutOnline> {
             fontSize: 40,
             fontWeight: FontWeight.bold,
             color: FlatColors.ink,
-
           ),
         ),
         const SizedBox(height: 10),
@@ -320,12 +319,16 @@ class _OddOneOutOnlineState extends State<OddOneOutOnline> {
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 25, vertical: 12),
           decoration: BoxDecoration(
-            color: (timeLeft < 4 ? FlatColors.playerRed : const Color(0xFFC2410C))
-                .withValues(alpha: 0.05),
+            color:
+                (timeLeft < 4 ? FlatColors.playerRed : const Color(0xFFC2410C))
+                    .withValues(alpha: 0.05),
             borderRadius: BorderRadius.circular(20),
             border: Border.all(
-              color: (timeLeft < 4 ? FlatColors.playerRed : const Color(0xFFC2410C))
-                  .withValues(alpha: 0.3),
+              color:
+                  (timeLeft < 4
+                          ? FlatColors.playerRed
+                          : const Color(0xFFC2410C))
+                      .withValues(alpha: 0.3),
               width: 1.5,
             ),
           ),
@@ -334,7 +337,9 @@ class _OddOneOutOnlineState extends State<OddOneOutOnline> {
             children: [
               Icon(
                 Icons.timer_outlined,
-                color: timeLeft < 4 ? FlatColors.playerRed : const Color(0xFFC2410C),
+                color: timeLeft < 4
+                    ? FlatColors.playerRed
+                    : const Color(0xFFC2410C),
                 size: 20,
               ),
               const SizedBox(width: 10),
@@ -343,7 +348,9 @@ class _OddOneOutOnlineState extends State<OddOneOutOnline> {
                 style: flatCairo(
                   fontSize: 24,
                   fontWeight: FontWeight.bold,
-                  color: timeLeft < 4 ? FlatColors.playerRed : const Color(0xFFC2410C),
+                  color: timeLeft < 4
+                      ? FlatColors.playerRed
+                      : const Color(0xFFC2410C),
                 ),
               ),
             ],
@@ -408,10 +415,7 @@ class _OddOneOutOnlineState extends State<OddOneOutOnline> {
                   Text(
                     _reason,
                     textAlign: TextAlign.center,
-                    style: flatCairo(
-                      fontSize: 15,
-                      color: FlatColors.ink,
-                    ),
+                    style: flatCairo(fontSize: 15, color: FlatColors.ink),
                   ),
                 ],
               ],

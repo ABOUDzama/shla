@@ -37,11 +37,12 @@ class FlatHomePreview extends StatelessWidget {
                       color: const Color(0xFF9B7EDE).withValues(alpha: 0.25),
                       shape: BoxShape.circle,
                       border: Border.all(
-                          color: const Color(0xFF9B7EDE), width: 3),
+                        color: const Color(0xFF9B7EDE),
+                        width: 3,
+                      ),
                     ),
                     child: Center(
-                      child: Text('أ',
-                          style: FlatDecor.title(size: 20)),
+                      child: Text('أ', style: FlatDecor.title(size: 20)),
                     ),
                   ),
                   const Spacer(),
@@ -53,8 +54,7 @@ class FlatHomePreview extends StatelessWidget {
               const SizedBox(height: 16),
               Align(
                 alignment: Alignment.centerRight,
-                child: Text('الألعاب 🎮',
-                    style: FlatDecor.title(size: 18)),
+                child: Text('الألعاب 🎮', style: FlatDecor.title(size: 18)),
               ),
               const SizedBox(height: 10),
               Expanded(
@@ -66,7 +66,11 @@ class FlatHomePreview extends StatelessWidget {
                   children: [
                     for (final (title, emoji, color, tag) in _tiles)
                       _FlatGameTile(
-                          title: title, emoji: emoji, color: color, tag: tag),
+                        title: title,
+                        emoji: emoji,
+                        color: color,
+                        tag: tag,
+                      ),
                   ],
                 ),
               ),
@@ -119,8 +123,10 @@ class _FlatGameTile extends StatelessWidget {
               top: 0,
               right: 0,
               child: Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 3,
+                ),
                 decoration: FlatDecor.tag(),
                 child: Text(tag!, style: FlatDecor.body(size: 11)),
               ),

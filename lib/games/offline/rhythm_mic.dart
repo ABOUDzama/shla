@@ -25,7 +25,7 @@ abstract class ClapDetector {
 /// validation on a real device, in real café noise, before it is trusted.
 class MicClapDetector extends ClapDetector {
   MicClapDetector({AudioRecorder? recorder})
-      : _recorder = recorder ?? AudioRecorder();
+    : _recorder = recorder ?? AudioRecorder();
 
   final AudioRecorder _recorder;
   StreamSubscription<Amplitude>? _sub;
@@ -51,17 +51,17 @@ class MicClapDetector extends ClapDetector {
       _sub = _recorder
           .onAmplitudeChanged(const Duration(milliseconds: 40))
           .listen((amp) {
-        final now = DateTime.now().millisecondsSinceEpoch;
-        final db = amp.current;
-        // Slow-follow noise floor so a loud café does not self-trigger.
-        _floor = _floor * 0.9 + db * 0.1;
-        if (db - _floor > _onsetDb &&
-            db > -35 &&
-            now - _lastFire > _debounceMs) {
-          _lastFire = now;
-          onClap?.call();
-        }
-      });
+            final now = DateTime.now().millisecondsSinceEpoch;
+            final db = amp.current;
+            // Slow-follow noise floor so a loud café does not self-trigger.
+            _floor = _floor * 0.9 + db * 0.1;
+            if (db - _floor > _onsetDb &&
+                db > -35 &&
+                now - _lastFire > _debounceMs) {
+              _lastFire = now;
+              onClap?.call();
+            }
+          });
       // Keep the stream referenced; cancellation happens in stop().
       unawaited(stream.drain<void>().catchError((_) {}));
       return true;

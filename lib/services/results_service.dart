@@ -16,17 +16,32 @@ class MatchResult {
   final List<String> players;
   final int at; // epoch ms
   final String id; // stable round identity
-  const MatchResult(this.game, this.winner, this.players, this.at, [this.id = '']);
+  const MatchResult(
+    this.game,
+    this.winner,
+    this.players,
+    this.at, [
+    this.id = '',
+  ]);
 
-  Map<String, dynamic> toJson() =>
-      {'g': game, 'w': winner, 'p': players, 't': at, 'i': id};
+  Map<String, dynamic> toJson() => {
+    'g': game,
+    'w': winner,
+    'p': players,
+    't': at,
+    'i': id,
+  };
 
   static MatchResult? fromJson(dynamic j) {
     try {
       final m = j as Map;
-      return MatchResult(m['g'] as String, m['w'] as String,
-          List<String>.from(m['p'] as List), m['t'] as int,
-          (m['i'] as String?) ?? '');
+      return MatchResult(
+        m['g'] as String,
+        m['w'] as String,
+        List<String>.from(m['p'] as List),
+        m['t'] as int,
+        (m['i'] as String?) ?? '',
+      );
     } catch (_) {
       return null;
     }
@@ -108,7 +123,9 @@ class ResultsService extends ChangeNotifier {
       }
       if (migrated) {
         await prefs.setStringList(
-            _key, results.map((r) => jsonEncode(r.toJson())).toList());
+          _key,
+          results.map((r) => jsonEncode(r.toJson())).toList(),
+        );
       }
       return results;
     } catch (e) {
@@ -131,19 +148,25 @@ class ResultsService extends ChangeNotifier {
     final id = roundId ?? newRoundId();
     if (all.any((r) => r.id == id)) return false;
     all.add(MatchResult(game, winner, players, t, id));
-    final trimmed =
-        all.length > maxEntries ? all.sublist(all.length - maxEntries) : all;
+    final trimmed = all.length > maxEntries
+        ? all.sublist(all.length - maxEntries)
+        : all;
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setStringList(
-          _key, trimmed.map((r) => jsonEncode(r.toJson())).toList());
+        _key,
+        trimmed.map((r) => jsonEncode(r.toJson())).toList(),
+      );
     } catch (e) {
       debugPrint('ResultsService.record failed: $e');
       return false;
     }
     // Streak + home-screen widgets follow every finished round.
-    unawaited(StreakService.instance
-        .recordRound(DateTime.fromMillisecondsSinceEpoch(t)));
+    unawaited(
+      StreakService.instance.recordRound(
+        DateTime.fromMillisecondsSinceEpoch(t),
+      ),
+    );
     unawaited(HomeWidgets.sync());
     notifyListeners();
     return true;

@@ -82,13 +82,13 @@ class _ThreeRoundsOnlineState extends State<ThreeRoundsOnline> {
 
   /// One-level copy so applying a move locally never aliases host state.
   Map<String, dynamic> _ownMove(Map<String, dynamic> moveData) => {
-        for (final e in moveData.entries)
-          e.key: e.value is Map
-              ? Map<String, dynamic>.from(e.value as Map)
-              : e.value is List
-                  ? List<dynamic>.from(e.value as List)
-                  : e.value,
-      };
+    for (final e in moveData.entries)
+      e.key: e.value is Map
+          ? Map<String, dynamic>.from(e.value as Map)
+          : e.value is List
+          ? List<dynamic>.from(e.value as List)
+          : e.value,
+  };
 
   String? _socketIdOf(String name) {
     for (final p in widget.roomPlayers ?? const []) {
@@ -148,7 +148,9 @@ class _ThreeRoundsOnlineState extends State<ThreeRoundsOnline> {
         _card = '';
         _note = move['note']?.toString() ?? '';
         if (move['scores'] is List) {
-          final s = (move['scores'] as List).map((e) => (e as num).toInt()).toList();
+          final s = (move['scores'] as List)
+              .map((e) => (e as num).toInt())
+              .toList();
           if (s.length >= 2) {
             _scores[0] = s[0];
             _scores[1] = s[1];
@@ -180,7 +182,9 @@ class _ThreeRoundsOnlineState extends State<ThreeRoundsOnline> {
         _teamGuessed = (move['teamGuessed'] as num?)?.toInt() ?? _teamGuessed;
         _secondsLeft = (move['seconds'] as num?)?.toInt() ?? _secondsLeft;
         if (move['scores'] is List) {
-          final s = (move['scores'] as List).map((e) => (e as num).toInt()).toList();
+          final s = (move['scores'] as List)
+              .map((e) => (e as num).toInt())
+              .toList();
           if (s.length >= 2) {
             _scores[0] = s[0];
             _scores[1] = s[1];
@@ -196,8 +200,9 @@ class _ThreeRoundsOnlineState extends State<ThreeRoundsOnline> {
       case 'turn_end':
         _note = move['note']?.toString() ?? '';
         if (move['roundScores'] is List) {
-          final s =
-              (move['roundScores'] as List).map((e) => (e as num).toInt()).toList();
+          final s = (move['roundScores'] as List)
+              .map((e) => (e as num).toInt())
+              .toList();
           if (s.length >= 2) {
             _roundScores[0] = s[0];
             _roundScores[1] = s[1];
@@ -208,7 +213,9 @@ class _ThreeRoundsOnlineState extends State<ThreeRoundsOnline> {
       case 'round_end':
         _note = move['note']?.toString() ?? '';
         if (move['scores'] is List) {
-          final s = (move['scores'] as List).map((e) => (e as num).toInt()).toList();
+          final s = (move['scores'] as List)
+              .map((e) => (e as num).toInt())
+              .toList();
           if (s.length >= 2) {
             _scores[0] = s[0];
             _scores[1] = s[1];
@@ -218,7 +225,9 @@ class _ThreeRoundsOnlineState extends State<ThreeRoundsOnline> {
         break;
       case 'game_over':
         if (move['scores'] is List) {
-          final s = (move['scores'] as List).map((e) => (e as num).toInt()).toList();
+          final s = (move['scores'] as List)
+              .map((e) => (e as num).toInt())
+              .toList();
           if (s.length >= 2) {
             _scores[0] = s[0];
             _scores[1] = s[1];
@@ -297,8 +306,8 @@ class _ThreeRoundsOnlineState extends State<ThreeRoundsOnline> {
       'note': _round == 1
           ? 'اشرح بأي كلام'
           : _round == 2
-              ? 'كلمة واحدة بس!'
-              : 'تمثيل من غير كلام',
+          ? 'كلمة واحدة بس!'
+          : 'تمثيل من غير كلام',
     });
     _hostDrawNext();
     _timer = Timer.periodic(const Duration(seconds: 1), (t) {
@@ -354,11 +363,7 @@ class _ThreeRoundsOnlineState extends State<ThreeRoundsOnline> {
   void _hostPass() {
     if (_current.isNotEmpty) _setAside.add(_current);
     AudioService.playFailure();
-    _emit({
-      'type': 'passed',
-      'card': _current,
-      'seconds': _secondsLeft,
-    });
+    _emit({'type': 'passed', 'card': _current, 'seconds': _secondsLeft});
     if (_deck.isEmpty) {
       _hostEndTurn();
       return;
@@ -702,8 +707,8 @@ class _ThreeRoundsOnlineState extends State<ThreeRoundsOnline> {
     final winner = _scores[0] == _scores[1]
         ? 'تعادل!'
         : _scores[0] > _scores[1]
-            ? '🐯 التايجرز كسبوا!'
-            : '🦁 الليونز كسبوا!';
+        ? '🐯 التايجرز كسبوا!'
+        : '🦁 الليونز كسبوا!';
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [

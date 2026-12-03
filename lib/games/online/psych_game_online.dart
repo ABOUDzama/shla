@@ -152,7 +152,7 @@ class PsychGameOnlineState extends State<PsychGameOnline> {
     }
     final hits = [
       for (var i = 0; i < _names.length; i++)
-        if (_names[i] == name) i
+        if (_names[i] == name) i,
     ];
     return hits.length == 1 ? hits.first : -1;
   }
@@ -164,10 +164,10 @@ class PsychGameOnlineState extends State<PsychGameOnline> {
   }
 
   Map<String, dynamic> get _who => {
-        'sid': SocketService().socket.id,
-        'name': _myName,
-        'seat': _mySeat,
-      };
+    'sid': SocketService().socket.id,
+    'name': _myName,
+    'seat': _mySeat,
+  };
 
   String _norm(String s) => s
       .trim()
@@ -219,9 +219,8 @@ class PsychGameOnlineState extends State<PsychGameOnline> {
   }
 
   Map<String, dynamic> _snapshot() {
-    final revealPhase = _phase == 'reveal' ||
-        _phase == 'roundEnd' ||
-        _phase == 'over';
+    final revealPhase =
+        _phase == 'reveal' || _phase == 'roundEnd' || _phase == 'over';
     return <String, dynamic>{
       'type': 'state',
       'game': _gameId,
@@ -235,11 +234,11 @@ class PsychGameOnlineState extends State<PsychGameOnline> {
       'question': _question['q'] ?? '',
       'lieSubmitted': [
         for (final s in _seats)
-          if (_lies.containsKey('$s')) s
+          if (_lies.containsKey('$s')) s,
       ],
       'voteSubmitted': [
         for (final s in _seats)
-          if (_votes.containsKey(s)) s
+          if (_votes.containsKey(s)) s,
       ],
       // Texts only: the authorship is the secret the vote rests on.
       if (_phase != 'lie' && _answers.isNotEmpty)
@@ -255,12 +254,10 @@ class PsychGameOnlineState extends State<PsychGameOnline> {
               'truth': _answers[i]['author'] == 'truth',
               'pickedBy': [
                 for (final v in _votes.entries)
-                  if (v.value == i &&
-                      v.key >= 0 &&
-                      v.key < _names.length)
-                    _names[v.key]
+                  if (v.value == i && v.key >= 0 && v.key < _names.length)
+                    _names[v.key],
               ],
-            }
+            },
         ],
       if (revealPhase) 'revealIndex': _revealIndex,
       if (_phase == 'over') 'winners': _winners(),
@@ -272,7 +269,7 @@ class PsychGameOnlineState extends State<PsychGameOnline> {
     final best = _scores.values.reduce(max);
     return [
       for (final n in _names)
-        if ((_scores[n] ?? 0) == best) n
+        if ((_scores[n] ?? 0) == best) n,
     ];
   }
 
@@ -367,7 +364,7 @@ class PsychGameOnlineState extends State<PsychGameOnline> {
           'author': a['author'] == 'truth'
               ? 'الصح'
               : _names[int.tryParse(a['author']!) ?? 0],
-        }
+        },
     ];
     final next = PsychGame.scoreRound(
       _scores,
@@ -518,8 +515,11 @@ class PsychGameOnlineState extends State<PsychGameOnline> {
   // ------------------------------------------------------------- UI
 
   TextStyle _t(double size, {Color? color, FontWeight w = FontWeight.w900}) =>
-      flatCairo(fontSize: size, fontWeight: w, color: color ?? FlatColors.ink)
-          .copyWith(fontFamilyFallback: const ['Noto Color Emoji']);
+      flatCairo(
+        fontSize: size,
+        fontWeight: w,
+        color: color ?? FlatColors.ink,
+      ).copyWith(fontFamilyFallback: const ['Noto Color Emoji']);
 
   Widget _btn(String label, VoidCallback? onTap, {Color? color, Key? key}) {
     return SizedBox(
@@ -531,7 +531,9 @@ class PsychGameOnlineState extends State<PsychGameOnline> {
           backgroundColor: color ?? FlatColors.mintDark,
           foregroundColor: Colors.white,
           padding: const EdgeInsets.symmetric(vertical: 14),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(30),
+          ),
           elevation: 0,
         ),
         child: Text(label, style: _t(16), textDirection: TextDirection.rtl),
@@ -540,12 +542,12 @@ class PsychGameOnlineState extends State<PsychGameOnline> {
   }
 
   Widget _card(Widget child, {Key? key}) => Container(
-        key: key,
-        width: double.infinity,
-        padding: const EdgeInsets.all(18),
-        decoration: FlatDecor.card(radius: 24),
-        child: child,
-      );
+    key: key,
+    width: double.infinity,
+    padding: const EdgeInsets.all(18),
+    decoration: FlatDecor.card(radius: 24),
+    child: child,
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -604,13 +606,18 @@ class PsychGameOnlineState extends State<PsychGameOnline> {
               textDirection: TextDirection.rtl,
             ),
             const SizedBox(height: 8),
-            Text('اللاعبين: ${_roster.length} (أقل حاجة ${widget.minPlayers})',
-                style: _t(13, w: FontWeight.w600),
-                textDirection: TextDirection.rtl),
+            Text(
+              'اللاعبين: ${_roster.length} (أقل حاجة ${widget.minPlayers})',
+              style: _t(13, w: FontWeight.w600),
+              textDirection: TextDirection.rtl,
+            ),
             const SizedBox(height: 18),
             if (_host)
-              _btn('ابدأ اللعبة', enough ? _startGame : null,
-                  key: const ValueKey('ps_start'))
+              _btn(
+                'ابدأ اللعبة',
+                enough ? _startGame : null,
+                key: const ValueKey('ps_start'),
+              )
             else
               Text('استنى الهوست يبدأ ⏳', style: _t(15)),
           ],
@@ -636,10 +643,12 @@ class PsychGameOnlineState extends State<PsychGameOnline> {
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(color: FlatColors.ink, width: 2),
               ),
-              child: Text('جولة ${s['round']} من ${s['rounds']}',
-                  key: const ValueKey('ps_round'),
-                  style: _t(13),
-                  textDirection: TextDirection.rtl),
+              child: Text(
+                'جولة ${s['round']} من ${s['rounds']}',
+                key: const ValueKey('ps_round'),
+                style: _t(13),
+                textDirection: TextDirection.rtl,
+              ),
             ),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
@@ -648,19 +657,23 @@ class PsychGameOnlineState extends State<PsychGameOnline> {
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(color: FlatColors.ink, width: 2),
               ),
-              child: Text(mult > 1 ? '×$mult 🔥' : '×1',
-                  key: const ValueKey('ps_mult'),
-                  style: _t(13, color: Colors.white)),
+              child: Text(
+                mult > 1 ? '×$mult 🔥' : '×1',
+                key: const ValueKey('ps_mult'),
+                style: _t(13, color: Colors.white),
+              ),
             ),
           ],
         ),
         const SizedBox(height: 8),
         _card(
-          Text(s['question']?.toString() ?? '',
-              key: const ValueKey('ps_question'),
-              textAlign: TextAlign.center,
-              style: _t(17),
-              textDirection: TextDirection.rtl),
+          Text(
+            s['question']?.toString() ?? '',
+            key: const ValueKey('ps_question'),
+            textAlign: TextAlign.center,
+            style: _t(17),
+            textDirection: TextDirection.rtl,
+          ),
         ),
       ],
     );
@@ -675,16 +688,20 @@ class PsychGameOnlineState extends State<PsychGameOnline> {
         children: [
           _header(s),
           const SizedBox(height: 10),
-          Text('$_myName، اكتب كدبتك 🤫',
-              key: const ValueKey('ps_lie_title'),
-              textAlign: TextAlign.center,
-              style: _t(18),
-              textDirection: TextDirection.rtl),
+          Text(
+            '$_myName، اكتب كدبتك 🤫',
+            key: const ValueKey('ps_lie_title'),
+            textAlign: TextAlign.center,
+            style: _t(18),
+            textDirection: TextDirection.rtl,
+          ),
           const SizedBox(height: 6),
-          Text('خليها مقنعة.. اللي يصوّت لكدبتك بيديك نقطة!',
-              textAlign: TextAlign.center,
-              style: _t(12, w: FontWeight.w600),
-              textDirection: TextDirection.rtl),
+          Text(
+            'خليها مقنعة.. اللي يصوّت لكدبتك بيديك نقطة!',
+            textAlign: TextAlign.center,
+            style: _t(12, w: FontWeight.w600),
+            textDirection: TextDirection.rtl,
+          ),
           const SizedBox(height: 10),
           if (!done) ...[
             TextField(
@@ -695,9 +712,11 @@ class PsychGameOnlineState extends State<PsychGameOnline> {
               style: _t(19, w: FontWeight.w700),
               decoration: InputDecoration(
                 hintText: 'إجابة مقنعة تضحك بيها عليهم...',
-                hintStyle: _t(15,
-                    color: FlatColors.ink.withValues(alpha: 0.4),
-                    w: FontWeight.w600),
+                hintStyle: _t(
+                  15,
+                  color: FlatColors.ink.withValues(alpha: 0.4),
+                  w: FontWeight.w600,
+                ),
                 filled: true,
                 fillColor: Colors.white,
                 border: OutlineInputBorder(
@@ -713,35 +732,44 @@ class PsychGameOnlineState extends State<PsychGameOnline> {
             ),
             if (_entryError != null) ...[
               const SizedBox(height: 6),
-              Text(_entryError!,
-                  key: const ValueKey('ps_lie_error'),
-                  textAlign: TextAlign.center,
-                  style: _t(13, color: FlatColors.mafia, w: FontWeight.w800),
-                  textDirection: TextDirection.rtl),
+              Text(
+                _entryError!,
+                key: const ValueKey('ps_lie_error'),
+                textAlign: TextAlign.center,
+                style: _t(13, color: FlatColors.mafia, w: FontWeight.w800),
+                textDirection: TextDirection.rtl,
+              ),
             ],
             const SizedBox(height: 10),
-            _btn('ثبّت الكدبة 😈', _sendLie,
-                key: const ValueKey('ps_lie_send')),
+            _btn(
+              'ثبّت الكدبة 😈',
+              _sendLie,
+              key: const ValueKey('ps_lie_send'),
+            ),
           ] else
-            Text('تمام ✅ استنى الباقي..',
-                key: const ValueKey('ps_lie_done'),
-                textAlign: TextAlign.center,
-                style: _t(15)),
+            Text(
+              'تمام ✅ استنى الباقي..',
+              key: const ValueKey('ps_lie_done'),
+              textAlign: TextAlign.center,
+              style: _t(15),
+            ),
           const SizedBox(height: 10),
           Text(
-              'كتبوا: ${(s['lieSubmitted'] as List? ?? const []).length} من ${_names0(s).length}',
-              key: const ValueKey('ps_lie_count'),
-              textAlign: TextAlign.center,
-              style: _t(13, w: FontWeight.w600),
-              textDirection: TextDirection.rtl),
+            'كتبوا: ${(s['lieSubmitted'] as List? ?? const []).length} من ${_names0(s).length}',
+            key: const ValueKey('ps_lie_count'),
+            textAlign: TextAlign.center,
+            style: _t(13, w: FontWeight.w600),
+            textDirection: TextDirection.rtl,
+          ),
         ],
       ),
     );
   }
 
   Widget _voteView(Map<String, dynamic> s) {
-    final answers =
-        (s['answers'] as List? ?? const []).map((e) => e.toString()).toList();
+    final answers = (s['answers'] as List? ?? const [])
+        .map((e) => e.toString())
+        .toList();
     final mine = _mySeat < 0 ? 0 : _mySeat;
     final done = (s['voteSubmitted'] as List? ?? const []).contains(mine);
     return Column(
@@ -749,22 +777,28 @@ class PsychGameOnlineState extends State<PsychGameOnline> {
       children: [
         _header(s),
         const SizedBox(height: 6),
-        Text('إيه الإجابة الصح؟ ✅',
-            key: const ValueKey('ps_vote_title'),
-            textAlign: TextAlign.center,
-            style: _t(18)),
+        Text(
+          'إيه الإجابة الصح؟ ✅',
+          key: const ValueKey('ps_vote_title'),
+          textAlign: TextAlign.center,
+          style: _t(18),
+        ),
         const SizedBox(height: 4),
-        Text('صوّت واحدة بس.. وكدبتك مش هتقدر تصوّتلها',
-            textAlign: TextAlign.center,
-            style: _t(12, w: FontWeight.w600),
-            textDirection: TextDirection.rtl),
+        Text(
+          'صوّت واحدة بس.. وكدبتك مش هتقدر تصوّتلها',
+          textAlign: TextAlign.center,
+          style: _t(12, w: FontWeight.w600),
+          textDirection: TextDirection.rtl,
+        ),
         if (_entryError != null) ...[
           const SizedBox(height: 6),
-          Text(_entryError!,
-              key: const ValueKey('ps_vote_error'),
-              textAlign: TextAlign.center,
-              style: _t(13, color: FlatColors.mafia, w: FontWeight.w800),
-              textDirection: TextDirection.rtl),
+          Text(
+            _entryError!,
+            key: const ValueKey('ps_vote_error'),
+            textAlign: TextAlign.center,
+            style: _t(13, color: FlatColors.mafia, w: FontWeight.w800),
+            textDirection: TextDirection.rtl,
+          ),
         ],
         const SizedBox(height: 8),
         Expanded(
@@ -804,17 +838,20 @@ class PsychGameOnlineState extends State<PsychGameOnline> {
           ),
         ),
         if (done)
-          Text('صوّتت ✅ مستنيين الباقي..',
-              key: const ValueKey('ps_vote_done'),
-              textAlign: TextAlign.center,
-              style: _t(14)),
+          Text(
+            'صوّتت ✅ مستنيين الباقي..',
+            key: const ValueKey('ps_vote_done'),
+            textAlign: TextAlign.center,
+            style: _t(14),
+          ),
       ],
     );
   }
 
   Widget _reveal(Map<String, dynamic> s) {
-    final revealed =
-        (s['revealed'] as List? ?? const []).map((e) => Map.from(e as Map)).toList();
+    final revealed = (s['revealed'] as List? ?? const [])
+        .map((e) => Map.from(e as Map))
+        .toList();
     final cur = revealed.isEmpty ? null : revealed.last;
     final isTruth = cur?['truth'] == true;
     return Column(
@@ -822,10 +859,12 @@ class PsychGameOnlineState extends State<PsychGameOnline> {
       children: [
         _header(s),
         const SizedBox(height: 8),
-        Text('الكشف! 👀',
-            key: const ValueKey('ps_reveal_title'),
-            textAlign: TextAlign.center,
-            style: _t(20)),
+        Text(
+          'الكشف! 👀',
+          key: const ValueKey('ps_reveal_title'),
+          textAlign: TextAlign.center,
+          style: _t(20),
+        ),
         const SizedBox(height: 8),
         Expanded(
           child: Center(
@@ -834,29 +873,35 @@ class PsychGameOnlineState extends State<PsychGameOnline> {
               Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(cur?['text']?.toString() ?? '',
-                      key: const ValueKey('ps_reveal_text'),
-                      textAlign: TextAlign.center,
-                      style: _t(22)),
+                  Text(
+                    cur?['text']?.toString() ?? '',
+                    key: const ValueKey('ps_reveal_text'),
+                    textAlign: TextAlign.center,
+                    style: _t(22),
+                  ),
                   const SizedBox(height: 10),
                   Text(
-                      isTruth
-                          ? '✅ دي الإجابة الصح!'
-                          : '🤥 كدبة من ${cur?['author']}',
-                      key: const ValueKey('ps_reveal_author'),
-                      textAlign: TextAlign.center,
-                      style: _t(16,
-                          color: isTruth ? FlatColors.mintDark : FlatColors.mafia),
-                      textDirection: TextDirection.rtl),
+                    isTruth
+                        ? '✅ دي الإجابة الصح!'
+                        : '🤥 كدبة من ${cur?['author']}',
+                    key: const ValueKey('ps_reveal_author'),
+                    textAlign: TextAlign.center,
+                    style: _t(
+                      16,
+                      color: isTruth ? FlatColors.mintDark : FlatColors.mafia,
+                    ),
+                    textDirection: TextDirection.rtl,
+                  ),
                   if ((cur?['pickedBy'] as List? ?? const []).isNotEmpty) ...[
                     const SizedBox(height: 8),
                     Text(
-                        isTruth
-                            ? 'لقوها: ${(cur!['pickedBy'] as List).join('، ')} ⭐'
-                            : 'اتضحك عليهم: ${(cur!['pickedBy'] as List).join('، ')} 😂',
-                        textAlign: TextAlign.center,
-                        style: _t(13, w: FontWeight.w600),
-                        textDirection: TextDirection.rtl),
+                      isTruth
+                          ? 'لقوها: ${(cur!['pickedBy'] as List).join('، ')} ⭐'
+                          : 'اتضحك عليهم: ${(cur!['pickedBy'] as List).join('، ')} 😂',
+                      textAlign: TextAlign.center,
+                      style: _t(13, w: FontWeight.w600),
+                      textDirection: TextDirection.rtl,
+                    ),
                   ],
                 ],
               ),
@@ -866,11 +911,12 @@ class PsychGameOnlineState extends State<PsychGameOnline> {
         const SizedBox(height: 8),
         if (_host)
           _btn(
-              revealed.length < ((s['answers'] as List?)?.length ?? 0)
-                  ? 'الإجابة الجاية 👉'
-                  : 'النقاط 📊',
-              _nextReveal,
-              key: const ValueKey('ps_next_reveal'))
+            revealed.length < ((s['answers'] as List?)?.length ?? 0)
+                ? 'الإجابة الجاية 👉'
+                : 'النقاط 📊',
+            _nextReveal,
+            key: const ValueKey('ps_next_reveal'),
+          )
         else
           Text('استنى الهوست ⏳', textAlign: TextAlign.center, style: _t(14)),
       ],
@@ -881,7 +927,9 @@ class PsychGameOnlineState extends State<PsychGameOnline> {
     final names = _names0(s);
     final scores = Map<String, dynamic>.from(s['scores'] as Map? ?? const {});
     final sorted = [...names]
-      ..sort((a, b) => ((scores[b] ?? 0) as int).compareTo((scores[a] ?? 0) as int));
+      ..sort(
+        (a, b) => ((scores[b] ?? 0) as int).compareTo((scores[a] ?? 0) as int),
+      );
     return _card(
       key: const ValueKey('ps_scoreboard'),
       Column(
@@ -892,16 +940,27 @@ class PsychGameOnlineState extends State<PsychGameOnline> {
               padding: const EdgeInsets.symmetric(vertical: 3),
               child: Row(
                 children: [
-                  Text('${i + 1}',
-                      style: _t(16), textDirection: TextDirection.rtl),
+                  Text(
+                    '${i + 1}',
+                    style: _t(16),
+                    textDirection: TextDirection.rtl,
+                  ),
                   const SizedBox(width: 10),
                   Expanded(
-                    child: Text(sorted[i],
-                        style: _t(15, w: FontWeight.w700),
-                        textDirection: TextDirection.rtl),
+                    child: Text(
+                      sorted[i],
+                      style: _t(15, w: FontWeight.w700),
+                      textDirection: TextDirection.rtl,
+                    ),
                   ),
-                  Text('${scores[sorted[i]] ?? 0} ⭐',
-                      style: _t(15, color: FlatColors.mintDark, w: FontWeight.w800)),
+                  Text(
+                    '${scores[sorted[i]] ?? 0} ⭐',
+                    style: _t(
+                      15,
+                      color: FlatColors.mintDark,
+                      w: FontWeight.w800,
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -916,19 +975,22 @@ class PsychGameOnlineState extends State<PsychGameOnline> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text('خلصت الجولة ${s['round']}! 📊',
-                key: const ValueKey('ps_round_end'),
-                style: _t(22)),
+            Text(
+              'خلصت الجولة ${s['round']}! 📊',
+              key: const ValueKey('ps_round_end'),
+              style: _t(22),
+            ),
             const SizedBox(height: 12),
             _scoreboard(s),
             const SizedBox(height: 14),
             if (_host)
               _btn(
-                  (s['round'] as int) + 1 == (s['rounds'] as int)
-                      ? 'الجولة الأخيرة ×3 🔥'
-                      : 'الجولة الجاية ⏭️',
-                  _nextRound,
-                  key: const ValueKey('ps_next_round'))
+                (s['round'] as int) + 1 == (s['rounds'] as int)
+                    ? 'الجولة الأخيرة ×3 🔥'
+                    : 'الجولة الجاية ⏭️',
+                _nextRound,
+                key: const ValueKey('ps_next_round'),
+              )
             else
               Text('استنى الهوست ⏳', style: _t(14)),
           ],
@@ -938,31 +1000,35 @@ class PsychGameOnlineState extends State<PsychGameOnline> {
   }
 
   Widget _over(Map<String, dynamic> s) {
-    final winners = (s['winners'] as List? ?? const []).map((e) => e.toString()).toList();
+    final winners = (s['winners'] as List? ?? const [])
+        .map((e) => e.toString())
+        .toList();
     final title = winners.isEmpty
         ? 'مفيش نتيجة!'
         : winners.length > 1
-            ? '${winners.join(' و ')} أكدب ناس فيكم! 😈'
-            : '${winners.first} أكدب واحد فيكم! 😈';
+        ? '${winners.join(' و ')} أكدب ناس فيكم! 😈'
+        : '${winners.first} أكدب واحد فيكم! 😈';
     return Center(
       child: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text('🏆', style: TextStyle(fontSize: 60))
-                .animate()
-                .scale(duration: 500.ms, curve: Curves.elasticOut),
-            Text(title,
-                key: const ValueKey('ps_over_title'),
-                textAlign: TextAlign.center,
-                style: _t(20),
-                textDirection: TextDirection.rtl),
+            const Text(
+              '🏆',
+              style: TextStyle(fontSize: 60),
+            ).animate().scale(duration: 500.ms, curve: Curves.elasticOut),
+            Text(
+              title,
+              key: const ValueKey('ps_over_title'),
+              textAlign: TextAlign.center,
+              style: _t(20),
+              textDirection: TextDirection.rtl,
+            ),
             const SizedBox(height: 12),
             _scoreboard(s),
             const SizedBox(height: 14),
             if (_host)
-              _btn('العبوا تاني!', _rematch,
-                  key: const ValueKey('ps_again')),
+              _btn('العبوا تاني!', _rematch, key: const ValueKey('ps_again')),
           ],
         ),
       ),

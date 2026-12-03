@@ -176,8 +176,7 @@ class _WordStoryGameState extends State<WordStoryGame> {
               child: Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(20),
-                decoration:
-                    FlatDecor.card(radius: 26),
+                decoration: FlatDecor.card(radius: 26),
                 child: SingleChildScrollView(
                   child: Text(
                     '$_opener ${_words.join(' ')}',
@@ -202,8 +201,10 @@ class _WordStoryGameState extends State<WordStoryGame> {
               ),
               decoration: InputDecoration(
                 hintText: 'اكتب كلمة واحدة بس..',
-                hintStyle:
-                    flatCairo(color: FlatColors.ink.withValues(alpha: 0.5), fontSize: 15),
+                hintStyle: flatCairo(
+                  color: FlatColors.ink.withValues(alpha: 0.5),
+                  fontSize: 15,
+                ),
                 errorText: _entryError,
                 errorStyle: flatCairo(fontSize: 13),
                 filled: true,
@@ -266,8 +267,7 @@ class _WordStoryGameState extends State<WordStoryGame> {
               child: Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(20),
-                decoration:
-                    FlatDecor.card(radius: 26),
+                decoration: FlatDecor.card(radius: 26),
                 child: SingleChildScrollView(
                   child: Text(
                     story,

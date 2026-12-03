@@ -18,11 +18,14 @@ class ProverbGame extends StatefulWidget {
   /// Builds the 4 options for a round: the correct ending plus 3 endings
   /// sampled from other proverbs, shuffled with [seed].
   static List<String> buildOptions(
-      List<({String start, String end})> proverbs, int index, int seed) {
+    List<({String start, String end})> proverbs,
+    int index,
+    int seed,
+  ) {
     final correct = proverbs[index].end;
     final others = [
       for (var i = 0; i < proverbs.length; i++)
-        if (i != index) proverbs[i].end
+        if (i != index) proverbs[i].end,
     ]..shuffle(Random(seed));
     return [correct, ...others.take(3)]..shuffle(Random(seed + 1));
   }
@@ -59,8 +62,6 @@ class ProverbGame extends StatefulWidget {
 }
 
 class _ProverbGameState extends State<ProverbGame> {
-
-
   final Random _rng = Random(13);
   bool _showIntro = true;
   bool _started = false;
@@ -183,7 +184,9 @@ class _ProverbGameState extends State<ProverbGame> {
                     child: Text(
                       '${p['name']}: ${p['score']}',
                       style: flatCairo(
-                          fontSize: 18, color: FlatColors.ink.withValues(alpha: 0.75)),
+                        fontSize: 18,
+                        color: FlatColors.ink.withValues(alpha: 0.75),
+                      ),
                     ),
                   ),
                 const SizedBox(height: 32),
@@ -205,8 +208,11 @@ class _ProverbGameState extends State<ProverbGame> {
     }
 
     final proverb = ProverbGame.proverbs[_proverbIndex];
-    final options =
-        ProverbGame.buildOptions(ProverbGame.proverbs, _proverbIndex, _roundsPlayed + 5);
+    final options = ProverbGame.buildOptions(
+      ProverbGame.proverbs,
+      _proverbIndex,
+      _roundsPlayed + 5,
+    );
     final roundOver = _lastWasCorrect == true || _attemptsLeft <= 0;
 
     return OfflineGameScaffold(
@@ -221,7 +227,10 @@ class _ProverbGameState extends State<ProverbGame> {
             Text(
               'الجولة ${_roundsPlayed + 1} من $_totalRounds',
               textAlign: TextAlign.center,
-              style: flatCairo(fontSize: 14, color: FlatColors.ink.withValues(alpha: 0.7)),
+              style: flatCairo(
+                fontSize: 14,
+                color: FlatColors.ink.withValues(alpha: 0.7),
+              ),
             ),
             const SizedBox(height: 8),
             Text(

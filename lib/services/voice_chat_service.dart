@@ -100,7 +100,7 @@ class VoiceChatService {
       debugPrint('WebRTC: Already initialized for this room. Returning.');
       return;
     }
-    
+
     // If room code changed, dispose first
     if (_isInitialized && _roomCode != roomCode) {
       debugPrint('WebRTC: Room code changed. Disposing previous session.');
@@ -389,7 +389,7 @@ class VoiceChatService {
     socket.on('webrtc_offer', _onWebRTCOffer);
     socket.on('webrtc_answer', _onWebRTCAnswer);
     socket.on('webrtc_ice_candidate', _onWebRTCICECandidate);
-    
+
     // V2 FALLBACK: Broad listener for generic signaling
     socket.on('signal', (data) {
       if (data['type'] == 'offer') _onWebRTCOffer(data);
@@ -575,7 +575,9 @@ class VoiceChatService {
       // (no .mp3 files at all); use the existing short click sound.
       // Deliberately bypasses AudioService/settings: this is a speaker
       // diagnostic, so it must sound even when game sounds are muted.
-      await (_testPlayer ??= AudioPlayer()).play(AssetSource('sounds/click.wav'));
+      await (_testPlayer ??= AudioPlayer()).play(
+        AssetSource('sounds/click.wav'),
+      );
     } catch (e) {
       debugPrint('WebRTC: Test beep failed: $e');
     }
@@ -644,7 +646,10 @@ class VoiceChatService {
         'targetId': remoteId,
       });
       SocketService().socket.emit('webrtc_ice_candidate', icePayload);
-      SocketService().socket.emit('signal', {...icePayload, 'type': 'candidate'});
+      SocketService().socket.emit('signal', {
+        ...icePayload,
+        'type': 'candidate',
+      });
     };
 
     // New method to handle connection state changes

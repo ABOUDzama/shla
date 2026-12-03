@@ -57,7 +57,6 @@ class SpyGame extends StatefulWidget {
 }
 
 class _SpyGameState extends State<SpyGame> {
-
   final Random _rng = Random(11);
   bool _showIntro = true;
   bool _started = false;
@@ -83,11 +82,12 @@ class _SpyGameState extends State<SpyGame> {
   }
 
   void _dealRound() {
-    _location = spyLocations[PoolDeck(
-      key: 'spy.locations',
-      size: spyLocations.length,
-      random: _rng,
-    ).next()];
+    _location =
+        spyLocations[PoolDeck(
+          key: 'spy.locations',
+          size: spyLocations.length,
+          random: _rng,
+        ).next()];
     _spyIndex = _rng.nextInt(_players.length);
     _dealIndex = 0;
     _cardRevealed = false;
@@ -96,10 +96,13 @@ class _SpyGameState extends State<SpyGame> {
 
   void _finishRound({required bool spyCaught}) {
     final scores = {
-      for (final p in _players) p['name'] as String: p['score'] as int
+      for (final p in _players) p['name'] as String: p['score'] as int,
     };
-    final next = SpyGame.scoreRound(scores,
-        spy: _players[_spyIndex]['name'] as String, spyCaught: spyCaught);
+    final next = SpyGame.scoreRound(
+      scores,
+      spy: _players[_spyIndex]['name'] as String,
+      spyCaught: spyCaught,
+    );
     setState(() {
       for (final p in _players) {
         p['score'] = next[p['name']] ?? p['score'];
@@ -174,7 +177,9 @@ class _SpyGameState extends State<SpyGame> {
                     child: Text(
                       '${p['name']}: ${p['score']}',
                       style: flatCairo(
-                          fontSize: 18, color: FlatColors.ink.withValues(alpha: 0.75)),
+                        fontSize: 18,
+                        color: FlatColors.ink.withValues(alpha: 0.75),
+                      ),
                     ),
                   ),
                 const SizedBox(height: 32),
@@ -212,7 +217,10 @@ class _SpyGameState extends State<SpyGame> {
               Text(
                 'الجولة ${_roundsPlayed + 1} من $_totalRounds',
                 textAlign: TextAlign.center,
-                style: flatCairo(fontSize: 14, color: FlatColors.ink.withValues(alpha: 0.75)),
+                style: flatCairo(
+                  fontSize: 14,
+                  color: FlatColors.ink.withValues(alpha: 0.75),
+                ),
               ),
               const SizedBox(height: 8),
               Text(
@@ -258,7 +266,9 @@ class _SpyGameState extends State<SpyGame> {
                                     : 'احفظ المكان كويس.. وفيه جاسوس بينكم ميعرفوش',
                                 textAlign: TextAlign.center,
                                 style: flatCairo(
-                                    fontSize: 14, color: FlatColors.ink.withValues(alpha: 0.7)),
+                                  fontSize: 14,
+                                  color: FlatColors.ink.withValues(alpha: 0.7),
+                                ),
                               ),
                             ],
                           ).animate().scale(duration: 300.ms)
@@ -269,7 +279,8 @@ class _SpyGameState extends State<SpyGame> {
                               const SizedBox(height: 16),
                               Padding(
                                 padding: const EdgeInsets.symmetric(
-                                    horizontal: 24),
+                                  horizontal: 24,
+                                ),
                                 child: FunkyButton(
                                   label: 'شوف كارتك',
                                   accent: FlatColors.tilePastels[0],
@@ -286,7 +297,9 @@ class _SpyGameState extends State<SpyGame> {
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: flatCairo(
-                                    fontSize: 13, color: FlatColors.ink.withValues(alpha: 0.7)),
+                                  fontSize: 13,
+                                  color: FlatColors.ink.withValues(alpha: 0.7),
+                                ),
                               ),
                             ],
                           ),
@@ -332,7 +345,10 @@ class _SpyGameState extends State<SpyGame> {
             Text(
               'سألوا بعض عن المكان.. ولما تتفقوا، صوّتوا على الجاسوس!',
               textAlign: TextAlign.center,
-              style: flatCairo(fontSize: 15, color: FlatColors.ink.withValues(alpha: 0.75)),
+              style: flatCairo(
+                fontSize: 15,
+                color: FlatColors.ink.withValues(alpha: 0.75),
+              ),
             ),
             const SizedBox(height: 20),
             Expanded(
@@ -392,7 +408,9 @@ class _SpyGameState extends State<SpyGame> {
                     : 'الجاسوس الحقيقي هو $spyName.. والمكان كان: $_location',
                 textAlign: TextAlign.center,
                 style: flatCairo(
-                    fontSize: 16, color: FlatColors.ink.withValues(alpha: 0.75)),
+                  fontSize: 16,
+                  color: FlatColors.ink.withValues(alpha: 0.75),
+                ),
               ),
               const SizedBox(height: 20),
               FunkyButton(

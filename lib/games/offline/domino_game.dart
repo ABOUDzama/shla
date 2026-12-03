@@ -156,12 +156,12 @@ class _DominoGameState extends State<DominoGame> {
               onStart: () => setState(() => _showIntro = false),
             )
           : _picking
-              ? _picker()
-              : _game.isOver
-                  ? _over()
-                  : (_game.players == 4 && _covered)
-                      ? _handover()
-                      : _board(),
+          ? _picker()
+          : _game.isOver
+          ? _over()
+          : (_game.players == 4 && _covered)
+          ? _handover()
+          : _board(),
     );
   }
 
@@ -182,18 +182,24 @@ class _DominoGameState extends State<DominoGame> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('فريق ${t + 1}',
-                        style: _t(12, w: FontWeight.w900, color: color)),
-                    Text('${_players[a - 1]} و ${_players[a + 1]}',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: _t(11)),
+                    Text(
+                      'فريق ${t + 1}',
+                      style: _t(12, w: FontWeight.w900, color: color),
+                    ),
+                    Text(
+                      '${_players[a - 1]} و ${_players[a + 1]}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: _t(11),
+                    ),
                   ],
                 ),
               ),
-              Text('${_teamScore[t]}',
-                  textDirection: TextDirection.ltr,
-                  style: _t(20, w: FontWeight.w900, color: color)),
+              Text(
+                '${_teamScore[t]}',
+                textDirection: TextDirection.ltr,
+                style: _t(20, w: FontWeight.w900, color: color),
+              ),
             ],
           ),
         ),
@@ -202,9 +208,7 @@ class _DominoGameState extends State<DominoGame> {
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 10),
-      child: Row(
-        children: [team(0), const SizedBox(width: 8), team(1)],
-      ),
+      child: Row(children: [team(0), const SizedBox(width: 8), team(1)]),
     );
   }
 
@@ -221,13 +225,18 @@ class _DominoGameState extends State<DominoGame> {
             color: color,
             borderRadius: BorderRadius.circular(22),
             border: Border(
-                bottom: BorderSide(
-                    color: HSLColor.fromColor(color)
-                        .withLightness(
-                            (HSLColor.fromColor(color).lightness - 0.18)
-                                .clamp(0.0, 1.0))
-                        .toColor(),
-                    width: 5)),
+              bottom: BorderSide(
+                color: HSLColor.fromColor(color)
+                    .withLightness(
+                      (HSLColor.fromColor(color).lightness - 0.18).clamp(
+                        0.0,
+                        1.0,
+                      ),
+                    )
+                    .toColor(),
+                width: 5,
+              ),
+            ),
           ),
           child: Row(
             children: [
@@ -237,7 +246,10 @@ class _DominoGameState extends State<DominoGame> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(title, style: _t(22, w: FontWeight.w900, color: Colors.white)),
+                    Text(
+                      title,
+                      style: _t(22, w: FontWeight.w900, color: Colors.white),
+                    ),
                     const SizedBox(height: 2),
                     Text(sub, style: _t(13, color: Colors.white)),
                   ],
@@ -256,10 +268,20 @@ class _DominoGameState extends State<DominoGame> {
           children: [
             Text('كام لاعب؟', style: _t(26, w: FontWeight.w900)),
             const SizedBox(height: 18),
-            option('٢ لاعبين', 'واحد ضد واحد، ٧ أحجار ومخزن', Icons.person,
-                const Color(0xFF35C99E), 2),
-            option('٤ لاعبين', 'فريقين، الزميل قدامك، من غير مخزن',
-                Icons.groups_rounded, const Color(0xFF6C5CE7), 4),
+            option(
+              '٢ لاعبين',
+              'واحد ضد واحد، ٧ أحجار ومخزن',
+              Icons.person,
+              const Color(0xFF35C99E),
+              2,
+            ),
+            option(
+              '٤ لاعبين',
+              'فريقين، الزميل قدامك، من غير مخزن',
+              Icons.groups_rounded,
+              const Color(0xFF6C5CE7),
+              4,
+            ),
           ],
         ),
       ),
@@ -278,14 +300,22 @@ class _DominoGameState extends State<DominoGame> {
           children: [
             _scoreRow(),
             const SizedBox(height: 22),
-            const Icon(Icons.swap_horiz_rounded, size: 56, color: FlatColors.ink),
+            const Icon(
+              Icons.swap_horiz_rounded,
+              size: 56,
+              color: FlatColors.ink,
+            ),
             const SizedBox(height: 10),
-            Text('ادّي الموبايل لـ ${_players[seat - 1]}',
-                textAlign: TextAlign.center, style: _t(22, w: FontWeight.w900)),
+            Text(
+              'ادّي الموبايل لـ ${_players[seat - 1]}',
+              textAlign: TextAlign.center,
+              style: _t(22, w: FontWeight.w900),
+            ),
             const SizedBox(height: 6),
             Text(
-                'فريق ${_game.teamOf(seat) + 1}، الزميل ${_players[_game.partnerOf(seat) - 1]}',
-                style: _t(13, color: FlatColors.ink.withValues(alpha: 0.7))),
+              'فريق ${_game.teamOf(seat) + 1}، الزميل ${_players[_game.partnerOf(seat) - 1]}',
+              style: _t(13, color: FlatColors.ink.withValues(alpha: 0.7)),
+            ),
             const SizedBox(height: 22),
             SizedBox(
               width: 240,
@@ -320,10 +350,7 @@ class _DominoGameState extends State<DominoGame> {
     return Column(
       children: [
         const SizedBox(height: 4),
-        if (_game.players == 4) ...[
-          _scoreRow(),
-          const SizedBox(height: 4),
-        ],
+        if (_game.players == 4) ...[_scoreRow(), const SizedBox(height: 4)],
         // Every other hand is a row of face-down stones at the top of the
         // table; the stones are the count, so no counter text.
         Wrap(
@@ -341,23 +368,25 @@ class _DominoGameState extends State<DominoGame> {
           ],
         ),
         const SizedBox(height: 4),
-        Text('دور ${_players[_game.turn - 1]}', style: _t(15, w: FontWeight.w900)),
+        Text(
+          'دور ${_players[_game.turn - 1]}',
+          style: _t(15, w: FontWeight.w900),
+        ),
         const SizedBox(height: 8),
         // The board is the play area: it fills the room between the header and
         // the hand, and the chain is centred in it with tiles sized to span the
         // width. Long chains scroll inside the board.
         Expanded(
           child: Container(
-            margin: const EdgeInsets.symmetric(horizontal: 10),
-            padding: const EdgeInsets.fromLTRB(10, 10, 10, 8),
+            margin: EdgeInsets.zero,
+            padding: const EdgeInsets.fromLTRB(4, 8, 4, 8),
             decoration: BoxDecoration(
               gradient: const LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                colors: [Color(0xFFF6E7CF), Color(0xFFEAD5B4)],
+                colors: [Color(0xFFC98A5E), Color(0xFFB06C45)],
               ),
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: const Color(0xFFDCC29C), width: 2),
+              borderRadius: BorderRadius.zero,
             ),
             child: Row(
               children: [
@@ -376,31 +405,54 @@ class _DominoGameState extends State<DominoGame> {
                   ),
                 Expanded(
                   child: Column(
-              children: [
-                Expanded(
-                  child: chain.isEmpty
-                      ? Center(
-                          child: Text('السلسلة فاضية، ابدأ بأي حجر',
-                              style: _t(13,
-                                  color: FlatColors.ink.withValues(alpha: 0.6))),
-                        )
-                      : Center(child: DominoChain(chain: chain))
-                ),
-                const SizedBox(height: 6),
-                // Open ends live on the board, next to the chain.
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text('الأطراف',
-                        style: _t(11,
-                            color: FlatColors.ink.withValues(alpha: 0.6))),
-                    const SizedBox(width: 6),
-                    _endChip(chain.isEmpty ? '—' : '${_game.leftEnd}'),
-                    const SizedBox(width: 4),
-                    _endChip(chain.isEmpty ? '—' : '${_game.rightEnd}'),
-                  ],
-                ),
-              ],
+                    children: [
+                      Expanded(
+                        child: chain.isEmpty
+                            ? Center(
+                                child: Text(
+                                  'السلسلة فاضية، ابدأ بأي حجر',
+                                  style: _t(
+                                    13,
+                                    color: FlatColors.ink.withValues(
+                                      alpha: 0.6,
+                                    ),
+                                  ),
+                                ),
+                              )
+                            : Center(
+                                child: DominoChain(
+                                  chain: chain,
+                                  tileWidth: 88,
+                                  onLeft: _choosing == null
+                                      ? null
+                                      : () =>
+                                            _play(_choosing!, DominoSide.left),
+                                  onRight: _choosing == null
+                                      ? null
+                                      : () =>
+                                            _play(_choosing!, DominoSide.right),
+                                ),
+                              ),
+                      ),
+                      const SizedBox(height: 6),
+                      // Open ends live on the board, next to the chain.
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            'الأطراف',
+                            style: _t(
+                              11,
+                              color: FlatColors.ink.withValues(alpha: 0.6),
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          _endChip(chain.isEmpty ? '—' : '${_game.leftEnd}'),
+                          const SizedBox(width: 4),
+                          _endChip(chain.isEmpty ? '—' : '${_game.rightEnd}'),
+                        ],
+                      ),
+                    ],
                   ),
                 ),
               ],
@@ -410,44 +462,54 @@ class _DominoGameState extends State<DominoGame> {
         // The hand sits directly under the board, inside the safe area.
         Padding(
           padding: EdgeInsets.fromLTRB(
-              10, 8, 10, 6 + MediaQuery.of(context).viewPadding.bottom),
+            10,
+            8,
+            10,
+            6 + MediaQuery.of(context).viewPadding.bottom,
+          ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text('حجر ${_players[_game.turn - 1]}',
-                  style: _t(13, w: FontWeight.w900)),
+              Text(
+                'حجر ${_players[_game.turn - 1]}',
+                style: _t(13, w: FontWeight.w900),
+              ),
               const SizedBox(height: 6),
-              LayoutBuilder(builder: (context, c) {
-                final n = hand.length;
-                const spacing = 6.0;
-                // Shrink the tiles just enough that the whole hand fits with
-                // equal spacing and nothing is sliced at the screen edge.
-                final w = n == 0
-                    ? 58.0
-                    : ((c.maxWidth - spacing * (n - 1)) / n)
-                        .floorToDouble()
-                        .clamp(34.0, 58.0);
-                return Wrap(
-                  spacing: spacing,
-                  runSpacing: spacing,
-                  alignment: WrapAlignment.center,
-                  children: [
-                    for (final tile in hand)
-                      GestureDetector(
-                        onTap: () => _tapTile(tile),
-                        child: DominoTileView(
-                          tile: tile,
-                          width: w,
-                          height: w / 2,
-                          playable: _game.canPlay(tile),
-                          selected: _choosing != null &&
-                              _choosing!.a == tile.a &&
-                              _choosing!.b == tile.b,
+              LayoutBuilder(
+                builder: (context, c) {
+                  final n = hand.length;
+                  const spacing = 6.0;
+                  // Shrink the tiles just enough that the whole hand fits with
+                  // equal spacing and nothing is sliced at the screen edge.
+                  final w = n == 0
+                      ? 72.0
+                      : ((c.maxWidth - spacing * (n - 1)) / n * 2)
+                            .floorToDouble()
+                            .clamp(56.0, 92.0);
+                  return Wrap(
+                    spacing: spacing,
+                    runSpacing: spacing,
+                    alignment: WrapAlignment.center,
+                    children: [
+                      for (final tile in hand)
+                        GestureDetector(
+                          onTap: () => _tapTile(tile),
+                          child: DominoTileView(
+                            tile: tile,
+                            width: w,
+                            height: w / 2,
+                            vertical: true,
+                            playable: _game.canPlay(tile),
+                            selected:
+                                _choosing != null &&
+                                _choosing!.a == tile.a &&
+                                _choosing!.b == tile.b,
+                          ),
                         ),
-                      ),
-                  ],
-                );
-              }),
+                    ],
+                  );
+                },
+              ),
             ],
           ),
         ),
@@ -473,18 +535,23 @@ class _DominoGameState extends State<DominoGame> {
         else if (!canPlay)
           Padding(
             padding: EdgeInsets.only(
-                bottom: 8 + MediaQuery.of(context).viewPadding.bottom),
+              bottom: 8 + MediaQuery.of(context).viewPadding.bottom,
+            ),
             child: _game.stock.isNotEmpty
                 // Nothing to play but the pile still has stones: tap the pile.
-                ? Text('دوس على الكومة اللي على الجنب',
-                    style: _t(13,
-                        color: FlatColors.ink.withValues(alpha: 0.7)))
+                ? Text(
+                    'دوس على الكومة اللي على الجنب',
+                    style: _t(13, color: FlatColors.ink.withValues(alpha: 0.7)),
+                  )
                 : TextButton(
                     onPressed: _pass,
                     style: TextButton.styleFrom(
-                        backgroundColor: FunkyColorsFor.domino),
-                    child: Text('مفيش حركة، عدّي الدور',
-                        style: _t(13, color: Colors.white)),
+                      backgroundColor: FunkyColorsFor.domino,
+                    ),
+                    child: Text(
+                      'مفيش حركة، عدّي الدور',
+                      style: _t(13, color: Colors.white),
+                    ),
                   ),
           )
         else
@@ -499,8 +566,8 @@ class _DominoGameState extends State<DominoGame> {
     final teamNames = w == null
         ? ''
         : four
-            ? '${_players[w - 1]} و ${_players[_game.partnerOf(w) - 1]}'
-            : _players[w - 1];
+        ? '${_players[w - 1]} و ${_players[_game.partnerOf(w) - 1]}'
+        : _players[w - 1];
     return Center(
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
@@ -522,15 +589,12 @@ class _DominoGameState extends State<DominoGame> {
               w == null
                   ? 'نفس النقاط في الإيد، الجولة تعادل'
                   : four
-                      ? 'فريق ${_game.winnerTeam! + 1} كسب الجولة: $teamNames (+${_game.roundPoints} نقطة)'
-                      : '${_players[w - 1]} خلّص حجره! (نقاط الخصم ${_game.pipsIn(w == 1 ? 2 : 1)})',
+                  ? 'فريق ${_game.winnerTeam! + 1} كسب الجولة: $teamNames (+${_game.roundPoints} نقطة)'
+                  : '${_players[w - 1]} خلّص حجره! (نقاط الخصم ${_game.pipsIn(w == 1 ? 2 : 1)})',
               textAlign: TextAlign.center,
               style: _t(14, color: FlatColors.ink.withValues(alpha: 0.7)),
             ),
-            if (four) ...[
-              const SizedBox(height: 10),
-              _scoreRow(),
-            ],
+            if (four) ...[const SizedBox(height: 10), _scoreRow()],
             const SizedBox(height: 20),
             SizedBox(
               width: 240,

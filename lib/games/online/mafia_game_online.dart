@@ -104,7 +104,10 @@ class MafiaGameOnlineState extends State<MafiaGameOnline> {
     s.on('game_move', _onMove);
     s.on('players_updated', _onPlayers);
     if (!_host) {
-      _askTimer = Timer.periodic(const Duration(seconds: 3), (_) => _maybeAsk());
+      _askTimer = Timer.periodic(
+        const Duration(seconds: 3),
+        (_) => _maybeAsk(),
+      );
     }
     // Repaint the countdown from the published deadline.
     _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
@@ -143,10 +146,10 @@ class MafiaGameOnlineState extends State<MafiaGameOnline> {
   }
 
   Map<String, dynamic> get _who => {
-        'sid': SocketService().socket.id,
-        'name': _myName,
-        'seat': _mySeat,
-      };
+    'sid': SocketService().socket.id,
+    'name': _myName,
+    'seat': _mySeat,
+  };
 
   void _onPlayers(dynamic data) {
     List? list;
@@ -181,7 +184,7 @@ class MafiaGameOnlineState extends State<MafiaGameOnline> {
     }
     final hits = [
       for (var i = 0; i < _names.length; i++)
-        if (_names[i] == name) i
+        if (_names[i] == name) i,
     ];
     return hits.length == 1 ? hits.first : -1;
   }
@@ -228,9 +231,9 @@ class MafiaGameOnlineState extends State<MafiaGameOnline> {
   }
 
   Map<String, dynamic> _roleFor(int seat) => {
-        'game': _gameId,
-        'role': _roles[seat],
-      };
+    'game': _gameId,
+    'role': _roles[seat],
+  };
 
   void _sendRole(int seat) {
     if (seat <= 0 || seat >= _roster.length || _phase == 'lobby') return;
@@ -266,7 +269,9 @@ class MafiaGameOnlineState extends State<MafiaGameOnline> {
       'acted': _acted.toList()..sort(),
       'voted': _votes.keys.toList()..sort(),
       'scores': _scores,
-      if ((_phase == 'dawn' || _phase == 'vote' || _phase == 'eliminated' ||
+      if ((_phase == 'dawn' ||
+              _phase == 'vote' ||
+              _phase == 'eliminated' ||
               _phase == 'over') &&
           _nightVictim != null)
         'night': {'victim': _nightVictim, 'saved': _victimSaved},
@@ -342,7 +347,9 @@ class MafiaGameOnlineState extends State<MafiaGameOnline> {
     }
     if (role == MafiaGame.detective) {
       if (target == seat) return;
-      final res = _roles[target] == MafiaGame.mafia ? 'مافيا 🔫' : 'مش مافيا 😶';
+      final res = _roles[target] == MafiaGame.mafia
+          ? 'مافيا 🔫'
+          : 'مش مافيا 😶';
       _invest[seat] = res;
       final id = (_roster[seat] as Map)['id'];
       if (id is String) {
@@ -408,17 +415,22 @@ class MafiaGameOnlineState extends State<MafiaGameOnline> {
     _publish();
   }
 
-  Map<String, String> get _rolesBySeat =>
-      {for (var i = 0; i < _names.length; i++) '$i': _roles[i]};
+  Map<String, String> get _rolesBySeat => {
+    for (var i = 0; i < _names.length; i++) '$i': _roles[i],
+  };
 
   Set<String> get _aliveKeys => {for (final i in _alive) '$i'};
 
-  Map<String, int> get _scoresBySeat =>
-      {for (var i = 0; i < _names.length; i++) '$i': _scores[i]};
+  Map<String, int> get _scoresBySeat => {
+    for (var i = 0; i < _names.length; i++) '$i': _scores[i],
+  };
 
   void _applyWin() {
-    final next =
-        MafiaGame.scoreWin(_scoresBySeat, _rolesBySeat, winnerSide: _winnerSide!);
+    final next = MafiaGame.scoreWin(
+      _scoresBySeat,
+      _rolesBySeat,
+      winnerSide: _winnerSide!,
+    );
     _scores = [for (var i = 0; i < _names.length; i++) next['$i'] ?? 0];
     AudioService.playWinVoice();
   }
@@ -562,10 +574,9 @@ class MafiaGameOnlineState extends State<MafiaGameOnline> {
         break;
       case 'role':
         if (!_host) {
-          setState(() => _role = {
-                'game': m['game'],
-                'role': m['role']?.toString(),
-              });
+          setState(
+            () => _role = {'game': m['game'], 'role': m['role']?.toString()},
+          );
         }
         break;
       case 'invest':
@@ -648,10 +659,7 @@ class MafiaGameOnlineState extends State<MafiaGameOnline> {
     if (_host) {
       if (_ready.add(seat)) _publish();
     } else {
-      SocketService().sendGameMove(widget.roomCode, {
-        'type': 'ready',
-        ..._who,
-      });
+      SocketService().sendGameMove(widget.roomCode, {'type': 'ready', ..._who});
     }
   }
 
@@ -708,8 +716,11 @@ class MafiaGameOnlineState extends State<MafiaGameOnline> {
   // ------------------------------------------------------------- UI
 
   TextStyle _t(double size, {Color? color, FontWeight w = FontWeight.w900}) =>
-      flatCairo(fontSize: size, fontWeight: w, color: color ?? FlatColors.ink)
-          .copyWith(fontFamilyFallback: const ['Noto Color Emoji']);
+      flatCairo(
+        fontSize: size,
+        fontWeight: w,
+        color: color ?? FlatColors.ink,
+      ).copyWith(fontFamilyFallback: const ['Noto Color Emoji']);
 
   Widget _btn(String label, VoidCallback? onTap, {Color? color, Key? key}) {
     return SizedBox(
@@ -721,7 +732,9 @@ class MafiaGameOnlineState extends State<MafiaGameOnline> {
           backgroundColor: color ?? FlatColors.tilePastels[2],
           foregroundColor: FlatColors.ink,
           padding: const EdgeInsets.symmetric(vertical: 14),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(30),
+          ),
           elevation: 0,
         ),
         child: Text(label, style: _t(16), textDirection: TextDirection.rtl),
@@ -730,12 +743,12 @@ class MafiaGameOnlineState extends State<MafiaGameOnline> {
   }
 
   Widget _card(Widget child, {Key? key}) => Container(
-        key: key,
-        width: double.infinity,
-        padding: const EdgeInsets.all(20),
-        decoration: FlatDecor.card(radius: 26),
-        child: child,
-      );
+    key: key,
+    width: double.infinity,
+    padding: const EdgeInsets.all(20),
+    decoration: FlatDecor.card(radius: 26),
+    child: child,
+  );
 
   String _roleLabel(String role) {
     switch (role) {
@@ -822,13 +835,18 @@ class MafiaGameOnlineState extends State<MafiaGameOnline> {
               textDirection: TextDirection.rtl,
             ),
             const SizedBox(height: 8),
-            Text('اللاعبين: ${_roster.length} (أقل حاجة ${widget.minPlayers})',
-                style: _t(13, w: FontWeight.w600),
-                textDirection: TextDirection.rtl),
+            Text(
+              'اللاعبين: ${_roster.length} (أقل حاجة ${widget.minPlayers})',
+              style: _t(13, w: FontWeight.w600),
+              textDirection: TextDirection.rtl,
+            ),
             const SizedBox(height: 20),
             if (_host)
-              _btn('ابدأ اللعبة', enough ? _startGame : null,
-                  key: const ValueKey('mafia_start'))
+              _btn(
+                'ابدأ اللعبة',
+                enough ? _startGame : null,
+                key: const ValueKey('mafia_start'),
+              )
             else
               Text('استنى الهوست يبدأ ⏳', style: _t(15)),
           ],
@@ -860,80 +878,110 @@ class MafiaGameOnlineState extends State<MafiaGameOnline> {
         Text('توزيع الأدوار 🤫', textAlign: TextAlign.center, style: _t(20)),
         const SizedBox(height: 12),
         Expanded(
-          child: _card(Center(
-            child: !ready
-                ? Text('بيجيلك دورك.. ⏳', style: _t(18))
-                : _peek
-                    ? Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text(names.isEmpty ? '' : names[seat],
-                              textAlign: TextAlign.center,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: _t(18,
-                                  color: FlatColors.ink.withValues(alpha: 0.75),
-                                  w: FontWeight.w600)),
-                          const SizedBox(height: 14),
-                          Text(_roleEmoji(myRole ?? ''),
-                              style: const TextStyle(fontSize: 52)),
-                          const SizedBox(height: 8),
-                          Text(
-                            _roleLabel(myRole ?? ''),
-                            key: const ValueKey('mafia_card'),
-                            textAlign: TextAlign.center,
-                            style: _t(28),
+          child: _card(
+            Center(
+              child: !ready
+                  ? Text('بيجيلك دورك.. ⏳', style: _t(18))
+                  : _peek
+                  ? Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(
+                          names.isEmpty ? '' : names[seat],
+                          textAlign: TextAlign.center,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: _t(
+                            18,
+                            color: FlatColors.ink.withValues(alpha: 0.75),
+                            w: FontWeight.w600,
                           ),
-                          const SizedBox(height: 10),
-                          Text('افتكر دورك كويس.. ومتوريهوش لحد!',
-                              textAlign: TextAlign.center,
-                              style: _t(13,
-                                  color: FlatColors.ink.withValues(alpha: 0.7),
-                                  w: FontWeight.w600),
-                              textDirection: TextDirection.rtl),
-                          const SizedBox(height: 10),
-                          TextButton(
-                            key: const ValueKey('mafia_hide'),
-                            onPressed: () => setState(() => _peek = false),
-                            child: Text('خبّي الكارت', style: _t(14)),
+                        ),
+                        const SizedBox(height: 14),
+                        Text(
+                          _roleEmoji(myRole ?? ''),
+                          style: const TextStyle(fontSize: 52),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          _roleLabel(myRole ?? ''),
+                          key: const ValueKey('mafia_card'),
+                          textAlign: TextAlign.center,
+                          style: _t(28),
+                        ),
+                        const SizedBox(height: 10),
+                        Text(
+                          'افتكر دورك كويس.. ومتوريهوش لحد!',
+                          textAlign: TextAlign.center,
+                          style: _t(
+                            13,
+                            color: FlatColors.ink.withValues(alpha: 0.7),
+                            w: FontWeight.w600,
                           ),
-                        ],
-                      )
-                    : Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          const Text('🤫', style: TextStyle(fontSize: 52)),
-                          const SizedBox(height: 12),
-                          _btn('شوف دورك يا ${names.isEmpty ? '' : names[seat]}',
-                              () {
+                          textDirection: TextDirection.rtl,
+                        ),
+                        const SizedBox(height: 10),
+                        TextButton(
+                          key: const ValueKey('mafia_hide'),
+                          onPressed: () => setState(() => _peek = false),
+                          child: Text('خبّي الكارت', style: _t(14)),
+                        ),
+                      ],
+                    )
+                  : Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Text('🤫', style: TextStyle(fontSize: 52)),
+                        const SizedBox(height: 12),
+                        _btn(
+                          'شوف دورك يا ${names.isEmpty ? '' : names[seat]}',
+                          () {
                             AudioService.playClick();
                             setState(() => _peek = true);
                           },
-                              key: const ValueKey('mafia_peek'),
-                              color: FlatColors.tilePastels[0]),
-                          const SizedBox(height: 8),
-                          Text('بس إنت اللي يشوف!',
-                              style: _t(13,
-                                  color: FlatColors.ink.withValues(alpha: 0.7),
-                                  w: FontWeight.w600)),
-                        ],
-                      ),
-          )),
+                          key: const ValueKey('mafia_peek'),
+                          color: FlatColors.tilePastels[0],
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          'بس إنت اللي يشوف!',
+                          style: _t(
+                            13,
+                            color: FlatColors.ink.withValues(alpha: 0.7),
+                            w: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
+            ),
+          ),
         ),
         const SizedBox(height: 12),
-        Text('$readyCount من ${_seats(s, 'alive').length} شافوا دورهم',
-            textAlign: TextAlign.center,
-            style: _t(13,
-                color: FlatColors.ink.withValues(alpha: 0.7), w: FontWeight.w600),
-            textDirection: TextDirection.rtl),
+        Text(
+          '$readyCount من ${_seats(s, 'alive').length} شافوا دورهم',
+          textAlign: TextAlign.center,
+          style: _t(
+            13,
+            color: FlatColors.ink.withValues(alpha: 0.7),
+            w: FontWeight.w600,
+          ),
+          textDirection: TextDirection.rtl,
+        ),
         const SizedBox(height: 8),
         if (!done && ready)
-          _btn('فهمت ✅', _sendReady,
-              key: const ValueKey('mafia_ready'), color: FlatColors.tilePastels[2])
+          _btn(
+            'فهمت ✅',
+            _sendReady,
+            key: const ValueKey('mafia_ready'),
+            color: FlatColors.tilePastels[2],
+          )
         else if (_host)
-          _btn('ابدأ الليل 🌙', _startNight,
-              key: const ValueKey('mafia_night_start'),
-              color: FlatColors.tilePastels[2])
+          _btn(
+            'ابدأ الليل 🌙',
+            _startNight,
+            key: const ValueKey('mafia_night_start'),
+            color: FlatColors.tilePastels[2],
+          )
         else
           Text('استنى الهوست يبدأ الليل ⏳', style: _t(14)),
       ],
@@ -955,13 +1003,18 @@ class MafiaGameOnlineState extends State<MafiaGameOnline> {
       return Column(
         children: [
           Expanded(
-            child:
-                _spectator('إنت بره اللعب 👻', 'اتفرج على الباقي وهم بيلعبوا'),
+            child: _spectator(
+              'إنت بره اللعب 👻',
+              'اتفرج على الباقي وهم بيلعبوا',
+            ),
           ),
           if (_host)
-            _btn('خلص الليل', _hostResolveNight,
-                key: const ValueKey('mafia_night_force'),
-                color: FlatColors.tilePastels[3]),
+            _btn(
+              'خلص الليل',
+              _hostResolveNight,
+              key: const ValueKey('mafia_night_force'),
+              color: FlatColors.tilePastels[3],
+            ),
         ],
       );
     }
@@ -971,20 +1024,32 @@ class MafiaGameOnlineState extends State<MafiaGameOnline> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text('الليل ${s['day']} 🌙',
-                  style: _t(14, color: FlatColors.ink.withValues(alpha: 0.7),
-                      w: FontWeight.w600)),
+              Text(
+                'الليل ${s['day']} 🌙',
+                style: _t(
+                  14,
+                  color: FlatColors.ink.withValues(alpha: 0.7),
+                  w: FontWeight.w600,
+                ),
+              ),
               const SizedBox(height: 16),
-              _card(Center(
-                child: Text(_investResult!,
+              _card(
+                Center(
+                  child: Text(
+                    _investResult!,
                     key: const ValueKey('mafia_invest'),
                     textAlign: TextAlign.center,
-                    style: _t(34)),
-              )),
+                    style: _t(34),
+                  ),
+                ),
+              ),
               const SizedBox(height: 18),
-              _btn('تمام', _sendNightDone,
-                  key: const ValueKey('mafia_act_done'),
-                  color: FlatColors.tilePastels[2]),
+              _btn(
+                'تمام',
+                _sendNightDone,
+                key: const ValueKey('mafia_act_done'),
+                color: FlatColors.tilePastels[2],
+              ),
             ],
           ),
         ),
@@ -995,15 +1060,19 @@ class MafiaGameOnlineState extends State<MafiaGameOnline> {
         children: [
           Expanded(
             child: _spectator(
-                'تمام 🌙',
-                _myTarget != null && _myTarget! < names.length
-                    ? 'اخترت ${names[_myTarget!]}.. مستنيين الباقي'
-                    : 'مستنيين باقي اللاعبين يخلصوا الليل'),
+              'تمام 🌙',
+              _myTarget != null && _myTarget! < names.length
+                  ? 'اخترت ${names[_myTarget!]}.. مستنيين الباقي'
+                  : 'مستنيين باقي اللاعبين يخلصوا الليل',
+            ),
           ),
           if (_host)
-            _btn('خلص الليل', _hostResolveNight,
-                key: const ValueKey('mafia_night_force'),
-                color: FlatColors.tilePastels[3]),
+            _btn(
+              'خلص الليل',
+              _hostResolveNight,
+              key: const ValueKey('mafia_night_force'),
+              color: FlatColors.tilePastels[3],
+            ),
         ],
       );
     }
@@ -1019,22 +1088,32 @@ class MafiaGameOnlineState extends State<MafiaGameOnline> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text('الليل ${s['day']} 🌙',
-            textAlign: TextAlign.center,
-            style: _t(14, color: FlatColors.ink.withValues(alpha: 0.7),
-                w: FontWeight.w600)),
+        Text(
+          'الليل ${s['day']} 🌙',
+          textAlign: TextAlign.center,
+          style: _t(
+            14,
+            color: FlatColors.ink.withValues(alpha: 0.7),
+            w: FontWeight.w600,
+          ),
+        ),
         const SizedBox(height: 8),
-        Text(prompt,
-            key: const ValueKey('mafia_night_prompt'),
-            textAlign: TextAlign.center,
-            style: _t(20)),
+        Text(
+          prompt,
+          key: const ValueKey('mafia_night_prompt'),
+          textAlign: TextAlign.center,
+          style: _t(20),
+        ),
         const SizedBox(height: 14),
         if (role == null || role == MafiaGame.villager)
           Expanded(
             child: Center(
-              child: _btn('تمام', () => _sendNight(null),
-                  key: const ValueKey('mafia_act_done'),
-                  color: FlatColors.tilePastels[0]),
+              child: _btn(
+                'تمام',
+                () => _sendNight(null),
+                key: const ValueKey('mafia_act_done'),
+                color: FlatColors.tilePastels[0],
+              ),
             ),
           )
         else
@@ -1048,15 +1127,19 @@ class MafiaGameOnlineState extends State<MafiaGameOnline> {
                   key: ValueKey('mafia_target_$i'),
                   onTap: () => _sendNight(i),
                   child: Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 20,
+                      vertical: 16,
+                    ),
                     decoration: FlatDecor.card(radius: 20),
-                    child: Text(names[i],
-                        textAlign: TextAlign.center,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: _t(18),
-                        textDirection: TextDirection.rtl),
+                    child: Text(
+                      names[i],
+                      textAlign: TextAlign.center,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: _t(18),
+                      textDirection: TextDirection.rtl,
+                    ),
                   ),
                 );
               },
@@ -1064,37 +1147,43 @@ class MafiaGameOnlineState extends State<MafiaGameOnline> {
           ),
         if (_host) ...[
           const SizedBox(height: 8),
-          _btn('خلص الليل', _hostResolveNight,
-              key: const ValueKey('mafia_night_force'),
-              color: FlatColors.tilePastels[3]),
+          _btn(
+            'خلص الليل',
+            _hostResolveNight,
+            key: const ValueKey('mafia_night_force'),
+            color: FlatColors.tilePastels[3],
+          ),
         ],
       ],
     );
   }
 
   Widget _spectator(String title, String sub) => Center(
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(title, key: const ValueKey('mafia_wait'), style: _t(24)),
-              const SizedBox(height: 10),
-              Text(sub,
-                  textAlign: TextAlign.center,
-                  style: _t(14,
-                      color: FlatColors.ink.withValues(alpha: 0.7),
-                      w: FontWeight.w600),
-                  textDirection: TextDirection.rtl),
-            ],
+    child: SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(title, key: const ValueKey('mafia_wait'), style: _t(24)),
+          const SizedBox(height: 10),
+          Text(
+            sub,
+            textAlign: TextAlign.center,
+            style: _t(
+              14,
+              color: FlatColors.ink.withValues(alpha: 0.7),
+              w: FontWeight.w600,
+            ),
+            textDirection: TextDirection.rtl,
           ),
-        ),
-      );
+        ],
+      ),
+    ),
+  );
 
   String _clock(Map<String, dynamic> s) {
     final ends = s['endsAt'];
     if (ends is! int || ends == 0) return '';
-    final left =
-        ((ends - DateTime.now().millisecondsSinceEpoch) / 1000).ceil();
+    final left = ((ends - DateTime.now().millisecondsSinceEpoch) / 1000).ceil();
     return left <= 0 ? '0' : '$left';
   }
 
@@ -1106,31 +1195,44 @@ class MafiaGameOnlineState extends State<MafiaGameOnline> {
     final text = victim == null
         ? 'الليلة دي عدّت بسلام 😴'
         : saved
-            ? 'المافيا حاولت تاخد ${names[victim as int]} بس الدكتور أنقذه! 🩺'
-            : 'المافيا أخدت ${names[victim as int]} 💀';
+        ? 'المافيا حاولت تاخد ${names[victim as int]} بس الدكتور أنقذه! 🩺'
+        : 'المافيا أخدت ${names[victim as int]} 💀';
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text('الصبح ${s['day']} ☀',
-            textAlign: TextAlign.center,
-            style: _t(14, color: FlatColors.ink.withValues(alpha: 0.7),
-                w: FontWeight.w600)),
+        Text(
+          'الصبح ${s['day']} ☀',
+          textAlign: TextAlign.center,
+          style: _t(
+            14,
+            color: FlatColors.ink.withValues(alpha: 0.7),
+            w: FontWeight.w600,
+          ),
+        ),
         const SizedBox(height: 14),
         Expanded(
-          child: _card(Center(
-            child: Text(text,
+          child: _card(
+            Center(
+              child: Text(
+                text,
                 key: const ValueKey('mafia_dawn'),
                 textAlign: TextAlign.center,
-                style: _t(24)),
-          )),
+                style: _t(24),
+              ),
+            ),
+          ),
         ),
         const SizedBox(height: 12),
-        Text('اتناقشوا.. وبعدين صوّتوا تشيلوا أكتر واحد مشكوك فيه',
-            textAlign: TextAlign.center,
-            style: _t(14,
-                color: FlatColors.ink.withValues(alpha: 0.75),
-                w: FontWeight.w600),
-            textDirection: TextDirection.rtl),
+        Text(
+          'اتناقشوا.. وبعدين صوّتوا تشيلوا أكتر واحد مشكوك فيه',
+          textAlign: TextAlign.center,
+          style: _t(
+            14,
+            color: FlatColors.ink.withValues(alpha: 0.75),
+            w: FontWeight.w600,
+          ),
+          textDirection: TextDirection.rtl,
+        ),
         const SizedBox(height: 10),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -1138,22 +1240,32 @@ class MafiaGameOnlineState extends State<MafiaGameOnline> {
             color: FlatColors.tilePastels[4],
             borderRadius: BorderRadius.circular(20),
           ),
-          child: Text('⏱️ وقت المناقشة: ${_clock(s)}',
-              key: const ValueKey('mafia_discuss_timer'),
-              textAlign: TextAlign.center,
-              style: _t(16)),
+          child: Text(
+            '⏱️ وقت المناقشة: ${_clock(s)}',
+            key: const ValueKey('mafia_discuss_timer'),
+            textAlign: TextAlign.center,
+            style: _t(16),
+          ),
         ),
         const SizedBox(height: 12),
         if (_host)
-          _btn('ابدأ التصويت ⚖️', _startVotePhase,
-              key: const ValueKey('mafia_start_vote'),
-              color: FlatColors.tilePastels[4])
+          _btn(
+            'ابدأ التصويت ⚖️',
+            _startVotePhase,
+            key: const ValueKey('mafia_start_vote'),
+            color: FlatColors.tilePastels[4],
+          )
         else
-          Text('الهوست هيبدأ التصويت لما الوقت يخلص',
-              textAlign: TextAlign.center,
-              style: _t(13, color: FlatColors.ink.withValues(alpha: 0.7),
-                  w: FontWeight.w600),
-              textDirection: TextDirection.rtl),
+          Text(
+            'الهوست هيبدأ التصويت لما الوقت يخلص',
+            textAlign: TextAlign.center,
+            style: _t(
+              13,
+              color: FlatColors.ink.withValues(alpha: 0.7),
+              w: FontWeight.w600,
+            ),
+            textDirection: TextDirection.rtl,
+          ),
       ],
     );
   }
@@ -1170,21 +1282,33 @@ class MafiaGameOnlineState extends State<MafiaGameOnline> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text('التصويت ⚖️',
-            textAlign: TextAlign.center,
-            style: _t(14, color: FlatColors.ink.withValues(alpha: 0.7),
-                w: FontWeight.w600)),
+        Text(
+          'التصويت ⚖️',
+          textAlign: TextAlign.center,
+          style: _t(
+            14,
+            color: FlatColors.ink.withValues(alpha: 0.7),
+            w: FontWeight.w600,
+          ),
+        ),
         const SizedBox(height: 4),
-        Text('يا ${names[seat]}، مين أكتر واحد مشكوك فيه؟',
-            textAlign: TextAlign.center, style: _t(20)),
+        Text(
+          'يا ${names[seat]}، مين أكتر واحد مشكوك فيه؟',
+          textAlign: TextAlign.center,
+          style: _t(20),
+        ),
         const SizedBox(height: 6),
-        Text('⏱️ باقي ${_clock(s)} ث للتصويت',
-            key: const ValueKey('mafia_vote_timer'),
-            textAlign: TextAlign.center,
-            style: _t(15,
-                color: FlatColors.ink.withValues(alpha: 0.75),
-                w: FontWeight.bold),
-            textDirection: TextDirection.rtl),
+        Text(
+          '⏱️ باقي ${_clock(s)} ث للتصويت',
+          key: const ValueKey('mafia_vote_timer'),
+          textAlign: TextAlign.center,
+          style: _t(
+            15,
+            color: FlatColors.ink.withValues(alpha: 0.75),
+            w: FontWeight.bold,
+          ),
+          textDirection: TextDirection.rtl,
+        ),
         const SizedBox(height: 12),
         Expanded(
           child: mine != null
@@ -1194,14 +1318,21 @@ class MafiaGameOnlineState extends State<MafiaGameOnline> {
                     children: [
                       const Text('✅', style: TextStyle(fontSize: 48)),
                       const SizedBox(height: 10),
-                      Text('صوتك اتسجل',
-                          key: const ValueKey('mafia_voted'), style: _t(20)),
+                      Text(
+                        'صوتك اتسجل',
+                        key: const ValueKey('mafia_voted'),
+                        style: _t(20),
+                      ),
                       const SizedBox(height: 8),
-                      Text('${voted.length} من ${alive.length} صوّتوا',
-                          style: _t(14,
-                              color: FlatColors.ink.withValues(alpha: 0.7),
-                              w: FontWeight.w600),
-                          textDirection: TextDirection.rtl),
+                      Text(
+                        '${voted.length} من ${alive.length} صوّتوا',
+                        style: _t(
+                          14,
+                          color: FlatColors.ink.withValues(alpha: 0.7),
+                          w: FontWeight.w600,
+                        ),
+                        textDirection: TextDirection.rtl,
+                      ),
                     ],
                   ),
                 )
@@ -1215,14 +1346,18 @@ class MafiaGameOnlineState extends State<MafiaGameOnline> {
                       onTap: () => _sendVote(i),
                       child: Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 20, vertical: 16),
+                          horizontal: 20,
+                          vertical: 16,
+                        ),
                         decoration: FlatDecor.card(radius: 20),
-                        child: Text(names[i],
-                            textAlign: TextAlign.center,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: _t(18),
-                            textDirection: TextDirection.rtl),
+                        child: Text(
+                          names[i],
+                          textAlign: TextAlign.center,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: _t(18),
+                          textDirection: TextDirection.rtl,
+                        ),
                       ),
                     );
                   },
@@ -1241,27 +1376,39 @@ class MafiaGameOnlineState extends State<MafiaGameOnline> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text('المجموعة قررت! ⚖️',
-                style: _t(16, color: FlatColors.ink.withValues(alpha: 0.75),
-                    w: FontWeight.w600)),
+            Text(
+              'المجموعة قررت! ⚖️',
+              style: _t(
+                16,
+                color: FlatColors.ink.withValues(alpha: 0.75),
+                w: FontWeight.w600,
+              ),
+            ),
             const SizedBox(height: 12),
-            Text(names[seat],
-                key: const ValueKey('mafia_elim_name'),
-                textAlign: TextAlign.center,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: _t(34)),
+            Text(
+              names[seat],
+              key: const ValueKey('mafia_elim_name'),
+              textAlign: TextAlign.center,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: _t(34),
+            ),
             const SizedBox(height: 8),
-            Text('كان ${_roleLabel(role)}',
-                key: const ValueKey('mafia_elim_role'),
-                textAlign: TextAlign.center,
-                style: _t(20, w: FontWeight.bold),
-                textDirection: TextDirection.rtl),
+            Text(
+              'كان ${_roleLabel(role)}',
+              key: const ValueKey('mafia_elim_role'),
+              textAlign: TextAlign.center,
+              style: _t(20, w: FontWeight.bold),
+              textDirection: TextDirection.rtl,
+            ),
             const SizedBox(height: 28),
             if (_host)
-              _btn('كمّلوا', _continueAfterElimination,
-                  key: const ValueKey('mafia_next'),
-                  color: FlatColors.tilePastels[4])
+              _btn(
+                'كمّلوا',
+                _continueAfterElimination,
+                key: const ValueKey('mafia_next'),
+                color: FlatColors.tilePastels[4],
+              )
             else
               Text('استنى الهوست ⏳', style: _t(14)),
           ],
@@ -1273,9 +1420,12 @@ class MafiaGameOnlineState extends State<MafiaGameOnline> {
   Widget _over(Map<String, dynamic> s) {
     final names = _names0(s);
     final scores = (s['scores'] as List).cast<int>();
-    final roles = ((s['roles'] as List?) ?? const []).map((e) => e.toString()).toList();
-    final title =
-        s['winnerSide'] == 'village' ? 'المدنيون كسبوا! 🎉' : 'المافيا كسبت! 🔫';
+    final roles = ((s['roles'] as List?) ?? const [])
+        .map((e) => e.toString())
+        .toList();
+    final title = s['winnerSide'] == 'village'
+        ? 'المدنيون كسبوا! 🎉'
+        : 'المافيا كسبت! 🔫';
     final order = [for (var i = 0; i < names.length; i++) i]
       ..sort((a, b) => scores[b].compareTo(scores[a]));
     return Center(
@@ -1283,27 +1433,35 @@ class MafiaGameOnlineState extends State<MafiaGameOnline> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(title,
-                key: const ValueKey('mafia_over_title'),
-                textAlign: TextAlign.center,
-                style: _t(26)),
+            Text(
+              title,
+              key: const ValueKey('mafia_over_title'),
+              textAlign: TextAlign.center,
+              style: _t(26),
+            ),
             const SizedBox(height: 18),
             for (final i in order)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 4),
                 child: Text(
-                    '${names[i]} (${roles.length > i ? _roleLabel(roles[i]) : ''}): ${scores[i]}',
-                    textAlign: TextAlign.center,
-                    style: _t(16,
-                        color: FlatColors.ink.withValues(alpha: 0.8),
-                        w: FontWeight.w600),
-                    textDirection: TextDirection.rtl),
+                  '${names[i]} (${roles.length > i ? _roleLabel(roles[i]) : ''}): ${scores[i]}',
+                  textAlign: TextAlign.center,
+                  style: _t(
+                    16,
+                    color: FlatColors.ink.withValues(alpha: 0.8),
+                    w: FontWeight.w600,
+                  ),
+                  textDirection: TextDirection.rtl,
+                ),
               ),
             const SizedBox(height: 24),
             if (_host)
-              _btn('العب تاني', _rematch,
-                  key: const ValueKey('mafia_again'),
-                  color: FlatColors.tilePastels[2]),
+              _btn(
+                'العب تاني',
+                _rematch,
+                key: const ValueKey('mafia_again'),
+                color: FlatColors.tilePastels[2],
+              ),
           ],
         ),
       ),

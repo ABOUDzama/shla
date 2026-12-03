@@ -263,7 +263,6 @@ class _OppositeDayOnlineState extends State<OppositeDayOnline>
             fontSize: 40,
             fontWeight: FontWeight.bold,
             color: FlatColors.ink,
-
           ),
         ),
         const SizedBox(height: 10),
@@ -347,10 +346,7 @@ class _OppositeDayOnlineState extends State<OppositeDayOnline>
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(
-                      Icons.skip_next_rounded,
-                      color: Colors.white,
-                    ),
+                    const Icon(Icons.skip_next_rounded, color: Colors.white),
                     const SizedBox(width: 10),
                     Text(
                       'اللاعب التالي ➡️',
@@ -404,7 +400,9 @@ class _OppositeDayOnlineState extends State<OppositeDayOnline>
                   style: flatCairo(
                     fontSize: 60,
                     fontWeight: FontWeight.bold,
-                    color: _secondsLeft <= 2 ? Colors.redAccent : FlatColors.ink,
+                    color: _secondsLeft <= 2
+                        ? Colors.redAccent
+                        : FlatColors.ink,
                   ),
                 ),
               ),

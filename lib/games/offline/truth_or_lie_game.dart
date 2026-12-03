@@ -26,8 +26,9 @@ class TruthOrLieGame extends StatefulWidget {
 }
 
 class _TruthOrLieGameState extends State<TruthOrLieGame> {
-  late final Random _rng =
-      widget.randomSeed != null ? Random(widget.randomSeed!) : Random();
+  late final Random _rng = widget.randomSeed != null
+      ? Random(widget.randomSeed!)
+      : Random();
   int _currentIndex = 0;
   bool _showExplanation = false;
   bool? _isCorrect;
@@ -114,12 +115,15 @@ class _TruthOrLieGameState extends State<TruthOrLieGame> {
       List<Map<String, dynamic>> parsed = [];
       for (var item in rawData['items']) {
         if (item is Map) {
-          final statement = (item['statement'] ?? item['text'])?.toString() ?? '';
+          final statement =
+              (item['statement'] ?? item['text'])?.toString() ?? '';
           if (statement.isNotEmpty) {
             parsed.add({
               'statement': statement,
               'isTrue': item['isTrue'] ?? true,
-              'explanation': (item['explanation'] ?? item['exp'])?.toString() ?? 'هذه هي الإجابة الصحيحة.',
+              'explanation':
+                  (item['explanation'] ?? item['exp'])?.toString() ??
+                  'هذه هي الإجابة الصحيحة.',
               'icon': item['icon']?.toString() ?? '💡',
             });
           }
@@ -319,10 +323,7 @@ class _TruthOrLieGameState extends State<TruthOrLieGame> {
                   icon: const Icon(Icons.people_alt, size: 28),
                   label: Text(
                     'اختار شلتك وابدأ!',
-                    style: flatCairo(
-                      fontSize: 22,
-                      fontWeight: FontWeight.w900,
-                    ),
+                    style: flatCairo(fontSize: 22, fontWeight: FontWeight.w900),
                   ),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.white,
@@ -346,9 +347,7 @@ class _TruthOrLieGameState extends State<TruthOrLieGame> {
 
     if (_matchOver) {
       final sorted = List<Map<String, dynamic>>.from(_players)
-        ..sort(
-          (a, b) => (b['score'] as int).compareTo(a['score'] as int),
-        );
+        ..sort((a, b) => (b['score'] as int).compareTo(a['score'] as int));
       final bestScore = sorted.isEmpty ? 0 : sorted.first['score'] as int;
       final topNames = [
         for (final p in sorted)
@@ -424,10 +423,7 @@ class _TruthOrLieGameState extends State<TruthOrLieGame> {
                   icon: const Icon(Icons.refresh_rounded),
                   label: Text(
                     'العب تاني',
-                    style: flatCairo(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: flatCairo(fontSize: 18, fontWeight: FontWeight.bold),
                   ),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: FlatColors.tilePastels[2],
@@ -637,7 +633,8 @@ class _TruthOrLieGameState extends State<TruthOrLieGame> {
                       onPressed: _nextQuestion,
                       icon: const Icon(Icons.arrow_forward_rounded),
                       label: const Text('اللي بعده'),
-                      style: ElevatedButton.styleFrom(elevation: 0, 
+                      style: ElevatedButton.styleFrom(
+                        elevation: 0,
                         backgroundColor: FlatColors.tilePastels[0],
                         foregroundColor: FlatColors.ink,
                         padding: const EdgeInsets.symmetric(
@@ -672,9 +669,7 @@ class _ActionButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(24),
-      ),
+      decoration: BoxDecoration(borderRadius: BorderRadius.circular(24)),
       child: ElevatedButton(
         onPressed: onPressed,
         style: ElevatedButton.styleFrom(
@@ -694,11 +689,7 @@ class _ActionButton extends StatelessWidget {
             const SizedBox(height: 4),
             Text(
               label,
-              style: flatCairo(
-                fontSize: 18,
-                fontWeight: FontWeight.w900,
-
-              ),
+              style: flatCairo(fontSize: 18, fontWeight: FontWeight.w900),
             ),
           ],
         ),

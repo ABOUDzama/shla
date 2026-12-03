@@ -33,8 +33,34 @@ class _GhostWordOnlineState extends State<GhostWordOnline> {
   static const int _startLives = 3;
 
   static const List<String> _letters = [
-    'ا', 'ب', 'ت', 'ث', 'ج', 'ح', 'خ', 'د', 'ذ', 'ر', 'ز', 'س', 'ش', 'ص',
-    'ض', 'ط', 'ظ', 'ع', 'غ', 'ف', 'ق', 'ك', 'ل', 'م', 'ن', 'ه', 'و', 'ي',
+    'ا',
+    'ب',
+    'ت',
+    'ث',
+    'ج',
+    'ح',
+    'خ',
+    'د',
+    'ذ',
+    'ر',
+    'ز',
+    'س',
+    'ش',
+    'ص',
+    'ض',
+    'ط',
+    'ظ',
+    'ع',
+    'غ',
+    'ف',
+    'ق',
+    'ك',
+    'ل',
+    'م',
+    'ن',
+    'ه',
+    'و',
+    'ي',
   ];
 
   String _phase = 'lobby'; // lobby, play, over
@@ -76,13 +102,13 @@ class _GhostWordOnlineState extends State<GhostWordOnline> {
   /// host's own state: a handler that clears a map or list before refilling it
   /// from the move would otherwise wipe the very data it is reading.
   Map<String, dynamic> _ownMove(Map<String, dynamic> moveData) => {
-        for (final e in moveData.entries)
-          e.key: e.value is Map
-              ? Map<String, dynamic>.from(e.value as Map)
-              : e.value is List
-                  ? List<dynamic>.from(e.value as List)
-                  : e.value,
-      };
+    for (final e in moveData.entries)
+      e.key: e.value is Map
+          ? Map<String, dynamic>.from(e.value as Map)
+          : e.value is List
+          ? List<dynamic>.from(e.value as List)
+          : e.value,
+  };
 
   void _onMove(dynamic data) {
     if (!mounted) return;
@@ -99,28 +125,37 @@ class _GhostWordOnlineState extends State<GhostWordOnline> {
         if (move['lives'] is Map) {
           _lives
             ..clear()
-            ..addAll((move['lives'] as Map).map(
-                (k, v) => MapEntry(k.toString(), (v as num).toInt())));
+            ..addAll(
+              (move['lives'] as Map).map(
+                (k, v) => MapEntry(k.toString(), (v as num).toInt()),
+              ),
+            );
         }
         _out
           ..clear()
           ..addAll(
-              (move['out'] as List?)?.map((e) => e.toString()) ?? const []);
+            (move['out'] as List?)?.map((e) => e.toString()) ?? const [],
+          );
         AudioService.playClick();
         setState(() => _phase = 'play');
         break;
       case 'letter':
         if (!widget.isHost) return;
-        _hostLetter(move['playerName']?.toString() ?? 'لاعب',
-            move['letter']?.toString() ?? '');
+        _hostLetter(
+          move['playerName']?.toString() ?? 'لاعب',
+          move['letter']?.toString() ?? '',
+        );
         break;
       case 'game_over':
         _winner = move['winner']?.toString() ?? '';
         if (move['lives'] is Map) {
           _lives
             ..clear()
-            ..addAll((move['lives'] as Map).map(
-                (k, v) => MapEntry(k.toString(), (v as num).toInt())));
+            ..addAll(
+              (move['lives'] as Map).map(
+                (k, v) => MapEntry(k.toString(), (v as num).toInt()),
+              ),
+            );
         }
         AudioService.playWinVoice();
         setState(() => _phase = 'over');
@@ -215,8 +250,7 @@ class _GhostWordOnlineState extends State<GhostWordOnline> {
 
     // الحروف لازم تفضل بداية كلمة موجودة (بعد 3 حروف على الأقل).
     if (norm.length >= 3) {
-      final ok = _dict.any(
-          (w) => GhostWordGame.startsWithFragment(w, next));
+      final ok = _dict.any((w) => GhostWordGame.startsWithFragment(w, next));
       if (!ok) {
         _note = '"$next" مش بداية كلمة.. جرّب حرف تاني';
         _hostBroadcast();
@@ -245,7 +279,9 @@ class _GhostWordOnlineState extends State<GhostWordOnline> {
   }
 
   bool get _myTurn =>
-      _phase == 'play' && _turn == (widget.playerName ?? '') && !_out.contains(widget.playerName);
+      _phase == 'play' &&
+      _turn == (widget.playerName ?? '') &&
+      !_out.contains(widget.playerName);
 
   @override
   Widget build(BuildContext context) {
@@ -363,8 +399,10 @@ class _GhostWordOnlineState extends State<GhostWordOnline> {
           children: [
             for (final e in _lives.entries)
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 5,
+                ),
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(30),

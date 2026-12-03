@@ -74,9 +74,10 @@ class _KoalaGameScreenState extends State<KoalaGameScreen>
   }
 
   KoalaRun _newRun() => KoalaRun(
-      random: widget.randomSeed != null ? Random(widget.randomSeed!) : null);
+    random: widget.randomSeed != null ? Random(widget.randomSeed!) : null,
+  );
 
-    void _juiceEnd() {
+  void _juiceEnd() {
     final best = _scores.fold(0, (a, b) => a > b ? a : b);
     final humanWin = [
       for (var i = 0; i < _seatCount; i++)
@@ -85,7 +86,7 @@ class _KoalaGameScreenState extends State<KoalaGameScreen>
     humanWin ? ArcadeJuice.win() : ArcadeJuice.lose();
   }
 
-void _startMatch(int humans, bool withBots) {
+  void _startMatch(int humans, bool withBots) {
     ArcadeJuice.tap();
     _roundId = ResultsService.newRoundId();
     _humans = humans;
@@ -157,17 +158,25 @@ void _startMatch(int humans, bool withBots) {
       _beginRun();
       return;
     }
-    if (_phase == _KoalaPhase.running && !_bots.contains(_seat) && !_run.crashed) {
+    if (_phase == _KoalaPhase.running &&
+        !_bots.contains(_seat) &&
+        !_run.crashed) {
       _run.fire();
       ArcadeJuice.tap();
       setState(() {});
     }
   }
 
-  TextStyle _t(double size,
-          {Color? color, FontWeight w = FontWeight.w800, double? h}) =>
-      flatCairo(fontSize: size, fontWeight: w, color: color ?? FlatColors.ink)
-          .copyWith(fontFamilyFallback: _emojiFallback, height: h);
+  TextStyle _t(
+    double size, {
+    Color? color,
+    FontWeight w = FontWeight.w800,
+    double? h,
+  }) => flatCairo(
+    fontSize: size,
+    fontWeight: w,
+    color: color ?? FlatColors.ink,
+  ).copyWith(fontFamilyFallback: _emojiFallback, height: h);
 
   @override
   Widget build(BuildContext context) {
@@ -206,8 +215,10 @@ void _startMatch(int humans, bool withBots) {
         children: [
           Text('كام لاعب؟ 🐨', style: _t(22, w: FontWeight.w900)),
           const SizedBox(height: 8),
-          Text('كل واحد جولة ليزر.. الأكثر تدميرًا يكسب',
-              style: _t(13, color: FlatColors.ink.withValues(alpha: 0.6))),
+          Text(
+            'كل واحد جولة ليزر.. الأكثر تدميرًا يكسب',
+            style: _t(13, color: FlatColors.ink.withValues(alpha: 0.6)),
+          ),
           const SizedBox(height: 20),
           for (final n in [1, 2, 3, 4])
             _bigChoice(n == 1 ? 'لاعب واحد' : '$n لاعبين', () {
@@ -246,14 +257,15 @@ void _startMatch(int humans, bool withBots) {
   }
 
   Widget _bigChoice(String label, VoidCallback onTap) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 6),
-        child: SizedBox(
-          width: 220,
-          child: FilledButton(
-              onPressed: onTap,
-              child: Text(label, style: _t(18, color: Colors.white))),
-        ),
-      );
+    padding: const EdgeInsets.symmetric(vertical: 6),
+    child: SizedBox(
+      width: 220,
+      child: FilledButton(
+        onPressed: onTap,
+        child: Text(label, style: _t(18, color: Colors.white)),
+      ),
+    ),
+  );
 
   Widget _banner() {
     final isBot = _bots.contains(_seat);
@@ -263,13 +275,16 @@ void _startMatch(int humans, bool withBots) {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Text('🐨',
-                style: const TextStyle(
-                    fontSize: 64, fontFamilyFallback: _emojiFallback)),
+            Text(
+              '🐨',
+              style: const TextStyle(
+                fontSize: 64,
+                fontFamilyFallback: _emojiFallback,
+              ),
+            ),
             const SizedBox(height: 12),
             Container(
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
               decoration: BoxDecoration(
                 color: _colors[_seat].withValues(alpha: 0.16),
                 borderRadius: BorderRadius.circular(18),
@@ -315,7 +330,9 @@ void _startMatch(int humans, bool withBots) {
                   child: Center(
                     child: Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 18, vertical: 6),
+                        horizontal: 18,
+                        vertical: 6,
+                      ),
                       decoration: BoxDecoration(
                         color: Colors.white.withValues(alpha: 0.85),
                         borderRadius: BorderRadius.circular(16),
@@ -323,7 +340,11 @@ void _startMatch(int humans, bool withBots) {
                       ),
                       child: Text(
                         '${_seatLabel(_seat)}: ${_run.hits} 💥',
-                        style: _t(18, w: FontWeight.w900, color: _colors[_seat]),
+                        style: _t(
+                          18,
+                          w: FontWeight.w900,
+                          color: _colors[_seat],
+                        ),
                         textDirection: TextDirection.rtl,
                       ),
                     ),
@@ -331,9 +352,11 @@ void _startMatch(int humans, bool withBots) {
                 ),
                 if (_run.crashed)
                   Center(
-                    child: Text('السفينة ولعت! 💥',
-                        style: _t(28, w: FontWeight.w900),
-                        textDirection: TextDirection.rtl),
+                    child: Text(
+                      'السفينة ولعت! 💥',
+                      style: _t(28, w: FontWeight.w900),
+                      textDirection: TextDirection.rtl,
+                    ),
                   ),
               ],
             ),
@@ -349,15 +372,22 @@ void _startMatch(int humans, bool withBots) {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Text('تمرين خلص! 💪', style: _t(26, w: FontWeight.w900),
-                textDirection: TextDirection.rtl),
+            Text(
+              'تمرين خلص! 💪',
+              style: _t(26, w: FontWeight.w900),
+              textDirection: TextDirection.rtl,
+            ),
             const SizedBox(height: 8),
-            Text('دمّرت ${_scores[0]} نيزك',
-                style: _t(15, color: FlatColors.ink.withValues(alpha: 0.7)),
-                textDirection: TextDirection.rtl),
+            Text(
+              'دمّرت ${_scores[0]} نيزك',
+              style: _t(15, color: FlatColors.ink.withValues(alpha: 0.7)),
+              textDirection: TextDirection.rtl,
+            ),
             const SizedBox(height: 20),
-            _bigChoice('العب تاني 🔁',
-                () => setState(() => _phase = _KoalaPhase.pickPlayers)),
+            _bigChoice(
+              'العب تاني 🔁',
+              () => setState(() => _phase = _KoalaPhase.pickPlayers),
+            ),
           ],
         ),
       );
@@ -375,9 +405,11 @@ void _startMatch(int humans, bool withBots) {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           if (winners.isEmpty)
-            Text('تعادل! محدش كسب 🤝',
-                style: _t(26, w: FontWeight.w900),
-                textDirection: TextDirection.rtl)
+            Text(
+              'تعادل! محدش كسب 🤝',
+              style: _t(26, w: FontWeight.w900),
+              textDirection: TextDirection.rtl,
+            )
           else if (humanWinners.isNotEmpty)
             VictoryFriends(
               gameTitle: 'كوالا الفضاء',
@@ -385,27 +417,46 @@ void _startMatch(int humans, bool withBots) {
               winnerSeats: humanWinners,
               playerCount: _seatCount,
               roundId: _roundId,
-              players: [for (var i = 0; i < _seatCount; i++) if (!_bots.contains(i)) PlayerNames.name(i)],
+              players: [
+                for (var i = 0; i < _seatCount; i++)
+                  if (!_bots.contains(i)) PlayerNames.name(i),
+              ],
             )
           else ...[
-            BotsWinLabel(gameTitle: 'كوالا الفضاء', style: _t(24, w: FontWeight.w900), roundId: _roundId, players: [for (var i = 0; i < _seatCount; i++) if (!_bots.contains(i)) PlayerNames.name(i)]),
+            BotsWinLabel(
+              gameTitle: 'كوالا الفضاء',
+              style: _t(24, w: FontWeight.w900),
+              roundId: _roundId,
+              players: [
+                for (var i = 0; i < _seatCount; i++)
+                  if (!_bots.contains(i)) PlayerNames.name(i),
+              ],
+            ),
             const SizedBox(height: 8),
-            Text('بوت ${winners.first + 1} دمّر $best نيزك',
-                style: _t(13, color: FlatColors.ink.withValues(alpha: 0.6)),
-                textDirection: TextDirection.rtl),
+            Text(
+              'بوت ${winners.first + 1} دمّر $best نيزك',
+              style: _t(13, color: FlatColors.ink.withValues(alpha: 0.6)),
+              textDirection: TextDirection.rtl,
+            ),
           ],
           const SizedBox(height: 12),
           for (var i = 0; i < _seatCount; i++)
-            Text('${_seatLabel(i)}: ${_scores[i]}',
-                style: _t(15,
-                    w: FontWeight.w900,
-                    color: winners.contains(i)
-                        ? _colors[i]
-                        : FlatColors.ink.withValues(alpha: 0.55)),
-                textDirection: TextDirection.rtl),
+            Text(
+              '${_seatLabel(i)}: ${_scores[i]}',
+              style: _t(
+                15,
+                w: FontWeight.w900,
+                color: winners.contains(i)
+                    ? _colors[i]
+                    : FlatColors.ink.withValues(alpha: 0.55),
+              ),
+              textDirection: TextDirection.rtl,
+            ),
           const SizedBox(height: 16),
-          _bigChoice('العبوا تاني 🔁',
-              () => setState(() => _phase = _KoalaPhase.pickPlayers)),
+          _bigChoice(
+            'العبوا تاني 🔁',
+            () => setState(() => _phase = _KoalaPhase.pickPlayers),
+          ),
         ],
       ),
     );
@@ -426,10 +477,12 @@ class _KoalaPainter extends CustomPainter {
   void _emoji(Canvas canvas, String ch, Offset at, double size) {
     final tp = TextPainter(
       text: TextSpan(
-          text: ch,
-          style: TextStyle(
-              fontSize: size,
-              fontFamilyFallback: const ['Noto Color Emoji'])),
+        text: ch,
+        style: TextStyle(
+          fontSize: size,
+          fontFamilyFallback: const ['Noto Color Emoji'],
+        ),
+      ),
       textDirection: TextDirection.ltr,
     )..layout();
     tp.paint(canvas, at - Offset(tp.width / 2, tp.height / 2));
@@ -462,7 +515,10 @@ class _KoalaPainter extends CustomPainter {
       ..strokeCap = StrokeCap.round;
     for (final (lx, ly) in run.lasers) {
       canvas.drawLine(
-          Offset(lx * s, ly * s), Offset(lx * s, ly * s - 24 * s), laserPaint);
+        Offset(lx * s, ly * s),
+        Offset(lx * s, ly * s - 24 * s),
+        laserPaint,
+      );
     }
 
     // Ship: koala in a saucer.
@@ -471,8 +527,9 @@ class _KoalaPainter extends CustomPainter {
       _emoji(canvas, '💥', ship, 56 * s);
     } else {
       canvas.drawOval(
-          Rect.fromCenter(center: ship, width: 72 * s, height: 23 * s),
-          Paint()..color = seatColor);
+        Rect.fromCenter(center: ship, width: 72 * s, height: 23 * s),
+        Paint()..color = seatColor,
+      );
       _emoji(canvas, '🐨', ship - Offset(0, 15 * s), 42 * s);
     }
   }

@@ -36,20 +36,27 @@ class BgGeometry {
   }
 
   Rect rectOf(int index) => Rect.fromLTWH(
-        leftOf(index),
-        isTop(index) ? 0 : rowHeight,
-        pointWidth,
-        rowHeight,
-      );
+    leftOf(index),
+    isTop(index) ? 0 : rowHeight,
+    pointWidth,
+    rowHeight,
+  );
 
-  Rect get barRect =>
-      Rect.fromLTWH(half, 0, barWidth, size.height);
+  Rect get barRect => Rect.fromLTWH(half, 0, barWidth, size.height);
 
   /// The right-hand strip where borne-off pieces are counted.
-  Rect get trayTop =>
-      Rect.fromLTWH(size.width - pointWidth * 0.55, 0, pointWidth * 0.55, rowHeight * 0.5);
-  Rect get trayBottom => Rect.fromLTWH(size.width - pointWidth * 0.55, size.height - rowHeight * 0.5,
-      pointWidth * 0.55, rowHeight * 0.5);
+  Rect get trayTop => Rect.fromLTWH(
+    size.width - pointWidth * 0.55,
+    0,
+    pointWidth * 0.55,
+    rowHeight * 0.5,
+  );
+  Rect get trayBottom => Rect.fromLTWH(
+    size.width - pointWidth * 0.55,
+    size.height - rowHeight * 0.5,
+    pointWidth * 0.55,
+    rowHeight * 0.5,
+  );
 
   int? hitPoint(Offset p) {
     if (barRect.contains(p)) return -1;
@@ -220,8 +227,8 @@ class _BackgammonGameState extends State<BackgammonGame> {
               onStart: () => setState(() => _showIntro = false),
             )
           : _game.isOver
-              ? _over()
-              : _play(),
+          ? _over()
+          : _play(),
     );
   }
 
@@ -250,8 +257,10 @@ class _BackgammonGameState extends State<BackgammonGame> {
             ),
           ),
           const SizedBox(width: 6),
-          Text('${_players[player - 1]} · ${_game.offOf(player)}',
-              style: _t(13, w: active ? FontWeight.w900 : FontWeight.w700)),
+          Text(
+            '${_players[player - 1]} · ${_game.offOf(player)}',
+            style: _t(13, w: active ? FontWeight.w900 : FontWeight.w700),
+          ),
         ],
       ),
     );
@@ -279,86 +288,97 @@ class _BackgammonGameState extends State<BackgammonGame> {
         Expanded(
           child: GameTableSurface(
             padding: const EdgeInsets.fromLTRB(8, 10, 8, 8),
-            child: LayoutBuilder(builder: (context, c) {
-              const chrome = 168.0;
-              final availH = (c.maxHeight - chrome).clamp(140.0, c.maxHeight);
-              final boardW = (availH * 1.55).clamp(0.0, c.maxWidth);
-              final boardH = boardW / 1.55;
-              return Center(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        _scoreChip(1),
-                        const SizedBox(width: 8),
-                        _scoreChip(2),
-                      ],
-                    ),
-                    const SizedBox(height: 4),
-                    Text('دور ${_players[_game.turn - 1]}',
-                        style: _t(15, w: FontWeight.w900)),
-                    const SizedBox(height: 8),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        if (_game.rolled)
-                          ..._game.dice.map(_die)
-                        else
-                          TextButton(
-                            onPressed: _roll,
-                            style: TextButton.styleFrom(
-                              backgroundColor: FlatColors.ink,
-                              foregroundColor: Colors.white,
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 18, vertical: 8),
+            child: LayoutBuilder(
+              builder: (context, c) {
+                const chrome = 168.0;
+                final availH = (c.maxHeight - chrome).clamp(140.0, c.maxHeight);
+                final boardW = (availH * 1.55).clamp(0.0, c.maxWidth);
+                final boardH = boardW / 1.55;
+                return Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          _scoreChip(1),
+                          const SizedBox(width: 8),
+                          _scoreChip(2),
+                        ],
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        'دور ${_players[_game.turn - 1]}',
+                        style: _t(15, w: FontWeight.w900),
+                      ),
+                      const SizedBox(height: 8),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          if (_game.rolled)
+                            ..._game.dice.map(_die)
+                          else
+                            TextButton(
+                              onPressed: _roll,
+                              style: TextButton.styleFrom(
+                                backgroundColor: FlatColors.ink,
+                                foregroundColor: Colors.white,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 18,
+                                  vertical: 8,
+                                ),
+                              ),
+                              child: Text(
+                                'ارمِ الزهر',
+                                style: _t(15, color: Colors.white),
+                              ),
                             ),
-                            child: Text('ارمِ الزهر',
-                                style: _t(15, color: Colors.white)),
-                          ),
-                      ],
-                    ),
-                    const SizedBox(height: 10),
-                    SizedBox(
-                      width: boardW,
-                      height: boardH,
-                      child: GestureDetector(
-                        behavior: HitTestBehavior.opaque,
-                        onTapDown: (d) =>
-                            _tap(d.localPosition, Size(boardW, boardH)),
-                        child: CustomPaint(
-                          size: Size(boardW, boardH),
-                          painter: _BgPainter(
-                            board: _game.board,
-                            bar1: _game.bar1,
-                            bar2: _game.bar2,
-                            off1: _game.off1,
-                            off2: _game.off2,
-                            selected: _selected,
-                            targets: _targets,
-                            p1: _p1,
-                            p2: _p2,
-                            boardColor: _board,
-                            boardDark: _boardDark,
-                            pointA: _pointA,
-                            pointB: _pointB,
+                        ],
+                      ),
+                      const SizedBox(height: 10),
+                      SizedBox(
+                        width: boardW,
+                        height: boardH,
+                        child: GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          onTapDown: (d) =>
+                              _tap(d.localPosition, Size(boardW, boardH)),
+                          child: CustomPaint(
+                            size: Size(boardW, boardH),
+                            painter: _BgPainter(
+                              board: _game.board,
+                              bar1: _game.bar1,
+                              bar2: _game.bar2,
+                              off1: _game.off1,
+                              off2: _game.off2,
+                              selected: _selected,
+                              targets: _targets,
+                              p1: _p1,
+                              p2: _p2,
+                              boardColor: _board,
+                              boardDark: _boardDark,
+                              pointA: _pointA,
+                              pointB: _pointB,
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                    const SizedBox(height: 10),
-                    Text(
+                      const SizedBox(height: 10),
+                      Text(
                         _msg.isNotEmpty
                             ? _msg
                             : 'اختار قطعة وبعدين المكان اللي تحبها',
                         textAlign: TextAlign.center,
-                        style: _t(12,
-                            color: FlatColors.ink.withValues(alpha: 0.6))),
-                  ],
-                ),
-              );
-            }),
+                        style: _t(
+                          12,
+                          color: FlatColors.ink.withValues(alpha: 0.6),
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              },
+            ),
           ),
         ),
         const SizedBox(height: 6),
@@ -395,7 +415,10 @@ class _BackgammonGameState extends State<BackgammonGame> {
               width: 240,
               child: FilledButton(
                 onPressed: _restart,
-                child: Text('العبوا تاني 🔁', style: _t(16, color: Colors.white)),
+                child: Text(
+                  'العبوا تاني 🔁',
+                  style: _t(16, color: Colors.white),
+                ),
               ),
             ),
           ],
@@ -440,8 +463,9 @@ class _BgPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final geo = BgGeometry(size);
     final frame = RRect.fromRectAndRadius(
-        Rect.fromLTWH(0, 0, size.width, size.height),
-        Radius.circular(geo.pointWidth * 0.35));
+      Rect.fromLTWH(0, 0, size.width, size.height),
+      Radius.circular(geo.pointWidth * 0.35),
+    );
     canvas.drawRRect(frame, Paint()..color = boardColor);
     canvas.save();
     canvas.clipRRect(frame);
@@ -505,8 +529,10 @@ class _BgPainter extends CustomPainter {
           ),
           textDirection: TextDirection.ltr,
         )..layout();
-        tp.paint(canvas,
-            Offset(r.center.dx - tp.width / 2, cy - tp.height / 2));
+        tp.paint(
+          canvas,
+          Offset(r.center.dx - tp.width / 2, cy - tp.height / 2),
+        );
       }
     }
 
@@ -514,9 +540,8 @@ class _BgPainter extends CustomPainter {
     void barStack(int count, bool isP1) {
       for (var k = 0; k < count; k++) {
         final slot = k < 5 ? k : 4;
-        final cy = geo.rowHeight * 0.5 +
-            geo.rowHeight * 0.15 +
-            slot * radius * 1.9;
+        final cy =
+            geo.rowHeight * 0.5 + geo.rowHeight * 0.15 + slot * radius * 1.9;
         _piece(canvas, Offset(geo.barRect.center.dx, cy), radius, isP1);
       }
     }
@@ -569,8 +594,10 @@ class _BgPainter extends CustomPainter {
         ),
         textDirection: TextDirection.ltr,
       )..layout();
-      tp.paint(canvas,
-          Offset(area.center.dx - tp.width / 2, area.center.dy - tp.height / 2));
+      tp.paint(
+        canvas,
+        Offset(area.center.dx - tp.width / 2, area.center.dy - tp.height / 2),
+      );
     }
 
     offText(geo.trayTop, off2, false);
@@ -580,16 +607,23 @@ class _BgPainter extends CustomPainter {
   }
 
   void _piece(Canvas canvas, Offset center, double radius, bool isP1) {
-    canvas.drawCircle(center, radius, Paint()..color = Colors.black.withValues(alpha: 0.22));
     canvas.drawCircle(
-        center.translate(0, -radius * 0.06),
-        radius,
-        Paint()..color = isP1 ? p1 : p2);
+      center,
+      radius,
+      Paint()..color = Colors.black.withValues(alpha: 0.22),
+    );
+    canvas.drawCircle(
+      center.translate(0, -radius * 0.06),
+      radius,
+      Paint()..color = isP1 ? p1 : p2,
+    );
     canvas.drawCircle(
       center.translate(0, -radius * 0.06),
       radius,
       Paint()
-        ..color = isP1 ? const Color(0xFF8B6A4F) : Colors.white.withValues(alpha: 0.55)
+        ..color = isP1
+            ? const Color(0xFF8B6A4F)
+            : Colors.white.withValues(alpha: 0.55)
         ..style = PaintingStyle.stroke
         ..strokeWidth = radius * 0.16,
     );

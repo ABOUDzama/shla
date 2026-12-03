@@ -32,8 +32,22 @@ class MemoryGameOnline extends StatefulWidget {
 class _MemoryGameOnlineState extends State<MemoryGameOnline> {
   static const String _game = 'memory_match';
   static const List<String> _emojiPool = [
-    '🍕', '🚀', '🎸', '🐱', '🌈', '⚽', '🎁', '🍉',
-    '🐸', '👑', '🎯', '🚗', '🍩', '🦁', '🎨', '⭐',
+    '🍕',
+    '🚀',
+    '🎸',
+    '🐱',
+    '🌈',
+    '⚽',
+    '🎁',
+    '🍉',
+    '🐸',
+    '👑',
+    '🎯',
+    '🚗',
+    '🍩',
+    '🦁',
+    '🎨',
+    '⭐',
   ];
   static const int pairCount = 8;
 
@@ -192,7 +206,11 @@ class _MemoryGameOnlineState extends State<MemoryGameOnline> {
           children: [
             const Text('🃏', style: TextStyle(fontSize: 64))
                 .animate(onPlay: (c) => c.repeat(reverse: true))
-                .scale(begin: const Offset(1, 1), end: const Offset(1.15, 1.15), duration: 900.ms),
+                .scale(
+                  begin: const Offset(1, 1),
+                  end: const Offset(1.15, 1.15),
+                  duration: 900.ms,
+                ),
             const SizedBox(height: 12),
             Text(
               widget.isHost
@@ -215,8 +233,9 @@ class _MemoryGameOnlineState extends State<MemoryGameOnline> {
   }
 
   Widget _buildPlaying() {
-    final accent = FunkyColors
-        .accents[_order.indexOf(_currentPlayer).clamp(0, 9) % FunkyColors.accents.length];
+    final accent =
+        FunkyColors.accents[_order.indexOf(_currentPlayer).clamp(0, 9) %
+            FunkyColors.accents.length];
     return SafeArea(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -224,7 +243,10 @@ class _MemoryGameOnlineState extends State<MemoryGameOnline> {
           children: [
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-              decoration: BoxDecoration(color: const Color(0xFFDCE8FF), borderRadius: BorderRadius.circular(20)),
+              decoration: BoxDecoration(
+                color: const Color(0xFFDCE8FF),
+                borderRadius: BorderRadius.circular(20),
+              ),
               child: Text(
                 _myTurn ? 'دورك! اقلب كارتين 👆' : 'دور: $_currentPlayer',
                 style: FunkyText.title(size: 15, color: FlatColors.ink),
@@ -255,7 +277,8 @@ class _MemoryGameOnlineState extends State<MemoryGameOnline> {
                 crossAxisSpacing: 8,
                 physics: const NeverScrollableScrollPhysics(),
                 children: List.generate(_board.length, (i) {
-                  final shown = _matched.contains(i) ||
+                  final shown =
+                      _matched.contains(i) ||
                       i == _firstPick ||
                       i == _secondPick;
                   return GestureDetector(
@@ -264,7 +287,9 @@ class _MemoryGameOnlineState extends State<MemoryGameOnline> {
                       duration: const Duration(milliseconds: 250),
                       decoration: shown
                           ? FunkyDecor.glowCard(
-                              _matched.contains(i) ? FlatColors.mintDark : accent,
+                              _matched.contains(i)
+                                  ? FlatColors.mintDark
+                                  : accent,
                               radius: 14,
                             )
                           : BoxDecoration(
@@ -293,7 +318,8 @@ class _MemoryGameOnlineState extends State<MemoryGameOnline> {
   }
 
   Widget _buildGameOver() {
-    final sorted = _scores.entries.toList()..sort((a, b) => b.value.compareTo(a.value));
+    final sorted = _scores.entries.toList()
+      ..sort((a, b) => b.value.compareTo(a.value));
     final topScore = sorted.isEmpty ? 0 : sorted.first.value;
     final winners = sorted.where((e) => e.value == topScore).toList();
     return Center(
@@ -304,7 +330,11 @@ class _MemoryGameOnlineState extends State<MemoryGameOnline> {
           children: [
             const Text('🧠🏆', style: TextStyle(fontSize: 70))
                 .animate(onPlay: (c) => c.repeat(reverse: true))
-                .scale(begin: const Offset(1, 1), end: const Offset(1.1, 1.1), duration: 800.ms),
+                .scale(
+                  begin: const Offset(1, 1),
+                  end: const Offset(1.1, 1.1),
+                  duration: 800.ms,
+                ),
             const SizedBox(height: 12),
             Text(
               winners.length == 1
@@ -317,7 +347,10 @@ class _MemoryGameOnlineState extends State<MemoryGameOnline> {
             ...sorted.map(
               (e) => Padding(
                 padding: const EdgeInsets.symmetric(vertical: 3),
-                child: Text('${e.key} — ${e.value} زوج', style: FunkyText.body(size: 17, color: FlatColors.ink)),
+                child: Text(
+                  '${e.key} — ${e.value} زوج',
+                  style: FunkyText.body(size: 17, color: FlatColors.ink),
+                ),
               ),
             ),
           ],

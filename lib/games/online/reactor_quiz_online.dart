@@ -72,13 +72,13 @@ class _ReactorQuizOnlineState extends State<ReactorQuizOnline> {
   }
 
   Map<String, dynamic> _ownMove(Map<String, dynamic> moveData) => {
-        for (final e in moveData.entries)
-          e.key: e.value is Map
-              ? Map<String, dynamic>.from(e.value as Map)
-              : e.value is List
-                  ? List<dynamic>.from(e.value as List)
-                  : e.value,
-      };
+    for (final e in moveData.entries)
+      e.key: e.value is Map
+          ? Map<String, dynamic>.from(e.value as Map)
+          : e.value is List
+          ? List<dynamic>.from(e.value as List)
+          : e.value,
+  };
 
   String? _hostSocketId() {
     for (final p in widget.roomPlayers ?? const []) {
@@ -116,8 +116,11 @@ class _ReactorQuizOnlineState extends State<ReactorQuizOnline> {
         if (move['scores'] is Map) {
           _scores
             ..clear()
-            ..addAll((move['scores'] as Map).map(
-                (k, v) => MapEntry(k.toString(), (v as num).toInt())));
+            ..addAll(
+              (move['scores'] as Map).map(
+                (k, v) => MapEntry(k.toString(), (v as num).toInt()),
+              ),
+            );
         }
         AudioService.playClick();
         setState(() => _phase = 'play');
@@ -132,8 +135,11 @@ class _ReactorQuizOnlineState extends State<ReactorQuizOnline> {
         if (move['scores'] is Map) {
           _scores
             ..clear()
-            ..addAll((move['scores'] as Map).map(
-                (k, v) => MapEntry(k.toString(), (v as num).toInt())));
+            ..addAll(
+              (move['scores'] as Map).map(
+                (k, v) => MapEntry(k.toString(), (v as num).toInt()),
+              ),
+            );
         }
         if (move['correct'] == true) {
           AudioService.playSuccess();
@@ -146,8 +152,11 @@ class _ReactorQuizOnlineState extends State<ReactorQuizOnline> {
         if (move['scores'] is Map) {
           _scores
             ..clear()
-            ..addAll((move['scores'] as Map).map(
-                (k, v) => MapEntry(k.toString(), (v as num).toInt())));
+            ..addAll(
+              (move['scores'] as Map).map(
+                (k, v) => MapEntry(k.toString(), (v as num).toInt()),
+              ),
+            );
         }
         _message = move['message']?.toString() ?? '';
         AudioService.playWinVoice();
@@ -440,8 +449,9 @@ class _ReactorQuizOnlineState extends State<ReactorQuizOnline> {
           spacing: 10,
           runSpacing: 6,
           children: [
-            for (final e in (_scores.entries.toList()
-              ..sort((a, b) => b.value.compareTo(a.value))))
+            for (final e
+                in (_scores.entries.toList()
+                  ..sort((a, b) => b.value.compareTo(a.value))))
               Text(
                 '${e.key}: ${_ar(e.value)}',
                 style: flatCairo(fontSize: 14, color: FlatColors.ink),
@@ -468,8 +478,9 @@ class _ReactorQuizOnlineState extends State<ReactorQuizOnline> {
           ),
         ),
         const SizedBox(height: 14),
-        for (final e in (_scores.entries.toList()
-          ..sort((a, b) => b.value.compareTo(a.value))))
+        for (final e
+            in (_scores.entries.toList()
+              ..sort((a, b) => b.value.compareTo(a.value))))
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 3),
             child: Text(

@@ -138,8 +138,8 @@ class _CheckersGameState extends State<CheckersGame> {
               onStart: () => setState(() => _showIntro = false),
             )
           : _game.isOver
-              ? _over()
-              : _play(),
+          ? _over()
+          : _play(),
     );
   }
 
@@ -158,8 +158,7 @@ class _CheckersGameState extends State<CheckersGame> {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.circle,
-              size: 14, color: player == 1 ? _p1 : _p2),
+          Icon(Icons.circle, size: 14, color: player == 1 ? _p1 : _p2),
           const SizedBox(width: 6),
           Text(
             '${_players[player - 1]} · ${_game.countOf(player)}',
@@ -177,65 +176,75 @@ class _CheckersGameState extends State<CheckersGame> {
         Expanded(
           child: GameTableSurface(
             padding: const EdgeInsets.fromLTRB(6, 10, 6, 8),
-            child: LayoutBuilder(builder: (context, c) {
-              const chrome = 136.0;
-              final availH = (c.maxHeight - chrome).clamp(140.0, c.maxHeight);
-              final cell = (c.maxWidth / CheckersEngine.size)
-                  .clamp(0.0, availH / CheckersEngine.size);
-              final side = cell * CheckersEngine.size;
-              return Center(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        _scoreChip(1),
-                        const SizedBox(width: 10),
-                        _scoreChip(2),
-                      ],
-                    ),
-                    const SizedBox(height: 6),
-                    Text('دور ${_players[_game.turn - 1]}',
-                        style: _t(16, w: FontWeight.w900)),
-                    const SizedBox(height: 10),
-                    SizedBox(
-                      width: side,
-                      height: side,
-                      child: GestureDetector(
-                        behavior: HitTestBehavior.opaque,
-                        onTapDown: (d) {
-                          final col = (d.localPosition.dx / cell).floor();
-                          final row = (d.localPosition.dy / cell).floor();
-                          if (row < 0 || row >= CheckersEngine.size) return;
-                          if (col < 0 || col >= CheckersEngine.size) return;
-                          _tapAt(row, col);
-                        },
-                        child: CustomPaint(
-                          painter: _CheckersPainter(
-                            board: _game.board,
-                            p1: _p1,
-                            p2: _p2,
-                            light: _lightSquare,
-                            dark: _darkSquare,
-                            selRow: _selRow,
-                            selCol: _selCol,
-                            legal: _legal,
-                            chainRow: _game.chainRow,
-                            chainCol: _game.chainCol,
+            child: LayoutBuilder(
+              builder: (context, c) {
+                const chrome = 136.0;
+                final availH = (c.maxHeight - chrome).clamp(140.0, c.maxHeight);
+                final cell = (c.maxWidth / CheckersEngine.size).clamp(
+                  0.0,
+                  availH / CheckersEngine.size,
+                );
+                final side = cell * CheckersEngine.size;
+                return Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          _scoreChip(1),
+                          const SizedBox(width: 10),
+                          _scoreChip(2),
+                        ],
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        'دور ${_players[_game.turn - 1]}',
+                        style: _t(16, w: FontWeight.w900),
+                      ),
+                      const SizedBox(height: 10),
+                      SizedBox(
+                        width: side,
+                        height: side,
+                        child: GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          onTapDown: (d) {
+                            final col = (d.localPosition.dx / cell).floor();
+                            final row = (d.localPosition.dy / cell).floor();
+                            if (row < 0 || row >= CheckersEngine.size) return;
+                            if (col < 0 || col >= CheckersEngine.size) return;
+                            _tapAt(row, col);
+                          },
+                          child: CustomPaint(
+                            painter: _CheckersPainter(
+                              board: _game.board,
+                              p1: _p1,
+                              p2: _p2,
+                              light: _lightSquare,
+                              dark: _darkSquare,
+                              selRow: _selRow,
+                              selCol: _selCol,
+                              legal: _legal,
+                              chainRow: _game.chainRow,
+                              chainCol: _game.chainCol,
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                    const SizedBox(height: 10),
-                    Text(_hint,
+                      const SizedBox(height: 10),
+                      Text(
+                        _hint,
                         textAlign: TextAlign.center,
-                        style: _t(13,
-                            color: FlatColors.ink.withValues(alpha: 0.7))),
-                  ],
-                ),
-              );
-            }),
+                        style: _t(
+                          13,
+                          color: FlatColors.ink.withValues(alpha: 0.7),
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              },
+            ),
           ),
         ),
         const SizedBox(height: 6),
@@ -266,8 +275,8 @@ class _CheckersGameState extends State<CheckersGame> {
               w == null
                   ? '٦٠ حركة من غير أكل، الجولة انتهت بالتعادل'
                   : w == 1
-                      ? 'خلّصت قطع ${_players[1]}!'
-                      : 'خلّصت قطع ${_players[0]}!',
+                  ? 'خلّصت قطع ${_players[1]}!'
+                  : 'خلّصت قطع ${_players[0]}!',
               textAlign: TextAlign.center,
               style: _t(14, color: FlatColors.ink.withValues(alpha: 0.7)),
             ),
@@ -276,7 +285,10 @@ class _CheckersGameState extends State<CheckersGame> {
               width: 240,
               child: FilledButton(
                 onPressed: _restart,
-                child: Text('العبوا تاني 🔁', style: _t(16, color: Colors.white)),
+                child: Text(
+                  'العبوا تاني 🔁',
+                  style: _t(16, color: Colors.white),
+                ),
               ),
             ),
           ],
@@ -316,15 +328,17 @@ class _CheckersPainter extends CustomPainter {
     const n = CheckersEngine.size;
     final cell = size.width / n;
     final boardRect = Rect.fromLTWH(0, 0, cell * n, cell * n);
-    final rrect = RRect.fromRectAndRadius(boardRect, Radius.circular(cell * 0.25));
+    final rrect = RRect.fromRectAndRadius(
+      boardRect,
+      Radius.circular(cell * 0.25),
+    );
     canvas.save();
     canvas.clipRRect(rrect);
     for (var r = 0; r < n; r++) {
       for (var c = 0; c < n; c++) {
         final isDark = (r + c).isOdd;
         final paint = Paint()..color = isDark ? dark : light;
-        canvas.drawRect(
-            Rect.fromLTWH(c * cell, r * cell, cell, cell), paint);
+        canvas.drawRect(Rect.fromLTWH(c * cell, r * cell, cell, cell), paint);
       }
     }
     canvas.restore();
@@ -346,9 +360,16 @@ class _CheckersPainter extends CustomPainter {
         if (piece == 0) continue;
         final center = Offset((c + 0.5) * cell, (r + 0.5) * cell);
         final color = CheckersEngine.ownerOf(piece) == 1 ? p1 : p2;
-        canvas.drawCircle(center, pr, Paint()..color = Colors.black.withValues(alpha: 0.18));
         canvas.drawCircle(
-            center.translate(0, -cell * 0.02), pr, Paint()..color = color);
+          center,
+          pr,
+          Paint()..color = Colors.black.withValues(alpha: 0.18),
+        );
+        canvas.drawCircle(
+          center.translate(0, -cell * 0.02),
+          pr,
+          Paint()..color = color,
+        );
         canvas.drawCircle(
           center.translate(0, -cell * 0.02),
           pr * 0.72,
@@ -390,8 +411,7 @@ class _CheckersPainter extends CustomPainter {
     // Legal destinations.
     final dot = Paint()..color = const Color(0xFF35C99E);
     for (final m in legal) {
-      final center =
-          Offset((m.toCol + 0.5) * cell, (m.toRow + 0.5) * cell);
+      final center = Offset((m.toCol + 0.5) * cell, (m.toRow + 0.5) * cell);
       if (m.isCapture) {
         canvas.drawCircle(
           center,

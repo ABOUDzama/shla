@@ -76,12 +76,15 @@ class HomeWidgets {
       await HomeWidget.saveWidgetData('today_done', streak.todayDone);
 
       // Featured game of the day for the play-now widget: stable per day.
-      final dayOfYear =
-          DateTime.now().difference(DateTime(DateTime.now().year)).inDays;
+      final dayOfYear = DateTime.now()
+          .difference(DateTime(DateTime.now().year))
+          .inDays;
       final featuredIndex = dayOfYear % GameRegistry.games.length;
       await HomeWidget.saveWidgetData('playnow_index', featuredIndex);
       await HomeWidget.saveWidgetData(
-          'playnow_title', GameRegistry.games[featuredIndex].title);
+        'playnow_title',
+        GameRegistry.games[featuredIndex].title,
+      );
 
       final standings = ResultsService.standings(results);
       final avatars = _avatarByName();
@@ -91,7 +94,9 @@ class HomeWidgets {
           await HomeWidget.saveWidgetData('board_name_$i', e.key);
           await HomeWidget.saveWidgetData('board_pts_$i', e.value);
           await HomeWidget.saveWidgetData(
-              'board_avatar_$i', _avatarKey(avatars[e.key]));
+            'board_avatar_$i',
+            _avatarKey(avatars[e.key]),
+          );
         } else {
           await HomeWidget.saveWidgetData('board_name_$i', '');
           await HomeWidget.saveWidgetData('board_pts_$i', 0);
@@ -106,13 +111,21 @@ class HomeWidgets {
         await HomeWidget.saveWidgetData('cup_rounds', cup.rounds);
         final board = cup.standings;
         await HomeWidget.saveWidgetData(
-            'cup_leader', board.isNotEmpty ? board[0].key : '');
+          'cup_leader',
+          board.isNotEmpty ? board[0].key : '',
+        );
         await HomeWidget.saveWidgetData(
-            'cup_leader_pts', board.isNotEmpty ? board[0].value : 0);
+          'cup_leader_pts',
+          board.isNotEmpty ? board[0].value : 0,
+        );
         await HomeWidget.saveWidgetData(
-            'cup_second', board.length > 1 ? board[1].key : '');
+          'cup_second',
+          board.length > 1 ? board[1].key : '',
+        );
         await HomeWidget.saveWidgetData(
-            'cup_second_pts', board.length > 1 ? board[1].value : 0);
+          'cup_second_pts',
+          board.length > 1 ? board[1].value : 0,
+        );
       }
 
       for (final p in providers) {

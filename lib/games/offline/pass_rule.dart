@@ -24,7 +24,8 @@ class PassRule {
       for (var j = 0; j < 9; j++) {
         if (board[j] != 0) continue;
         final ra = i ~/ 3, ca = i % 3, rb = j ~/ 3, cb = j % 3;
-        if ((ra == rb && (ca - cb).abs() == 1) || (ca == cb && (ra - rb).abs() == 1)) {
+        if ((ra == rb && (ca - cb).abs() == 1) ||
+            (ca == cb && (ra - rb).abs() == 1)) {
           return true;
         }
       }

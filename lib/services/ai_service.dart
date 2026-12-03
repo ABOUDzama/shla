@@ -39,7 +39,9 @@ $historyPrompt
           category: category,
           content: item,
           creatorId: SettingsService.deviceId,
-          creatorName: SettingsService.userName.isEmpty ? "مستخدم مجهول" : SettingsService.userName,
+          creatorName: SettingsService.userName.isEmpty
+              ? "مستخدم مجهول"
+              : SettingsService.userName,
         ).catchError((_) {}); // Non-blocking
       }
     }
@@ -129,7 +131,7 @@ $historyPrompt
 ''';
 
     final result = await _fetchContent(prompt);
-    // Exclude certain game types from caching if they depend dynamically on answers like word_chain or who_am_i hints too heavily? 
+    // Exclude certain game types from caching if they depend dynamically on answers like word_chain or who_am_i hints too heavily?
     // Actually who_am_i is fine to cache. We can cache all.
     if (result.isNotEmpty) {
       await AICacheService.saveGameContent(gameType, result);
@@ -142,9 +144,13 @@ $historyPrompt
         SupabaseService.uploadContent(
           gameKey: gameType,
           category: cat,
-          content: item is Map ? Map<String, dynamic>.from(item) : {'content': item},
+          content: item is Map
+              ? Map<String, dynamic>.from(item)
+              : {'content': item},
           creatorId: SettingsService.deviceId,
-          creatorName: SettingsService.userName.isEmpty ? "مستخدم مجهول" : SettingsService.userName,
+          creatorName: SettingsService.userName.isEmpty
+              ? "مستخدم مجهول"
+              : SettingsService.userName,
         ).catchError((_) {}); // Non-blocking
       }
     }
@@ -154,7 +160,8 @@ $historyPrompt
   /// Generates a ranked list of [count] items for [topic] in Arabic.
   /// Returns a list of strings ordered from rank #1 to rank #count.
   static Future<List<String>> fetchRankedList(String topic, int count) async {
-    final prompt = '''
+    final prompt =
+        '''
 ولّد قائمة مرتبة من أفضل $count عنصر للموضوع التالي: "$topic".
 رتبهم من الأهم/الأشهر/الأفضل (رقم 1) إلى الأقل (رقم $count).
 يجب أن يكون الرد بتنسيق JSON فقط كقائمة من الكائنات.
@@ -181,7 +188,8 @@ $historyPrompt
         .map((e) => '${e.key + 1}. ${e.value}')
         .join('\n');
     final answersText = playerAnswers.map((a) => '"$a"').join('، ');
-    final prompt = '''
+    final prompt =
+        '''
 عندك قائمة مرتبة:
 $listText
 
@@ -214,24 +222,29 @@ $listText
     for (int i = 0; i < tokens.length; i++) {
       final token = tokens[i];
       try {
-        final response = await http.post(
-          Uri.parse('https://models.inference.ai.azure.com/chat/completions'),
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': 'Bearer $token',
-          },
-          body: jsonEncode({
-            'messages': [
-              {
-                'role': 'system',
-                'content': 'You are a professional game judge and content creator.',
+        final response = await http
+            .post(
+              Uri.parse(
+                'https://models.inference.ai.azure.com/chat/completions',
+              ),
+              headers: {
+                'Content-Type': 'application/json',
+                'Authorization': 'Bearer $token',
               },
-              {'role': 'user', 'content': prompt},
-            ],
-            'model': 'gpt-4o',
-            'temperature': 0.7,
-          }),
-        ).timeout(const Duration(seconds: 20));
+              body: jsonEncode({
+                'messages': [
+                  {
+                    'role': 'system',
+                    'content':
+                        'You are a professional game judge and content creator.',
+                  },
+                  {'role': 'user', 'content': prompt},
+                ],
+                'model': 'gpt-4o',
+                'temperature': 0.7,
+              }),
+            )
+            .timeout(const Duration(seconds: 20));
 
         if (response.statusCode == 200) {
           final data = jsonDecode(utf8.decode(response.bodyBytes));
@@ -249,32 +262,38 @@ $listText
   static Future<List<Map<String, dynamic>>> _fetchContent(String prompt) async {
     final tokens = SettingsService.githubTokens;
     if (tokens.isEmpty) {
-      throw Exception('GitHub Tokens are missing. Please set them in Settings.');
+      throw Exception(
+        'GitHub Tokens are missing. Please set them in Settings.',
+      );
     }
 
     for (int i = 0; i < tokens.length; i++) {
       final token = tokens[i];
       try {
-        final response = await http.post(
-          Uri.parse('https://models.inference.ai.azure.com/chat/completions'),
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': 'Bearer $token',
-          },
-          body: jsonEncode({
-            'messages': [
-              {
-                'role': 'system',
-                'content':
-                    'You are a professional game content creator in Arabic.',
+        final response = await http
+            .post(
+              Uri.parse(
+                'https://models.inference.ai.azure.com/chat/completions',
+              ),
+              headers: {
+                'Content-Type': 'application/json',
+                'Authorization': 'Bearer $token',
               },
-              {'role': 'user', 'content': prompt},
-            ],
-            'model': 'gpt-4o',
-            'temperature': 0.8,
-            'max_tokens': 4000,
-          }),
-        ).timeout(const Duration(seconds: 20));
+              body: jsonEncode({
+                'messages': [
+                  {
+                    'role': 'system',
+                    'content':
+                        'You are a professional game content creator in Arabic.',
+                  },
+                  {'role': 'user', 'content': prompt},
+                ],
+                'model': 'gpt-4o',
+                'temperature': 0.8,
+                'max_tokens': 4000,
+              }),
+            )
+            .timeout(const Duration(seconds: 20));
 
         if (response.statusCode == 200) {
           final data = jsonDecode(utf8.decode(response.bodyBytes));
@@ -313,10 +332,12 @@ $listText
           if (waitSeconds > 0) {
             final minutes = (waitSeconds / 60).ceil();
             throw Exception(
-                'لقد وصلت للحد اليومي للاستخدام (50 مرة لكل مفتاح). يرجى المحاولة بعد $minutes دقيقة تقريباً.');
+              'لقد وصلت للحد اليومي للاستخدام (50 مرة لكل مفتاح). يرجى المحاولة بعد $minutes دقيقة تقريباً.',
+            );
           } else {
             throw Exception(
-                'لقد وصلت للحد اليومي للاستخدام (100 مرة مجموع المفتاحين). يرجى المحاولة لاحقاً بعد حوالي نصف ساعة.');
+              'لقد وصلت للحد اليومي للاستخدام (100 مرة مجموع المفتاحين). يرجى المحاولة لاحقاً بعد حوالي نصف ساعة.',
+            );
           }
         } else {
           throw Exception('خطأ في الاتصال بالسيرفر (${response.statusCode})');
@@ -324,12 +345,17 @@ $listText
       } on http.ClientException catch (e) {
         debugPrint('AI Service Network Error with token $i: $e');
         if (i < tokens.length - 1) continue;
-        throw Exception('تأكد من اتصالك بالإنترنت وحاول مرة أخرى. (خطأ في الشبكة)');
+        throw Exception(
+          'تأكد من اتصالك بالإنترنت وحاول مرة أخرى. (خطأ في الشبكة)',
+        );
       } catch (e) {
         debugPrint('AI Service Error with token $i: $e');
-        if (e.toString().contains('Failed host lookup') || e.toString().contains('SocketException')) {
+        if (e.toString().contains('Failed host lookup') ||
+            e.toString().contains('SocketException')) {
           if (i < tokens.length - 1) continue;
-          throw Exception('مشكلة في الاتصال بالسيرفر. تأكد من جودة الإنترنت أو جرب تقفل الـ VPN.');
+          throw Exception(
+            'مشكلة في الاتصال بالسيرفر. تأكد من جودة الإنترنت أو جرب تقفل الـ VPN.',
+          );
         }
         if (i < tokens.length - 1) continue;
         rethrow;

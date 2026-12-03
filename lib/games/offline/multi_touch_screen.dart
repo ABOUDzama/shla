@@ -157,195 +157,204 @@ class _MultiTouchScreenState extends State<MultiTouchScreen>
                 builder: (context, constraints) {
                   return Stack(
                     children: [
-                  // Draw touch circles
-                  ...touches.entries.map((entry) {
-                    final index = touches.keys.toList().indexOf(entry.key);
-                    final color = _circlePalette[index % _circlePalette.length];
-                    final isChosen = showResult && selectedPointer == entry.key;
-                    final isEliminated =
-                        showResult && selectedPointer != entry.key;
-                    final double size = isChosen ? 140 : 80;
-                    // Clamp the circle inside the touch area so fingers
-                    // near an edge never push it partly off-screen.
-                    final left = (entry.value.dx - (size / 2))
-                        .clamp(0.0, max(0.0, constraints.maxWidth - size))
-                        .toDouble();
-                    final top = (entry.value.dy - (size / 2) - 60)
-                        .clamp(0.0, max(0.0, constraints.maxHeight - size))
-                        .toDouble();
+                      // Draw touch circles
+                      ...touches.entries.map((entry) {
+                        final index = touches.keys.toList().indexOf(entry.key);
+                        final color =
+                            _circlePalette[index % _circlePalette.length];
+                        final isChosen =
+                            showResult && selectedPointer == entry.key;
+                        final isEliminated =
+                            showResult && selectedPointer != entry.key;
+                        final double size = isChosen ? 140 : 80;
+                        // Clamp the circle inside the touch area so fingers
+                        // near an edge never push it partly off-screen.
+                        final left = (entry.value.dx - (size / 2))
+                            .clamp(0.0, max(0.0, constraints.maxWidth - size))
+                            .toDouble();
+                        final top = (entry.value.dy - (size / 2) - 60)
+                            .clamp(0.0, max(0.0, constraints.maxHeight - size))
+                            .toDouble();
 
-                    return Positioned(
-                      // Center circle on finger position
-                      left: left,
-                      top: top,
-                      child: AnimatedOpacity(
-                        duration: const Duration(milliseconds: 400),
-                        opacity: isEliminated ? 0.0 : 1.0,
-                        child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 500),
-                          curve: Curves.elasticOut,
-                          width: size,
-                          height: size,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: color.withValues(alpha: 0.9),
-                            border: Border.all(
-                              color: isChosen ? Colors.white : Colors.white60,
-                              width: isChosen ? 5 : 3,
-                            ),
-                            
-                          ),
-                          child: Center(
-                            child: isChosen
-                                ? Column(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      const Text(
-                                        '🎯',
-                                        style: TextStyle(fontSize: 36),
-                                      ),
-                                      Text(
-                                        'أنت!',
+                        return Positioned(
+                          // Center circle on finger position
+                          left: left,
+                          top: top,
+                          child: AnimatedOpacity(
+                            duration: const Duration(milliseconds: 400),
+                            opacity: isEliminated ? 0.0 : 1.0,
+                            child: AnimatedContainer(
+                              duration: const Duration(milliseconds: 500),
+                              curve: Curves.elasticOut,
+                              width: size,
+                              height: size,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: color.withValues(alpha: 0.9),
+                                border: Border.all(
+                                  color: isChosen
+                                      ? Colors.white
+                                      : Colors.white60,
+                                  width: isChosen ? 5 : 3,
+                                ),
+                              ),
+                              child: Center(
+                                child: isChosen
+                                    ? Column(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                        children: [
+                                          const Text(
+                                            '🎯',
+                                            style: TextStyle(fontSize: 36),
+                                          ),
+                                          Text(
+                                            'أنت!',
+                                            style: flatCairo(
+                                              fontSize: 18,
+                                              fontWeight: FontWeight.w900,
+                                              color: FlatDecor.textOn(color),
+                                            ),
+                                          ),
+                                        ],
+                                      )
+                                    : Text(
+                                        '${index + 1}',
                                         style: flatCairo(
-                                          fontSize: 18,
-                                          fontWeight: FontWeight.w900,
+                                          fontSize: 32,
+                                          fontWeight: FontWeight.bold,
                                           color: FlatDecor.textOn(color),
                                         ),
                                       ),
-                                    ],
-                                  )
-                                : Text(
-                                    '${index + 1}',
-                                    style: flatCairo(
-                                      fontSize: 32,
-                                      fontWeight: FontWeight.bold,
-                                      color: FlatDecor.textOn(color),
-                                    ),
-                                  ),
-                          ),
-                        ),
-                      ),
-                    );
-                  }),
-
-                  // Instructions
-                  if (!showResult && !isSelecting && touches.isEmpty)
-                    Center(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          const Text('👆', style: TextStyle(fontSize: 80)),
-                          const SizedBox(height: 20),
-                          Container(
-                            margin: const EdgeInsets.symmetric(horizontal: 40),
-                            padding: const EdgeInsets.all(24),
-                            decoration: FlatDecor.card(radius: 24),
-                            child: Text(
-                              'كل واحد يحط صباعه\nعلى الشاشة\nوالاختيار هيبدأ لوحده! 🎲',
-                              textAlign: TextAlign.center,
-                              style: flatCairo(
-                                fontSize: 22,
-                                fontWeight: FontWeight.bold,
-                                color: FlatColors.ink,
-                                height: 1.5,
                               ),
                             ),
                           ),
-                        ],
-                      ),
-                    ),
+                        );
+                      }),
 
-                  // Waiting for more
-                  if (!showResult && !isSelecting && touches.length == 1)
-                    Align(
-                      alignment: Alignment.bottomCenter,
-                      child: Padding(
-                        padding: const EdgeInsets.only(bottom: 60),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 24,
-                            vertical: 14,
-                          ),
-                          decoration: FlatDecor.tag(),
-                          child: Text(
-                            'محتاج على الأقل شخصين! 👆👆',
-                            style: flatCairo(
-                              color: FlatColors.ink,
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold,
-                            ),
+                      // Instructions
+                      if (!showResult && !isSelecting && touches.isEmpty)
+                        Center(
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              const Text('👆', style: TextStyle(fontSize: 80)),
+                              const SizedBox(height: 20),
+                              Container(
+                                margin: const EdgeInsets.symmetric(
+                                  horizontal: 40,
+                                ),
+                                padding: const EdgeInsets.all(24),
+                                decoration: FlatDecor.card(radius: 24),
+                                child: Text(
+                                  'كل واحد يحط صباعه\nعلى الشاشة\nوالاختيار هيبدأ لوحده! 🎲',
+                                  textAlign: TextAlign.center,
+                                  style: flatCairo(
+                                    fontSize: 22,
+                                    fontWeight: FontWeight.bold,
+                                    color: FlatColors.ink,
+                                    height: 1.5,
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
                         ),
-                      ),
-                    ),
 
-                  // Countdown
-                  if (isSelecting)
-                    Center(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          TweenAnimationBuilder<double>(
-                            key: ValueKey(_countdown),
-                            tween: Tween(begin: 1.5, end: 1.0),
-                            duration: const Duration(milliseconds: 800),
-                            curve: Curves.elasticOut,
-                            builder: (ctx, scale, child) => Transform.scale(
-                              scale: scale,
+                      // Waiting for more
+                      if (!showResult && !isSelecting && touches.length == 1)
+                        Align(
+                          alignment: Alignment.bottomCenter,
+                          child: Padding(
+                            padding: const EdgeInsets.only(bottom: 60),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 24,
+                                vertical: 14,
+                              ),
+                              decoration: FlatDecor.tag(),
                               child: Text(
-                                '$_countdown',
+                                'محتاج على الأقل شخصين! 👆👆',
                                 style: flatCairo(
-                                  fontSize: 120,
-                                  fontWeight: FontWeight.w900,
                                   color: FlatColors.ink,
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.bold,
                                 ),
                               ),
                             ),
                           ),
-                          Text(
-                            'جاري الاختيار...',
-                            style: flatCairo(
-                              color: FlatColors.ink.withValues(alpha: 0.7),
-                              fontSize: 18,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
+                        ),
 
-                  // Result - play again button
-                  if (showResult)
-                    Align(
-                      alignment: Alignment.bottomCenter,
-                      child: Padding(
-                        padding: const EdgeInsets.only(bottom: 50),
-                        child: ElevatedButton.icon(
-                          onPressed: reset,
-                          icon: const Icon(Icons.play_arrow, size: 24),
-                          label: Text(
-                            'العب تاني 🎲',
-                            style: flatCairo(
-                              fontSize: 20,
-                              fontWeight: FontWeight.w900,
-                            ),
-                          ),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.white,
-                            foregroundColor: FlatColors.ink,
-                            side: const BorderSide(color: FlatColors.border, width: 2),
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 40,
-                              vertical: 16,
-                            ),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(30),
-                            ),
-                            elevation: 0,
+                      // Countdown
+                      if (isSelecting)
+                        Center(
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              TweenAnimationBuilder<double>(
+                                key: ValueKey(_countdown),
+                                tween: Tween(begin: 1.5, end: 1.0),
+                                duration: const Duration(milliseconds: 800),
+                                curve: Curves.elasticOut,
+                                builder: (ctx, scale, child) => Transform.scale(
+                                  scale: scale,
+                                  child: Text(
+                                    '$_countdown',
+                                    style: flatCairo(
+                                      fontSize: 120,
+                                      fontWeight: FontWeight.w900,
+                                      color: FlatColors.ink,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              Text(
+                                'جاري الاختيار...',
+                                style: flatCairo(
+                                  color: FlatColors.ink.withValues(alpha: 0.7),
+                                  fontSize: 18,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
-                      ),
-                    ),
-                ],
+
+                      // Result - play again button
+                      if (showResult)
+                        Align(
+                          alignment: Alignment.bottomCenter,
+                          child: Padding(
+                            padding: const EdgeInsets.only(bottom: 50),
+                            child: ElevatedButton.icon(
+                              onPressed: reset,
+                              icon: const Icon(Icons.play_arrow, size: 24),
+                              label: Text(
+                                'العب تاني 🎲',
+                                style: flatCairo(
+                                  fontSize: 20,
+                                  fontWeight: FontWeight.w900,
+                                ),
+                              ),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: Colors.white,
+                                foregroundColor: FlatColors.ink,
+                                side: const BorderSide(
+                                  color: FlatColors.border,
+                                  width: 2,
+                                ),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 40,
+                                  vertical: 16,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(30),
+                                ),
+                                elevation: 0,
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
                   );
                 },
               ),
@@ -356,5 +365,3 @@ class _MultiTouchScreenState extends State<MultiTouchScreen>
     );
   }
 }
-
-

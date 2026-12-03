@@ -94,7 +94,8 @@ class _SeegaGameOnlineState extends State<SeegaGameOnline> {
 
     if (!isFromNetwork) {
       if (_isSpectator) return;
-      final myTurn = (_mySeat == 0 && currentPlayer == 1) ||
+      final myTurn =
+          (_mySeat == 0 && currentPlayer == 1) ||
           (_mySeat == 1 && currentPlayer == 2);
       if (!myTurn) return;
     }
@@ -195,7 +196,8 @@ class _SeegaGameOnlineState extends State<SeegaGameOnline> {
 
   @override
   Widget build(BuildContext context) {
-    final myTurn = !_isSpectator &&
+    final myTurn =
+        !_isSpectator &&
         ((_mySeat == 0 && currentPlayer == 1) ||
             (_mySeat == 1 && currentPlayer == 2));
     final statusText = winner != null

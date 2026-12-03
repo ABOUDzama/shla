@@ -554,7 +554,10 @@ class _TruthOrDareGameState extends State<TruthOrDareGame> {
                 Text(
                   'اختار حقيقة لو عايز تجاوب بصراحة،\nأو جرأة لو قلبك جامد! 🔥',
                   textAlign: TextAlign.center,
-                  style: flatCairo(fontSize: 15, color: FlatColors.ink.withValues(alpha: 0.75)),
+                  style: flatCairo(
+                    fontSize: 15,
+                    color: FlatColors.ink.withValues(alpha: 0.75),
+                  ),
                 ),
                 const SizedBox(height: 50),
                 ElevatedButton.icon(
@@ -641,10 +644,7 @@ class _TruthOrDareGameState extends State<TruthOrDareGame> {
                 if (!_typeChosen) ...[
                   Text(
                     'اختار:',
-                    style: flatCairo(
-                      fontSize: 24,
-                      color: FlatColors.ink,
-                    ),
+                    style: flatCairo(fontSize: 24, color: FlatColors.ink),
                   ),
                   const SizedBox(height: 30),
                   Row(
@@ -654,7 +654,10 @@ class _TruthOrDareGameState extends State<TruthOrDareGame> {
                           onTap: () => _pick(true),
                           child: Container(
                             height: 160,
-                            decoration: FlatDecor.button(FlatColors.tilePastels[1], radius: 28),
+                            decoration: FlatDecor.button(
+                              FlatColors.tilePastels[1],
+                              radius: 28,
+                            ),
                             child: Column(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
@@ -668,7 +671,9 @@ class _TruthOrDareGameState extends State<TruthOrDareGame> {
                                   style: flatCairo(
                                     fontSize: 26,
                                     fontWeight: FontWeight.w900,
-                                    color: FlatDecor.textOn(FlatColors.tilePastels[1]),
+                                    color: FlatDecor.textOn(
+                                      FlatColors.tilePastels[1],
+                                    ),
                                   ),
                                 ),
                               ],
@@ -682,7 +687,10 @@ class _TruthOrDareGameState extends State<TruthOrDareGame> {
                           onTap: () => _pick(false),
                           child: Container(
                             height: 160,
-                            decoration: FlatDecor.button(FlatColors.tilePastels[3], radius: 28),
+                            decoration: FlatDecor.button(
+                              FlatColors.tilePastels[3],
+                              radius: 28,
+                            ),
                             child: Column(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
@@ -696,7 +704,9 @@ class _TruthOrDareGameState extends State<TruthOrDareGame> {
                                   style: flatCairo(
                                     fontSize: 26,
                                     fontWeight: FontWeight.w900,
-                                    color: FlatDecor.textOn(FlatColors.tilePastels[3]),
+                                    color: FlatDecor.textOn(
+                                      FlatColors.tilePastels[3],
+                                    ),
                                   ),
                                 ),
                               ],
@@ -749,13 +759,14 @@ class _TruthOrDareGameState extends State<TruthOrDareGame> {
                           icon: const Icon(Icons.play_arrow),
                           label: Text(
                             'غيّر',
-                            style: flatCairo(
-                              fontWeight: FontWeight.bold,
-                            ),
+                            style: flatCairo(fontWeight: FontWeight.bold),
                           ),
                           style: OutlinedButton.styleFrom(
                             foregroundColor: FlatColors.ink,
-                            side: const BorderSide(color: FlatColors.border, width: 2),
+                            side: const BorderSide(
+                              color: FlatColors.border,
+                              width: 2,
+                            ),
                             padding: const EdgeInsets.symmetric(vertical: 15),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(16),
@@ -779,7 +790,8 @@ class _TruthOrDareGameState extends State<TruthOrDareGame> {
                               fontSize: 17,
                             ),
                           ),
-                          style: ElevatedButton.styleFrom(elevation: 0, 
+                          style: ElevatedButton.styleFrom(
+                            elevation: 0,
                             backgroundColor: Colors.white,
                             foregroundColor: FlatColors.ink,
                             padding: const EdgeInsets.symmetric(vertical: 15),

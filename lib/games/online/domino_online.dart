@@ -91,14 +91,14 @@ class _DominoOnlineState extends State<DominoOnline> {
       final name = p['name']?.toString() ?? '';
       if (id.isEmpty || name.isEmpty || seen.contains(id)) continue;
       seen.add(id);
-      final host = p['isHost'] == true ||
-          p['isHost'] == 1 ||
-          p['isHost'] == 'true';
+      final host =
+          p['isHost'] == true || p['isHost'] == 1 || p['isHost'] == 'true';
       out.add(_Seat(name, id, host));
     }
     final me = widget.playerName ?? '';
     final myId = _myId;
-    final alreadyThere = (myId.isNotEmpty && seen.contains(myId)) ||
+    final alreadyThere =
+        (myId.isNotEmpty && seen.contains(myId)) ||
         (widget.isHost && out.any((s) => s.isHost));
     if (!alreadyThere && me.isNotEmpty) out.add(_Seat(me, myId, widget.isHost));
     return out;
@@ -162,7 +162,9 @@ class _DominoOnlineState extends State<DominoOnline> {
         final v = move['v'];
         if (v is! Map) return;
         _applyView(
-            Map<String, dynamic>.from(v), move['note']?.toString() ?? '');
+          Map<String, dynamic>.from(v),
+          move['note']?.toString() ?? '',
+        );
         break;
       case 'act':
         if (!widget.isHost) return;
@@ -199,7 +201,8 @@ class _DominoOnlineState extends State<DominoOnline> {
     _eng = DominoLinkEngine(players: _seats.length)
       ..begin(Random(widget.debugSeed), [for (final s in _seats) s.name]);
     _hostPublish(
-        note: _eng!.players == 4 ? 'فريقين: الزميل قدامك' : 'ارمي حجرك');
+      note: _eng!.players == 4 ? 'فريقين: الزميل قدامك' : 'ارمي حجرك',
+    );
     for (final m in widget.debugMoves ?? const <Map<String, dynamic>>[]) {
       final seat = (m['s'] as num?)?.toInt() ?? 0;
       _hostApply(seat, m['a']);
@@ -276,9 +279,7 @@ class _DominoOnlineState extends State<DominoOnline> {
 
   int get _myIndex {
     if (widget.isHost) return _mySeat;
-    return _mySeatSeen >= 0
-        ? _mySeatSeen
-        : (_v['seat'] as num?)?.toInt() ?? -1;
+    return _mySeatSeen >= 0 ? _mySeatSeen : (_v['seat'] as num?)?.toInt() ?? -1;
   }
 
   bool get _myTurn => _phase == 'play' && _myIndex >= 0 && _myIndex == _turn;
@@ -289,7 +290,7 @@ class _DominoOnlineState extends State<DominoOnline> {
     return [
       for (final p in raw)
         if (p is List && p.length == 2)
-          DominoTile((p[0] as num).toInt(), (p[1] as num).toInt())
+          DominoTile((p[0] as num).toInt(), (p[1] as num).toInt()),
     ];
   }
 
@@ -299,7 +300,7 @@ class _DominoOnlineState extends State<DominoOnline> {
     return [
       for (final p in raw)
         if (p is List && p.length == 2)
-          DominoTile((p[0] as num).toInt(), (p[1] as num).toInt())
+          DominoTile((p[0] as num).toInt(), (p[1] as num).toInt()),
     ];
   }
 
@@ -348,7 +349,7 @@ class _DominoOnlineState extends State<DominoOnline> {
     _act({
       'a': 'play',
       't': [tile.a, tile.b],
-      's': sides.single
+      's': sides.single,
     });
   }
 
@@ -369,13 +370,8 @@ class _DominoOnlineState extends State<DominoOnline> {
 
   // ---- ui ----
 
-  TextStyle _t(double size,
-          {FontWeight w = FontWeight.w700, Color? color}) =>
-      flatCairo(
-        fontSize: size,
-        fontWeight: w,
-        color: color ?? FlatColors.ink,
-      );
+  TextStyle _t(double size, {FontWeight w = FontWeight.w700, Color? color}) =>
+      flatCairo(fontSize: size, fontWeight: w, color: color ?? FlatColors.ink);
 
   @override
   Widget build(BuildContext context) {
@@ -406,8 +402,11 @@ class _DominoOnlineState extends State<DominoOnline> {
       children: [
         const DominoTileView(tile: DominoTile(6, 6), width: 96, height: 48),
         const SizedBox(height: 14),
-        Text('دومينو',
-            textAlign: TextAlign.center, style: _t(30, w: FontWeight.w900)),
+        Text(
+          'دومينو',
+          textAlign: TextAlign.center,
+          style: _t(30, w: FontWeight.w900),
+        ),
         const SizedBox(height: 8),
         Text(
           'نفس قواعد الأوفلاين: ٢٨ حجر، كل واحد ٧، واللي يخلص حجره الأول يكسب. '
@@ -418,8 +417,11 @@ class _DominoOnlineState extends State<DominoOnline> {
         ),
         if (_note.isNotEmpty) ...[
           const SizedBox(height: 12),
-          Text(_note,
-              textAlign: TextAlign.center, style: _t(13, color: Colors.red)),
+          Text(
+            _note,
+            textAlign: TextAlign.center,
+            style: _t(13, color: Colors.red),
+          ),
         ],
         const SizedBox(height: 22),
         if (widget.isHost)
@@ -474,25 +476,28 @@ class _DominoOnlineState extends State<DominoOnline> {
           ],
         ),
         const SizedBox(height: 4),
-        Text(_myTurn ? 'دورك' : 'الدور على $turnName',
-            style: _t(15, w: FontWeight.w900)),
+        Text(
+          _myTurn ? 'دورك' : 'الدور على $turnName',
+          style: _t(15, w: FontWeight.w900),
+        ),
         if (_note.isNotEmpty)
-          Text(_note,
-              textAlign: TextAlign.center,
-              style: _t(11, color: FlatColors.ink.withValues(alpha: 0.7))),
+          Text(
+            _note,
+            textAlign: TextAlign.center,
+            style: _t(11, color: FlatColors.ink.withValues(alpha: 0.7)),
+          ),
         const SizedBox(height: 8),
         Expanded(
           child: Container(
-            margin: const EdgeInsets.symmetric(horizontal: 10),
-            padding: const EdgeInsets.fromLTRB(10, 10, 10, 8),
+            margin: EdgeInsets.zero,
+            padding: const EdgeInsets.fromLTRB(4, 8, 4, 8),
             decoration: BoxDecoration(
               gradient: const LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                colors: [Color(0xFFF6E7CF), Color(0xFFEAD5B4)],
+                colors: [Color(0xFFC98A5E), Color(0xFFB06C45)],
               ),
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: const Color(0xFFDCC29C), width: 2),
+              borderRadius: BorderRadius.zero,
             ),
             child: Row(
               children: [
@@ -511,31 +516,63 @@ class _DominoOnlineState extends State<DominoOnline> {
                   ),
                 Expanded(
                   child: Column(
-              children: [
-                Expanded(
-                  child: chain.isEmpty
-                      ? Center(
-                          child: Text('السلسلة فاضية، ابدأ بأي حجر',
-                              style: _t(13,
-                                  color:
-                                      FlatColors.ink.withValues(alpha: 0.6))),
-                        )
-                      : Center(child: DominoChain(chain: chain))
-                ),
-                const SizedBox(height: 6),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text('الأطراف',
-                        style: _t(11,
-                            color: FlatColors.ink.withValues(alpha: 0.6))),
-                    const SizedBox(width: 6),
-                    _endChip(chain.isEmpty ? '—' : '$_leftEnd'),
-                    const SizedBox(width: 4),
-                    _endChip(chain.isEmpty ? '—' : '$_rightEnd'),
-                  ],
-                ),
-              ],
+                    children: [
+                      Expanded(
+                        child: chain.isEmpty
+                            ? Center(
+                                child: Text(
+                                  'السلسلة فاضية، ابدأ بأي حجر',
+                                  style: _t(
+                                    13,
+                                    color: FlatColors.ink.withValues(
+                                      alpha: 0.6,
+                                    ),
+                                  ),
+                                ),
+                              )
+                            : Center(
+                                child: DominoChain(
+                                  chain: chain,
+                                  tileWidth: 88,
+                                  onLeft:
+                                      _choosing != null &&
+                                          _sidesFor(_choosing!).contains('l')
+                                      ? () => _act({
+                                          'a': 'play',
+                                          't': [_choosing!.a, _choosing!.b],
+                                          's': 'l',
+                                        })
+                                      : null,
+                                  onRight:
+                                      _choosing != null &&
+                                          _sidesFor(_choosing!).contains('r')
+                                      ? () => _act({
+                                          'a': 'play',
+                                          't': [_choosing!.a, _choosing!.b],
+                                          's': 'r',
+                                        })
+                                      : null,
+                                ),
+                              ),
+                      ),
+                      const SizedBox(height: 6),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            'الأطراف',
+                            style: _t(
+                              11,
+                              color: FlatColors.ink.withValues(alpha: 0.6),
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          _endChip(chain.isEmpty ? '—' : '$_leftEnd'),
+                          const SizedBox(width: 4),
+                          _endChip(chain.isEmpty ? '—' : '$_rightEnd'),
+                        ],
+                      ),
+                    ],
                   ),
                 ),
               ],
@@ -546,49 +583,60 @@ class _DominoOnlineState extends State<DominoOnline> {
           // Room at the bottom for the room's floating emoji pill, so it
           // never sits on top of the hand.
           padding: EdgeInsets.fromLTRB(
-              10, 8, 10, 58 + MediaQuery.of(context).viewPadding.bottom),
+            10,
+            8,
+            10,
+            58 + MediaQuery.of(context).viewPadding.bottom,
+          ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(_choosing == null ? 'حجرك' : 'فين تحطها؟',
-                  style: _t(13, w: FontWeight.w900)),
+              Text(
+                _choosing == null ? 'حجرك' : 'فين تحطها؟',
+                style: _t(13, w: FontWeight.w900),
+              ),
               const SizedBox(height: 6),
               if (_choosing != null)
                 _sidePicker()
               else
-                LayoutBuilder(builder: (context, c) {
-                  final hand = _hand;
-                  final n = hand.length;
-                  const spacing = 6.0;
-                  final w = n == 0
-                      ? 58.0
-                      : ((c.maxWidth - spacing * (n - 1)) / n)
-                          .floorToDouble()
-                          .clamp(34.0, 58.0);
-                  return Wrap(
-                    spacing: spacing,
-                    runSpacing: spacing,
-                    alignment: WrapAlignment.center,
-                    children: [
-                      for (var i = 0; i < hand.length; i++)
-                        GestureDetector(
-                          key: Key('on_domino_tile_$i'),
-                          onTap: () => _tapTile(hand[i]),
-                          child: DominoTileView(
-                            tile: hand[i],
-                            width: w,
-                            height: w / 2,
-                            playable:
-                                _myTurn && _sidesFor(hand[i]).isNotEmpty,
+                LayoutBuilder(
+                  builder: (context, c) {
+                    final hand = _hand;
+                    final n = hand.length;
+                    const spacing = 6.0;
+                    final w = n == 0
+                        ? 72.0
+                        : ((c.maxWidth - spacing * (n - 1)) / n * 2)
+                              .floorToDouble()
+                              .clamp(56.0, 92.0);
+                    return Wrap(
+                      spacing: spacing,
+                      runSpacing: spacing,
+                      alignment: WrapAlignment.center,
+                      children: [
+                        for (var i = 0; i < hand.length; i++)
+                          GestureDetector(
+                            key: Key('on_domino_tile_$i'),
+                            onTap: () => _tapTile(hand[i]),
+                            child: DominoTileView(
+                              tile: hand[i],
+                              width: w,
+                              height: w / 2,
+                              vertical: true,
+                              playable:
+                                  _myTurn && _sidesFor(hand[i]).isNotEmpty,
+                            ),
                           ),
-                        ),
-                    ],
-                  );
-                }),
+                      ],
+                    );
+                  },
+                ),
               if (_myTurn && !_hasPlay && _stock > 0) ...[
                 const SizedBox(height: 6),
-                Text('دوس على الكومة اللي على الجنب',
-                    style: _t(13, color: FlatColors.ink.withValues(alpha: 0.7))),
+                Text(
+                  'دوس على الكومة اللي على الجنب',
+                  style: _t(13, color: FlatColors.ink.withValues(alpha: 0.7)),
+                ),
               ],
             ],
           ),
@@ -612,7 +660,7 @@ class _DominoOnlineState extends State<DominoOnline> {
             onPressed: () => _act({
               'a': 'play',
               't': [tile.a, tile.b],
-              's': 'l'
+              's': 'l',
             }),
           ),
         if (sides.contains('r'))
@@ -623,7 +671,7 @@ class _DominoOnlineState extends State<DominoOnline> {
             onPressed: () => _act({
               'a': 'play',
               't': [tile.a, tile.b],
-              's': 'r'
+              's': 'r',
             }),
           ),
         FunkyButton(
@@ -637,24 +685,24 @@ class _DominoOnlineState extends State<DominoOnline> {
   }
 
   Widget _teamChip(String label, int value, Color color) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-        decoration: BoxDecoration(
-          color: color,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: FlatColors.ink, width: 1.6),
-        ),
-        child: Text('$label $value', style: _t(12, w: FontWeight.w900)),
-      );
+    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+    decoration: BoxDecoration(
+      color: color,
+      borderRadius: BorderRadius.circular(20),
+      border: Border.all(color: FlatColors.ink, width: 1.6),
+    ),
+    child: Text('$label $value', style: _t(12, w: FontWeight.w900)),
+  );
 
   Widget _endChip(String value) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: const Color(0xFF35C99E), width: 1.6),
-        ),
-        child: Text(value, style: _t(13, w: FontWeight.w900)),
-      );
+    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+    decoration: BoxDecoration(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(8),
+      border: Border.all(color: const Color(0xFF35C99E), width: 1.6),
+    ),
+    child: Text(value, style: _t(13, w: FontWeight.w900)),
+  );
 
   Widget _over() {
     final win = (_v['win'] as num?)?.toInt();
@@ -672,12 +720,17 @@ class _DominoOnlineState extends State<DominoOnline> {
       children: [
         const DominoTileView(tile: DominoTile(6, 6), width: 96, height: 48),
         const SizedBox(height: 14),
-        Text(title,
-            textAlign: TextAlign.center, style: _t(26, w: FontWeight.w900)),
+        Text(
+          title,
+          textAlign: TextAlign.center,
+          style: _t(26, w: FontWeight.w900),
+        ),
         const SizedBox(height: 6),
         if (draw)
-          Text('السلسلة اتقفلت ومحدش كسب',
-              style: _t(13, color: FlatColors.ink.withValues(alpha: 0.7)))
+          Text(
+            'السلسلة اتقفلت ومحدش كسب',
+            style: _t(13, color: FlatColors.ink.withValues(alpha: 0.7)),
+          )
         else
           Text('نقاط الجولة: $pts', style: _t(14)),
         if (_n == 4) ...[

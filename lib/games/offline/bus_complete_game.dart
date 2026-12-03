@@ -16,20 +16,53 @@ class BusCompleteGame extends StatefulWidget {
   const BusCompleteGame({super.key});
 
   static const List<String> allCategories = [
-    'ولد', 'بنت', 'جماد', 'نبات', 'بلاد', 'أكلة',
-    'حيوان', 'لون', 'مهنة', 'رياضي', 'فيلم أو مسلسل', 'حاجة في التلاجة',
+    'ولد',
+    'بنت',
+    'جماد',
+    'نبات',
+    'بلاد',
+    'أكلة',
+    'حيوان',
+    'لون',
+    'مهنة',
+    'رياضي',
+    'فيلم أو مسلسل',
+    'حاجة في التلاجة',
   ];
 
   static const List<String> letters = [
-    'ا', 'ب', 'ت', 'ج', 'ح', 'د', 'ر', 'ز', 'س', 'ش', 'ص', 'ط',
-    'ع', 'ف', 'ق', 'ك', 'ل', 'م', 'ن', 'ه', 'و', 'ي',
+    'ا',
+    'ب',
+    'ت',
+    'ج',
+    'ح',
+    'د',
+    'ر',
+    'ز',
+    'س',
+    'ش',
+    'ص',
+    'ط',
+    'ع',
+    'ف',
+    'ق',
+    'ك',
+    'ل',
+    'م',
+    'ن',
+    'ه',
+    'و',
+    'ي',
   ];
 
   /// Normalizes Arabic words so comparison is fair across alef/taa forms.
   static String normalize(String word) {
     var w = word.trim();
     if (w.isEmpty) return w;
-    w = w.replaceAll(RegExp(r'[\u064B-\u0652\u0640]'), ''); // tashkeel + tatweel
+    w = w.replaceAll(
+      RegExp(r'[\u064B-\u0652\u0640]'),
+      '',
+    ); // tashkeel + tatweel
     w = w.replaceAll(RegExp(r'[أإآ]'), 'ا');
     w = w.replaceAll('ة', 'ه');
     w = w.replaceAll('ى', 'ي');
@@ -42,7 +75,9 @@ class BusCompleteGame extends StatefulWidget {
   /// "البحرين" must count for letter ب, and equal "بحرين" when deduplicating.
   static String normalizeForCompare(String word) {
     final raw = word.trim().replaceAll(RegExp(r'[\u064B-\u0652\u0640]'), '');
-    final stripped = raw.startsWith('ال') && raw.length > 3 ? raw.substring(2) : raw;
+    final stripped = raw.startsWith('ال') && raw.length > 3
+        ? raw.substring(2)
+        : raw;
     return normalize(stripped);
   }
 
@@ -73,7 +108,8 @@ class BusCompleteGame extends StatefulWidget {
       }
       for (final p in players) {
         final norm = normalizedByPlayer[p]!;
-        if (norm.isEmpty || !startsWithLetter(answers[p]?[cat] ?? '', letter)) continue;
+        if (norm.isEmpty || !startsWithLetter(answers[p]?[cat] ?? '', letter))
+          continue;
         scores[p] = scores[p]! + ((counts[norm] ?? 0) > 1 ? 5 : 10);
       }
     }
@@ -91,7 +127,12 @@ class _BusCompleteGameState extends State<BusCompleteGame> {
   final List<String> _players = [];
   final TextEditingController _nameCtrl = TextEditingController();
   final Set<String> _categories = {
-    'ولد', 'بنت', 'جماد', 'نبات', 'بلاد', 'أكلة',
+    'ولد',
+    'بنت',
+    'جماد',
+    'نبات',
+    'بلاد',
+    'أكلة',
   };
   int _totalRounds = 3;
   int _round = 0;
@@ -130,11 +171,12 @@ class _BusCompleteGameState extends State<BusCompleteGame> {
   }
 
   void _pickLetter() {
-    _letter = BusCompleteGame.letters[PoolDeck(
-      key: 'bus_complete.letters',
-      size: BusCompleteGame.letters.length,
-      random: _rng,
-    ).next()];
+    _letter =
+        BusCompleteGame.letters[PoolDeck(
+          key: 'bus_complete.letters',
+          size: BusCompleteGame.letters.length,
+          random: _rng,
+        ).next()];
   }
 
   void _startTurn() {
@@ -181,7 +223,10 @@ class _BusCompleteGameState extends State<BusCompleteGame> {
       });
     } else {
       final roundScores = BusCompleteGame.scoreRound(
-        _players, _categories.toList(), _letter, _answers,
+        _players,
+        _categories.toList(),
+        _letter,
+        _answers,
       );
       for (final p in _players) {
         _totalScores[p] = (_totalScores[p] ?? 0) + (roundScores[p] ?? 0);
@@ -246,7 +291,11 @@ class _BusCompleteGameState extends State<BusCompleteGame> {
           Text(
             'حرف واحد.. وكل واحد يملى الفئات قبل الوقت!\nالإجابة المختلفة عن الكل بـ 10 نقط، والمكررة بـ 5.',
             textAlign: TextAlign.center,
-            style: flatCairo(color: FlatColors.ink.withValues(alpha: 0.75), fontSize: 14, height: 1.6),
+            style: flatCairo(
+              color: FlatColors.ink.withValues(alpha: 0.75),
+              fontSize: 14,
+              height: 1.6,
+            ),
           ),
           const SizedBox(height: 20),
           Row(
@@ -258,7 +307,9 @@ class _BusCompleteGameState extends State<BusCompleteGame> {
                   style: flatCairo(color: FlatColors.ink),
                   decoration: InputDecoration(
                     hintText: 'اسم اللاعب',
-                    hintStyle: flatCairo(color: FlatColors.ink.withValues(alpha: 0.7)),
+                    hintStyle: flatCairo(
+                      color: FlatColors.ink.withValues(alpha: 0.7),
+                    ),
                     filled: true,
                     fillColor: Colors.white,
                     border: OutlineInputBorder(
@@ -284,9 +335,16 @@ class _BusCompleteGameState extends State<BusCompleteGame> {
             children: [
               for (int i = 0; i < _players.length; i++)
                 Chip(
-                  label: Text(_players[i], style: flatCairo(color: FlatColors.ink)),
+                  label: Text(
+                    _players[i],
+                    style: flatCairo(color: FlatColors.ink),
+                  ),
                   backgroundColor: Colors.orange.withValues(alpha: 0.25),
-                  deleteIcon: Icon(Icons.close, size: 18, color: FlatColors.ink.withValues(alpha: 0.55)),
+                  deleteIcon: Icon(
+                    Icons.close,
+                    size: 18,
+                    color: FlatColors.ink.withValues(alpha: 0.55),
+                  ),
                   onDeleted: () => setState(() {
                     _totalScores.remove(_players[i]);
                     _players.removeAt(i);
@@ -295,8 +353,14 @@ class _BusCompleteGameState extends State<BusCompleteGame> {
             ],
           ),
           const SizedBox(height: 20),
-          Text('الفئات (اختار 4 على الأقل)',
-              style: flatCairo(color: FlatColors.ink.withValues(alpha: 0.75), fontSize: 15, fontWeight: FontWeight.bold)),
+          Text(
+            'الفئات (اختار 4 على الأقل)',
+            style: flatCairo(
+              color: FlatColors.ink.withValues(alpha: 0.75),
+              fontSize: 15,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
           const SizedBox(height: 8),
           Wrap(
             spacing: 8,
@@ -316,13 +380,22 @@ class _BusCompleteGameState extends State<BusCompleteGame> {
                   selectedColor: FlatColors.tilePastels[4],
                   checkmarkColor: Colors.white,
                   labelStyle: TextStyle(
-                    color: _categories.contains(c) ? Colors.white : FlatColors.ink.withValues(alpha: 0.7),
+                    color: _categories.contains(c)
+                        ? Colors.white
+                        : FlatColors.ink.withValues(alpha: 0.7),
                   ),
                 ),
             ],
           ),
           const SizedBox(height: 20),
-          Text('عدد الجولات', style: flatCairo(color: FlatColors.ink.withValues(alpha: 0.75), fontSize: 15, fontWeight: FontWeight.bold)),
+          Text(
+            'عدد الجولات',
+            style: flatCairo(
+              color: FlatColors.ink.withValues(alpha: 0.75),
+              fontSize: 15,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
           const SizedBox(height: 8),
           SegmentedButton<int>(
             segments: const [
@@ -338,7 +411,9 @@ class _BusCompleteGameState extends State<BusCompleteGame> {
             onPressed: _players.length >= 2 ? _startGame : null,
             icon: const Icon(Icons.play_arrow_rounded, size: 28),
             label: Text(
-              _players.length < 2 ? 'ضيف لاعبين على الأقل' : 'اركبوا الأتوبيس! 🚌',
+              _players.length < 2
+                  ? 'ضيف لاعبين على الأقل'
+                  : 'اركبوا الأتوبيس! 🚌',
               style: flatCairo(fontWeight: FontWeight.bold, fontSize: 17),
             ),
           ),
@@ -354,10 +429,21 @@ class _BusCompleteGameState extends State<BusCompleteGame> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text('الجولة $_round / $_totalRounds',
-                style: flatCairo(color: FlatColors.ink.withValues(alpha: 0.75), fontSize: 15)),
+            Text(
+              'الجولة $_round / $_totalRounds',
+              style: flatCairo(
+                color: FlatColors.ink.withValues(alpha: 0.75),
+                fontSize: 15,
+              ),
+            ),
             const SizedBox(height: 20),
-            Text('حرف الجولة:', style: flatCairo(color: FlatColors.ink.withValues(alpha: 0.75), fontSize: 18)),
+            Text(
+              'حرف الجولة:',
+              style: flatCairo(
+                color: FlatColors.ink.withValues(alpha: 0.75),
+                fontSize: 18,
+              ),
+            ),
             const SizedBox(height: 8),
             Container(
               width: 110,
@@ -368,14 +454,30 @@ class _BusCompleteGameState extends State<BusCompleteGame> {
                 border: Border.all(color: Colors.orange, width: 3),
               ),
               alignment: Alignment.center,
-              child: Text(_letter,
-                  style: flatCairo(fontSize: 56, fontWeight: FontWeight.w900, color: Colors.orangeAccent)),
+              child: Text(
+                _letter,
+                style: flatCairo(
+                  fontSize: 56,
+                  fontWeight: FontWeight.w900,
+                  color: Colors.orangeAccent,
+                ),
+              ),
             ).animate().scale(begin: const Offset(0.5, 0.5)).fadeIn(),
             const SizedBox(height: 20),
-            Text('عدّي الموبايل لـ', style: flatCairo(color: FlatColors.ink.withValues(alpha: 0.75), fontSize: 17)),
+            Text(
+              'عدّي الموبايل لـ',
+              style: flatCairo(
+                color: FlatColors.ink.withValues(alpha: 0.75),
+                fontSize: 17,
+              ),
+            ),
             Text(
               _players[_currentPlayer],
-              style: flatCairo(color: FlatColors.ink, fontSize: 32, fontWeight: FontWeight.w900),
+              style: flatCairo(
+                color: FlatColors.ink,
+                fontSize: 32,
+                fontWeight: FontWeight.w900,
+              ),
             ),
             const SizedBox(height: 24),
             ElevatedButton(
@@ -383,8 +485,10 @@ class _BusCompleteGameState extends State<BusCompleteGame> {
                 AudioService.playClick();
                 _startTurn();
               },
-              child: Text('أنا ${_players[_currentPlayer]}، يلا! ⏱️',
-                  style: flatCairo(fontWeight: FontWeight.bold)),
+              child: Text(
+                'أنا ${_players[_currentPlayer]}، يلا! ⏱️',
+                style: flatCairo(fontWeight: FontWeight.bold),
+              ),
             ),
           ],
         ),
@@ -403,19 +507,39 @@ class _BusCompleteGameState extends State<BusCompleteGame> {
               CircleAvatar(
                 backgroundColor: Colors.orange,
                 radius: 26,
-                child: Text(_letter, style: flatCairo(color: Colors.white, fontSize: 26, fontWeight: FontWeight.w900)),
+                child: Text(
+                  _letter,
+                  style: flatCairo(
+                    color: Colors.white,
+                    fontSize: 26,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
               ),
               const SizedBox(width: 12),
               Expanded(
-                child: Text(_players[_currentPlayer],
-                    style: flatCairo(color: FlatColors.ink, fontSize: 18, fontWeight: FontWeight.bold)),
+                child: Text(
+                  _players[_currentPlayer],
+                  style: flatCairo(
+                    color: FlatColors.ink,
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
               ),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 6,
+                ),
                 decoration: BoxDecoration(
-                  color: urgent ? Colors.red.withValues(alpha: 0.12) : Colors.white,
+                  color: urgent
+                      ? Colors.red.withValues(alpha: 0.12)
+                      : Colors.white,
                   borderRadius: BorderRadius.circular(20),
-                  border: urgent ? Border.all(color: Colors.redAccent) : Border.all(color: FlatColors.border, width: 2),
+                  border: urgent
+                      ? Border.all(color: Colors.redAccent)
+                      : Border.all(color: FlatColors.border, width: 2),
                 ),
                 child: Text(
                   '$_timeLeft',
@@ -449,7 +573,9 @@ class _BusCompleteGameState extends State<BusCompleteGame> {
                     textInputAction: TextInputAction.next,
                     decoration: InputDecoration(
                       labelText: c,
-                      labelStyle: flatCairo(color: FlatColors.ink.withValues(alpha: 0.75)),
+                      labelStyle: flatCairo(
+                        color: FlatColors.ink.withValues(alpha: 0.75),
+                      ),
                       filled: true,
                       fillColor: Colors.white,
                       border: OutlineInputBorder(
@@ -473,7 +599,13 @@ class _BusCompleteGameState extends State<BusCompleteGame> {
             child: ElevatedButton.icon(
               onPressed: () => _finishTurn(),
               icon: const Icon(Icons.check_circle),
-              label: Text('خلصت! ✅', style: flatCairo(fontWeight: FontWeight.bold, fontSize: 17).copyWith(fontFamilyFallback: FunkyText.emojiFallback)),
+              label: Text(
+                'خلصت! ✅',
+                style: flatCairo(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 17,
+                ).copyWith(fontFamilyFallback: FunkyText.emojiFallback),
+              ),
             ),
           ),
         ),
@@ -483,15 +615,27 @@ class _BusCompleteGameState extends State<BusCompleteGame> {
 
   Widget _buildRoundResults() {
     final cats = _categories.toList();
-    final roundScores = BusCompleteGame.scoreRound(_players, cats, _letter, _answers);
-    final sorted = _players.toList()..sort((a, b) => roundScores[b]!.compareTo(roundScores[a]!));
+    final roundScores = BusCompleteGame.scoreRound(
+      _players,
+      cats,
+      _letter,
+      _answers,
+    );
+    final sorted = _players.toList()
+      ..sort((a, b) => roundScores[b]!.compareTo(roundScores[a]!));
 
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
       child: Column(
         children: [
-          Text('جولة حرف "$_letter"',
-              style: flatCairo(color: FlatColors.ink, fontSize: 20, fontWeight: FontWeight.w900)),
+          Text(
+            'جولة حرف "$_letter"',
+            style: flatCairo(
+              color: FlatColors.ink,
+              fontSize: 20,
+              fontWeight: FontWeight.w900,
+            ),
+          ),
           const SizedBox(height: 12),
           for (final cat in cats)
             _categoryResult(cat, roundScores.keys.toList()),
@@ -510,11 +654,30 @@ class _BusCompleteGameState extends State<BusCompleteGame> {
                     child: Row(
                       children: [
                         Expanded(
-                          child: Text(p, style: flatCairo(color: FlatColors.ink, fontWeight: FontWeight.bold, fontSize: 16)),
+                          child: Text(
+                            p,
+                            style: flatCairo(
+                              color: FlatColors.ink,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 16,
+                            ),
+                          ),
                         ),
-                        Text('+${roundScores[p]}', style: flatCairo(color: FlatColors.mintDark, fontWeight: FontWeight.bold)),
+                        Text(
+                          '+${roundScores[p]}',
+                          style: flatCairo(
+                            color: FlatColors.mintDark,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
                         const SizedBox(width: 12),
-                        Text('المجموع: ${_totalScores[p]}', style: flatCairo(color: FlatColors.ink.withValues(alpha: 0.7), fontSize: 13)),
+                        Text(
+                          'المجموع: ${_totalScores[p]}',
+                          style: flatCairo(
+                            color: FlatColors.ink.withValues(alpha: 0.7),
+                            fontSize: 13,
+                          ),
+                        ),
                       ],
                     ),
                   ),
@@ -526,9 +689,13 @@ class _BusCompleteGameState extends State<BusCompleteGame> {
             width: double.infinity,
             child: ElevatedButton.icon(
               onPressed: _nextRound,
-              icon: Icon(_round >= _totalRounds ? Icons.emoji_events : Icons.skip_next),
+              icon: Icon(
+                _round >= _totalRounds ? Icons.emoji_events : Icons.skip_next,
+              ),
               label: Text(
-                _round >= _totalRounds ? 'النتيجة النهائية 🏆' : 'الجولة الجاية ▶️',
+                _round >= _totalRounds
+                    ? 'النتيجة النهائية 🏆'
+                    : 'الجولة الجاية ▶️',
                 style: flatCairo(fontWeight: FontWeight.bold, fontSize: 16),
               ),
             ),
@@ -560,45 +727,69 @@ class _BusCompleteGameState extends State<BusCompleteGame> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(cat, style: flatCairo(color: FlatColors.ink, fontWeight: FontWeight.bold, fontSize: 15)),
+          Text(
+            cat,
+            style: flatCairo(
+              color: FlatColors.ink,
+              fontWeight: FontWeight.bold,
+              fontSize: 15,
+            ),
+          ),
           const SizedBox(height: 6),
           for (final p in players)
-            Builder(builder: (_) {
-              final raw = _answers[p]?[cat] ?? '';
-              final norm = normalized[p]!;
-              final valid = norm.isNotEmpty && BusCompleteGame.startsWithLetter(raw, _letter);
-              final dup = valid && (counts[norm] ?? 0) > 1;
-              final pts = !valid ? 0 : (dup ? 5 : 10);
-              return Padding(
-                padding: const EdgeInsets.symmetric(vertical: 2),
-                child: Row(
-                  children: [
-                    SizedBox(
-                      width: 90,
-                      child: Text(p, style: flatCairo(color: FlatColors.ink.withValues(alpha: 0.75), fontSize: 13), overflow: TextOverflow.ellipsis),
-                    ),
-                    Expanded(
-                      child: Text(
-                        raw.isEmpty ? '—' : raw,
-                        style: flatCairo(
-                          color: valid ? FlatColors.ink : FlatColors.mafia,
-                          fontSize: 14,
-                          decoration: valid ? null : TextDecoration.lineThrough,
+            Builder(
+              builder: (_) {
+                final raw = _answers[p]?[cat] ?? '';
+                final norm = normalized[p]!;
+                final valid =
+                    norm.isNotEmpty &&
+                    BusCompleteGame.startsWithLetter(raw, _letter);
+                final dup = valid && (counts[norm] ?? 0) > 1;
+                final pts = !valid ? 0 : (dup ? 5 : 10);
+                return Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 2),
+                  child: Row(
+                    children: [
+                      SizedBox(
+                        width: 90,
+                        child: Text(
+                          p,
+                          style: flatCairo(
+                            color: FlatColors.ink.withValues(alpha: 0.75),
+                            fontSize: 13,
+                          ),
+                          overflow: TextOverflow.ellipsis,
                         ),
                       ),
-                    ),
-                    Text(
-                      '+$pts',
-                      style: flatCairo(
-                        color: pts == 10 ? FlatColors.mintDark : (pts == 5 ? const Color(0xFF8A5A00) : FlatColors.ink.withValues(alpha: 0.7)),
-                        fontWeight: FontWeight.bold,
-                        fontSize: 13,
+                      Expanded(
+                        child: Text(
+                          raw.isEmpty ? '—' : raw,
+                          style: flatCairo(
+                            color: valid ? FlatColors.ink : FlatColors.mafia,
+                            fontSize: 14,
+                            decoration: valid
+                                ? null
+                                : TextDecoration.lineThrough,
+                          ),
+                        ),
                       ),
-                    ),
-                  ],
-                ),
-              );
-            }),
+                      Text(
+                        '+$pts',
+                        style: flatCairo(
+                          color: pts == 10
+                              ? FlatColors.mintDark
+                              : (pts == 5
+                                    ? const Color(0xFF8A5A00)
+                                    : FlatColors.ink.withValues(alpha: 0.7)),
+                          fontWeight: FontWeight.bold,
+                          fontSize: 13,
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              },
+            ),
         ],
       ),
     );
@@ -624,29 +815,57 @@ class _BusCompleteGameState extends State<BusCompleteGame> {
               sorted.isEmpty
                   ? 'مفيش نتيجة!'
                   : bestScore == 0
-                      ? 'تعادل! محدش جاب ولا نقطة 🤝'
-                      : 'الكابتن: $topNames! 🏆',
-              style: flatCairo(color: FlatColors.ink, fontSize: 24, fontWeight: FontWeight.w900),
+                  ? 'تعادل! محدش جاب ولا نقطة 🤝'
+                  : 'الكابتن: $topNames! 🏆',
+              style: flatCairo(
+                color: FlatColors.ink,
+                fontSize: 24,
+                fontWeight: FontWeight.w900,
+              ),
             ),
             const SizedBox(height: 24),
             for (int i = 0; i < sorted.length; i++)
               Container(
                 margin: const EdgeInsets.only(bottom: 10),
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 12,
+                ),
                 decoration: BoxDecoration(
-                  color: i == 0 ? FlatColors.tilePastels[4].withValues(alpha: 0.18) : Colors.white,
+                  color: i == 0
+                      ? FlatColors.tilePastels[4].withValues(alpha: 0.18)
+                      : Colors.white,
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: i == 0 ? FlatColors.tilePastels[4] : FlatColors.border, width: 2),
+                  border: Border.all(
+                    color: i == 0
+                        ? FlatColors.tilePastels[4]
+                        : FlatColors.border,
+                    width: 2,
+                  ),
                 ),
                 child: Row(
                   children: [
-                    Text(i < 3 ? medals[i] : '${i + 1}', style: const TextStyle(fontSize: 22)),
+                    Text(
+                      i < 3 ? medals[i] : '${i + 1}',
+                      style: const TextStyle(fontSize: 22),
+                    ),
                     const SizedBox(width: 12),
                     Expanded(
-                      child: Text(sorted[i],
-                          style: flatCairo(color: FlatColors.ink, fontSize: 17, fontWeight: FontWeight.bold)),
+                      child: Text(
+                        sorted[i],
+                        style: flatCairo(
+                          color: FlatColors.ink,
+                          fontSize: 17,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
                     ),
-                    Text('${_totalScores[sorted[i]]} نقطة', style: flatCairo(color: FlatColors.ink.withValues(alpha: 0.75))),
+                    Text(
+                      '${_totalScores[sorted[i]]} نقطة',
+                      style: flatCairo(
+                        color: FlatColors.ink.withValues(alpha: 0.75),
+                      ),
+                    ),
                   ],
                 ),
               ).animate().fadeIn(delay: (i * 120).ms).slideX(begin: 0.2),
@@ -657,19 +876,30 @@ class _BusCompleteGameState extends State<BusCompleteGame> {
                   child: ElevatedButton.icon(
                     onPressed: _startGame,
                     icon: const Icon(Icons.replay),
-                    label: Text('جولة تانية 🔁', style: flatCairo(fontWeight: FontWeight.bold)),
+                    label: Text(
+                      'جولة تانية 🔁',
+                      style: flatCairo(fontWeight: FontWeight.bold),
+                    ),
                   ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: OutlinedButton.icon(
                     onPressed: () => Navigator.pop(context),
-                    icon: const Icon(Icons.home_outlined, color: Colors.white70),
-                    label: Text('الرئيسية', style: flatCairo(color: Colors.white70)),
+                    icon: const Icon(
+                      Icons.home_outlined,
+                      color: Colors.white70,
+                    ),
+                    label: Text(
+                      'الرئيسية',
+                      style: flatCairo(color: Colors.white70),
+                    ),
                     style: OutlinedButton.styleFrom(
                       side: const BorderSide(color: Colors.white24),
                       padding: const EdgeInsets.symmetric(vertical: 14),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(20),
+                      ),
                     ),
                   ),
                 ),

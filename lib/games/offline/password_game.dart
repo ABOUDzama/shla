@@ -21,7 +21,10 @@ class PasswordGame extends StatefulWidget {
 
   /// Pure scoring: guesser gets 2, clue-giver gets 1.
   static Map<String, int> scoreRound(
-      Map<String, int> scores, String clueGiver, String guesser) {
+    Map<String, int> scores,
+    String clueGiver,
+    String guesser,
+  ) {
     final next = Map<String, int>.from(scores);
     next[guesser] = (next[guesser] ?? 0) + 2;
     next[clueGiver] = (next[clueGiver] ?? 0) + 1;
@@ -76,19 +79,25 @@ class _PasswordGameState extends State<PasswordGame> {
   }
 
   void _nextWord() {
-    _word = _words[PoolDeck(
-      key: 'password.words',
-      size: _words.length,
-      random: _rng,
-    ).next()];
+    _word =
+        _words[PoolDeck(
+          key: 'password.words',
+          size: _words.length,
+          random: _rng,
+        ).next()];
     _wordRevealed = false;
     _wordSeen = false;
   }
 
   void _guessed(String guesserName) {
-    final scores = {for (final p in _players) p['name'] as String: p['score'] as int};
+    final scores = {
+      for (final p in _players) p['name'] as String: p['score'] as int,
+    };
     final next = PasswordGame.scoreRound(
-        scores, _players[_clueGiverIndex]['name'] as String, guesserName);
+      scores,
+      _players[_clueGiverIndex]['name'] as String,
+      guesserName,
+    );
     setState(() {
       for (final p in _players) {
         p['score'] = next[p['name']] ?? p['score'];
@@ -169,7 +178,9 @@ class _PasswordGameState extends State<PasswordGame> {
                     child: Text(
                       '${p['name']}: ${p['score']}',
                       style: flatCairo(
-                          fontSize: 18, color: FlatColors.ink.withValues(alpha: 0.75)),
+                        fontSize: 18,
+                        color: FlatColors.ink.withValues(alpha: 0.75),
+                      ),
                     ),
                   ),
                 const SizedBox(height: 32),
@@ -204,7 +215,10 @@ class _PasswordGameState extends State<PasswordGame> {
             Text(
               'الجولة ${_roundsPlayed + 1} من $_totalRounds',
               textAlign: TextAlign.center,
-              style: flatCairo(fontSize: 14, color: FlatColors.ink.withValues(alpha: 0.7)),
+              style: flatCairo(
+                fontSize: 14,
+                color: FlatColors.ink.withValues(alpha: 0.7),
+              ),
             ),
             const SizedBox(height: 8),
             Text(
@@ -225,8 +239,7 @@ class _PasswordGameState extends State<PasswordGame> {
                 child: Center(
                   child: _wordRevealed
                       ? GestureDetector(
-                          onTap: () =>
-                              setState(() => _wordRevealed = false),
+                          onTap: () => setState(() => _wordRevealed = false),
                           child: Text(
                             _word!,
                             style: flatCairo(
@@ -242,8 +255,9 @@ class _PasswordGameState extends State<PasswordGame> {
                             const Text('🤫', style: TextStyle(fontSize: 56)),
                             const SizedBox(height: 16),
                             Padding(
-                              padding:
-                                  const EdgeInsets.symmetric(horizontal: 24),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 24,
+                              ),
                               child: FunkyButton(
                                 label: 'شوف الكلمة',
                                 accent: FlatColors.tilePastels[4],
@@ -263,7 +277,9 @@ class _PasswordGameState extends State<PasswordGame> {
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: flatCairo(
-                                  fontSize: 13, color: FlatColors.ink.withValues(alpha: 0.7)),
+                                fontSize: 13,
+                                color: FlatColors.ink.withValues(alpha: 0.7),
+                              ),
                             ),
                           ],
                         ),
@@ -275,8 +291,7 @@ class _PasswordGameState extends State<PasswordGame> {
               label: 'خمنوها صح',
               accent: FlatColors.tilePastels[2],
               icon: Icons.check_circle_rounded,
-              onPressed:
-                  _wordSeen ? () => _showGuesserPicker(context) : null,
+              onPressed: _wordSeen ? () => _showGuesserPicker(context) : null,
             ),
             const SizedBox(height: 12),
             FunkyButton(

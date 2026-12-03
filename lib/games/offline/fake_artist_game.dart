@@ -111,11 +111,12 @@ class _FakeArtistGameState extends State<FakeArtistGame> {
         if (i != _qmIndex) i,
     ];
     _fakeIndex = artistIdxs[_rng.nextInt(artistIdxs.length)];
-    _category = fakeArtistCategories[PoolDeck(
-      key: 'fake_artist.categories',
-      size: fakeArtistCategories.length,
-      random: _rng,
-    ).next()];
+    _category =
+        fakeArtistCategories[PoolDeck(
+          key: 'fake_artist.categories',
+          size: fakeArtistCategories.length,
+          random: _rng,
+        ).next()];
     final titles = (_category['titles'] as List).cast<String>().toList()
       ..shuffle(_rng);
     _options = titles.take(3).toList();
@@ -903,8 +904,8 @@ class _FakeArtistGameState extends State<FakeArtistGame> {
                 sorted.isEmpty
                     ? 'مفيش نتيجة!'
                     : bestScore == 0
-                        ? 'تعادل! محدش جاب ولا نقطة 🤝'
-                        : '🏆 $topNames ${topNames.contains(' و ') ? 'كسبوا!' : 'كسب!'}',
+                    ? 'تعادل! محدش جاب ولا نقطة 🤝'
+                    : '🏆 $topNames ${topNames.contains(' و ') ? 'كسبوا!' : 'كسب!'}',
                 textAlign: TextAlign.center,
                 style: flatCairo(
                   fontSize: 28,

@@ -16,7 +16,9 @@ class SupabaseService {
 
   static Future<void> initialize() async {
     if (_url.isEmpty || _anonKey.isEmpty) {
-      debugPrint('SupabaseService: no credentials configured, running offline.');
+      debugPrint(
+        'SupabaseService: no credentials configured, running offline.',
+      );
       return;
     }
     try {

@@ -33,8 +33,9 @@ class _SnailTrailGameState extends State<SnailTrailGame> {
   bool _showIntro = true;
   bool _entranceFaded = false;
   _Phase _phase = _Phase.pickPlayers;
-  late final Random _random =
-      widget.randomSeed != null ? Random(widget.randomSeed!) : Random();
+  late final Random _random = widget.randomSeed != null
+      ? Random(widget.randomSeed!)
+      : Random();
   final List<Timer> _timers = [];
 
   static const List<Color> _playerColors = [
@@ -231,58 +232,67 @@ class _SnailTrailGameState extends State<SnailTrailGame> {
     }
   }
 
-  TextStyle _t(double size,
-          {Color? color, FontWeight w = FontWeight.w800}) =>
-      flatCairo(fontSize: size, fontWeight: w, color: color ?? FlatColors.ink)
-          .copyWith(fontFamilyFallback: const ['Noto Color Emoji']);
+  TextStyle _t(double size, {Color? color, FontWeight w = FontWeight.w800}) =>
+      flatCairo(
+        fontSize: size,
+        fontWeight: w,
+        color: color ?? FlatColors.ink,
+      ).copyWith(fontFamilyFallback: const ['Noto Color Emoji']);
 
   Widget _bigChoice(String label, VoidCallback onTap) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 6),
-        child: SizedBox(
-          width: 220,
-          child: FilledButton(
-              onPressed: onTap,
-              child: Text(label, style: _t(18, color: Colors.white))),
-        ),
-      );
+    padding: const EdgeInsets.symmetric(vertical: 6),
+    child: SizedBox(
+      width: 220,
+      child: FilledButton(
+        onPressed: onTap,
+        child: Text(label, style: _t(18, color: Colors.white)),
+      ),
+    ),
+  );
 
   Widget _buildPicker() => Center(
-        child: SingleChildScrollView(
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Text('كام لاعب؟', style: _t(26)),
-            const SizedBox(height: 20),
-            _bigChoice('لاعب واحد', () {
-              _humans = 1;
-              setState(() => _phase = _Phase.pickBots);
+    child: SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text('كام لاعب؟', style: _t(26)),
+          const SizedBox(height: 20),
+          _bigChoice('لاعب واحد', () {
+            _humans = 1;
+            setState(() => _phase = _Phase.pickBots);
+          }),
+          for (final n in [2, 3, 4])
+            _bigChoice('${_arNum(n)} لاعبين', () {
+              _humans = n;
+              if (n == 4) {
+                _startMatch(4, false);
+              } else {
+                setState(() => _phase = _Phase.pickBots);
+              }
             }),
-            for (final n in [2, 3, 4])
-              _bigChoice('${_arNum(n)} لاعبين', () {
-                _humans = n;
-                if (n == 4) {
-                  _startMatch(4, false);
-                } else {
-                  setState(() => _phase = _Phase.pickBots);
-                }
-              }),
-          ]),
-        ),
-      );
+        ],
+      ),
+    ),
+  );
 
   Widget _buildBots() => Center(
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Text('نضيف بوتات؟', style: _t(26)),
-          const SizedBox(height: 8),
-          Text(
-            _humans == 1
-                ? 'من غير بوتات هتتدرب لوحدك وتلوّن أكبر مساحة'
-                : 'البوتات بتكمّل لحد ٤ لاعبين',
-            style: _t(14, w: FontWeight.w600),
-          ),
-          const SizedBox(height: 20),
-          _bigChoice('اه 🤖', () => _startMatch(_humans, true)),
-          _bigChoice('لا', () => _startMatch(_humans, false)),
-        ]),
-      );
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text('نضيف بوتات؟', style: _t(26)),
+        const SizedBox(height: 8),
+        Text(
+          _humans == 1
+              ? 'من غير بوتات هتتدرب لوحدك وتلوّن أكبر مساحة'
+              : 'البوتات بتكمّل لحد ٤ لاعبين',
+          style: _t(14, w: FontWeight.w600),
+        ),
+        const SizedBox(height: 20),
+        _bigChoice('اه 🤖', () => _startMatch(_humans, true)),
+        _bigChoice('لا', () => _startMatch(_humans, false)),
+      ],
+    ),
+  );
 
   /// Corner of the play area this seat taps from: mirrors the
   /// _tapperFor/_playerForPosition quadrant mapping, so the chip shows
@@ -313,10 +323,7 @@ class _SnailTrailGameState extends State<SnailTrailGame> {
             borderRadius: BorderRadius.circular(999),
             border: Border.all(color: FlatColors.ink, width: 1.5),
           ),
-          child: Text(
-            label,
-            style: _t(12, color: FlatDecor.textOn(color)),
-          ),
+          child: Text(label, style: _t(12, color: FlatDecor.textOn(color))),
         ),
       ),
     );
@@ -355,57 +362,60 @@ class _SnailTrailGameState extends State<SnailTrailGame> {
           textAlign: TextAlign.center,
         ),
         const SizedBox(height: 2),
-        Text('باقي ${_arNum(_secondsLeft)} ثانية',
-            style: _t(14, w: FontWeight.w700)),
+        Text(
+          'باقي ${_arNum(_secondsLeft)} ثانية',
+          style: _t(14, w: FontWeight.w700),
+        ),
         const SizedBox(height: 6),
         Expanded(
           child: Stack(
             children: [
               LayoutBuilder(
-            builder: (context, constraints) {
-              _gridSize = Size(constraints.maxWidth, constraints.maxHeight);
-              return Listener(
-                onPointerDown: _onPointerDown,
-                onPointerMove: _onPointerMove,
-                onPointerUp: _onPointerUp,
-                onPointerCancel: _onPointerUp,
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: FlatColors.border, width: 2),
-                  ),
-                  clipBehavior: Clip.antiAlias,
-                  child: Column(
-                    children: [
-                      for (var r = 0; r < _rows; r++)
-                        Expanded(
-                          child: Row(
-                            children: [
-                              for (var c = 0; c < _cols; c++)
-                                Expanded(
-                                  child: Container(
-                                    decoration: BoxDecoration(
-                                      color: _cells[r * _cols + c] < 0
-                                          ? Colors.white
-                                          : _playerColors[
-                                              _cells[r * _cols + c]],
-                                      border: Border.all(
-                                        color: FlatColors.border
-                                            .withValues(alpha: 0.25),
-                                        width: 0.5,
+                builder: (context, constraints) {
+                  _gridSize = Size(constraints.maxWidth, constraints.maxHeight);
+                  return Listener(
+                    onPointerDown: _onPointerDown,
+                    onPointerMove: _onPointerMove,
+                    onPointerUp: _onPointerUp,
+                    onPointerCancel: _onPointerUp,
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: FlatColors.border, width: 2),
+                      ),
+                      clipBehavior: Clip.antiAlias,
+                      child: Column(
+                        children: [
+                          for (var r = 0; r < _rows; r++)
+                            Expanded(
+                              child: Row(
+                                children: [
+                                  for (var c = 0; c < _cols; c++)
+                                    Expanded(
+                                      child: Container(
+                                        decoration: BoxDecoration(
+                                          color: _cells[r * _cols + c] < 0
+                                              ? Colors.white
+                                              : _playerColors[_cells[r * _cols +
+                                                    c]],
+                                          border: Border.all(
+                                            color: FlatColors.border.withValues(
+                                              alpha: 0.25,
+                                            ),
+                                            width: 0.5,
+                                          ),
+                                        ),
                                       ),
                                     ),
-                                  ),
-                                ),
-                            ],
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-              );
-            },
+                                ],
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  );
+                },
               ),
               for (var i = 0; i < _seats; i++) _cornerChip(i),
             ],
@@ -425,44 +435,49 @@ class _SnailTrailGameState extends State<SnailTrailGame> {
   Widget _buildOver() {
     return Center(
       child: SingleChildScrollView(
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          if (_practice) ...[
-            Text('خلص الوقت!', style: _t(26)),
-            const SizedBox(height: 8),
-            Text('لوّنت ${_arNum(_pct(0))}٪ من الأرض 🐌',
-                style: _t(20)),
-          ] else if (_winners.isEmpty) ...[
-            Text('تعادل! محدش لوّن حاجة', style: _t(24)),
-          ] else if (_winners.every((w) => _botSeats.contains(w))) ...[
-            BotsWinLabel(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (_practice) ...[
+              Text('خلص الوقت!', style: _t(26)),
+              const SizedBox(height: 8),
+              Text('لوّنت ${_arNum(_pct(0))}٪ من الأرض 🐌', style: _t(20)),
+            ] else if (_winners.isEmpty) ...[
+              Text('تعادل! محدش لوّن حاجة', style: _t(24)),
+            ] else if (_winners.every((w) => _botSeats.contains(w))) ...[
+              BotsWinLabel(
                 gameTitle: 'لوّن أرضك',
                 roundId: _roundId,
-                players: [for (var i = 0; i < _humans; i++) PlayerNames.name(i)],
-                style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
-          ] else ...[
-            VictoryFriends(
-              gameTitle: 'لوّن أرضك',
-              winnerName: _humanWinners
-                  .map((w) => PlayerNames.name(w))
-                  .join(' و '),
-              winnerSeats: _humanWinners,
-              playerCount: _seats,
-              roundId: _roundId,
-              players: [for (var i = 0; i < _humans; i++) PlayerNames.name(i)],
-            ),
-            if (_humanWinners.length < _winners.length) ...[
-              const SizedBox(height: 8),
-              Text('تعادل مع البوت! 🤖',
-                  style: _t(16, w: FontWeight.w700)),
+                players: [
+                  for (var i = 0; i < _humans; i++) PlayerNames.name(i),
+                ],
+                style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900),
+              ),
+            ] else ...[
+              VictoryFriends(
+                gameTitle: 'لوّن أرضك',
+                winnerName: _humanWinners
+                    .map((w) => PlayerNames.name(w))
+                    .join(' و '),
+                winnerSeats: _humanWinners,
+                playerCount: _seats,
+                roundId: _roundId,
+                players: [
+                  for (var i = 0; i < _humans; i++) PlayerNames.name(i),
+                ],
+              ),
+              if (_humanWinners.length < _winners.length) ...[
+                const SizedBox(height: 8),
+                Text('تعادل مع البوت! 🤖', style: _t(16, w: FontWeight.w700)),
+              ],
             ],
+            const SizedBox(height: 16),
+            FilledButton(
+              onPressed: () => setState(() => _phase = _Phase.pickPlayers),
+              child: Text('العب تاني', style: _t(18, color: Colors.white)),
+            ),
           ],
-          const SizedBox(height: 16),
-          FilledButton(
-            onPressed: () => setState(() => _phase = _Phase.pickPlayers),
-            child: Text('العب تاني',
-                style: _t(18, color: Colors.white)),
-          ),
-        ]),
+        ),
       ),
     );
   }

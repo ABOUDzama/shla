@@ -340,7 +340,9 @@ class _CoupGameState extends State<CoupGame> {
                       },
                       child: Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 16, vertical: 10),
+                          horizontal: 16,
+                          vertical: 10,
+                        ),
                         decoration: BoxDecoration(
                           color: Colors.white,
                           borderRadius: BorderRadius.circular(30),
@@ -487,8 +489,8 @@ class _CoupGameState extends State<CoupGame> {
     final roles = e.action == CoupAction.foreignAid
         ? [CoupRole.duke]
         : e.action == CoupAction.assassinate
-            ? [CoupRole.contessa]
-            : [CoupRole.captain, CoupRole.ambassador];
+        ? [CoupRole.contessa]
+        : [CoupRole.captain, CoupRole.ambassador];
     return OfflineGameScaffold(
       title: '🃏 كوب',
       backgroundColor: FunkyColors.amber,

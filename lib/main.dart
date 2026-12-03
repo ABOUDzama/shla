@@ -23,7 +23,8 @@ final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  GoogleFonts.config.allowRuntimeFetching = false; // Cairo bundled in assets/fonts
+  GoogleFonts.config.allowRuntimeFetching =
+      false; // Cairo bundled in assets/fonts
   await SettingsService.init();
   await PoolDeck.init();
   await SupabaseService.initialize();
@@ -31,7 +32,9 @@ void main() async {
   // Sync user profile on startup (registers device even if name is empty)
   SupabaseService.syncProfile(
     deviceId: SettingsService.deviceId,
-    name: SettingsService.userName.isEmpty ? "مستخدم جديد" : SettingsService.userName,
+    name: SettingsService.userName.isEmpty
+        ? "مستخدم جديد"
+        : SettingsService.userName,
     avatar: SettingsService.userAvatar,
   ).catchError((e) {
     debugPrint('Startup Sync Error: $e');
@@ -61,7 +64,9 @@ class _MyAppState extends State<MyApp> {
   @override
   void initState() {
     super.initState();
-    _subscription = Connectivity().onConnectivityChanged.listen(_updateConnectionStatus);
+    _subscription = Connectivity().onConnectivityChanged.listen(
+      _updateConnectionStatus,
+    );
     // Home-screen widget taps arrive as shla:// URIs (see HomeWidgets).
     HomeWidget.initiallyLaunchedFromHomeWidget().then(_handleWidgetUri);
     _widgetSub = HomeWidget.widgetClicked.listen(_handleWidgetUri);
@@ -78,30 +83,35 @@ class _MyAppState extends State<MyApp> {
     if (uri == null) return;
     if (uri.host == 'random') {
       // نرد الشلة: open a random game.
-      final g = GameRegistry
-          .games[Random().nextInt(GameRegistry.games.length)];
-      navigatorKey.currentState
-          ?.push(MaterialPageRoute(builder: (_) => g.screen));
+      final g = GameRegistry.games[Random().nextInt(GameRegistry.games.length)];
+      navigatorKey.currentState?.push(
+        MaterialPageRoute(builder: (_) => g.screen),
+      );
     } else if (uri.host == 'play') {
       // العب دلوقتي: the featured game of the day.
       final i = int.tryParse(uri.queryParameters['game'] ?? '');
       if (i != null && i >= 0 && i < GameRegistry.games.length) {
         final g = GameRegistry.games[i];
-        navigatorKey.currentState
-            ?.push(MaterialPageRoute(builder: (_) => g.screen));
+        navigatorKey.currentState?.push(
+          MaterialPageRoute(builder: (_) => g.screen),
+        );
       }
     }
     // Other hosts (streak/board/cup) just open the app.
   }
 
   void _updateConnectionStatus(List<ConnectivityResult> result) {
-    final bool currentlyOffline = result.contains(ConnectivityResult.none) || result.isEmpty;
-    
+    final bool currentlyOffline =
+        result.contains(ConnectivityResult.none) || result.isEmpty;
+
     if (_isOffline == null) {
       // First check on startup
       _isOffline = currentlyOffline;
       if (currentlyOffline) {
-        _showConnectivitySnackBar('أنت الآن في وضع الأوفلاين 📴', isError: true);
+        _showConnectivitySnackBar(
+          'أنت الآن في وضع الأوفلاين 📴',
+          isError: true,
+        );
       }
       return;
     }
@@ -111,9 +121,15 @@ class _MyAppState extends State<MyApp> {
         _isOffline = currentlyOffline;
       });
       if (currentlyOffline) {
-        _showConnectivitySnackBar('انقطع الاتصال.. أنت في وضع الأوفلاين 📴', isError: true);
+        _showConnectivitySnackBar(
+          'انقطع الاتصال.. أنت في وضع الأوفلاين 📴',
+          isError: true,
+        );
       } else {
-        _showConnectivitySnackBar('تم استعادة الاتصال.. أنت أونلاين الآن! ✨', isError: false);
+        _showConnectivitySnackBar(
+          'تم استعادة الاتصال.. أنت أونلاين الآن! ✨',
+          isError: false,
+        );
       }
     }
   }
@@ -131,7 +147,9 @@ class _MyAppState extends State<MyApp> {
             Expanded(child: Text(message)),
           ],
         ),
-        backgroundColor: isError ? const Color(0xFFB71C4A) : const Color(0xFF1B7A4B),
+        backgroundColor: isError
+            ? const Color(0xFFB71C4A)
+            : const Color(0xFF1B7A4B),
         duration: const Duration(seconds: 3),
       ),
     );
@@ -148,9 +166,9 @@ class _MyAppState extends State<MyApp> {
       // calls) inherit this fontFamilyFallback, so emoji render even where a
       // style does not set its own fallback chain.
       builder: (context, child) => DefaultTextStyle(
-        style: DefaultTextStyle.of(context)
-            .style
-            .copyWith(fontFamilyFallback: const ['Noto Color Emoji']),
+        style: DefaultTextStyle.of(
+          context,
+        ).style.copyWith(fontFamilyFallback: const ['Noto Color Emoji']),
         child: child!,
       ),
 
@@ -169,8 +187,9 @@ class _MyAppState extends State<MyApp> {
         // Material wraps every page body in its own DefaultTextStyle taken from
         // this theme, which replaces the builder's one above. The emoji
         // fallback has to live here so plain Text widgets inherit it.
-        textTheme: GoogleFonts.cairoTextTheme(ThemeData.dark().textTheme)
-            .apply(fontFamilyFallback: const ['Noto Color Emoji']),
+        textTheme: GoogleFonts.cairoTextTheme(
+          ThemeData.dark().textTheme,
+        ).apply(fontFamilyFallback: const ['Noto Color Emoji']),
         appBarTheme: AppBarTheme(
           backgroundColor: Colors.transparent,
           elevation: 0,
@@ -179,7 +198,6 @@ class _MyAppState extends State<MyApp> {
             fontSize: 26,
             fontWeight: FontWeight.w900,
             color: Colors.white,
-
           ),
           iconTheme: const IconThemeData(color: Colors.white),
         ),
@@ -198,16 +216,23 @@ class _MyAppState extends State<MyApp> {
         snackBarTheme: SnackBarThemeData(
           behavior: SnackBarBehavior.floating,
           backgroundColor: FunkyColors.cardLight,
-          contentTextStyle: GoogleFonts.cairo(color: Colors.white, fontSize: 14),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+          contentTextStyle: GoogleFonts.cairo(
+            color: Colors.white,
+            fontSize: 14,
+          ),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(15),
+          ),
           elevation: 0,
         ),
       ),
       home: SettingsService.userName.isEmpty
           ? Builder(
               builder: (ctx) => WelcomeScreen(
-                onDone: () => Navigator.pushReplacement(ctx,
-                    MaterialPageRoute(builder: (_) => const HomeScreen())),
+                onDone: () => Navigator.pushReplacement(
+                  ctx,
+                  MaterialPageRoute(builder: (_) => const HomeScreen()),
+                ),
               ),
             )
           : const HomeScreen(),

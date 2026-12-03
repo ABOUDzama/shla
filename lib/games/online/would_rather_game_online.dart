@@ -132,7 +132,7 @@ class WouldRatherGameOnlineState extends State<WouldRatherGameOnline> {
     }
     final hits = [
       for (var i = 0; i < _names.length; i++)
-        if (_names[i] == name) i
+        if (_names[i] == name) i,
     ];
     return hits.length == 1 ? hits.first : -1;
   }
@@ -144,10 +144,10 @@ class WouldRatherGameOnlineState extends State<WouldRatherGameOnline> {
   }
 
   Map<String, dynamic> get _who => {
-        'sid': SocketService().socket.id,
-        'name': _myName,
-        'seat': _mySeat,
-      };
+    'sid': SocketService().socket.id,
+    'name': _myName,
+    'seat': _mySeat,
+  };
 
   ({String a, String b}) get _current =>
       WouldRatherGame.questions[_order[_round % _order.length]];
@@ -183,8 +183,9 @@ class WouldRatherGameOnlineState extends State<WouldRatherGameOnline> {
   Map<String, dynamic> _snapshot() {
     final q = _current;
     final reveal = _phase == 'reveal' || _phase == 'over';
-    final (teamA, teamB) =
-        reveal ? WouldRatherGame.tally(_byNameVotes()) : (<String>[], <String>[]);
+    final (teamA, teamB) = reveal
+        ? WouldRatherGame.tally(_byNameVotes())
+        : (<String>[], <String>[]);
     return <String, dynamic>{
       'type': 'state',
       'game': _gameId,
@@ -195,13 +196,15 @@ class WouldRatherGameOnlineState extends State<WouldRatherGameOnline> {
       'names': List<String>.from(_names),
       'a': q.a,
       'b': q.b,
-      'voted': [for (final s in _seats) if (_votes.containsKey(s)) s],
+      'voted': [
+        for (final s in _seats)
+          if (_votes.containsKey(s)) s,
+      ],
       if (reveal) 'teamA': List<String>.from(teamA),
       if (reveal) 'teamB': List<String>.from(teamB),
       if (reveal) 'minority': List<String>.from(_lastMinority),
       if (reveal) 'points': Map<String, int>.from(_points),
-      if (reveal)
-        'even': teamA.length == teamB.length && _votes.isNotEmpty,
+      if (reveal) 'even': teamA.length == teamB.length && _votes.isNotEmpty,
     };
   }
 
@@ -334,8 +337,11 @@ class WouldRatherGameOnlineState extends State<WouldRatherGameOnline> {
   // ------------------------------------------------------------- UI
 
   TextStyle _t(double size, {Color? color, FontWeight w = FontWeight.w900}) =>
-      flatCairo(fontSize: size, fontWeight: w, color: color ?? FlatColors.ink)
-          .copyWith(fontFamilyFallback: const ['Noto Color Emoji']);
+      flatCairo(
+        fontSize: size,
+        fontWeight: w,
+        color: color ?? FlatColors.ink,
+      ).copyWith(fontFamilyFallback: const ['Noto Color Emoji']);
 
   Widget _btn(String label, VoidCallback? onTap, {Color? color, Key? key}) {
     return SizedBox(
@@ -347,7 +353,9 @@ class WouldRatherGameOnlineState extends State<WouldRatherGameOnline> {
           backgroundColor: color ?? FlatColors.mintDark,
           foregroundColor: Colors.white,
           padding: const EdgeInsets.symmetric(vertical: 14),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(30),
+          ),
           elevation: 0,
         ),
         child: Text(label, style: _t(16), textDirection: TextDirection.rtl),
@@ -356,12 +364,12 @@ class WouldRatherGameOnlineState extends State<WouldRatherGameOnline> {
   }
 
   Widget _card(Widget child, {Key? key}) => Container(
-        key: key,
-        width: double.infinity,
-        padding: const EdgeInsets.all(18),
-        decoration: FlatDecor.card(radius: 24),
-        child: child,
-      );
+    key: key,
+    width: double.infinity,
+    padding: const EdgeInsets.all(18),
+    decoration: FlatDecor.card(radius: 24),
+    child: child,
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -416,13 +424,18 @@ class WouldRatherGameOnlineState extends State<WouldRatherGameOnline> {
               textDirection: TextDirection.rtl,
             ),
             const SizedBox(height: 8),
-            Text('اللاعبين: ${_roster.length} (أقل حاجة ${widget.minPlayers})',
-                style: _t(13, w: FontWeight.w600),
-                textDirection: TextDirection.rtl),
+            Text(
+              'اللاعبين: ${_roster.length} (أقل حاجة ${widget.minPlayers})',
+              style: _t(13, w: FontWeight.w600),
+              textDirection: TextDirection.rtl,
+            ),
             const SizedBox(height: 18),
             if (_host)
-              _btn('ابدأ اللعبة', enough ? _startGame : null,
-                  key: const ValueKey('wr_start'))
+              _btn(
+                'ابدأ اللعبة',
+                enough ? _startGame : null,
+                key: const ValueKey('wr_start'),
+              )
             else
               Text('استنى الهوست يبدأ ⏳', style: _t(15)),
           ],
@@ -432,25 +445,32 @@ class WouldRatherGameOnlineState extends State<WouldRatherGameOnline> {
   }
 
   Widget _roundLabel(Map<String, dynamic> s) => Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: FlatColors.ink, width: 2),
-            ),
-            child: Text('السؤال ${(s['round'] as int) + 1} من ${s['rounds']}',
-                key: const ValueKey('wr_round'),
-                style: _t(13),
-                textDirection: TextDirection.rtl),
-          ),
-        ],
-      );
+    mainAxisAlignment: MainAxisAlignment.center,
+    children: [
+      Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: FlatColors.ink, width: 2),
+        ),
+        child: Text(
+          'السؤال ${(s['round'] as int) + 1} من ${s['rounds']}',
+          key: const ValueKey('wr_round'),
+          style: _t(13),
+          textDirection: TextDirection.rtl,
+        ),
+      ),
+    ],
+  );
 
-  Widget _option(String text, Color color, int pick, bool selected,
-      {required Key key}) {
+  Widget _option(
+    String text,
+    Color color,
+    int pick,
+    bool selected, {
+    required Key key,
+  }) {
     return Opacity(
       opacity: selected ? 1 : 0.92,
       child: ElevatedButton(
@@ -462,21 +482,31 @@ class WouldRatherGameOnlineState extends State<WouldRatherGameOnline> {
           padding: const EdgeInsets.all(18),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(20),
-            side: BorderSide(color: selected ? color : FlatColors.ink, width: 2),
+            side: BorderSide(
+              color: selected ? color : FlatColors.ink,
+              width: 2,
+            ),
           ),
           elevation: 0,
         ),
         child: Column(
           children: [
-            Text(selected ? 'اختيارك ✅' : 'اختار',
-                style: _t(11, w: FontWeight.w700,
-                    color: selected ? Colors.white : FlatColors.ink),
-                textDirection: TextDirection.rtl),
+            Text(
+              selected ? 'اختيارك ✅' : 'اختار',
+              style: _t(
+                11,
+                w: FontWeight.w700,
+                color: selected ? Colors.white : FlatColors.ink,
+              ),
+              textDirection: TextDirection.rtl,
+            ),
             const SizedBox(height: 4),
-            Text(text,
-                textAlign: TextAlign.center,
-                style: _t(18, color: selected ? Colors.white : FlatColors.ink),
-                textDirection: TextDirection.rtl),
+            Text(
+              text,
+              textAlign: TextAlign.center,
+              style: _t(18, color: selected ? Colors.white : FlatColors.ink),
+              textDirection: TextDirection.rtl,
+            ),
           ],
         ),
       ),
@@ -492,42 +522,64 @@ class WouldRatherGameOnlineState extends State<WouldRatherGameOnline> {
         children: [
           _roundLabel(s),
           const SizedBox(height: 10),
-          Text('لو خيروك.. تختار إيه؟ 🤔',
-              key: const ValueKey('wr_title'),
-              textAlign: TextAlign.center,
-              style: _t(18)),
+          Text(
+            'لو خيروك.. تختار إيه؟ 🤔',
+            key: const ValueKey('wr_title'),
+            textAlign: TextAlign.center,
+            style: _t(18),
+          ),
           const SizedBox(height: 4),
-          Text('صوّت في سر.. وتقدر تغيّر صوتك لحد آخر واحد يصوّت',
-              textAlign: TextAlign.center,
-              style: _t(12, w: FontWeight.w600),
-              textDirection: TextDirection.rtl),
+          Text(
+            'صوّت في سر.. وتقدر تغيّر صوتك لحد آخر واحد يصوّت',
+            textAlign: TextAlign.center,
+            style: _t(12, w: FontWeight.w600),
+            textDirection: TextDirection.rtl,
+          ),
           const SizedBox(height: 12),
-          _option(s['a']?.toString() ?? '', FunkyColors.coral, 0, _myPick == 0,
-              key: const ValueKey('wr_a')),
+          _option(
+            s['a']?.toString() ?? '',
+            FunkyColors.coral,
+            0,
+            _myPick == 0,
+            key: const ValueKey('wr_a'),
+          ),
           const SizedBox(height: 10),
           Text('ولا', textAlign: TextAlign.center, style: _t(14)),
           const SizedBox(height: 10),
-          _option(s['b']?.toString() ?? '', FunkyColors.sky, 1, _myPick == 1,
-              key: const ValueKey('wr_b')),
+          _option(
+            s['b']?.toString() ?? '',
+            FunkyColors.sky,
+            1,
+            _myPick == 1,
+            key: const ValueKey('wr_b'),
+          ),
           const SizedBox(height: 12),
-          Text('صوّتوا: ${(s['voted'] as List? ?? const []).length} من ${(s['names'] as List).length}',
-              key: const ValueKey('wr_count'),
-              textAlign: TextAlign.center,
-              style: _t(13, w: FontWeight.w600),
-              textDirection: TextDirection.rtl),
+          Text(
+            'صوّتوا: ${(s['voted'] as List? ?? const []).length} من ${(s['names'] as List).length}',
+            key: const ValueKey('wr_count'),
+            textAlign: TextAlign.center,
+            style: _t(13, w: FontWeight.w600),
+            textDirection: TextDirection.rtl,
+          ),
           if (voted)
-            Text('صوتك محسوب ✅ (تقدر تغيّره)',
-                key: const ValueKey('wr_voted'),
-                textAlign: TextAlign.center,
-                style: _t(13, color: FlatColors.mintDark, w: FontWeight.w800),
-                textDirection: TextDirection.rtl),
+            Text(
+              'صوتك محسوب ✅ (تقدر تغيّره)',
+              key: const ValueKey('wr_voted'),
+              textAlign: TextAlign.center,
+              style: _t(13, color: FlatColors.mintDark, w: FontWeight.w800),
+              textDirection: TextDirection.rtl,
+            ),
         ],
       ),
     );
   }
 
-  Widget _teamCard(String label, Color color, List<String> team,
-      {required Key key}) {
+  Widget _teamCard(
+    String label,
+    Color color,
+    List<String> team, {
+    required Key key,
+  }) {
     return Container(
       key: key,
       width: double.infinity,
@@ -539,29 +591,37 @@ class WouldRatherGameOnlineState extends State<WouldRatherGameOnline> {
       ),
       child: Column(
         children: [
-          Text(label,
-              textAlign: TextAlign.center,
-              style: _t(17),
-              textDirection: TextDirection.rtl),
+          Text(
+            label,
+            textAlign: TextAlign.center,
+            style: _t(17),
+            textDirection: TextDirection.rtl,
+          ),
           const SizedBox(height: 6),
-          Text(team.isEmpty ? 'محدش اختار ده' : team.join('، '),
-              key: ValueKey('${key.toString()}_names'),
-              textAlign: TextAlign.center,
-              style: _t(14, w: FontWeight.w600),
-              textDirection: TextDirection.rtl),
+          Text(
+            team.isEmpty ? 'محدش اختار ده' : team.join('، '),
+            key: ValueKey('${key.toString()}_names'),
+            textAlign: TextAlign.center,
+            style: _t(14, w: FontWeight.w600),
+            textDirection: TextDirection.rtl,
+          ),
           const SizedBox(height: 4),
-          Text('${team.length}',
-              style: _t(20, color: color)),
+          Text('${team.length}', style: _t(20, color: color)),
         ],
       ),
     );
   }
 
   Widget _revealView(Map<String, dynamic> s) {
-    final a = (s['teamA'] as List? ?? const []).map((e) => e.toString()).toList();
-    final b = (s['teamB'] as List? ?? const []).map((e) => e.toString()).toList();
-    final minority =
-        (s['minority'] as List? ?? const []).map((e) => e.toString()).toList();
+    final a = (s['teamA'] as List? ?? const [])
+        .map((e) => e.toString())
+        .toList();
+    final b = (s['teamB'] as List? ?? const [])
+        .map((e) => e.toString())
+        .toList();
+    final minority = (s['minority'] as List? ?? const [])
+        .map((e) => e.toString())
+        .toList();
     final points = Map<String, dynamic>.from(s['points'] as Map? ?? const {});
     final even = s['even'] == true;
     return Column(
@@ -569,63 +629,88 @@ class WouldRatherGameOnlineState extends State<WouldRatherGameOnline> {
       children: [
         _roundLabel(s),
         const SizedBox(height: 8),
-        Text('النتيجة! 👀',
-            key: const ValueKey('wr_reveal_title'),
-            textAlign: TextAlign.center,
-            style: _t(20)),
+        Text(
+          'النتيجة! 👀',
+          key: const ValueKey('wr_reveal_title'),
+          textAlign: TextAlign.center,
+          style: _t(20),
+        ),
         const SizedBox(height: 8),
         Expanded(
           child: SingleChildScrollView(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                _teamCard(s['a']?.toString() ?? '', FunkyColors.coral, a,
-                    key: const ValueKey('wr_team_a')),
+                _teamCard(
+                  s['a']?.toString() ?? '',
+                  FunkyColors.coral,
+                  a,
+                  key: const ValueKey('wr_team_a'),
+                ),
                 const SizedBox(height: 10),
-                _teamCard(s['b']?.toString() ?? '', FunkyColors.sky, b,
-                    key: const ValueKey('wr_team_b')),
+                _teamCard(
+                  s['b']?.toString() ?? '',
+                  FunkyColors.sky,
+                  b,
+                  key: const ValueKey('wr_team_b'),
+                ),
                 const SizedBox(height: 12),
                 Text(
-                    even
-                        ? 'تعادل! حلوها بينكم 😂'
-                        : a.length > b.length
-                            ? 'الأغلبية مع الاختيار الأول 🔥'
-                            : 'الأغلبية مع الاختيار التاني 🔥',
-                    key: const ValueKey('wr_majority'),
-                    textAlign: TextAlign.center,
-                    style: _t(15),
-                    textDirection: TextDirection.rtl),
+                  even
+                      ? 'تعادل! حلوها بينكم 😂'
+                      : a.length > b.length
+                      ? 'الأغلبية مع الاختيار الأول 🔥'
+                      : 'الأغلبية مع الاختيار التاني 🔥',
+                  key: const ValueKey('wr_majority'),
+                  textAlign: TextAlign.center,
+                  style: _t(15),
+                  textDirection: TextDirection.rtl,
+                ),
                 const SizedBox(height: 8),
                 Text(
-                    minority.isEmpty
-                        ? 'تعادل — محدش أخد نقطة'
-                        : 'الأقلية (+١ نقطة): ${minority.join('، ')}',
-                    key: const ValueKey('wr_minority'),
-                    textAlign: TextAlign.center,
-                    style: _t(14, color: FlatColors.mintDark, w: FontWeight.w800),
-                    textDirection: TextDirection.rtl),
+                  minority.isEmpty
+                      ? 'تعادل — محدش أخد نقطة'
+                      : 'الأقلية (+١ نقطة): ${minority.join('، ')}',
+                  key: const ValueKey('wr_minority'),
+                  textAlign: TextAlign.center,
+                  style: _t(14, color: FlatColors.mintDark, w: FontWeight.w800),
+                  textDirection: TextDirection.rtl,
+                ),
                 const SizedBox(height: 12),
                 _card(
                   key: const ValueKey('wr_points'),
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Text('النقاط 🏆', style: _t(15), textDirection: TextDirection.rtl),
+                      Text(
+                        'النقاط 🏆',
+                        style: _t(15),
+                        textDirection: TextDirection.rtl,
+                      ),
                       const SizedBox(height: 6),
-                      for (final n in (s['names'] as List).map((e) => e.toString()))
+                      for (final n in (s['names'] as List).map(
+                        (e) => e.toString(),
+                      ))
                         Padding(
                           padding: const EdgeInsets.symmetric(vertical: 2),
                           child: Row(
                             children: [
                               Expanded(
-                                child: Text(n,
-                                    style: _t(14, w: FontWeight.w700),
-                                    textDirection: TextDirection.rtl),
+                                child: Text(
+                                  n,
+                                  style: _t(14, w: FontWeight.w700),
+                                  textDirection: TextDirection.rtl,
+                                ),
                               ),
-                              Text('${points[n] ?? 0} نقطة',
-                                  style: _t(14,
-                                      color: FlatColors.mintDark, w: FontWeight.w800),
-                                  textDirection: TextDirection.rtl),
+                              Text(
+                                '${points[n] ?? 0} نقطة',
+                                style: _t(
+                                  14,
+                                  color: FlatColors.mintDark,
+                                  w: FontWeight.w800,
+                                ),
+                                textDirection: TextDirection.rtl,
+                              ),
                             ],
                           ),
                         ),
@@ -638,11 +723,13 @@ class WouldRatherGameOnlineState extends State<WouldRatherGameOnline> {
         ),
         const SizedBox(height: 8),
         if (_host)
-          _btn((s['round'] as int) + 1 >= (s['rounds'] as int)
-                  ? 'النتيجة النهائية 🏁'
-                  : 'السؤال اللي بعده ⏭',
-              _nextRound,
-              key: const ValueKey('wr_next'))
+          _btn(
+            (s['round'] as int) + 1 >= (s['rounds'] as int)
+                ? 'النتيجة النهائية 🏁'
+                : 'السؤال اللي بعده ⏭',
+            _nextRound,
+            key: const ValueKey('wr_next'),
+          )
         else
           Text('استنى الهوست ⏳', textAlign: TextAlign.center, style: _t(14)),
       ],
@@ -657,7 +744,7 @@ class WouldRatherGameOnlineState extends State<WouldRatherGameOnline> {
         : names.map((n) => (points[n] ?? 0) as int).reduce(max);
     final top = [
       for (final n in names)
-        if (((points[n] ?? 0) as int) == best) n
+        if (((points[n] ?? 0) as int) == best) n,
     ];
     final title = top.length > 1
         ? '${top.join(' و ')} متعادلين! 🤝'
@@ -667,19 +754,24 @@ class WouldRatherGameOnlineState extends State<WouldRatherGameOnline> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text('🏆', style: TextStyle(fontSize: 60))
-                .animate()
-                .scale(duration: 500.ms, curve: Curves.elasticOut),
-            Text(title,
-                key: const ValueKey('wr_over_title'),
-                textAlign: TextAlign.center,
-                style: _t(20),
-                textDirection: TextDirection.rtl),
+            const Text(
+              '🏆',
+              style: TextStyle(fontSize: 60),
+            ).animate().scale(duration: 500.ms, curve: Curves.elasticOut),
+            Text(
+              title,
+              key: const ValueKey('wr_over_title'),
+              textAlign: TextAlign.center,
+              style: _t(20),
+              textDirection: TextDirection.rtl,
+            ),
             const SizedBox(height: 6),
-            Text('عرفتوا بعض أكتر شوية؟ 😄',
-                textAlign: TextAlign.center,
-                style: _t(13, w: FontWeight.w600),
-                textDirection: TextDirection.rtl),
+            Text(
+              'عرفتوا بعض أكتر شوية؟ 😄',
+              textAlign: TextAlign.center,
+              style: _t(13, w: FontWeight.w600),
+              textDirection: TextDirection.rtl,
+            ),
             const SizedBox(height: 12),
             _card(
               key: const ValueKey('wr_over_points'),
@@ -692,14 +784,21 @@ class WouldRatherGameOnlineState extends State<WouldRatherGameOnline> {
                       child: Row(
                         children: [
                           Expanded(
-                            child: Text(n,
-                                style: _t(14, w: FontWeight.w700),
-                                textDirection: TextDirection.rtl),
+                            child: Text(
+                              n,
+                              style: _t(14, w: FontWeight.w700),
+                              textDirection: TextDirection.rtl,
+                            ),
                           ),
-                          Text('${points[n] ?? 0} نقطة',
-                              style: _t(14,
-                                  color: FlatColors.mintDark, w: FontWeight.w800),
-                              textDirection: TextDirection.rtl),
+                          Text(
+                            '${points[n] ?? 0} نقطة',
+                            style: _t(
+                              14,
+                              color: FlatColors.mintDark,
+                              w: FontWeight.w800,
+                            ),
+                            textDirection: TextDirection.rtl,
+                          ),
                         ],
                       ),
                     ),
@@ -708,8 +807,7 @@ class WouldRatherGameOnlineState extends State<WouldRatherGameOnline> {
             ),
             const SizedBox(height: 14),
             if (_host)
-              _btn('العبوا تاني!', _rematch,
-                  key: const ValueKey('wr_again')),
+              _btn('العبوا تاني!', _rematch, key: const ValueKey('wr_again')),
           ],
         ),
       ),

@@ -141,10 +141,12 @@ class _BalanceGameOnlineState extends State<BalanceGameOnline>
     // must not take the round down with it: the ball just keeps its last
     // tilt and the obstacles still fall.
     try {
-      _accelerometerSubscription =
-          accelerometerEventStream().listen(_onAccelerometer, onError: (e) {
-        debugPrint('Accelerometer unavailable: $e');
-      });
+      _accelerometerSubscription = accelerometerEventStream().listen(
+        _onAccelerometer,
+        onError: (e) {
+          debugPrint('Accelerometer unavailable: $e');
+        },
+      );
     } catch (e) {
       debugPrint('Accelerometer unavailable: $e');
     }
@@ -603,7 +605,10 @@ class _BalanceGameOnlineState extends State<BalanceGameOnline>
                             color: Colors.white,
                             border: Border.all(color: FlatColors.border),
                             boxShadow: [
-                              BoxShadow(color: FlatColors.border, blurRadius: 10),
+                              BoxShadow(
+                                color: FlatColors.border,
+                                blurRadius: 10,
+                              ),
                             ],
                           ),
                           child: Text(

@@ -36,8 +36,9 @@ class _BoneBanditsGameState extends State<BoneBanditsGame> {
   bool _showIntro = true;
   bool _entranceFaded = false;
   _Phase _phase = _Phase.pickPlayers;
-  late final Random _random =
-      widget.randomSeed != null ? Random(widget.randomSeed!) : Random();
+  late final Random _random = widget.randomSeed != null
+      ? Random(widget.randomSeed!)
+      : Random();
 
   static const List<Color> _playerColors = [
     Color(0xFFFF8A5C),
@@ -151,7 +152,9 @@ class _BoneBanditsGameState extends State<BoneBanditsGame> {
         if (nearest >= 0) {
           final away = _dogs[b] + (_dogs[b] - _dogs[nearest]);
           _targets[b] = Offset(
-              away.dx.clamp(0.06, 0.94), away.dy.clamp(0.06, 0.94));
+            away.dx.clamp(0.06, 0.94),
+            away.dy.clamp(0.06, 0.94),
+          );
         }
       } else if (_holder >= 0) {
         _targets[b] = _dogs[_holder]; // chase the carrier
@@ -170,7 +173,9 @@ class _BoneBanditsGameState extends State<BoneBanditsGame> {
       final stepLen = min(speed, dist);
       _dogs[i] = _dogs[i] + d / dist * stepLen;
       _dogs[i] = Offset(
-          _dogs[i].dx.clamp(0.05, 0.95), _dogs[i].dy.clamp(0.05, 0.95));
+        _dogs[i].dx.clamp(0.05, 0.95),
+        _dogs[i].dy.clamp(0.05, 0.95),
+      );
     }
     // Bone pickup / steal.
     if (_holder < 0) {
@@ -233,9 +238,9 @@ class _BoneBanditsGameState extends State<BoneBanditsGame> {
   }
 
   Offset _toNorm(Offset local) => Offset(
-        (local.dx / _arenaSize.width).clamp(0.0, 1.0),
-        (local.dy / _arenaSize.height).clamp(0.0, 1.0),
-      );
+    (local.dx / _arenaSize.width).clamp(0.0, 1.0),
+    (local.dy / _arenaSize.height).clamp(0.0, 1.0),
+  );
 
   void _onPanStart(DragStartDetails d) {
     if (_phase != _Phase.playing || !_running) return;
@@ -265,58 +270,67 @@ class _BoneBanditsGameState extends State<BoneBanditsGame> {
     _dragDog = -1;
   }
 
-  TextStyle _t(double size,
-          {Color? color, FontWeight w = FontWeight.w800}) =>
-      flatCairo(fontSize: size, fontWeight: w, color: color ?? FlatColors.ink)
-          .copyWith(fontFamilyFallback: const ['Noto Color Emoji']);
+  TextStyle _t(double size, {Color? color, FontWeight w = FontWeight.w800}) =>
+      flatCairo(
+        fontSize: size,
+        fontWeight: w,
+        color: color ?? FlatColors.ink,
+      ).copyWith(fontFamilyFallback: const ['Noto Color Emoji']);
 
   Widget _bigChoice(String label, VoidCallback onTap) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 6),
-        child: SizedBox(
-          width: 220,
-          child: FilledButton(
-              onPressed: onTap,
-              child: Text(label, style: _t(18, color: Colors.white))),
-        ),
-      );
+    padding: const EdgeInsets.symmetric(vertical: 6),
+    child: SizedBox(
+      width: 220,
+      child: FilledButton(
+        onPressed: onTap,
+        child: Text(label, style: _t(18, color: Colors.white)),
+      ),
+    ),
+  );
 
   Widget _buildPicker() => Center(
-        child: SingleChildScrollView(
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Text('كام لاعب؟', style: _t(26)),
-            const SizedBox(height: 20),
-            _bigChoice('لاعب واحد', () {
-              _humans = 1;
-              setState(() => _phase = _Phase.pickBots);
+    child: SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text('كام لاعب؟', style: _t(26)),
+          const SizedBox(height: 20),
+          _bigChoice('لاعب واحد', () {
+            _humans = 1;
+            setState(() => _phase = _Phase.pickBots);
+          }),
+          for (final n in [2, 3, 4])
+            _bigChoice('${_arNum(n)} لاعبين', () {
+              _humans = n;
+              if (n == 4) {
+                _startMatch(4, false);
+              } else {
+                setState(() => _phase = _Phase.pickBots);
+              }
             }),
-            for (final n in [2, 3, 4])
-              _bigChoice('${_arNum(n)} لاعبين', () {
-                _humans = n;
-                if (n == 4) {
-                  _startMatch(4, false);
-                } else {
-                  setState(() => _phase = _Phase.pickBots);
-                }
-              }),
-          ]),
-        ),
-      );
+        ],
+      ),
+    ),
+  );
 
   Widget _buildBots() => Center(
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Text('نضيف بوتات؟', style: _t(26)),
-          const SizedBox(height: 8),
-          Text(
-            _humans == 1
-                ? 'من غير بوتات هتتدرب لوحدك ضد ٣ بوتات بيحاولوا يسرقوا العضمة'
-                : 'البوتات بتكمّل لحد ٤ لاعبين',
-            style: _t(14, w: FontWeight.w600),
-          ),
-          const SizedBox(height: 20),
-          _bigChoice('اه 🤖', () => _startMatch(_humans, true)),
-          _bigChoice('لا', () => _startMatch(_humans, false)),
-        ]),
-      );
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text('نضيف بوتات؟', style: _t(26)),
+        const SizedBox(height: 8),
+        Text(
+          _humans == 1
+              ? 'من غير بوتات هتتدرب لوحدك ضد ٣ بوتات بيحاولوا يسرقوا العضمة'
+              : 'البوتات بتكمّل لحد ٤ لاعبين',
+          style: _t(14, w: FontWeight.w600),
+        ),
+        const SizedBox(height: 20),
+        _bigChoice('اه 🤖', () => _startMatch(_humans, true)),
+        _bigChoice('لا', () => _startMatch(_humans, false)),
+      ],
+    ),
+  );
 
   Alignment _cornerAlignment(int player) {
     if (_seats == 1) return Alignment.topRight;
@@ -335,8 +349,7 @@ class _BoneBanditsGameState extends State<BoneBanditsGame> {
       child: IgnorePointer(
         child: Container(
           margin: const EdgeInsets.all(8),
-          padding:
-              const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
           decoration: BoxDecoration(
             color: color,
             borderRadius: BorderRadius.circular(999),
@@ -362,11 +375,16 @@ class _BoneBanditsGameState extends State<BoneBanditsGame> {
           textAlign: TextAlign.center,
         ),
         const SizedBox(height: 2),
-        Text('باقي ${_arNum(_secondsLeft)} ثانية',
-            style: _t(16, w: FontWeight.w700)),
+        Text(
+          'باقي ${_arNum(_secondsLeft)} ثانية',
+          style: _t(16, w: FontWeight.w700),
+        ),
         const SizedBox(height: 2),
-        Text(_message, style: _t(14, w: FontWeight.w700),
-            textAlign: TextAlign.center),
+        Text(
+          _message,
+          style: _t(14, w: FontWeight.w700),
+          textAlign: TextAlign.center,
+        ),
         const SizedBox(height: 6),
         Expanded(
           child: LayoutBuilder(
@@ -386,11 +404,12 @@ class _BoneBanditsGameState extends State<BoneBanditsGame> {
                         Positioned(
                           left: _bone.dx * _arenaSize.width - 22,
                           top: _bone.dy * _arenaSize.height - 22,
-                          child: Text('🦴',
-                              style: TextStyle(fontSize: 44).copyWith(
-                                  fontFamilyFallback: const [
-                                    'Noto Color Emoji'
-                                  ])),
+                          child: Text(
+                            '🦴',
+                            style: TextStyle(fontSize: 44).copyWith(
+                              fontFamilyFallback: const ['Noto Color Emoji'],
+                            ),
+                          ),
                         ),
                       for (var i = 0; i < _seats; i++)
                         Positioned(
@@ -403,18 +422,20 @@ class _BoneBanditsGameState extends State<BoneBanditsGame> {
                               color: _playerColors[i],
                               shape: BoxShape.circle,
                               border: Border.all(
-                                  color: _holder == i
-                                      ? const Color(0xFFFFC53D)
-                                      : FlatColors.ink,
-                                  width: _holder == i ? 4 : 2),
+                                color: _holder == i
+                                    ? const Color(0xFFFFC53D)
+                                    : FlatColors.ink,
+                                width: _holder == i ? 4 : 2,
+                              ),
                             ),
                             child: Center(
                               child: Text(
                                 _holder == i ? '🦴' : '🐕',
-                                style: const TextStyle(fontSize: 26)
-                                    .copyWith(fontFamilyFallback: const [
-                                  'Noto Color Emoji'
-                                ]),
+                                style: const TextStyle(fontSize: 26).copyWith(
+                                  fontFamilyFallback: const [
+                                    'Noto Color Emoji',
+                                  ],
+                                ),
                               ),
                             ),
                           ),
@@ -438,44 +459,52 @@ class _BoneBanditsGameState extends State<BoneBanditsGame> {
   Widget _buildOver() {
     return Center(
       child: SingleChildScrollView(
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          if (_practice) ...[
-            Text('خلص الوقت!', style: _t(26)),
-            const SizedBox(height: 8),
-            Text('مسكت العضمة ${_bestHeld.toStringAsFixed(0)} ثانية 🦴',
-                style: _t(20)),
-          ] else if (_winners.isEmpty) ...[
-            Text('تعادل! محدش مسك العضمة 🤝', style: _t(24)),
-          ] else if (_winners.every((w) => _botSeats.contains(w))) ...[
-            BotsWinLabel(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (_practice) ...[
+              Text('خلص الوقت!', style: _t(26)),
+              const SizedBox(height: 8),
+              Text(
+                'مسكت العضمة ${_bestHeld.toStringAsFixed(0)} ثانية 🦴',
+                style: _t(20),
+              ),
+            ] else if (_winners.isEmpty) ...[
+              Text('تعادل! محدش مسك العضمة 🤝', style: _t(24)),
+            ] else if (_winners.every((w) => _botSeats.contains(w))) ...[
+              BotsWinLabel(
                 gameTitle: 'لصوص العضم',
                 roundId: _roundId,
-                players: [for (var i = 0; i < _humans; i++) PlayerNames.name(i)],
-                style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
-          ] else ...[
-            VictoryFriends(
-              gameTitle: 'لصوص العضم',
-              winnerName: _humanWinners
-                  .map((w) => PlayerNames.name(w))
-                  .join(' و '),
-              winnerSeats: _humanWinners,
-              playerCount: _seats,
-              roundId: _roundId,
-              players: [for (var i = 0; i < _humans; i++) PlayerNames.name(i)],
-            ),
-            if (_humanWinners.length < _winners.length) ...[
-              const SizedBox(height: 8),
-              Text('تعادل مع البوت! 🤖',
-                  style: _t(16, w: FontWeight.w700)),
+                players: [
+                  for (var i = 0; i < _humans; i++) PlayerNames.name(i),
+                ],
+                style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900),
+              ),
+            ] else ...[
+              VictoryFriends(
+                gameTitle: 'لصوص العضم',
+                winnerName: _humanWinners
+                    .map((w) => PlayerNames.name(w))
+                    .join(' و '),
+                winnerSeats: _humanWinners,
+                playerCount: _seats,
+                roundId: _roundId,
+                players: [
+                  for (var i = 0; i < _humans; i++) PlayerNames.name(i),
+                ],
+              ),
+              if (_humanWinners.length < _winners.length) ...[
+                const SizedBox(height: 8),
+                Text('تعادل مع البوت! 🤖', style: _t(16, w: FontWeight.w700)),
+              ],
             ],
+            const SizedBox(height: 16),
+            FilledButton(
+              onPressed: () => setState(() => _phase = _Phase.pickPlayers),
+              child: Text('العب تاني', style: _t(18, color: Colors.white)),
+            ),
           ],
-          const SizedBox(height: 16),
-          FilledButton(
-            onPressed: () => setState(() => _phase = _Phase.pickPlayers),
-            child: Text('العب تاني',
-                style: _t(18, color: Colors.white)),
-          ),
-        ]),
+        ),
       ),
     );
   }

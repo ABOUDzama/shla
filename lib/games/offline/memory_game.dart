@@ -15,11 +15,27 @@ class MemoryGame extends StatefulWidget {
 
   /// Card faces (shared with the Bluetooth version).
   static const List<String> emojiPool = [
-    '🍕', '🚀', '🎸', '🐱', '🌈', '⚽', '🎁', '🍉',
-    '🐸', '👑', '🎯', '🚗', '🍩', '🦁', '🎨', '⭐',
-    '🐎', '🍔', '🎲', '🐢',
+    '🍕',
+    '🚀',
+    '🎸',
+    '🐱',
+    '🌈',
+    '⚽',
+    '🎁',
+    '🍉',
+    '🐸',
+    '👑',
+    '🎯',
+    '🚗',
+    '🍩',
+    '🦁',
+    '🎨',
+    '⭐',
+    '🐎',
+    '🍔',
+    '🎲',
+    '🐢',
   ];
-
 
   @override
   State<MemoryGame> createState() => _MemoryGameState();
@@ -58,8 +74,9 @@ class _MemoryGameState extends State<MemoryGame> {
   int get _columns => _pairCount <= 12 ? 4 : (_pairCount <= 15 ? 5 : 6);
 
   void _start(List<String> names) {
-    final emojis =
-        ([..._emojiPool]..shuffle()).take(_pairCountFor(names.length)).toList();
+    final emojis = ([
+      ..._emojiPool,
+    ]..shuffle()).take(_pairCountFor(names.length)).toList();
     final cards = [...emojis, ...emojis]..shuffle();
     setState(() {
       _players = names.map((n) => {'name': n, 'score': 0}).toList();
@@ -145,8 +162,7 @@ class _MemoryGameState extends State<MemoryGame> {
       final sorted = [..._players]
         ..sort((a, b) => (b['score'] as int).compareTo(a['score'] as int));
       final topScore = sorted.first['score'] as int;
-      final winners =
-          sorted.where((p) => p['score'] == topScore).toList();
+      final winners = sorted.where((p) => p['score'] == topScore).toList();
       return OfflineGameScaffold(
         title: '🧠 ذاكرة الشلة',
         backgroundColor: FunkyColors.sky,
@@ -158,7 +174,11 @@ class _MemoryGameState extends State<MemoryGame> {
               children: [
                 const Text('🧠🏆', style: TextStyle(fontSize: 70))
                     .animate(onPlay: (c) => c.repeat(reverse: true))
-                    .scale(duration: 800.ms, begin: const Offset(1, 1), end: const Offset(1.1, 1.1)),
+                    .scale(
+                      duration: 800.ms,
+                      begin: const Offset(1, 1),
+                      end: const Offset(1.1, 1.1),
+                    ),
                 const SizedBox(height: 16),
                 Text(
                   winners.length == 1
@@ -179,7 +199,7 @@ class _MemoryGameState extends State<MemoryGame> {
                 ),
                 const SizedBox(height: 24),
                 FunkyButton(
-          label: 'العب تاني 🔄',
+                  label: 'العب تاني 🔄',
                   accent: FunkyColors.sky,
                   onPressed: () => setState(() {
                     _started = false;
@@ -208,8 +228,10 @@ class _MemoryGameState extends State<MemoryGame> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 8,
+                    ),
                     decoration: FunkyDecor.pill(currentAccent),
                     child: Text(
                       'دور: ${_players[_turn]['name']}',
@@ -268,37 +290,45 @@ class _MemoryGameState extends State<MemoryGame> {
                         final shown = _revealed[i] || _matched[i];
                         return GestureDetector(
                           onTap: () => _flip(i),
-                          child: AnimatedContainer(
-                            duration: const Duration(milliseconds: 250),
-                            decoration: shown
-                                ? FlatDecor.tile(
-                                    _matched[i]
-                                        ? FlatColors.tilePastels[2]
-                                        : FlatColors.tilePastels[
-                                            _turn % FlatColors.tilePastels.length],
-                                    radius: 14,
-                                  )
-                                : BoxDecoration(
-                                    color: Colors.white,
-                                    borderRadius: BorderRadius.circular(14),
-                                    border: Border.all(
-                                      color: FlatColors.border,
-                                      width: 2,
+                          child:
+                              AnimatedContainer(
+                                    duration: const Duration(milliseconds: 250),
+                                    decoration: shown
+                                        ? FlatDecor.tile(
+                                            _matched[i]
+                                                ? FlatColors.tilePastels[2]
+                                                : FlatColors.tilePastels[_turn %
+                                                      FlatColors
+                                                          .tilePastels
+                                                          .length],
+                                            radius: 14,
+                                          )
+                                        : BoxDecoration(
+                                            color: Colors.white,
+                                            borderRadius: BorderRadius.circular(
+                                              14,
+                                            ),
+                                            border: Border.all(
+                                              color: FlatColors.border,
+                                              width: 2,
+                                            ),
+                                          ),
+                                    child: Center(
+                                      child: Text(
+                                        shown ? _board[i] : '❓',
+                                        style: TextStyle(
+                                          fontSize: shown
+                                              ? emojiSize
+                                              : emojiSize * 0.65,
+                                        ),
+                                      ),
                                     ),
+                                  )
+                                  .animate(key: ValueKey('$i-$shown'))
+                                  .scale(
+                                    begin: const Offset(0.85, 0.85),
+                                    duration: 200.ms,
                                   ),
-                            child: Center(
-                              child: Text(
-                                shown ? _board[i] : '❓',
-                                style: TextStyle(
-                                  fontSize:
-                                      shown ? emojiSize : emojiSize * 0.65,
-                                ),
-                              ),
-                            ),
-                          ).animate(key: ValueKey('$i-$shown')).scale(
-                                begin: const Offset(0.85, 0.85),
-                                duration: 200.ms,
-                              ),
                         );
                       }),
                     );

@@ -37,10 +37,15 @@ class _AirHockeyGameState extends State<AirHockeyGame> {
   final Map<int, int> _pointerSeat = {};
   Size _tableSize = const Size(1, 1);
 
-  TextStyle _t(double size,
-          {FontWeight w = FontWeight.w800, Color color = FlatColors.ink}) =>
-      flatCairo(fontSize: size, fontWeight: w, color: color)
-          .copyWith(fontFamilyFallback: _emojiFallback);
+  TextStyle _t(
+    double size, {
+    FontWeight w = FontWeight.w800,
+    Color color = FlatColors.ink,
+  }) => flatCairo(
+    fontSize: size,
+    fontWeight: w,
+    color: color,
+  ).copyWith(fontFamilyFallback: _emojiFallback);
 
   @visibleForTesting
   AirHockeyMatch get debugMatch => _match;
@@ -74,7 +79,9 @@ class _AirHockeyGameState extends State<AirHockeyGame> {
           _phase = _Phase.over;
           final w = _match.winner;
           if (w != null) {
-            _match.botSeats.contains(w) ? ArcadeJuice.lose() : ArcadeJuice.win();
+            _match.botSeats.contains(w)
+                ? ArcadeJuice.lose()
+                : ArcadeJuice.win();
           }
         }
       });
@@ -82,8 +89,9 @@ class _AirHockeyGameState extends State<AirHockeyGame> {
   }
 
   Offset _toUnits(Offset local) => Offset(
-      local.dx / _tableSize.width * AirHockeyMatch.fieldW,
-      local.dy / _tableSize.height * AirHockeyMatch.fieldH);
+    local.dx / _tableSize.width * AirHockeyMatch.fieldW,
+    local.dy / _tableSize.height * AirHockeyMatch.fieldH,
+  );
 
   void _down(PointerDownEvent e) {
     if (_phase != _Phase.playing) return;
@@ -110,32 +118,41 @@ class _AirHockeyGameState extends State<AirHockeyGame> {
   // ------------------------------------------------------------ pickers ---
 
   Widget _bigChoice(String label, VoidCallback onTap, {Key? key}) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 6),
-        child: SizedBox(
-          width: 220,
-          child: FilledButton(
-              key: key,
-              onPressed: onTap,
-              child: Text(label, style: _t(18, color: Colors.white))),
-        ),
-      );
+    padding: const EdgeInsets.symmetric(vertical: 6),
+    child: SizedBox(
+      width: 220,
+      child: FilledButton(
+        key: key,
+        onPressed: onTap,
+        child: Text(label, style: _t(18, color: Colors.white)),
+      ),
+    ),
+  );
 
   Widget _pickPlayers() => Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text('كام لاعب؟ 🏒', style: _t(22, w: FontWeight.w900)),
-            const SizedBox(height: 8),
-            Text('لاعب واحد = تلعب ضد بوت 🤖',
-                style: _t(13, color: FlatColors.ink.withValues(alpha: 0.6))),
-            const SizedBox(height: 20),
-            _bigChoice('لاعب واحد', () => _startGame(1),
-                key: const ValueKey('hockey_one')),
-            _bigChoice('لاعبين', () => _startGame(2),
-                key: const ValueKey('hockey_two')),
-          ],
+    child: Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Text('كام لاعب؟ 🏒', style: _t(22, w: FontWeight.w900)),
+        const SizedBox(height: 8),
+        Text(
+          'لاعب واحد = تلعب ضد بوت 🤖',
+          style: _t(13, color: FlatColors.ink.withValues(alpha: 0.6)),
         ),
-      );
+        const SizedBox(height: 20),
+        _bigChoice(
+          'لاعب واحد',
+          () => _startGame(1),
+          key: const ValueKey('hockey_one'),
+        ),
+        _bigChoice(
+          'لاعبين',
+          () => _startGame(2),
+          key: const ValueKey('hockey_two'),
+        ),
+      ],
+    ),
+  );
 
   // -------------------------------------------------------------- game ---
 
@@ -161,17 +178,19 @@ class _AirHockeyGameState extends State<AirHockeyGame> {
     return Column(
       children: [
         const SizedBox(height: 4),
-        Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-          _scoreChip(1),
-          _scoreChip(0),
-        ]),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [_scoreChip(1), _scoreChip(0)],
+        ),
         Padding(
           padding: const EdgeInsets.only(top: 4),
           child: Text(
             '⏱ باقي ${(AirHockeyMatch.maxSeconds - _match.time).ceil()} ثانية — أول واحد يوصل ${AirHockeyMatch.goalsToWin} يكسب',
-            style: _t(12,
-                w: FontWeight.w700,
-                color: FlatColors.ink.withValues(alpha: 0.6)),
+            style: _t(
+              12,
+              w: FontWeight.w700,
+              color: FlatColors.ink.withValues(alpha: 0.6),
+            ),
           ),
         ),
         Expanded(
@@ -180,23 +199,25 @@ class _AirHockeyGameState extends State<AirHockeyGame> {
             child: Center(
               child: AspectRatio(
                 aspectRatio: AirHockeyMatch.fieldW / AirHockeyMatch.fieldH,
-                child: LayoutBuilder(builder: (context, c) {
-                  _tableSize = Size(c.maxWidth, c.maxHeight);
-                  return Listener(
-                    key: const ValueKey('hockey_table'),
-                    behavior: HitTestBehavior.opaque,
-                    onPointerDown: _down,
-                    onPointerMove: _move,
-                    onPointerUp: _up,
-                    onPointerCancel: _up,
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(16),
-                      child: CustomPaint(
-                        painter: _HockeyPainter(_match, _colors),
+                child: LayoutBuilder(
+                  builder: (context, c) {
+                    _tableSize = Size(c.maxWidth, c.maxHeight);
+                    return Listener(
+                      key: const ValueKey('hockey_table'),
+                      behavior: HitTestBehavior.opaque,
+                      onPointerDown: _down,
+                      onPointerMove: _move,
+                      onPointerUp: _up,
+                      onPointerCancel: _up,
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(16),
+                        child: CustomPaint(
+                          painter: _HockeyPainter(_match, _colors),
+                        ),
                       ),
-                    ),
-                  );
-                }),
+                    );
+                  },
+                ),
               ),
             ),
           ),
@@ -209,34 +230,39 @@ class _AirHockeyGameState extends State<AirHockeyGame> {
     final w = _match.winner;
     final humans = [
       for (var i = 0; i < 2; i++)
-        if (!_match.botSeats.contains(i)) PlayerNames.name(i)
+        if (!_match.botSeats.contains(i)) PlayerNames.name(i),
     ];
     Widget head;
     if (w == null) {
       head = Text('تعادل! الوقت خلص 🤝', style: _t(22));
     } else if (_match.botSeats.contains(w)) {
       head = BotsWinLabel(
-          gameTitle: 'هوكي الشلة',
-          style: _t(22),
-          roundId: _roundId,
-          players: humans);
+        gameTitle: 'هوكي الشلة',
+        style: _t(22),
+        roundId: _roundId,
+        players: humans,
+      );
     } else {
       head = VictoryFriends(
-          gameTitle: 'هوكي الشلة',
-          winnerName: PlayerNames.name(w),
-          winnerSeats: [w],
-          playerCount: 2,
-          roundId: _roundId,
-          players: humans);
+        gameTitle: 'هوكي الشلة',
+        winnerName: PlayerNames.name(w),
+        winnerSeats: [w],
+        playerCount: 2,
+        roundId: _roundId,
+        players: humans,
+      );
     }
-    return Column(mainAxisSize: MainAxisSize.min, children: [
-      head,
-      const SizedBox(height: 16),
-      FilledButton(
-        onPressed: () => setState(() => _phase = _Phase.pickPlayers),
-        child: Text('العبوا تاني 🏒', style: _t(18, color: Colors.white)),
-      ),
-    ]);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        head,
+        const SizedBox(height: 16),
+        FilledButton(
+          onPressed: () => setState(() => _phase = _Phase.pickPlayers),
+          child: Text('العبوا تاني 🏒', style: _t(18, color: Colors.white)),
+        ),
+      ],
+    );
   }
 
   @override
@@ -283,7 +309,10 @@ class _HockeyPainter extends CustomPainter {
     Offset P(double x, double y) => Offset(x * sx, y * sy);
     const fh = AirHockeyMatch.fieldH;
 
-    canvas.drawRect(Offset.zero & size, Paint()..color = const Color(0xFFEAF6FF));
+    canvas.drawRect(
+      Offset.zero & size,
+      Paint()..color = const Color(0xFFEAF6FF),
+    );
     final line = Paint()
       ..color = const Color(0xFF4D8DFF).withValues(alpha: 0.55)
       ..style = PaintingStyle.stroke
@@ -293,42 +322,59 @@ class _HockeyPainter extends CustomPainter {
     // goal mouths
     for (final top in [true, false]) {
       final r = Rect.fromCenter(
-          center: P(50, top ? 0 : fh),
-          width: AirHockeyMatch.goalHalf * 2 * sx,
-          height: 8 * sy);
-      canvas.drawRect(r, Paint()..color = colors[top ? 1 : 0].withValues(alpha: 0.35));
+        center: P(50, top ? 0 : fh),
+        width: AirHockeyMatch.goalHalf * 2 * sx,
+        height: 8 * sy,
+      );
+      canvas.drawRect(
+        r,
+        Paint()..color = colors[top ? 1 : 0].withValues(alpha: 0.35),
+      );
       canvas.drawArc(
-          Rect.fromCenter(
-              center: P(50, top ? 0 : fh),
-              width: 52 * sx,
-              height: 52 * sx),
-          top ? 0 : pi,
-          pi,
-          false,
-          line);
+        Rect.fromCenter(
+          center: P(50, top ? 0 : fh),
+          width: 52 * sx,
+          height: 52 * sx,
+        ),
+        top ? 0 : pi,
+        pi,
+        false,
+        line,
+      );
     }
     canvas.drawRect(
-        Offset.zero & size,
-        Paint()
-          ..color = FlatColors.ink
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 5);
+      Offset.zero & size,
+      Paint()
+        ..color = FlatColors.ink
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 5,
+    );
 
     // mallets
     for (var s = 0; s < 2; s++) {
       final c = P(m.mx[s], m.my[s]);
       final r = AirHockeyMatch.malletR * sx;
-      canvas.drawCircle(c + Offset(0, r * 0.18), r,
-          Paint()..color = Colors.black.withValues(alpha: 0.2));
+      canvas.drawCircle(
+        c + Offset(0, r * 0.18),
+        r,
+        Paint()..color = Colors.black.withValues(alpha: 0.2),
+      );
       canvas.drawCircle(c, r, Paint()..color = FlatColors.ink);
       canvas.drawCircle(c, r * 0.88, Paint()..color = colors[s]);
-      canvas.drawCircle(c, r * 0.42, Paint()..color = Colors.white.withValues(alpha: 0.6));
+      canvas.drawCircle(
+        c,
+        r * 0.42,
+        Paint()..color = Colors.white.withValues(alpha: 0.6),
+      );
     }
     // puck
     final pc = P(m.puckX, m.puckY);
     final pr = AirHockeyMatch.puckR * sx;
-    canvas.drawCircle(pc + Offset(0, pr * 0.3), pr,
-        Paint()..color = Colors.black.withValues(alpha: 0.22));
+    canvas.drawCircle(
+      pc + Offset(0, pr * 0.3),
+      pr,
+      Paint()..color = Colors.black.withValues(alpha: 0.22),
+    );
     canvas.drawCircle(pc, pr, Paint()..color = FlatColors.ink);
     canvas.drawCircle(pc, pr * 0.5, Paint()..color = const Color(0xFF55616E));
   }

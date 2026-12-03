@@ -86,62 +86,73 @@ class _PigeonGameState extends State<PigeonGame> {
   PigeonMatch get debugMatch => _match;
 
   TextStyle _t(double size, {Color? color, FontWeight w = FontWeight.w800}) =>
-      flatCairo(fontSize: size, fontWeight: w, color: color ?? FlatColors.ink)
-          .copyWith(fontFamilyFallback: _emojiFallback);
+      flatCairo(
+        fontSize: size,
+        fontWeight: w,
+        color: color ?? FlatColors.ink,
+      ).copyWith(fontFamilyFallback: _emojiFallback);
 
   Widget _bigChoice(String label, VoidCallback onTap) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 6),
-        child: SizedBox(
-          width: 220,
-          child: FilledButton(
-              onPressed: onTap, child: Text(label, style: _t(18, color: Colors.white))),
-        ),
-      );
+    padding: const EdgeInsets.symmetric(vertical: 6),
+    child: SizedBox(
+      width: 220,
+      child: FilledButton(
+        onPressed: onTap,
+        child: Text(label, style: _t(18, color: Colors.white)),
+      ),
+    ),
+  );
 
   Widget _buildPicker() => Center(
-        child: SingleChildScrollView(
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Text('كام لاعب؟', style: _t(26)),
-            const SizedBox(height: 20),
-            _bigChoice('لاعب واحد', () {
-              _humans = 1;
-              setState(() => _phase = _Phase.pickBots);
+    child: SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text('كام لاعب؟', style: _t(26)),
+          const SizedBox(height: 20),
+          _bigChoice('لاعب واحد', () {
+            _humans = 1;
+            setState(() => _phase = _Phase.pickBots);
+          }),
+          for (final n in [2, 3, 4])
+            _bigChoice('$n لاعبين', () {
+              _humans = n;
+              if (n == 4) {
+                _start(4, false);
+              } else {
+                setState(() => _phase = _Phase.pickBots);
+              }
             }),
-            for (final n in [2, 3, 4])
-              _bigChoice('$n لاعبين', () {
-                _humans = n;
-                if (n == 4) {
-                  _start(4, false);
-                } else {
-                  setState(() => _phase = _Phase.pickBots);
-                }
-              }),
-          ]),
-        ),
-      );
+        ],
+      ),
+    ),
+  );
 
   Widget _buildBots() => Center(
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Text('نضيف بوتات؟', style: _t(26)),
-          const SizedBox(height: 8),
-          Text(
-            _humans == 1
-                ? 'من غير بوتات هتتدرب لوحدك وتشوف أطعمت كام مرة'
-                : 'البوتات بتكمّل لحد ٤ رماة',
-            style: _t(14, w: FontWeight.w600),
-          ),
-          const SizedBox(height: 20),
-          _bigChoice('اه 🤖', () => _start(_humans, true)),
-          _bigChoice('لا', () => _start(_humans, false)),
-        ]),
-      );
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text('نضيف بوتات؟', style: _t(26)),
+        const SizedBox(height: 8),
+        Text(
+          _humans == 1
+              ? 'من غير بوتات هتتدرب لوحدك وتشوف أطعمت كام مرة'
+              : 'البوتات بتكمّل لحد ٤ رماة',
+          style: _t(14, w: FontWeight.w600),
+        ),
+        const SizedBox(height: 20),
+        _bigChoice('اه 🤖', () => _start(_humans, true)),
+        _bigChoice('لا', () => _start(_humans, false)),
+      ],
+    ),
+  );
 
   Alignment _corner(int seat) => const [
-        Alignment.bottomLeft,
-        Alignment.topRight,
-        Alignment.bottomRight,
-        Alignment.topLeft,
-      ][seat];
+    Alignment.bottomLeft,
+    Alignment.topRight,
+    Alignment.bottomRight,
+    Alignment.topLeft,
+  ][seat];
 
   Widget _pad(int seat) {
     final empty = _match.left[seat] == 0;
@@ -185,23 +196,51 @@ class _PigeonGameState extends State<PigeonGame> {
     final w = _match.winner;
     Widget head;
     if (_practice) {
-      head = Text('أطعمت الحمامة ${_match.fed[0]} من ${_match.shots} 👏',
-          textAlign: TextAlign.center, style: _t(20));
+      head = Text(
+        'أطعمت الحمامة ${_match.fed[0]} من ${_match.shots} 👏',
+        textAlign: TextAlign.center,
+        style: _t(20),
+      );
     } else if (w == null) {
-      head = Text('تعادل! الحمامة شبعت منكم كلكم', textAlign: TextAlign.center, style: _t(22));
+      head = Text(
+        'تعادل! الحمامة شبعت منكم كلكم',
+        textAlign: TextAlign.center,
+        style: _t(22),
+      );
     } else if (w >= _humans) {
-      head = BotsWinLabel(gameTitle: 'أطعم الحمامة', style: _t(22), roundId: _roundId, players: [for (var i = 0; i < _match.seats; i++) if (!_match.botSeats.contains(i)) PlayerNames.name(i)]);
+      head = BotsWinLabel(
+        gameTitle: 'أطعم الحمامة',
+        style: _t(22),
+        roundId: _roundId,
+        players: [
+          for (var i = 0; i < _match.seats; i++)
+            if (!_match.botSeats.contains(i)) PlayerNames.name(i),
+        ],
+      );
     } else {
-      head = VictoryFriends(gameTitle: 'أطعم الحمامة', winnerName: '${PlayerNames.name(w)}', winnerSeats: [w], playerCount: _match.seats, roundId: _roundId, players: [for (var i = 0; i < _match.seats; i++) if (!_match.botSeats.contains(i)) PlayerNames.name(i)]);
+      head = VictoryFriends(
+        gameTitle: 'أطعم الحمامة',
+        winnerName: '${PlayerNames.name(w)}',
+        winnerSeats: [w],
+        playerCount: _match.seats,
+        roundId: _roundId,
+        players: [
+          for (var i = 0; i < _match.seats; i++)
+            if (!_match.botSeats.contains(i)) PlayerNames.name(i),
+        ],
+      );
     }
-    return Column(mainAxisSize: MainAxisSize.min, children: [
-      head,
-      const SizedBox(height: 16),
-      FilledButton(
-        onPressed: () => setState(() => _phase = _Phase.pickPlayers),
-        child: Text('العبوا تاني', style: _t(18, color: Colors.white)),
-      ),
-    ]);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        head,
+        const SizedBox(height: 16),
+        FilledButton(
+          onPressed: () => setState(() => _phase = _Phase.pickPlayers),
+          child: Text('العبوا تاني', style: _t(18, color: Colors.white)),
+        ),
+      ],
+    );
   }
 
   @override
@@ -211,14 +250,14 @@ class _PigeonGameState extends State<PigeonGame> {
         title: 'أطعم الحمامة',
         backgroundColor: FlatColors.bg,
         body: GameIntroWidget(
-        title: 'أطعم الحمامة',
-            playersLabel: '١-٤ لاعبين',
-            showBotsChip: true,
-        description:
-            'حمامة جعانة بتتمشى في نص الشاشة. كل واحد معاه مقلاع في ركنه وتصويبه بيتحرك يمين وشمال لوحده. دوس على زرارك لما التصويب يبقى على بقّها عشان تطعمها فتافيت العيش. كل واحد معاه ٨ فتافيت، واللي يطعم أكتر يكسب',
-        icon: '🐦',
-        onStart: () => setState(() => _showIntro = false),
-      ),
+          title: 'أطعم الحمامة',
+          playersLabel: '١-٤ لاعبين',
+          showBotsChip: true,
+          description:
+              'حمامة جعانة بتتمشى في نص الشاشة. كل واحد معاه مقلاع في ركنه وتصويبه بيتحرك يمين وشمال لوحده. دوس على زرارك لما التصويب يبقى على بقّها عشان تطعمها فتافيت العيش. كل واحد معاه ٨ فتافيت، واللي يطعم أكتر يكسب',
+          icon: '🐦',
+          onStart: () => setState(() => _showIntro = false),
+        ),
       );
     }
     return OfflineGameScaffold(
@@ -229,7 +268,8 @@ class _PigeonGameState extends State<PigeonGame> {
           _Phase.pickPlayers => _buildPicker(),
           _Phase.pickBots => _buildBots(),
           _Phase.over => Center(child: _buildOver()),
-          _Phase.playing => LayoutBuilder(builder: (context, c) {
+          _Phase.playing => LayoutBuilder(
+            builder: (context, c) {
               final h = c.maxHeight - 8;
               final w = min(c.maxWidth - 8, h / PigeonMatch.arenaH);
               final ph = w * PigeonMatch.arenaH;
@@ -237,17 +277,27 @@ class _PigeonGameState extends State<PigeonGame> {
                 child: SizedBox(
                   width: w,
                   height: ph,
-                  child: Stack(children: [
-                    Positioned.fill(child: CustomPaint(painter: _PigeonPainter(_match, _colors, _humans))),
-                    for (var s = 0; s < _humans; s++)
-                      Align(
-                        alignment: _corner(s),
-                        child: Padding(padding: const EdgeInsets.all(5), child: _pad(s)),
+                  child: Stack(
+                    children: [
+                      Positioned.fill(
+                        child: CustomPaint(
+                          painter: _PigeonPainter(_match, _colors, _humans),
+                        ),
                       ),
-                  ]),
+                      for (var s = 0; s < _humans; s++)
+                        Align(
+                          alignment: _corner(s),
+                          child: Padding(
+                            padding: const EdgeInsets.all(5),
+                            child: _pad(s),
+                          ),
+                        ),
+                    ],
+                  ),
                 ),
               );
-            }),
+            },
+          ),
         },
       ),
     );
@@ -263,7 +313,10 @@ class _PigeonPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final k = size.width;
-    final rr = RRect.fromRectAndRadius(Offset.zero & size, const Radius.circular(18));
+    final rr = RRect.fromRectAndRadius(
+      Offset.zero & size,
+      const Radius.circular(18),
+    );
     canvas.drawRRect(rr, Paint()..color = FlatColors.tileWhite);
     canvas.save();
     canvas.clipRRect(rr);
@@ -280,15 +333,19 @@ class _PigeonPainter extends CustomPainter {
     for (var gx = 24.0; gx < size.width; gx += 56) {
       canvas.drawOval(
         Rect.fromCenter(
-            center: Offset(gx, groundTop + 26), width: 26, height: 10),
+          center: Offset(gx, groundTop + 26),
+          width: 26,
+          height: 10,
+        ),
         Paint()..color = const Color(0xFFC8E0B8),
       );
     }
     canvas.drawOval(
       Rect.fromCenter(
-          center: Offset(size.width / 2, groundTop + 52),
-          width: size.width * 0.5,
-          height: 40),
+        center: Offset(size.width / 2, groundTop + 52),
+        width: size.width * 0.5,
+        height: 40,
+      ),
       Paint()..color = const Color(0xFFE8D9BC),
     );
     // aim lines (dashed) and crumbs
@@ -298,35 +355,91 @@ class _PigeonPainter extends CustomPainter {
       final from = Offset(l[0] * k, l[1] * k);
       for (var d = 30.0; d < 150; d += 16) {
         final p = from + Offset(cos(a), sin(a)) * d;
-        canvas.drawCircle(p, 2.6, Paint()..color = colors[i].withValues(alpha: 0.9));
+        canvas.drawCircle(
+          p,
+          2.6,
+          Paint()..color = colors[i].withValues(alpha: 0.9),
+        );
       }
     }
     for (final c in m.crumbs) {
-      canvas.drawCircle(Offset(c.x * k, c.y * k), 6, Paint()..color = const Color(0xFFD9A15B));
-      canvas.drawCircle(Offset(c.x * k, c.y * k), 6,
-          Paint()..color = FlatColors.ink..style = PaintingStyle.stroke..strokeWidth = 2);
+      canvas.drawCircle(
+        Offset(c.x * k, c.y * k),
+        6,
+        Paint()..color = const Color(0xFFD9A15B),
+      );
+      canvas.drawCircle(
+        Offset(c.x * k, c.y * k),
+        6,
+        Paint()
+          ..color = FlatColors.ink
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2,
+      );
     }
     // pigeon
     final p = m.pigeon;
     final pc = Offset(p.x * k, p.y * k);
-    final ink = Paint()..color = FlatColors.ink..style = PaintingStyle.stroke..strokeWidth = 2.5;
-    canvas.drawOval(Rect.fromCenter(center: pc + const Offset(-22, 10), width: 70, height: 46), Paint()..color = const Color(0xFF9AA3B8));
-    canvas.drawOval(Rect.fromCenter(center: pc + const Offset(-22, 10), width: 70, height: 46), ink);
+    final ink = Paint()
+      ..color = FlatColors.ink
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.5;
+    canvas.drawOval(
+      Rect.fromCenter(
+        center: pc + const Offset(-22, 10),
+        width: 70,
+        height: 46,
+      ),
+      Paint()..color = const Color(0xFF9AA3B8),
+    );
+    canvas.drawOval(
+      Rect.fromCenter(
+        center: pc + const Offset(-22, 10),
+        width: 70,
+        height: 46,
+      ),
+      ink,
+    );
     canvas.drawCircle(pc, 28, Paint()..color = const Color(0xFFB7BFD1));
     canvas.drawCircle(pc, 28, ink);
     // open mouth (the target)
     final open = m.gulpFlash > 0 ? 0.35 : 1.0;
-    canvas.drawOval(Rect.fromCenter(center: pc + const Offset(0, 4), width: 36 * open + 8, height: 24 * open + 6),
-        Paint()..color = const Color(0xFFE5483B));
-    canvas.drawOval(Rect.fromCenter(center: pc + const Offset(0, 4), width: 36 * open + 8, height: 24 * open + 6), ink);
-    canvas.drawCircle(pc + const Offset(-12, -14), 4, Paint()..color = FlatColors.ink);
-    canvas.drawCircle(pc + const Offset(12, -14), 4, Paint()..color = FlatColors.ink);
+    canvas.drawOval(
+      Rect.fromCenter(
+        center: pc + const Offset(0, 4),
+        width: 36 * open + 8,
+        height: 24 * open + 6,
+      ),
+      Paint()..color = const Color(0xFFE5483B),
+    );
+    canvas.drawOval(
+      Rect.fromCenter(
+        center: pc + const Offset(0, 4),
+        width: 36 * open + 8,
+        height: 24 * open + 6,
+      ),
+      ink,
+    );
+    canvas.drawCircle(
+      pc + const Offset(-12, -14),
+      4,
+      Paint()..color = FlatColors.ink,
+    );
+    canvas.drawCircle(
+      pc + const Offset(12, -14),
+      4,
+      Paint()..color = FlatColors.ink,
+    );
     // score pills in the middle of each side
     for (var i = 0; i < m.seats; i++) {
       final tp = TextPainter(
         text: TextSpan(
           text: '${PlayerNames.name(i)}: ${m.fed[i]}',
-          style: flatCairo(fontSize: 14, fontWeight: FontWeight.w900, color: FlatColors.ink),
+          style: flatCairo(
+            fontSize: 14,
+            fontWeight: FontWeight.w900,
+            color: FlatColors.ink,
+          ),
         ),
         textDirection: TextDirection.rtl,
       )..layout();
@@ -337,7 +450,13 @@ class _PigeonPainter extends CustomPainter {
       tp.paint(canvas, Offset(dx, dy));
     }
     canvas.restore();
-    canvas.drawRRect(rr, Paint()..color = FlatColors.border..style = PaintingStyle.stroke..strokeWidth = 3);
+    canvas.drawRRect(
+      rr,
+      Paint()
+        ..color = FlatColors.border
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 3,
+    );
   }
 
   @override

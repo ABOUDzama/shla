@@ -16,8 +16,8 @@ class Hole {
 
 class ChickenRunMatch {
   ChickenRunMatch({required this.seats, Random? random})
-      : assert(seats >= 1 && seats <= 4),
-        _random = random ?? Random() {
+    : assert(seats >= 1 && seats <= 4),
+      _random = random ?? Random() {
     surface = List.filled(seats, 0);
     flightLeft = List.filled(seats, 0.0);
     target = List.filled(seats, 0);
@@ -65,7 +65,8 @@ class ChickenRunMatch {
 
   void _extendHoles(int minAhead) {
     while (holes.length < minAhead || _lastEnd < scroll + 3.0) {
-      final start = _lastEnd + maxSpeed * flipTime + 0.14 + _random.nextDouble() * 0.30;
+      final start =
+          _lastEnd + maxSpeed * flipTime + 0.14 + _random.nextDouble() * 0.30;
       final end = start + 0.22 + _random.nextDouble() * 0.12;
       holes.add(Hole(_random.nextInt(2), start, end));
       _lastEnd = end;
@@ -75,7 +76,9 @@ class ChickenRunMatch {
 
   bool holeAt(int surf, double wx) {
     for (final h in holes) {
-      if (h.surface == surf && wx > h.start + holeMargin && wx < h.end - holeMargin) {
+      if (h.surface == surf &&
+          wx > h.start + holeMargin &&
+          wx < h.end - holeMargin) {
         return true;
       }
     }
@@ -141,7 +144,8 @@ class ChickenRunMatch {
     if (dist < need + 0.10 + 0.05 * (i % 3) && dist > need + 0.02) {
       // Decide once per hole: bots misjudge some holes (more as it speeds
       // up), so humans can beat them.
-      if (_botSeen.add(key) && _random.nextDouble() < 0.07 + 0.25 * (speed - 0.34)) {
+      if (_botSeen.add(key) &&
+          _random.nextDouble() < 0.07 + 0.25 * (speed - 0.34)) {
         _botMissed.add(key);
       }
       if (_botMissed.contains(key)) return;

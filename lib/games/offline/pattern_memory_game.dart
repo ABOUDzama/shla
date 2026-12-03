@@ -33,8 +33,9 @@ class _PatternMemoryGameState extends State<PatternMemoryGame> {
   bool _showIntro = true;
   bool _entranceFaded = false;
   _Phase _phase = _Phase.pickPlayers;
-  late final Random _random =
-      widget.randomSeed != null ? Random(widget.randomSeed!) : Random();
+  late final Random _random = widget.randomSeed != null
+      ? Random(widget.randomSeed!)
+      : Random();
   final List<Timer> _timers = [];
 
   static const List<Color> _playerColors = [
@@ -144,33 +145,37 @@ class _PatternMemoryGameState extends State<PatternMemoryGame> {
       _litCell = null;
     });
     var step = 0;
-    _addTimer(Timer.periodic(const Duration(milliseconds: 650), (timer) {
-      if (!mounted || _phase != _Phase.playing) {
-        timer.cancel();
-        return;
-      }
-      if (step >= _sequence.length) {
-        timer.cancel();
-        if (!mounted || _phase != _Phase.playing) return;
-        setState(() {
-          _showing = false;
-          _litCell = null;
-          _input = true;
-          _status = 'كرّر النمط!';
-        });
-        if (_isBotTurn) _botPlay();
-        return;
-      }
-      final cell = _sequence[step];
-      step++;
-      setState(() => _litCell = cell);
-      ArcadeJuice.tick();
-      _addTimer(Timer(const Duration(milliseconds: 400), () {
-        if (mounted && _phase == _Phase.playing && _litCell == cell) {
-          setState(() => _litCell = null);
+    _addTimer(
+      Timer.periodic(const Duration(milliseconds: 650), (timer) {
+        if (!mounted || _phase != _Phase.playing) {
+          timer.cancel();
+          return;
         }
-      }));
-    }));
+        if (step >= _sequence.length) {
+          timer.cancel();
+          if (!mounted || _phase != _Phase.playing) return;
+          setState(() {
+            _showing = false;
+            _litCell = null;
+            _input = true;
+            _status = 'كرّر النمط!';
+          });
+          if (_isBotTurn) _botPlay();
+          return;
+        }
+        final cell = _sequence[step];
+        step++;
+        setState(() => _litCell = cell);
+        ArcadeJuice.tick();
+        _addTimer(
+          Timer(const Duration(milliseconds: 400), () {
+            if (mounted && _phase == _Phase.playing && _litCell == cell) {
+              setState(() => _litCell = null);
+            }
+          }),
+        );
+      }),
+    );
   }
 
   void _botPlay() {
@@ -212,16 +217,20 @@ class _PatternMemoryGameState extends State<PatternMemoryGame> {
         });
         if (reachedCap) {
           // Cap reached: the run ends here with the maximum best.
-          _addTimer(Timer(const Duration(milliseconds: 1200), () {
-            if (mounted && _phase == _Phase.playing) _endRun();
-          }));
+          _addTimer(
+            Timer(const Duration(milliseconds: 1200), () {
+              if (mounted && _phase == _Phase.playing) _endRun();
+            }),
+          );
           return;
         }
-        _addTimer(Timer(const Duration(milliseconds: 900), () {
-          if (!mounted || _phase != _Phase.playing) return;
-          setState(() => _sequence = [..._sequence, _nextCell()]);
-          _showSequence();
-        }));
+        _addTimer(
+          Timer(const Duration(milliseconds: 900), () {
+            if (!mounted || _phase != _Phase.playing) return;
+            setState(() => _sequence = [..._sequence, _nextCell()]);
+            _showSequence();
+          }),
+        );
       }
     } else {
       ArcadeJuice.fail();
@@ -245,9 +254,11 @@ class _PatternMemoryGameState extends State<PatternMemoryGame> {
       _finish();
       return;
     }
-    _addTimer(Timer(const Duration(milliseconds: 900), () {
-      if (mounted && _phase == _Phase.playing) _startRun();
-    }));
+    _addTimer(
+      Timer(const Duration(milliseconds: 900), () {
+        if (mounted && _phase == _Phase.playing) _startRun();
+      }),
+    );
     setState(() {
       final label = _botSeats.contains(_current)
           ? 'بوت ${_arNum(_current + 1)}'
@@ -278,58 +289,67 @@ class _PatternMemoryGameState extends State<PatternMemoryGame> {
     }
   }
 
-  TextStyle _t(double size,
-          {Color? color, FontWeight w = FontWeight.w800}) =>
-      flatCairo(fontSize: size, fontWeight: w, color: color ?? FlatColors.ink)
-          .copyWith(fontFamilyFallback: const ['Noto Color Emoji']);
+  TextStyle _t(double size, {Color? color, FontWeight w = FontWeight.w800}) =>
+      flatCairo(
+        fontSize: size,
+        fontWeight: w,
+        color: color ?? FlatColors.ink,
+      ).copyWith(fontFamilyFallback: const ['Noto Color Emoji']);
 
   Widget _bigChoice(String label, VoidCallback onTap) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 6),
-        child: SizedBox(
-          width: 220,
-          child: FilledButton(
-              onPressed: onTap,
-              child: Text(label, style: _t(18, color: Colors.white))),
-        ),
-      );
+    padding: const EdgeInsets.symmetric(vertical: 6),
+    child: SizedBox(
+      width: 220,
+      child: FilledButton(
+        onPressed: onTap,
+        child: Text(label, style: _t(18, color: Colors.white)),
+      ),
+    ),
+  );
 
   Widget _buildPicker() => Center(
-        child: SingleChildScrollView(
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Text('كام لاعب؟', style: _t(26)),
-            const SizedBox(height: 20),
-            _bigChoice('لاعب واحد', () {
-              _humans = 1;
-              setState(() => _phase = _Phase.pickBots);
+    child: SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text('كام لاعب؟', style: _t(26)),
+          const SizedBox(height: 20),
+          _bigChoice('لاعب واحد', () {
+            _humans = 1;
+            setState(() => _phase = _Phase.pickBots);
+          }),
+          for (final n in [2, 3, 4])
+            _bigChoice('${_arNum(n)} لاعبين', () {
+              _humans = n;
+              if (n == 4) {
+                _startMatch(4, false);
+              } else {
+                setState(() => _phase = _Phase.pickBots);
+              }
             }),
-            for (final n in [2, 3, 4])
-              _bigChoice('${_arNum(n)} لاعبين', () {
-                _humans = n;
-                if (n == 4) {
-                  _startMatch(4, false);
-                } else {
-                  setState(() => _phase = _Phase.pickBots);
-                }
-              }),
-          ]),
-        ),
-      );
+        ],
+      ),
+    ),
+  );
 
   Widget _buildBots() => Center(
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Text('نضيف بوتات؟', style: _t(26)),
-          const SizedBox(height: 8),
-          Text(
-            _humans == 1
-                ? 'من غير بوتات هتتدرب لوحدك وتشوف أطول نمط'
-                : 'البوتات بتكمّل لحد ٤ لاعبين',
-            style: _t(14, w: FontWeight.w600),
-          ),
-          const SizedBox(height: 20),
-          _bigChoice('اه 🤖', () => _startMatch(_humans, true)),
-          _bigChoice('لا', () => _startMatch(_humans, false)),
-        ]),
-      );
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text('نضيف بوتات؟', style: _t(26)),
+        const SizedBox(height: 8),
+        Text(
+          _humans == 1
+              ? 'من غير بوتات هتتدرب لوحدك وتشوف أطول نمط'
+              : 'البوتات بتكمّل لحد ٤ لاعبين',
+          style: _t(14, w: FontWeight.w600),
+        ),
+        const SizedBox(height: 20),
+        _bigChoice('اه 🤖', () => _startMatch(_humans, true)),
+        _bigChoice('لا', () => _startMatch(_humans, false)),
+      ],
+    ),
+  );
 
   Widget _buildArena() {
     final label = _botSeats.contains(_current)
@@ -344,14 +364,17 @@ class _PatternMemoryGameState extends State<PatternMemoryGame> {
           children: [
             for (var i = 0; i < _seats; i++)
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(999),
                   border: Border.all(
-                      color: _playerColors[i],
-                      width: _current == i ? 3 : 2),
+                    color: _playerColors[i],
+                    width: _current == i ? 3 : 2,
+                  ),
                 ),
                 child: Text(
                   '${_botSeats.contains(i) ? 'بوت ${_arNum(i + 1)}' : PlayerNames.name(i)}: ${_arNum(_best[i])}',
@@ -361,15 +384,14 @@ class _PatternMemoryGameState extends State<PatternMemoryGame> {
           ],
         ),
         const SizedBox(height: 12),
-        Text(
-          _practice ? 'ركّز واحفظ النمط!' : 'دور $label',
-          style: _t(20),
-        ),
+        Text(_practice ? 'ركّز واحفظ النمط!' : 'دور $label', style: _t(20)),
         const SizedBox(height: 4),
         Text(_status, style: _t(16, w: FontWeight.w700)),
         const SizedBox(height: 8),
-        Text('طول النمط: ${_arNum(_sequence.length)}',
-            style: _t(16, w: FontWeight.w700)),
+        Text(
+          'طول النمط: ${_arNum(_sequence.length)}',
+          style: _t(16, w: FontWeight.w700),
+        ),
         const SizedBox(height: 12),
         Expanded(
           child: Center(
@@ -377,8 +399,7 @@ class _PatternMemoryGameState extends State<PatternMemoryGame> {
               aspectRatio: 1,
               child: GridView.builder(
                 physics: const NeverScrollableScrollPhysics(),
-                gridDelegate:
-                    const SliverGridDelegateWithFixedCrossAxisCount(
+                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                   crossAxisCount: 3,
                   mainAxisSpacing: 10,
                   crossAxisSpacing: 10,
@@ -393,18 +414,15 @@ class _PatternMemoryGameState extends State<PatternMemoryGame> {
                       decoration: BoxDecoration(
                         color: lit
                             ? _gold
-                            : _playerColors[_current]
-                                .withValues(alpha: 0.35),
+                            : _playerColors[_current].withValues(alpha: 0.35),
                         borderRadius: BorderRadius.circular(18),
                         border: Border.all(
-                            color: lit ? FlatColors.ink : _playerColors[_current],
-                            width: lit ? 3 : 2),
+                          color: lit ? FlatColors.ink : _playerColors[_current],
+                          width: lit ? 3 : 2,
+                        ),
                       ),
                       child: Center(
-                        child: Text(
-                          lit ? '🌟' : '',
-                          style: _t(28),
-                        ),
+                        child: Text(lit ? '🌟' : '', style: _t(28)),
                       ),
                     ),
                   );
@@ -428,49 +446,54 @@ class _PatternMemoryGameState extends State<PatternMemoryGame> {
     final best = _best.reduce(max);
     return Center(
       child: SingleChildScrollView(
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          if (_practice) ...[
-            Text('انتهت جولتك!', style: _t(26)),
-            const SizedBox(height: 8),
-            Text('أطول نمط كرّرته: ${_arNum(_best[0])}',
-                style: _t(20)),
-          ] else if (_winners.isEmpty) ...[
-            // 0-0 draw: nobody won, no win recorded.
-            Text('تعادل! محدش كسب 🤝', style: _t(26)),
-            const SizedBox(height: 8),
-            Text('محدش كرّر النمط', style: _t(18)),
-          ] else if (_winners.every((w) => _botSeats.contains(w))) ...[
-            BotsWinLabel(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (_practice) ...[
+              Text('انتهت جولتك!', style: _t(26)),
+              const SizedBox(height: 8),
+              Text('أطول نمط كرّرته: ${_arNum(_best[0])}', style: _t(20)),
+            ] else if (_winners.isEmpty) ...[
+              // 0-0 draw: nobody won, no win recorded.
+              Text('تعادل! محدش كسب 🤝', style: _t(26)),
+              const SizedBox(height: 8),
+              Text('محدش كرّر النمط', style: _t(18)),
+            ] else if (_winners.every((w) => _botSeats.contains(w))) ...[
+              BotsWinLabel(
                 gameTitle: 'كرِّر النمط',
                 roundId: _roundId,
-                players: [for (var i = 0; i < _humans; i++) PlayerNames.name(i)],
-                style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
-            const SizedBox(height: 8),
-            Text('أطول نمط: ${_arNum(best)}', style: _t(18)),
-          ] else ...[
-            VictoryFriends(
-              gameTitle: 'كرِّر النمط',
-              winnerName: _humanWinners
-                  .map((w) => PlayerNames.name(w))
-                  .join(' و '),
-              winnerSeats: _humanWinners,
-              playerCount: _seats,
-              roundId: _roundId,
-              players: [for (var i = 0; i < _humans; i++) PlayerNames.name(i)],
-            ),
-            if (_humanWinners.length < _winners.length) ...[
+                players: [
+                  for (var i = 0; i < _humans; i++) PlayerNames.name(i),
+                ],
+                style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900),
+              ),
               const SizedBox(height: 8),
-              Text('تعادل مع البوت! 🤖',
-                  style: _t(16, w: FontWeight.w700)),
+              Text('أطول نمط: ${_arNum(best)}', style: _t(18)),
+            ] else ...[
+              VictoryFriends(
+                gameTitle: 'كرِّر النمط',
+                winnerName: _humanWinners
+                    .map((w) => PlayerNames.name(w))
+                    .join(' و '),
+                winnerSeats: _humanWinners,
+                playerCount: _seats,
+                roundId: _roundId,
+                players: [
+                  for (var i = 0; i < _humans; i++) PlayerNames.name(i),
+                ],
+              ),
+              if (_humanWinners.length < _winners.length) ...[
+                const SizedBox(height: 8),
+                Text('تعادل مع البوت! 🤖', style: _t(16, w: FontWeight.w700)),
+              ],
             ],
+            const SizedBox(height: 16),
+            FilledButton(
+              onPressed: () => setState(() => _phase = _Phase.pickPlayers),
+              child: Text('العب تاني', style: _t(18, color: Colors.white)),
+            ),
           ],
-          const SizedBox(height: 16),
-          FilledButton(
-            onPressed: () => setState(() => _phase = _Phase.pickPlayers),
-            child: Text('العب تاني',
-                style: _t(18, color: Colors.white)),
-          ),
-        ]),
+        ),
       ),
     );
   }

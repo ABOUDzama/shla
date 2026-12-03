@@ -52,8 +52,8 @@ class _ShelltyScreenState extends State<ShelltyScreen> {
     if (_players.any((p) => p['name'] == name)) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-            content: Text('الاسم ده موجود في شلتك',
-                style: GoogleFonts.cairo())),
+          content: Text('الاسم ده موجود في شلتك', style: GoogleFonts.cairo()),
+        ),
       );
       return;
     }
@@ -85,7 +85,11 @@ class _ShelltyScreenState extends State<ShelltyScreen> {
           builder: (context, setSheetState) {
             return Padding(
               padding: EdgeInsets.fromLTRB(
-                  20, 16, 20, 20 + MediaQuery.of(context).viewInsets.bottom),
+                20,
+                16,
+                20,
+                20 + MediaQuery.of(context).viewInsets.bottom,
+              ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -101,14 +105,18 @@ class _ShelltyScreenState extends State<ShelltyScreen> {
                       backgroundColor: FlatColors.tileWhite,
                       backgroundImage: AvatarService.providerFor(avatar),
                       child: AvatarService.providerFor(avatar) == null
-                          ? const Icon(Icons.add_a_photo_outlined,
-                              color: FlatColors.ink)
+                          ? const Icon(
+                              Icons.add_a_photo_outlined,
+                              color: FlatColors.ink,
+                            )
                           : null,
                     ),
                   ),
                   const SizedBox(height: 6),
-                  Text('دوس على الصورة عشان تغيّرها',
-                      style: FlatDecor.body(size: 12)),
+                  Text(
+                    'دوس على الصورة عشان تغيّرها',
+                    style: FlatDecor.body(size: 12),
+                  ),
                   const SizedBox(height: 12),
                   TextField(
                     controller: nameCtrl,
@@ -130,15 +138,19 @@ class _ShelltyScreenState extends State<ShelltyScreen> {
                       Expanded(
                         child: FilledButton(
                           style: FilledButton.styleFrom(
-                              backgroundColor: FlatColors.mafia),
+                            backgroundColor: FlatColors.mafia,
+                          ),
                           onPressed: () {
                             _removeFriend(player);
                             Navigator.pop(sheetContext, false);
                           },
-                          child: Text('احذف',
-                              style: GoogleFonts.cairo(
-                                  fontWeight: FontWeight.w800,
-                                  color: Colors.white)),
+                          child: Text(
+                            'احذف',
+                            style: GoogleFonts.cairo(
+                              fontWeight: FontWeight.w800,
+                              color: Colors.white,
+                            ),
+                          ),
                         ),
                       ),
                       const SizedBox(width: 10),
@@ -146,13 +158,16 @@ class _ShelltyScreenState extends State<ShelltyScreen> {
                         flex: 2,
                         child: FilledButton(
                           style: FilledButton.styleFrom(
-                              backgroundColor: FlatColors.ink),
-                          onPressed: () =>
-                              Navigator.pop(sheetContext, true),
-                          child: Text('احفظ',
-                              style: GoogleFonts.cairo(
-                                  fontWeight: FontWeight.w800,
-                                  color: Colors.white)),
+                            backgroundColor: FlatColors.ink,
+                          ),
+                          onPressed: () => Navigator.pop(sheetContext, true),
+                          child: Text(
+                            'احفظ',
+                            style: GoogleFonts.cairo(
+                              fontWeight: FontWeight.w800,
+                              color: Colors.white,
+                            ),
+                          ),
                         ),
                       ),
                     ],
@@ -217,21 +232,34 @@ class _ShelltyScreenState extends State<ShelltyScreen> {
   Widget build(BuildContext context) {
     final content = ListView(
       physics: const BouncingScrollPhysics(),
-      padding: EdgeInsets.fromLTRB(20, 12, 20, widget.embedded ? ShlaBottomNav.reserve(context) + 16 : 24),
+      padding: EdgeInsets.fromLTRB(
+        20,
+        12,
+        20,
+        widget.embedded ? ShlaBottomNav.reserve(context) + 16 : 24,
+      ),
       children: [
         if (!widget.embedded)
           Align(
             alignment: Alignment.centerLeft,
             child: IconButton(
-              icon: const Icon(Icons.arrow_forward_rounded,
-                  color: FlatColors.ink),
+              icon: const Icon(
+                Icons.arrow_forward_rounded,
+                color: FlatColors.ink,
+              ),
               onPressed: () => Navigator.pop(context),
             ),
           ),
-        Text('شلتي', style: FlatDecor.title(size: 24),
-            textAlign: TextAlign.center),
-        Text('ضيف صحابك بأسمائهم وصورهم، وهتلاقيهم في اختيار اللاعبين',
-            style: FlatDecor.body(size: 12.5), textAlign: TextAlign.center),
+        Text(
+          'شلتي',
+          style: FlatDecor.title(size: 24),
+          textAlign: TextAlign.center,
+        ),
+        Text(
+          'ضيف صحابك بأسمائهم وصورهم، وهتلاقيهم في اختيار اللاعبين',
+          style: FlatDecor.body(size: 12.5),
+          textAlign: TextAlign.center,
+        ),
         const SizedBox(height: 16),
         Container(
           decoration: FlatDecor.card(radius: 20),
@@ -245,8 +273,11 @@ class _ShelltyScreenState extends State<ShelltyScreen> {
                   backgroundColor: FlatColors.bg,
                   backgroundImage: AvatarService.providerFor(_newAvatar),
                   child: AvatarService.providerFor(_newAvatar) == null
-                      ? const Icon(Icons.add_a_photo_outlined,
-                          color: FlatColors.ink, size: 22)
+                      ? const Icon(
+                          Icons.add_a_photo_outlined,
+                          color: FlatColors.ink,
+                          size: 22,
+                        )
                       : null,
                 ),
               ),
@@ -265,12 +296,15 @@ class _ShelltyScreenState extends State<ShelltyScreen> {
                 ),
               ),
               FilledButton(
-                style: FilledButton.styleFrom(
-                    backgroundColor: FlatColors.ink),
+                style: FilledButton.styleFrom(backgroundColor: FlatColors.ink),
                 onPressed: _addFriend,
-                child: Text('ضيف',
-                    style: GoogleFonts.cairo(
-                        fontWeight: FontWeight.w800, color: Colors.white)),
+                child: Text(
+                  'ضيف',
+                  style: GoogleFonts.cairo(
+                    fontWeight: FontWeight.w800,
+                    color: Colors.white,
+                  ),
+                ),
               ),
             ],
           ),
@@ -279,9 +313,11 @@ class _ShelltyScreenState extends State<ShelltyScreen> {
         if (_players.isEmpty)
           Padding(
             padding: const EdgeInsets.all(32),
-            child: Text('شلتك فاضية لسه.. ضيف أول واحد!',
-                style: FlatDecor.body(size: 14),
-                textAlign: TextAlign.center),
+            child: Text(
+              'شلتك فاضية لسه.. ضيف أول واحد!',
+              style: FlatDecor.body(size: 14),
+              textAlign: TextAlign.center,
+            ),
           )
         else
           GridView.count(
@@ -299,6 +335,9 @@ class _ShelltyScreenState extends State<ShelltyScreen> {
       ],
     );
     if (widget.embedded) return SafeArea(child: content);
-    return Scaffold(backgroundColor: FlatColors.bg, body: SafeArea(child: content));
+    return Scaffold(
+      backgroundColor: FlatColors.bg,
+      body: SafeArea(child: content),
+    );
   }
 }

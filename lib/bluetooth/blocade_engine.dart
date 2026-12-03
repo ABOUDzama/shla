@@ -45,7 +45,9 @@ class BlocadeEngine implements LinkEngine {
   @override
   Map<String, dynamic> view(int seat) => {
     'names': names,
-    'pawns': [for (final p in game.pawns) [p.r, p.c]],
+    'pawns': [
+      for (final p in game.pawns) [p.r, p.c],
+    ],
     'walls': game.wallsLeft,
     'placed': [
       for (final w in game.placed) [w.r, w.c, w.horizontal, w.owner],
@@ -74,7 +76,11 @@ class BlocadeEngine implements LinkEngine {
     final pl = v['placed'];
     if (pl is List) {
       for (final e in pl) {
-        if (e is List && e.length == 4 && e[0] is int && e[1] is int && e[2] is bool) {
+        if (e is List &&
+            e.length == 4 &&
+            e[0] is int &&
+            e[1] is int &&
+            e[2] is bool) {
           final r = e[0] as int, c = e[1] as int, h = e[2] as bool;
           (h ? game.hWalls : game.vWalls).add(_k(r, c));
           game.placed.add(Wall(r, c, h, e[3] is int ? e[3] as int : -1));

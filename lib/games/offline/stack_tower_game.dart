@@ -39,8 +39,9 @@ class _StackTowerGameState extends State<StackTowerGame> {
   bool _showIntro = true;
   bool _entranceFaded = false;
   _Phase _phase = _Phase.pickPlayers;
-  late final Random _random =
-      widget.randomSeed != null ? Random(widget.randomSeed!) : Random();
+  late final Random _random = widget.randomSeed != null
+      ? Random(widget.randomSeed!)
+      : Random();
   final List<Timer> _timers = [];
 
   static const List<Color> _playerColors = [
@@ -116,27 +117,30 @@ class _StackTowerGameState extends State<StackTowerGame> {
   }
 
   void _startSlide() {
-    _addTimer(Timer.periodic(const Duration(milliseconds: 30), (_) {
-      if (!mounted || _phase != _Phase.playing) return;
-      setState(() {
-        _curX += _dir * _speed;
-        if (_curX >= 0.9) {
-          _curX = 0.9;
-          _dir = -1;
-        } else if (_curX <= -0.9) {
-          _curX = -0.9;
-          _dir = 1;
-        }
-      });
-    }));
+    _addTimer(
+      Timer.periodic(const Duration(milliseconds: 30), (_) {
+        if (!mounted || _phase != _Phase.playing) return;
+        setState(() {
+          _curX += _dir * _speed;
+          if (_curX >= 0.9) {
+            _curX = 0.9;
+            _dir = -1;
+          } else if (_curX <= -0.9) {
+            _curX = -0.9;
+            _dir = 1;
+          }
+        });
+      }),
+    );
   }
 
   void _maybeBotTurn() {
     if (!_isBotTurn || _phase != _Phase.playing) return;
-    _addTimer(Timer(
-        Duration(milliseconds: 600 + _random.nextInt(900)), () {
-      if (mounted && _phase == _Phase.playing && _isBotTurn) _drop();
-    }));
+    _addTimer(
+      Timer(Duration(milliseconds: 600 + _random.nextInt(900)), () {
+        if (mounted && _phase == _Phase.playing && _isBotTurn) _drop();
+      }),
+    );
   }
 
   void _drop() {
@@ -166,7 +170,10 @@ class _StackTowerGameState extends State<StackTowerGame> {
       if (_alive.length == 1) {
         _finish([_alive.first]);
       } else {
-        _current = _alive.firstWhere((p) => p > out, orElse: () => _alive.first);
+        _current = _alive.firstWhere(
+          (p) => p > out,
+          orElse: () => _alive.first,
+        );
         setState(() {
           _curX = -0.9;
           _dir = 1;
@@ -209,58 +216,67 @@ class _StackTowerGameState extends State<StackTowerGame> {
     }
   }
 
-  TextStyle _t(double size,
-          {Color? color, FontWeight w = FontWeight.w800}) =>
-      flatCairo(fontSize: size, fontWeight: w, color: color ?? FlatColors.ink)
-          .copyWith(fontFamilyFallback: const ['Noto Color Emoji']);
+  TextStyle _t(double size, {Color? color, FontWeight w = FontWeight.w800}) =>
+      flatCairo(
+        fontSize: size,
+        fontWeight: w,
+        color: color ?? FlatColors.ink,
+      ).copyWith(fontFamilyFallback: const ['Noto Color Emoji']);
 
   Widget _bigChoice(String label, VoidCallback onTap) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 6),
-        child: SizedBox(
-          width: 220,
-          child: FilledButton(
-              onPressed: onTap,
-              child: Text(label, style: _t(18, color: Colors.white))),
-        ),
-      );
+    padding: const EdgeInsets.symmetric(vertical: 6),
+    child: SizedBox(
+      width: 220,
+      child: FilledButton(
+        onPressed: onTap,
+        child: Text(label, style: _t(18, color: Colors.white)),
+      ),
+    ),
+  );
 
   Widget _buildPicker() => Center(
-        child: SingleChildScrollView(
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Text('كام لاعب؟', style: _t(26)),
-            const SizedBox(height: 20),
-            _bigChoice('لاعب واحد', () {
-              _humans = 1;
-              setState(() => _phase = _Phase.pickBots);
+    child: SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text('كام لاعب؟', style: _t(26)),
+          const SizedBox(height: 20),
+          _bigChoice('لاعب واحد', () {
+            _humans = 1;
+            setState(() => _phase = _Phase.pickBots);
+          }),
+          for (final n in [2, 3, 4])
+            _bigChoice('${_arNum(n)} لاعبين', () {
+              _humans = n;
+              if (n == 4) {
+                _startMatch(4, false);
+              } else {
+                setState(() => _phase = _Phase.pickBots);
+              }
             }),
-            for (final n in [2, 3, 4])
-              _bigChoice('${_arNum(n)} لاعبين', () {
-                _humans = n;
-                if (n == 4) {
-                  _startMatch(4, false);
-                } else {
-                  setState(() => _phase = _Phase.pickBots);
-                }
-              }),
-          ]),
-        ),
-      );
+        ],
+      ),
+    ),
+  );
 
   Widget _buildBots() => Center(
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Text('نضيف بوتات؟', style: _t(26)),
-          const SizedBox(height: 8),
-          Text(
-            _humans == 1
-                ? 'من غير بوتات هتتدرب لوحدك وتبني أطول برج'
-                : 'البوتات بتكمّل لحد ٤ لاعبين',
-            style: _t(14, w: FontWeight.w600),
-          ),
-          const SizedBox(height: 20),
-          _bigChoice('اه 🤖', () => _startMatch(_humans, true)),
-          _bigChoice('لا', () => _startMatch(_humans, false)),
-        ]),
-      );
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text('نضيف بوتات؟', style: _t(26)),
+        const SizedBox(height: 8),
+        Text(
+          _humans == 1
+              ? 'من غير بوتات هتتدرب لوحدك وتبني أطول برج'
+              : 'البوتات بتكمّل لحد ٤ لاعبين',
+          style: _t(14, w: FontWeight.w600),
+        ),
+        const SizedBox(height: 20),
+        _bigChoice('اه 🤖', () => _startMatch(_humans, true)),
+        _bigChoice('لا', () => _startMatch(_humans, false)),
+      ],
+    ),
+  );
 
   Widget _blockWidget(_TowerBlock b, double width, Color color) {
     final bw = b.w * width;
@@ -296,16 +312,19 @@ class _StackTowerGameState extends State<StackTowerGame> {
           children: [
             for (var i = 0; i < _seats; i++)
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
                 decoration: BoxDecoration(
                   color: _alive.contains(i) || _practice
                       ? Colors.white
                       : Colors.white.withValues(alpha: 0.45),
                   borderRadius: BorderRadius.circular(999),
                   border: Border.all(
-                      color: _playerColors[i],
-                      width: _current == i ? 3 : 2),
+                    color: _playerColors[i],
+                    width: _current == i ? 3 : 2,
+                  ),
                 ),
                 child: Text(
                   '${_botSeats.contains(i) ? 'بوت ${_arNum(i + 1)}' : PlayerNames.name(i)}: ${_arNum(_heights[i])}',
@@ -347,11 +366,12 @@ class _StackTowerGameState extends State<StackTowerGame> {
                               clipBehavior: Clip.none,
                               children: [
                                 _blockWidget(
-                                    visible[i],
-                                    w,
-                                    i == 0
-                                        ? FlatColors.ink
-                                        : _playerColors[i % 4]),
+                                  visible[i],
+                                  w,
+                                  i == 0
+                                      ? FlatColors.ink
+                                      : _playerColors[i % 4],
+                                ),
                               ],
                             ),
                           ),
@@ -366,9 +386,10 @@ class _StackTowerGameState extends State<StackTowerGame> {
                             clipBehavior: Clip.none,
                             children: [
                               _blockWidget(
-                                  _TowerBlock(_curX, _blocks.last.w),
-                                  w,
-                                  curColor),
+                                _TowerBlock(_curX, _blocks.last.w),
+                                w,
+                                curColor,
+                              ),
                             ],
                           ),
                         ),
@@ -396,8 +417,7 @@ class _StackTowerGameState extends State<StackTowerGame> {
           width: double.infinity,
           child: FilledButton(
             onPressed: _isBotTurn ? null : _drop,
-            child: Text('أسقط! 🧱',
-                style: _t(20, color: Colors.white)),
+            child: Text('أسقط! 🧱', style: _t(20, color: Colors.white)),
           ),
         ),
         const SizedBox(height: 12),
@@ -415,48 +435,53 @@ class _StackTowerGameState extends State<StackTowerGame> {
     final best = _heights.reduce(max);
     return Center(
       child: SingleChildScrollView(
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          if (_practice) ...[
-            Text('البرج وقع!', style: _t(26)),
-            const SizedBox(height: 8),
-            Text('أطول برج بنيته: ${_arNum(best)} طابق',
-                style: _t(20)),
-          ] else if (_winners.isEmpty) ...[
-            // Draw: nobody won, no win recorded ([].every is vacuously
-            // true, so this must come before the all-bots check).
-            Text('تعادل! محدش كسب 🤝', style: _t(26)),
-            const SizedBox(height: 8),
-            Text('محدش كسب الجولة دي', style: _t(18)),
-          ] else if (_winners.every((w) => _botSeats.contains(w))) ...[
-            BotsWinLabel(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (_practice) ...[
+              Text('البرج وقع!', style: _t(26)),
+              const SizedBox(height: 8),
+              Text('أطول برج بنيته: ${_arNum(best)} طابق', style: _t(20)),
+            ] else if (_winners.isEmpty) ...[
+              // Draw: nobody won, no win recorded ([].every is vacuously
+              // true, so this must come before the all-bots check).
+              Text('تعادل! محدش كسب 🤝', style: _t(26)),
+              const SizedBox(height: 8),
+              Text('محدش كسب الجولة دي', style: _t(18)),
+            ] else if (_winners.every((w) => _botSeats.contains(w))) ...[
+              BotsWinLabel(
                 gameTitle: 'برج التكديس',
                 roundId: _roundId,
-                players: [for (var i = 0; i < _humans; i++) PlayerNames.name(i)],
-                style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
-          ] else ...[
-            VictoryFriends(
-              gameTitle: 'برج التكديس',
-              winnerName: _humanWinners
-                  .map((w) => PlayerNames.name(w))
-                  .join(' و '),
-              winnerSeats: _humanWinners,
-              playerCount: _seats,
-              roundId: _roundId,
-              players: [for (var i = 0; i < _humans; i++) PlayerNames.name(i)],
-            ),
-            if (_humanWinners.length < _winners.length) ...[
-              const SizedBox(height: 8),
-              Text('تعادل مع البوت! 🤖',
-                  style: _t(16, w: FontWeight.w700)),
+                players: [
+                  for (var i = 0; i < _humans; i++) PlayerNames.name(i),
+                ],
+                style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900),
+              ),
+            ] else ...[
+              VictoryFriends(
+                gameTitle: 'برج التكديس',
+                winnerName: _humanWinners
+                    .map((w) => PlayerNames.name(w))
+                    .join(' و '),
+                winnerSeats: _humanWinners,
+                playerCount: _seats,
+                roundId: _roundId,
+                players: [
+                  for (var i = 0; i < _humans; i++) PlayerNames.name(i),
+                ],
+              ),
+              if (_humanWinners.length < _winners.length) ...[
+                const SizedBox(height: 8),
+                Text('تعادل مع البوت! 🤖', style: _t(16, w: FontWeight.w700)),
+              ],
             ],
+            const SizedBox(height: 16),
+            FilledButton(
+              onPressed: () => setState(() => _phase = _Phase.pickPlayers),
+              child: Text('العب تاني', style: _t(18, color: Colors.white)),
+            ),
           ],
-          const SizedBox(height: 16),
-          FilledButton(
-            onPressed: () => setState(() => _phase = _Phase.pickPlayers),
-            child: Text('العب تاني',
-                style: _t(18, color: Colors.white)),
-          ),
-        ]),
+        ),
       ),
     );
   }

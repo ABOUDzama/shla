@@ -1,7 +1,13 @@
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:permission_handler/permission_handler.dart';
 
-enum BtGate { ok, permissionDenied, permanentlyDenied, bluetoothOff, unsupported }
+enum BtGate {
+  ok,
+  permissionDenied,
+  permanentlyDenied,
+  bluetoothOff,
+  unsupported,
+}
 
 /// Platform seam so the flow can be tested headless.
 abstract class BtPlatform {
@@ -14,7 +20,8 @@ abstract class BtPlatform {
 
 class RealBtPlatform implements BtPlatform {
   @override
-  Future<int> sdkInt() async => (await DeviceInfoPlugin().androidInfo).version.sdkInt;
+  Future<int> sdkInt() async =>
+      (await DeviceInfoPlugin().androidInfo).version.sdkInt;
 
   @override
   Future<bool> request(List<Permission> p) async {
@@ -31,7 +38,8 @@ class RealBtPlatform implements BtPlatform {
   }
 
   @override
-  Future<bool> bluetoothOn() async => (await Permission.bluetooth.serviceStatus).isEnabled;
+  Future<bool> bluetoothOn() async =>
+      (await Permission.bluetooth.serviceStatus).isEnabled;
 
   @override
   Future<void> openAppSettings() => _openSettings();

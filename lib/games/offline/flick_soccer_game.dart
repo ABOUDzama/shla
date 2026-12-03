@@ -53,10 +53,15 @@ class _FlickSoccerGameState extends State<FlickSoccerGame> {
     Color(0xFF35C99E),
   ];
 
-  TextStyle _t(double size,
-          {FontWeight w = FontWeight.w800, Color color = FlatColors.ink}) =>
-      flatCairo(fontSize: size, fontWeight: w, color: color)
-          .copyWith(fontFamilyFallback: _emojiFallback);
+  TextStyle _t(
+    double size, {
+    FontWeight w = FontWeight.w800,
+    Color color = FlatColors.ink,
+  }) => flatCairo(
+    fontSize: size,
+    fontWeight: w,
+    color: color,
+  ).copyWith(fontFamilyFallback: _emojiFallback);
 
   @visibleForTesting
   FlickSoccerMatch get debugMatch => _match;
@@ -152,14 +157,15 @@ class _FlickSoccerGameState extends State<FlickSoccerGame> {
   // ------------------------------------------------------------ pickers ---
 
   Widget _bigChoice(String label, VoidCallback onTap) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 6),
-        child: SizedBox(
-          width: 220,
-          child: FilledButton(
-              onPressed: onTap,
-              child: Text(label, style: _t(18, color: Colors.white))),
-        ),
-      );
+    padding: const EdgeInsets.symmetric(vertical: 6),
+    child: SizedBox(
+      width: 220,
+      child: FilledButton(
+        onPressed: onTap,
+        child: Text(label, style: _t(18, color: Colors.white)),
+      ),
+    ),
+  );
 
   Widget _pickPlayers() {
     return Center(
@@ -210,7 +216,8 @@ class _FlickSoccerGameState extends State<FlickSoccerGame> {
 
   // -------------------------------------------------------------- game ---
 
-  Offset _toField(Offset local, double scale) => Offset(local.dx / scale, local.dy / scale);
+  Offset _toField(Offset local, double scale) =>
+      Offset(local.dx / scale, local.dy / scale);
 
   void _onPanStart(DragStartDetails d, double scale) {
     if (_phase != _Phase.playing || _match.over || !_match.settled) return;
@@ -274,19 +281,21 @@ class _FlickSoccerGameState extends State<FlickSoccerGame> {
           child: Center(
             child: AspectRatio(
               aspectRatio: 1,
-              child: LayoutBuilder(builder: (context, bc) {
-                final scale = bc.maxWidth / FlickSoccerMatch.fieldW;
-                return GestureDetector(
-                  key: const ValueKey('flick_field'),
-                  onPanStart: (d) => _onPanStart(d, scale),
-                  onPanUpdate: (d) => _onPanUpdate(d, scale),
-                  onPanEnd: _onPanEnd,
-                  child: CustomPaint(
-                    painter: _PitchPainter(_match, _colors, _dragging, _pull),
-                    size: Size.square(bc.maxWidth),
-                  ),
-                );
-              }),
+              child: LayoutBuilder(
+                builder: (context, bc) {
+                  final scale = bc.maxWidth / FlickSoccerMatch.fieldW;
+                  return GestureDetector(
+                    key: const ValueKey('flick_field'),
+                    onPanStart: (d) => _onPanStart(d, scale),
+                    onPanUpdate: (d) => _onPanUpdate(d, scale),
+                    onPanEnd: _onPanEnd,
+                    child: CustomPaint(
+                      painter: _PitchPainter(_match, _colors, _dragging, _pull),
+                      size: Size.square(bc.maxWidth),
+                    ),
+                  );
+                },
+              ),
             ),
           ),
         ),
@@ -296,11 +305,14 @@ class _FlickSoccerGameState extends State<FlickSoccerGame> {
             _match.practice
                 ? 'اسحب القرص ورا وسيبه عشان تسدد 🥅 (${_match.flicksUsed}/${FlickSoccerMatch.practiceFlicks})'
                 : _match.botSeats.contains(_match.currentSeat)
-                    ? 'دور ${_match.botSeats.contains(_match.currentSeat) ? '🤖 ' : ''}${PlayerNames.name(_match.currentSeat)}'
-                    : 'دورك: اسحب القرص بتاعك ورا وسيبه ⚽ (${_turnLeft.ceil()} ث)',
+                ? 'دور ${_match.botSeats.contains(_match.currentSeat) ? '🤖 ' : ''}${PlayerNames.name(_match.currentSeat)}'
+                : 'دورك: اسحب القرص بتاعك ورا وسيبه ⚽ (${_turnLeft.ceil()} ث)',
             textDirection: TextDirection.rtl,
-            style: _t(13, w: FontWeight.w900,
-                color: FlatColors.ink.withValues(alpha: 0.7)),
+            style: _t(
+              13,
+              w: FontWeight.w900,
+              color: FlatColors.ink.withValues(alpha: 0.7),
+            ),
           ),
         ),
       ],
@@ -312,28 +324,46 @@ class _FlickSoccerGameState extends State<FlickSoccerGame> {
     Widget head;
     if (_match.practice) {
       head = Text(
-          'سجّلت ${_match.practiceGoals} جون من ${FlickSoccerMatch.practiceFlicks} فليكات 🥅',
-          textAlign: TextAlign.center,
-          style: _t(20));
+        'سجّلت ${_match.practiceGoals} جون من ${FlickSoccerMatch.practiceFlicks} فليكات 🥅',
+        textAlign: TextAlign.center,
+        style: _t(20),
+      );
     } else if (w == null) {
       head = Text('انتهى الماتش', style: _t(22));
     } else if (_match.botSeats.contains(w)) {
-      head = BotsWinLabel(gameTitle: 'فليك الشلة', style: _t(22), roundId: _roundId, players: [for (var i = 0; i < _match.seats; i++) if (!_match.botSeats.contains(i)) PlayerNames.name(i)]);
+      head = BotsWinLabel(
+        gameTitle: 'فليك الشلة',
+        style: _t(22),
+        roundId: _roundId,
+        players: [
+          for (var i = 0; i < _match.seats; i++)
+            if (!_match.botSeats.contains(i)) PlayerNames.name(i),
+        ],
+      );
     } else {
       head = VictoryFriends(
-          gameTitle: 'فليك الشلة',
-          winnerName: PlayerNames.name(w),
-          winnerSeats: [w],
-          playerCount: _match.seats, roundId: _roundId, players: [for (var i = 0; i < _match.seats; i++) if (!_match.botSeats.contains(i)) PlayerNames.name(i)]);
+        gameTitle: 'فليك الشلة',
+        winnerName: PlayerNames.name(w),
+        winnerSeats: [w],
+        playerCount: _match.seats,
+        roundId: _roundId,
+        players: [
+          for (var i = 0; i < _match.seats; i++)
+            if (!_match.botSeats.contains(i)) PlayerNames.name(i),
+        ],
+      );
     }
-    return Column(mainAxisSize: MainAxisSize.min, children: [
-      head,
-      const SizedBox(height: 16),
-      FilledButton(
-        onPressed: () => setState(() => _phase = _Phase.pickPlayers),
-        child: Text('العبوا تاني ⚽', style: _t(18, color: Colors.white)),
-      ),
-    ]);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        head,
+        const SizedBox(height: 16),
+        FilledButton(
+          onPressed: () => setState(() => _phase = _Phase.pickPlayers),
+          child: Text('العبوا تاني ⚽', style: _t(18, color: Colors.white)),
+        ),
+      ],
+    );
   }
 
   @override
@@ -389,7 +419,9 @@ class _PitchPainter extends CustomPainter {
       canvas.drawRect(
         Rect.fromLTWH(0, i * 12.5 * s, size.width, 12.5 * s),
         Paint()
-          ..color = i.isEven ? const Color(0xFF58A34C) : const Color(0xFF4E9643),
+          ..color = i.isEven
+              ? const Color(0xFF58A34C)
+              : const Color(0xFF4E9643),
       );
     }
     final line = Paint()
@@ -403,16 +435,21 @@ class _PitchPainter extends CustomPainter {
     for (final g in m.goals) {
       final ownerColor = g.owner >= 0 ? colors[g.owner] : Colors.white;
       final mouth = Rect.fromCenter(
-          center: P(g.cx, g.cy),
-          width: (g.ny != 0 ? g.halfWidth * 2 : 6) * s,
-          height: (g.ny != 0 ? 6 : g.halfWidth * 2) * s);
+        center: P(g.cx, g.cy),
+        width: (g.ny != 0 ? g.halfWidth * 2 : 6) * s,
+        height: (g.ny != 0 ? 6 : g.halfWidth * 2) * s,
+      );
       canvas.drawRect(
-          mouth,
-          Paint()
-            ..color = Colors.white.withValues(alpha: 0.9)
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 1.4 * s);
-      canvas.drawRect(mouth, Paint()..color = ownerColor.withValues(alpha: 0.18));
+        mouth,
+        Paint()
+          ..color = Colors.white.withValues(alpha: 0.9)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.4 * s,
+      );
+      canvas.drawRect(
+        mouth,
+        Paint()..color = ownerColor.withValues(alpha: 0.18),
+      );
     }
 
     // pull-back aim line while dragging
@@ -437,19 +474,24 @@ class _PitchPainter extends CustomPainter {
       final c = P(d.x, d.y);
       final isTurn = i == m.currentSeat && !m.over;
       canvas.drawCircle(
-          c,
-          FlickSoccerMatch.discR * s,
-          Paint()..color = const Color(0xFF232323));
-      canvas.drawCircle(c, (FlickSoccerMatch.discR - 1.6) * s,
-          Paint()..color = colors[i]);
+        c,
+        FlickSoccerMatch.discR * s,
+        Paint()..color = const Color(0xFF232323),
+      );
+      canvas.drawCircle(
+        c,
+        (FlickSoccerMatch.discR - 1.6) * s,
+        Paint()..color = colors[i],
+      );
       if (isTurn && m.settled) {
         canvas.drawCircle(
-            c,
-            (FlickSoccerMatch.discR + 2.2) * s,
-            Paint()
-              ..color = Colors.white.withValues(alpha: 0.7)
-              ..style = PaintingStyle.stroke
-              ..strokeWidth = 2);
+          c,
+          (FlickSoccerMatch.discR + 2.2) * s,
+          Paint()
+            ..color = Colors.white.withValues(alpha: 0.7)
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 2,
+        );
       }
       _star(canvas, c, (FlickSoccerMatch.discR - 3.4) * s);
     }
@@ -463,8 +505,10 @@ class _PitchPainter extends CustomPainter {
     for (var k = 0; k < 5; k++) {
       final a = k * 2 * pi / 5 - pi / 2;
       canvas.drawCircle(
-          bc + Offset(cos(a), sin(a)) * br * 0.62, br * 0.16,
-          Paint()..color = const Color(0xFF232323));
+        bc + Offset(cos(a), sin(a)) * br * 0.62,
+        br * 0.16,
+        Paint()..color = const Color(0xFF232323),
+      );
     }
   }
 

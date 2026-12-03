@@ -44,8 +44,9 @@ class _TwinLanesGameState extends State<TwinLanesGame> {
   bool _showIntro = true;
   bool _entranceFaded = false;
   _Phase _phase = _Phase.pickPlayers;
-  late final Random _random =
-      widget.randomSeed != null ? Random(widget.randomSeed!) : Random();
+  late final Random _random = widget.randomSeed != null
+      ? Random(widget.randomSeed!)
+      : Random();
 
   static const List<Color> _playerColors = [
     Color(0xFFFF8A5C),
@@ -131,8 +132,13 @@ class _TwinLanesGameState extends State<TwinLanesGame> {
       _stun[i] = max(0, _stun[i] - dt);
       _spawnIn[i] -= dt;
       if (_spawnIn[i] <= 0) {
-        _items[i].add(_LaneItem(
-            1.0, _random.nextBool() ? 0 : 1, _random.nextDouble() < 0.6));
+        _items[i].add(
+          _LaneItem(
+            1.0,
+            _random.nextBool() ? 0 : 1,
+            _random.nextDouble() < 0.6,
+          ),
+        );
         _spawnIn[i] = 0.7 + _random.nextDouble() * 0.6;
       }
       for (final it in _items[i]) {
@@ -142,10 +148,10 @@ class _TwinLanesGameState extends State<TwinLanesGame> {
       if (_botSeats.contains(i) && _stun[i] <= 0) {
         for (final it in _items[i]) {
           if (it.x > _tokenX && it.x - _tokenX < 0.25) {
-            if (!it.coin && it.lane == _lane[i] &&
-                _random.nextDouble() < 0.6) {
+            if (!it.coin && it.lane == _lane[i] && _random.nextDouble() < 0.6) {
               _lane[i] = 1 - _lane[i];
-            } else if (it.coin && it.lane != _lane[i] &&
+            } else if (it.coin &&
+                it.lane != _lane[i] &&
                 _random.nextDouble() < 0.4) {
               _lane[i] = it.lane;
             }
@@ -216,58 +222,67 @@ class _TwinLanesGameState extends State<TwinLanesGame> {
     }
   }
 
-  TextStyle _t(double size,
-          {Color? color, FontWeight w = FontWeight.w800}) =>
-      flatCairo(fontSize: size, fontWeight: w, color: color ?? FlatColors.ink)
-          .copyWith(fontFamilyFallback: const ['Noto Color Emoji']);
+  TextStyle _t(double size, {Color? color, FontWeight w = FontWeight.w800}) =>
+      flatCairo(
+        fontSize: size,
+        fontWeight: w,
+        color: color ?? FlatColors.ink,
+      ).copyWith(fontFamilyFallback: const ['Noto Color Emoji']);
 
   Widget _bigChoice(String label, VoidCallback onTap) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 6),
-        child: SizedBox(
-          width: 220,
-          child: FilledButton(
-              onPressed: onTap,
-              child: Text(label, style: _t(18, color: Colors.white))),
-        ),
-      );
+    padding: const EdgeInsets.symmetric(vertical: 6),
+    child: SizedBox(
+      width: 220,
+      child: FilledButton(
+        onPressed: onTap,
+        child: Text(label, style: _t(18, color: Colors.white)),
+      ),
+    ),
+  );
 
   Widget _buildPicker() => Center(
-        child: SingleChildScrollView(
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Text('كام لاعب؟', style: _t(26)),
-            const SizedBox(height: 20),
-            _bigChoice('لاعب واحد', () {
-              _humans = 1;
-              setState(() => _phase = _Phase.pickBots);
+    child: SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text('كام لاعب؟', style: _t(26)),
+          const SizedBox(height: 20),
+          _bigChoice('لاعب واحد', () {
+            _humans = 1;
+            setState(() => _phase = _Phase.pickBots);
+          }),
+          for (final n in [2, 3, 4])
+            _bigChoice('${_arNum(n)} لاعبين', () {
+              _humans = n;
+              if (n == 4) {
+                _startMatch(4, false);
+              } else {
+                setState(() => _phase = _Phase.pickBots);
+              }
             }),
-            for (final n in [2, 3, 4])
-              _bigChoice('${_arNum(n)} لاعبين', () {
-                _humans = n;
-                if (n == 4) {
-                  _startMatch(4, false);
-                } else {
-                  setState(() => _phase = _Phase.pickBots);
-                }
-              }),
-          ]),
-        ),
-      );
+        ],
+      ),
+    ),
+  );
 
   Widget _buildBots() => Center(
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Text('نضيف بوتات؟', style: _t(26)),
-          const SizedBox(height: 8),
-          Text(
-            _humans == 1
-                ? 'من غير بوتات هتتدرب لوحدك وتعدّ العملات'
-                : 'البوتات بتكمّل لحد ٤ لاعبين',
-            style: _t(14, w: FontWeight.w600),
-          ),
-          const SizedBox(height: 20),
-          _bigChoice('اه 🤖', () => _startMatch(_humans, true)),
-          _bigChoice('لا', () => _startMatch(_humans, false)),
-        ]),
-      );
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text('نضيف بوتات؟', style: _t(26)),
+        const SizedBox(height: 8),
+        Text(
+          _humans == 1
+              ? 'من غير بوتات هتتدرب لوحدك وتعدّ العملات'
+              : 'البوتات بتكمّل لحد ٤ لاعبين',
+          style: _t(14, w: FontWeight.w600),
+        ),
+        const SizedBox(height: 20),
+        _bigChoice('اه 🤖', () => _startMatch(_humans, true)),
+        _bigChoice('لا', () => _startMatch(_humans, false)),
+      ],
+    ),
+  );
 
   Widget _buildBand(int player) {
     final color = _playerColors[player];
@@ -305,18 +320,18 @@ class _TwinLanesGameState extends State<TwinLanesGame> {
                       child: Text(
                         it.coin ? '🪙' : '🚧',
                         style: const TextStyle(fontSize: 26).copyWith(
-                            fontFamilyFallback: const ['Noto Color Emoji']),
+                          fontFamilyFallback: const ['Noto Color Emoji'],
+                        ),
                       ),
                     ),
                   Positioned(
                     left: _tokenX * w - 14,
-                    top: _lane[player] == 0
-                        ? h * 0.25 - 14
-                        : h * 0.75 - 14,
+                    top: _lane[player] == 0 ? h * 0.25 - 14 : h * 0.75 - 14,
                     child: Text(
                       stunned ? '🌟' : '🏃',
                       style: const TextStyle(fontSize: 28).copyWith(
-                          fontFamilyFallback: const ['Noto Color Emoji']),
+                        fontFamilyFallback: const ['Noto Color Emoji'],
+                      ),
                     ),
                   ),
                   Positioned(
@@ -324,7 +339,9 @@ class _TwinLanesGameState extends State<TwinLanesGame> {
                     top: h / 2 - 10,
                     child: Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 6, vertical: 2),
+                        horizontal: 6,
+                        vertical: 2,
+                      ),
                       decoration: BoxDecoration(
                         color: color,
                         borderRadius: BorderRadius.circular(999),
@@ -339,8 +356,10 @@ class _TwinLanesGameState extends State<TwinLanesGame> {
                     Positioned(
                       right: 8,
                       top: h / 2 - 10,
-                      child: Text('مصدوم! ${_stun[player].toStringAsFixed(0)}ث',
-                          style: _t(12)),
+                      child: Text(
+                        'مصدوم! ${_stun[player].toStringAsFixed(0)}ث',
+                        style: _t(12),
+                      ),
                     ),
                 ],
               ),
@@ -363,9 +382,10 @@ class _TwinLanesGameState extends State<TwinLanesGame> {
         ),
         const SizedBox(height: 2),
         Text(
-            'باقي ${_arNum(_secondsLeft)} ثانية — دوس فوق أو تحت في حارتك عشان تبدّل المسار',
-            style: _t(14, w: FontWeight.w700),
-            textAlign: TextAlign.center),
+          'باقي ${_arNum(_secondsLeft)} ثانية — دوس فوق أو تحت في حارتك عشان تبدّل المسار',
+          style: _t(14, w: FontWeight.w700),
+          textAlign: TextAlign.center,
+        ),
         const SizedBox(height: 6),
         Expanded(
           child: Column(
@@ -383,44 +403,49 @@ class _TwinLanesGameState extends State<TwinLanesGame> {
   Widget _buildOver() {
     return Center(
       child: SingleChildScrollView(
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          if (_practice) ...[
-            Text('خلص الوقت!', style: _t(26)),
-            const SizedBox(height: 8),
-            Text('لمّيت ${_arNum(_bestScore)} عملة 🪙',
-                style: _t(20)),
-          ] else if (_winners.isEmpty) ...[
-            Text('تعادل! محدش لمّ عملات 🤝', style: _t(24)),
-          ] else if (_winners.every((w) => _botSeats.contains(w))) ...[
-            BotsWinLabel(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (_practice) ...[
+              Text('خلص الوقت!', style: _t(26)),
+              const SizedBox(height: 8),
+              Text('لمّيت ${_arNum(_bestScore)} عملة 🪙', style: _t(20)),
+            ] else if (_winners.isEmpty) ...[
+              Text('تعادل! محدش لمّ عملات 🤝', style: _t(24)),
+            ] else if (_winners.every((w) => _botSeats.contains(w))) ...[
+              BotsWinLabel(
                 gameTitle: 'المسارين',
                 roundId: _roundId,
-                players: [for (var i = 0; i < _humans; i++) PlayerNames.name(i)],
-                style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
-          ] else ...[
-            VictoryFriends(
-              gameTitle: 'المسارين',
-              winnerName: _humanWinners
-                  .map((w) => PlayerNames.name(w))
-                  .join(' و '),
-              winnerSeats: _humanWinners,
-              playerCount: _seats,
-              roundId: _roundId,
-              players: [for (var i = 0; i < _humans; i++) PlayerNames.name(i)],
-            ),
-            if (_humanWinners.length < _winners.length) ...[
-              const SizedBox(height: 8),
-              Text('تعادل مع البوت! 🤖',
-                  style: _t(16, w: FontWeight.w700)),
+                players: [
+                  for (var i = 0; i < _humans; i++) PlayerNames.name(i),
+                ],
+                style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900),
+              ),
+            ] else ...[
+              VictoryFriends(
+                gameTitle: 'المسارين',
+                winnerName: _humanWinners
+                    .map((w) => PlayerNames.name(w))
+                    .join(' و '),
+                winnerSeats: _humanWinners,
+                playerCount: _seats,
+                roundId: _roundId,
+                players: [
+                  for (var i = 0; i < _humans; i++) PlayerNames.name(i),
+                ],
+              ),
+              if (_humanWinners.length < _winners.length) ...[
+                const SizedBox(height: 8),
+                Text('تعادل مع البوت! 🤖', style: _t(16, w: FontWeight.w700)),
+              ],
             ],
+            const SizedBox(height: 16),
+            FilledButton(
+              onPressed: () => setState(() => _phase = _Phase.pickPlayers),
+              child: Text('العب تاني', style: _t(18, color: Colors.white)),
+            ),
           ],
-          const SizedBox(height: 16),
-          FilledButton(
-            onPressed: () => setState(() => _phase = _Phase.pickPlayers),
-            child: Text('العب تاني',
-                style: _t(18, color: Colors.white)),
-          ),
-        ]),
+        ),
       ),
     );
   }

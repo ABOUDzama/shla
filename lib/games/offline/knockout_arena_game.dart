@@ -37,8 +37,9 @@ class _KnockoutArenaGameState extends State<KnockoutArenaGame> {
   bool _showIntro = true;
   bool _entranceFaded = false;
   _Phase _phase = _Phase.pickPlayers;
-  late final Random _random =
-      widget.randomSeed != null ? Random(widget.randomSeed!) : Random();
+  late final Random _random = widget.randomSeed != null
+      ? Random(widget.randomSeed!)
+      : Random();
 
   static const List<Color> _playerColors = [
     Color(0xFFFF8A5C),
@@ -243,8 +244,7 @@ class _KnockoutArenaGameState extends State<KnockoutArenaGame> {
     });
     ArcadeJuice.score();
     if (!_practice) {
-      final best =
-          [for (var i = 0; i < _seats; i++) _roundWins[i]].reduce(max);
+      final best = [for (var i = 0; i < _seats; i++) _roundWins[i]].reduce(max);
       if (best >= _roundsToWin) {
         _finish([
           for (var i = 0; i < _seats; i++)
@@ -258,8 +258,7 @@ class _KnockoutArenaGameState extends State<KnockoutArenaGame> {
         _finish([]);
         return;
       }
-      final best =
-          [for (var i = 0; i < _seats; i++) _roundWins[i]].reduce(max);
+      final best = [for (var i = 0; i < _seats; i++) _roundWins[i]].reduce(max);
       if (best == 0) {
         _finish([]);
         return;
@@ -272,8 +271,7 @@ class _KnockoutArenaGameState extends State<KnockoutArenaGame> {
         _finish(tied);
         return;
       }
-      final bestSurv =
-          [for (final i in tied) _survived[i]].reduce(max);
+      final bestSurv = [for (final i in tied) _survived[i]].reduce(max);
       _finish([
         for (final i in tied)
           if ((_survived[i] - bestSurv).abs() < 0.01) i,
@@ -307,9 +305,9 @@ class _KnockoutArenaGameState extends State<KnockoutArenaGame> {
   }
 
   Offset _toNorm(Offset local) => Offset(
-        (local.dx / _arenaSize.width).clamp(0.0, 1.0),
-        (local.dy / _arenaSize.height).clamp(0.0, 1.0),
-      );
+    (local.dx / _arenaSize.width).clamp(0.0, 1.0),
+    (local.dy / _arenaSize.height).clamp(0.0, 1.0),
+  );
 
   void _onPanStart(DragStartDetails d) {
     if (_phase != _Phase.playing || !_running) return;
@@ -348,58 +346,67 @@ class _KnockoutArenaGameState extends State<KnockoutArenaGame> {
     _dragBall = -1;
   }
 
-  TextStyle _t(double size,
-          {Color? color, FontWeight w = FontWeight.w800}) =>
-      flatCairo(fontSize: size, fontWeight: w, color: color ?? FlatColors.ink)
-          .copyWith(fontFamilyFallback: const ['Noto Color Emoji']);
+  TextStyle _t(double size, {Color? color, FontWeight w = FontWeight.w800}) =>
+      flatCairo(
+        fontSize: size,
+        fontWeight: w,
+        color: color ?? FlatColors.ink,
+      ).copyWith(fontFamilyFallback: const ['Noto Color Emoji']);
 
   Widget _bigChoice(String label, VoidCallback onTap) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 6),
-        child: SizedBox(
-          width: 220,
-          child: FilledButton(
-              onPressed: onTap,
-              child: Text(label, style: _t(18, color: Colors.white))),
-        ),
-      );
+    padding: const EdgeInsets.symmetric(vertical: 6),
+    child: SizedBox(
+      width: 220,
+      child: FilledButton(
+        onPressed: onTap,
+        child: Text(label, style: _t(18, color: Colors.white)),
+      ),
+    ),
+  );
 
   Widget _buildPicker() => Center(
-        child: SingleChildScrollView(
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Text('كام لاعب؟', style: _t(26)),
-            const SizedBox(height: 20),
-            _bigChoice('لاعب واحد', () {
-              _humans = 1;
-              setState(() => _phase = _Phase.pickBots);
+    child: SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text('كام لاعب؟', style: _t(26)),
+          const SizedBox(height: 20),
+          _bigChoice('لاعب واحد', () {
+            _humans = 1;
+            setState(() => _phase = _Phase.pickBots);
+          }),
+          for (final n in [2, 3, 4])
+            _bigChoice('${_arNum(n)} لاعبين', () {
+              _humans = n;
+              if (n == 4) {
+                _startMatch(4, false);
+              } else {
+                setState(() => _phase = _Phase.pickBots);
+              }
             }),
-            for (final n in [2, 3, 4])
-              _bigChoice('${_arNum(n)} لاعبين', () {
-                _humans = n;
-                if (n == 4) {
-                  _startMatch(4, false);
-                } else {
-                  setState(() => _phase = _Phase.pickBots);
-                }
-              }),
-          ]),
-        ),
-      );
+        ],
+      ),
+    ),
+  );
 
   Widget _buildBots() => Center(
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Text('نضيف بوتات؟', style: _t(26)),
-          const SizedBox(height: 8),
-          Text(
-            _humans == 1
-                ? 'من غير بوتات هتتدرب لوحدك ضد ٣ بوتات في الحلبة'
-                : 'البوتات بتكمّل لحد ٤ لاعبين',
-            style: _t(14, w: FontWeight.w600),
-          ),
-          const SizedBox(height: 20),
-          _bigChoice('اه 🤖', () => _startMatch(_humans, true)),
-          _bigChoice('لا', () => _startMatch(_humans, false)),
-        ]),
-      );
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text('نضيف بوتات؟', style: _t(26)),
+        const SizedBox(height: 8),
+        Text(
+          _humans == 1
+              ? 'من غير بوتات هتتدرب لوحدك ضد ٣ بوتات في الحلبة'
+              : 'البوتات بتكمّل لحد ٤ لاعبين',
+          style: _t(14, w: FontWeight.w600),
+        ),
+        const SizedBox(height: 20),
+        _bigChoice('اه 🤖', () => _startMatch(_humans, true)),
+        _bigChoice('لا', () => _startMatch(_humans, false)),
+      ],
+    ),
+  );
 
   Alignment _cornerAlignment(int player) {
     if (_seats == 1) return Alignment.topRight;
@@ -418,8 +425,7 @@ class _KnockoutArenaGameState extends State<KnockoutArenaGame> {
       child: IgnorePointer(
         child: Container(
           margin: const EdgeInsets.all(8),
-          padding:
-              const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
           decoration: BoxDecoration(
             color: color,
             borderRadius: BorderRadius.circular(999),
@@ -482,8 +488,7 @@ class _KnockoutArenaGameState extends State<KnockoutArenaGame> {
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
                             color: const Color(0xFFE8F5E9),
-                            border: Border.all(
-                                color: FlatColors.ink, width: 3),
+                            border: Border.all(color: FlatColors.ink, width: 3),
                           ),
                         ),
                       ),
@@ -492,10 +497,11 @@ class _KnockoutArenaGameState extends State<KnockoutArenaGame> {
                         CustomPaint(
                           size: Size(w, h),
                           painter: _PullPainter(
-                            from: Offset(_pos[_dragBall].dx * w,
-                                _pos[_dragBall].dy * h),
-                            to: Offset(
-                                _dragNow.dx * w, _dragNow.dy * h),
+                            from: Offset(
+                              _pos[_dragBall].dx * w,
+                              _pos[_dragBall].dy * h,
+                            ),
+                            to: Offset(_dragNow.dx * w, _dragNow.dy * h),
                             color: _playerColors[_dragBall],
                           ),
                         ),
@@ -511,14 +517,17 @@ class _KnockoutArenaGameState extends State<KnockoutArenaGame> {
                                 color: _playerColors[i],
                                 shape: BoxShape.circle,
                                 border: Border.all(
-                                    color: FlatColors.ink, width: 2),
+                                  color: FlatColors.ink,
+                                  width: 2,
+                                ),
                               ),
                               child: Center(
                                 child: Text(
                                   '${i + 1}',
-                                  style: _t(18,
-                                      color: FlatDecor.textOn(
-                                          _playerColors[i])),
+                                  style: _t(
+                                    18,
+                                    color: FlatDecor.textOn(_playerColors[i]),
+                                  ),
                                 ),
                               ),
                             ),
@@ -542,44 +551,52 @@ class _KnockoutArenaGameState extends State<KnockoutArenaGame> {
   Widget _buildOver() {
     return Center(
       child: SingleChildScrollView(
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          if (_practice) ...[
-            Text('خلصت الجولات!', style: _t(26)),
-            const SizedBox(height: 8),
-            Text('كسبت ${_arNum(_roundWins[0])} من ٣ جولات 🎾',
-                style: _t(20)),
-          ] else if (_winners.isEmpty) ...[
-            Text('تعادل! محدش كسب جولتين 🤝', style: _t(24)),
-          ] else if (_winners.every((w) => _botSeats.contains(w))) ...[
-            BotsWinLabel(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (_practice) ...[
+              Text('خلصت الجولات!', style: _t(26)),
+              const SizedBox(height: 8),
+              Text(
+                'كسبت ${_arNum(_roundWins[0])} من ٣ جولات 🎾',
+                style: _t(20),
+              ),
+            ] else if (_winners.isEmpty) ...[
+              Text('تعادل! محدش كسب جولتين 🤝', style: _t(24)),
+            ] else if (_winners.every((w) => _botSeats.contains(w))) ...[
+              BotsWinLabel(
                 gameTitle: 'حلبة الإقصاء',
                 roundId: _roundId,
-                players: [for (var i = 0; i < _humans; i++) PlayerNames.name(i)],
-                style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
-          ] else ...[
-            VictoryFriends(
-              gameTitle: 'حلبة الإقصاء',
-              winnerName: _humanWinners
-                  .map((w) => PlayerNames.name(w))
-                  .join(' و '),
-              winnerSeats: _humanWinners,
-              playerCount: _seats,
-              roundId: _roundId,
-              players: [for (var i = 0; i < _humans; i++) PlayerNames.name(i)],
-            ),
-            if (_humanWinners.length < _winners.length) ...[
-              const SizedBox(height: 8),
-              Text('تعادل مع البوت! 🤖',
-                  style: _t(16, w: FontWeight.w700)),
+                players: [
+                  for (var i = 0; i < _humans; i++) PlayerNames.name(i),
+                ],
+                style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900),
+              ),
+            ] else ...[
+              VictoryFriends(
+                gameTitle: 'حلبة الإقصاء',
+                winnerName: _humanWinners
+                    .map((w) => PlayerNames.name(w))
+                    .join(' و '),
+                winnerSeats: _humanWinners,
+                playerCount: _seats,
+                roundId: _roundId,
+                players: [
+                  for (var i = 0; i < _humans; i++) PlayerNames.name(i),
+                ],
+              ),
+              if (_humanWinners.length < _winners.length) ...[
+                const SizedBox(height: 8),
+                Text('تعادل مع البوت! 🤖', style: _t(16, w: FontWeight.w700)),
+              ],
             ],
+            const SizedBox(height: 16),
+            FilledButton(
+              onPressed: () => setState(() => _phase = _Phase.pickPlayers),
+              child: Text('العب تاني', style: _t(18, color: Colors.white)),
+            ),
           ],
-          const SizedBox(height: 16),
-          FilledButton(
-            onPressed: () => setState(() => _phase = _Phase.pickPlayers),
-            child: Text('العب تاني',
-                style: _t(18, color: Colors.white)),
-          ),
-        ]),
+        ),
       ),
     );
   }
@@ -627,8 +644,11 @@ class _PullPainter extends CustomPainter {
   final Offset to;
   final Color color;
 
-  const _PullPainter(
-      {required this.from, required this.to, required this.color});
+  const _PullPainter({
+    required this.from,
+    required this.to,
+    required this.color,
+  });
 
   @override
   void paint(Canvas canvas, Size size) {

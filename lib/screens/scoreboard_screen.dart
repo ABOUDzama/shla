@@ -59,8 +59,7 @@ class ScoreboardScreen extends StatelessWidget {
                       ),
                       if (players.isNotEmpty)
                         GestureDetector(
-                          onTap: () =>
-                              _showClearConfirm(context, scoreService),
+                          onTap: () => _showClearConfirm(context, scoreService),
                           child: Container(
                             width: 42,
                             height: 42,
@@ -90,8 +89,7 @@ class ScoreboardScreen extends StatelessWidget {
                       ? _buildEmptyState(context)
                       : ListView.builder(
                           physics: const BouncingScrollPhysics(),
-                          padding:
-                              const EdgeInsets.symmetric(horizontal: 20),
+                          padding: const EdgeInsets.symmetric(horizontal: 20),
                           itemCount: players.length,
                           itemBuilder: (context, index) =>
                               _buildPlayerCard(players[index], index),
@@ -112,9 +110,7 @@ class ScoreboardScreen extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Text('😶', style: TextStyle(fontSize: 80))
-                .animate()
-                .shake(),
+            const Text('😶', style: TextStyle(fontSize: 80)).animate().shake(),
             const SizedBox(height: 20),
             Text(
               'مفيش حد بيلعب لسه!',
@@ -129,25 +125,23 @@ class ScoreboardScreen extends StatelessWidget {
               'ابدأ أي لعبة واختار أسماء الشلة عشان تظهر هنا.',
               textAlign: TextAlign.center,
               textDirection: TextDirection.rtl,
-              style: flatCairo(
-                color: FlatColors.ink.withValues(alpha: 0.65),
-              ),
+              style: flatCairo(color: FlatColors.ink.withValues(alpha: 0.65)),
             ),
             const SizedBox(height: 30),
             GestureDetector(
               onTap: () => Navigator.pop(context),
               child: Container(
                 padding: const EdgeInsets.symmetric(
-                    horizontal: 28, vertical: 12),
-                decoration:
-                    FlatDecor.button(FlatColors.tilePastels[4]),
+                  horizontal: 28,
+                  vertical: 12,
+                ),
+                decoration: FlatDecor.button(FlatColors.tilePastels[4]),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Icon(
                       Icons.arrow_back_rounded,
-                      color:
-                          FlatDecor.textOn(FlatColors.tilePastels[4]),
+                      color: FlatDecor.textOn(FlatColors.tilePastels[4]),
                       size: 20,
                     ),
                     const SizedBox(width: 8),
@@ -156,8 +150,7 @@ class ScoreboardScreen extends StatelessWidget {
                       style: flatCairo(
                         fontSize: 16,
                         fontWeight: FontWeight.w900,
-                        color: FlatDecor.textOn(
-                            FlatColors.tilePastels[4]),
+                        color: FlatDecor.textOn(FlatColors.tilePastels[4]),
                       ),
                     ),
                   ],
@@ -172,8 +165,8 @@ class ScoreboardScreen extends StatelessWidget {
 
   Widget _buildPlayerCard(PlayerScore player, int index) {
     final isFirst = index == 0;
-    final accent = FlatColors
-        .tilePastels[index % FlatColors.tilePastels.length];
+    final accent =
+        FlatColors.tilePastels[index % FlatColors.tilePastels.length];
     final amber = FlatColors.tilePastels[4];
     return Container(
       margin: const EdgeInsets.only(bottom: 14),
@@ -201,8 +194,7 @@ class ScoreboardScreen extends StatelessWidget {
                   '${index + 1}',
                   style: flatCairo(
                     fontWeight: FontWeight.w900,
-                    color:
-                        FlatDecor.textOn(isFirst ? amber : accent),
+                    color: FlatDecor.textOn(isFirst ? amber : accent),
                     fontSize: 20,
                   ),
                 ),
@@ -262,22 +254,17 @@ class ScoreboardScreen extends StatelessWidget {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Text(
           'إنهاء الجلسة؟',
-          style: flatCairo(
-              color: FlatColors.ink, fontWeight: FontWeight.bold),
+          style: flatCairo(color: FlatColors.ink, fontWeight: FontWeight.bold),
         ),
         content: Text(
           'ده هيفتح السهم وهيخليك تبدأ من جديد بالأسماء.',
           textDirection: TextDirection.rtl,
-          style: flatCairo(
-              color: FlatColors.ink.withValues(alpha: 0.75)),
+          style: flatCairo(color: FlatColors.ink.withValues(alpha: 0.75)),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: Text(
-              'إلغاء',
-              style: flatCairo(color: FlatColors.ink),
-            ),
+            child: Text('إلغاء', style: flatCairo(color: FlatColors.ink)),
           ),
           TextButton(
             onPressed: () {
@@ -287,8 +274,9 @@ class ScoreboardScreen extends StatelessWidget {
             child: Text(
               'إنهاء',
               style: flatCairo(
-                  color: FlatColors.playerRed,
-                  fontWeight: FontWeight.bold),
+                color: FlatColors.playerRed,
+                fontWeight: FontWeight.bold,
+              ),
             ),
           ),
         ],

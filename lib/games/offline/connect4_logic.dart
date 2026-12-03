@@ -11,8 +11,10 @@ class Connect4Engine {
 
   /// board[row][col]; 0 = empty, 1 = player one, 2 = player two.
   /// Row 0 is the bottom row, so a disc always falls to the lowest index.
-  final List<List<int>> board =
-      List.generate(rows, (_) => List<int>.filled(columns, 0));
+  final List<List<int>> board = List.generate(
+    rows,
+    (_) => List<int>.filled(columns, 0),
+  );
 
   int turn = 1;
   int? winner;

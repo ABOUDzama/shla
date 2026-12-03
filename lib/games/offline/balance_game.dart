@@ -80,10 +80,7 @@ class _BalanceGameState extends State<BalanceGame> {
   /// Play-area size, clamped so small screens never get a zero/negative area.
   (double, double) _dims() {
     final size = MediaQuery.of(context).size;
-    return (
-      max(240.0, size.width - 40),
-      max(240.0, size.height - 300),
-    );
+    return (max(240.0, size.width - 40), max(240.0, size.height - 300));
   }
 
   void _stopRun() {
@@ -178,8 +175,8 @@ class _BalanceGameState extends State<BalanceGame> {
           _milestoneMsg = _bestScore <= 0
               ? 'وصلت $score ثانية! السرعة زادت 🔥'
               : delta > 0
-                  ? 'وصلت $score ثانية! السرعة زادت 🔥 فاضل $delta ثانية على رقمك القياسي'
-                  : 'وصلت $score ثانية! السرعة زادت 🔥 وعدّيت رقمك القياسي!';
+              ? 'وصلت $score ثانية! السرعة زادت 🔥 فاضل $delta ثانية على رقمك القياسي'
+              : 'وصلت $score ثانية! السرعة زادت 🔥 وعدّيت رقمك القياسي!';
         }
       });
       if (hitMilestone) AudioService.playTick();
@@ -242,7 +239,8 @@ class _BalanceGameState extends State<BalanceGame> {
     // Record/award once per player per party round: after a loss the
     // "القائمة" button leaves the game, but a replayed run used to land
     // back here and overwrite the banked time + award points twice.
-    final alreadyBanked = _mode == 'party' &&
+    final alreadyBanked =
+        _mode == 'party' &&
         _currentPlayer.isNotEmpty &&
         _partyTimes.containsKey(_currentPlayer);
     if (_mode == 'party' && _currentPlayer.isNotEmpty && !alreadyBanked) {
@@ -666,12 +664,14 @@ class _BalanceGameState extends State<BalanceGame> {
                           ? 'دور: $_currentPlayer 👤'
                           : 'اللاعب: $_currentPlayer — الهدف: ٦٠ ثانية 🎯',
                       textAlign: TextAlign.center,
-                      style: flatCairo(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                        color: FlatColors.ink.withValues(alpha: 0.75),
-                      ).copyWith(
-                          fontFamilyFallback: const ['Noto Color Emoji']),
+                      style:
+                          flatCairo(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                            color: FlatColors.ink.withValues(alpha: 0.75),
+                          ).copyWith(
+                            fontFamilyFallback: const ['Noto Color Emoji'],
+                          ),
                     ),
                   ],
                   const SizedBox(height: 40),
@@ -694,10 +694,13 @@ class _BalanceGameState extends State<BalanceGame> {
                       _mode == 'party'
                           ? 'ابدأ دور $_currentPlayer 🚀'
                           : 'ابدأ اللعبة 🚀',
-                      style: flatCairo(
-                        fontSize: 24,
-                        fontWeight: FontWeight.w900,
-                      ).copyWith(fontFamilyFallback: const ['Noto Color Emoji']),
+                      style:
+                          flatCairo(
+                            fontSize: 24,
+                            fontWeight: FontWeight.w900,
+                          ).copyWith(
+                            fontFamilyFallback: const ['Noto Color Emoji'],
+                          ),
                     ),
                   ),
                   const SizedBox(height: 16),
@@ -746,7 +749,10 @@ class _BalanceGameState extends State<BalanceGame> {
                         decoration: BoxDecoration(
                           color: FlatColors.tileWhite,
                           borderRadius: BorderRadius.circular(30),
-                          border: Border.all(color: FlatColors.border, width: 2),
+                          border: Border.all(
+                            color: FlatColors.border,
+                            width: 2,
+                          ),
                         ),
                         child: Column(
                           children: [
@@ -818,7 +824,8 @@ class _BalanceGameState extends State<BalanceGame> {
                     children: [
                       ElevatedButton.icon(
                         onPressed: _leaveToMenu,
-                        style: ElevatedButton.styleFrom(elevation: 0, 
+                        style: ElevatedButton.styleFrom(
+                          elevation: 0,
                           backgroundColor: FlatColors.tileWhite,
                           foregroundColor: FlatColors.ink,
                           padding: const EdgeInsets.symmetric(
@@ -834,14 +841,16 @@ class _BalanceGameState extends State<BalanceGame> {
                       ),
                       const SizedBox(width: 16),
                       ElevatedButton.icon(
-                        onPressed: _mode == 'party' &&
+                        onPressed:
+                            _mode == 'party' &&
                                 _currentPlayerIndex + 1 < _players.length
                             ? () {
                                 setState(() => _currentPlayerIndex++);
                                 startGame();
                               }
                             : startGame,
-                        style: ElevatedButton.styleFrom(elevation: 0, 
+                        style: ElevatedButton.styleFrom(
+                          elevation: 0,
                           backgroundColor: FlatColors.tilePastels[2],
                           foregroundColor: FlatColors.ink,
                           padding: const EdgeInsets.symmetric(
@@ -853,10 +862,12 @@ class _BalanceGameState extends State<BalanceGame> {
                           ),
                         ),
                         icon: const Icon(Icons.play_arrow_rounded),
-                        label: Text(_mode == 'party' &&
-                                _currentPlayerIndex + 1 < _players.length
-                            ? 'دور ${_players[_currentPlayerIndex + 1]} ⏭'
-                            : 'العب تاني'),
+                        label: Text(
+                          _mode == 'party' &&
+                                  _currentPlayerIndex + 1 < _players.length
+                              ? 'دور ${_players[_currentPlayerIndex + 1]} ⏭'
+                              : 'العب تاني',
+                        ),
                       ),
                     ],
                   ),
@@ -927,12 +938,14 @@ class _BalanceGameState extends State<BalanceGame> {
                     child: Text(
                       _milestoneMsg!,
                       textAlign: TextAlign.center,
-                      style: flatCairo(
-                        fontSize: 14,
-                        fontWeight: FontWeight.bold,
-                        color: FlatColors.ink,
-                      ).copyWith(
-                          fontFamilyFallback: const ['Noto Color Emoji']),
+                      style:
+                          flatCairo(
+                            fontSize: 14,
+                            fontWeight: FontWeight.bold,
+                            color: FlatColors.ink,
+                          ).copyWith(
+                            fontFamilyFallback: const ['Noto Color Emoji'],
+                          ),
                     ),
                   ),
                 ),
@@ -954,7 +967,6 @@ class _BalanceGameState extends State<BalanceGame> {
                         : FlatColors.tilePastels[2],
                     width: 4,
                   ),
-                  
                 ),
                 child: Stack(
                   children: [
@@ -965,7 +977,10 @@ class _BalanceGameState extends State<BalanceGame> {
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
                           color: FlatColors.bg,
-                          border: Border.all(color: FlatColors.border, width: 2),
+                          border: Border.all(
+                            color: FlatColors.border,
+                            width: 2,
+                          ),
                         ),
                         child: const Center(
                           child: Text('🎯', style: TextStyle(fontSize: 40)),
@@ -983,7 +998,6 @@ class _BalanceGameState extends State<BalanceGame> {
                             gradient: const RadialGradient(
                               colors: [Colors.orangeAccent, Colors.deepOrange],
                             ),
-                            
                           ),
                           child: const Center(
                             child: Text('⚽', style: TextStyle(fontSize: 40)),
@@ -1026,5 +1040,3 @@ class _Obstacle {
     required this.icon,
   });
 }
-
-

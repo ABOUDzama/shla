@@ -81,7 +81,10 @@ class PasswordEngine implements LinkEngine {
   List<int> get winners {
     if (scores.isEmpty) return [];
     final top = scores.reduce(max);
-    return [for (var i = 0; i < scores.length; i++) if (scores[i] == top) i];
+    return [
+      for (var i = 0; i < scores.length; i++)
+        if (scores[i] == top) i,
+    ];
   }
 
   @override

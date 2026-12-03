@@ -45,7 +45,10 @@ class AICacheService {
       if (decoded is List) {
         return decoded
             .whereType<Map>()
-            .map((e) => e.map((k, v) => MapEntry(k.toString(), v?.toString() ?? '')))
+            .map(
+              (e) =>
+                  e.map((k, v) => MapEntry(k.toString(), v?.toString() ?? '')),
+            )
             .toList();
       }
     } catch (e) {

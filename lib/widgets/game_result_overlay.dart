@@ -33,7 +33,10 @@ class GameResultOverlay extends StatelessWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(isWin ? '🏆' : '💪', style: const TextStyle(fontSize: 90))
+                  Text(
+                        isWin ? '🏆' : '💪',
+                        style: const TextStyle(fontSize: 90),
+                      )
                       .animate(onPlay: (c) => c.repeat(reverse: true))
                       .scale(
                         begin: const Offset(1, 1),
@@ -50,7 +53,6 @@ class GameResultOverlay extends StatelessWidget {
                       fontSize: 34,
                       fontWeight: FontWeight.w900,
                       color: accent,
-
                     ),
                   ).animate().fadeIn(duration: 350.ms).slideY(begin: 0.3),
                   const SizedBox(height: 12),
@@ -65,28 +67,33 @@ class GameResultOverlay extends StatelessWidget {
                   ).animate().fadeIn(delay: 200.ms, duration: 400.ms),
                   const SizedBox(height: 36),
                   ElevatedButton.icon(
-                    onPressed: onDismiss,
-                    icon: const Icon(Icons.check_circle_outline),
-                    label: Text(
-                      'تمام',
-                      style: flatCairo(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 17,
-                      ),
-                    ),
-                    style: ElevatedButton.styleFrom(elevation: 0, 
-                      backgroundColor:
-                          isWin ? FunkyColors.magenta : FunkyColors.cardLight,
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 40,
-                        vertical: 14,
-                      ),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(18),
-                      ),
-                    ),
-                  ).animate().fadeIn(delay: 400.ms).scale(begin: const Offset(0.8, 0.8)),
+                        onPressed: onDismiss,
+                        icon: const Icon(Icons.check_circle_outline),
+                        label: Text(
+                          'تمام',
+                          style: flatCairo(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 17,
+                          ),
+                        ),
+                        style: ElevatedButton.styleFrom(
+                          elevation: 0,
+                          backgroundColor: isWin
+                              ? FunkyColors.magenta
+                              : FunkyColors.cardLight,
+                          foregroundColor: Colors.white,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 40,
+                            vertical: 14,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(18),
+                          ),
+                        ),
+                      )
+                      .animate()
+                      .fadeIn(delay: 400.ms)
+                      .scale(begin: const Offset(0.8, 0.8)),
                 ],
               ),
             ),

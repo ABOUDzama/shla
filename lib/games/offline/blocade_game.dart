@@ -66,8 +66,11 @@ class _BlocadeGameScreenState extends State<BlocadeGameScreen> {
       _bots.contains(seat) ? 'بوت ${seat + 1}' : PlayerNames.name(seat);
 
   TextStyle _t(double size, {Color? color, FontWeight w = FontWeight.w800}) =>
-      flatCairo(fontSize: size, fontWeight: w, color: color ?? FlatColors.ink)
-          .copyWith(fontFamilyFallback: _emojiFallback);
+      flatCairo(
+        fontSize: size,
+        fontWeight: w,
+        color: color ?? FlatColors.ink,
+      ).copyWith(fontFamilyFallback: _emojiFallback);
 
   // Debug accessors for widget tests.
   BlocadeGame get debugGame => _game;
@@ -123,7 +126,6 @@ class _BlocadeGameScreenState extends State<BlocadeGameScreen> {
     _maybeBot();
   }
 
-
   void _onBoardTap(Offset local, double boardPx) {
     if (_phase != _Phase.playing || _bots.contains(_game.current)) return;
     final s = boardPx / BlocadeGame.size;
@@ -131,8 +133,10 @@ class _BlocadeGameScreenState extends State<BlocadeGameScreen> {
       _setPreviewFromPoint(local, s);
       return;
     }
-    final cell = Cell((local.dy / s).floor().clamp(0, 8),
-        (local.dx / s).floor().clamp(0, 8));
+    final cell = Cell(
+      (local.dy / s).floor().clamp(0, 8),
+      (local.dx / s).floor().clamp(0, 8),
+    );
     final seat = _game.current;
     if (_game.legalMoves(seat).contains(cell)) {
       final from = _game.pawns[seat];
@@ -214,14 +218,15 @@ class _BlocadeGameScreenState extends State<BlocadeGameScreen> {
   }
 
   Widget _choice(String label, VoidCallback onTap) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 6),
-        child: SizedBox(
-          width: 250,
-          child: FilledButton(
-              onPressed: onTap,
-              child: Text(label, style: _t(17, color: Colors.white))),
-        ),
-      );
+    padding: const EdgeInsets.symmetric(vertical: 6),
+    child: SizedBox(
+      width: 250,
+      child: FilledButton(
+        onPressed: onTap,
+        child: Text(label, style: _t(17, color: Colors.white)),
+      ),
+    ),
+  );
 
   Widget _pick() {
     return Center(
@@ -231,8 +236,10 @@ class _BlocadeGameScreenState extends State<BlocadeGameScreen> {
           children: [
             Text('إزاي هتلعبوا؟ 🧱', style: _t(22, w: FontWeight.w900)),
             const SizedBox(height: 6),
-            Text('٢ لاعبين: ١٠ حيطان لكل واحد. ٤ لاعبين: ٥ حيطان',
-                style: _t(12, color: FlatColors.ink.withValues(alpha: 0.6))),
+            Text(
+              '٢ لاعبين: ١٠ حيطان لكل واحد. ٤ لاعبين: ٥ حيطان',
+              style: _t(12, color: FlatColors.ink.withValues(alpha: 0.6)),
+            ),
             const SizedBox(height: 18),
             _choice('لاعبين ٢', () => _start(2, 2)),
             _choice('أنا ضد بوت 🤖', () => _start(2, 1)),
@@ -248,44 +255,64 @@ class _BlocadeGameScreenState extends State<BlocadeGameScreen> {
   Widget _statusBar() {
     final seat = _game.current;
     final isBot = _bots.contains(seat);
-    return Column(children: [
-      Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        decoration: BoxDecoration(
-          color: _color(seat).withValues(alpha: 0.16),
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: _color(seat), width: 2),
-        ),
-        child: Text('دور ${_name(seat)}${isBot ? ' 🤖' : ''}',
+    return Column(
+      children: [
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          decoration: BoxDecoration(
+            color: _color(seat).withValues(alpha: 0.16),
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: _color(seat), width: 2),
+          ),
+          child: Text(
+            'دور ${_name(seat)}${isBot ? ' 🤖' : ''}',
             key: const ValueKey('blocade_turn'),
             style: _t(18, w: FontWeight.w900, color: _color(seat)),
-            textDirection: TextDirection.rtl),
-      ),
-      const SizedBox(height: 8),
-      Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-        for (var i = 0; i < _game.playerCount; i++)
-          Container(
-            margin: const EdgeInsets.symmetric(horizontal: 4),
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(
-                  color: i == seat ? _color(i) : FlatColors.ink.withValues(alpha: 0.15),
-                  width: 2),
-            ),
-            child: Row(mainAxisSize: MainAxisSize.min, children: [
-              Container(
-                  width: 12,
-                  height: 12,
-                  decoration: BoxDecoration(color: _color(i), shape: BoxShape.circle)),
-              const SizedBox(width: 5),
-              Text('🧱${_game.wallsLeft[i]}',
-                  key: ValueKey('walls_$i'), style: _t(13)),
-            ]),
+            textDirection: TextDirection.rtl,
           ),
-      ]),
-    ]);
+        ),
+        const SizedBox(height: 8),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            for (var i = 0; i < _game.playerCount; i++)
+              Container(
+                margin: const EdgeInsets.symmetric(horizontal: 4),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: i == seat
+                        ? _color(i)
+                        : FlatColors.ink.withValues(alpha: 0.15),
+                    width: 2,
+                  ),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      width: 12,
+                      height: 12,
+                      decoration: BoxDecoration(
+                        color: _color(i),
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                    const SizedBox(width: 5),
+                    Text(
+                      '🧱${_game.wallsLeft[i]}',
+                      key: ValueKey('walls_$i'),
+                      style: _t(13),
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        ),
+      ],
+    );
   }
 
   Widget _play() {
@@ -294,118 +321,155 @@ class _BlocadeGameScreenState extends State<BlocadeGameScreen> {
     final wallOk = _preview != null && _game.wallProblem(_preview!) == null;
     return Padding(
       padding: const EdgeInsets.fromLTRB(10, 0, 10, 12),
-      child: Column(children: [
-        _statusBar(),
-        const SizedBox(height: 8),
-        Expanded(
-          child: Center(
-            child: LayoutBuilder(builder: (context, c) {
-              final px = min(c.maxWidth, c.maxHeight);
-              return SizedBox(
-                width: px,
-                height: px,
-                child: GestureDetector(
-                  key: const ValueKey('blocade_board'),
-                  behavior: HitTestBehavior.opaque,
-                  onTapDown: (d) => _onBoardTap(d.localPosition, px),
-                  onPanUpdate: _wallMode && !isBot
-                      ? (d) => _setPreviewFromPoint(d.localPosition, px / 9)
-                      : null,
-                  child: CustomPaint(
-                    painter: BlocadeBoardPainter(
-                      game: _game,
-                      colorOf: _color,
-                      legal: !_wallMode && !isBot
-                          ? _game.legalMoves(_game.current)
-                          : const [],
-                      preview: _wallMode ? _preview : null,
-                      previewOk: wallOk,
-                      previewColor: _color(_game.current),
-                      lastFrom: _lastFrom,
-                      lastTo: _lastTo,
+      child: Column(
+        children: [
+          _statusBar(),
+          const SizedBox(height: 8),
+          Expanded(
+            child: Center(
+              child: LayoutBuilder(
+                builder: (context, c) {
+                  final px = min(c.maxWidth, c.maxHeight);
+                  return SizedBox(
+                    width: px,
+                    height: px,
+                    child: GestureDetector(
+                      key: const ValueKey('blocade_board'),
+                      behavior: HitTestBehavior.opaque,
+                      onTapDown: (d) => _onBoardTap(d.localPosition, px),
+                      onPanUpdate: _wallMode && !isBot
+                          ? (d) => _setPreviewFromPoint(d.localPosition, px / 9)
+                          : null,
+                      child: CustomPaint(
+                        painter: BlocadeBoardPainter(
+                          game: _game,
+                          colorOf: _color,
+                          legal: !_wallMode && !isBot
+                              ? _game.legalMoves(_game.current)
+                              : const [],
+                          preview: _wallMode ? _preview : null,
+                          previewOk: wallOk,
+                          previewColor: _color(_game.current),
+                          lastFrom: _lastFrom,
+                          lastTo: _lastTo,
+                        ),
+                      ),
                     ),
-                  ),
-                ),
-              );
-            }),
+                  );
+                },
+              ),
+            ),
           ),
-        ),
-        SizedBox(
-          height: 22,
-          child: Text(
-            _hint ??
-                (isBot
-                    ? 'البوت بيفكر...'
-                    : _wallMode
-                        ? 'اضغط أو اسحب على الملعب عشان تحدد الحيطة'
-                        : 'اضغط على نقطة ملونة عشان تتحرك'),
-            key: const ValueKey('blocade_hint'),
-            style: _t(12,
+          SizedBox(
+            height: 22,
+            child: Text(
+              _hint ??
+                  (isBot
+                      ? 'البوت بيفكر...'
+                      : _wallMode
+                      ? 'اضغط أو اسحب على الملعب عشان تحدد الحيطة'
+                      : 'اضغط على نقطة ملونة عشان تتحرك'),
+              key: const ValueKey('blocade_hint'),
+              style: _t(
+                12,
                 color: (_hint != null && _wallMode && !wallOk)
                     ? const Color(0xFFD93025)
-                    : FlatColors.ink.withValues(alpha: 0.65)),
-            textDirection: TextDirection.rtl,
-            textAlign: TextAlign.center,
+                    : FlatColors.ink.withValues(alpha: 0.65),
+              ),
+              textDirection: TextDirection.rtl,
+              textAlign: TextAlign.center,
+            ),
           ),
-        ),
-        const SizedBox(height: 6),
-        Row(children: [
-          Expanded(
-            child: _modeButton('تحرك', !_wallMode, isBot ? null : () {
-              setState(() {
-                _wallMode = false;
-                _preview = null;
-                _hint = null;
-              });
-            }, key: 'mode_move'),
+          const SizedBox(height: 6),
+          Row(
+            children: [
+              Expanded(
+                child: _modeButton(
+                  'تحرك',
+                  !_wallMode,
+                  isBot
+                      ? null
+                      : () {
+                          setState(() {
+                            _wallMode = false;
+                            _preview = null;
+                            _hint = null;
+                          });
+                        },
+                  key: 'mode_move',
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: _modeButton(
+                  'حيطة 🧱',
+                  _wallMode,
+                  canWall
+                      ? () {
+                          setState(() {
+                            _wallMode = true;
+                            _hint = null;
+                          });
+                        }
+                      : null,
+                  key: 'mode_wall',
+                ),
+              ),
+            ],
           ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: _modeButton('حيطة 🧱', _wallMode, canWall ? () {
-              setState(() {
-                _wallMode = true;
-                _hint = null;
-              });
-            } : null, key: 'mode_wall'),
-          ),
-        ]),
-        ...[
-          const SizedBox(height: 8),
-          Opacity(opacity: _wallMode ? 1 : 0, child: IgnorePointer(ignoring: !_wallMode, child: Row(children: [
-            Expanded(
-              child: OutlinedButton(
-                key: const ValueKey('wall_rotate'),
-                onPressed: () {
-                  setState(() {
-                    _horizontal = !_horizontal;
-                    final p = _preview;
-                    if (p != null) {
-                      final w = Wall(p.r, p.c, _horizontal);
-                      _preview = w;
-                      _hint = _game.wallProblem(w);
-                    }
-                  });
-                },
-                child: Text('لف ↻', style: _t(15)),
+          ...[
+            const SizedBox(height: 8),
+            Opacity(
+              opacity: _wallMode ? 1 : 0,
+              child: IgnorePointer(
+                ignoring: !_wallMode,
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton(
+                        key: const ValueKey('wall_rotate'),
+                        onPressed: () {
+                          setState(() {
+                            _horizontal = !_horizontal;
+                            final p = _preview;
+                            if (p != null) {
+                              final w = Wall(p.r, p.c, _horizontal);
+                              _preview = w;
+                              _hint = _game.wallProblem(w);
+                            }
+                          });
+                        },
+                        child: Text('لف ↻', style: _t(15)),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      flex: 2,
+                      child: FilledButton(
+                        key: const ValueKey('wall_confirm'),
+                        onPressed: wallOk ? _confirmWall : null,
+                        child: Text(
+                          'ثبّت الحيطة',
+                          style: _t(15, color: Colors.white),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
-            const SizedBox(width: 8),
-            Expanded(
-              flex: 2,
-              child: FilledButton(
-                key: const ValueKey('wall_confirm'),
-                onPressed: wallOk ? _confirmWall : null,
-                child: Text('ثبّت الحيطة', style: _t(15, color: Colors.white)),
-              ),
-            ),
-          ]))),
+          ],
         ],
-      ]),
+      ),
     );
   }
 
-  Widget _modeButton(String label, bool on, VoidCallback? onTap,
-      {required String key}) {
+  Widget _modeButton(
+    String label,
+    bool on,
+    VoidCallback? onTap, {
+    required String key,
+  }) {
     return SizedBox(
       height: 46,
       child: FilledButton(
@@ -417,8 +481,10 @@ class _BlocadeGameScreenState extends State<BlocadeGameScreen> {
           disabledBackgroundColor: Colors.white.withValues(alpha: 0.5),
         ),
         onPressed: onTap,
-        child: Text(label,
-            style: _t(16, color: on ? Colors.white : FlatColors.ink)),
+        child: Text(
+          label,
+          style: _t(16, color: on ? Colors.white : FlatColors.ink),
+        ),
       ),
     );
   }
@@ -432,11 +498,16 @@ class _BlocadeGameScreenState extends State<BlocadeGameScreen> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Text('تعادل! 🤝',
-                style: _t(24, w: FontWeight.w900),
-                textDirection: TextDirection.rtl),
+            Text(
+              'تعادل! 🤝',
+              style: _t(24, w: FontWeight.w900),
+              textDirection: TextDirection.rtl,
+            ),
             const SizedBox(height: 20),
-            _choice('العبوا تاني 🔁', () => setState(() => _phase = _Phase.pick)),
+            _choice(
+              'العبوا تاني 🔁',
+              () => setState(() => _phase = _Phase.pick),
+            ),
           ],
         ),
       );
@@ -452,14 +523,27 @@ class _BlocadeGameScreenState extends State<BlocadeGameScreen> {
               winnerSeats: [w],
               playerCount: _game.playerCount,
               roundId: _roundId,
-              players: [for (var i = 0; i < _game.playerCount; i++) if (!_bots.contains(i)) PlayerNames.name(i)],
+              players: [
+                for (var i = 0; i < _game.playerCount; i++)
+                  if (!_bots.contains(i)) PlayerNames.name(i),
+              ],
             )
           else ...[
-            BotsWinLabel(gameTitle: _title, style: _t(24, w: FontWeight.w900), roundId: _roundId, players: [for (var i = 0; i < _game.playerCount; i++) if (!_bots.contains(i)) PlayerNames.name(i)]),
+            BotsWinLabel(
+              gameTitle: _title,
+              style: _t(24, w: FontWeight.w900),
+              roundId: _roundId,
+              players: [
+                for (var i = 0; i < _game.playerCount; i++)
+                  if (!_bots.contains(i)) PlayerNames.name(i),
+              ],
+            ),
             const SizedBox(height: 8),
-            Text('${_name(w)} وصل الأول',
-                style: _t(13, color: FlatColors.ink.withValues(alpha: 0.6)),
-                textDirection: TextDirection.rtl),
+            Text(
+              '${_name(w)} وصل الأول',
+              style: _t(13, color: FlatColors.ink.withValues(alpha: 0.6)),
+              textDirection: TextDirection.rtl,
+            ),
           ],
           const SizedBox(height: 20),
           _choice('العبوا تاني 🔁', () => setState(() => _phase = _Phase.pick)),
@@ -494,10 +578,12 @@ class BlocadeBoardPainter extends CustomPainter {
     final s = size.width / BlocadeGame.size;
     final gap = s * 0.10;
     final r = Radius.circular(s * 0.16);
-    canvas.drawRRect(RRect.fromRectAndRadius(Offset.zero & size, Radius.circular(s * 0.2)),
-        Paint()..color = const Color(0xFFE9DFCB));
-    Rect cellRect(int row, int col) => Rect.fromLTWH(
-        col * s + gap / 2, row * s + gap / 2, s - gap, s - gap);
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(Offset.zero & size, Radius.circular(s * 0.2)),
+      Paint()..color = const Color(0xFFE9DFCB),
+    );
+    Rect cellRect(int row, int col) =>
+        Rect.fromLTWH(col * s + gap / 2, row * s + gap / 2, s - gap, s - gap);
 
     // Goal tint per seat
     Color? goalTint(int row, int col) {
@@ -517,75 +603,101 @@ class BlocadeBoardPainter extends CustomPainter {
 
     for (var row = 0; row < 9; row++) {
       for (var col = 0; col < 9; col++) {
-        canvas.drawRRect(RRect.fromRectAndRadius(cellRect(row, col), r),
-            Paint()..color = goalTint(row, col) ?? const Color(0xFFFFFBF2));
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(cellRect(row, col), r),
+          Paint()..color = goalTint(row, col) ?? const Color(0xFFFFFBF2),
+        );
       }
     }
     // Last move trail
     if (lastFrom != null) {
       canvas.drawRRect(
-          RRect.fromRectAndRadius(cellRect(lastFrom!.r, lastFrom!.c), r),
-          Paint()
-            ..color = FlatColors.ink.withValues(alpha: 0.35)
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 2);
+        RRect.fromRectAndRadius(cellRect(lastFrom!.r, lastFrom!.c), r),
+        Paint()
+          ..color = FlatColors.ink.withValues(alpha: 0.35)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2,
+      );
     }
     // Legal moves
     for (final m in legal) {
       final c = cellRect(m.r, m.c).center;
-      canvas.drawCircle(c, s * 0.2, Paint()..color = previewColor.withValues(alpha: 0.85));
       canvas.drawCircle(
-          c,
-          s * 0.34,
-          Paint()
-            ..color = previewColor.withValues(alpha: 0.3)
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 3);
+        c,
+        s * 0.2,
+        Paint()..color = previewColor.withValues(alpha: 0.85),
+      );
+      canvas.drawCircle(
+        c,
+        s * 0.34,
+        Paint()
+          ..color = previewColor.withValues(alpha: 0.3)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 3,
+      );
     }
     // Walls
     void drawWall(Wall w, Color col, {double alpha = 1}) {
       final t = s * 0.14;
       final Rect rect;
       if (w.horizontal) {
-        rect = Rect.fromLTWH(w.c * s + gap / 2, (w.r + 1) * s - t / 2,
-            2 * s - gap, t);
+        rect = Rect.fromLTWH(
+          w.c * s + gap / 2,
+          (w.r + 1) * s - t / 2,
+          2 * s - gap,
+          t,
+        );
       } else {
-        rect = Rect.fromLTWH((w.c + 1) * s - t / 2, w.r * s + gap / 2, t,
-            2 * s - gap);
+        rect = Rect.fromLTWH(
+          (w.c + 1) * s - t / 2,
+          w.r * s + gap / 2,
+          t,
+          2 * s - gap,
+        );
       }
-      canvas.drawRRect(RRect.fromRectAndRadius(rect, Radius.circular(t / 2)),
-          Paint()..color = col.withValues(alpha: alpha));
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(rect, Radius.circular(t / 2)),
+        Paint()..color = col.withValues(alpha: alpha),
+      );
     }
 
     for (final w in game.placed) {
       drawWall(w, w.owner >= 0 ? colorOf(w.owner) : FlatColors.ink);
     }
     if (preview != null) {
-      drawWall(preview!, previewOk ? const Color(0xFF2FB36B) : const Color(0xFFD93025),
-          alpha: 0.85);
+      drawWall(
+        preview!,
+        previewOk ? const Color(0xFF2FB36B) : const Color(0xFFD93025),
+        alpha: 0.85,
+      );
     }
     // Pawns
     for (var i = 0; i < game.playerCount; i++) {
       final p = game.pawns[i];
       final c = cellRect(p.r, p.c).center;
-      canvas.drawCircle(c + Offset(0, s * 0.03), s * 0.33,
-          Paint()..color = Colors.black.withValues(alpha: 0.18));
+      canvas.drawCircle(
+        c + Offset(0, s * 0.03),
+        s * 0.33,
+        Paint()..color = Colors.black.withValues(alpha: 0.18),
+      );
       canvas.drawCircle(c, s * 0.33, Paint()..color = colorOf(i));
       canvas.drawCircle(
-          c,
-          s * 0.33,
-          Paint()
-            ..color = Colors.white
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 2.5);
+        c,
+        s * 0.33,
+        Paint()
+          ..color = Colors.white
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2.5,
+      );
       if (i == game.current) {
         canvas.drawCircle(
-            c,
-            s * 0.43,
-            Paint()
-              ..color = colorOf(i)
-              ..style = PaintingStyle.stroke
-              ..strokeWidth = 2.5);
+          c,
+          s * 0.43,
+          Paint()
+            ..color = colorOf(i)
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 2.5,
+        );
       }
     }
   }

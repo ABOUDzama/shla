@@ -36,8 +36,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         color: Colors.white,
-                        border:
-                            Border.all(color: FlatColors.border, width: 2),
+                        border: Border.all(color: FlatColors.border, width: 2),
                       ),
                       child: const Icon(
                         Icons.arrow_back_ios_new_rounded,
@@ -99,22 +98,26 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             shape: BoxShape.circle,
                             color: FlatColors.tilePastels[0],
                           ),
-                          child: const Icon(Icons.info_outline_rounded,
-                              color: Colors.white, size: 22),
+                          child: const Icon(
+                            Icons.info_outline_rounded,
+                            color: Colors.white,
+                            size: 22,
+                          ),
                         ),
                         const SizedBox(width: 14),
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text('عن التطبيق',
-                                  style: FlatDecor.title(size: 16)),
+                              Text(
+                                'عن التطبيق',
+                                style: FlatDecor.title(size: 16),
+                              ),
                               Text(
                                 'ألعاب الأصدقاء - شِلَّة',
                                 style: FlatDecor.body(
                                   size: 12.5,
-                                  color:
-                                      FlatColors.ink.withValues(alpha: 0.75),
+                                  color: FlatColors.ink.withValues(alpha: 0.75),
                                 ),
                               ),
                             ],
@@ -122,7 +125,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         ),
                         Container(
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 10, vertical: 4),
+                            horizontal: 10,
+                            vertical: 4,
+                          ),
                           decoration: FlatDecor.tag(),
                           child: Text(
                             'v1.2.2',
@@ -160,10 +165,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           Container(
             width: 44,
             height: 44,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: accent,
-            ),
+            decoration: BoxDecoration(shape: BoxShape.circle, color: accent),
             child: Icon(icon, color: Colors.white, size: 22),
           ),
           const SizedBox(width: 14),

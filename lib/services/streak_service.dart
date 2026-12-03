@@ -61,7 +61,9 @@ class StreakService extends ChangeNotifier {
       final prefs = await SharedPreferences.getInstance();
       final days = _days.toList()..sort();
       // Keep the last 400 active days; streaks older than that are done.
-      final trimmed = days.length > 400 ? days.sublist(days.length - 400) : days;
+      final trimmed = days.length > 400
+          ? days.sublist(days.length - 400)
+          : days;
       await prefs.setStringList(_daysKey, trimmed);
       await prefs.setString(_todayDateKey, _todayDate);
       await prefs.setInt(_todayCountKey, _todayCount);
@@ -82,8 +84,7 @@ class StreakService extends ChangeNotifier {
   }
 
   /// Rounds played today (0 when the stored day is not today).
-  int get todayCount =>
-      _todayDate == dayKey(DateTime.now()) ? _todayCount : 0;
+  int get todayCount => _todayDate == dayKey(DateTime.now()) ? _todayCount : 0;
 
   bool get todayDone => todayCount >= dailyGoal;
 

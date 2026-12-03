@@ -36,14 +36,15 @@ class VictoryFriends extends StatefulWidget {
   /// played. Defaults to empty for older callers.
   final List<String> players;
 
-  const VictoryFriends(
-      {super.key,
-      required this.winnerName,
-      this.gameTitle,
-      this.winnerSeats,
-      this.playerCount = 4,
-      this.roundId,
-      this.players = const []});
+  const VictoryFriends({
+    super.key,
+    required this.winnerName,
+    this.gameTitle,
+    this.winnerSeats,
+    this.playerCount = 4,
+    this.roundId,
+    this.players = const [],
+  });
 
   List<int> get seats {
     if (winnerSeats != null) return winnerSeats!;
@@ -64,13 +65,13 @@ class _VictoryFriendsState extends State<VictoryFriends> {
     final g = widget.gameTitle;
     if (g != null) {
       ResultsService.instance.recordWin(
-          game: g,
-          winner: widget.winnerName,
-          players: widget.players,
-          roundId: widget.roundId);
+        game: g,
+        winner: widget.winnerName,
+        players: widget.players,
+        roundId: widget.roundId,
+      );
     }
   }
-
 
   static const _friends = [
     'assets/avatars/card_blue.png',
@@ -91,34 +92,55 @@ class _VictoryFriendsState extends State<VictoryFriends> {
         decoration: BoxDecoration(
           shape: BoxShape.circle,
           border: Border.all(
-              color: crowned ? const Color(0xFFE0A800) : FlatColors.ink,
-              width: crowned ? 4 : 2.5),
+            color: crowned ? const Color(0xFFE0A800) : FlatColors.ink,
+            width: crowned ? 4 : 2.5,
+          ),
           image: DecorationImage(
-              image: PlayerNames.avatar(i) ?? AssetImage(_friends[i]),
-              fit: BoxFit.cover),
+            image: PlayerNames.avatar(i) ?? AssetImage(_friends[i]),
+            fit: BoxFit.cover,
+          ),
         ),
       ),
     );
-    final col = Column(mainAxisSize: MainAxisSize.min, children: [
-      SizedBox(
-        height: 30,
-        child: crowned
-            ? CustomPaint(key: ValueKey('crown_$i'), size: const Size(44, 30), painter: _CrownPainter())
-            : null,
-      ),
-      avatar,
-      const SizedBox(height: 2),
-      if (widget.seats.isNotEmpty)
-        Text(PlayerNames.name(i),
+    final col = Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        SizedBox(
+          height: 30,
+          child: crowned
+              ? CustomPaint(
+                  key: ValueKey('crown_$i'),
+                  size: const Size(44, 30),
+                  painter: _CrownPainter(),
+                )
+              : null,
+        ),
+        avatar,
+        const SizedBox(height: 2),
+        if (widget.seats.isNotEmpty)
+          Text(
+            PlayerNames.name(i),
             textDirection: TextDirection.rtl,
             overflow: TextOverflow.ellipsis,
-            style: flatCairo(fontSize: 11, fontWeight: FontWeight.w800, color: FlatColors.ink)),
-    ]);
+            style: flatCairo(
+              fontSize: 11,
+              fontWeight: FontWeight.w800,
+              color: FlatColors.ink,
+            ),
+          ),
+      ],
+    );
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 2),
       child: crowned
-          ? col.animate(onPlay: (c) => c.repeat(reverse: true)).moveY(
-              begin: 0, end: -8, duration: 600.ms, curve: Curves.easeInOut)
+          ? col
+                .animate(onPlay: (c) => c.repeat(reverse: true))
+                .moveY(
+                  begin: 0,
+                  end: -8,
+                  duration: 600.ms,
+                  curve: Curves.easeInOut,
+                )
           : col,
     );
   }
@@ -134,9 +156,11 @@ class _VictoryFriendsState extends State<VictoryFriends> {
             mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              for (var i = 0;
-                  i < widget.playerCount.clamp(1, _friends.length);
-                  i++)
+              for (
+                var i = 0;
+                i < widget.playerCount.clamp(1, _friends.length);
+                i++
+              )
                 _avatar(i),
             ],
           ),
@@ -151,9 +175,10 @@ class _VictoryFriendsState extends State<VictoryFriends> {
             color: FlatColors.ink,
           ).copyWith(fontFamilyFallback: const ['Noto Color Emoji']),
         ).animate().scale(
-            begin: const Offset(0.8, 0.8),
-            end: const Offset(1, 1),
-            duration: 300.ms),
+          begin: const Offset(0.8, 0.8),
+          end: const Offset(1, 1),
+          duration: 300.ms,
+        ),
       ],
     );
   }
@@ -173,9 +198,20 @@ class _CrownPainter extends CustomPainter {
       ..lineTo(w - 2, h - 2)
       ..close();
     canvas.drawPath(path, Paint()..color = const Color(0xFFFFC928));
-    canvas.drawPath(path, Paint()..color = FlatColors.ink..style = PaintingStyle.stroke..strokeWidth = 2.5..strokeJoin = StrokeJoin.round);
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = FlatColors.ink
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.5
+        ..strokeJoin = StrokeJoin.round,
+    );
     for (final x in [0.25, 0.5, 0.75]) {
-      canvas.drawCircle(Offset(w * x, h - 9), 2.6, Paint()..color = const Color(0xFFE5483B));
+      canvas.drawCircle(
+        Offset(w * x, h - 9),
+        2.6,
+        Paint()..color = const Color(0xFFE5483B),
+      );
     }
   }
 
@@ -187,12 +223,13 @@ class _CrownPainter extends CustomPainter {
 /// [VictoryFriends] records human wins) so a cup round closes with no
 /// points instead of looking abandoned, and renders the label.
 class BotsWinLabel extends StatefulWidget {
-  const BotsWinLabel(
-      {super.key,
-      required this.gameTitle,
-      this.style,
-      this.roundId,
-      this.players = const []});
+  const BotsWinLabel({
+    super.key,
+    required this.gameTitle,
+    this.style,
+    this.roundId,
+    this.players = const [],
+  });
 
   /// The game's registry title, exactly as [VictoryFriends.gameTitle].
   final String gameTitle;
@@ -214,13 +251,17 @@ class _BotsWinLabelState extends State<BotsWinLabel> {
   void initState() {
     super.initState();
     ResultsService.instance.recordWin(
-        game: widget.gameTitle,
-        winner: kBotsWinnerLabel,
-        players: widget.players,
-        roundId: widget.roundId);
+      game: widget.gameTitle,
+      winner: kBotsWinnerLabel,
+      players: widget.players,
+      roundId: widget.roundId,
+    );
   }
 
   @override
-  Widget build(BuildContext context) => Text(kBotsWinnerLabel,
-      style: widget.style, textDirection: TextDirection.rtl);
+  Widget build(BuildContext context) => Text(
+    kBotsWinnerLabel,
+    style: widget.style,
+    textDirection: TextDirection.rtl,
+  );
 }

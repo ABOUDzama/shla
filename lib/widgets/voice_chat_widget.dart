@@ -40,9 +40,9 @@ class _VoiceChatWidgetState extends State<VoiceChatWidget> {
     });
 
     if (!_voiceService.isInitialized) {
-       _voiceService.init(widget.roomCode, widget.myId);
+      _voiceService.init(widget.roomCode, widget.myId);
     } else {
-       _voiceService.makeCall(widget.roomCode, widget.myId);
+      _voiceService.makeCall(widget.roomCode, widget.myId);
     }
 
     _speakingSub = _voiceService.speakingStream.listen((ids) {
@@ -75,7 +75,9 @@ class _VoiceChatWidgetState extends State<VoiceChatWidget> {
     bool isConnected = _voiceService.remoteStream != null;
     bool isInit = _voiceService.isInitialized;
     final String myId = SocketService().socket.id ?? widget.myId;
-    bool isISpeaking = _currentSpeakingIds.contains(myId) || _currentSpeakingIds.contains('me');
+    bool isISpeaking =
+        _currentSpeakingIds.contains(myId) ||
+        _currentSpeakingIds.contains('me');
 
     return GestureDetector(
       onTap: _toggleMute,
@@ -112,8 +114,16 @@ class _VoiceChatWidgetState extends State<VoiceChatWidget> {
                   border: Border.all(color: FlatColors.border, width: 2),
                 ),
                 child: Icon(
-                  _error != null ? Icons.error_outline_rounded : (isMuted ? Icons.mic_off_rounded : Icons.mic_rounded),
-                  color: _error != null ? FlatColors.playerRed : (isMuted ? FlatColors.playerRed : (isISpeaking ? FlatColors.mintDark : FlatColors.ink)),
+                  _error != null
+                      ? Icons.error_outline_rounded
+                      : (isMuted ? Icons.mic_off_rounded : Icons.mic_rounded),
+                  color: _error != null
+                      ? FlatColors.playerRed
+                      : (isMuted
+                            ? FlatColors.playerRed
+                            : (isISpeaking
+                                  ? FlatColors.mintDark
+                                  : FlatColors.ink)),
                   size: 20,
                 ),
               ),
@@ -124,17 +134,21 @@ class _VoiceChatWidgetState extends State<VoiceChatWidget> {
             Positioned(
               right: 4,
               top: 4,
-              child: Container(
-                width: 8,
-                height: 8,
-                decoration: BoxDecoration(
-                  color: isConnected ? FlatColors.mintDark : FlatColors.tilePastels[4],
-                  shape: BoxShape.circle,
-                  border: Border.all(color: Colors.white, width: 1.5),
-                ),
-              ).animate(onPlay: (c) => c.repeat())
-               .fadeIn(duration: 500.ms)
-               .fadeOut(delay: 500.ms),
+              child:
+                  Container(
+                        width: 8,
+                        height: 8,
+                        decoration: BoxDecoration(
+                          color: isConnected
+                              ? FlatColors.mintDark
+                              : FlatColors.tilePastels[4],
+                          shape: BoxShape.circle,
+                          border: Border.all(color: Colors.white, width: 1.5),
+                        ),
+                      )
+                      .animate(onPlay: (c) => c.repeat())
+                      .fadeIn(duration: 500.ms)
+                      .fadeOut(delay: 500.ms),
             ),
         ],
       ),

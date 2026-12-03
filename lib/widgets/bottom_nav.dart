@@ -115,13 +115,17 @@ class _Chunk extends StatelessWidget {
                 color: fill,
                 borderRadius: BorderRadius.circular(16),
                 border: Border(
-                    bottom: BorderSide(color: lip, width: active ? 2 : 5)),
+                  bottom: BorderSide(color: lip, width: active ? 2 : 5),
+                ),
               ),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: <Widget>[
-                  Icon(destination.activeIcon ?? destination.icon,
-                      size: 27, color: fg),
+                  Icon(
+                    destination.activeIcon ?? destination.icon,
+                    size: 27,
+                    color: fg,
+                  ),
                   const SizedBox(height: 2),
                   FittedBox(
                     fit: BoxFit.scaleDown,

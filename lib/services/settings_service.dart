@@ -58,22 +58,26 @@ class SettingsService {
     return getSavedPlayersProfiles().map((p) => p['name']!).toList();
   }
 
-  static Future<void> savePlayersProfiles(List<Map<String, String>> profiles) async {
+  static Future<void> savePlayersProfiles(
+    List<Map<String, String>> profiles,
+  ) async {
     final List<String> list = profiles.map((p) => jsonEncode(p)).toList();
     await _prefs?.setStringList(_savedPlayersKey, list);
   }
 
   static Future<void> savePlayers(List<String> players) async {
     // Migrate plain names to empty avatar profiles
-    final profiles = players.map((name) => {'name': name, 'avatar': ''}).toList();
+    final profiles = players
+        .map((name) => {'name': name, 'avatar': ''})
+        .toList();
     await savePlayersProfiles(profiles);
   }
 
   // --- GitHub AI Tokens ---
   static List<String> get githubTokens => [
-        // Add your GitHub token here
-        // 'your_github_token_here',
-      ];
+    // Add your GitHub token here
+    // 'your_github_token_here',
+  ];
 
   static bool get isAiEnabled => githubTokens.isNotEmpty;
 
@@ -109,7 +113,8 @@ class SettingsService {
   static String get deviceId {
     String? id = _prefs?.getString(_deviceIdKey);
     if (id == null || id.isEmpty) {
-      id = 'dev_${DateTime.now().millisecondsSinceEpoch}_${(1000 + (double.nan.hashCode % 9000))}';
+      id =
+          'dev_${DateTime.now().millisecondsSinceEpoch}_${(1000 + (double.nan.hashCode % 9000))}';
       _prefs?.setString(_deviceIdKey, id);
     }
     return id;

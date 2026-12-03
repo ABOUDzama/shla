@@ -34,26 +34,71 @@ class WhoSaidGame extends StatefulWidget {
   }
 
   static const List<({String question, List<String> options})> questions = [
-    (question: 'إيه أكتر أكلة ممكن تاكلها كل يوم؟', options: ['كشري', 'فراخ مشوية', 'ملوخية']),
-    (question: 'لو كسبت مليون جنيه، أول حاجة تعملها إيه؟', options: ['أسافر', 'أشتري عربية', 'أفتح مشروع']),
-    (question: 'إيه أكتر حاجة بتضايقك؟', options: ['الزحمة', 'الحر', 'الصوت العالي']),
-    (question: 'تفضل الصبح ولا بالليل؟', options: ['الصبح بدري', 'بالليل', 'مفيش فرق']),
-    (question: 'إيه الأجازة المثالية؟', options: ['بحر', 'سفر بره', 'قعدة في البيت']),
-    (question: 'لو ليك قوة خارقة، تختار إيه؟', options: ['تطير', 'تختفي', 'تقرا الأفكار']),
-    (question: 'أكتر حاجة بتخوفك؟', options: ['العقارب', 'الظلام', 'الامتحانات']),
+    (
+      question: 'إيه أكتر أكلة ممكن تاكلها كل يوم؟',
+      options: ['كشري', 'فراخ مشوية', 'ملوخية'],
+    ),
+    (
+      question: 'لو كسبت مليون جنيه، أول حاجة تعملها إيه؟',
+      options: ['أسافر', 'أشتري عربية', 'أفتح مشروع'],
+    ),
+    (
+      question: 'إيه أكتر حاجة بتضايقك؟',
+      options: ['الزحمة', 'الحر', 'الصوت العالي'],
+    ),
+    (
+      question: 'تفضل الصبح ولا بالليل؟',
+      options: ['الصبح بدري', 'بالليل', 'مفيش فرق'],
+    ),
+    (
+      question: 'إيه الأجازة المثالية؟',
+      options: ['بحر', 'سفر بره', 'قعدة في البيت'],
+    ),
+    (
+      question: 'لو ليك قوة خارقة، تختار إيه؟',
+      options: ['تطير', 'تختفي', 'تقرا الأفكار'],
+    ),
+    (
+      question: 'أكتر حاجة بتخوفك؟',
+      options: ['العقارب', 'الظلام', 'الامتحانات'],
+    ),
     (question: 'لو كنت حيوان، تبقى إيه؟', options: ['أسد', 'قطة', 'عصفور']),
-    (question: 'إيه أكتر حاجة بتاكل وقتك؟', options: ['الموبايل', 'الشغل', 'النوم']),
+    (
+      question: 'إيه أكتر حاجة بتاكل وقتك؟',
+      options: ['الموبايل', 'الشغل', 'النوم'],
+    ),
     (question: 'قهوة ولا شاي؟', options: ['قهوة', 'شاي', 'حاجة سقعة']),
     (question: 'أحلى موسم في السنة؟', options: ['الصيف', 'الشتا', 'الربيع']),
-    (question: 'يوم فاضي تمامًا، تعمل إيه؟', options: ['أخرج مع الشلة', 'أنام', 'ألعب']),
-    (question: 'إيه أكتر موقف بيحرجك؟', options: ['الغنا قدام ناس', 'النسيان', 'الوقعة قدام الكل']),
+    (
+      question: 'يوم فاضي تمامًا، تعمل إيه؟',
+      options: ['أخرج مع الشلة', 'أنام', 'ألعب'],
+    ),
+    (
+      question: 'إيه أكتر موقف بيحرجك؟',
+      options: ['الغنا قدام ناس', 'النسيان', 'الوقعة قدام الكل'],
+    ),
     (question: 'حلو ولا حادق؟', options: ['حلو', 'حادق', 'الاتنين مع بعض']),
-    (question: 'إيه هوايتك السرية؟', options: ['الطبخ', 'الرسم', 'الغنا في الحمام']),
-    (question: 'لو تعيش في زمن تاني، تختار إيه؟', options: ['زمن الفراعنة', 'التسعينات', 'المستقبل']),
-    (question: 'إيه اللي بيضحكك دايمًا؟', options: ['النكت البايخة', 'مقالب أصحابك', 'المواقف الغبية']),
+    (
+      question: 'إيه هوايتك السرية؟',
+      options: ['الطبخ', 'الرسم', 'الغنا في الحمام'],
+    ),
+    (
+      question: 'لو تعيش في زمن تاني، تختار إيه؟',
+      options: ['زمن الفراعنة', 'التسعينات', 'المستقبل'],
+    ),
+    (
+      question: 'إيه اللي بيضحكك دايمًا؟',
+      options: ['النكت البايخة', 'مقالب أصحابك', 'المواقف الغبية'],
+    ),
     (question: 'فنجان قهوتك إزاي؟', options: ['سادة', 'مظبوط', 'سكر زيادة']),
-    (question: 'إيه أول حاجة تعملها لو بقيت مشهور؟', options: ['أخبي نفسي', 'أستغلها', 'أعمل خير']),
-    (question: 'تفضل قعدة شلة فين؟', options: ['قهوة', 'بيت حد فينا', 'خروجة مفاجئة']),
+    (
+      question: 'إيه أول حاجة تعملها لو بقيت مشهور؟',
+      options: ['أخبي نفسي', 'أستغلها', 'أعمل خير'],
+    ),
+    (
+      question: 'تفضل قعدة شلة فين؟',
+      options: ['قهوة', 'بيت حد فينا', 'خروجة مفاجئة'],
+    ),
   ];
 
   @override
@@ -76,7 +121,8 @@ class _WhoSaidGameState extends State<WhoSaidGame> {
   int get _totalRounds => _players.length;
 
   ({String question, List<String> options}) get _current =>
-      WhoSaidGame.questions[_questionOrder[_roundsPlayed % _questionOrder.length]];
+      WhoSaidGame.questions[_questionOrder[_roundsPlayed %
+          _questionOrder.length]];
 
   void _start(List<String> names) {
     setState(() {
@@ -99,11 +145,13 @@ class _WhoSaidGameState extends State<WhoSaidGame> {
 
   void _finishRound({required bool identified}) {
     final scores = {
-      for (final p in _players) p['name'] as String: p['score'] as int
+      for (final p in _players) p['name'] as String: p['score'] as int,
     };
-    final next = WhoSaidGame.scoreRound(scores,
-        answerer: _players[_answererIndex]['name'] as String,
-        identified: identified);
+    final next = WhoSaidGame.scoreRound(
+      scores,
+      answerer: _players[_answererIndex]['name'] as String,
+      identified: identified,
+    );
     setState(() {
       for (final p in _players) {
         p['score'] = next[p['name']] ?? p['score'];
@@ -174,7 +222,9 @@ class _WhoSaidGameState extends State<WhoSaidGame> {
                     child: Text(
                       '${p['name']}: ${p['score']}',
                       style: flatCairo(
-                          fontSize: 18, color: FlatColors.ink.withValues(alpha: 0.75)),
+                        fontSize: 18,
+                        color: FlatColors.ink.withValues(alpha: 0.75),
+                      ),
                     ),
                   ),
                 const SizedBox(height: 32),
@@ -211,7 +261,10 @@ class _WhoSaidGameState extends State<WhoSaidGame> {
               Text(
                 'الجولة ${_roundsPlayed + 1} من $_totalRounds',
                 textAlign: TextAlign.center,
-                style: flatCairo(fontSize: 14, color: FlatColors.ink.withValues(alpha: 0.7)),
+                style: flatCairo(
+                  fontSize: 14,
+                  color: FlatColors.ink.withValues(alpha: 0.7),
+                ),
               ),
               const SizedBox(height: 8),
               Text(
@@ -259,7 +312,11 @@ class _WhoSaidGameState extends State<WhoSaidGame> {
                                 Text(
                                   'إجابتك سرية.. محدش يبص!',
                                   style: flatCairo(
-                                      fontSize: 13, color: FlatColors.ink.withValues(alpha: 0.7)),
+                                    fontSize: 13,
+                                    color: FlatColors.ink.withValues(
+                                      alpha: 0.7,
+                                    ),
+                                  ),
                                 ),
                               ],
                             ),
@@ -271,13 +328,14 @@ class _WhoSaidGameState extends State<WhoSaidGame> {
                               const SizedBox(height: 16),
                               Padding(
                                 padding: const EdgeInsets.symmetric(
-                                    horizontal: 24),
+                                  horizontal: 24,
+                                ),
                                 child: FunkyButton(
                                   label: 'شوف سؤالك',
                                   accent: FlatColors.tilePastels[2],
                                   icon: Icons.visibility_rounded,
-                                  onPressed: () => setState(
-                                      () => _questionRevealed = true),
+                                  onPressed: () =>
+                                      setState(() => _questionRevealed = true),
                                 ),
                               ),
                               const SizedBox(height: 12),
@@ -286,7 +344,9 @@ class _WhoSaidGameState extends State<WhoSaidGame> {
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: flatCairo(
-                                    fontSize: 13, color: FlatColors.ink.withValues(alpha: 0.7)),
+                                  fontSize: 13,
+                                  color: FlatColors.ink.withValues(alpha: 0.7),
+                                ),
                               ),
                             ],
                           ),
@@ -408,8 +468,10 @@ class _WhoSaidGameState extends State<WhoSaidGame> {
                     ? '$answererName هو فعلاً اللي قال: $_chosenAnswer'
                     : 'اللي جاوب كان $answererName مش $accusedName!',
                 textAlign: TextAlign.center,
-                style:
-                    flatCairo(fontSize: 16, color: FlatColors.ink.withValues(alpha: 0.75)),
+                style: flatCairo(
+                  fontSize: 16,
+                  color: FlatColors.ink.withValues(alpha: 0.75),
+                ),
               ),
               const SizedBox(height: 20),
               FunkyButton(

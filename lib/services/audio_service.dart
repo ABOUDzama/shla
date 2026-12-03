@@ -21,7 +21,6 @@ class AudioService {
   /// errors escape the try/catch below and fail the test.
   static bool mutedForTests = false;
 
-
   static Future<void> _play(
     String file, {
     double volume = 1.0,
@@ -66,8 +65,10 @@ class AudioService {
 
   /// Pool for rapid beat sounds (rhythm game): round-robin players so a new
   /// beat never cuts the previous one off the way the shared player does.
-  static final List<AudioPlayer> _beatPool =
-      List.generate(4, (_) => AudioPlayer());
+  static final List<AudioPlayer> _beatPool = List.generate(
+    4,
+    (_) => AudioPlayer(),
+  );
   static int _beatCursor = 0;
 
   /// Short drum hit. [accent] is the louder downbeat variant.
@@ -89,11 +90,13 @@ class AudioService {
       debugPrint('AudioService beat failed: $e');
     }
   }
+
   static Future<void> playTick() => _play('tick.wav', volume: 0.5);
   static Future<void> playSuccess() => _play('success.wav');
   static Future<void> playFailure() => _play('failure.wav', volume: 0.8);
   static Future<void> playExplosion() => _play('explosion.wav');
   static Future<void> playWinVoice() => _play('win.wav');
   static Future<void> playLoseVoice() => _play('lose.wav');
-  static Future<void> playEncouragement() => _play('encourage.wav', volume: 0.7);
+  static Future<void> playEncouragement() =>
+      _play('encourage.wav', volume: 0.7);
 }

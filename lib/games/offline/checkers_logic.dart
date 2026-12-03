@@ -41,8 +41,10 @@ class CheckersEngine {
 
   /// board[row][col]: 0 empty, 1 player one man, 2 player one king,
   /// -1 player two man, -2 player two king. Row 0 is the top of the board.
-  final List<List<int>> board =
-      List.generate(size, (_) => List<int>.filled(size, 0));
+  final List<List<int>> board = List.generate(
+    size,
+    (_) => List<int>.filled(size, 0),
+  );
 
   int turn = 1;
   int? winner;
@@ -116,14 +118,16 @@ class CheckersEngine {
       final victim = board[midRow][midCol];
       if (victim == 0 || ownerOf(victim) == me) continue;
       if (board[toRow][toCol] != 0) continue;
-      out.add(CheckersMove(
-        fromRow: r,
-        fromCol: c,
-        toRow: toRow,
-        toCol: toCol,
-        capturedRow: midRow,
-        capturedCol: midCol,
-      ));
+      out.add(
+        CheckersMove(
+          fromRow: r,
+          fromCol: c,
+          toRow: toRow,
+          toCol: toCol,
+          capturedRow: midRow,
+          capturedCol: midCol,
+        ),
+      );
     }
     return out;
   }
@@ -135,18 +139,15 @@ class CheckersEngine {
     final me = ownerOf(piece);
     final out = <CheckersMove>[];
     for (final (dr, dc) in _diagonals) {
-      if (!isKing(piece) && me == 1 && dr != -1) continue; // player one moves up
-      if (!isKing(piece) && me == 2 && dr != 1) continue; // player two moves down
+      if (!isKing(piece) && me == 1 && dr != -1)
+        continue; // player one moves up
+      if (!isKing(piece) && me == 2 && dr != 1)
+        continue; // player two moves down
       final toRow = r + dr;
       final toCol = c + dc;
       if (!_inside(toRow, toCol)) continue;
       if (board[toRow][toCol] != 0) continue;
-      out.add(CheckersMove(
-        fromRow: r,
-        fromCol: c,
-        toRow: toRow,
-        toCol: toCol,
-      ));
+      out.add(CheckersMove(fromRow: r, fromCol: c, toRow: toRow, toCol: toCol));
     }
     return out;
   }
@@ -190,8 +191,7 @@ class CheckersEngine {
   /// Plays a move. Returns false when the move is not legal.
   bool apply(CheckersMove move) {
     final legal = legalMovesFrom(move.fromRow, move.fromCol);
-    final ok = legal.any(
-        (m) => m.toRow == move.toRow && m.toCol == move.toCol);
+    final ok = legal.any((m) => m.toRow == move.toRow && m.toCol == move.toCol);
     if (!ok) return false;
 
     var piece = board[move.fromRow][move.fromCol];

@@ -46,10 +46,15 @@ class _MicroRacersGameState extends State<MicroRacersGame> {
     Color(0xFFFF6FA5),
   ];
 
-  TextStyle _t(double size,
-          {FontWeight w = FontWeight.w800, Color color = FlatColors.ink}) =>
-      flatCairo(fontSize: size, fontWeight: w, color: color)
-          .copyWith(fontFamilyFallback: _emojiFallback);
+  TextStyle _t(
+    double size, {
+    FontWeight w = FontWeight.w800,
+    Color color = FlatColors.ink,
+  }) => flatCairo(
+    fontSize: size,
+    fontWeight: w,
+    color: color,
+  ).copyWith(fontFamilyFallback: _emojiFallback);
 
   @visibleForTesting
   MicroRaceMatch get debugMatch => _match;
@@ -61,13 +66,13 @@ class _MicroRacersGameState extends State<MicroRacersGame> {
     super.dispose();
   }
 
-    void _juiceEnd() {
+  void _juiceEnd() {
     final w = _match.winner;
     if (w == null) return;
     (w >= _humans) ? ArcadeJuice.lose() : ArcadeJuice.win();
   }
 
-void _startGame(int humans, bool withBots) {
+  void _startGame(int humans, bool withBots) {
     ArcadeJuice.tap();
     _roundId = ResultsService.newRoundId();
     _ticker?.cancel();
@@ -88,11 +93,9 @@ void _startGame(int humans, bool withBots) {
     _ticker = Timer.periodic(const Duration(milliseconds: 33), (_) {
       if (!mounted) return;
       setState(() {
-        final batteriesBefore =
-            _match.cars.fold(0, (a, c) => a + c.batteries);
+        final batteriesBefore = _match.cars.fold(0, (a, c) => a + c.batteries);
         _match.step(0.033);
-        if (_match.cars.fold(0, (a, c) => a + c.batteries) >
-            batteriesBefore) {
+        if (_match.cars.fold(0, (a, c) => a + c.batteries) > batteriesBefore) {
           ArcadeJuice.score();
         }
         if (_match.over) {
@@ -107,14 +110,15 @@ void _startGame(int humans, bool withBots) {
   // ------------------------------------------------------------ pickers ---
 
   Widget _bigChoice(String label, VoidCallback onTap) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 6),
-        child: SizedBox(
-          width: 220,
-          child: FilledButton(
-              onPressed: onTap,
-              child: Text(label, style: _t(18, color: Colors.white))),
-        ),
-      );
+    padding: const EdgeInsets.symmetric(vertical: 6),
+    child: SizedBox(
+      width: 220,
+      child: FilledButton(
+        onPressed: onTap,
+        child: Text(label, style: _t(18, color: Colors.white)),
+      ),
+    ),
+  );
 
   Widget _pickPlayers() {
     return Center(
@@ -181,61 +185,74 @@ void _startGame(int humans, bool withBots) {
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(
-                  color: color.withValues(alpha: 0.7), width: 2),
+              border: Border.all(color: color.withValues(alpha: 0.7), width: 2),
             ),
             clipBehavior: Clip.antiAlias,
-            child: LayoutBuilder(builder: (context, bc) {
-              return Stack(
-                children: [
-                  Positioned.fill(
+            child: LayoutBuilder(
+              builder: (context, bc) {
+                return Stack(
+                  children: [
+                    Positioned.fill(
                       child: CustomPaint(
-                          painter: _StripPainter(_match, seat, color))),
-                  // Player chip: name + batteries + progress
-                  Positioned(
-                    top: 4,
-                    right: 6,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 8, vertical: 2),
-                      decoration: BoxDecoration(
-                        color: color.withValues(alpha: 0.15),
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: Text(
-                        '${_match.botSeats.contains(seat) ? '🤖 ' : ''}${PlayerNames.name(seat)} · 🔋${c.batteries}',
-                        textDirection: TextDirection.rtl,
-                        style: _t(11, w: FontWeight.w900, color: FlatColors.ink),
+                        painter: _StripPainter(_match, seat, color),
                       ),
                     ),
-                  ),
-                  Positioned(
-                    top: 4,
-                    left: 6,
-                    child: Text(
-                      '${(c.dist / _match.trackLength * 100).clamp(0, 100).round()}٪',
-                      style: _t(11,
-                          w: FontWeight.w900,
-                          color: FlatColors.ink.withValues(alpha: 0.55)),
-                    ),
-                  ),
-                  if (isHuman && _phase == _Phase.playing)
+                    // Player chip: name + batteries + progress
                     Positioned(
-                      bottom: 4,
-                      left: 0,
-                      right: 0,
-                      child: Center(
+                      top: 4,
+                      right: 6,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: color.withValues(alpha: 0.15),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
                         child: Text(
-                          'دوس بدّل المسار 👆',
-                          style: _t(10,
-                              w: FontWeight.w800,
-                              color: FlatColors.ink.withValues(alpha: 0.45)),
+                          '${_match.botSeats.contains(seat) ? '🤖 ' : ''}${PlayerNames.name(seat)} · 🔋${c.batteries}',
+                          textDirection: TextDirection.rtl,
+                          style: _t(
+                            11,
+                            w: FontWeight.w900,
+                            color: FlatColors.ink,
+                          ),
                         ),
                       ),
                     ),
-                ],
-              );
-            }),
+                    Positioned(
+                      top: 4,
+                      left: 6,
+                      child: Text(
+                        '${(c.dist / _match.trackLength * 100).clamp(0, 100).round()}٪',
+                        style: _t(
+                          11,
+                          w: FontWeight.w900,
+                          color: FlatColors.ink.withValues(alpha: 0.55),
+                        ),
+                      ),
+                    ),
+                    if (isHuman && _phase == _Phase.playing)
+                      Positioned(
+                        bottom: 4,
+                        left: 0,
+                        right: 0,
+                        child: Center(
+                          child: Text(
+                            'دوس بدّل المسار 👆',
+                            style: _t(
+                              10,
+                              w: FontWeight.w800,
+                              color: FlatColors.ink.withValues(alpha: 0.45),
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                );
+              },
+            ),
           ),
         ),
       ),
@@ -243,11 +260,7 @@ void _startGame(int humans, bool withBots) {
   }
 
   Widget _playing() {
-    return Column(
-      children: [
-        for (var s = 0; s < _match.seats; s++) _strip(s),
-      ],
-    );
+    return Column(children: [for (var s = 0; s < _match.seats; s++) _strip(s)]);
   }
 
   Widget _buildOver() {
@@ -256,28 +269,46 @@ void _startGame(int humans, bool withBots) {
     if (_practice) {
       final c = _match.cars[0];
       head = Text(
-          'وصلت النهاية في ${c.finishedAt.toStringAsFixed(1)} ثانية وجمعت ${c.batteries} بطارية 🔋',
-          textAlign: TextAlign.center,
-          style: _t(20));
+        'وصلت النهاية في ${c.finishedAt.toStringAsFixed(1)} ثانية وجمعت ${c.batteries} بطارية 🔋',
+        textAlign: TextAlign.center,
+        style: _t(20),
+      );
     } else if (w == null) {
       head = Text('انتهى السباق', style: _t(22));
     } else if (_match.botSeats.contains(w)) {
-      head = BotsWinLabel(gameTitle: 'ميكرو ريسرز', style: _t(22), roundId: _roundId, players: [for (var i = 0; i < _match.seats; i++) if (!_match.botSeats.contains(i)) PlayerNames.name(i)]);
+      head = BotsWinLabel(
+        gameTitle: 'ميكرو ريسرز',
+        style: _t(22),
+        roundId: _roundId,
+        players: [
+          for (var i = 0; i < _match.seats; i++)
+            if (!_match.botSeats.contains(i)) PlayerNames.name(i),
+        ],
+      );
     } else {
       head = VictoryFriends(
-          gameTitle: 'ميكرو ريسرز',
-          winnerName: PlayerNames.name(w),
-          winnerSeats: [w],
-          playerCount: _match.seats, roundId: _roundId, players: [for (var i = 0; i < _match.seats; i++) if (!_match.botSeats.contains(i)) PlayerNames.name(i)]);
+        gameTitle: 'ميكرو ريسرز',
+        winnerName: PlayerNames.name(w),
+        winnerSeats: [w],
+        playerCount: _match.seats,
+        roundId: _roundId,
+        players: [
+          for (var i = 0; i < _match.seats; i++)
+            if (!_match.botSeats.contains(i)) PlayerNames.name(i),
+        ],
+      );
     }
-    return Column(mainAxisSize: MainAxisSize.min, children: [
-      head,
-      const SizedBox(height: 16),
-      FilledButton(
-        onPressed: () => setState(() => _phase = _Phase.pickPlayers),
-        child: Text('العبوا تاني 🏁', style: _t(18, color: Colors.white)),
-      ),
-    ]);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        head,
+        const SizedBox(height: 16),
+        FilledButton(
+          onPressed: () => setState(() => _phase = _Phase.pickPlayers),
+          child: Text('العبوا تاني 🏁', style: _t(18, color: Colors.white)),
+        ),
+      ],
+    );
   }
 
   @override
@@ -326,7 +357,9 @@ class _StripPainter extends CustomPainter {
     final laneW = size.width / 3;
     // track surface
     canvas.drawRect(
-        Offset.zero & size, Paint()..color = const Color(0xFFF3F6FA));
+      Offset.zero & size,
+      Paint()..color = const Color(0xFFF3F6FA),
+    );
     // lane separators
     final sep = Paint()
       ..color = const Color(0xFFCFD8E3)
@@ -352,29 +385,41 @@ class _StripPainter extends CustomPainter {
       final cx = laneW * (it.lane + 0.5);
       switch (it.type) {
         case MicroItemType.block:
-          final r = Rect.fromCenter(center: Offset(cx, y), width: 30, height: 22);
+          final r = Rect.fromCenter(
+            center: Offset(cx, y),
+            width: 30,
+            height: 22,
+          );
           canvas.drawRRect(
-              RRect.fromRectAndRadius(r, const Radius.circular(4)),
-              Paint()..color = const Color(0xFFB08968));
+            RRect.fromRectAndRadius(r, const Radius.circular(4)),
+            Paint()..color = const Color(0xFFB08968),
+          );
           canvas.drawRRect(
-              RRect.fromRectAndRadius(r, const Radius.circular(4)),
-              Paint()
-                ..color = FlatColors.ink
-                ..style = PaintingStyle.stroke
-                ..strokeWidth = 2);
+            RRect.fromRectAndRadius(r, const Radius.circular(4)),
+            Paint()
+              ..color = FlatColors.ink
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = 2,
+          );
         case MicroItemType.oil:
           canvas.drawOval(
-              Rect.fromCenter(center: Offset(cx, y), width: 30, height: 14),
-              Paint()..color = const Color(0xFF3A3A44));
+            Rect.fromCenter(center: Offset(cx, y), width: 30, height: 14),
+            Paint()..color = const Color(0xFF3A3A44),
+          );
         case MicroItemType.battery:
-          final r = Rect.fromCenter(center: Offset(cx, y), width: 14, height: 24);
+          final r = Rect.fromCenter(
+            center: Offset(cx, y),
+            width: 14,
+            height: 24,
+          );
           canvas.drawRRect(
-              RRect.fromRectAndRadius(r, const Radius.circular(3)),
-              Paint()..color = const Color(0xFF43AA8B));
+            RRect.fromRectAndRadius(r, const Radius.circular(3)),
+            Paint()..color = const Color(0xFF43AA8B),
+          );
           canvas.drawRect(
-              Rect.fromCenter(
-                  center: Offset(cx, y - 13), width: 6, height: 4),
-              Paint()..color = const Color(0xFF43AA8B));
+            Rect.fromCenter(center: Offset(cx, y - 13), width: 6, height: 4),
+            Paint()..color = const Color(0xFF43AA8B),
+          );
         case MicroItemType.boost:
           final path = Path()
             ..moveTo(cx - 12, y + 8)
@@ -383,11 +428,12 @@ class _StripPainter extends CustomPainter {
             ..close();
           canvas.drawPath(path, Paint()..color = const Color(0xFFFFC93C));
           canvas.drawPath(
-              path,
-              Paint()
-                ..color = FlatColors.ink
-                ..style = PaintingStyle.stroke
-                ..strokeWidth = 1.6);
+            path,
+            Paint()
+              ..color = FlatColors.ink
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = 1.6,
+          );
       }
     }
 
@@ -408,41 +454,49 @@ class _StripPainter extends CustomPainter {
       for (final wy in [-10.0, 8.0]) {
         canvas.drawRRect(
           RRect.fromRectAndRadius(
-              Rect.fromLTWH(wx - 3.5, wy - 3, 7, 8),
-              const Radius.circular(2)),
+            Rect.fromLTWH(wx - 3.5, wy - 3, 7, 8),
+            const Radius.circular(2),
+          ),
           wheel,
         );
       }
     }
     // body
     final body = RRect.fromRectAndRadius(
-        Rect.fromCenter(center: Offset.zero, width: 18, height: 30),
-        const Radius.circular(6));
+      Rect.fromCenter(center: Offset.zero, width: 18, height: 30),
+      const Radius.circular(6),
+    );
     canvas.drawRRect(body, Paint()..color = color);
     canvas.drawRRect(
-        body,
-        Paint()
-          ..color = FlatColors.ink
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 2);
+      body,
+      Paint()
+        ..color = FlatColors.ink
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2,
+    );
     // cockpit
-    canvas.drawOval(Rect.fromCenter(center: const Offset(0, -2), width: 9, height: 12),
-        Paint()..color = Colors.white.withValues(alpha: 0.92));
+    canvas.drawOval(
+      Rect.fromCenter(center: const Offset(0, -2), width: 9, height: 12),
+      Paint()..color = Colors.white.withValues(alpha: 0.92),
+    );
     // front wing
     canvas.drawRRect(
       RRect.fromRectAndRadius(
-          Rect.fromLTWH(-12, -17, 24, 5), const Radius.circular(2)),
+        Rect.fromLTWH(-12, -17, 24, 5),
+        const Radius.circular(2),
+      ),
       Paint()..color = FlatColors.ink,
     );
     // block-hit flash: red ring
     if (m.time < c.slowUntil) {
       canvas.drawCircle(
-          Offset.zero,
-          22,
-          Paint()
-            ..color = Colors.red.withValues(alpha: 0.4)
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 3);
+        Offset.zero,
+        22,
+        Paint()
+          ..color = Colors.red.withValues(alpha: 0.4)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 3,
+      );
     }
     canvas.restore();
   }

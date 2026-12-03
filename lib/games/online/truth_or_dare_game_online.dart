@@ -225,7 +225,6 @@ class _TruthOrDareGameOnlineState extends State<TruthOrDareGameOnline>
             fontSize: 40,
             fontWeight: FontWeight.bold,
             color: FlatColors.ink,
-
           ),
         ),
         const SizedBox(height: 10),
@@ -456,7 +455,6 @@ class _TruthOrDareGameOnlineState extends State<TruthOrDareGameOnline>
               fontSize: 16,
               color: color,
               fontWeight: FontWeight.bold,
-
             ),
           ),
           const SizedBox(height: 30),

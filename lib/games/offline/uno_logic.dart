@@ -132,8 +132,7 @@ class UnoEngine {
     return card.kind == top.kind && card.kind != UnoKind.number;
   }
 
-  List<UnoCard> playable(int player) =>
-      handOf(player).where(canPlay).toList();
+  List<UnoCard> playable(int player) => handOf(player).where(canPlay).toList();
 
   bool hasPlay(int player) => playable(player).isNotEmpty;
 
@@ -141,8 +140,12 @@ class UnoEngine {
   bool play(UnoCard card, {UnoColor? chosenColor}) {
     if (winner != null) return false;
     final hand = handOf(turn);
-    final at = hand.indexWhere((c) =>
-        c.color == card.color && c.kind == card.kind && c.number == card.number);
+    final at = hand.indexWhere(
+      (c) =>
+          c.color == card.color &&
+          c.kind == card.kind &&
+          c.number == card.number,
+    );
     if (at < 0) return false;
     if (!canPlay(card)) return false;
     if (card.isWild && chosenColor == null) return false;

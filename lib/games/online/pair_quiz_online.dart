@@ -83,13 +83,13 @@ class _PairQuizOnlineState extends State<PairQuizOnline> {
   /// host's own state: a handler that clears a map or list before refilling it
   /// from the move would otherwise wipe the very data it is reading.
   Map<String, dynamic> _ownMove(Map<String, dynamic> moveData) => {
-        for (final e in moveData.entries)
-          e.key: e.value is Map
-              ? Map<String, dynamic>.from(e.value as Map)
-              : e.value is List
-                  ? List<dynamic>.from(e.value as List)
-                  : e.value,
-      };
+    for (final e in moveData.entries)
+      e.key: e.value is Map
+          ? Map<String, dynamic>.from(e.value as Map)
+          : e.value is List
+          ? List<dynamic>.from(e.value as List)
+          : e.value,
+  };
 
   /// A move for the host's eyes only.
   void _emitToHost(Map<String, dynamic> moveData) {
@@ -124,7 +124,7 @@ class _PairQuizOnlineState extends State<PairQuizOnline> {
         _question = move['question']?.toString() ?? '';
         _options =
             (move['options'] as List?)?.map((e) => e.toString()).toList() ??
-                const [];
+            const [];
         _round = (move['round'] as num?)?.toInt() ?? 1;
         _totalRounds = (move['totalRounds'] as num?)?.toInt() ?? 1;
         _subjectAnswer = -1;
@@ -152,19 +152,28 @@ class _PairQuizOnlineState extends State<PairQuizOnline> {
         _subjectAnswer = (move['subjectAnswer'] as num?)?.toInt() ?? -1;
         _guesses
           ..clear()
-          ..addAll(((move['guesses'] as Map?) ?? const {}).map(
-              (k, v) => MapEntry(k.toString(), (v as num).toInt())));
+          ..addAll(
+            ((move['guesses'] as Map?) ?? const {}).map(
+              (k, v) => MapEntry(k.toString(), (v as num).toInt()),
+            ),
+          );
         if (move['scores'] is Map) {
           _scores
             ..clear()
-            ..addAll((move['scores'] as Map).map(
-                (k, v) => MapEntry(k.toString(), (v as num).toInt())));
+            ..addAll(
+              (move['scores'] as Map).map(
+                (k, v) => MapEntry(k.toString(), (v as num).toInt()),
+              ),
+            );
         }
         if (move['pairs'] is Map) {
           _pairs
             ..clear()
-            ..addAll((move['pairs'] as Map).map(
-                (k, v) => MapEntry(k.toString(), (v as num).toInt())));
+            ..addAll(
+              (move['pairs'] as Map).map(
+                (k, v) => MapEntry(k.toString(), (v as num).toInt()),
+              ),
+            );
         }
         HapticService.success();
         setState(() => _phase = 'reveal');
@@ -173,14 +182,20 @@ class _PairQuizOnlineState extends State<PairQuizOnline> {
         if (move['scores'] is Map) {
           _scores
             ..clear()
-            ..addAll((move['scores'] as Map).map(
-                (k, v) => MapEntry(k.toString(), (v as num).toInt())));
+            ..addAll(
+              (move['scores'] as Map).map(
+                (k, v) => MapEntry(k.toString(), (v as num).toInt()),
+              ),
+            );
         }
         if (move['pairs'] is Map) {
           _pairs
             ..clear()
-            ..addAll((move['pairs'] as Map).map(
-                (k, v) => MapEntry(k.toString(), (v as num).toInt())));
+            ..addAll(
+              (move['pairs'] as Map).map(
+                (k, v) => MapEntry(k.toString(), (v as num).toInt()),
+              ),
+            );
         }
         AudioService.playWinVoice();
         setState(() => _phase = 'over');
@@ -421,7 +436,9 @@ class _PairQuizOnlineState extends State<PairQuizOnline> {
           const SizedBox(height: 16),
           if (_answered)
             Text(
-              _isSubject ? 'جاوبت، مستنيين تخمينات الشلة' : 'خمّنت، مستنيين الباقي',
+              _isSubject
+                  ? 'جاوبت، مستنيين تخمينات الشلة'
+                  : 'خمّنت، مستنيين الباقي',
               textAlign: TextAlign.center,
               style: flatCairo(
                 fontSize: 15,
@@ -437,7 +454,8 @@ class _PairQuizOnlineState extends State<PairQuizOnline> {
                   width: double.infinity,
                   child: FunkyButton(
                     label: _options[i],
-                    accent: FlatColors.tilePastels[i % FlatColors.tilePastels.length],
+                    accent: FlatColors
+                        .tilePastels[i % FlatColors.tilePastels.length],
                     onPressed: () => _pick(i),
                   ),
                 ),
@@ -487,8 +505,9 @@ class _PairQuizOnlineState extends State<PairQuizOnline> {
             ),
           ),
           const SizedBox(height: 18),
-          for (final e in (_scores.entries.toList()
-            ..sort((a, b) => b.value.compareTo(a.value))))
+          for (final e
+              in (_scores.entries.toList()
+                ..sort((a, b) => b.value.compareTo(a.value))))
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 3),
               child: Text(
@@ -499,7 +518,9 @@ class _PairQuizOnlineState extends State<PairQuizOnline> {
           const SizedBox(height: 20),
           if (widget.isHost)
             FunkyButton(
-              label: _round >= _totalRounds ? 'النتيجة النهائية' : 'المحور الجاي',
+              label: _round >= _totalRounds
+                  ? 'النتيجة النهائية'
+                  : 'المحور الجاي',
               accent: FlatColors.tilePastels[2],
               icon: Icons.skip_next_rounded,
               onPressed: _hostNext,

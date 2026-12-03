@@ -73,13 +73,13 @@ class _LoveLetterOnlineState extends State<LoveLetterOnline> {
   }
 
   Map<String, dynamic> _ownMove(Map<String, dynamic> moveData) => {
-        for (final e in moveData.entries)
-          e.key: e.value is Map
-              ? Map<String, dynamic>.from(e.value as Map)
-              : e.value is List
-                  ? List<dynamic>.from(e.value as List)
-                  : e.value,
-      };
+    for (final e in moveData.entries)
+      e.key: e.value is Map
+          ? Map<String, dynamic>.from(e.value as Map)
+          : e.value is List
+          ? List<dynamic>.from(e.value as List)
+          : e.value,
+  };
 
   String? _socketIdOf(String name) {
     for (final p in widget.roomPlayers ?? const []) {
@@ -132,7 +132,8 @@ class _LoveLetterOnlineState extends State<LoveLetterOnline> {
         _banner = move['banner']?.toString() ?? '';
         _logLine = move['log']?.toString() ?? '';
         _tokensToWin = (move['tokensToWin'] as num?)?.toInt() ?? 4;
-        _table = (move['table'] as List?)
+        _table =
+            (move['table'] as List?)
                 ?.map((e) => Map<String, dynamic>.from(e as Map))
                 .toList() ??
             const [];
@@ -151,9 +152,8 @@ class _LoveLetterOnlineState extends State<LoveLetterOnline> {
         }
         break;
       case 'hand':
-        _myHand = (move['cards'] as List?)
-                ?.map((e) => (e as num).toInt())
-                .toList() ??
+        _myHand =
+            (move['cards'] as List?)?.map((e) => (e as num).toInt()).toList() ??
             const [];
         setState(() {});
         break;
@@ -215,7 +215,7 @@ class _LoveLetterOnlineState extends State<LoveLetterOnline> {
           'tokens': p.tokens,
           'discard': [for (final c in p.discard) c.value],
           'discardTotal': p.discardTotal,
-        }
+        },
     ];
     _emit({
       'type': 'state',
@@ -252,8 +252,11 @@ class _LoveLetterOnlineState extends State<LoveLetterOnline> {
           _peekCard = card.value;
         });
       } else {
-        _emitToPlayer(
-            peeker, {'type': 'peek', 'player': peeked, 'card': card.value});
+        _emitToPlayer(peeker, {
+          'type': 'peek',
+          'player': peeked,
+          'card': card.value,
+        });
       }
     }
   }
@@ -267,7 +270,9 @@ class _LoveLetterOnlineState extends State<LoveLetterOnline> {
         if (p.name == targetName) target = p;
       }
     }
-    final guess = guessValue == null ? null : LlCard.byValue(guessValue.toInt());
+    final guess = guessValue == null
+        ? null
+        : LlCard.byValue(guessValue.toInt());
     final ok = _engine.play(card, target: target, guess: guess);
     if (!ok) return;
     _engine.draw();
@@ -281,14 +286,12 @@ class _LoveLetterOnlineState extends State<LoveLetterOnline> {
 
   // ---- Player ----
 
-  bool get _myTurn =>
-      _phase == 'play' && _turn == (widget.playerName ?? '');
+  bool get _myTurn => _phase == 'play' && _turn == (widget.playerName ?? '');
 
   List<int> get _playable {
     if (!_myTurn || _myHand.length < 2) return const [];
     // The Countess must go whenever she is held with the King or the Prince.
-    if (_myHand.contains(7) &&
-        (_myHand.contains(6) || _myHand.contains(5))) {
+    if (_myHand.contains(7) && (_myHand.contains(6) || _myHand.contains(5))) {
       return const [7];
     }
     return List<int>.from(_myHand);
@@ -306,13 +309,13 @@ class _LoveLetterOnlineState extends State<LoveLetterOnline> {
         return [
           for (final p in _table)
             if (p['name'] != me && p['out'] != true && p['shielded'] != true)
-              p['name'].toString()
+              p['name'].toString(),
         ];
       case LlCard.prince:
         return [
           for (final p in _table)
             if (p['out'] != true && (p['name'] == me || p['shielded'] != true))
-              p['name'].toString()
+              p['name'].toString(),
         ];
       default:
         return const [];
@@ -451,8 +454,10 @@ class _LoveLetterOnlineState extends State<LoveLetterOnline> {
             children: [
               for (final p in _table)
                 Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 6,
+                  ),
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(30),
@@ -498,10 +503,10 @@ class _LoveLetterOnlineState extends State<LoveLetterOnline> {
                         : FlatColors.tilePastels[2],
                     onPressed: _myTurn && _playable.contains(v)
                         ? () => setState(() {
-                              _pickedCard = v;
-                              _pickedTarget = null;
-                              _pickedGuess = null;
-                            })
+                            _pickedCard = v;
+                            _pickedTarget = null;
+                            _pickedGuess = null;
+                          })
                         : null,
                   ),
                 ),
@@ -524,7 +529,9 @@ class _LoveLetterOnlineState extends State<LoveLetterOnline> {
                         onTap: () => setState(() => _pickedTarget = n),
                         child: Container(
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 12, vertical: 8),
+                            horizontal: 12,
+                            vertical: 8,
+                          ),
                           decoration: BoxDecoration(
                             color: _pickedTarget == n
                                 ? FunkyColors.coral
@@ -564,7 +571,9 @@ class _LoveLetterOnlineState extends State<LoveLetterOnline> {
                         onTap: () => setState(() => _pickedGuess = v),
                         child: Container(
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 10, vertical: 6),
+                            horizontal: 10,
+                            vertical: 6,
+                          ),
                           decoration: BoxDecoration(
                             color: _pickedGuess == v
                                 ? FunkyColors.coral
@@ -618,9 +627,7 @@ class _LoveLetterOnlineState extends State<LoveLetterOnline> {
         const Text('💌', style: TextStyle(fontSize: 60)),
         const SizedBox(height: 10),
         Text(
-          _roundWinner.isEmpty
-              ? 'الجولة خلصت'
-              : '$_roundWinner خد رمز الجولة',
+          _roundWinner.isEmpty ? 'الجولة خلصت' : '$_roundWinner خد رمز الجولة',
           textAlign: TextAlign.center,
           style: flatCairo(
             fontSize: 22,

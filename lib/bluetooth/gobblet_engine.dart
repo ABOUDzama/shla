@@ -14,7 +14,10 @@ class GobbletEngine implements LinkEngine {
   List<String> names = [];
   // board[r][c] = stack of piece codes, bottom first. code = player*10 + size(1..3)
   List<List<List<int>>> board = _empty();
-  List<List<int>> inventory = [[3, 3, 3], [3, 3, 3]];
+  List<List<int>> inventory = [
+    [3, 3, 3],
+    [3, 3, 3],
+  ];
   int current = 1; // 1 red, 2 blue
   int? selected; // size index 0..2 chosen from the hand
   bool over_ = false;
@@ -32,7 +35,10 @@ class GobbletEngine implements LinkEngine {
   void begin(Random rng, List<String> n, {List<int>? poolOrder}) {
     names = List.of(n);
     board = _empty();
-    inventory = [[3, 3, 3], [3, 3, 3]];
+    inventory = [
+      [3, 3, 3],
+      [3, 3, 3],
+    ];
     current = 1;
     selected = null;
     over_ = false;
@@ -40,8 +46,10 @@ class GobbletEngine implements LinkEngine {
     passedSeat = null;
   }
 
-  bool canMove(int player) => PassRule.gobbletCanMove(inventory[player - 1],
-      [for (final row in board) for (final st in row) st.isEmpty ? 0 : st.last % 10]);
+  bool canMove(int player) => PassRule.gobbletCanMove(inventory[player - 1], [
+    for (final row in board)
+      for (final st in row) st.isEmpty ? 0 : st.last % 10,
+  ]);
 
   int? top(int r, int c) => board[r][c].isEmpty ? null : board[r][c].last;
 
@@ -57,7 +65,8 @@ class GobbletEngine implements LinkEngine {
         return true;
       case 'tap':
         final r = a['r'], c = a['c'];
-        if (r is! int || c is! int || r < 0 || r > 2 || c < 0 || c > 2) return false;
+        if (r is! int || c is! int || r < 0 || r > 2 || c < 0 || c > 2)
+          return false;
         final sel = selected;
         if (sel == null) return false;
         final t = top(r, c);
@@ -91,6 +100,7 @@ class GobbletEngine implements LinkEngine {
       final t = top(r, c);
       return t == null ? null : t ~/ 10;
     }
+
     bool line(int? a, int? b, int? c) => a != null && a == b && b == c;
     for (var i = 0; i < 3; i++) {
       if (line(p(i, 0), p(i, 1), p(i, 2))) return _end(p(i, 0));
@@ -110,7 +120,9 @@ class GobbletEngine implements LinkEngine {
   @override
   Map<String, dynamic> view(int seat) => {
     'names': names,
-    'board': [for (final row in board) [for (final st in row) List<int>.of(st)]],
+    'board': [
+      for (final row in board) [for (final st in row) List<int>.of(st)],
+    ],
     'inv': inventory,
     'cur': current,
     'sel': selected,
@@ -136,10 +148,13 @@ class GobbletEngine implements LinkEngine {
     }
     final inv = v['inv'];
     if (inv is List && inv.length == 2) {
-      inventory = [for (final h in inv) () {
-        final l = asInts(h);
-        return l.length == 3 ? l : [0, 0, 0];
-      }()];
+      inventory = [
+        for (final h in inv)
+          () {
+            final l = asInts(h);
+            return l.length == 3 ? l : [0, 0, 0];
+          }(),
+      ];
     }
     current = v['cur'] == 2 ? 2 : 1;
     selected = v['sel'] is int ? v['sel'] as int : null;

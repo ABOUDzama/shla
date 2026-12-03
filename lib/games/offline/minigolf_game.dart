@@ -81,7 +81,7 @@ class _MiniGolfGameScreenState extends State<MiniGolfGameScreen>
     super.dispose();
   }
 
-    void _juiceEnd() {
+  void _juiceEnd() {
     if (_practice) {
       ArcadeJuice.win();
       return;
@@ -98,7 +98,7 @@ class _MiniGolfGameScreenState extends State<MiniGolfGameScreen>
     humanWin ? ArcadeJuice.win() : ArcadeJuice.lose();
   }
 
-void _startMatch(int humans, bool withBots) {
+  void _startMatch(int humans, bool withBots) {
     ArcadeJuice.tap();
     _roundId = ResultsService.newRoundId();
     _humans = humans;
@@ -233,10 +233,16 @@ void _startMatch(int humans, bool withBots) {
     _startTicker();
   }
 
-  TextStyle _t(double size,
-          {Color? color, FontWeight w = FontWeight.w800, double? h}) =>
-      flatCairo(fontSize: size, fontWeight: w, color: color ?? FlatColors.ink)
-          .copyWith(fontFamilyFallback: _emojiFallback, height: h);
+  TextStyle _t(
+    double size, {
+    Color? color,
+    FontWeight w = FontWeight.w800,
+    double? h,
+  }) => flatCairo(
+    fontSize: size,
+    fontWeight: w,
+    color: color ?? FlatColors.ink,
+  ).copyWith(fontFamilyFallback: _emojiFallback, height: h);
 
   @override
   Widget build(BuildContext context) {
@@ -275,8 +281,10 @@ void _startMatch(int humans, bool withBots) {
         children: [
           Text('كام لاعب؟ ⛳', style: _t(22, w: FontWeight.w900)),
           const SizedBox(height: 8),
-          Text('٣ حفر.. أقل ضربات يكسب',
-              style: _t(13, color: FlatColors.ink.withValues(alpha: 0.6))),
+          Text(
+            '٣ حفر.. أقل ضربات يكسب',
+            style: _t(13, color: FlatColors.ink.withValues(alpha: 0.6)),
+          ),
           const SizedBox(height: 20),
           for (final n in [1, 2, 3, 4])
             _bigChoice(n == 1 ? 'لاعب واحد' : '$n لاعبين', () {
@@ -315,31 +323,31 @@ void _startMatch(int humans, bool withBots) {
   }
 
   Widget _bigChoice(String label, VoidCallback onTap) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 6),
-        child: SizedBox(
-          width: 220,
-          child: FilledButton(
-              onPressed: onTap,
-              child: Text(label, style: _t(18, color: Colors.white))),
-        ),
-      );
+    padding: const EdgeInsets.symmetric(vertical: 6),
+    child: SizedBox(
+      width: 220,
+      child: FilledButton(
+        onPressed: onTap,
+        child: Text(label, style: _t(18, color: Colors.white)),
+      ),
+    ),
+  );
 
   Widget _banner() {
     final isBot = _bots.contains(_seat);
     return GestureDetector(
-      onTap: isBot
-          ? null
-          : () => setState(() => _phase = _GolfPhase.play),
+      onTap: isBot ? null : () => setState(() => _phase = _GolfPhase.play),
       child: Column(
         children: [
           const SizedBox(height: 10),
-          Text('حفرة ${_hole + 1} من ${_course.length}',
-              style: _t(15, color: FlatColors.ink.withValues(alpha: 0.6)),
-              textDirection: TextDirection.rtl),
+          Text(
+            'حفرة ${_hole + 1} من ${_course.length}',
+            style: _t(15, color: FlatColors.ink.withValues(alpha: 0.6)),
+            textDirection: TextDirection.rtl,
+          ),
           const SizedBox(height: 8),
           Container(
-            padding:
-                const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
             decoration: BoxDecoration(
               color: _colors[_seat].withValues(alpha: 0.16),
               borderRadius: BorderRadius.circular(18),
@@ -358,12 +366,15 @@ void _startMatch(int humans, bool withBots) {
               child: LayoutBuilder(
                 builder: (context, constraints) {
                   final previewScale = min(
-                      constraints.maxWidth / _h.worldWidth,
-                      constraints.maxHeight / _h.worldHeight);
+                    constraints.maxWidth / _h.worldWidth,
+                    constraints.maxHeight / _h.worldHeight,
+                  );
                   return Center(
                     child: CustomPaint(
-                      size: Size(_h.worldWidth * previewScale,
-                          _h.worldHeight * previewScale),
+                      size: Size(
+                        _h.worldWidth * previewScale,
+                        _h.worldHeight * previewScale,
+                      ),
                       painter: _GolfPainter(
                         hole: _h,
                         felt: _felt,
@@ -400,20 +411,26 @@ void _startMatch(int humans, bool withBots) {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('${_seatLabel(_seat)}: ${_h.strokes} ضربات',
-                  style: _t(15, w: FontWeight.w900, color: _colors[_seat]),
-                  textDirection: TextDirection.rtl),
-              Text('حفرة ${_hole + 1}/${_course.length}',
-                  style: _t(13, color: FlatColors.ink.withValues(alpha: 0.55)),
-                  textDirection: TextDirection.rtl),
+              Text(
+                '${_seatLabel(_seat)}: ${_h.strokes} ضربات',
+                style: _t(15, w: FontWeight.w900, color: _colors[_seat]),
+                textDirection: TextDirection.rtl,
+              ),
+              Text(
+                'حفرة ${_hole + 1}/${_course.length}',
+                style: _t(13, color: FlatColors.ink.withValues(alpha: 0.55)),
+                textDirection: TextDirection.rtl,
+              ),
             ],
           ),
         ),
         Expanded(
           child: LayoutBuilder(
             builder: (context, constraints) {
-              _scale = min(constraints.maxWidth / _h.worldWidth,
-                  constraints.maxHeight / _h.worldHeight);
+              _scale = min(
+                constraints.maxWidth / _h.worldWidth,
+                constraints.maxHeight / _h.worldHeight,
+              );
               return Center(
                 child: GestureDetector(
                   onPanStart: _onPanStart,
@@ -441,9 +458,11 @@ void _startMatch(int humans, bool withBots) {
             padding: const EdgeInsets.only(bottom: 12),
             child: TextButton(
               onPressed: () => _finishHoleForSeat(_strokeCap),
-              child: Text('استسلم من الحفرة ($_strokeCap ضربات)',
-                  style: _t(13, color: FlatColors.ink.withValues(alpha: 0.55)),
-                  textDirection: TextDirection.rtl),
+              child: Text(
+                'استسلم من الحفرة ($_strokeCap ضربات)',
+                style: _t(13, color: FlatColors.ink.withValues(alpha: 0.55)),
+                textDirection: TextDirection.rtl,
+              ),
             ),
           ),
       ],
@@ -452,23 +471,29 @@ void _startMatch(int humans, bool withBots) {
 
   Widget _over() {
     final totals = [
-      for (var s = 0; s < _seatCount; s++)
-        _strokes[s].fold(0, (a, b) => a + b),
+      for (var s = 0; s < _seatCount; s++) _strokes[s].fold(0, (a, b) => a + b),
     ];
     if (_practice) {
       return Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Text('خلصت الجولة! ⛳', style: _t(26, w: FontWeight.w900),
-                textDirection: TextDirection.rtl),
+            Text(
+              'خلصت الجولة! ⛳',
+              style: _t(26, w: FontWeight.w900),
+              textDirection: TextDirection.rtl,
+            ),
             const SizedBox(height: 8),
-            Text('لعبتها في ${totals[0]} ضربة',
-                style: _t(15, color: FlatColors.ink.withValues(alpha: 0.7)),
-                textDirection: TextDirection.rtl),
+            Text(
+              'لعبتها في ${totals[0]} ضربة',
+              style: _t(15, color: FlatColors.ink.withValues(alpha: 0.7)),
+              textDirection: TextDirection.rtl,
+            ),
             const SizedBox(height: 20),
-            _bigChoice('العب تاني 🔁',
-                () => setState(() => _phase = _GolfPhase.pickPlayers)),
+            _bigChoice(
+              'العب تاني 🔁',
+              () => setState(() => _phase = _GolfPhase.pickPlayers),
+            ),
           ],
         ),
       );
@@ -490,27 +515,46 @@ void _startMatch(int humans, bool withBots) {
               winnerSeats: humanWinners,
               playerCount: _seatCount,
               roundId: _roundId,
-              players: [for (var i = 0; i < _seatCount; i++) if (!_bots.contains(i)) PlayerNames.name(i)],
+              players: [
+                for (var i = 0; i < _seatCount; i++)
+                  if (!_bots.contains(i)) PlayerNames.name(i),
+              ],
             )
           else ...[
-            BotsWinLabel(gameTitle: 'جولف الشلة', style: _t(24, w: FontWeight.w900), roundId: _roundId, players: [for (var i = 0; i < _seatCount; i++) if (!_bots.contains(i)) PlayerNames.name(i)]),
+            BotsWinLabel(
+              gameTitle: 'جولف الشلة',
+              style: _t(24, w: FontWeight.w900),
+              roundId: _roundId,
+              players: [
+                for (var i = 0; i < _seatCount; i++)
+                  if (!_bots.contains(i)) PlayerNames.name(i),
+              ],
+            ),
             const SizedBox(height: 8),
-            Text('بوت ${winners.first + 1} خلّص في $best ضربة',
-                style: _t(13, color: FlatColors.ink.withValues(alpha: 0.6)),
-                textDirection: TextDirection.rtl),
+            Text(
+              'بوت ${winners.first + 1} خلّص في $best ضربة',
+              style: _t(13, color: FlatColors.ink.withValues(alpha: 0.6)),
+              textDirection: TextDirection.rtl,
+            ),
           ],
           const SizedBox(height: 12),
           for (var i = 0; i < _seatCount; i++)
-            Text('${_seatLabel(i)}: ${totals[i]} ضربة',
-                style: _t(15,
-                    w: FontWeight.w900,
-                    color: winners.contains(i)
-                        ? _colors[i]
-                        : FlatColors.ink.withValues(alpha: 0.55)),
-                textDirection: TextDirection.rtl),
+            Text(
+              '${_seatLabel(i)}: ${totals[i]} ضربة',
+              style: _t(
+                15,
+                w: FontWeight.w900,
+                color: winners.contains(i)
+                    ? _colors[i]
+                    : FlatColors.ink.withValues(alpha: 0.55),
+              ),
+              textDirection: TextDirection.rtl,
+            ),
           const SizedBox(height: 16),
-          _bigChoice('العبوا تاني 🔁',
-              () => setState(() => _phase = _GolfPhase.pickPlayers)),
+          _bigChoice(
+            'العبوا تاني 🔁',
+            () => setState(() => _phase = _GolfPhase.pickPlayers),
+          ),
         ],
       ),
     );
@@ -540,33 +584,41 @@ class _GolfPainter extends CustomPainter {
 
     // Felt with border.
     final rr = RRect.fromRectAndRadius(
-        Offset.zero & size, const Radius.circular(18));
+      Offset.zero & size,
+      const Radius.circular(18),
+    );
     canvas.drawRRect(rr, Paint()..color = felt);
     // Mowed stripes.
     canvas.save();
     canvas.clipRRect(rr);
     for (var i = 0; i < 8; i += 2) {
       canvas.drawRect(
-          Rect.fromLTWH(0, i * size.height / 8, size.width, size.height / 8),
-          Paint()..color = feltDark.withValues(alpha: 0.18));
+        Rect.fromLTWH(0, i * size.height / 8, size.width, size.height / 8),
+        Paint()..color = feltDark.withValues(alpha: 0.18),
+      );
     }
     canvas.restore();
     canvas.drawRRect(
-        rr,
-        Paint()
-          ..color = feltDark
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 6);
+      rr,
+      Paint()
+        ..color = feltDark
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 6,
+    );
 
     // Cup with white rim.
     final cup = Offset(hole.holePos.$1 * s, hole.holePos.$2 * s);
-    canvas.drawCircle(cup, MiniGolfHole.holeRadius * s + 2,
-        Paint()..color = Colors.white.withValues(alpha: 0.8));
+    canvas.drawCircle(
+      cup,
+      MiniGolfHole.holeRadius * s + 2,
+      Paint()..color = Colors.white.withValues(alpha: 0.8),
+    );
     canvas.drawCircle(cup, MiniGolfHole.holeRadius * s, Paint()..color = ink);
     // Flag pole + pennant.
     canvas.drawRect(
-        Rect.fromLTWH(cup.dx - 1, cup.dy - 46 * s, 2, 46 * s),
-        Paint()..color = ink);
+      Rect.fromLTWH(cup.dx - 1, cup.dy - 46 * s, 2, 46 * s),
+      Paint()..color = ink,
+    );
     final flag = Path()
       ..moveTo(cup.dx + 1, cup.dy - 46 * s)
       ..lineTo(cup.dx + 22 * s, cup.dy - 39 * s)
@@ -582,17 +634,19 @@ class _GolfPainter extends CustomPainter {
       );
       canvas.drawRRect(rect, Paint()..color = wall);
       canvas.drawRRect(
-          rect,
-          Paint()
-            ..color = ink.withValues(alpha: 0.35)
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 2);
+        rect,
+        Paint()
+          ..color = ink.withValues(alpha: 0.35)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2,
+      );
       canvas.drawRRect(
-          rect.shift(const Offset(0, -1.5)).deflate(2),
-          Paint()
-            ..color = Colors.white.withValues(alpha: 0.25)
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 1.5);
+        rect.shift(const Offset(0, -1.5)).deflate(2),
+        Paint()
+          ..color = Colors.white.withValues(alpha: 0.25)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.5,
+      );
     }
 
     // Aim arrow.
@@ -608,12 +662,18 @@ class _GolfPainter extends CustomPainter {
       canvas.drawLine(ball, ball + unit * len, p);
       // arrow head
       final head = Path()
-        ..moveTo(ball.dx + unit.dx * len + 10 * unit.dx,
-            ball.dy + unit.dy * len + 10 * unit.dy)
-        ..lineTo(ball.dx + unit.dx * (len - 8) - 6 * -unit.dy,
-            ball.dy + unit.dy * (len - 8) - 6 * unit.dx)
-        ..lineTo(ball.dx + unit.dx * (len - 8) + 6 * -unit.dy,
-            ball.dy + unit.dy * (len - 8) + 6 * unit.dx)
+        ..moveTo(
+          ball.dx + unit.dx * len + 10 * unit.dx,
+          ball.dy + unit.dy * len + 10 * unit.dy,
+        )
+        ..lineTo(
+          ball.dx + unit.dx * (len - 8) - 6 * -unit.dy,
+          ball.dy + unit.dy * (len - 8) - 6 * unit.dx,
+        )
+        ..lineTo(
+          ball.dx + unit.dx * (len - 8) + 6 * -unit.dy,
+          ball.dy + unit.dy * (len - 8) + 6 * unit.dx,
+        )
         ..close();
       canvas.drawPath(head, p..style = PaintingStyle.fill);
     }
@@ -621,10 +681,16 @@ class _GolfPainter extends CustomPainter {
     // Ball with seat-colored ring.
     if (!hole.sunk) {
       final b = Offset(hole.ballX * s, hole.ballY * s);
-      canvas.drawCircle(b, MiniGolfHole.ballRadius * s + 3,
-          Paint()..color = ballColor);
       canvas.drawCircle(
-          b, MiniGolfHole.ballRadius * s, Paint()..color = Colors.white);
+        b,
+        MiniGolfHole.ballRadius * s + 3,
+        Paint()..color = ballColor,
+      );
+      canvas.drawCircle(
+        b,
+        MiniGolfHole.ballRadius * s,
+        Paint()..color = Colors.white,
+      );
     }
   }
 

@@ -78,7 +78,10 @@ class SpyGameOnlineState extends State<SpyGameOnline> {
     s.on('game_move', _onMove);
     s.on('players_updated', _onPlayers);
     if (!_host) {
-      _askTimer = Timer.periodic(const Duration(seconds: 3), (_) => _maybeAsk());
+      _askTimer = Timer.periodic(
+        const Duration(seconds: 3),
+        (_) => _maybeAsk(),
+      );
     }
   }
 
@@ -126,8 +129,9 @@ class SpyGameOnlineState extends State<SpyGameOnline> {
   }
 
   void _dealRound() {
-    final available =
-        spyLocations.where((l) => !_used.contains(l)).toList(growable: false);
+    final available = spyLocations
+        .where((l) => !_used.contains(l))
+        .toList(growable: false);
     _location = available[_rng.nextInt(available.length)];
     _used.add(_location);
     _spySeat = _rng.nextInt(_names.length);
@@ -142,11 +146,11 @@ class SpyGameOnlineState extends State<SpyGameOnline> {
   }
 
   Map<String, dynamic> _roleFor(int seat) => {
-        'game': _gameId,
-        'round': _round,
-        'spy': seat == _spySeat,
-        if (seat != _spySeat) 'location': _location,
-      };
+    'game': _gameId,
+    'round': _round,
+    'spy': seat == _spySeat,
+    if (seat != _spySeat) 'location': _location,
+  };
 
   void _sendRole(int seat) {
     if (seat <= 0 || seat >= _roster.length || _phase == 'lobby') return;
@@ -249,12 +253,14 @@ class SpyGameOnlineState extends State<SpyGameOnline> {
         break;
       case 'role':
         if (!_host) {
-          setState(() => _role = {
-                'game': m['game'],
-                'round': m['round'],
-                'spy': m['spy'] == true,
-                if (m['location'] != null) 'location': m['location'].toString(),
-              });
+          setState(
+            () => _role = {
+              'game': m['game'],
+              'round': m['round'],
+              'spy': m['spy'] == true,
+              if (m['location'] != null) 'location': m['location'].toString(),
+            },
+          );
         }
         break;
       case 'role_request':
@@ -310,7 +316,9 @@ class SpyGameOnlineState extends State<SpyGameOnline> {
           backgroundColor: color ?? FlatColors.tilePastels[2],
           foregroundColor: FlatColors.ink,
           padding: const EdgeInsets.symmetric(vertical: 14),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(30),
+          ),
           elevation: 0,
         ),
         child: Text(label, style: _t(16), textDirection: TextDirection.rtl),
@@ -319,11 +327,11 @@ class SpyGameOnlineState extends State<SpyGameOnline> {
   }
 
   Widget _card(Widget child) => Container(
-        width: double.infinity,
-        padding: const EdgeInsets.all(20),
-        decoration: FlatDecor.card(radius: 26),
-        child: child,
-      );
+    width: double.infinity,
+    padding: const EdgeInsets.all(20),
+    decoration: FlatDecor.card(radius: 26),
+    child: child,
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -378,13 +386,18 @@ class SpyGameOnlineState extends State<SpyGameOnline> {
               textDirection: TextDirection.rtl,
             ),
             const SizedBox(height: 8),
-            Text('اللاعبين: ${_roster.length} (أقل حاجة ${widget.minPlayers})',
-                style: _t(13, w: FontWeight.w600),
-                textDirection: TextDirection.rtl),
+            Text(
+              'اللاعبين: ${_roster.length} (أقل حاجة ${widget.minPlayers})',
+              style: _t(13, w: FontWeight.w600),
+              textDirection: TextDirection.rtl,
+            ),
             const SizedBox(height: 20),
             if (_host)
-              _btn('ابدأ اللعبة', enough ? _startGame : null,
-                  key: const ValueKey('spy_start'))
+              _btn(
+                'ابدأ اللعبة',
+                enough ? _startGame : null,
+                key: const ValueKey('spy_start'),
+              )
             else
               Text('استنى الهوست يبدأ ⏳', style: _t(15)),
           ],
@@ -399,73 +412,91 @@ class SpyGameOnlineState extends State<SpyGameOnline> {
   Widget _play(Map<String, dynamic> s) {
     final names = _names0(s);
     final role = _role;
-    final ready = role != null &&
+    final ready =
+        role != null &&
         role['game'] == s['game'] &&
         role['round'] == s['round'];
     final isSpy = ready && role['spy'] == true;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text('الجولة ${(s['round'] as int) + 1} من ${s['totalRounds']}',
-            textAlign: TextAlign.center,
-            style: _t(14, color: FlatColors.ink.withValues(alpha: 0.75))),
+        Text(
+          'الجولة ${(s['round'] as int) + 1} من ${s['totalRounds']}',
+          textAlign: TextAlign.center,
+          style: _t(14, color: FlatColors.ink.withValues(alpha: 0.75)),
+        ),
         const SizedBox(height: 12),
         Expanded(
           flex: 3,
-          child: _card(Center(
-            child: !ready
-                ? Text('بيجيلك كارتك.. ⏳', style: _t(18))
-                : _peek
-                    ? Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text(isSpy ? '🕵️' : '📍',
-                              style: const TextStyle(fontSize: 52)),
-                          const SizedBox(height: 10),
-                          Text(
-                            isSpy ? 'أنت الجاسوس!' : '${role['location']}',
-                            key: const ValueKey('spy_card_text'),
-                            textAlign: TextAlign.center,
-                            style: _t(30,
-                                color: isSpy ? FlatColors.mafia : FlatColors.ink),
+          child: _card(
+            Center(
+              child: !ready
+                  ? Text('بيجيلك كارتك.. ⏳', style: _t(18))
+                  : _peek
+                  ? Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(
+                          isSpy ? '🕵️' : '📍',
+                          style: const TextStyle(fontSize: 52),
+                        ),
+                        const SizedBox(height: 10),
+                        Text(
+                          isSpy ? 'أنت الجاسوس!' : '${role['location']}',
+                          key: const ValueKey('spy_card_text'),
+                          textAlign: TextAlign.center,
+                          style: _t(
+                            30,
+                            color: isSpy ? FlatColors.mafia : FlatColors.ink,
                           ),
-                          const SizedBox(height: 6),
-                          Text(
-                            isSpy
-                                ? 'خمّن المكان من أسئلة الشلة من غير ما حد يشك فيك'
-                                : 'احفظ المكان كويس.. وفيه جاسوس بينكم ميعرفوش',
-                            textAlign: TextAlign.center,
-                            style: _t(13,
-                                color: FlatColors.ink.withValues(alpha: 0.7),
-                                w: FontWeight.w600),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          isSpy
+                              ? 'خمّن المكان من أسئلة الشلة من غير ما حد يشك فيك'
+                              : 'احفظ المكان كويس.. وفيه جاسوس بينكم ميعرفوش',
+                          textAlign: TextAlign.center,
+                          style: _t(
+                            13,
+                            color: FlatColors.ink.withValues(alpha: 0.7),
+                            w: FontWeight.w600,
                           ),
-                          const SizedBox(height: 10),
-                          TextButton(
-                            key: const ValueKey('spy_hide'),
-                            onPressed: () => setState(() => _peek = false),
-                            child: Text('خبّي الكارت', style: _t(14)),
-                          ),
-                        ],
-                      )
-                    : Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          const Text('🤐', style: TextStyle(fontSize: 52)),
-                          const SizedBox(height: 12),
-                          _btn('شوف كارتك', () {
+                        ),
+                        const SizedBox(height: 10),
+                        TextButton(
+                          key: const ValueKey('spy_hide'),
+                          onPressed: () => setState(() => _peek = false),
+                          child: Text('خبّي الكارت', style: _t(14)),
+                        ),
+                      ],
+                    )
+                  : Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Text('🤐', style: TextStyle(fontSize: 52)),
+                        const SizedBox(height: 12),
+                        _btn(
+                          'شوف كارتك',
+                          () {
                             AudioService.playClick();
                             setState(() => _peek = true);
                           },
-                              key: const ValueKey('spy_peek'),
-                              color: FlatColors.tilePastels[0]),
-                          const SizedBox(height: 8),
-                          Text('بس إنت اللي يشوف!',
-                              style: _t(13,
-                                  color: FlatColors.ink.withValues(alpha: 0.7),
-                                  w: FontWeight.w600)),
-                        ],
-                      ),
-          )),
+                          key: const ValueKey('spy_peek'),
+                          color: FlatColors.tilePastels[0],
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          'بس إنت اللي يشوف!',
+                          style: _t(
+                            13,
+                            color: FlatColors.ink.withValues(alpha: 0.7),
+                            w: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
+            ),
+          ),
         ),
         const SizedBox(height: 12),
         Text(
@@ -473,7 +504,11 @@ class SpyGameOnlineState extends State<SpyGameOnline> {
               ? 'سألوا بعض عن المكان.. ولما تتفقوا، دوس على الجاسوس!'
               : 'سألوا بعض عن المكان.. والهوست هيختار الجاسوس لما تتفقوا',
           textAlign: TextAlign.center,
-          style: _t(14, color: FlatColors.ink.withValues(alpha: 0.75), w: FontWeight.w600),
+          style: _t(
+            14,
+            color: FlatColors.ink.withValues(alpha: 0.75),
+            w: FontWeight.w600,
+          ),
           textDirection: TextDirection.rtl,
         ),
         const SizedBox(height: 8),
@@ -486,9 +521,12 @@ class SpyGameOnlineState extends State<SpyGameOnline> {
                 for (var i = 0; i < names.length; i++)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 8),
-                    child: _btn('${names[i]}', () => _accuse(i),
-                        key: ValueKey('spy_accuse_$i'),
-                        color: FlatColors.tilePastels[3]),
+                    child: _btn(
+                      '${names[i]}',
+                      () => _accuse(i),
+                      key: ValueKey('spy_accuse_$i'),
+                      color: FlatColors.tilePastels[3],
+                    ),
                   ),
               ],
             ),
@@ -505,9 +543,14 @@ class SpyGameOnlineState extends State<SpyGameOnline> {
         for (var i = 0; i < names.length; i++)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 3),
-            child: Text('${names[i]}: ${scores[i]}',
-                style: _t(16, color: FlatColors.ink.withValues(alpha: 0.8),
-                    w: FontWeight.w600)),
+            child: Text(
+              '${names[i]}: ${scores[i]}',
+              style: _t(
+                16,
+                color: FlatColors.ink.withValues(alpha: 0.8),
+                w: FontWeight.w600,
+              ),
+            ),
           ),
       ],
     );
@@ -525,23 +568,34 @@ class SpyGameOnlineState extends State<SpyGameOnline> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(caught ? 'اتمسك! 🎯' : 'هرب منكم! 🏃',
-                key: const ValueKey('spy_reveal_title'), style: _t(28)),
+            Text(
+              caught ? 'اتمسك! 🎯' : 'هرب منكم! 🏃',
+              key: const ValueKey('spy_reveal_title'),
+              style: _t(28),
+            ),
             const SizedBox(height: 12),
             Text(
               caught
                   ? '$accused كان الجاسوس فعلاً! المكان كان: ${r['location']}'
                   : 'الجاسوس الحقيقي هو $spy.. والمكان كان: ${r['location']}',
               textAlign: TextAlign.center,
-              style: _t(16, color: FlatColors.ink.withValues(alpha: 0.8), w: FontWeight.w600),
+              style: _t(
+                16,
+                color: FlatColors.ink.withValues(alpha: 0.8),
+                w: FontWeight.w600,
+              ),
               textDirection: TextDirection.rtl,
             ),
             const SizedBox(height: 16),
             _scoreList(s),
             const SizedBox(height: 20),
             if (_host)
-              _btn(last ? 'النتيجة النهائية' : 'الجولة اللي بعدها', _next,
-                  key: const ValueKey('spy_next'), color: FlatColors.tilePastels[0])
+              _btn(
+                last ? 'النتيجة النهائية' : 'الجولة اللي بعدها',
+                _next,
+                key: const ValueKey('spy_next'),
+                color: FlatColors.tilePastels[0],
+              )
             else
               Text('استنى الهوست ⏳', style: _t(14)),
           ],
@@ -577,8 +631,12 @@ class SpyGameOnlineState extends State<SpyGameOnline> {
             _scoreList(s),
             const SizedBox(height: 24),
             if (_host)
-              _btn('العب تاني', _rematch,
-                  key: const ValueKey('spy_again'), color: FlatColors.tilePastels[0]),
+              _btn(
+                'العب تاني',
+                _rematch,
+                key: const ValueKey('spy_again'),
+                color: FlatColors.tilePastels[0],
+              ),
           ],
         ),
       ),

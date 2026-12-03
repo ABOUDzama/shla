@@ -36,7 +36,8 @@ class _TabooGameState extends State<TabooGame> {
   static const int secondsPerTurn = 60;
   static const int turnsPerPlayer = 2;
 
-  int get _totalTurns => _players.isEmpty ? 0 : _players.length * turnsPerPlayer;
+  int get _totalTurns =>
+      _players.isEmpty ? 0 : _players.length * turnsPerPlayer;
 
   void _start(List<String> names) {
     setState(() {
@@ -163,8 +164,8 @@ class _TabooGameState extends State<TabooGame> {
                   sorted.isEmpty
                       ? 'مفيش نتيجة!'
                       : bestScore == 0
-                          ? 'تعادل! محدش جاب ولا نقطة 🤝'
-                          : 'أحسن واصف: $topNames',
+                      ? 'تعادل! محدش جاب ولا نقطة 🤝'
+                      : 'أحسن واصف: $topNames',
                   style: FunkyText.title(size: 26, color: FunkyColors.coral),
                 ),
                 const SizedBox(height: 24),
@@ -179,7 +180,7 @@ class _TabooGameState extends State<TabooGame> {
                 ),
                 const SizedBox(height: 24),
                 FunkyButton(
-          label: 'العب تاني 🔄',
+                  label: 'العب تاني 🔄',
                   accent: FunkyColors.coral,
                   onPressed: () => setState(() {
                     _started = false;
@@ -208,7 +209,10 @@ class _TabooGameState extends State<TabooGame> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 8,
+                    ),
                     decoration: FlatDecor.tag(),
                     child: Text(
                       'الواصف: $describer',
@@ -216,15 +220,30 @@ class _TabooGameState extends State<TabooGame> {
                     ),
                   ),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 8,
+                    ),
                     decoration: BoxDecoration(
-                      color: _secondsLeft <= 10 ? FlatColors.mafia : Colors.white,
+                      color: _secondsLeft <= 10
+                          ? FlatColors.mafia
+                          : Colors.white,
                       borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: _secondsLeft <= 10 ? FlatColors.mafia : FlatColors.border, width: 2),
+                      border: Border.all(
+                        color: _secondsLeft <= 10
+                            ? FlatColors.mafia
+                            : FlatColors.border,
+                        width: 2,
+                      ),
                     ),
                     child: Text(
                       '⏱ $_secondsLeft',
-                      style: FunkyText.title(size: 18, color: _secondsLeft <= 10 ? Colors.white : FlatColors.ink),
+                      style: FunkyText.title(
+                        size: 18,
+                        color: _secondsLeft <= 10
+                            ? Colors.white
+                            : FlatColors.ink,
+                      ),
                     ),
                   ),
                 ],
@@ -237,13 +256,16 @@ class _TabooGameState extends State<TabooGame> {
                 child: Column(
                   children: [
                     Text(
-                      card.word,
-                      style: flatCairo(
-                        fontSize: 34,
-                        fontWeight: FontWeight.w900,
-                        color: FlatColors.ink,
-                      ),
-                    ).animate(key: ValueKey(_cardIndex)).fadeIn().slideY(begin: -0.2),
+                          card.word,
+                          style: flatCairo(
+                            fontSize: 34,
+                            fontWeight: FontWeight.w900,
+                            color: FlatColors.ink,
+                          ),
+                        )
+                        .animate(key: ValueKey(_cardIndex))
+                        .fadeIn()
+                        .slideY(begin: -0.2),
                     const SizedBox(height: 16),
                     Container(
                       padding: const EdgeInsets.all(12),
@@ -256,7 +278,10 @@ class _TabooGameState extends State<TabooGame> {
                         children: [
                           Text(
                             '🙊 ممنوع تقول:',
-                            style: FunkyText.title(size: 16, color: FlatColors.tilePastels[3]),
+                            style: FunkyText.title(
+                              size: 16,
+                              color: FlatColors.tilePastels[3],
+                            ),
                           ),
                           const SizedBox(height: 8),
                           Wrap(
@@ -267,11 +292,18 @@ class _TabooGameState extends State<TabooGame> {
                                 .map(
                                   (w) => Container(
                                     padding: const EdgeInsets.symmetric(
-                                        horizontal: 12, vertical: 6),
-                                    decoration: FunkyDecor.pill(FlatColors.tilePastels[5]),
+                                      horizontal: 12,
+                                      vertical: 6,
+                                    ),
+                                    decoration: FunkyDecor.pill(
+                                      FlatColors.tilePastels[5],
+                                    ),
                                     child: Text(
                                       w,
-                                      style: FunkyText.body(size: 15, color: Colors.white),
+                                      style: FunkyText.body(
+                                        size: 15,
+                                        color: Colors.white,
+                                      ),
                                     ),
                                   ),
                                 )
@@ -288,7 +320,7 @@ class _TabooGameState extends State<TabooGame> {
                 children: [
                   Expanded(
                     child: FunkyButton(
-          label: 'تخطي ⏭️',
+                      label: 'تخطي ⏭️',
                       accent: FlatColors.tilePastels[4],
                       onPressed: _skip,
                     ),
@@ -297,7 +329,7 @@ class _TabooGameState extends State<TabooGame> {
                   Expanded(
                     flex: 2,
                     child: FunkyButton(
-          label: 'خمّنوها! +1 ✅',
+                      label: 'خمّنوها! +1 ✅',
                       accent: FlatColors.tilePastels[2],
                       onPressed: _guessed,
                     ),

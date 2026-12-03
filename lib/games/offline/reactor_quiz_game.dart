@@ -33,8 +33,9 @@ class _ReactorQuizGameState extends State<ReactorQuizGame> {
   bool _showIntro = true;
   bool _entranceFaded = false;
   _Phase _phase = _Phase.pickPlayers;
-  late final Random _random =
-      widget.randomSeed != null ? Random(widget.randomSeed!) : Random();
+  late final Random _random = widget.randomSeed != null
+      ? Random(widget.randomSeed!)
+      : Random();
   final List<Timer> _timers = [];
 
   static const List<Color> _playerColors = [
@@ -119,24 +120,31 @@ class _ReactorQuizGameState extends State<ReactorQuizGame> {
     ArcadeJuice.tick();
     for (final b in _botSeats) {
       final delay = 600 + _random.nextInt(1200);
-      _addTimer(Timer(Duration(milliseconds: delay), () {
-        if (!mounted || _phase != _Phase.playing) return;
-        if (_promptLocked) return;
-        final shouldTap = _promptTrue
-            ? _random.nextDouble() < 0.8
-            : _random.nextDouble() < 0.2;
-        if (shouldTap) _answer(b);
-      }));
+      _addTimer(
+        Timer(Duration(milliseconds: delay), () {
+          if (!mounted || _phase != _Phase.playing) return;
+          if (_promptLocked) return;
+          final shouldTap = _promptTrue
+              ? _random.nextDouble() < 0.8
+              : _random.nextDouble() < 0.2;
+          if (shouldTap) _answer(b);
+        }),
+      );
     }
     _promptTimer?.cancel();
     _promptTimer = Timer(const Duration(milliseconds: 3500), () {
       if (!mounted || _phase != _Phase.playing) return;
       if (!_promptLocked) {
-        setState(() => _message = 'محدش داس! السؤال كان ${_promptTrue ? 'صح ✅' : 'غلط ❌'}');
+        setState(
+          () => _message =
+              'محدش داس! السؤال كان ${_promptTrue ? 'صح ✅' : 'غلط ❌'}',
+        );
       }
-      _addTimer(Timer(const Duration(milliseconds: 1100), () {
-        if (mounted && _phase == _Phase.playing) _nextPrompt();
-      }));
+      _addTimer(
+        Timer(const Duration(milliseconds: 1100), () {
+          if (mounted && _phase == _Phase.playing) _nextPrompt();
+        }),
+      );
     });
   }
 
@@ -234,63 +242,70 @@ class _ReactorQuizGameState extends State<ReactorQuizGame> {
     }
   }
 
-  TextStyle _t(double size,
-          {Color? color, FontWeight w = FontWeight.w800}) =>
-      flatCairo(fontSize: size, fontWeight: w, color: color ?? FlatColors.ink)
-          .copyWith(fontFamilyFallback: const ['Noto Color Emoji']);
+  TextStyle _t(double size, {Color? color, FontWeight w = FontWeight.w800}) =>
+      flatCairo(
+        fontSize: size,
+        fontWeight: w,
+        color: color ?? FlatColors.ink,
+      ).copyWith(fontFamilyFallback: const ['Noto Color Emoji']);
 
   Widget _bigChoice(String label, VoidCallback onTap) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 6),
-        child: SizedBox(
-          width: 220,
-          child: FilledButton(
-              onPressed: onTap,
-              child: Text(label, style: _t(18, color: Colors.white))),
-        ),
-      );
+    padding: const EdgeInsets.symmetric(vertical: 6),
+    child: SizedBox(
+      width: 220,
+      child: FilledButton(
+        onPressed: onTap,
+        child: Text(label, style: _t(18, color: Colors.white)),
+      ),
+    ),
+  );
 
   Widget _buildPicker() => Center(
-        child: SingleChildScrollView(
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Text('كام لاعب؟', style: _t(26)),
-            const SizedBox(height: 20),
-            _bigChoice('لاعب واحد', () {
-              _humans = 1;
-              setState(() => _phase = _Phase.pickBots);
+    child: SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text('كام لاعب؟', style: _t(26)),
+          const SizedBox(height: 20),
+          _bigChoice('لاعب واحد', () {
+            _humans = 1;
+            setState(() => _phase = _Phase.pickBots);
+          }),
+          for (final n in [2, 3, 4])
+            _bigChoice('${_arNum(n)} لاعبين', () {
+              _humans = n;
+              if (n == 4) {
+                _startMatch(4, false);
+              } else {
+                setState(() => _phase = _Phase.pickBots);
+              }
             }),
-            for (final n in [2, 3, 4])
-              _bigChoice('${_arNum(n)} لاعبين', () {
-                _humans = n;
-                if (n == 4) {
-                  _startMatch(4, false);
-                } else {
-                  setState(() => _phase = _Phase.pickBots);
-                }
-              }),
-          ]),
-        ),
-      );
+        ],
+      ),
+    ),
+  );
 
   Widget _buildBots() => Center(
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Text('نضيف بوتات؟', style: _t(26)),
-          const SizedBox(height: 8),
-          Text(
-            _humans == 1
-                ? 'من غير بوتات هتتدرب لوحدك وتشوف أعلى عدد إجابات صح'
-                : 'البوتات بتكمّل لحد ٤ لاعبين',
-            style: _t(14, w: FontWeight.w600),
-          ),
-          const SizedBox(height: 20),
-          _bigChoice('اه 🤖', () => _startMatch(_humans, true)),
-          _bigChoice('لا', () => _startMatch(_humans, false)),
-        ]),
-      );
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text('نضيف بوتات؟', style: _t(26)),
+        const SizedBox(height: 8),
+        Text(
+          _humans == 1
+              ? 'من غير بوتات هتتدرب لوحدك وتشوف أعلى عدد إجابات صح'
+              : 'البوتات بتكمّل لحد ٤ لاعبين',
+          style: _t(14, w: FontWeight.w600),
+        ),
+        const SizedBox(height: 20),
+        _bigChoice('اه 🤖', () => _startMatch(_humans, true)),
+        _bigChoice('لا', () => _startMatch(_humans, false)),
+      ],
+    ),
+  );
 
   Widget _buildZone(int player) {
-    final isTop = _seats == 2
-        ? player == 1
-        : _seats > 2 && player < 2;
+    final isTop = _seats == 2 ? player == 1 : _seats > 2 && player < 2;
     final label = _botSeats.contains(player)
         ? 'بوت ${_arNum(player + 1)}'
         : PlayerNames.name(player);
@@ -301,16 +316,31 @@ class _ReactorQuizGameState extends State<ReactorQuizGame> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(label,
-              style: flatCairo(
-                  fontSize: 18, fontWeight: FontWeight.w800, color: onZone)),
+          Text(
+            label,
+            style: flatCairo(
+              fontSize: 18,
+              fontWeight: FontWeight.w800,
+              color: onZone,
+            ),
+          ),
           const SizedBox(height: 2),
-          Text(_arNum(_scores[player]),
-              style: flatCairo(
-                  fontSize: 40, fontWeight: FontWeight.w900, color: onZone)),
-          Text(locked ? 'داس! ✋' : 'دوس لو صح! ✅',
-              style: flatCairo(
-                  fontSize: 13, fontWeight: FontWeight.w700, color: onZone)),
+          Text(
+            _arNum(_scores[player]),
+            style: flatCairo(
+              fontSize: 40,
+              fontWeight: FontWeight.w900,
+              color: onZone,
+            ),
+          ),
+          Text(
+            locked ? 'داس! ✋' : 'دوس لو صح! ✅',
+            style: flatCairo(
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+              color: onZone,
+            ),
+          ),
         ],
       ),
     );
@@ -325,11 +355,11 @@ class _ReactorQuizGameState extends State<ReactorQuizGame> {
             color: color.withValues(alpha: locked ? 1.0 : 0.9),
             borderRadius: BorderRadius.circular(20),
             border: Border.all(
-                color: locked ? Colors.white : color, width: locked ? 4 : 2),
+              color: locked ? Colors.white : color,
+              width: locked ? 4 : 2,
+            ),
           ),
-          child: isTop
-              ? Transform.rotate(angle: pi, child: content)
-              : content,
+          child: isTop ? Transform.rotate(angle: pi, child: content) : content,
         ),
       ),
     );
@@ -343,16 +373,20 @@ class _ReactorQuizGameState extends State<ReactorQuizGame> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text('🧠',
-                style: TextStyle(fontSize: 44).copyWith(
-                    fontFamilyFallback: ['Noto Color Emoji'])),
+            Text(
+              '🧠',
+              style: TextStyle(
+                fontSize: 44,
+              ).copyWith(fontFamilyFallback: ['Noto Color Emoji']),
+            ),
             const SizedBox(height: 8),
-            Text(_promptText,
-                style: _t(34), textAlign: TextAlign.center),
+            Text(_promptText, style: _t(34), textAlign: TextAlign.center),
             const SizedBox(height: 8),
-            Text(_message,
-                style: _t(16, w: FontWeight.w700),
-                textAlign: TextAlign.center),
+            Text(
+              _message,
+              style: _t(16, w: FontWeight.w700),
+              textAlign: TextAlign.center,
+            ),
           ],
         ),
       ),
@@ -372,29 +406,33 @@ class _ReactorQuizGameState extends State<ReactorQuizGame> {
         const SizedBox(height: 6),
         Expanded(
           child: _seats == 1
-              ? Column(children: [Expanded(child: _buildCentre()), zones[0]])
+              ? Column(
+                  children: [
+                    Expanded(child: _buildCentre()),
+                    zones[0],
+                  ],
+                )
               : _seats == 2
-                  ? Column(children: [
-                      zones[1],
-                      Expanded(child: _buildCentre()),
-                      zones[0],
-                    ])
-                  : Column(
-                      children: [
-                        Expanded(child: Row(children: [zones[1], zones[0]])),
-                        Expanded(child: _buildCentre()),
-                        Expanded(
-                          child: Row(
-                            children: _seats == 4
-                                ? [zones[3], zones[2]]
-                                : [
-                                    const Expanded(child: SizedBox()),
-                                    zones[2]
-                                  ],
-                          ),
-                        ),
-                      ],
+              ? Column(
+                  children: [
+                    zones[1],
+                    Expanded(child: _buildCentre()),
+                    zones[0],
+                  ],
+                )
+              : Column(
+                  children: [
+                    Expanded(child: Row(children: [zones[1], zones[0]])),
+                    Expanded(child: _buildCentre()),
+                    Expanded(
+                      child: Row(
+                        children: _seats == 4
+                            ? [zones[3], zones[2]]
+                            : [const Expanded(child: SizedBox()), zones[2]],
+                      ),
                     ),
+                  ],
+                ),
         ),
         const SizedBox(height: 12),
       ],
@@ -410,44 +448,52 @@ class _ReactorQuizGameState extends State<ReactorQuizGame> {
   Widget _buildOver() {
     return Center(
       child: SingleChildScrollView(
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          if (_practice) ...[
-            Text('خلصت الأسئلة!', style: _t(26)),
-            const SizedBox(height: 8),
-            Text('جبت ${_arNum(_bestScore)} إجابة صح من ${_arNum(_totalPrompts)} 🧠',
-                style: _t(20)),
-          ] else if (_winners.isEmpty) ...[
-            Text('تعادل! محدش جاب نقاط', style: _t(24)),
-          ] else if (_winners.every((w) => _botSeats.contains(w))) ...[
-            BotsWinLabel(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (_practice) ...[
+              Text('خلصت الأسئلة!', style: _t(26)),
+              const SizedBox(height: 8),
+              Text(
+                'جبت ${_arNum(_bestScore)} إجابة صح من ${_arNum(_totalPrompts)} 🧠',
+                style: _t(20),
+              ),
+            ] else if (_winners.isEmpty) ...[
+              Text('تعادل! محدش جاب نقاط', style: _t(24)),
+            ] else if (_winners.every((w) => _botSeats.contains(w))) ...[
+              BotsWinLabel(
                 gameTitle: 'صح ولا غلط؟',
                 roundId: _roundId,
-                players: [for (var i = 0; i < _humans; i++) PlayerNames.name(i)],
-                style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
-          ] else ...[
-            VictoryFriends(
-              gameTitle: 'صح ولا غلط؟',
-              winnerName: _humanWinners
-                  .map((w) => PlayerNames.name(w))
-                  .join(' و '),
-              winnerSeats: _humanWinners,
-              playerCount: _seats,
-              roundId: _roundId,
-              players: [for (var i = 0; i < _humans; i++) PlayerNames.name(i)],
-            ),
-            if (_humanWinners.length < _winners.length) ...[
-              const SizedBox(height: 8),
-              Text('تعادل مع البوت! 🤖',
-                  style: _t(16, w: FontWeight.w700)),
+                players: [
+                  for (var i = 0; i < _humans; i++) PlayerNames.name(i),
+                ],
+                style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900),
+              ),
+            ] else ...[
+              VictoryFriends(
+                gameTitle: 'صح ولا غلط؟',
+                winnerName: _humanWinners
+                    .map((w) => PlayerNames.name(w))
+                    .join(' و '),
+                winnerSeats: _humanWinners,
+                playerCount: _seats,
+                roundId: _roundId,
+                players: [
+                  for (var i = 0; i < _humans; i++) PlayerNames.name(i),
+                ],
+              ),
+              if (_humanWinners.length < _winners.length) ...[
+                const SizedBox(height: 8),
+                Text('تعادل مع البوت! 🤖', style: _t(16, w: FontWeight.w700)),
+              ],
             ],
+            const SizedBox(height: 16),
+            FilledButton(
+              onPressed: () => setState(() => _phase = _Phase.pickPlayers),
+              child: Text('العب تاني', style: _t(18, color: Colors.white)),
+            ),
           ],
-          const SizedBox(height: 16),
-          FilledButton(
-            onPressed: () => setState(() => _phase = _Phase.pickPlayers),
-            child: Text('العب تاني',
-                style: _t(18, color: Colors.white)),
-          ),
-        ]),
+        ),
       ),
     );
   }

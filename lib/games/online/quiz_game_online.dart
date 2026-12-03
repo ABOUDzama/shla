@@ -396,7 +396,9 @@ class _QuizGameOnlineState extends State<QuizGameOnline> {
                           : Colors.white,
                       borderRadius: BorderRadius.circular(20),
                       border: Border.all(
-                        color: isSelected ? Colors.blueAccent : FlatColors.border,
+                        color: isSelected
+                            ? Colors.blueAccent
+                            : FlatColors.border,
                         width: 1.5,
                       ),
                     ),
@@ -707,7 +709,9 @@ class _QuizGameOnlineState extends State<QuizGameOnline> {
                     'اكشف الإجابة ✨',
                     style: flatCairo(
                       fontWeight: FontWeight.bold,
-                      color: _showAnswer ? FlatColors.border : Colors.orangeAccent,
+                      color: _showAnswer
+                          ? FlatColors.border
+                          : Colors.orangeAccent,
                     ),
                   ),
                 ),

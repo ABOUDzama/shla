@@ -37,8 +37,9 @@ class _SwishShotGameState extends State<SwishShotGame> {
   bool _showIntro = true;
   bool _entranceFaded = false;
   _Phase _phase = _Phase.pickPlayers;
-  late final Random _random =
-      widget.randomSeed != null ? Random(widget.randomSeed!) : Random();
+  late final Random _random = widget.randomSeed != null
+      ? Random(widget.randomSeed!)
+      : Random();
 
   static const List<Color> _playerColors = [
     Color(0xFFFF8A5C),
@@ -148,8 +149,8 @@ class _SwishShotGameState extends State<SwishShotGame> {
   void _botShoot() {
     const flight = 0.9;
     final vx = (_random.nextDouble() - 0.5) * 0.5;
-    final vy = (_hoopY - _ballRest.dy - 0.5 * _gravity * flight * flight) /
-            flight +
+    final vy =
+        (_hoopY - _ballRest.dy - 0.5 * _gravity * flight * flight) / flight +
         (_random.nextDouble() - 0.5) * 0.3;
     _launch(Offset(vx, vy));
   }
@@ -207,8 +208,7 @@ class _SwishShotGameState extends State<SwishShotGame> {
   void _scoreBasket() {
     _baskets[_turnSeat]++;
     ArcadeJuice.score();
-    _message =
-        '${_name(_turnSeat)} جاب سلة! 🏀 ${_arNum(_baskets[_turnSeat])}';
+    _message = '${_name(_turnSeat)} جاب سلة! 🏀 ${_arNum(_baskets[_turnSeat])}';
     _resolveShot(scored: true);
   }
 
@@ -329,58 +329,67 @@ class _SwishShotGameState extends State<SwishShotGame> {
     }
   }
 
-  TextStyle _t(double size,
-          {Color? color, FontWeight w = FontWeight.w800}) =>
-      flatCairo(fontSize: size, fontWeight: w, color: color ?? FlatColors.ink)
-          .copyWith(fontFamilyFallback: const ['Noto Color Emoji']);
+  TextStyle _t(double size, {Color? color, FontWeight w = FontWeight.w800}) =>
+      flatCairo(
+        fontSize: size,
+        fontWeight: w,
+        color: color ?? FlatColors.ink,
+      ).copyWith(fontFamilyFallback: const ['Noto Color Emoji']);
 
   Widget _bigChoice(String label, VoidCallback onTap) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 6),
-        child: SizedBox(
-          width: 220,
-          child: FilledButton(
-              onPressed: onTap,
-              child: Text(label, style: _t(18, color: Colors.white))),
-        ),
-      );
+    padding: const EdgeInsets.symmetric(vertical: 6),
+    child: SizedBox(
+      width: 220,
+      child: FilledButton(
+        onPressed: onTap,
+        child: Text(label, style: _t(18, color: Colors.white)),
+      ),
+    ),
+  );
 
   Widget _buildPicker() => Center(
-        child: SingleChildScrollView(
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Text('كام لاعب؟', style: _t(26)),
-            const SizedBox(height: 20),
-            _bigChoice('لاعب واحد', () {
-              _humans = 1;
-              setState(() => _phase = _Phase.pickBots);
+    child: SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text('كام لاعب؟', style: _t(26)),
+          const SizedBox(height: 20),
+          _bigChoice('لاعب واحد', () {
+            _humans = 1;
+            setState(() => _phase = _Phase.pickBots);
+          }),
+          for (final n in [2, 3, 4])
+            _bigChoice('${_arNum(n)} لاعبين', () {
+              _humans = n;
+              if (n == 4) {
+                _startMatch(4, false);
+              } else {
+                setState(() => _phase = _Phase.pickBots);
+              }
             }),
-            for (final n in [2, 3, 4])
-              _bigChoice('${_arNum(n)} لاعبين', () {
-                _humans = n;
-                if (n == 4) {
-                  _startMatch(4, false);
-                } else {
-                  setState(() => _phase = _Phase.pickBots);
-                }
-              }),
-          ]),
-        ),
-      );
+        ],
+      ),
+    ),
+  );
 
   Widget _buildBots() => Center(
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Text('نضيف بوتات؟', style: _t(26)),
-          const SizedBox(height: 8),
-          Text(
-            _humans == 1
-                ? 'من غير بوتات هتتدرب لوحدك على التصويب'
-                : 'البوتات بتكمّل لحد ٤ لاعبين',
-            style: _t(14, w: FontWeight.w600),
-          ),
-          const SizedBox(height: 20),
-          _bigChoice('اه 🤖', () => _startMatch(_humans, true)),
-          _bigChoice('لا', () => _startMatch(_humans, false)),
-        ]),
-      );
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text('نضيف بوتات؟', style: _t(26)),
+        const SizedBox(height: 8),
+        Text(
+          _humans == 1
+              ? 'من غير بوتات هتتدرب لوحدك على التصويب'
+              : 'البوتات بتكمّل لحد ٤ لاعبين',
+          style: _t(14, w: FontWeight.w600),
+        ),
+        const SizedBox(height: 20),
+        _bigChoice('اه 🤖', () => _startMatch(_humans, true)),
+        _bigChoice('لا', () => _startMatch(_humans, false)),
+      ],
+    ),
+  );
 
   Widget _buildArena() {
     return Column(
@@ -393,8 +402,11 @@ class _SwishShotGameState extends State<SwishShotGame> {
           textAlign: TextAlign.center,
         ),
         const SizedBox(height: 2),
-        Text(_message, style: _t(14, w: FontWeight.w700),
-            textAlign: TextAlign.center),
+        Text(
+          _message,
+          style: _t(14, w: FontWeight.w700),
+          textAlign: TextAlign.center,
+        ),
         const SizedBox(height: 6),
         Wrap(
           spacing: 6,
@@ -403,15 +415,19 @@ class _SwishShotGameState extends State<SwishShotGame> {
           children: [
             for (var i = 0; i < _seats; i++)
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
                 decoration: BoxDecoration(
                   color: _playerColors[i].withValues(alpha: 0.25),
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(color: _playerColors[i], width: 1.5),
                 ),
-                child: Text('${_name(i)}: ${_arNum(_baskets[i])} 🏀',
-                    style: _t(13)),
+                child: Text(
+                  '${_name(i)}: ${_arNum(_baskets[i])} 🏀',
+                  style: _t(13),
+                ),
               ),
           ],
         ),
@@ -441,8 +457,7 @@ class _SwishShotGameState extends State<SwishShotGame> {
                           decoration: BoxDecoration(
                             color: Colors.white,
                             borderRadius: BorderRadius.circular(8),
-                            border: Border.all(
-                                color: FlatColors.ink, width: 2),
+                            border: Border.all(color: FlatColors.ink, width: 2),
                           ),
                         ),
                       ),
@@ -456,7 +471,9 @@ class _SwishShotGameState extends State<SwishShotGame> {
                             color: const Color(0xFFFF6B35),
                             borderRadius: BorderRadius.circular(4),
                             border: Border.all(
-                                color: FlatColors.ink, width: 1.5),
+                              color: FlatColors.ink,
+                              width: 1.5,
+                            ),
                           ),
                         ),
                       ),
@@ -469,17 +486,17 @@ class _SwishShotGameState extends State<SwishShotGame> {
                           decoration: BoxDecoration(
                             border: Border(
                               left: BorderSide(
-                                  color: FlatColors.ink.withValues(
-                                      alpha: 0.45),
-                                  width: 1.5),
+                                color: FlatColors.ink.withValues(alpha: 0.45),
+                                width: 1.5,
+                              ),
                               right: BorderSide(
-                                  color: FlatColors.ink.withValues(
-                                      alpha: 0.45),
-                                  width: 1.5),
+                                color: FlatColors.ink.withValues(alpha: 0.45),
+                                width: 1.5,
+                              ),
                               bottom: BorderSide(
-                                  color: FlatColors.ink.withValues(
-                                      alpha: 0.45),
-                                  width: 1.5),
+                                color: FlatColors.ink.withValues(alpha: 0.45),
+                                width: 1.5,
+                              ),
                             ),
                           ),
                         ),
@@ -493,8 +510,9 @@ class _SwishShotGameState extends State<SwishShotGame> {
                             width: 6,
                             height: 6,
                             decoration: BoxDecoration(
-                              color: _playerColors[_turnSeat]
-                                  .withValues(alpha: 0.7),
+                              color: _playerColors[_turnSeat].withValues(
+                                alpha: 0.7,
+                              ),
                               shape: BoxShape.circle,
                             ),
                           ),
@@ -510,14 +528,17 @@ class _SwishShotGameState extends State<SwishShotGame> {
                             color: const Color(0xFFFF8A3D),
                             shape: BoxShape.circle,
                             border: Border.all(
-                                color: _playerColors[_turnSeat], width: 3),
+                              color: _playerColors[_turnSeat],
+                              width: 3,
+                            ),
                           ),
                           child: Center(
-                            child: Text('🏀',
-                                style: TextStyle(fontSize: 22).copyWith(
-                                    fontFamilyFallback: const [
-                                      'Noto Color Emoji'
-                                    ])),
+                            child: Text(
+                              '🏀',
+                              style: TextStyle(fontSize: 22).copyWith(
+                                fontFamilyFallback: const ['Noto Color Emoji'],
+                              ),
+                            ),
                           ),
                         ),
                       ),
@@ -526,9 +547,11 @@ class _SwishShotGameState extends State<SwishShotGame> {
                           left: 0,
                           right: 0,
                           bottom: 10,
-                          child: Text('اسحب الكورة لفوق وسيبها! 👆',
-                              textAlign: TextAlign.center,
-                              style: _t(14, w: FontWeight.w700)),
+                          child: Text(
+                            'اسحب الكورة لفوق وسيبها! 👆',
+                            textAlign: TextAlign.center,
+                            style: _t(14, w: FontWeight.w700),
+                          ),
                         ),
                     ],
                   ),
@@ -548,44 +571,49 @@ class _SwishShotGameState extends State<SwishShotGame> {
   Widget _buildOver() {
     return Center(
       child: SingleChildScrollView(
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          if (_practice) ...[
-            Text('خلص الوقت!', style: _t(26)),
-            const SizedBox(height: 8),
-            Text('جبت ${_arNum(_baskets[0])} سلة 🏀',
-                style: _t(20)),
-          ] else if (_winners.isEmpty) ...[
-            Text('تعادل! 🤝', style: _t(24)),
-          ] else if (_winners.every((w) => _botSeats.contains(w))) ...[
-            BotsWinLabel(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (_practice) ...[
+              Text('خلص الوقت!', style: _t(26)),
+              const SizedBox(height: 8),
+              Text('جبت ${_arNum(_baskets[0])} سلة 🏀', style: _t(20)),
+            ] else if (_winners.isEmpty) ...[
+              Text('تعادل! 🤝', style: _t(24)),
+            ] else if (_winners.every((w) => _botSeats.contains(w))) ...[
+              BotsWinLabel(
                 gameTitle: 'تصويب السلة',
                 roundId: _roundId,
-                players: [for (var i = 0; i < _humans; i++) PlayerNames.name(i)],
-                style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
-          ] else ...[
-            VictoryFriends(
-              gameTitle: 'تصويب السلة',
-              winnerName: _humanWinners
-                  .map((w) => PlayerNames.name(w))
-                  .join(' و '),
-              winnerSeats: _humanWinners,
-              playerCount: _seats,
-              roundId: _roundId,
-              players: [for (var i = 0; i < _humans; i++) PlayerNames.name(i)],
-            ),
-            if (_humanWinners.length < _winners.length) ...[
-              const SizedBox(height: 8),
-              Text('تعادل مع البوت! 🤖',
-                  style: _t(16, w: FontWeight.w700)),
+                players: [
+                  for (var i = 0; i < _humans; i++) PlayerNames.name(i),
+                ],
+                style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900),
+              ),
+            ] else ...[
+              VictoryFriends(
+                gameTitle: 'تصويب السلة',
+                winnerName: _humanWinners
+                    .map((w) => PlayerNames.name(w))
+                    .join(' و '),
+                winnerSeats: _humanWinners,
+                playerCount: _seats,
+                roundId: _roundId,
+                players: [
+                  for (var i = 0; i < _humans; i++) PlayerNames.name(i),
+                ],
+              ),
+              if (_humanWinners.length < _winners.length) ...[
+                const SizedBox(height: 8),
+                Text('تعادل مع البوت! 🤖', style: _t(16, w: FontWeight.w700)),
+              ],
             ],
+            const SizedBox(height: 16),
+            FilledButton(
+              onPressed: () => setState(() => _phase = _Phase.pickPlayers),
+              child: Text('العب تاني', style: _t(18, color: Colors.white)),
+            ),
           ],
-          const SizedBox(height: 16),
-          FilledButton(
-            onPressed: () => setState(() => _phase = _Phase.pickPlayers),
-            child: Text('العب تاني',
-                style: _t(18, color: Colors.white)),
-          ),
-        ]),
+        ),
       ),
     );
   }

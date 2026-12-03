@@ -263,8 +263,9 @@ class CoupEngine {
       return true;
     }
     // Claim actions: everyone else may challenge.
-    _openChallenge(blockFirst: a == CoupAction.assassinate ||
-        a == CoupAction.steal);
+    _openChallenge(
+      blockFirst: a == CoupAction.assassinate || a == CoupAction.steal,
+    );
     return true;
   }
 
@@ -345,7 +346,8 @@ class CoupEngine {
     if (action == CoupAction.foreignAid) {
       banner = 'حد عنده دوق يحجب المعونة؟';
     } else {
-      banner = '$targetName: عندك ${action == CoupAction.assassinate ? 'كونتيسة' : 'كابتن أو سفير'} تحجب؟';
+      banner =
+          '$targetName: عندك ${action == CoupAction.assassinate ? 'كونتيسة' : 'كابتن أو سفير'} تحجب؟';
     }
   }
 

@@ -221,7 +221,6 @@ class _TruthOrLieGameOnlineState extends State<TruthOrLieGameOnline>
             fontSize: 40,
             fontWeight: FontWeight.bold,
             color: FlatColors.ink,
-
           ),
         ),
         const SizedBox(height: 10),
@@ -382,7 +381,9 @@ class _TruthOrLieGameOnlineState extends State<TruthOrLieGameOnline>
                     style: flatCairo(
                       fontSize: 30,
                       fontWeight: FontWeight.bold,
-                      color: isTruth ? FlatColors.mintDark : FlatColors.playerRed,
+                      color: isTruth
+                          ? FlatColors.mintDark
+                          : FlatColors.playerRed,
                     ),
                   ),
                 ).animate().scale(duration: 500.ms, curve: Curves.elasticOut),

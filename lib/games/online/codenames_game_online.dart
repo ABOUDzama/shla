@@ -260,7 +260,9 @@ class CodenamesGameOnlineState extends State<CodenamesGameOnline> {
     final e = _engine;
     if (e == null) return;
     final snap = {...e.publicState(), 'names': _names, 'game': _gameId};
-    debugPrint('CN publish rev=${snap['rev']} connected=${SocketService().socket.connected}');
+    debugPrint(
+      'CN publish rev=${snap['rev']} connected=${SocketService().socket.connected}',
+    );
     SocketService().sendGameMove(widget.roomCode, snap);
     setState(() {
       _state = snap;
@@ -460,7 +462,12 @@ class CodenamesGameOnlineState extends State<CodenamesGameOnline> {
     height: height,
   );
 
-  Widget _bigButton(String label, VoidCallback? onTap, {Color? color, Key? key}) {
+  Widget _bigButton(
+    String label,
+    VoidCallback? onTap, {
+    Color? color,
+    Key? key,
+  }) {
     return SizedBox(
       width: double.infinity,
       child: ElevatedButton(
@@ -470,11 +477,16 @@ class CodenamesGameOnlineState extends State<CodenamesGameOnline> {
           backgroundColor: color ?? FlatColors.mintDark,
           foregroundColor: Colors.white,
           padding: const EdgeInsets.symmetric(vertical: 14),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(30),
+          ),
           elevation: 0,
         ),
-        child: Text(label, style: _t(16, color: Colors.white),
-            textDirection: TextDirection.rtl),
+        child: Text(
+          label,
+          style: _t(16, color: Colors.white),
+          textDirection: TextDirection.rtl,
+        ),
       ),
     );
   }
@@ -497,8 +509,12 @@ class CodenamesGameOnlineState extends State<CodenamesGameOnline> {
             width: sel ? 2.5 : 1.5,
           ),
         ),
-        child: Text(_name(p), textAlign: TextAlign.center,
-            style: _t(13), textDirection: TextDirection.rtl),
+        child: Text(
+          _name(p),
+          textAlign: TextAlign.center,
+          style: _t(13),
+          textDirection: TextDirection.rtl,
+        ),
       ),
     );
   }
@@ -509,7 +525,11 @@ class CodenamesGameOnlineState extends State<CodenamesGameOnline> {
       padding: const EdgeInsets.all(16),
       child: Column(
         children: [
-          Text('الفرق والقادة 🕵️', style: _t(20), textDirection: TextDirection.rtl),
+          Text(
+            'الفرق والقادة 🕵️',
+            style: _t(20),
+            textDirection: TextDirection.rtl,
+          ),
           const SizedBox(height: 6),
           Text(
             _host
@@ -528,19 +548,26 @@ class CodenamesGameOnlineState extends State<CodenamesGameOnline> {
                       return Expanded(
                         child: Column(
                           children: [
-                            Text('${_teamEmojis[t]} فريق ${_teamNames[t]}',
-                                style: _t(15, color: _teamColors[t]),
-                                textDirection: TextDirection.rtl),
+                            Text(
+                              '${_teamEmojis[t]} فريق ${_teamNames[t]}',
+                              style: _t(15, color: _teamColors[t]),
+                              textDirection: TextDirection.rtl,
+                            ),
                             const SizedBox(height: 6),
                             Expanded(
-                              child: _box(t, _teamColors[t].withValues(alpha: 0.12),
-                                  'القائد 🕵️', [_chip(_spies[t])], null),
+                              child: _box(
+                                t,
+                                _teamColors[t].withValues(alpha: 0.12),
+                                'القائد 🕵️',
+                                [_chip(_spies[t])],
+                                null,
+                              ),
                             ),
                             const SizedBox(height: 8),
                             Expanded(
-                              child: _box(t, Colors.white, 'اللعيبة',
-                                  [for (final p in _teams[t]) _chip(p)],
-                                  () => _tapRegularBox(t)),
+                              child: _box(t, Colors.white, 'اللعيبة', [
+                                for (final p in _teams[t]) _chip(p),
+                              ], () => _tapRegularBox(t)),
                             ),
                           ],
                         ),
@@ -562,8 +589,13 @@ class CodenamesGameOnlineState extends State<CodenamesGameOnline> {
     );
   }
 
-  Widget _box(int t, Color fill, String title, List<Widget> kids,
-      VoidCallback? onTap) {
+  Widget _box(
+    int t,
+    Color fill,
+    String title,
+    List<Widget> kids,
+    VoidCallback? onTap,
+  ) {
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -577,8 +609,11 @@ class CodenamesGameOnlineState extends State<CodenamesGameOnline> {
         ),
         child: Column(
           children: [
-            Text(title, style: _t(12, color: _teamColors[t]),
-                textDirection: TextDirection.rtl),
+            Text(
+              title,
+              style: _t(12, color: _teamColors[t]),
+              textDirection: TextDirection.rtl,
+            ),
             const SizedBox(height: 4),
             Expanded(child: ListView(children: kids)),
           ],
@@ -604,7 +639,9 @@ class CodenamesGameOnlineState extends State<CodenamesGameOnline> {
     final words = (s['words'] as List).cast<String>();
     final revealed = Map<String, dynamic>.from(s['revealed'] as Map);
     final over = s['phase'] == 'over';
-    final key = over && s['key'] is List ? (s['key'] as List).cast<int>() : _key;
+    final key = over && s['key'] is List
+        ? (s['key'] as List).cast<int>()
+        : _key;
     return GridView.builder(
       physics: const NeverScrollableScrollPhysics(),
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
@@ -625,12 +662,14 @@ class CodenamesGameOnlineState extends State<CodenamesGameOnline> {
         final fill = kind == null
             ? Colors.white
             : solid
-                ? _kindColor(kind)
-                : _kindColor(kind).withValues(alpha: 0.45);
+            ? _kindColor(kind)
+            : _kindColor(kind).withValues(alpha: 0.45);
         final dark = kind != null && solid && kind != 2;
         return GestureDetector(
           key: ValueKey('cn_card_$i'),
-          onTap: canGuess && !isRev ? () => _intent({'kind': 'guess', 'index': i}) : null,
+          onTap: canGuess && !isRev
+              ? () => _intent({'kind': 'guess', 'index': i})
+              : null,
           child: Container(
             decoration: BoxDecoration(
               color: fill,
@@ -645,9 +684,11 @@ class CodenamesGameOnlineState extends State<CodenamesGameOnline> {
                 fit: BoxFit.scaleDown,
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 3),
-                  child: Text(words[i],
-                      style: _t(13, color: dark ? Colors.white : FlatColors.ink),
-                      textDirection: TextDirection.rtl),
+                  child: Text(
+                    words[i],
+                    style: _t(13, color: dark ? Colors.white : FlatColors.ink),
+                    textDirection: TextDirection.rtl,
+                  ),
                 ),
               ),
             ),
@@ -693,12 +734,12 @@ class CodenamesGameOnlineState extends State<CodenamesGameOnline> {
     final myTeam = spies[0] == seat
         ? 0
         : spies[1] == seat
-            ? 1
-            : teams[0].contains(seat)
-                ? 0
-                : teams[1].contains(seat)
-                    ? 1
-                    : -1;
+        ? 1
+        : teams[0].contains(seat)
+        ? 0
+        : teams[1].contains(seat)
+        ? 1
+        : -1;
     // A spymaster without the key must not give a blind clue.
     final spyOnTurn = phase == 'clue' && spies[team] == seat && _key != null;
     final guesserOnTurn = phase == 'guessing' && teams[team].contains(seat);
@@ -723,10 +764,17 @@ class CodenamesGameOnlineState extends State<CodenamesGameOnline> {
             Expanded(child: _board(s, canGuess: false)),
             const SizedBox(height: 10),
             if (_host)
-              _bigButton('العبوا تاني 🔄', _rematch, key: const ValueKey('cn_again'))
+              _bigButton(
+                'العبوا تاني 🔄',
+                _rematch,
+                key: const ValueKey('cn_again'),
+              )
             else
-              Text('الهوست هيبدأ جولة جديدة ⏳', style: _t(14),
-                  textDirection: TextDirection.rtl),
+              Text(
+                'الهوست هيبدأ جولة جديدة ⏳',
+                style: _t(14),
+                textDirection: TextDirection.rtl,
+              ),
           ],
         ),
       );
@@ -752,19 +800,23 @@ class CodenamesGameOnlineState extends State<CodenamesGameOnline> {
               borderRadius: BorderRadius.circular(14),
               border: Border.all(color: FlatColors.ink, width: 2),
             ),
-            child: Text(banner,
-                key: const ValueKey('cn_banner'),
-                textAlign: TextAlign.center,
-                style: _t(14, color: Colors.white, height: 1.4),
-                textDirection: TextDirection.rtl),
+            child: Text(
+              banner,
+              key: const ValueKey('cn_banner'),
+              textAlign: TextAlign.center,
+              style: _t(14, color: Colors.white, height: 1.4),
+              textDirection: TextDirection.rtl,
+            ),
           ),
           const SizedBox(height: 6),
           Text(
             myTeam < 0
                 ? '👀 متفرج'
                 : imSpy
-                    ? (_key == null ? '🕵️ أنت القائد.. بنجيب المفتاح ⏳' : '🕵️ أنت القائد 🤫')
-                    : '🎯 أنت لاعب في الفريق ${_teamNames[myTeam]}',
+                ? (_key == null
+                      ? '🕵️ أنت القائد.. بنجيب المفتاح ⏳'
+                      : '🕵️ أنت القائد 🤫')
+                : '🎯 أنت لاعب في الفريق ${_teamNames[myTeam]}',
             key: const ValueKey('cn_role'),
             style: _t(12.5),
             textDirection: TextDirection.rtl,
@@ -779,8 +831,12 @@ class CodenamesGameOnlineState extends State<CodenamesGameOnline> {
           const SizedBox(height: 6),
           if (spyOnTurn) _clueForm(),
           if (guesserOnTurn)
-            _bigButton('كفاية، سلّم الدور ✋', () => _intent({'kind': 'end_turn'}),
-                color: FlatColors.ink, key: const ValueKey('cn_end_turn')),
+            _bigButton(
+              'كفاية، سلّم الدور ✋',
+              () => _intent({'kind': 'end_turn'}),
+              color: FlatColors.ink,
+              key: const ValueKey('cn_end_turn'),
+            ),
         ],
       ),
     );

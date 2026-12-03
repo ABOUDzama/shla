@@ -457,7 +457,6 @@ class _WordChainGameState extends State<WordChainGame> {
     return FlatColors.mafia;
   }
 
-
   @override
   Widget build(BuildContext context) {
     if (_showIntro) {
@@ -512,13 +511,19 @@ class _WordChainGameState extends State<WordChainGame> {
                 Text(
                   'اشرح الكلمة لزميلك بدون ما تقول الكلمة نفسها!\nأكتر كلمة في الدقيقة = الفايز!',
                   textAlign: TextAlign.center,
-                  style: flatCairo(fontSize: 15, color: FlatColors.ink.withValues(alpha: 0.75)),
+                  style: flatCairo(
+                    fontSize: 15,
+                    color: FlatColors.ink.withValues(alpha: 0.75),
+                  ),
                 ),
                 const SizedBox(height: 24),
                 // Category Picker
                 Text(
                   'اختار الفئة:',
-                  style: flatCairo(color: FlatColors.ink.withValues(alpha: 0.75), fontSize: 16),
+                  style: flatCairo(
+                    color: FlatColors.ink.withValues(alpha: 0.75),
+                    fontSize: 16,
+                  ),
                 ),
                 const SizedBox(height: 12),
                 Wrap(
@@ -558,7 +563,9 @@ class _WordChainGameState extends State<WordChainGame> {
                         child: Text(
                           cat,
                           style: flatCairo(
-                            color: selected ? FlatColors.ink : FlatColors.ink.withValues(alpha: 0.75),
+                            color: selected
+                                ? FlatColors.ink
+                                : FlatColors.ink.withValues(alpha: 0.75),
                             fontWeight: FontWeight.bold,
                             fontSize: 14,
                           ),
@@ -642,12 +649,9 @@ class _WordChainGameState extends State<WordChainGame> {
 
     if (_gameOver) {
       final sorted = List<Map<String, dynamic>>.from(_players)
-        ..sort(
-          (a, b) => (b['score'] as int).compareTo(a['score'] as int),
-        );
+        ..sort((a, b) => (b['score'] as int).compareTo(a['score'] as int));
       final topScore = sorted.isNotEmpty ? sorted.first['score'] as int : 0;
-      final tied =
-          sorted.where((p) => p['score'] as int == topScore).toList();
+      final tied = sorted.where((p) => p['score'] as int == topScore).toList();
       final isDraw = tied.length > 1;
       return OfflineGameScaffold(
         title: '⏱️ سلسلة الكلمات',
@@ -706,10 +710,7 @@ class _WordChainGameState extends State<WordChainGame> {
                   icon: const Icon(Icons.refresh_rounded),
                   label: Text(
                     'العب تاني',
-                    style: flatCairo(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: flatCairo(fontSize: 18, fontWeight: FontWeight.bold),
                   ),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: FlatColors.mintDark,
@@ -753,7 +754,9 @@ class _WordChainGameState extends State<WordChainGame> {
                         Text(
                           p['name'],
                           style: flatCairo(
-                            color: active ? FlatColors.ink : FlatColors.ink.withValues(alpha: 0.7),
+                            color: active
+                                ? FlatColors.ink
+                                : FlatColors.ink.withValues(alpha: 0.7),
                             fontWeight: active
                                 ? FontWeight.w900
                                 : FontWeight.normal,
@@ -825,7 +828,8 @@ class _WordChainGameState extends State<WordChainGame> {
                             fontWeight: FontWeight.w900,
                           ),
                         ),
-                        style: ElevatedButton.styleFrom(elevation: 0, 
+                        style: ElevatedButton.styleFrom(
+                          elevation: 0,
                           backgroundColor: FlatColors.mintDark,
                           foregroundColor: Colors.white,
                           padding: const EdgeInsets.symmetric(
@@ -904,7 +908,6 @@ class _WordChainGameState extends State<WordChainGame> {
                               decoration: BoxDecoration(
                                 color: Colors.white,
                                 borderRadius: BorderRadius.circular(30),
-                                
                               ),
                               child: Text(
                                 _shuffledWords.isNotEmpty
@@ -1025,7 +1028,9 @@ class _WordChainGameState extends State<WordChainGame> {
                                     Text(
                                       'عرّفها',
                                       style: flatCairo(
-                                        color: FlatColors.ink.withValues(alpha: 0.7),
+                                        color: FlatColors.ink.withValues(
+                                          alpha: 0.7,
+                                        ),
                                       ),
                                     ),
                                   ],
@@ -1047,7 +1052,9 @@ class _WordChainGameState extends State<WordChainGame> {
                                     Text(
                                       'تجاوز',
                                       style: flatCairo(
-                                        color: FlatColors.ink.withValues(alpha: 0.7),
+                                        color: FlatColors.ink.withValues(
+                                          alpha: 0.7,
+                                        ),
                                       ),
                                     ),
                                   ],
@@ -1062,7 +1069,9 @@ class _WordChainGameState extends State<WordChainGame> {
                       if (_answeredWords.isNotEmpty) ...[
                         Text(
                           'الكلمات:',
-                          style: flatCairo(color: FlatColors.ink.withValues(alpha: 0.75)),
+                          style: flatCairo(
+                            color: FlatColors.ink.withValues(alpha: 0.75),
+                          ),
                         ),
                         const SizedBox(height: 8),
                         SizedBox(
@@ -1095,7 +1104,8 @@ class _WordChainGameState extends State<WordChainGame> {
                               fontSize: 16,
                             ),
                           ),
-                          style: ElevatedButton.styleFrom(elevation: 0, 
+                          style: ElevatedButton.styleFrom(
+                            elevation: 0,
                             backgroundColor: FlatColors.mintDark,
                             foregroundColor: Colors.white,
                             padding: const EdgeInsets.symmetric(
@@ -1118,7 +1128,8 @@ class _WordChainGameState extends State<WordChainGame> {
                               fontSize: 16,
                             ),
                           ),
-                          style: ElevatedButton.styleFrom(elevation: 0, 
+                          style: ElevatedButton.styleFrom(
+                            elevation: 0,
                             backgroundColor: FlatColors.mintDark,
                             foregroundColor: Colors.white,
                             padding: const EdgeInsets.symmetric(
@@ -1141,5 +1152,3 @@ class _WordChainGameState extends State<WordChainGame> {
     );
   }
 }
-
-

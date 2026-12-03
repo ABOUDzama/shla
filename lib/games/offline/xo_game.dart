@@ -65,9 +65,7 @@ class _TicTacToeGameState extends State<TicTacToeGame> {
     if (winner != null || isDraw) return;
     final move = (data is Map && data['moveData'] != null)
         ? Map<String, dynamic>.from(data['moveData'])
-        : (data is Map
-              ? Map<String, dynamic>.from(data)
-              : <String, dynamic>{});
+        : (data is Map ? Map<String, dynamic>.from(data) : <String, dynamic>{});
     final raw = move['index'];
     final index = raw is int ? raw : int.tryParse(raw?.toString() ?? '');
     if (index == null || index < 0 || index > 8) return;
@@ -130,7 +128,11 @@ class _TicTacToeGameState extends State<TicTacToeGame> {
           final winnerIndex = winner == 'X' ? 0 : 1;
           if (winnerIndex < scoreService.players.length) {
             scoreService.addScore(scoreService.players[winnerIndex].name, 10);
-            ResultsService.instance.recordWin(game: 'إكس أو', winner: scoreService.players[winnerIndex].name, players: scoreService.players.map((p) => p.name).toList());
+            ResultsService.instance.recordWin(
+              game: 'إكس أو',
+              winner: scoreService.players[winnerIndex].name,
+              players: scoreService.players.map((p) => p.name).toList(),
+            );
           }
         }
         return;
@@ -278,8 +280,8 @@ class _TicTacToeGameState extends State<TicTacToeGame> {
                           physics: const NeverScrollableScrollPhysics(),
                           gridDelegate:
                               const SliverGridDelegateWithFixedCrossAxisCount(
-                            crossAxisCount: 3,
-                          ),
+                                crossAxisCount: 3,
+                              ),
                           itemCount: 9,
                           itemBuilder: (context, index) {
                             final value = board[index];
@@ -301,8 +303,8 @@ class _TicTacToeGameState extends State<TicTacToeGame> {
                                                 : _oColor,
                                           ),
                                         ).animate().fadeIn().scale(
-                                            begin: const Offset(0.5, 0.5),
-                                          ),
+                                          begin: const Offset(0.5, 0.5),
+                                        ),
                                 ),
                               ),
                             );
@@ -326,7 +328,9 @@ class _TicTacToeGameState extends State<TicTacToeGame> {
                   onTap: _resetGame,
                   child: Container(
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 36, vertical: 14),
+                      horizontal: 36,
+                      vertical: 14,
+                    ),
                     decoration: FlatDecor.button(_xColor, radius: 18),
                     child: Text(
                       'العبوا تاني 🎯',
@@ -417,9 +421,6 @@ class WinLinePainter extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) => true;
 }
 
-
-
-
 /// Flat grid: soft ink rounded lines on the white card.
 class FlatGridPainter extends CustomPainter {
   const FlatGridPainter();
@@ -433,10 +434,8 @@ class FlatGridPainter extends CustomPainter {
     final w = size.width;
     final h = size.height;
     for (var i = 1; i < 3; i++) {
-      canvas.drawLine(
-          Offset(w * i / 3, 8), Offset(w * i / 3, h - 8), paint);
-      canvas.drawLine(
-          Offset(8, h * i / 3), Offset(w - 8, h * i / 3), paint);
+      canvas.drawLine(Offset(w * i / 3, 8), Offset(w * i / 3, h - 8), paint);
+      canvas.drawLine(Offset(8, h * i / 3), Offset(w - 8, h * i / 3), paint);
     }
   }
 
@@ -456,8 +455,9 @@ class FlatWinLinePainter extends CustomPainter {
       ..strokeWidth = 10
       ..strokeCap = StrokeCap.round;
     Offset center(int i) => Offset(
-        (i % 3) * size.width / 3 + size.width / 6,
-        (i ~/ 3) * size.height / 3 + size.height / 6);
+      (i % 3) * size.width / 3 + size.width / 6,
+      (i ~/ 3) * size.height / 3 + size.height / 6,
+    );
     canvas.drawLine(center(line.first), center(line.last), paint);
   }
 

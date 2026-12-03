@@ -68,13 +68,13 @@ class _BlocadeOnlineState extends State<BlocadeOnline> {
   }
 
   Map<String, dynamic> _ownMove(Map<String, dynamic> moveData) => {
-        for (final e in moveData.entries)
-          e.key: e.value is Map
-              ? Map<String, dynamic>.from(e.value as Map)
-              : e.value is List
-                  ? List<dynamic>.from(e.value as List)
-                  : e.value,
-      };
+    for (final e in moveData.entries)
+      e.key: e.value is Map
+          ? Map<String, dynamic>.from(e.value as Map)
+          : e.value is List
+          ? List<dynamic>.from(e.value as List)
+          : e.value,
+  };
 
   String? _hostSocketId() {
     for (final p in widget.roomPlayers ?? const []) {
@@ -104,33 +104,54 @@ class _BlocadeOnlineState extends State<BlocadeOnline> {
 
     switch (move['type']) {
       case 'state':
-        _names = (move['names'] as List?)?.map((e) => e.toString()).toList() ??
+        _names =
+            (move['names'] as List?)?.map((e) => e.toString()).toList() ??
             const [];
-        _pawns = (move['pawns'] as List?)
-                ?.map((e) => Cell(((e as List)[0] as num).toInt(),
-                    (e[1] as num).toInt()))
+        _pawns =
+            (move['pawns'] as List?)
+                ?.map(
+                  (e) => Cell(
+                    ((e as List)[0] as num).toInt(),
+                    (e[1] as num).toInt(),
+                  ),
+                )
                 .toList() ??
             const [];
-        _wallsLeft = (move['wallsLeft'] as List?)
+        _wallsLeft =
+            (move['wallsLeft'] as List?)
                 ?.map((e) => (e as num).toInt())
                 .toList() ??
             const [];
-        _hWalls = (move['h'] as List?)
-                ?.map((e) => Cell(((e as List)[0] as num).toInt(),
-                    (e[1] as num).toInt()))
+        _hWalls =
+            (move['h'] as List?)
+                ?.map(
+                  (e) => Cell(
+                    ((e as List)[0] as num).toInt(),
+                    (e[1] as num).toInt(),
+                  ),
+                )
                 .toList() ??
             const [];
-        _vWalls = (move['v'] as List?)
-                ?.map((e) => Cell(((e as List)[0] as num).toInt(),
-                    (e[1] as num).toInt()))
+        _vWalls =
+            (move['v'] as List?)
+                ?.map(
+                  (e) => Cell(
+                    ((e as List)[0] as num).toInt(),
+                    (e[1] as num).toInt(),
+                  ),
+                )
                 .toList() ??
             const [];
-        _placed = (move['walls'] as List?)
-                ?.map((e) => Wall(
+        _placed =
+            (move['walls'] as List?)
+                ?.map(
+                  (e) => Wall(
                     ((e as List)[0] as num).toInt(),
                     (e[1] as num).toInt(),
                     (e[2] as num).toInt() == 1,
-                    (e[3] as num?)?.toInt() ?? -1))
+                    (e[3] as num?)?.toInt() ?? -1,
+                  ),
+                )
                 .toList() ??
             const [];
         _current = (move['current'] as num?)?.toInt() ?? 0;
@@ -197,17 +218,17 @@ class _BlocadeOnlineState extends State<BlocadeOnline> {
       'type': 'state',
       'names': List<String>.from(_names),
       'pawns': [
-        for (final p in g.pawns) [p.r, p.c]
+        for (final p in g.pawns) [p.r, p.c],
       ],
       'wallsLeft': List<int>.from(g.wallsLeft),
       'h': [
-        for (final w in g.hWalls) [(w ~/ 8), (w % 8)]
+        for (final w in g.hWalls) [(w ~/ 8), (w % 8)],
       ],
       'v': [
-        for (final w in g.vWalls) [(w ~/ 8), (w % 8)]
+        for (final w in g.vWalls) [(w ~/ 8), (w % 8)],
       ],
       'walls': [
-        for (final w in g.placed) [w.r, w.c, w.horizontal ? 1 : 0, w.owner]
+        for (final w in g.placed) [w.r, w.c, w.horizontal ? 1 : 0, w.owner],
       ],
       'current': g.current,
       'winner': g.winner ?? -1,
@@ -220,8 +241,7 @@ class _BlocadeOnlineState extends State<BlocadeOnline> {
     if (g == null || g.winner != null) return;
     final ok = g.move(g.current, Cell(r, c));
     if (!ok) return;
-    _hostPublish(
-        note: g.winner != null ? '${_names[g.winner!]} وصل! 🏁' : '');
+    _hostPublish(note: g.winner != null ? '${_names[g.winner!]} وصل! 🏁' : '');
   }
 
   void _hostWall(int r, int c, bool horizontal) {
@@ -259,14 +279,8 @@ class _BlocadeOnlineState extends State<BlocadeOnline> {
   List<Cell> _guestLegal() {
     const size = 9;
     final me = _pawns[_seat];
-    const dirs = [
-      Cell(-1, 0),
-      Cell(1, 0),
-      Cell(0, -1),
-      Cell(0, 1)
-    ];
-    bool inside(Cell p) =>
-        p.r >= 0 && p.c >= 0 && p.r < size && p.c < size;
+    const dirs = [Cell(-1, 0), Cell(1, 0), Cell(0, -1), Cell(0, 1)];
+    bool inside(Cell p) => p.r >= 0 && p.c >= 0 && p.r < size && p.c < size;
     bool occupied(Cell p) => _pawns.any((q) => q == p);
     final out = <Cell>[];
     for (final d in dirs) {
@@ -305,7 +319,12 @@ class _BlocadeOnlineState extends State<BlocadeOnline> {
       if (widget.isHost) {
         _hostWall(r, c, _horizontal);
       } else {
-        _emitToHost({'type': 'wall', 'r': r, 'c': c, 'horizontal': _horizontal});
+        _emitToHost({
+          'type': 'wall',
+          'r': r,
+          'c': c,
+          'horizontal': _horizontal,
+        });
       }
       return;
     }
@@ -424,36 +443,39 @@ class _BlocadeOnlineState extends State<BlocadeOnline> {
         const SizedBox(height: 8),
         Expanded(
           child: Center(
-            child: LayoutBuilder(builder: (context, c) {
-              final side =
-                  c.maxWidth < c.maxHeight ? c.maxWidth : c.maxHeight;
-              return SizedBox(
-                width: side,
-                height: side,
-                child: GestureDetector(
-                  onTapUp: (d) {
-                    const n = 9;
-                    final cell = side / n;
-                    final col = (d.localPosition.dx / cell).floor();
-                    final row = (d.localPosition.dy / cell).floor();
-                    if (row < 0 || col < 0 || row >= n || col >= n) return;
-                    _tapCell(row, col);
-                  },
-                  child: CustomPaint(
-                    painter: BlocadeBoardPainter(
-                      playerCount: _names.length >= 4 ? 4 : 2,
-                      sideOf: _sideOf,
-                      pawns: _pawns,
-                      placed: _placed,
-                      current: _current,
-                      colorOf: _color,
-                      legal: _myTurn && !_wallMode ? _legal : const <Cell>[],
+            child: LayoutBuilder(
+              builder: (context, c) {
+                final side = c.maxWidth < c.maxHeight
+                    ? c.maxWidth
+                    : c.maxHeight;
+                return SizedBox(
+                  width: side,
+                  height: side,
+                  child: GestureDetector(
+                    onTapUp: (d) {
+                      const n = 9;
+                      final cell = side / n;
+                      final col = (d.localPosition.dx / cell).floor();
+                      final row = (d.localPosition.dy / cell).floor();
+                      if (row < 0 || col < 0 || row >= n || col >= n) return;
+                      _tapCell(row, col);
+                    },
+                    child: CustomPaint(
+                      painter: BlocadeBoardPainter(
+                        playerCount: _names.length >= 4 ? 4 : 2,
+                        sideOf: _sideOf,
+                        pawns: _pawns,
+                        placed: _placed,
+                        current: _current,
+                        colorOf: _color,
+                        legal: _myTurn && !_wallMode ? _legal : const <Cell>[],
+                      ),
+                      size: Size.square(side),
                     ),
-                    size: Size.square(side),
                   ),
-                ),
-              );
-            }),
+                );
+              },
+            ),
           ),
         ),
         const SizedBox(height: 8),
@@ -494,9 +516,7 @@ class _BlocadeOnlineState extends State<BlocadeOnline> {
   }
 
   Widget _buildOver() {
-    final name = _winner >= 0 && _winner < _names.length
-        ? _names[_winner]
-        : '';
+    final name = _winner >= 0 && _winner < _names.length ? _names[_winner] : '';
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [

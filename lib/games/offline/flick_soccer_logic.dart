@@ -26,8 +26,8 @@ class FlickGoal {
 
 class FlickSoccerMatch {
   FlickSoccerMatch({required this.seats, Random? random})
-      : assert(seats >= 1 && seats <= 4),
-        _random = random ?? Random() {
+    : assert(seats >= 1 && seats <= 4),
+      _random = random ?? Random() {
     _setup();
   }
 
@@ -55,7 +55,8 @@ class FlickSoccerMatch {
   int flicksUsed = 0;
   int? winnerSeat;
   bool practiceOver = false;
-  bool _turnPending = false; // a flick happened; pass the turn when motion stops
+  bool _turnPending =
+      false; // a flick happened; pass the turn when motion stops
   int practiceGoals = 0;
 
   bool get practice => seats == 1;
@@ -99,12 +100,21 @@ class FlickSoccerMatch {
       [75, 22], // top-right (3P seat 2 lives here, see spots3)
     ];
     final spots3 = <List<double>>[
-      [50, 78], [25, 22], [75, 22],
+      [50, 78],
+      [25, 22],
+      [75, 22],
     ];
     final spots4 = <List<double>>[
-      [50, 78], [78, 50], [50, 22], [22, 50],
+      [50, 78],
+      [78, 50],
+      [50, 22],
+      [22, 50],
     ];
-    final use = seats == 4 ? spots4 : seats == 3 ? spots3 : spots;
+    final use = seats == 4
+        ? spots4
+        : seats == 3
+        ? spots3
+        : spots;
     discs.clear();
     for (var i = 0; i < seats; i++) {
       discs.add(FlickBody(use[i][0], use[i][1], discR));
@@ -170,7 +180,10 @@ class FlickSoccerMatch {
 
   void _wall(FlickBody b) {
     // The ball may cross the line only through a goal mouth; discs never.
-    var openTop = false, openBottom = false, openLeft = false, openRight = false;
+    var openTop = false,
+        openBottom = false,
+        openLeft = false,
+        openRight = false;
     if (identical(b, ball)) {
       for (final g in goals) {
         if (g.ny != 0 && (b.x - g.cx).abs() < g.halfWidth) {

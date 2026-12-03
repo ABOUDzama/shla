@@ -53,8 +53,7 @@ class RhythmScore {
   const RhythmScore(this.points, this.maxPoints, this.errorsMs);
 
   /// 0..100 percentage of the max.
-  int get accuracy =>
-      maxPoints == 0 ? 0 : ((points / maxPoints) * 100).round();
+  int get accuracy => maxPoints == 0 ? 0 : ((points / maxPoints) * 100).round();
 
   bool get passed => accuracy >= 50;
 }
@@ -63,7 +62,8 @@ class RhythmScore {
 /// adds a clap (cap 8) and tightens the tempo.
 class RhythmGenerator {
   final Random _random;
-  RhythmGenerator({int? seed}) : _random = seed != null ? Random(seed) : Random();
+  RhythmGenerator({int? seed})
+    : _random = seed != null ? Random(seed) : Random();
 
   static const int maxClaps = 8;
 
@@ -134,5 +134,9 @@ RhythmScore scoreAttempt(RhythmPattern pattern, List<int> attemptOnsetsMs) {
   // Extra onsets beyond the pattern claps are sloppy: -1 each, floor at 0.
   final extra = actual.length - expected.length;
   if (extra > 0) points = max(0, points - extra);
-  return RhythmScore(points, expected.length * RhythmScoring.perfectPts, errors);
+  return RhythmScore(
+    points,
+    expected.length * RhythmScoring.perfectPts,
+    errors,
+  );
 }

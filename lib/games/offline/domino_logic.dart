@@ -167,8 +167,9 @@ class DominoEngine {
   /// True when nobody can move and the stock is empty.
   bool get isBlocked =>
       stock.isEmpty &&
-      [for (var seat = 1; seat <= players; seat++) hasPlay(seat)]
-          .every((can) => !can);
+      [
+        for (var seat = 1; seat <= players; seat++) hasPlay(seat),
+      ].every((can) => !can);
 
   void pass() {
     if (winner != null) return;
@@ -202,7 +203,10 @@ class DominoEngine {
     }
     final team = t0 < t1 ? 0 : 1;
     // The seat on the winning team with the fewest pips takes the round.
-    final seats = [for (var s = 1; s <= 4; s++) if (teamOf(s) == team) s];
+    final seats = [
+      for (var s = 1; s <= 4; s++)
+        if (teamOf(s) == team) s,
+    ];
     seats.sort((a, b) => pipsIn(a).compareTo(pipsIn(b)));
     winner = seats.first;
   }

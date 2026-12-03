@@ -37,8 +37,9 @@ class _LavaEscapeGameState extends State<LavaEscapeGame> {
   bool _showIntro = true;
   bool _entranceFaded = false;
   _Phase _phase = _Phase.pickPlayers;
-  late final Random _random =
-      widget.randomSeed != null ? Random(widget.randomSeed!) : Random();
+  late final Random _random = widget.randomSeed != null
+      ? Random(widget.randomSeed!)
+      : Random();
 
   static const List<Color> _playerColors = [
     Color(0xFFFF8A5C),
@@ -108,7 +109,7 @@ class _LavaEscapeGameState extends State<LavaEscapeGame> {
       ..addAll([for (var i = humans; i < _seats && withBots; i++) i]);
     setState(() {
       _platforms = [
-        for (var i = 0; i < 4; i++) [0.85, 0.65, 0.45, 0.25, 0.08]
+        for (var i = 0; i < 4; i++) [0.85, 0.65, 0.45, 0.25, 0.08],
       ];
       _onPlatform = List<int>.filled(4, 0);
       _spawnIn = List<double>.filled(4, 1.2);
@@ -205,8 +206,10 @@ class _LavaEscapeGameState extends State<LavaEscapeGame> {
     } else {
       // No platform in reach: slip down toward the lava.
       ArcadeJuice.fail();
-      _platforms[player][_onPlatform[player]] =
-          (_playerY(player) + 0.06).clamp(0.0, 1.0);
+      _platforms[player][_onPlatform[player]] = (_playerY(player) + 0.06).clamp(
+        0.0,
+        1.0,
+      );
     }
   }
 
@@ -266,58 +269,67 @@ class _LavaEscapeGameState extends State<LavaEscapeGame> {
     }
   }
 
-  TextStyle _t(double size,
-          {Color? color, FontWeight w = FontWeight.w800}) =>
-      flatCairo(fontSize: size, fontWeight: w, color: color ?? FlatColors.ink)
-          .copyWith(fontFamilyFallback: const ['Noto Color Emoji']);
+  TextStyle _t(double size, {Color? color, FontWeight w = FontWeight.w800}) =>
+      flatCairo(
+        fontSize: size,
+        fontWeight: w,
+        color: color ?? FlatColors.ink,
+      ).copyWith(fontFamilyFallback: const ['Noto Color Emoji']);
 
   Widget _bigChoice(String label, VoidCallback onTap) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 6),
-        child: SizedBox(
-          width: 220,
-          child: FilledButton(
-              onPressed: onTap,
-              child: Text(label, style: _t(18, color: Colors.white))),
-        ),
-      );
+    padding: const EdgeInsets.symmetric(vertical: 6),
+    child: SizedBox(
+      width: 220,
+      child: FilledButton(
+        onPressed: onTap,
+        child: Text(label, style: _t(18, color: Colors.white)),
+      ),
+    ),
+  );
 
   Widget _buildPicker() => Center(
-        child: SingleChildScrollView(
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Text('كام لاعب؟', style: _t(26)),
-            const SizedBox(height: 20),
-            _bigChoice('لاعب واحد', () {
-              _humans = 1;
-              setState(() => _phase = _Phase.pickBots);
+    child: SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text('كام لاعب؟', style: _t(26)),
+          const SizedBox(height: 20),
+          _bigChoice('لاعب واحد', () {
+            _humans = 1;
+            setState(() => _phase = _Phase.pickBots);
+          }),
+          for (final n in [2, 3, 4])
+            _bigChoice('${_arNum(n)} لاعبين', () {
+              _humans = n;
+              if (n == 4) {
+                _startMatch(4, false);
+              } else {
+                setState(() => _phase = _Phase.pickBots);
+              }
             }),
-            for (final n in [2, 3, 4])
-              _bigChoice('${_arNum(n)} لاعبين', () {
-                _humans = n;
-                if (n == 4) {
-                  _startMatch(4, false);
-                } else {
-                  setState(() => _phase = _Phase.pickBots);
-                }
-              }),
-          ]),
-        ),
-      );
+        ],
+      ),
+    ),
+  );
 
   Widget _buildBots() => Center(
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Text('نضيف بوتات؟', style: _t(26)),
-          const SizedBox(height: 8),
-          Text(
-            _humans == 1
-                ? 'من غير بوتات هتتدرب لوحدك وتشوف هتطلع قد إيه'
-                : 'البوتات بتكمّل لحد ٤ لاعبين',
-            style: _t(14, w: FontWeight.w600),
-          ),
-          const SizedBox(height: 20),
-          _bigChoice('اه 🤖', () => _startMatch(_humans, true)),
-          _bigChoice('لا', () => _startMatch(_humans, false)),
-        ]),
-      );
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text('نضيف بوتات؟', style: _t(26)),
+        const SizedBox(height: 8),
+        Text(
+          _humans == 1
+              ? 'من غير بوتات هتتدرب لوحدك وتشوف هتطلع قد إيه'
+              : 'البوتات بتكمّل لحد ٤ لاعبين',
+          style: _t(14, w: FontWeight.w600),
+        ),
+        const SizedBox(height: 20),
+        _bigChoice('اه 🤖', () => _startMatch(_humans, true)),
+        _bigChoice('لا', () => _startMatch(_humans, false)),
+      ],
+    ),
+  );
 
   Widget _buildLane(int player) {
     final color = _playerColors[player];
@@ -353,11 +365,12 @@ class _LavaEscapeGameState extends State<LavaEscapeGame> {
                     child: Container(
                       color: const Color(0xFFE5484D),
                       child: Center(
-                        child: Text('🌋',
-                            style: TextStyle(fontSize: 22).copyWith(
-                                fontFamilyFallback: const [
-                                  'Noto Color Emoji'
-                                ])),
+                        child: Text(
+                          '🌋',
+                          style: TextStyle(fontSize: 22).copyWith(
+                            fontFamilyFallback: const ['Noto Color Emoji'],
+                          ),
+                        ),
                       ),
                     ),
                   ),
@@ -373,7 +386,9 @@ class _LavaEscapeGameState extends State<LavaEscapeGame> {
                             color: Colors.white,
                             borderRadius: BorderRadius.circular(5),
                             border: Border.all(
-                                color: FlatColors.ink, width: 1.5),
+                              color: FlatColors.ink,
+                              width: 1.5,
+                            ),
                           ),
                         ),
                       ),
@@ -381,11 +396,12 @@ class _LavaEscapeGameState extends State<LavaEscapeGame> {
                     Positioned(
                       left: w / 2 - 15,
                       top: y * h - 34,
-                      child: Text('🧍',
-                          style: TextStyle(fontSize: 30).copyWith(
-                              fontFamilyFallback: const [
-                                'Noto Color Emoji'
-                              ])),
+                      child: Text(
+                        '🧍',
+                        style: TextStyle(fontSize: 30).copyWith(
+                          fontFamilyFallback: const ['Noto Color Emoji'],
+                        ),
+                      ),
                     )
                   else
                     Positioned(
@@ -393,11 +409,12 @@ class _LavaEscapeGameState extends State<LavaEscapeGame> {
                       right: 0,
                       top: 8,
                       child: Center(
-                        child: Text('💥',
-                            style: TextStyle(fontSize: 24).copyWith(
-                                fontFamilyFallback: const [
-                                  'Noto Color Emoji'
-                                ])),
+                        child: Text(
+                          '💥',
+                          style: TextStyle(fontSize: 24).copyWith(
+                            fontFamilyFallback: const ['Noto Color Emoji'],
+                          ),
+                        ),
                       ),
                     ),
                   Positioned(
@@ -407,7 +424,9 @@ class _LavaEscapeGameState extends State<LavaEscapeGame> {
                     child: Center(
                       child: Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 6, vertical: 2),
+                          horizontal: 6,
+                          vertical: 2,
+                        ),
                         decoration: BoxDecoration(
                           color: color,
                           borderRadius: BorderRadius.circular(999),
@@ -439,11 +458,16 @@ class _LavaEscapeGameState extends State<LavaEscapeGame> {
           textAlign: TextAlign.center,
         ),
         const SizedBox(height: 2),
-        Text('باقي ${_arNum(_secondsLeft)} ثانية',
-            style: _t(16, w: FontWeight.w700)),
+        Text(
+          'باقي ${_arNum(_secondsLeft)} ثانية',
+          style: _t(16, w: FontWeight.w700),
+        ),
         const SizedBox(height: 2),
-        Text(_message, style: _t(14, w: FontWeight.w700),
-            textAlign: TextAlign.center),
+        Text(
+          _message,
+          style: _t(14, w: FontWeight.w700),
+          textAlign: TextAlign.center,
+        ),
         const SizedBox(height: 6),
         Expanded(
           child: Row(
@@ -461,44 +485,52 @@ class _LavaEscapeGameState extends State<LavaEscapeGame> {
   Widget _buildOver() {
     return Center(
       child: SingleChildScrollView(
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          if (_practice) ...[
-            Text('خلص الوقت!', style: _t(26)),
-            const SizedBox(height: 8),
-            Text('طلعت ${_height[0].toStringAsFixed(1)} متر 🌋',
-                style: _t(20)),
-          ] else if (_winners.isEmpty) ...[
-            Text('تعادل! الكل وقع في الحمم 🤝', style: _t(24)),
-          ] else if (_winners.every((w) => _botSeats.contains(w))) ...[
-            BotsWinLabel(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (_practice) ...[
+              Text('خلص الوقت!', style: _t(26)),
+              const SizedBox(height: 8),
+              Text(
+                'طلعت ${_height[0].toStringAsFixed(1)} متر 🌋',
+                style: _t(20),
+              ),
+            ] else if (_winners.isEmpty) ...[
+              Text('تعادل! الكل وقع في الحمم 🤝', style: _t(24)),
+            ] else if (_winners.every((w) => _botSeats.contains(w))) ...[
+              BotsWinLabel(
                 gameTitle: 'اهرب من الحمم',
                 roundId: _roundId,
-                players: [for (var i = 0; i < _humans; i++) PlayerNames.name(i)],
-                style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
-          ] else ...[
-            VictoryFriends(
-              gameTitle: 'اهرب من الحمم',
-              winnerName: _humanWinners
-                  .map((w) => PlayerNames.name(w))
-                  .join(' و '),
-              winnerSeats: _humanWinners,
-              playerCount: _seats,
-              roundId: _roundId,
-              players: [for (var i = 0; i < _humans; i++) PlayerNames.name(i)],
-            ),
-            if (_humanWinners.length < _winners.length) ...[
-              const SizedBox(height: 8),
-              Text('تعادل مع البوت! 🤖',
-                  style: _t(16, w: FontWeight.w700)),
+                players: [
+                  for (var i = 0; i < _humans; i++) PlayerNames.name(i),
+                ],
+                style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900),
+              ),
+            ] else ...[
+              VictoryFriends(
+                gameTitle: 'اهرب من الحمم',
+                winnerName: _humanWinners
+                    .map((w) => PlayerNames.name(w))
+                    .join(' و '),
+                winnerSeats: _humanWinners,
+                playerCount: _seats,
+                roundId: _roundId,
+                players: [
+                  for (var i = 0; i < _humans; i++) PlayerNames.name(i),
+                ],
+              ),
+              if (_humanWinners.length < _winners.length) ...[
+                const SizedBox(height: 8),
+                Text('تعادل مع البوت! 🤖', style: _t(16, w: FontWeight.w700)),
+              ],
             ],
+            const SizedBox(height: 16),
+            FilledButton(
+              onPressed: () => setState(() => _phase = _Phase.pickPlayers),
+              child: Text('العب تاني', style: _t(18, color: Colors.white)),
+            ),
           ],
-          const SizedBox(height: 16),
-          FilledButton(
-            onPressed: () => setState(() => _phase = _Phase.pickPlayers),
-            child: Text('العب تاني',
-                style: _t(18, color: Colors.white)),
-          ),
-        ]),
+        ),
       ),
     );
   }

@@ -134,12 +134,14 @@ class BackgammonEngine {
     if (barOf(player) > 0) {
       final entry = player == 1 ? 24 - die : die - 1;
       if (entry >= 0 && entry < points && _canLand(entry, player)) {
-        out.add(BgMove(
-          from: -1,
-          to: entry,
-          die: die,
-          hit: player == 1 ? board[entry] == -1 : board[entry] == 1,
-        ));
+        out.add(
+          BgMove(
+            from: -1,
+            to: entry,
+            die: die,
+            hit: player == 1 ? board[entry] == -1 : board[entry] == 1,
+          ),
+        );
       }
       return out;
     }
@@ -151,12 +153,14 @@ class BackgammonEngine {
       final to = i + dir * die;
       if (to >= 0 && to < points) {
         if (!_canLand(to, player)) continue;
-        out.add(BgMove(
-          from: i,
-          to: to,
-          die: die,
-          hit: player == 1 ? board[to] == -1 : board[to] == 1,
-        ));
+        out.add(
+          BgMove(
+            from: i,
+            to: to,
+            die: die,
+            hit: player == 1 ? board[to] == -1 : board[to] == 1,
+          ),
+        );
       } else {
         // Bearing off.
         if (!allHome(player)) continue;
@@ -205,11 +209,13 @@ class BackgammonEngine {
   bool apply(BgMove move) {
     if (winner != null) return false;
     final options = legalMoves(turn);
-    final ok = options.any((m) =>
-        m.from == move.from &&
-        m.to == move.to &&
-        m.bearOff == move.bearOff &&
-        m.die == move.die);
+    final ok = options.any(
+      (m) =>
+          m.from == move.from &&
+          m.to == move.to &&
+          m.bearOff == move.bearOff &&
+          m.die == move.die,
+    );
     if (!ok) return false;
 
     if (move.from == -1) {

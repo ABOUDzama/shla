@@ -45,8 +45,9 @@ class _SnowballFightGameState extends State<SnowballFightGame> {
   bool _showIntro = true;
   bool _entranceFaded = false;
   _Phase _phase = _Phase.pickPlayers;
-  late final Random _random =
-      widget.randomSeed != null ? Random(widget.randomSeed!) : Random();
+  late final Random _random = widget.randomSeed != null
+      ? Random(widget.randomSeed!)
+      : Random();
 
   static const List<Color> _playerColors = [
     Color(0xFFFF8A5C),
@@ -165,7 +166,9 @@ class _SnowballFightGameState extends State<SnowballFightGame> {
       _botWanderIn[b] -= dt;
       if (_botWanderIn[b] <= 0) {
         _targets[b] = Offset(
-            0.1 + _random.nextDouble() * 0.8, 0.1 + _random.nextDouble() * 0.8);
+          0.1 + _random.nextDouble() * 0.8,
+          0.1 + _random.nextDouble() * 0.8,
+        );
         _botWanderIn[b] = 1.0 + _random.nextDouble() * 1.5;
       }
       if (_throwCooldown[b] <= 0 && _windUpLeft[b] <= 0) {
@@ -187,7 +190,9 @@ class _SnowballFightGameState extends State<SnowballFightGame> {
           final speed = (_slowLeft[i] > 0 ? 0.15 : 0.38) * dt;
           _pos[i] = _pos[i] + d / dist * min(speed, dist);
           _pos[i] = Offset(
-              _pos[i].dx.clamp(0.06, 0.94), _pos[i].dy.clamp(0.06, 0.94));
+            _pos[i].dx.clamp(0.06, 0.94),
+            _pos[i].dy.clamp(0.06, 0.94),
+          );
         }
       }
     }
@@ -202,18 +207,13 @@ class _SnowballFightGameState extends State<SnowballFightGame> {
           _scores[b.owner]++;
           _bestScore = max(_bestScore, _scores[b.owner]);
           _slowLeft[i] = _slowSeconds;
-          _message =
-              '${_name(b.owner)} صاب ${_name(i)} بكورة تلج! ❄️ +١';
+          _message = '${_name(b.owner)} صاب ${_name(i)} بكورة تلج! ❄️ +١';
           ArcadeJuice.hit();
           hit = true;
           break;
         }
       }
-      if (hit ||
-          b.pos.dx < 0 ||
-          b.pos.dx > 1 ||
-          b.pos.dy < 0 ||
-          b.pos.dy > 1) {
+      if (hit || b.pos.dx < 0 || b.pos.dx > 1 || b.pos.dy < 0 || b.pos.dy > 1) {
         spent.add(b);
       }
     }
@@ -272,9 +272,9 @@ class _SnowballFightGameState extends State<SnowballFightGame> {
   }
 
   Offset _toNorm(Offset local) => Offset(
-        (local.dx / _arenaSize.width).clamp(0.0, 1.0),
-        (local.dy / _arenaSize.height).clamp(0.0, 1.0),
-      );
+    (local.dx / _arenaSize.width).clamp(0.0, 1.0),
+    (local.dy / _arenaSize.height).clamp(0.0, 1.0),
+  );
 
   void _onPanStart(DragStartDetails d) {
     if (_phase != _Phase.playing || !_running) return;
@@ -304,58 +304,67 @@ class _SnowballFightGameState extends State<SnowballFightGame> {
     _dragPlayer = -1;
   }
 
-  TextStyle _t(double size,
-          {Color? color, FontWeight w = FontWeight.w800}) =>
-      flatCairo(fontSize: size, fontWeight: w, color: color ?? FlatColors.ink)
-          .copyWith(fontFamilyFallback: const ['Noto Color Emoji']);
+  TextStyle _t(double size, {Color? color, FontWeight w = FontWeight.w800}) =>
+      flatCairo(
+        fontSize: size,
+        fontWeight: w,
+        color: color ?? FlatColors.ink,
+      ).copyWith(fontFamilyFallback: const ['Noto Color Emoji']);
 
   Widget _bigChoice(String label, VoidCallback onTap) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 6),
-        child: SizedBox(
-          width: 220,
-          child: FilledButton(
-              onPressed: onTap,
-              child: Text(label, style: _t(18, color: Colors.white))),
-        ),
-      );
+    padding: const EdgeInsets.symmetric(vertical: 6),
+    child: SizedBox(
+      width: 220,
+      child: FilledButton(
+        onPressed: onTap,
+        child: Text(label, style: _t(18, color: Colors.white)),
+      ),
+    ),
+  );
 
   Widget _buildPicker() => Center(
-        child: SingleChildScrollView(
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Text('كام لاعب؟', style: _t(26)),
-            const SizedBox(height: 20),
-            _bigChoice('لاعب واحد', () {
-              _humans = 1;
-              setState(() => _phase = _Phase.pickBots);
+    child: SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text('كام لاعب؟', style: _t(26)),
+          const SizedBox(height: 20),
+          _bigChoice('لاعب واحد', () {
+            _humans = 1;
+            setState(() => _phase = _Phase.pickBots);
+          }),
+          for (final n in [2, 3, 4])
+            _bigChoice('${_arNum(n)} لاعبين', () {
+              _humans = n;
+              if (n == 4) {
+                _startMatch(4, false);
+              } else {
+                setState(() => _phase = _Phase.pickBots);
+              }
             }),
-            for (final n in [2, 3, 4])
-              _bigChoice('${_arNum(n)} لاعبين', () {
-                _humans = n;
-                if (n == 4) {
-                  _startMatch(4, false);
-                } else {
-                  setState(() => _phase = _Phase.pickBots);
-                }
-              }),
-          ]),
-        ),
-      );
+        ],
+      ),
+    ),
+  );
 
   Widget _buildBots() => Center(
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Text('نضيف بوتات؟', style: _t(26)),
-          const SizedBox(height: 8),
-          Text(
-            _humans == 1
-                ? 'من غير بوتات هتتدرب لوحدك ضد ٣ بوتات بيتحركوا'
-                : 'البوتات بتكمّل لحد ٤ لاعبين',
-            style: _t(14, w: FontWeight.w600),
-          ),
-          const SizedBox(height: 20),
-          _bigChoice('اه 🤖', () => _startMatch(_humans, true)),
-          _bigChoice('لا', () => _startMatch(_humans, false)),
-        ]),
-      );
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text('نضيف بوتات؟', style: _t(26)),
+        const SizedBox(height: 8),
+        Text(
+          _humans == 1
+              ? 'من غير بوتات هتتدرب لوحدك ضد ٣ بوتات بيتحركوا'
+              : 'البوتات بتكمّل لحد ٤ لاعبين',
+          style: _t(14, w: FontWeight.w600),
+        ),
+        const SizedBox(height: 20),
+        _bigChoice('اه 🤖', () => _startMatch(_humans, true)),
+        _bigChoice('لا', () => _startMatch(_humans, false)),
+      ],
+    ),
+  );
 
   Alignment _cornerAlignment(int player) {
     if (_seats == 1) return Alignment.topRight;
@@ -383,34 +392,40 @@ class _SnowballFightGameState extends State<SnowballFightGame> {
               : () => setState(() => _startThrow(player)),
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 120),
-            padding:
-                const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             decoration: BoxDecoration(
               color: color.withValues(
-                  alpha: winding ? 1 : (cooling ? 0.45 : 0.85)),
+                alpha: winding ? 1 : (cooling ? 0.45 : 0.85),
+              ),
               borderRadius: BorderRadius.circular(14),
               border: Border.all(
-                  color: winding
-                      ? const Color(0xFFFFC53D)
-                      : FlatColors.ink,
-                  width: winding ? 3 : 1.5),
+                color: winding ? const Color(0xFFFFC53D) : FlatColors.ink,
+                width: winding ? 3 : 1.5,
+              ),
             ),
-            child: Column(mainAxisSize: MainAxisSize.min, children: [
-              Text(_name(player),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  _name(player),
                   style: flatCairo(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w800,
-                      color: onColor)),
-              Text(
-                winding
-                    ? 'جهّز..! ❄️'
-                    : 'ارمِ! ❄️ ${_arNum(_scores[player])}',
-                style: flatCairo(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w800,
+                    color: onColor,
+                  ),
+                ),
+                Text(
+                  winding
+                      ? 'جهّز..! ❄️'
+                      : 'ارمِ! ❄️ ${_arNum(_scores[player])}',
+                  style: flatCairo(
                     fontSize: 14,
                     fontWeight: FontWeight.w900,
-                    color: onColor),
-              ),
-            ]),
+                    color: onColor,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -428,11 +443,16 @@ class _SnowballFightGameState extends State<SnowballFightGame> {
           textAlign: TextAlign.center,
         ),
         const SizedBox(height: 2),
-        Text('باقي ${_arNum(_secondsLeft)} ثانية',
-            style: _t(16, w: FontWeight.w700)),
+        Text(
+          'باقي ${_arNum(_secondsLeft)} ثانية',
+          style: _t(16, w: FontWeight.w700),
+        ),
         const SizedBox(height: 2),
-        Text(_message, style: _t(14, w: FontWeight.w700),
-            textAlign: TextAlign.center),
+        Text(
+          _message,
+          style: _t(14, w: FontWeight.w700),
+          textAlign: TextAlign.center,
+        ),
         const SizedBox(height: 6),
         Expanded(
           child: LayoutBuilder(
@@ -452,11 +472,12 @@ class _SnowballFightGameState extends State<SnowballFightGame> {
                         Positioned(
                           left: b.pos.dx * _arenaSize.width - 14,
                           top: b.pos.dy * _arenaSize.height - 14,
-                          child: Text('❄️',
-                              style: TextStyle(fontSize: 26).copyWith(
-                                  fontFamilyFallback: const [
-                                    'Noto Color Emoji'
-                                  ])),
+                          child: Text(
+                            '❄️',
+                            style: TextStyle(fontSize: 26).copyWith(
+                              fontFamilyFallback: const ['Noto Color Emoji'],
+                            ),
+                          ),
                         ),
                       for (var i = 0; i < _seats; i++)
                         Positioned(
@@ -467,21 +488,24 @@ class _SnowballFightGameState extends State<SnowballFightGame> {
                             height: 48,
                             decoration: BoxDecoration(
                               color: _playerColors[i].withValues(
-                                  alpha: _slowLeft[i] > 0 ? 0.55 : 1),
+                                alpha: _slowLeft[i] > 0 ? 0.55 : 1,
+                              ),
                               shape: BoxShape.circle,
                               border: Border.all(
-                                  color: _windUpLeft[i] > 0
-                                      ? const Color(0xFFFFC53D)
-                                      : FlatColors.ink,
-                                  width: _windUpLeft[i] > 0 ? 4 : 2),
+                                color: _windUpLeft[i] > 0
+                                    ? const Color(0xFFFFC53D)
+                                    : FlatColors.ink,
+                                width: _windUpLeft[i] > 0 ? 4 : 2,
+                              ),
                             ),
                             child: Center(
                               child: Text(
                                 _slowLeft[i] > 0 ? '🥶' : '❄️',
-                                style: const TextStyle(fontSize: 26)
-                                    .copyWith(fontFamilyFallback: const [
-                                  'Noto Color Emoji'
-                                ]),
+                                style: const TextStyle(fontSize: 26).copyWith(
+                                  fontFamilyFallback: const [
+                                    'Noto Color Emoji',
+                                  ],
+                                ),
                               ),
                             ),
                           ),
@@ -505,44 +529,49 @@ class _SnowballFightGameState extends State<SnowballFightGame> {
   Widget _buildOver() {
     return Center(
       child: SingleChildScrollView(
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          if (_practice) ...[
-            Text('خلص الوقت!', style: _t(26)),
-            const SizedBox(height: 8),
-            Text('صبت ${_arNum(_scores[0])} كورة تلج ❄️',
-                style: _t(20)),
-          ] else if (_winners.isEmpty) ...[
-            Text('تعادل! محدش صاب حد 🤝', style: _t(24)),
-          ] else if (_winners.every((w) => _botSeats.contains(w))) ...[
-            BotsWinLabel(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (_practice) ...[
+              Text('خلص الوقت!', style: _t(26)),
+              const SizedBox(height: 8),
+              Text('صبت ${_arNum(_scores[0])} كورة تلج ❄️', style: _t(20)),
+            ] else if (_winners.isEmpty) ...[
+              Text('تعادل! محدش صاب حد 🤝', style: _t(24)),
+            ] else if (_winners.every((w) => _botSeats.contains(w))) ...[
+              BotsWinLabel(
                 gameTitle: 'حرب كرات التلج',
                 roundId: _roundId,
-                players: [for (var i = 0; i < _humans; i++) PlayerNames.name(i)],
-                style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
-          ] else ...[
-            VictoryFriends(
-              gameTitle: 'حرب كرات التلج',
-              winnerName: _humanWinners
-                  .map((w) => PlayerNames.name(w))
-                  .join(' و '),
-              winnerSeats: _humanWinners,
-              playerCount: _seats,
-              roundId: _roundId,
-              players: [for (var i = 0; i < _humans; i++) PlayerNames.name(i)],
-            ),
-            if (_humanWinners.length < _winners.length) ...[
-              const SizedBox(height: 8),
-              Text('تعادل مع البوت! 🤖',
-                  style: _t(16, w: FontWeight.w700)),
+                players: [
+                  for (var i = 0; i < _humans; i++) PlayerNames.name(i),
+                ],
+                style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900),
+              ),
+            ] else ...[
+              VictoryFriends(
+                gameTitle: 'حرب كرات التلج',
+                winnerName: _humanWinners
+                    .map((w) => PlayerNames.name(w))
+                    .join(' و '),
+                winnerSeats: _humanWinners,
+                playerCount: _seats,
+                roundId: _roundId,
+                players: [
+                  for (var i = 0; i < _humans; i++) PlayerNames.name(i),
+                ],
+              ),
+              if (_humanWinners.length < _winners.length) ...[
+                const SizedBox(height: 8),
+                Text('تعادل مع البوت! 🤖', style: _t(16, w: FontWeight.w700)),
+              ],
             ],
+            const SizedBox(height: 16),
+            FilledButton(
+              onPressed: () => setState(() => _phase = _Phase.pickPlayers),
+              child: Text('العب تاني', style: _t(18, color: Colors.white)),
+            ),
           ],
-          const SizedBox(height: 16),
-          FilledButton(
-            onPressed: () => setState(() => _phase = _Phase.pickPlayers),
-            child: Text('العب تاني',
-                style: _t(18, color: Colors.white)),
-          ),
-        ]),
+        ),
       ),
     );
   }

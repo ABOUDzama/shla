@@ -96,13 +96,13 @@ class _TravelBagOnlineState extends State<TravelBagOnline> {
   /// host's own state: a handler that clears a map or list before refilling it
   /// from the move would otherwise wipe the very data it is reading.
   Map<String, dynamic> _ownMove(Map<String, dynamic> moveData) => {
-        for (final e in moveData.entries)
-          e.key: e.value is Map
-              ? Map<String, dynamic>.from(e.value as Map)
-              : e.value is List
-                  ? List<dynamic>.from(e.value as List)
-                  : e.value,
-      };
+    for (final e in moveData.entries)
+      e.key: e.value is Map
+          ? Map<String, dynamic>.from(e.value as Map)
+          : e.value is List
+          ? List<dynamic>.from(e.value as List)
+          : e.value,
+  };
 
   void _onMove(dynamic data) {
     if (!mounted) return;
@@ -113,7 +113,8 @@ class _TravelBagOnlineState extends State<TravelBagOnline> {
 
     switch (move['type']) {
       case 'memorize':
-        _bag = (move['bag'] as List?)?.map((e) => e.toString()).toList() ??
+        _bag =
+            (move['bag'] as List?)?.map((e) => e.toString()).toList() ??
             const [];
         _secondsLeft = (move['seconds'] as num?)?.toInt() ?? 10;
         _sent = false;
@@ -136,15 +137,22 @@ class _TravelBagOnlineState extends State<TravelBagOnline> {
       case 'round_end':
         _scores
           ..clear()
-          ..addAll(((move['scores'] as List?) ?? const []).map((e) => {
+          ..addAll(
+            ((move['scores'] as List?) ?? const []).map(
+              (e) => {
                 'name': (e as Map)['name']?.toString() ?? '',
                 'found': (e['found'] as num?)?.toInt() ?? 0,
-              }));
+              },
+            ),
+          );
         if (move['totals'] is Map) {
           _totals
             ..clear()
-            ..addAll((move['totals'] as Map).map(
-                (k, v) => MapEntry(k.toString(), (v as num).toInt())));
+            ..addAll(
+              (move['totals'] as Map).map(
+                (k, v) => MapEntry(k.toString(), (v as num).toInt()),
+              ),
+            );
         }
         HapticService.success();
         setState(() => _phase = 'results');
@@ -295,8 +303,10 @@ class _TravelBagOnlineState extends State<TravelBagOnline> {
           children: [
             for (final i in _bag)
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(14),
@@ -360,10 +370,7 @@ class _TravelBagOnlineState extends State<TravelBagOnline> {
             onPressed: _submit,
           )
         else
-          Text(
-            'وصلت ✅',
-            style: flatCairo(fontSize: 15, color: FlatColors.ink),
-          ),
+          Text('وصلت ✅', style: flatCairo(fontSize: 15, color: FlatColors.ink)),
         if (widget.isHost) ...[
           const SizedBox(height: 16),
           TextButton(

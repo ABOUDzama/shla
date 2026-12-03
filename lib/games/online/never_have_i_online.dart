@@ -74,13 +74,13 @@ class _NeverHaveIOnlineState extends State<NeverHaveIOnline> {
   /// host's own state: a handler that clears a map or list before refilling it
   /// from the move would otherwise wipe the very data it is reading.
   Map<String, dynamic> _ownMove(Map<String, dynamic> moveData) => {
-        for (final e in moveData.entries)
-          e.key: e.value is Map
-              ? Map<String, dynamic>.from(e.value as Map)
-              : e.value is List
-                  ? List<dynamic>.from(e.value as List)
-                  : e.value,
-      };
+    for (final e in moveData.entries)
+      e.key: e.value is Map
+          ? Map<String, dynamic>.from(e.value as Map)
+          : e.value is List
+          ? List<dynamic>.from(e.value as List)
+          : e.value,
+  };
 
   void _onMove(dynamic data) {
     if (!mounted) return;
@@ -110,17 +110,19 @@ class _NeverHaveIOnlineState extends State<NeverHaveIOnline> {
         if (_hostVotes.length >= _playerCount()) _hostReveal();
         break;
       case 'round_end':
-        _admitted = (move['admitted'] as List?)
-                ?.map((e) => e.toString())
-                .toList() ??
+        _admitted =
+            (move['admitted'] as List?)?.map((e) => e.toString()).toList() ??
             const [];
         _admitCount = (move['admitCount'] as num?)?.toInt() ?? 0;
         _voters = (move['voters'] as num?)?.toInt() ?? 0;
         if (move['totals'] is Map) {
           _totals
             ..clear()
-            ..addAll((move['totals'] as Map).map(
-                (k, v) => MapEntry(k.toString(), (v as num).toInt())));
+            ..addAll(
+              (move['totals'] as Map).map(
+                (k, v) => MapEntry(k.toString(), (v as num).toInt()),
+              ),
+            );
         }
         HapticService.success();
         setState(() => _phase = 'results');
@@ -129,8 +131,11 @@ class _NeverHaveIOnlineState extends State<NeverHaveIOnline> {
         if (move['totals'] is Map) {
           _totals
             ..clear()
-            ..addAll((move['totals'] as Map).map(
-                (k, v) => MapEntry(k.toString(), (v as num).toInt())));
+            ..addAll(
+              (move['totals'] as Map).map(
+                (k, v) => MapEntry(k.toString(), (v as num).toInt()),
+              ),
+            );
         }
         AudioService.playWinVoice();
         setState(() => _phase = 'over');
@@ -356,7 +361,9 @@ class _NeverHaveIOnlineState extends State<NeverHaveIOnline> {
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         Text(
-          _admitCount == 0 ? 'محدش اعترف 😇' : '$_admitCount من $_voters اعترفوا 😈',
+          _admitCount == 0
+              ? 'محدش اعترف 😇'
+              : '$_admitCount من $_voters اعترفوا 😈',
           textAlign: TextAlign.center,
           style: flatCairo(
             fontSize: 20,
@@ -372,8 +379,10 @@ class _NeverHaveIOnlineState extends State<NeverHaveIOnline> {
           children: [
             for (final n in _admitted)
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 6,
+                ),
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(30),
@@ -391,8 +400,9 @@ class _NeverHaveIOnlineState extends State<NeverHaveIOnline> {
           ],
         ),
         const SizedBox(height: 18),
-        for (final e in (_totals.entries.toList()
-          ..sort((a, b) => b.value.compareTo(a.value))))
+        for (final e
+            in (_totals.entries.toList()
+              ..sort((a, b) => b.value.compareTo(a.value))))
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 3),
             child: Text(
@@ -403,7 +413,9 @@ class _NeverHaveIOnlineState extends State<NeverHaveIOnline> {
         const SizedBox(height: 20),
         if (widget.isHost)
           FunkyButton(
-            label: _round >= _totalRounds ? 'النتيجة النهائية' : 'الجولة الجاية',
+            label: _round >= _totalRounds
+                ? 'النتيجة النهائية'
+                : 'الجولة الجاية',
             accent: FlatColors.tilePastels[2],
             icon: Icons.skip_next_rounded,
             onPressed: _hostNext,
@@ -433,8 +445,9 @@ class _NeverHaveIOnlineState extends State<NeverHaveIOnline> {
           ),
         ),
         const SizedBox(height: 14),
-        for (final e in (_totals.entries.toList()
-          ..sort((a, b) => b.value.compareTo(a.value))))
+        for (final e
+            in (_totals.entries.toList()
+              ..sort((a, b) => b.value.compareTo(a.value))))
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 3),
             child: Text(

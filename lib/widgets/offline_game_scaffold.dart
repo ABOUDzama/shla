@@ -26,7 +26,10 @@ class OfflineGameScaffold extends StatelessWidget {
     this.showAi = false,
   });
 
-  static Widget chromeButton({required IconData icon, required VoidCallback onTap}) {
+  static Widget chromeButton({
+    required IconData icon,
+    required VoidCallback onTap,
+  }) {
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -69,12 +72,14 @@ class OfflineGameScaffold extends StatelessWidget {
                       child: Text(
                         title,
                         textAlign: TextAlign.center,
-                        style: flatCairo(
-                          fontWeight: FontWeight.w900,
-                          fontSize: 20,
-                          color: FlatColors.ink,
-                        ).copyWith(
-                            fontFamilyFallback: const ['Noto Color Emoji']),
+                        style:
+                            flatCairo(
+                              fontWeight: FontWeight.w900,
+                              fontSize: 20,
+                              color: FlatColors.ink,
+                            ).copyWith(
+                              fontFamilyFallback: const ['Noto Color Emoji'],
+                            ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),

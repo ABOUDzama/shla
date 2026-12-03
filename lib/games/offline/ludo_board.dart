@@ -51,17 +51,56 @@ class LudoBoard extends StatelessWidget {
 
   /// The 52 main-track squares as (row, col) on the 15x15 board grid.
   static const List<(int, int)> path = [
-    (6, 1), (6, 2), (6, 3), (6, 4), (6, 5),
-    (5, 6), (4, 6), (3, 6), (2, 6), (1, 6), (0, 6),
+    (6, 1),
+    (6, 2),
+    (6, 3),
+    (6, 4),
+    (6, 5),
+    (5, 6),
+    (4, 6),
+    (3, 6),
+    (2, 6),
+    (1, 6),
+    (0, 6),
     (0, 7),
-    (0, 8), (1, 8), (2, 8), (3, 8), (4, 8), (5, 8),
-    (6, 9), (6, 10), (6, 11), (6, 12), (6, 13), (6, 14),
+    (0, 8),
+    (1, 8),
+    (2, 8),
+    (3, 8),
+    (4, 8),
+    (5, 8),
+    (6, 9),
+    (6, 10),
+    (6, 11),
+    (6, 12),
+    (6, 13),
+    (6, 14),
     (7, 14),
-    (8, 14), (8, 13), (8, 12), (8, 11), (8, 10), (8, 9),
-    (9, 8), (10, 8), (11, 8), (12, 8), (13, 8), (14, 8),
+    (8, 14),
+    (8, 13),
+    (8, 12),
+    (8, 11),
+    (8, 10),
+    (8, 9),
+    (9, 8),
+    (10, 8),
+    (11, 8),
+    (12, 8),
+    (13, 8),
+    (14, 8),
     (14, 7),
-    (14, 6), (13, 6), (12, 6), (11, 6), (10, 6), (9, 6),
-    (8, 5), (8, 4), (8, 3), (8, 2), (8, 1), (8, 0),
+    (14, 6),
+    (13, 6),
+    (12, 6),
+    (11, 6),
+    (10, 6),
+    (9, 6),
+    (8, 5),
+    (8, 4),
+    (8, 3),
+    (8, 2),
+    (8, 1),
+    (8, 0),
     (7, 0),
     (6, 0),
   ];
@@ -87,21 +126,20 @@ class LudoBoard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(builder: (context, c) {
-      final side = c.maxWidth < c.maxHeight ? c.maxWidth : c.maxHeight;
-      final cell = side / 15;
-      return SizedBox(
-        width: side,
-        height: side,
-        child: Stack(
-          clipBehavior: Clip.none,
-          children: [
-            ..._boardCells(cell),
-            ..._tokens(cell),
-          ],
-        ),
-      );
-    });
+    return LayoutBuilder(
+      builder: (context, c) {
+        final side = c.maxWidth < c.maxHeight ? c.maxWidth : c.maxHeight;
+        final cell = side / 15;
+        return SizedBox(
+          width: side,
+          height: side,
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [..._boardCells(cell), ..._tokens(cell)],
+          ),
+        );
+      },
+    );
   }
 
   int? _yardOf(int row, int col) {
@@ -147,33 +185,42 @@ class LudoBoard extends StatelessWidget {
         final start = _startOwner(row, col);
         final safe =
             onTrack && start == null && LudoGame.isSafeSquare(trackIndex);
-        cells.add(Positioned(
-          left: col * cell,
-          top: row * cell,
-          width: cell,
-          height: cell,
-          child: Container(
-            decoration: BoxDecoration(
-              color: _cellColor(row, col),
-              border: Border.all(color: FlatColors.border, width: 0.6),
-            ),
-            child: safe
-                ? Center(
-                    child: Text('⭐',
+        cells.add(
+          Positioned(
+            left: col * cell,
+            top: row * cell,
+            width: cell,
+            height: cell,
+            child: Container(
+              decoration: BoxDecoration(
+                color: _cellColor(row, col),
+                border: Border.all(color: FlatColors.border, width: 0.6),
+              ),
+              child: safe
+                  ? Center(
+                      child: Text(
+                        '⭐',
                         style: TextStyle(
-                            fontSize: cell * 0.42,
-                            fontFamilyFallback: emojiFallback)))
-                : start != null
-                    ? Center(
-                        child: Transform.rotate(
-                          angle: [pi / 2, pi, -pi / 2, 0.0][start],
-                          child: Icon(Icons.arrow_upward_rounded,
-                              color: Colors.white, size: cell * 0.5),
+                          fontSize: cell * 0.42,
+                          fontFamilyFallback: emojiFallback,
                         ),
-                      )
-                    : null,
+                      ),
+                    )
+                  : start != null
+                  ? Center(
+                      child: Transform.rotate(
+                        angle: [pi / 2, pi, -pi / 2, 0.0][start],
+                        child: Icon(
+                          Icons.arrow_upward_rounded,
+                          color: Colors.white,
+                          size: cell * 0.5,
+                        ),
+                      ),
+                    )
+                  : null,
+            ),
           ),
-        ));
+        );
       }
     }
     // Yard overlays: saturated color block, white rounded inner square and
@@ -181,78 +228,92 @@ class LudoBoard extends StatelessWidget {
     const yardOrigins = [(0, 0), (0, 9), (9, 9), (9, 0)];
     for (var pl = 0; pl < 4; pl++) {
       final (r0, c0) = yardOrigins[pl];
-      cells.add(Positioned(
-        left: c0 * cell,
-        top: r0 * cell,
-        width: cell * 6,
-        height: cell * 6,
-        child: Container(color: colors[pl]),
-      ));
-      cells.add(Positioned(
-        left: (c0 + 1) * cell,
-        top: (r0 + 1) * cell,
-        width: cell * 4,
-        height: cell * 4,
-        child: Container(
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(cell * 0.45),
+      cells.add(
+        Positioned(
+          left: c0 * cell,
+          top: r0 * cell,
+          width: cell * 6,
+          height: cell * 6,
+          child: Container(color: colors[pl]),
+        ),
+      );
+      cells.add(
+        Positioned(
+          left: (c0 + 1) * cell,
+          top: (r0 + 1) * cell,
+          width: cell * 4,
+          height: cell * 4,
+          child: Container(
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(cell * 0.45),
+            ),
           ),
         ),
-      ));
+      );
       // Seat name in white on the yard's outer edge (reference layout);
       // only for seats actually in this game.
       if (showNames && pl < playerCount) {
-        cells.add(Positioned(
-          left: c0 * cell,
-          top: (pl <= 1 ? r0 + 0.08 : r0 + 5.05) * cell,
-          width: cell * 6,
-          height: cell * 0.9,
-          child: Center(
-            child: Text(
-              seatLabel(pl),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              textDirection: TextDirection.rtl,
-              style: flatCairo(
-                fontSize: cell * 0.52,
-                fontWeight: FontWeight.w900,
-                color: Colors.white,
-              ).copyWith(shadows: [
-                Shadow(
-                    color: Colors.black.withValues(alpha: 0.25),
-                    blurRadius: 3,
-                    offset: const Offset(0, 1)),
-              ]),
+        cells.add(
+          Positioned(
+            left: c0 * cell,
+            top: (pl <= 1 ? r0 + 0.08 : r0 + 5.05) * cell,
+            width: cell * 6,
+            height: cell * 0.9,
+            child: Center(
+              child: Text(
+                seatLabel(pl),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textDirection: TextDirection.rtl,
+                style:
+                    flatCairo(
+                      fontSize: cell * 0.52,
+                      fontWeight: FontWeight.w900,
+                      color: Colors.white,
+                    ).copyWith(
+                      shadows: [
+                        Shadow(
+                          color: Colors.black.withValues(alpha: 0.25),
+                          blurRadius: 3,
+                          offset: const Offset(0, 1),
+                        ),
+                      ],
+                    ),
+              ),
             ),
           ),
-        ));
+        );
       }
       for (final (sr, sc) in yardSpots[pl]) {
-        cells.add(Positioned(
-          left: (sc + 0.12) * cell,
-          top: (sr + 0.12) * cell,
-          width: cell * 0.76,
-          height: cell * 0.76,
-          child: Container(
-            decoration: BoxDecoration(
-              color: colors[pl].withValues(alpha: 0.22),
-              shape: BoxShape.circle,
-              border: Border.all(color: colors[pl], width: 2),
+        cells.add(
+          Positioned(
+            left: (sc + 0.12) * cell,
+            top: (sr + 0.12) * cell,
+            width: cell * 0.76,
+            height: cell * 0.76,
+            child: Container(
+              decoration: BoxDecoration(
+                color: colors[pl].withValues(alpha: 0.22),
+                shape: BoxShape.circle,
+                border: Border.all(color: colors[pl], width: 2),
+              ),
             ),
           ),
-        ));
+        );
       }
     }
     // Center home: four colored triangles meeting in the middle (one per
     // player, pointing at their home column).
-    cells.add(Positioned(
-      left: 6 * cell,
-      top: 6 * cell,
-      width: cell * 3,
-      height: cell * 3,
-      child: const CustomPaint(painter: LudoCenterPainter(colors)),
-    ));
+    cells.add(
+      Positioned(
+        left: 6 * cell,
+        top: 6 * cell,
+        width: cell * 3,
+        height: cell * 3,
+        child: const CustomPaint(painter: LudoCenterPainter(colors)),
+      ),
+    );
     return cells;
   }
 
@@ -278,15 +339,29 @@ class LudoBoard extends StatelessWidget {
         if (!inYard) placed[spot] = index + 1;
         final isMovable =
             onTokenTap != null && p == currentPlayer && legal.contains(t);
-        widgets.add(_tokenWidget(cell, spot, index, colors[p], isMovable,
-            () => onTokenTap?.call(t)));
+        widgets.add(
+          _tokenWidget(
+            cell,
+            spot,
+            index,
+            colors[p],
+            isMovable,
+            () => onTokenTap?.call(t),
+          ),
+        );
       }
     }
     return widgets;
   }
 
-  Widget _tokenWidget(double cell, (int, int) spot, int stackIndex, Color color,
-      bool isMovable, VoidCallback onTap) {
+  Widget _tokenWidget(
+    double cell,
+    (int, int) spot,
+    int stackIndex,
+    Color color,
+    bool isMovable,
+    VoidCallback onTap,
+  ) {
     // Fan stacked tokens into the cell's corners.
     final offsets = [
       const Offset(0.28, 0.28),
@@ -311,13 +386,15 @@ class LudoBoard extends StatelessWidget {
               color: color,
               shape: BoxShape.circle,
               border: Border.all(
-                  color: isMovable ? FlatColors.ink : Colors.white,
-                  width: isMovable ? 3 : 2),
+                color: isMovable ? FlatColors.ink : Colors.white,
+                width: isMovable ? 3 : 2,
+              ),
               boxShadow: [
                 BoxShadow(
-                    color: color.withValues(alpha: 0.5),
-                    blurRadius: 4,
-                    offset: const Offset(0, 2)),
+                  color: color.withValues(alpha: 0.5),
+                  blurRadius: 4,
+                  offset: const Offset(0, 2),
+                ),
               ],
             ),
             child: Center(

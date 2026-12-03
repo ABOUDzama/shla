@@ -46,10 +46,7 @@ class _PenguinsGameScreenState extends State<PenguinsGameScreen>
   Offset? _dragStart;
   double _scale = 1;
 
-  static const List<Color> _colors = [
-    Color(0xFFFF8A5C),
-    Color(0xFF4D8DFF),
-  ];
+  static const List<Color> _colors = [Color(0xFFFF8A5C), Color(0xFF4D8DFF)];
 
   // Debug-only accessor for widget tests.
   bool get debugFlying => _duel.flying;
@@ -79,14 +76,14 @@ class _PenguinsGameScreenState extends State<PenguinsGameScreen>
     super.dispose();
   }
 
-    void _juiceEnd() {
+  void _juiceEnd() {
     final w = _duel.winner;
     if (w == null) return;
     final humanWinner = !(_vsBot && w == 1) || _practice;
     humanWinner ? ArcadeJuice.win() : ArcadeJuice.lose();
   }
 
-void _startMatch(int humans, bool withBots) {
+  void _startMatch(int humans, bool withBots) {
     ArcadeJuice.tap();
     _roundId = ResultsService.newRoundId();
     _humans = humans;
@@ -151,7 +148,9 @@ void _startMatch(int humans, bool withBots) {
   Offset _paintOrigin = Offset.zero;
 
   Offset _toWorld(Offset p, Size paintSize) => Offset(
-      (p.dx - _paintOrigin.dx) / _scale, (p.dy - _paintOrigin.dy) / _scale);
+    (p.dx - _paintOrigin.dx) / _scale,
+    (p.dy - _paintOrigin.dy) / _scale,
+  );
 
   void _onPanStart(DragStartDetails d) {
     if (_botTurn || _duel.flying || _duel.winner != null) return;
@@ -187,10 +186,16 @@ void _startMatch(int humans, bool withBots) {
     _startTicker();
   }
 
-  TextStyle _t(double size,
-          {Color? color, FontWeight w = FontWeight.w800, double? h}) =>
-      flatCairo(fontSize: size, fontWeight: w, color: color ?? FlatColors.ink)
-          .copyWith(fontFamilyFallback: _emojiFallback, height: h);
+  TextStyle _t(
+    double size, {
+    Color? color,
+    FontWeight w = FontWeight.w800,
+    double? h,
+  }) => flatCairo(
+    fontSize: size,
+    fontWeight: w,
+    color: color ?? FlatColors.ink,
+  ).copyWith(fontFamilyFallback: _emojiFallback, height: h);
 
   @override
   Widget build(BuildContext context) {
@@ -228,8 +233,10 @@ void _startMatch(int humans, bool withBots) {
         children: [
           Text('كام لاعب؟ 🐧', style: _t(22, w: FontWeight.w900)),
           const SizedBox(height: 8),
-          Text('مبارزة واحد لواحد على نفس الموبايل',
-              style: _t(13, color: FlatColors.ink.withValues(alpha: 0.6))),
+          Text(
+            'مبارزة واحد لواحد على نفس الموبايل',
+            style: _t(13, color: FlatColors.ink.withValues(alpha: 0.6)),
+          ),
           const SizedBox(height: 20),
           _bigChoice('لاعب واحد', () {
             setState(() {
@@ -258,14 +265,15 @@ void _startMatch(int humans, bool withBots) {
   }
 
   Widget _bigChoice(String label, VoidCallback onTap) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 6),
-        child: SizedBox(
-          width: 240,
-          child: FilledButton(
-              onPressed: onTap,
-              child: Text(label, style: _t(17, color: Colors.white))),
-        ),
-      );
+    padding: const EdgeInsets.symmetric(vertical: 6),
+    child: SizedBox(
+      width: 240,
+      child: FilledButton(
+        onPressed: onTap,
+        child: Text(label, style: _t(17, color: Colors.white)),
+      ),
+    ),
+  );
 
   Widget _arena() {
     return Column(
@@ -276,23 +284,27 @@ void _startMatch(int humans, bool withBots) {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 5,
+                ),
                 decoration: BoxDecoration(
                   color: _colors[_duel.turn].withValues(alpha: 0.16),
                   borderRadius: BorderRadius.circular(14),
                   border: Border.all(color: _colors[_duel.turn], width: 1.5),
                 ),
-                child: Text('دور ${_seatLabel(_duel.turn)}',
-                    style:
-                        _t(14, w: FontWeight.w900, color: _colors[_duel.turn]),
-                    textDirection: TextDirection.rtl),
+                child: Text(
+                  'دور ${_seatLabel(_duel.turn)}',
+                  style: _t(14, w: FontWeight.w900, color: _colors[_duel.turn]),
+                  textDirection: TextDirection.rtl,
+                ),
               ),
               if (_lastOutcome.isNotEmpty)
-                Text(_lastOutcome,
-                    style:
-                        _t(13, color: FlatColors.ink.withValues(alpha: 0.55)),
-                    textDirection: TextDirection.rtl),
+                Text(
+                  _lastOutcome,
+                  style: _t(13, color: FlatColors.ink.withValues(alpha: 0.55)),
+                  textDirection: TextDirection.rtl,
+                ),
             ],
           ),
         ),
@@ -302,11 +314,14 @@ void _startMatch(int humans, bool withBots) {
               // Full-bleed scene: the world fits the width and centers
               // vertically; the painter fills the whole area with the
               // arctic scene so no dead bands remain.
-              _scale = min(constraints.maxWidth / _duel.worldWidth,
-                  constraints.maxHeight / _duel.worldHeight);
+              _scale = min(
+                constraints.maxWidth / _duel.worldWidth,
+                constraints.maxHeight / _duel.worldHeight,
+              );
               _paintOrigin = Offset(
-                  (constraints.maxWidth - _duel.worldWidth * _scale) / 2,
-                  (constraints.maxHeight - _duel.worldHeight * _scale) / 2);
+                (constraints.maxWidth - _duel.worldWidth * _scale) / 2,
+                (constraints.maxHeight - _duel.worldHeight * _scale) / 2,
+              );
               return GestureDetector(
                 onPanStart: _onPanStart,
                 onPanUpdate: _onPanUpdate,
@@ -332,8 +347,8 @@ void _startMatch(int humans, bool withBots) {
             _botTurn
                 ? 'البوت بيصوّب…'
                 : (_practice && _duel.turn == 1
-                    ? 'الدمية مستنية تتصاب 😅'
-                    : 'اسحب من البطريق ورمي كرة التلج! 🧊'),
+                      ? 'الدمية مستنية تتصاب 😅'
+                      : 'اسحب من البطريق ورمي كرة التلج! 🧊'),
             style: _t(13, color: FlatColors.ink.withValues(alpha: 0.6)),
             textDirection: TextDirection.rtl,
           ),
@@ -350,12 +365,17 @@ void _startMatch(int humans, bool withBots) {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           if (_practice) ...[
-            Text('أصبت الدمية! 🎯', style: _t(26, w: FontWeight.w900),
-                textDirection: TextDirection.rtl),
+            Text(
+              'أصبت الدمية! 🎯',
+              style: _t(26, w: FontWeight.w900),
+              textDirection: TextDirection.rtl,
+            ),
             const SizedBox(height: 8),
-            Text('تصويبك بقى جاهز للتحدي الحقيقي',
-                style: _t(14, color: FlatColors.ink.withValues(alpha: 0.6)),
-                textDirection: TextDirection.rtl),
+            Text(
+              'تصويبك بقى جاهز للتحدي الحقيقي',
+              style: _t(14, color: FlatColors.ink.withValues(alpha: 0.6)),
+              textDirection: TextDirection.rtl,
+            ),
           ] else if (humanWinner)
             VictoryFriends(
               gameTitle: 'حرب البطاريق',
@@ -366,16 +386,24 @@ void _startMatch(int humans, bool withBots) {
               players: [for (var i = 0; i < _humans; i++) PlayerNames.name(i)],
             )
           else ...[
-            BotsWinLabel(gameTitle: 'حرب البطاريق',
-                style: _t(24, w: FontWeight.w900), roundId: _roundId, players: [for (var i = 0; i < _humans; i++) PlayerNames.name(i)]),
+            BotsWinLabel(
+              gameTitle: 'حرب البطاريق',
+              style: _t(24, w: FontWeight.w900),
+              roundId: _roundId,
+              players: [for (var i = 0; i < _humans; i++) PlayerNames.name(i)],
+            ),
             const SizedBox(height: 8),
-            Text('كرة التلج بتاعته كانت أدق',
-                style: _t(13, color: FlatColors.ink.withValues(alpha: 0.6)),
-                textDirection: TextDirection.rtl),
+            Text(
+              'كرة التلج بتاعته كانت أدق',
+              style: _t(13, color: FlatColors.ink.withValues(alpha: 0.6)),
+              textDirection: TextDirection.rtl,
+            ),
           ],
           const SizedBox(height: 20),
-          _bigChoice('العبوا تاني 🔁',
-              () => setState(() => _phase = _PengPhase.pickPlayers)),
+          _bigChoice(
+            'العبوا تاني 🔁',
+            () => setState(() => _phase = _PengPhase.pickPlayers),
+          ),
         ],
       ),
     );
@@ -401,8 +429,7 @@ class PenguinPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     // Fit the whole world inside the canvas (works in portrait and
     // landscape) and center it; the scene background stays full-bleed.
-    final s = min(size.width / duel.worldWidth,
-        size.height / duel.worldHeight);
+    final s = min(size.width / duel.worldWidth, size.height / duel.worldHeight);
     final dx = (size.width - duel.worldWidth * s) / 2;
     final dy = (size.height - duel.worldHeight * s) / 2;
     final horizonY = PenguinDuel.floeY * s + dy;
@@ -410,21 +437,31 @@ class PenguinPainter extends CustomPainter {
     // Sky: soft gradient over the whole canvas (full-bleed scene).
     final sky = Rect.fromLTWH(0, 0, size.width, horizonY + 4 * s);
     canvas.drawRect(
-        sky,
-        Paint()
-          ..shader = LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [Color(0xFF7EC8F5), Color(0xFFB9E4FF), Color(0xFFEAF7FF)],
-          ).createShader(sky));
+      sky,
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0xFF7EC8F5), Color(0xFFB9E4FF), Color(0xFFEAF7FF)],
+        ).createShader(sky),
+    );
 
     // Clouds (soft overlapping white blobs).
     final cloudPaint = Paint()..color = Colors.white.withValues(alpha: 0.85);
     void cloud(double cx, double cy, double r) {
       canvas.drawCircle(Offset(cx, cy), r, cloudPaint);
-      canvas.drawCircle(Offset(cx + r * 0.9, cy + r * 0.15), r * 0.75, cloudPaint);
-      canvas.drawCircle(Offset(cx - r * 0.9, cy + r * 0.2), r * 0.7, cloudPaint);
+      canvas.drawCircle(
+        Offset(cx + r * 0.9, cy + r * 0.15),
+        r * 0.75,
+        cloudPaint,
+      );
+      canvas.drawCircle(
+        Offset(cx - r * 0.9, cy + r * 0.2),
+        r * 0.7,
+        cloudPaint,
+      );
     }
+
     cloud(size.width * 0.22, dy + 26 * s, 16 * s);
     cloud(size.width * 0.68, dy + 12 * s, 12 * s);
     cloud(size.width * 0.88, dy + 44 * s, 10 * s);
@@ -447,8 +484,9 @@ class PenguinPainter extends CustomPainter {
     // Water: from just under the floes to the bottom of the canvas.
     final waterTop = horizonY + 10 * s;
     canvas.drawRect(
-        Rect.fromLTWH(0, waterTop, size.width, size.height - waterTop),
-        Paint()..color = const Color(0xFF6FB9E8));
+      Rect.fromLTWH(0, waterTop, size.width, size.height - waterTop),
+      Paint()..color = const Color(0xFF6FB9E8),
+    );
     // Wave highlights.
     final wave = Paint()
       ..color = Colors.white.withValues(alpha: 0.55)
@@ -459,8 +497,17 @@ class PenguinPainter extends CustomPainter {
       final wy = waterTop + 14 * s + i * 16 * s;
       for (var j = 0; j < 3; j++) {
         final wx = (j * 0.33 + (i.isEven ? 0.05 : 0.18)) * size.width;
-        canvas.drawArc(Rect.fromCenter(
-            center: Offset(wx, wy), width: 34 * s, height: 10 * s), 0.15 * pi, 0.7 * pi, false, wave);
+        canvas.drawArc(
+          Rect.fromCenter(
+            center: Offset(wx, wy),
+            width: 34 * s,
+            height: 10 * s,
+          ),
+          0.15 * pi,
+          0.7 * pi,
+          false,
+          wave,
+        );
       }
     }
 
@@ -470,51 +517,62 @@ class PenguinPainter extends CustomPainter {
 
     // Center iceberg: shaded body + snow cap.
     final berg = Path()
-      ..moveTo((duel.centerX - PenguinDuel.peakHalfWidth) * s,
-          PenguinDuel.floeY * s)
+      ..moveTo(
+        (duel.centerX - PenguinDuel.peakHalfWidth) * s,
+        PenguinDuel.floeY * s,
+      )
       ..lineTo(duel.centerX * s, PenguinDuel.peakY * s)
-      ..lineTo((duel.centerX + PenguinDuel.peakHalfWidth) * s,
-          PenguinDuel.floeY * s)
+      ..lineTo(
+        (duel.centerX + PenguinDuel.peakHalfWidth) * s,
+        PenguinDuel.floeY * s,
+      )
       ..close();
     canvas.drawPath(berg, Paint()..color = ice);
     final bergShade = Path()
       ..moveTo(duel.centerX * s, PenguinDuel.peakY * s)
-      ..lineTo((duel.centerX + PenguinDuel.peakHalfWidth) * s,
-          PenguinDuel.floeY * s)
+      ..lineTo(
+        (duel.centerX + PenguinDuel.peakHalfWidth) * s,
+        PenguinDuel.floeY * s,
+      )
       ..lineTo(duel.centerX * s, PenguinDuel.floeY * s)
       ..close();
     canvas.drawPath(bergShade, Paint()..color = iceShade);
     canvas.drawPath(
-        berg,
-        Paint()
-          ..color = const Color(0xFF9CCFE8)
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.5 * s);
+      berg,
+      Paint()
+        ..color = const Color(0xFF9CCFE8)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.5 * s,
+    );
 
     // Floes + penguins.
     for (final seat in [0, 1]) {
       final p = duel.penguinPos(seat);
       final floe = RRect.fromRectAndRadius(
         Rect.fromCenter(
-            center: Offset(p.$1 * s, PenguinDuel.floeY * s + 8 * s),
-            width: 110 * s,
-            height: 22 * s),
+          center: Offset(p.$1 * s, PenguinDuel.floeY * s + 8 * s),
+          width: 110 * s,
+          height: 22 * s,
+        ),
         Radius.circular(11 * s),
       );
       canvas.drawRRect(floe, Paint()..color = ice);
       canvas.drawRRect(
-          floe,
-          Paint()
-            ..color = const Color(0xFF9CCFE8)
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 1.5 * s);
+        floe,
+        Paint()
+          ..color = const Color(0xFF9CCFE8)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.5 * s,
+      );
       // Penguin emoji, flipped for seat 1.
       final tp = TextPainter(
         text: TextSpan(
-            text: '🐧',
-            style: TextStyle(
-                fontSize: PenguinDuel.penguinR * 2.2 * s,
-                fontFamilyFallback: const ['Noto Color Emoji'])),
+          text: '🐧',
+          style: TextStyle(
+            fontSize: PenguinDuel.penguinR * 2.2 * s,
+            fontFamilyFallback: const ['Noto Color Emoji'],
+          ),
+        ),
         textDirection: TextDirection.ltr,
       )..layout();
       canvas.save();
@@ -523,8 +581,11 @@ class PenguinPainter extends CustomPainter {
       tp.paint(canvas, Offset(-tp.width / 2, -tp.height / 2));
       canvas.restore();
       // Seat color ring under penguin.
-      canvas.drawCircle(Offset(p.$1 * s, (p.$2 + PenguinDuel.penguinR) * s),
-          4 * s, Paint()..color = colors[seat]);
+      canvas.drawCircle(
+        Offset(p.$1 * s, (p.$2 + PenguinDuel.penguinR) * s),
+        4 * s,
+        Paint()..color = colors[seat],
+      );
     }
 
     // Active-turn marker: bouncing-look triangle above the active penguin.
@@ -567,15 +628,19 @@ class PenguinPainter extends CustomPainter {
 
     // Flying snowball with soft shadow ring.
     if (duel.flying) {
-      canvas.drawCircle(Offset(duel.ballX * s, duel.ballY * s), 8 * s,
-          Paint()..color = ice);
       canvas.drawCircle(
-          Offset(duel.ballX * s, duel.ballY * s),
-          8 * s,
-          Paint()
-            ..color = Colors.black26
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 1.5);
+        Offset(duel.ballX * s, duel.ballY * s),
+        8 * s,
+        Paint()..color = ice,
+      );
+      canvas.drawCircle(
+        Offset(duel.ballX * s, duel.ballY * s),
+        8 * s,
+        Paint()
+          ..color = Colors.black26
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.5,
+      );
     }
     canvas.restore();
   }

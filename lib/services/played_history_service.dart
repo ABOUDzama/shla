@@ -11,7 +11,8 @@ class PlayedHistoryService {
 
   static String _fingerprint(dynamic item) {
     if (item is Map) {
-      final q = item['question'] ?? item['statement'] ?? item['word'] ?? item['name'];
+      final q =
+          item['question'] ?? item['statement'] ?? item['word'] ?? item['name'];
       if (q != null) return q.toString();
     }
     try {
@@ -37,8 +38,9 @@ class PlayedHistoryService {
   static Future<List<dynamic>> filterUnplayed(List<dynamic> items) async {
     if (items.isEmpty) return items;
     final played = await _load();
-    final unplayed =
-        items.where((item) => !played.contains(_fingerprint(item))).toList();
+    final unplayed = items
+        .where((item) => !played.contains(_fingerprint(item)))
+        .toList();
     if (unplayed.isEmpty) {
       // Everything was played - reset so the fun continues.
       await clear();

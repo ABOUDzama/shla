@@ -300,7 +300,6 @@ class _WordChainGameOnlineState extends State<WordChainGameOnline>
             fontSize: 38,
             fontWeight: FontWeight.bold,
             color: FlatColors.ink,
-
           ),
         ),
         const SizedBox(height: 10),
@@ -500,7 +499,6 @@ class _WordChainGameOnlineState extends State<WordChainGameOnline>
                     fontSize: 48,
                     fontWeight: FontWeight.bold,
                     color: FlatColors.ink,
-                    
                   ),
                 ).animate().scale(duration: 400.ms, curve: Curves.easeOutBack),
                 const Padding(
@@ -509,11 +507,7 @@ class _WordChainGameOnlineState extends State<WordChainGameOnline>
                 ),
                 Text(
                   'قـرّب لهم المعنى:',
-                  style: flatCairo(
-                    color: FlatColors.ink,
-                    fontSize: 13,
-
-                  ),
+                  style: flatCairo(color: FlatColors.ink, fontSize: 13),
                 ),
                 const SizedBox(height: 12),
                 Text(

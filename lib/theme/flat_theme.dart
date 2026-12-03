@@ -48,23 +48,21 @@ class FlatColors {
 class FlatDecor {
   /// Flat white card: thin cream border, no glow, no gradient.
   static BoxDecoration card({double radius = 24}) => BoxDecoration(
-        color: FlatColors.tileWhite,
-        borderRadius: BorderRadius.circular(radius),
-        border: Border.all(color: FlatColors.border, width: 2),
-      );
+    color: FlatColors.tileWhite,
+    borderRadius: BorderRadius.circular(radius),
+    border: Border.all(color: FlatColors.border, width: 2),
+  );
 
   /// Flat solid tile in a pastel role/game color.
   static BoxDecoration tile(Color color, {double radius = 24}) =>
-      BoxDecoration(
-        color: color,
-        borderRadius: BorderRadius.circular(radius),
-      );
+      BoxDecoration(color: color, borderRadius: BorderRadius.circular(radius));
 
   /// Cartoon-flat solid button: solid fill + darker bottom edge.
   static BoxDecoration button(Color color, {double radius = 16}) {
     final hsl = HSLColor.fromColor(color);
-    final dark =
-        hsl.withLightness((hsl.lightness - 0.18).clamp(0.0, 1.0)).toColor();
+    final dark = hsl
+        .withLightness((hsl.lightness - 0.18).clamp(0.0, 1.0))
+        .toColor();
     return BoxDecoration(
       color: color,
       borderRadius: BorderRadius.circular(radius),
@@ -74,10 +72,10 @@ class FlatDecor {
 
   /// Small flat tag ("جديد", progress): white fill, cream border.
   static BoxDecoration tag() => BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: FlatColors.border, width: 2),
-      );
+    color: Colors.white,
+    borderRadius: BorderRadius.circular(20),
+    border: Border.all(color: FlatColors.border, width: 2),
+  );
 
   /// Readable text color on a solid fill: whichever of ink/white has the
   /// higher WCAG contrast against the fill. On every flat pastel ink wins
@@ -97,12 +95,16 @@ class FlatDecor {
 
   static TextStyle title({double size = 22, Color color = FlatColors.ink}) =>
       GoogleFonts.cairo(
-              fontSize: size, fontWeight: FontWeight.w900, color: color)
-          .copyWith(fontFamilyFallback: const ['Noto Color Emoji']);
+        fontSize: size,
+        fontWeight: FontWeight.w900,
+        color: color,
+      ).copyWith(fontFamilyFallback: const ['Noto Color Emoji']);
 
   static TextStyle body({double size = 14, Color color = FlatColors.ink}) =>
-      GoogleFonts.cairo(fontSize: size, color: color)
-          .copyWith(fontFamilyFallback: const ['Noto Color Emoji']);
+      GoogleFonts.cairo(
+        fontSize: size,
+        color: color,
+      ).copyWith(fontFamilyFallback: const ['Noto Color Emoji']);
 }
 
 /// Emoji fallback for GoogleFonts.cairo text with inline emoji (matches
@@ -130,23 +132,22 @@ TextStyle flatCairo({
   Color? decorationColor,
   TextDecorationStyle? decorationStyle,
   double? decorationThickness,
-}) =>
-    GoogleFonts.cairo(
-      textStyle: textStyle,
-      color: color,
-      backgroundColor: backgroundColor,
-      fontSize: fontSize,
-      fontWeight: fontWeight,
-      fontStyle: fontStyle,
-      letterSpacing: letterSpacing,
-      wordSpacing: wordSpacing,
-      textBaseline: textBaseline,
-      height: height,
-      locale: locale,
-      shadows: shadows,
-      fontFeatures: fontFeatures,
-      decoration: decoration,
-      decorationColor: decorationColor,
-      decorationStyle: decorationStyle,
-      decorationThickness: decorationThickness,
-    ).copyWith(fontFamilyFallback: kEmojiFontFallback);
+}) => GoogleFonts.cairo(
+  textStyle: textStyle,
+  color: color,
+  backgroundColor: backgroundColor,
+  fontSize: fontSize,
+  fontWeight: fontWeight,
+  fontStyle: fontStyle,
+  letterSpacing: letterSpacing,
+  wordSpacing: wordSpacing,
+  textBaseline: textBaseline,
+  height: height,
+  locale: locale,
+  shadows: shadows,
+  fontFeatures: fontFeatures,
+  decoration: decoration,
+  decorationColor: decorationColor,
+  decorationStyle: decorationStyle,
+  decorationThickness: decorationThickness,
+).copyWith(fontFamilyFallback: kEmojiFontFallback);

@@ -181,10 +181,15 @@ class _HomeScreenState extends State<HomeScreen> {
                 return FadeTransition(opacity: animation, child: child);
               },
               child: _tab == 6
-                  ? const BluetoothScreen(key: ValueKey('bt_tab'), embedded: true)
+                  ? const BluetoothScreen(
+                      key: ValueKey('bt_tab'),
+                      embedded: true,
+                    )
                   : _tab == 5
                   ? Padding(
-                      padding: EdgeInsets.only(bottom: ShlaBottomNav.reserve(context)),
+                      padding: EdgeInsets.only(
+                        bottom: ShlaBottomNav.reserve(context),
+                      ),
                       child: const LobbyScreen(
                         key: ValueKey('online_tab'),
                         showBackButton: false,
@@ -205,7 +210,12 @@ class _HomeScreenState extends State<HomeScreen> {
                       key: const ValueKey('games_feed'),
                       child: ListView(
                         physics: const BouncingScrollPhysics(),
-                        padding: EdgeInsets.fromLTRB(20, 12, 20, ShlaBottomNav.reserve(context) + 16),
+                        padding: EdgeInsets.fromLTRB(
+                          20,
+                          12,
+                          20,
+                          ShlaBottomNav.reserve(context) + 16,
+                        ),
                         children: [
                           _buildHeader(),
                           const SizedBox(height: 10),
@@ -247,12 +257,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
             ),
           ),
-          Positioned(
-            left: 0,
-            right: 0,
-            bottom: 0,
-            child: _buildBottomNav(),
-          ),
+          Positioned(left: 0, right: 0, bottom: 0, child: _buildBottomNav()),
         ],
       ),
     );
@@ -356,19 +361,36 @@ class _HomeScreenState extends State<HomeScreen> {
       },
       destinations: const <ShlaNavDestination>[
         ShlaNavDestination(
-        index: 0, label: 'الألعاب', icon: Icons.sports_esports_rounded),
+          index: 0,
+          label: 'الألعاب',
+          icon: Icons.sports_esports_rounded,
+        ),
         ShlaNavDestination(
-        index: 5, label: 'أونلاين', icon: Icons.public_rounded),
+          index: 5,
+          label: 'أونلاين',
+          icon: Icons.public_rounded,
+        ),
         ShlaNavDestination(
-        index: 6, label: 'بلوتوث', icon: Icons.bluetooth_rounded),
+          index: 6,
+          label: 'بلوتوث',
+          icon: Icons.bluetooth_rounded,
+        ),
+        ShlaNavDestination(index: 1, label: 'شلتي', icon: Icons.groups_rounded),
         ShlaNavDestination(
-        index: 1, label: 'شلتي', icon: Icons.groups_rounded),
+          index: 2,
+          label: '1234',
+          icon: Icons.smartphone_rounded,
+        ),
         ShlaNavDestination(
-        index: 2, label: '1234', icon: Icons.smartphone_rounded),
+          index: 4,
+          label: 'الكأس',
+          icon: Icons.emoji_events_rounded,
+        ),
         ShlaNavDestination(
-        index: 4, label: 'الكأس', icon: Icons.emoji_events_rounded),
-        ShlaNavDestination(
-        index: 3, label: 'الترتيب', icon: Icons.leaderboard_rounded),
+          index: 3,
+          label: 'الترتيب',
+          icon: Icons.leaderboard_rounded,
+        ),
       ],
     );
   }

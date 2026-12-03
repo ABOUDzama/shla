@@ -39,11 +39,8 @@ class LinkGameController<E extends LinkEngine> extends ChangeNotifier {
     await _broadcast();
   }
 
-  Future<void> _broadcast() => session.sendGame({
-    'g': engine.id,
-    'a': 'view',
-    'view': engine.view(1),
-  });
+  Future<void> _broadcast() =>
+      session.sendGame({'g': engine.id, 'a': 'view', 'view': engine.view(1)});
 
   /// Local player action.
   Future<void> act(Map<String, dynamic> action) async {

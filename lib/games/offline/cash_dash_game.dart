@@ -28,7 +28,7 @@ class _CashItem {
   double dy;
   int ageTicks;
   _CashItem(this.id, this.value, this.x, this.y, this.dx, this.dy)
-      : ageTicks = 0;
+    : ageTicks = 0;
 }
 
 class CashDashGame extends StatefulWidget {
@@ -45,8 +45,9 @@ class _CashDashGameState extends State<CashDashGame> {
   bool _showIntro = true;
   bool _entranceFaded = false;
   _Phase _phase = _Phase.pickPlayers;
-  late final Random _random =
-      widget.randomSeed != null ? Random(widget.randomSeed!) : Random();
+  late final Random _random = widget.randomSeed != null
+      ? Random(widget.randomSeed!)
+      : Random();
   final List<Timer> _timers = [];
 
   static const List<Color> _playerColors = [
@@ -147,14 +148,16 @@ class _CashDashGameState extends State<CashDashGame> {
       if (!mounted || _phase != _Phase.playing || !_running) return;
       if (_items.length >= 5) return;
       setState(() {
-        _items.add(_CashItem(
-          _nextItemId++,
-          _random.nextDouble() < 0.7 ? 1 : 3,
-          0.2 + _random.nextDouble() * 0.6,
-          0.2 + _random.nextDouble() * 0.6,
-          (_random.nextDouble() - 0.5) * 0.012,
-          (_random.nextDouble() - 0.5) * 0.012,
-        ));
+        _items.add(
+          _CashItem(
+            _nextItemId++,
+            _random.nextDouble() < 0.7 ? 1 : 3,
+            0.2 + _random.nextDouble() * 0.6,
+            0.2 + _random.nextDouble() * 0.6,
+            (_random.nextDouble() - 0.5) * 0.012,
+            (_random.nextDouble() - 0.5) * 0.012,
+          ),
+        );
       });
     });
     if (_botSeats.isNotEmpty) {
@@ -222,8 +225,14 @@ class _CashDashGameState extends State<CashDashGame> {
     final idx = _items.indexWhere((i) => i.id == id);
     if (idx < 0) return;
     setState(() {
-      _items[idx].x = (e.localPosition.dx / _centreSize.width).clamp(0.05, 0.95);
-      _items[idx].y = (e.localPosition.dy / _centreSize.height).clamp(0.05, 0.95);
+      _items[idx].x = (e.localPosition.dx / _centreSize.width).clamp(
+        0.05,
+        0.95,
+      );
+      _items[idx].y = (e.localPosition.dy / _centreSize.height).clamp(
+        0.05,
+        0.95,
+      );
     });
   }
 
@@ -268,63 +277,70 @@ class _CashDashGameState extends State<CashDashGame> {
     }
   }
 
-  TextStyle _t(double size,
-          {Color? color, FontWeight w = FontWeight.w800}) =>
-      flatCairo(fontSize: size, fontWeight: w, color: color ?? FlatColors.ink)
-          .copyWith(fontFamilyFallback: const ['Noto Color Emoji']);
+  TextStyle _t(double size, {Color? color, FontWeight w = FontWeight.w800}) =>
+      flatCairo(
+        fontSize: size,
+        fontWeight: w,
+        color: color ?? FlatColors.ink,
+      ).copyWith(fontFamilyFallback: const ['Noto Color Emoji']);
 
   Widget _bigChoice(String label, VoidCallback onTap) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 6),
-        child: SizedBox(
-          width: 220,
-          child: FilledButton(
-              onPressed: onTap,
-              child: Text(label, style: _t(18, color: Colors.white))),
-        ),
-      );
+    padding: const EdgeInsets.symmetric(vertical: 6),
+    child: SizedBox(
+      width: 220,
+      child: FilledButton(
+        onPressed: onTap,
+        child: Text(label, style: _t(18, color: Colors.white)),
+      ),
+    ),
+  );
 
   Widget _buildPicker() => Center(
-        child: SingleChildScrollView(
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Text('كام لاعب؟', style: _t(26)),
-            const SizedBox(height: 20),
-            _bigChoice('لاعب واحد', () {
-              _humans = 1;
-              setState(() => _phase = _Phase.pickBots);
+    child: SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text('كام لاعب؟', style: _t(26)),
+          const SizedBox(height: 20),
+          _bigChoice('لاعب واحد', () {
+            _humans = 1;
+            setState(() => _phase = _Phase.pickBots);
+          }),
+          for (final n in [2, 3, 4])
+            _bigChoice('${_arNum(n)} لاعبين', () {
+              _humans = n;
+              if (n == 4) {
+                _startMatch(4, false);
+              } else {
+                setState(() => _phase = _Phase.pickBots);
+              }
             }),
-            for (final n in [2, 3, 4])
-              _bigChoice('${_arNum(n)} لاعبين', () {
-                _humans = n;
-                if (n == 4) {
-                  _startMatch(4, false);
-                } else {
-                  setState(() => _phase = _Phase.pickBots);
-                }
-              }),
-          ]),
-        ),
-      );
+        ],
+      ),
+    ),
+  );
 
   Widget _buildBots() => Center(
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Text('نضيف بوتات؟', style: _t(26)),
-          const SizedBox(height: 8),
-          Text(
-            _humans == 1
-                ? 'من غير بوتات هتتدرب لوحدك وتشوف أعلى مبلغ'
-                : 'البوتات بتكمّل لحد ٤ لاعبين',
-            style: _t(14, w: FontWeight.w600),
-          ),
-          const SizedBox(height: 20),
-          _bigChoice('اه 🤖', () => _startMatch(_humans, true)),
-          _bigChoice('لا', () => _startMatch(_humans, false)),
-        ]),
-      );
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text('نضيف بوتات؟', style: _t(26)),
+        const SizedBox(height: 8),
+        Text(
+          _humans == 1
+              ? 'من غير بوتات هتتدرب لوحدك وتشوف أعلى مبلغ'
+              : 'البوتات بتكمّل لحد ٤ لاعبين',
+          style: _t(14, w: FontWeight.w600),
+        ),
+        const SizedBox(height: 20),
+        _bigChoice('اه 🤖', () => _startMatch(_humans, true)),
+        _bigChoice('لا', () => _startMatch(_humans, false)),
+      ],
+    ),
+  );
 
   Widget _buildSafe(int player) {
-    final isTop = _seats == 2
-        ? player == 1
-        : _seats > 2 && player < 2;
+    final isTop = _seats == 2 ? player == 1 : _seats > 2 && player < 2;
     final label = _botSeats.contains(player)
         ? 'بوت ${_arNum(player + 1)}'
         : PlayerNames.name(player);
@@ -334,12 +350,22 @@ class _CashDashGameState extends State<CashDashGame> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text('خزنة $label 💰',
-              style: flatCairo(
-                  fontSize: 15, fontWeight: FontWeight.w800, color: onZone)),
-          Text(_arNum(_scores[player]),
-              style: flatCairo(
-                  fontSize: 32, fontWeight: FontWeight.w900, color: onZone)),
+          Text(
+            'خزنة $label 💰',
+            style: flatCairo(
+              fontSize: 15,
+              fontWeight: FontWeight.w800,
+              color: onZone,
+            ),
+          ),
+          Text(
+            _arNum(_scores[player]),
+            style: flatCairo(
+              fontSize: 32,
+              fontWeight: FontWeight.w900,
+              color: onZone,
+            ),
+          ),
         ],
       ),
     );
@@ -352,9 +378,7 @@ class _CashDashGameState extends State<CashDashGame> {
           borderRadius: BorderRadius.circular(20),
           border: Border.all(color: color, width: 2),
         ),
-        child: isTop
-            ? Transform.rotate(angle: pi, child: content)
-            : content,
+        child: isTop ? Transform.rotate(angle: pi, child: content) : content,
       ),
     );
   }
@@ -386,14 +410,14 @@ class _CashDashGameState extends State<CashDashGame> {
                             ? const Color(0xFF35C99E)
                             : const Color(0xFFFFC233),
                         shape: BoxShape.circle,
-                        border:
-                            Border.all(color: FlatColors.ink, width: 2),
+                        border: Border.all(color: FlatColors.ink, width: 2),
                       ),
                       child: Center(
                         child: Text(
                           item.value == 3 ? '💵' : '🪙',
                           style: const TextStyle(fontSize: 26).copyWith(
-                              fontFamilyFallback: const ['Noto Color Emoji']),
+                            fontFamilyFallback: const ['Noto Color Emoji'],
+                          ),
                         ),
                       ),
                     ),
@@ -407,7 +431,9 @@ class _CashDashGameState extends State<CashDashGame> {
                       'اسحب الفلوس لخزنتك قبل ما تختفي! العملة = ١ والورقة = ٣',
                       textAlign: TextAlign.center,
                       style: TextStyle(
-                          fontSize: 13, fontWeight: FontWeight.w700),
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
                 ),
@@ -430,34 +456,40 @@ class _CashDashGameState extends State<CashDashGame> {
           style: _t(20),
         ),
         const SizedBox(height: 2),
-        Text('باقي ${_arNum(_secondsLeft)} ثانية',
-            style: _t(16, w: FontWeight.w700)),
+        Text(
+          'باقي ${_arNum(_secondsLeft)} ثانية',
+          style: _t(16, w: FontWeight.w700),
+        ),
         const SizedBox(height: 6),
         Expanded(
           child: _seats == 1
-              ? Column(children: [Expanded(child: _buildCentre()), safes[0]])
+              ? Column(
+                  children: [
+                    Expanded(child: _buildCentre()),
+                    safes[0],
+                  ],
+                )
               : _seats == 2
-                  ? Column(children: [
-                      safes[1],
-                      Expanded(child: _buildCentre()),
-                      safes[0],
-                    ])
-                  : Column(
-                      children: [
-                        Expanded(child: Row(children: [safes[1], safes[0]])),
-                        Expanded(child: _buildCentre()),
-                        Expanded(
-                          child: Row(
-                            children: _seats == 4
-                                ? [safes[3], safes[2]]
-                                : [
-                                    const Expanded(child: SizedBox()),
-                                    safes[2]
-                                  ],
-                          ),
-                        ),
-                      ],
+              ? Column(
+                  children: [
+                    safes[1],
+                    Expanded(child: _buildCentre()),
+                    safes[0],
+                  ],
+                )
+              : Column(
+                  children: [
+                    Expanded(child: Row(children: [safes[1], safes[0]])),
+                    Expanded(child: _buildCentre()),
+                    Expanded(
+                      child: Row(
+                        children: _seats == 4
+                            ? [safes[3], safes[2]]
+                            : [const Expanded(child: SizedBox()), safes[2]],
+                      ),
                     ),
+                  ],
+                ),
         ),
         const SizedBox(height: 12),
       ],
@@ -473,44 +505,49 @@ class _CashDashGameState extends State<CashDashGame> {
   Widget _buildOver() {
     return Center(
       child: SingleChildScrollView(
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          if (_practice) ...[
-            Text('خلص الوقت!', style: _t(26)),
-            const SizedBox(height: 8),
-            Text('جمعت ${_arNum(_bestScore)} جنيه 💰',
-                style: _t(20)),
-          ] else if (_winners.isEmpty) ...[
-            Text('تعادل! محدش جمع فلوس', style: _t(24)),
-          ] else if (_winners.every((w) => _botSeats.contains(w))) ...[
-            BotsWinLabel(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (_practice) ...[
+              Text('خلص الوقت!', style: _t(26)),
+              const SizedBox(height: 8),
+              Text('جمعت ${_arNum(_bestScore)} جنيه 💰', style: _t(20)),
+            ] else if (_winners.isEmpty) ...[
+              Text('تعادل! محدش جمع فلوس', style: _t(24)),
+            ] else if (_winners.every((w) => _botSeats.contains(w))) ...[
+              BotsWinLabel(
                 gameTitle: 'اجمع الفلوس',
                 roundId: _roundId,
-                players: [for (var i = 0; i < _humans; i++) PlayerNames.name(i)],
-                style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
-          ] else ...[
-            VictoryFriends(
-              gameTitle: 'اجمع الفلوس',
-              winnerName: _humanWinners
-                  .map((w) => PlayerNames.name(w))
-                  .join(' و '),
-              winnerSeats: _humanWinners,
-              playerCount: _seats,
-              roundId: _roundId,
-              players: [for (var i = 0; i < _humans; i++) PlayerNames.name(i)],
-            ),
-            if (_humanWinners.length < _winners.length) ...[
-              const SizedBox(height: 8),
-              Text('تعادل مع البوت! 🤖',
-                  style: _t(16, w: FontWeight.w700)),
+                players: [
+                  for (var i = 0; i < _humans; i++) PlayerNames.name(i),
+                ],
+                style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900),
+              ),
+            ] else ...[
+              VictoryFriends(
+                gameTitle: 'اجمع الفلوس',
+                winnerName: _humanWinners
+                    .map((w) => PlayerNames.name(w))
+                    .join(' و '),
+                winnerSeats: _humanWinners,
+                playerCount: _seats,
+                roundId: _roundId,
+                players: [
+                  for (var i = 0; i < _humans; i++) PlayerNames.name(i),
+                ],
+              ),
+              if (_humanWinners.length < _winners.length) ...[
+                const SizedBox(height: 8),
+                Text('تعادل مع البوت! 🤖', style: _t(16, w: FontWeight.w700)),
+              ],
             ],
+            const SizedBox(height: 16),
+            FilledButton(
+              onPressed: () => setState(() => _phase = _Phase.pickPlayers),
+              child: Text('العب تاني', style: _t(18, color: Colors.white)),
+            ),
           ],
-          const SizedBox(height: 16),
-          FilledButton(
-            onPressed: () => setState(() => _phase = _Phase.pickPlayers),
-            child: Text('العب تاني',
-                style: _t(18, color: Colors.white)),
-          ),
-        ]),
+        ),
       ),
     );
   }

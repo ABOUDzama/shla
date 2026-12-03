@@ -71,13 +71,13 @@ class _AiRealOnlineState extends State<AiRealOnline> {
   /// host's own state: a handler that clears a map or list before refilling it
   /// from the move would otherwise wipe the very data it is reading.
   Map<String, dynamic> _ownMove(Map<String, dynamic> moveData) => {
-        for (final e in moveData.entries)
-          e.key: e.value is Map
-              ? Map<String, dynamic>.from(e.value as Map)
-              : e.value is List
-                  ? List<dynamic>.from(e.value as List)
-                  : e.value,
-      };
+    for (final e in moveData.entries)
+      e.key: e.value is Map
+          ? Map<String, dynamic>.from(e.value as Map)
+          : e.value is List
+          ? List<dynamic>.from(e.value as List)
+          : e.value,
+  };
 
   List<String> get _names {
     final out = <String>{};
@@ -125,8 +125,11 @@ class _AiRealOnlineState extends State<AiRealOnline> {
         if (move['totals'] is Map) {
           _totals
             ..clear()
-            ..addAll((move['totals'] as Map).map(
-                (k, v) => MapEntry(k.toString(), (v as num).toInt())));
+            ..addAll(
+              (move['totals'] as Map).map(
+                (k, v) => MapEntry(k.toString(), (v as num).toInt()),
+              ),
+            );
         }
         HapticService.success();
         setState(() => _phase = 'results');
@@ -135,8 +138,11 @@ class _AiRealOnlineState extends State<AiRealOnline> {
         if (move['totals'] is Map) {
           _totals
             ..clear()
-            ..addAll((move['totals'] as Map).map(
-                (k, v) => MapEntry(k.toString(), (v as num).toInt())));
+            ..addAll(
+              (move['totals'] as Map).map(
+                (k, v) => MapEntry(k.toString(), (v as num).toInt()),
+              ),
+            );
         }
         AudioService.playWinVoice();
         setState(() => _phase = 'over');
@@ -354,8 +360,9 @@ class _AiRealOnlineState extends State<AiRealOnline> {
           ),
         ),
         const SizedBox(height: 14),
-        for (final e in (_totals.entries.toList()
-          ..sort((a, b) => b.value.compareTo(a.value))))
+        for (final e
+            in (_totals.entries.toList()
+              ..sort((a, b) => b.value.compareTo(a.value))))
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 3),
             child: Text(
@@ -390,8 +397,9 @@ class _AiRealOnlineState extends State<AiRealOnline> {
           ),
         ),
         const SizedBox(height: 14),
-        for (final e in (_totals.entries.toList()
-          ..sort((a, b) => b.value.compareTo(a.value))))
+        for (final e
+            in (_totals.entries.toList()
+              ..sort((a, b) => b.value.compareTo(a.value))))
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 3),
             child: Text(

@@ -111,9 +111,13 @@ class DominoLinkEngine implements LinkEngine {
     'names': names,
     'n': players,
     'seat': seat,
-    'hand': [for (final t in myHand(seat)) [t.a, t.b]],
+    'hand': [
+      for (final t in myHand(seat)) [t.a, t.b],
+    ],
     'counts': [for (var s = 1; s <= players; s++) game.handOf(s).length],
-    'chain': [for (final t in game.chain) [t.a, t.b]],
+    'chain': [
+      for (final t in game.chain) [t.a, t.b],
+    ],
     'stock': game.stock.length,
     'turn': game.turn - 1,
     'win': game.winner == null ? null : game.winner! - 1,

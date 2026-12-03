@@ -104,8 +104,7 @@ class MiniGolfHole {
         final penRight = w.right - (ballX - ballRadius);
         final penTop = (ballY + ballRadius) - w.top;
         final penBottom = w.bottom - (ballY - ballRadius);
-        final minPen =
-            [penLeft, penRight, penTop, penBottom].reduce(min);
+        final minPen = [penLeft, penRight, penTop, penBottom].reduce(min);
         if (minPen == penLeft) {
           ballX = w.left - ballRadius;
           vx = -vx.abs() * 0.8;
@@ -126,8 +125,9 @@ class MiniGolfHole {
 
   void _checkSink() {
     final d = sqrt(
-        (ballX - holePos.$1) * (ballX - holePos.$1) +
-            (ballY - holePos.$2) * (ballY - holePos.$2));
+      (ballX - holePos.$1) * (ballX - holePos.$1) +
+          (ballY - holePos.$2) * (ballY - holePos.$2),
+    );
     if (d < holeRadius) {
       final speed = sqrt(vx * vx + vy * vy);
       if (speed <= sinkSpeed) {
@@ -149,21 +149,18 @@ class Wall {
 
 /// The three holes of the شلة course, each with its own layout.
 List<MiniGolfHole> shellaCourse() => [
-      // Hole 1: straight shot, no obstacles.
-      MiniGolfHole(ballStart: (180, 460), holePos: (180, 90)),
-      // Hole 2: one wall in the middle with a gap on the left.
-      MiniGolfHole(
-        ballStart: (180, 460),
-        holePos: (180, 90),
-        walls: const [Wall(110, 250, 360, 268)],
-      ),
-      // Hole 3: dogleg with two walls.
-      MiniGolfHole(
-        ballStart: (90, 460),
-        holePos: (290, 110),
-        walls: const [
-          Wall(0, 300, 220, 318),
-          Wall(140, 160, 360, 178),
-        ],
-      ),
-    ];
+  // Hole 1: straight shot, no obstacles.
+  MiniGolfHole(ballStart: (180, 460), holePos: (180, 90)),
+  // Hole 2: one wall in the middle with a gap on the left.
+  MiniGolfHole(
+    ballStart: (180, 460),
+    holePos: (180, 90),
+    walls: const [Wall(110, 250, 360, 268)],
+  ),
+  // Hole 3: dogleg with two walls.
+  MiniGolfHole(
+    ballStart: (90, 460),
+    holePos: (290, 110),
+    walls: const [Wall(0, 300, 220, 318), Wall(140, 160, 360, 178)],
+  ),
+];

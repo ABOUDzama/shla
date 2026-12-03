@@ -43,10 +43,15 @@ class _GoalRushGameState extends State<GoalRushGame> {
     Color(0xFF35C99E),
   ];
 
-  TextStyle _t(double size,
-          {FontWeight w = FontWeight.w800, Color color = FlatColors.ink}) =>
-      flatCairo(fontSize: size, fontWeight: w, color: color)
-          .copyWith(fontFamilyFallback: _emojiFallback);
+  TextStyle _t(
+    double size, {
+    FontWeight w = FontWeight.w800,
+    Color color = FlatColors.ink,
+  }) => flatCairo(
+    fontSize: size,
+    fontWeight: w,
+    color: color,
+  ).copyWith(fontFamilyFallback: _emojiFallback);
 
   @visibleForTesting
   GoalRushMatch get debugMatch => _match;
@@ -99,14 +104,15 @@ class _GoalRushGameState extends State<GoalRushGame> {
   // ------------------------------------------------------------ pickers ---
 
   Widget _bigChoice(String label, VoidCallback onTap) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 6),
-        child: SizedBox(
-          width: 220,
-          child: FilledButton(
-              onPressed: onTap,
-              child: Text(label, style: _t(18, color: Colors.white))),
-        ),
-      );
+    padding: const EdgeInsets.symmetric(vertical: 6),
+    child: SizedBox(
+      width: 220,
+      child: FilledButton(
+        onPressed: onTap,
+        child: Text(label, style: _t(18, color: Colors.white)),
+      ),
+    ),
+  );
 
   Widget _pickPlayers() {
     return Center(
@@ -165,22 +171,32 @@ class _GoalRushGameState extends State<GoalRushGame> {
     final label = Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        Text('🏃',
-            style: TextStyle(
-                fontSize: 16,
-                height: 1.0,
-                fontFamilyFallback: _emojiFallback)),
+        Text(
+          '🏃',
+          style: TextStyle(
+            fontSize: 16,
+            height: 1.0,
+            fontFamilyFallback: _emojiFallback,
+          ),
+        ),
         Text(
           PlayerNames.name(seat),
           textDirection: TextDirection.rtl,
-          style: _t(vertical ? 10 : 11, w: FontWeight.w900, color: Colors.white)
-              .copyWith(height: 1.1),
+          style: _t(
+            vertical ? 10 : 11,
+            w: FontWeight.w900,
+            color: Colors.white,
+          ).copyWith(height: 1.1),
         ),
         if (!vertical)
-          Text('دوسّ = اجري',
-              style: _t(8, w: FontWeight.w700,
-                      color: Colors.white.withValues(alpha: 0.85))
-                  .copyWith(height: 1.1)),
+          Text(
+            'دوسّ = اجري',
+            style: _t(
+              8,
+              w: FontWeight.w700,
+              color: Colors.white.withValues(alpha: 0.85),
+            ).copyWith(height: 1.1),
+          ),
       ],
     );
     return Listener(
@@ -235,8 +251,11 @@ class _GoalRushGameState extends State<GoalRushGame> {
             padding: const EdgeInsets.only(top: 4),
             child: Text(
               '⏱ باقي ${(GoalRushMatch.matchSeconds - _match.time).ceil()} ثانية — الأعلى سكور يكسب لو الوقت خلص',
-              style: _t(12, w: FontWeight.w700,
-                  color: FlatColors.ink.withValues(alpha: 0.6)),
+              style: _t(
+                12,
+                w: FontWeight.w700,
+                color: FlatColors.ink.withValues(alpha: 0.6),
+              ),
               textAlign: TextAlign.center,
             ),
           ),
@@ -244,49 +263,57 @@ class _GoalRushGameState extends State<GoalRushGame> {
         if (!is4 && seats > 1)
           SizedBox(
             height: 64,
-            child: Row(children: [
-              for (var s = 1; s < (seats == 3 ? 3 : 2); s++)
-                if (!_match.botSeats.contains(s))
-                  Expanded(child: _pad(s, quarterTurns: 2))
-                else
-                  Expanded(child: _botTile(s)),
-            ]),
+            child: Row(
+              children: [
+                for (var s = 1; s < (seats == 3 ? 3 : 2); s++)
+                  if (!_match.botSeats.contains(s))
+                    Expanded(child: _pad(s, quarterTurns: 2))
+                  else
+                    Expanded(child: _botTile(s)),
+              ],
+            ),
           ),
         Expanded(
-          child: Row(children: [
-            if (is4)
-              SizedBox(
+          child: Row(
+            children: [
+              if (is4)
+                SizedBox(
                   width: 58,
                   child: _match.botSeats.contains(3)
                       ? _botTile(3, vertical: true)
-                      : _pad(3, quarterTurns: 3, vertical: true)),
-            Expanded(
-              child: Center(
-                child: AspectRatio(
-                  aspectRatio:
-                      GoalRushMatch.fieldW / GoalRushMatch.fieldH,
-                  child: CustomPaint(
-                    key: const ValueKey('rush_field'),
-                    painter: _RushPainter(_match, _colors),
+                      : _pad(3, quarterTurns: 3, vertical: true),
+                ),
+              Expanded(
+                child: Center(
+                  child: AspectRatio(
+                    aspectRatio: GoalRushMatch.fieldW / GoalRushMatch.fieldH,
+                    child: CustomPaint(
+                      key: const ValueKey('rush_field'),
+                      painter: _RushPainter(_match, _colors),
+                    ),
                   ),
                 ),
               ),
-            ),
-            if (is4)
-              SizedBox(
+              if (is4)
+                SizedBox(
                   width: 58,
                   child: _match.botSeats.contains(1)
                       ? _botTile(1, vertical: true)
-                      : _pad(1, quarterTurns: 1, vertical: true)),
-          ]),
+                      : _pad(1, quarterTurns: 1, vertical: true),
+                ),
+            ],
+          ),
         ),
         // bottom pad: always seat 0
         SizedBox(
           height: 64,
-          child: Row(children: [
-            Expanded(
-                child: _match.botSeats.contains(0) ? _botTile(0) : _pad(0)),
-          ]),
+          child: Row(
+            children: [
+              Expanded(
+                child: _match.botSeats.contains(0) ? _botTile(0) : _pad(0),
+              ),
+            ],
+          ),
         ),
         const SizedBox(height: 4),
       ],
@@ -305,9 +332,11 @@ class _GoalRushGameState extends State<GoalRushGame> {
       child: RotatedBox(
         quarterTurns: vertical ? (seat == 3 ? 3 : 1) : 0,
         child: Center(
-          child: Text('🤖 ${PlayerNames.name(seat)}',
-              textDirection: TextDirection.rtl,
-              style: _t(vertical ? 10 : 12, w: FontWeight.w900)),
+          child: Text(
+            '🤖 ${PlayerNames.name(seat)}',
+            textDirection: TextDirection.rtl,
+            style: _t(vertical ? 10 : 12, w: FontWeight.w900),
+          ),
         ),
       ),
     );
@@ -318,30 +347,49 @@ class _GoalRushGameState extends State<GoalRushGame> {
     Widget head;
     if (_match.practice) {
       head = Text(
-          'سجّلت ${_match.practiceGoals} جون في دقيقة 🥅',
-          textAlign: TextAlign.center,
-          style: _t(20));
+        'سجّلت ${_match.practiceGoals} جون في دقيقة 🥅',
+        textAlign: TextAlign.center,
+        style: _t(20),
+      );
     } else if (w == null) {
       head = Text(
-          _match.timeUp ? 'تعادل! الوقت خلص 🤝' : 'انتهى الماتش',
-          style: _t(22));
+        _match.timeUp ? 'تعادل! الوقت خلص 🤝' : 'انتهى الماتش',
+        style: _t(22),
+      );
     } else if (_match.botSeats.contains(w)) {
-      head = BotsWinLabel(gameTitle: 'جري الجون', style: _t(22), roundId: _roundId, players: [for (var i = 0; i < _match.seats; i++) if (!_match.botSeats.contains(i)) PlayerNames.name(i)]);
+      head = BotsWinLabel(
+        gameTitle: 'جري الجون',
+        style: _t(22),
+        roundId: _roundId,
+        players: [
+          for (var i = 0; i < _match.seats; i++)
+            if (!_match.botSeats.contains(i)) PlayerNames.name(i),
+        ],
+      );
     } else {
       head = VictoryFriends(
-          gameTitle: 'جري الجون',
-          winnerName: PlayerNames.name(w),
-          winnerSeats: [w],
-          playerCount: _match.seats, roundId: _roundId, players: [for (var i = 0; i < _match.seats; i++) if (!_match.botSeats.contains(i)) PlayerNames.name(i)]);
+        gameTitle: 'جري الجون',
+        winnerName: PlayerNames.name(w),
+        winnerSeats: [w],
+        playerCount: _match.seats,
+        roundId: _roundId,
+        players: [
+          for (var i = 0; i < _match.seats; i++)
+            if (!_match.botSeats.contains(i)) PlayerNames.name(i),
+        ],
+      );
     }
-    return Column(mainAxisSize: MainAxisSize.min, children: [
-      head,
-      const SizedBox(height: 16),
-      FilledButton(
-        onPressed: () => setState(() => _phase = _Phase.pickPlayers),
-        child: Text('العبوا تاني ⚽', style: _t(18, color: Colors.white)),
-      ),
-    ]);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        head,
+        const SizedBox(height: 16),
+        FilledButton(
+          onPressed: () => setState(() => _phase = _Phase.pickPlayers),
+          child: Text('العبوا تاني ⚽', style: _t(18, color: Colors.white)),
+        ),
+      ],
+    );
   }
 
   @override
@@ -393,7 +441,9 @@ class _RushPainter extends CustomPainter {
       canvas.drawRect(
         Rect.fromLTWH(0, i * size.height / 10, size.width, size.height / 10),
         Paint()
-          ..color = i.isEven ? const Color(0xFF58A34C) : const Color(0xFF4E9643),
+          ..color = i.isEven
+              ? const Color(0xFF58A34C)
+              : const Color(0xFF4E9643),
       );
     }
     final line = Paint()
@@ -402,49 +452,58 @@ class _RushPainter extends CustomPainter {
       ..strokeWidth = 1.6;
     final fh = GoalRushMatch.fieldH;
     // Outer boundary.
-    canvas.drawRect(
-        Rect.fromLTWH(0, 0, size.width, size.height), line);
+    canvas.drawRect(Rect.fromLTWH(0, 0, size.width, size.height), line);
     // Midfield + center circle + spot.
     canvas.drawLine(P(0, fh / 2), P(100, fh / 2), line);
     canvas.drawCircle(P(50, fh / 2), 16 * sx, line);
-    canvas.drawCircle(P(50, fh / 2), 1.6 * sx,
-        Paint()..color = Colors.white.withValues(alpha: 0.85));
+    canvas.drawCircle(
+      P(50, fh / 2),
+      1.6 * sx,
+      Paint()..color = Colors.white.withValues(alpha: 0.85),
+    );
     // Penalty boxes at both ends + penalty spots.
     for (final top in [true, false]) {
       final y0 = top ? 0.0 : fh - 22;
-      canvas.drawRect(
-          Rect.fromLTWH(20 * sx, y0 * sy, 60 * sx, 22 * sy), line);
+      canvas.drawRect(Rect.fromLTWH(20 * sx, y0 * sy, 60 * sx, 22 * sy), line);
       final spotY = top ? 14.0 : fh - 14;
-      canvas.drawCircle(P(50, spotY), 1.6 * sx,
-          Paint()..color = Colors.white.withValues(alpha: 0.85));
+      canvas.drawCircle(
+        P(50, spotY),
+        1.6 * sx,
+        Paint()..color = Colors.white.withValues(alpha: 0.85),
+      );
       // Box arc facing midfield.
       canvas.drawArc(
-          Rect.fromCenter(
-              center: P(50, spotY), width: 24 * sx, height: 24 * sy),
-          top ? 0.15 * pi : 1.15 * pi,
-          0.7 * pi,
-          false,
-          line);
+        Rect.fromCenter(center: P(50, spotY), width: 24 * sx, height: 24 * sy),
+        top ? 0.15 * pi : 1.15 * pi,
+        0.7 * pi,
+        false,
+        line,
+      );
     }
     // Corner arcs.
     for (final c in [(0.0, 0.0), (100.0, 0.0), (0.0, fh), (100.0, fh)]) {
       canvas.drawArc(
-          Rect.fromCenter(center: P(c.$1, c.$2), width: 10 * sx, height: 10 * sy),
-          c.$1 == 0 ? (c.$2 == 0 ? 0 : -pi / 2) : (c.$2 == 0 ? pi / 2 : pi),
-          pi / 2,
-          false,
-          line);
+        Rect.fromCenter(center: P(c.$1, c.$2), width: 10 * sx, height: 10 * sy),
+        c.$1 == 0 ? (c.$2 == 0 ? 0 : -pi / 2) : (c.$2 == 0 ? pi / 2 : pi),
+        pi / 2,
+        false,
+        line,
+      );
     }
 
     for (final g in m.goals) {
       final ownerColor = g.owner >= 0 ? colors[g.owner] : Colors.white;
       final horizontal = g.cy == 0 || g.cy == fh;
       final mouth = Rect.fromCenter(
-          center: P(g.cx, g.cy),
-          width: (horizontal ? g.halfWidth * 2 : 6) * sx,
-          height: (horizontal ? 6 : g.halfWidth * 2) * sy);
+        center: P(g.cx, g.cy),
+        width: (horizontal ? g.halfWidth * 2 : 6) * sx,
+        height: (horizontal ? 6 : g.halfWidth * 2) * sy,
+      );
       // Net: owner-tinted fill + cross-hatch mesh + thick white frame.
-      canvas.drawRect(mouth, Paint()..color = ownerColor.withValues(alpha: 0.30));
+      canvas.drawRect(
+        mouth,
+        Paint()..color = ownerColor.withValues(alpha: 0.30),
+      );
       final mesh = Paint()
         ..color = Colors.white.withValues(alpha: 0.55)
         ..strokeWidth = 0.8;
@@ -456,11 +515,12 @@ class _RushPainter extends CustomPainter {
         canvas.drawLine(Offset(mouth.left, y), Offset(mouth.right, y), mesh);
       }
       canvas.drawRect(
-          mouth,
-          Paint()
-            ..color = Colors.white
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 2.6);
+        mouth,
+        Paint()
+          ..color = Colors.white
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2.6,
+      );
     }
 
     // runners: top-down dude = body circle, head, direction nose
@@ -469,43 +529,56 @@ class _RushPainter extends CustomPainter {
       final c = P(r.x, r.y);
       final rr = GoalRushMatch.runnerR * sx;
       // soft shadow
-      canvas.drawCircle(c + Offset(0, rr * 0.35), rr * 0.95,
-          Paint()..color = Colors.black.withValues(alpha: 0.18));
+      canvas.drawCircle(
+        c + Offset(0, rr * 0.35),
+        rr * 0.95,
+        Paint()..color = Colors.black.withValues(alpha: 0.18),
+      );
       canvas.drawCircle(c, rr, Paint()..color = const Color(0xFF232323));
       canvas.drawCircle(c, rr * 0.86, Paint()..color = colors[i]);
       // head
       canvas.drawCircle(c, rr * 0.42, Paint()..color = const Color(0xFFF2C89B));
-      canvas.drawCircle(c, rr * 0.42,
-          Paint()
-            ..color = const Color(0xFF232323)
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 1.2);
+      canvas.drawCircle(
+        c,
+        rr * 0.42,
+        Paint()
+          ..color = const Color(0xFF232323)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.2,
+      );
       // facing wedge
       final nose = c + Offset(cos(r.heading), sin(r.heading)) * rr * 1.15;
       canvas.drawCircle(nose, 2.4, Paint()..color = Colors.white);
       if (r.holding) {
         canvas.drawCircle(
-            c,
-            rr + 3.5,
-            Paint()
-              ..color = Colors.white.withValues(alpha: 0.65)
-              ..style = PaintingStyle.stroke
-              ..strokeWidth = 2);
+          c,
+          rr + 3.5,
+          Paint()
+            ..color = Colors.white.withValues(alpha: 0.65)
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 2,
+        );
       }
     }
 
     // ball
     final bc = P(m.ballX, m.ballY);
     final br = GoalRushMatch.ballR * sx;
-    canvas.drawCircle(bc + Offset(0, br * 0.4), br,
-        Paint()..color = Colors.black.withValues(alpha: 0.18));
+    canvas.drawCircle(
+      bc + Offset(0, br * 0.4),
+      br,
+      Paint()..color = Colors.black.withValues(alpha: 0.18),
+    );
     canvas.drawCircle(bc, br, Paint()..color = const Color(0xFF232323));
     canvas.drawCircle(bc, br * 0.86, Paint()..color = Colors.white);
     canvas.drawCircle(bc, br * 0.3, Paint()..color = const Color(0xFF232323));
     for (var k = 0; k < 5; k++) {
       final a = k * 2 * pi / 5 - pi / 2;
-      canvas.drawCircle(bc + Offset(cos(a), sin(a)) * br * 0.62, br * 0.16,
-          Paint()..color = const Color(0xFF232323));
+      canvas.drawCircle(
+        bc + Offset(cos(a), sin(a)) * br * 0.62,
+        br * 0.16,
+        Paint()..color = const Color(0xFF232323),
+      );
     }
   }
 

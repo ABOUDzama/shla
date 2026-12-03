@@ -76,13 +76,13 @@ class _WhoSaidOnlineState extends State<WhoSaidOnline> {
   /// host's own state: a handler that clears a map or list before refilling it
   /// from the move would otherwise wipe the very data it is reading.
   Map<String, dynamic> _ownMove(Map<String, dynamic> moveData) => {
-        for (final e in moveData.entries)
-          e.key: e.value is Map
-              ? Map<String, dynamic>.from(e.value as Map)
-              : e.value is List
-                  ? List<dynamic>.from(e.value as List)
-                  : e.value,
-      };
+    for (final e in moveData.entries)
+      e.key: e.value is Map
+          ? Map<String, dynamic>.from(e.value as Map)
+          : e.value is List
+          ? List<dynamic>.from(e.value as List)
+          : e.value,
+  };
 
   void _onMove(dynamic data) {
     if (!mounted) return;
@@ -94,9 +94,8 @@ class _WhoSaidOnlineState extends State<WhoSaidOnline> {
     switch (move['type']) {
       case 'round_start':
         _question = move['question']?.toString() ?? '';
-        _options = (move['options'] as List?)
-                ?.map((e) => e.toString())
-                .toList() ??
+        _options =
+            (move['options'] as List?)?.map((e) => e.toString()).toList() ??
             const [];
         _answerText = move['answer']?.toString() ?? '';
         _answerer = move['answerer']?.toString() ?? '';
@@ -125,8 +124,11 @@ class _WhoSaidOnlineState extends State<WhoSaidOnline> {
         if (move['totals'] is Map) {
           _totals
             ..clear()
-            ..addAll((move['totals'] as Map).map(
-                (k, v) => MapEntry(k.toString(), (v as num).toInt())));
+            ..addAll(
+              (move['totals'] as Map).map(
+                (k, v) => MapEntry(k.toString(), (v as num).toInt()),
+              ),
+            );
         }
         HapticService.success();
         setState(() => _phase = 'results');
@@ -135,8 +137,11 @@ class _WhoSaidOnlineState extends State<WhoSaidOnline> {
         if (move['totals'] is Map) {
           _totals
             ..clear()
-            ..addAll((move['totals'] as Map).map(
-                (k, v) => MapEntry(k.toString(), (v as num).toInt())));
+            ..addAll(
+              (move['totals'] as Map).map(
+                (k, v) => MapEntry(k.toString(), (v as num).toInt()),
+              ),
+            );
         }
         AudioService.playWinVoice();
         setState(() => _phase = 'over');
@@ -213,11 +218,13 @@ class _WhoSaidOnlineState extends State<WhoSaidOnline> {
     final identified = accused == _answerer;
     _totals
       ..clear()
-      ..addAll(WhoSaidGame.scoreRound(
-        _totals,
-        answerer: _answerer,
-        identified: identified,
-      ));
+      ..addAll(
+        WhoSaidGame.scoreRound(
+          _totals,
+          answerer: _answerer,
+          identified: identified,
+        ),
+      );
     _emit({
       'type': 'round_end',
       'accused': accused,
@@ -376,8 +383,10 @@ class _WhoSaidOnlineState extends State<WhoSaidOnline> {
               GestureDetector(
                 onTap: _myVote == null ? () => _vote(n) : null,
                 child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 10,
+                  ),
                   decoration: BoxDecoration(
                     color: _myVote == n
                         ? FlatColors.tilePastels[2]
@@ -431,8 +440,9 @@ class _WhoSaidOnlineState extends State<WhoSaidOnline> {
           style: flatCairo(fontSize: 15, color: FlatColors.ink),
         ),
         const SizedBox(height: 16),
-        for (final e in (_totals.entries.toList()
-          ..sort((a, b) => b.value.compareTo(a.value))))
+        for (final e
+            in (_totals.entries.toList()
+              ..sort((a, b) => b.value.compareTo(a.value))))
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 3),
             child: Text(
@@ -443,7 +453,9 @@ class _WhoSaidOnlineState extends State<WhoSaidOnline> {
         const SizedBox(height: 20),
         if (widget.isHost)
           FunkyButton(
-            label: _round >= _totalRounds ? 'النتيجة النهائية' : 'الجولة الجاية',
+            label: _round >= _totalRounds
+                ? 'النتيجة النهائية'
+                : 'الجولة الجاية',
             accent: FlatColors.tilePastels[2],
             icon: Icons.skip_next_rounded,
             onPressed: _hostNext,
@@ -473,8 +485,9 @@ class _WhoSaidOnlineState extends State<WhoSaidOnline> {
           ),
         ),
         const SizedBox(height: 14),
-        for (final e in (_totals.entries.toList()
-          ..sort((a, b) => b.value.compareTo(a.value))))
+        for (final e
+            in (_totals.entries.toList()
+              ..sort((a, b) => b.value.compareTo(a.value))))
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 3),
             child: Text(

@@ -71,10 +71,10 @@ class _SoccerGameState extends State<SoccerGame> {
       [0, 0],
       [1, 0],
       [0, 1],
-      [1, 1]
+      [1, 1],
     ];
     _seatPlayer = [
-      for (var i = 0; i < humans; i++) idx(order[i][0], order[i][1])
+      for (var i = 0; i < humans; i++) idx(order[i][0], order[i][1]),
     ];
     for (var i = 0; i < m.players.length; i++) {
       if (!_seatPlayer.contains(i)) {
@@ -125,52 +125,64 @@ class _SoccerGameState extends State<SoccerGame> {
   }
 
   TextStyle _t(double size, {Color? color, FontWeight w = FontWeight.w800}) =>
-      flatCairo(fontSize: size, fontWeight: w, color: color ?? FlatColors.ink)
-          .copyWith(fontFamilyFallback: _emojiFallback);
+      flatCairo(
+        fontSize: size,
+        fontWeight: w,
+        color: color ?? FlatColors.ink,
+      ).copyWith(fontFamilyFallback: _emojiFallback);
 
   Widget _bigChoice(String label, VoidCallback onTap) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 6),
-        child: SizedBox(
-          width: 220,
-          child: FilledButton(onPressed: onTap, child: Text(label, style: _t(18, color: Colors.white))),
-        ),
-      );
+    padding: const EdgeInsets.symmetric(vertical: 6),
+    child: SizedBox(
+      width: 220,
+      child: FilledButton(
+        onPressed: onTap,
+        child: Text(label, style: _t(18, color: Colors.white)),
+      ),
+    ),
+  );
 
   Widget _buildPicker() => Center(
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Text('كام لاعب؟', style: _t(26)),
-          const SizedBox(height: 20),
-          _bigChoice('لاعب واحد', () {
-            _humans = 1;
-            setState(() => _phase = _SoccerPhase.pickBots);
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text('كام لاعب؟', style: _t(26)),
+        const SizedBox(height: 20),
+        _bigChoice('لاعب واحد', () {
+          _humans = 1;
+          setState(() => _phase = _SoccerPhase.pickBots);
+        }),
+        for (final n in [2, 3, 4])
+          _bigChoice('$n لاعبين', () {
+            _humans = n;
+            if (n == 4) {
+              _startMatch(4, false);
+            } else {
+              setState(() => _phase = _SoccerPhase.pickBots);
+            }
           }),
-          for (final n in [2, 3, 4])
-            _bigChoice('$n لاعبين', () {
-              _humans = n;
-              if (n == 4) {
-                _startMatch(4, false);
-              } else {
-                setState(() => _phase = _SoccerPhase.pickBots);
-              }
-            }),
-        ]),
-      );
+      ],
+    ),
+  );
 
   Widget _buildBotsPrompt() => Center(
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Text('نضيف بوتات؟', style: _t(26)),
-          const SizedBox(height: 8),
-          Text(
-            _humans == 1
-                ? 'من غير بوتات هتتدرب لوحدك على الكورة'
-                : 'البوتات بتكمّل الفريقين ٢ ضد ٢',
-            style: _t(14, w: FontWeight.w600),
-          ),
-          const SizedBox(height: 20),
-          _bigChoice('اه 🤖', () => _startMatch(_humans, true)),
-          _bigChoice('لا', () => _startMatch(_humans, false)),
-        ]),
-      );
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text('نضيف بوتات؟', style: _t(26)),
+        const SizedBox(height: 8),
+        Text(
+          _humans == 1
+              ? 'من غير بوتات هتتدرب لوحدك على الكورة'
+              : 'البوتات بتكمّل الفريقين ٢ ضد ٢',
+          style: _t(14, w: FontWeight.w600),
+        ),
+        const SizedBox(height: 20),
+        _bigChoice('اه 🤖', () => _startMatch(_humans, true)),
+        _bigChoice('لا', () => _startMatch(_humans, false)),
+      ],
+    ),
+  );
 
   // Pads: seat -> corner. team0 bottom (slot0 left, slot1 right),
   // team1 top (slot0 right, slot1 left).
@@ -200,27 +212,31 @@ class _SoccerGameState extends State<SoccerGame> {
           color: color.withValues(alpha: 0.85),
           border: Border.all(color: FlatColors.ink, width: 2.5),
         ),
-        child: Icon(dir < 0 ? Icons.rotate_left_rounded : Icons.rotate_right_rounded,
-            color: Colors.white, size: 34),
+        child: Icon(
+          dir < 0 ? Icons.rotate_left_rounded : Icons.rotate_right_rounded,
+          color: Colors.white,
+          size: 34,
+        ),
       ),
     );
   }
 
   Widget _pads() {
-    return Stack(children: [
-      for (var s = 0; s < _humans; s++)
-        Align(
-          alignment: _corner(s),
-          child: Padding(
-            padding: const EdgeInsets.all(6),
-            child: Row(mainAxisSize: MainAxisSize.min, children: [
-              _pad(s, -1),
-              const SizedBox(width: 6),
-              _pad(s, 1),
-            ]),
+    return Stack(
+      children: [
+        for (var s = 0; s < _humans; s++)
+          Align(
+            alignment: _corner(s),
+            child: Padding(
+              padding: const EdgeInsets.all(6),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [_pad(s, -1), const SizedBox(width: 6), _pad(s, 1)],
+              ),
+            ),
           ),
-        ),
-    ]);
+      ],
+    );
   }
 
   String _teamName(int team) {
@@ -237,9 +253,16 @@ class _SoccerGameState extends State<SoccerGame> {
     final w = _match.winner;
     Widget head;
     if (_practice) {
-      head = Text('انتهت جولة التدريب 👏\nأهدافك: ${_match.scores[0]}', textAlign: TextAlign.center, style: _t(20));
+      head = Text(
+        'انتهت جولة التدريب 👏\nأهدافك: ${_match.scores[0]}',
+        textAlign: TextAlign.center,
+        style: _t(20),
+      );
     } else if (w == null) {
-      head = Text('تعادل ${_match.scores[0]} - ${_match.scores[1]} 🤝', style: _t(22));
+      head = Text(
+        'تعادل ${_match.scores[0]} - ${_match.scores[1]} 🤝',
+        style: _t(22),
+      );
     } else {
       final name = _teamName(w);
       head = name == 'البوتات'
@@ -247,42 +270,60 @@ class _SoccerGameState extends State<SoccerGame> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 BotsWinLabel(
-                    gameTitle: 'كورة الشلة',
-                    style: _t(20),
-                    roundId: _roundId,
-                    players: [
-                      for (var s = 0; s < _humans; s++) PlayerNames.name(s)
-                    ]),
+                  gameTitle: 'كورة الشلة',
+                  style: _t(20),
+                  roundId: _roundId,
+                  players: [
+                    for (var s = 0; s < _humans; s++) PlayerNames.name(s),
+                  ],
+                ),
                 Text(
-                    'البوتات كسبوا ${_match.scores[w]} - ${_match.scores[1 - w]} 🤖',
-                    style: _t(16)),
+                  'البوتات كسبوا ${_match.scores[w]} - ${_match.scores[1 - w]} 🤖',
+                  style: _t(16),
+                ),
               ],
             )
           : VictoryFriends(
               gameTitle: 'كورة الشلة',
               winnerName: name,
               roundId: _roundId,
-              players: [for (var s = 0; s < _humans; s++) PlayerNames.name(s)]);
+              players: [for (var s = 0; s < _humans; s++) PlayerNames.name(s)],
+            );
     }
-    return Column(mainAxisSize: MainAxisSize.min, children: [
-      head,
-      const SizedBox(height: 16),
-      FilledButton(
-        onPressed: () => setState(() => _phase = _SoccerPhase.pickPlayers),
-        child: Text('العبوا تاني ⚽', style: _t(18, color: Colors.white)),
-      ),
-    ]);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        head,
+        const SizedBox(height: 16),
+        FilledButton(
+          onPressed: () => setState(() => _phase = _SoccerPhase.pickPlayers),
+          child: Text('العبوا تاني ⚽', style: _t(18, color: Colors.white)),
+        ),
+      ],
+    );
   }
 
   Widget _scoreHeader() {
     final t = _match.timeLeft.ceil();
-    return Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-      Text('${_match.scores[0]}', style: _t(26, color: const Color(0xFFD9541E))),
-      const SizedBox(width: 14),
-      Text('${t ~/ 60}:${(t % 60).toString().padLeft(2, '0')}', style: _t(16, w: FontWeight.w700)),
-      const SizedBox(width: 14),
-      Text('${_match.scores[1]}', style: _t(26, color: const Color(0xFF1F5FD6))),
-    ]);
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Text(
+          '${_match.scores[0]}',
+          style: _t(26, color: const Color(0xFFD9541E)),
+        ),
+        const SizedBox(width: 14),
+        Text(
+          '${t ~/ 60}:${(t % 60).toString().padLeft(2, '0')}',
+          style: _t(16, w: FontWeight.w700),
+        ),
+        const SizedBox(width: 14),
+        Text(
+          '${_match.scores[1]}',
+          style: _t(26, color: const Color(0xFF1F5FD6)),
+        ),
+      ],
+    );
   }
 
   @override
@@ -304,40 +345,54 @@ class _SoccerGameState extends State<SoccerGame> {
           _SoccerPhase.pickPlayers => _buildPicker(),
           _SoccerPhase.pickBots => _buildBotsPrompt(),
           _SoccerPhase.over => Center(child: _buildOver()),
-          _SoccerPhase.playing => Column(children: [
+          _SoccerPhase.playing => Column(
+            children: [
               _scoreHeader(),
               Expanded(
-                child: LayoutBuilder(builder: (context, c) {
-                  final h = c.maxHeight - 8;
-                  final w = min(c.maxWidth - 8, h / SoccerMatch.fieldH);
-                  final ph = w * SoccerMatch.fieldH;
-                  return Center(
-                    child: SizedBox(
-                      width: w,
-                      height: ph,
-                      child: Stack(children: [
-                        Positioned.fill(
-                          child: CustomPaint(painter: _PitchPainter(_match)),
-                        ),
-                        Positioned.fill(child: _pads()),
-                        if (_match.goalPause > 0)
-                          Center(
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(20),
-                                border: Border.all(color: FlatColors.ink, width: 2.5),
+                child: LayoutBuilder(
+                  builder: (context, c) {
+                    final h = c.maxHeight - 8;
+                    final w = min(c.maxWidth - 8, h / SoccerMatch.fieldH);
+                    final ph = w * SoccerMatch.fieldH;
+                    return Center(
+                      child: SizedBox(
+                        width: w,
+                        height: ph,
+                        child: Stack(
+                          children: [
+                            Positioned.fill(
+                              child: CustomPaint(
+                                painter: _PitchPainter(_match),
                               ),
-                              child: Text('جووول! ⚽', style: _t(26)),
                             ),
-                          ),
-                      ]),
-                    ),
-                  );
-                }),
+                            Positioned.fill(child: _pads()),
+                            if (_match.goalPause > 0)
+                              Center(
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 18,
+                                    vertical: 8,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: Colors.white,
+                                    borderRadius: BorderRadius.circular(20),
+                                    border: Border.all(
+                                      color: FlatColors.ink,
+                                      width: 2.5,
+                                    ),
+                                  ),
+                                  child: Text('جووول! ⚽', style: _t(26)),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                    );
+                  },
+                ),
               ),
-            ]),
+            ],
+          ),
         },
       ),
     );
@@ -356,10 +411,17 @@ class _PitchPainter extends CustomPainter {
       ..color = FlatColors.border
       ..style = PaintingStyle.stroke
       ..strokeWidth = 3;
-    final r = RRect.fromRectAndRadius(Offset.zero & size, const Radius.circular(18));
+    final r = RRect.fromRectAndRadius(
+      Offset.zero & size,
+      const Radius.circular(18),
+    );
     canvas.drawRRect(r, Paint()..color = FlatColors.tileWhite);
     canvas.drawRRect(r, line);
-    canvas.drawLine(Offset(0, size.height / 2), Offset(w, size.height / 2), line);
+    canvas.drawLine(
+      Offset(0, size.height / 2),
+      Offset(w, size.height / 2),
+      line,
+    );
     canvas.drawCircle(Offset(w / 2, size.height / 2), 0.15 * k, line);
     // goals (ink outlined mouths)
     final gw = SoccerMatch.goalHalfWidth * 2 * k;
@@ -367,29 +429,66 @@ class _PitchPainter extends CustomPainter {
       ..color = FlatColors.ink
       ..style = PaintingStyle.stroke
       ..strokeWidth = 5;
-    canvas.drawLine(Offset(w / 2 - gw / 2, 0), Offset(w / 2 + gw / 2, 0), goalPaint);
-    canvas.drawLine(Offset(w / 2 - gw / 2, size.height), Offset(w / 2 + gw / 2, size.height), goalPaint);
+    canvas.drawLine(
+      Offset(w / 2 - gw / 2, 0),
+      Offset(w / 2 + gw / 2, 0),
+      goalPaint,
+    );
+    canvas.drawLine(
+      Offset(w / 2 - gw / 2, size.height),
+      Offset(w / 2 + gw / 2, size.height),
+      goalPaint,
+    );
     // keepers
     for (final kp in SoccerMatch.keepers) {
-      canvas.drawCircle(Offset(kp.x * k, kp.y * k), SoccerMatch.keeperR * k, Paint()..color = const Color(0xFF8A8FA3));
-      canvas.drawCircle(Offset(kp.x * k, kp.y * k), SoccerMatch.keeperR * k,
-          Paint()..color = FlatColors.ink..style = PaintingStyle.stroke..strokeWidth = 2.5);
+      canvas.drawCircle(
+        Offset(kp.x * k, kp.y * k),
+        SoccerMatch.keeperR * k,
+        Paint()..color = const Color(0xFF8A8FA3),
+      );
+      canvas.drawCircle(
+        Offset(kp.x * k, kp.y * k),
+        SoccerMatch.keeperR * k,
+        Paint()
+          ..color = FlatColors.ink
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2.5,
+      );
     }
     // players
     const colors = [Color(0xFFFF8A5C), Color(0xFF4D8DFF)];
     for (final p in m.players) {
       final c = Offset(p.x * k, p.y * k);
-      canvas.drawCircle(c, SoccerMatch.playerR * k, Paint()..color = colors[p.team]);
-      canvas.drawCircle(c, SoccerMatch.playerR * k,
-          Paint()..color = FlatColors.ink..style = PaintingStyle.stroke..strokeWidth = 2.5);
-      final nose = c + Offset(cos(p.heading), sin(p.heading)) * (SoccerMatch.playerR * k * 0.95);
+      canvas.drawCircle(
+        c,
+        SoccerMatch.playerR * k,
+        Paint()..color = colors[p.team],
+      );
+      canvas.drawCircle(
+        c,
+        SoccerMatch.playerR * k,
+        Paint()
+          ..color = FlatColors.ink
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2.5,
+      );
+      final nose =
+          c +
+          Offset(cos(p.heading), sin(p.heading)) *
+              (SoccerMatch.playerR * k * 0.95);
       canvas.drawCircle(nose, 4, Paint()..color = FlatColors.ink);
     }
     // ball
     final b = Offset(m.ballX * k, m.ballY * k);
     canvas.drawCircle(b, SoccerMatch.ballR * k, Paint()..color = Colors.white);
-    canvas.drawCircle(b, SoccerMatch.ballR * k,
-        Paint()..color = FlatColors.ink..style = PaintingStyle.stroke..strokeWidth = 3);
+    canvas.drawCircle(
+      b,
+      SoccerMatch.ballR * k,
+      Paint()
+        ..color = FlatColors.ink
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 3,
+    );
   }
 
   @override

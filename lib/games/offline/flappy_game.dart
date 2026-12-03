@@ -87,9 +87,10 @@ class _FlappyGameScreenState extends State<FlappyGameScreen>
   }
 
   FlappyRun _newRun() => FlappyRun(
-      random: widget.randomSeed != null ? Random(widget.randomSeed!) : null);
+    random: widget.randomSeed != null ? Random(widget.randomSeed!) : null,
+  );
 
-    void _juiceEnd() {
+  void _juiceEnd() {
     final best = _scores.fold(0, (a, b) => a > b ? a : b);
     final humanWin = [
       for (var i = 0; i < _seatCount; i++)
@@ -98,7 +99,7 @@ class _FlappyGameScreenState extends State<FlappyGameScreen>
     humanWin ? ArcadeJuice.win() : ArcadeJuice.lose();
   }
 
-void _startMatch(int humans, bool withBots) {
+  void _startMatch(int humans, bool withBots) {
     ArcadeJuice.tap();
     _roundId = ResultsService.newRoundId();
     _humans = humans;
@@ -194,10 +195,16 @@ void _startMatch(int humans, bool withBots) {
     }
   }
 
-  TextStyle _t(double size,
-          {Color? color, FontWeight w = FontWeight.w800, double? h}) =>
-      flatCairo(fontSize: size, fontWeight: w, color: color ?? FlatColors.ink)
-          .copyWith(fontFamilyFallback: _emojiFallback, height: h);
+  TextStyle _t(
+    double size, {
+    Color? color,
+    FontWeight w = FontWeight.w800,
+    double? h,
+  }) => flatCairo(
+    fontSize: size,
+    fontWeight: w,
+    color: color ?? FlatColors.ink,
+  ).copyWith(fontFamilyFallback: _emojiFallback, height: h);
 
   @override
   Widget build(BuildContext context) {
@@ -236,8 +243,10 @@ void _startMatch(int humans, bool withBots) {
         children: [
           Text('كام لاعب؟ 🐦', style: _t(22, w: FontWeight.w900)),
           const SizedBox(height: 8),
-          Text('كل لاعب رحلة واحدة.. الأعلى سكور يكسب',
-              style: _t(13, color: FlatColors.ink.withValues(alpha: 0.6))),
+          Text(
+            'كل لاعب رحلة واحدة.. الأعلى سكور يكسب',
+            style: _t(13, color: FlatColors.ink.withValues(alpha: 0.6)),
+          ),
           const SizedBox(height: 20),
           for (final n in [1, 2, 3, 4])
             _bigChoice(n == 1 ? 'لاعب واحد' : '$n لاعبين', () {
@@ -276,14 +285,15 @@ void _startMatch(int humans, bool withBots) {
   }
 
   Widget _bigChoice(String label, VoidCallback onTap) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 6),
-        child: SizedBox(
-          width: 220,
-          child: FilledButton(
-              onPressed: onTap,
-              child: Text(label, style: _t(18, color: Colors.white))),
-        ),
-      );
+    padding: const EdgeInsets.symmetric(vertical: 6),
+    child: SizedBox(
+      width: 220,
+      child: FilledButton(
+        onPressed: onTap,
+        child: Text(label, style: _t(18, color: Colors.white)),
+      ),
+    ),
+  );
 
   Widget _banner() {
     final isBot = _bots.contains(_seat);
@@ -293,11 +303,16 @@ void _startMatch(int humans, bool withBots) {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Text('🐦', style: const TextStyle(fontSize: 64, fontFamilyFallback: _emojiFallback)),
+            Text(
+              '🐦',
+              style: const TextStyle(
+                fontSize: 64,
+                fontFamilyFallback: _emojiFallback,
+              ),
+            ),
             const SizedBox(height: 12),
             Container(
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
               decoration: BoxDecoration(
                 color: _colors[_seat].withValues(alpha: 0.16),
                 borderRadius: BorderRadius.circular(18),
@@ -353,17 +368,21 @@ void _startMatch(int humans, bool withBots) {
                   child: Center(
                     child: Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 18, vertical: 6),
+                        horizontal: 18,
+                        vertical: 6,
+                      ),
                       decoration: BoxDecoration(
                         color: Colors.white.withValues(alpha: 0.85),
                         borderRadius: BorderRadius.circular(16),
-                        border:
-                            Border.all(color: _colors[_seat], width: 2),
+                        border: Border.all(color: _colors[_seat], width: 2),
                       ),
                       child: Text(
                         '${_seatLabel(_seat)}: ${_run.score}',
-                        style: _t(18,
-                            w: FontWeight.w900, color: _colors[_seat]),
+                        style: _t(
+                          18,
+                          w: FontWeight.w900,
+                          color: _colors[_seat],
+                        ),
                         textDirection: TextDirection.rtl,
                       ),
                     ),
@@ -371,9 +390,11 @@ void _startMatch(int humans, bool withBots) {
                 ),
                 if (_run.crashed)
                   Center(
-                    child: Text('وقعت! 💥',
-                        style: _t(30, w: FontWeight.w900),
-                        textDirection: TextDirection.rtl),
+                    child: Text(
+                      'وقعت! 💥',
+                      style: _t(30, w: FontWeight.w900),
+                      textDirection: TextDirection.rtl,
+                    ),
                   ),
               ],
             ),
@@ -389,15 +410,22 @@ void _startMatch(int humans, bool withBots) {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Text('تمرين خلص! 💪', style: _t(26, w: FontWeight.w900),
-                textDirection: TextDirection.rtl),
+            Text(
+              'تمرين خلص! 💪',
+              style: _t(26, w: FontWeight.w900),
+              textDirection: TextDirection.rtl,
+            ),
             const SizedBox(height: 8),
-            Text('عديت ${_scores[0]} ${_scores[0] == 1 ? 'ماسورة' : 'مواسير'}',
-                style: _t(15, color: FlatColors.ink.withValues(alpha: 0.7)),
-                textDirection: TextDirection.rtl),
+            Text(
+              'عديت ${_scores[0]} ${_scores[0] == 1 ? 'ماسورة' : 'مواسير'}',
+              style: _t(15, color: FlatColors.ink.withValues(alpha: 0.7)),
+              textDirection: TextDirection.rtl,
+            ),
             const SizedBox(height: 20),
-            _bigChoice('العب تاني 🔁',
-                () => setState(() => _phase = _FlappyPhase.pickPlayers)),
+            _bigChoice(
+              'العب تاني 🔁',
+              () => setState(() => _phase = _FlappyPhase.pickPlayers),
+            ),
           ],
         ),
       );
@@ -415,38 +443,58 @@ void _startMatch(int humans, bool withBots) {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           if (winners.isEmpty)
-            Text('تعادل! محدش كسب 🤝',
-                style: _t(26, w: FontWeight.w900),
-                textDirection: TextDirection.rtl)
+            Text(
+              'تعادل! محدش كسب 🤝',
+              style: _t(26, w: FontWeight.w900),
+              textDirection: TextDirection.rtl,
+            )
           else if (humanWinners.isNotEmpty)
             VictoryFriends(
               gameTitle: 'فلابي الشلة',
-              winnerName:
-                  humanWinners.map(_seatLabel).join(' و '),
+              winnerName: humanWinners.map(_seatLabel).join(' و '),
               winnerSeats: humanWinners,
               playerCount: _seatCount,
               roundId: _roundId,
-              players: [for (var i = 0; i < _seatCount; i++) if (!_bots.contains(i)) PlayerNames.name(i)],
+              players: [
+                for (var i = 0; i < _seatCount; i++)
+                  if (!_bots.contains(i)) PlayerNames.name(i),
+              ],
             )
           else ...[
-            BotsWinLabel(gameTitle: 'فلابي الشلة', style: _t(24, w: FontWeight.w900), roundId: _roundId, players: [for (var i = 0; i < _seatCount; i++) if (!_bots.contains(i)) PlayerNames.name(i)]),
+            BotsWinLabel(
+              gameTitle: 'فلابي الشلة',
+              style: _t(24, w: FontWeight.w900),
+              roundId: _roundId,
+              players: [
+                for (var i = 0; i < _seatCount; i++)
+                  if (!_bots.contains(i)) PlayerNames.name(i),
+              ],
+            ),
             const SizedBox(height: 8),
-            Text('بوت ${winners.first + 1} طار أبعد مسافة ($best)',
-                style: _t(13, color: FlatColors.ink.withValues(alpha: 0.6)),
-                textDirection: TextDirection.rtl),
+            Text(
+              'بوت ${winners.first + 1} طار أبعد مسافة ($best)',
+              style: _t(13, color: FlatColors.ink.withValues(alpha: 0.6)),
+              textDirection: TextDirection.rtl,
+            ),
           ],
           const SizedBox(height: 12),
           for (var i = 0; i < _seatCount; i++)
-            Text('${_seatLabel(i)}: ${_scores[i]}',
-                style: _t(15,
-                    w: FontWeight.w900,
-                    color: winners.contains(i)
-                        ? _colors[i]
-                        : FlatColors.ink.withValues(alpha: 0.55)),
-                textDirection: TextDirection.rtl),
+            Text(
+              '${_seatLabel(i)}: ${_scores[i]}',
+              style: _t(
+                15,
+                w: FontWeight.w900,
+                color: winners.contains(i)
+                    ? _colors[i]
+                    : FlatColors.ink.withValues(alpha: 0.55),
+              ),
+              textDirection: TextDirection.rtl,
+            ),
           const SizedBox(height: 16),
-          _bigChoice('العبوا تاني 🔁',
-              () => setState(() => _phase = _FlappyPhase.pickPlayers)),
+          _bigChoice(
+            'العبوا تاني 🔁',
+            () => setState(() => _phase = _FlappyPhase.pickPlayers),
+          ),
         ],
       ),
     );
@@ -474,17 +522,24 @@ class _FlappyPainter extends CustomPainter {
     final worldW = size.width / scale;
     // Sky: soft vertical gradient + sun.
     canvas.drawRect(
-        Offset.zero & size,
-        Paint()
-          ..shader = LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [sky, Color.lerp(sky, Colors.white, 0.35)!],
-          ).createShader(Offset.zero & size));
-    canvas.drawCircle(Offset(size.width - 46, 52), 26,
-        Paint()..color = const Color(0xFFFFE08A));
-    canvas.drawCircle(Offset(size.width - 46, 52), 32,
-        Paint()..color = const Color(0xFFFFE08A).withValues(alpha: 0.25));
+      Offset.zero & size,
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [sky, Color.lerp(sky, Colors.white, 0.35)!],
+        ).createShader(Offset.zero & size),
+    );
+    canvas.drawCircle(
+      Offset(size.width - 46, 52),
+      26,
+      Paint()..color = const Color(0xFFFFE08A),
+    );
+    canvas.drawCircle(
+      Offset(size.width - 46, 52),
+      32,
+      Paint()..color = const Color(0xFFFFE08A).withValues(alpha: 0.25),
+    );
 
     // Parallax clouds scrolling with the pipes.
     final scroll = run.pipes.isEmpty ? 0.0 : run.pipes.first.$1;
@@ -499,7 +554,8 @@ class _FlappyPainter extends CustomPainter {
     }
 
     // Distant hills.
-    final hill = Paint()..color = const Color(0xFF9CD69A).withValues(alpha: 0.8);
+    final hill = Paint()
+      ..color = const Color(0xFF9CD69A).withValues(alpha: 0.8);
     for (var i = 0; i < 3; i++) {
       final span = worldW + 300;
       final hx = ((i * 300.0 - scroll * 0.15) % span) * scale - 150;
@@ -508,11 +564,13 @@ class _FlappyPainter extends CustomPainter {
 
     // Ground: grass strip over dirt.
     canvas.drawRect(
-        Rect.fromLTWH(0, size.height - 18, size.width, 18),
-        Paint()..color = ground);
+      Rect.fromLTWH(0, size.height - 18, size.width, 18),
+      Paint()..color = ground,
+    );
     canvas.drawRect(
-        Rect.fromLTWH(0, size.height - 18, size.width, 5),
-        Paint()..color = const Color(0xFF7CC24A));
+      Rect.fromLTWH(0, size.height - 18, size.width, 5),
+      Paint()..color = const Color(0xFF7CC24A),
+    );
 
     // Pipes
     for (final (px, gapY) in run.pipes) {
@@ -521,24 +579,32 @@ class _FlappyPainter extends CustomPainter {
       final gapTop = (gapY - run.gapHeight / 2) * scale;
       final gapBottom = (gapY + run.gapHeight / 2) * scale;
       final topRect = Rect.fromLTWH(left, 0, w, gapTop);
-      final bottomRect =
-          Rect.fromLTWH(left, gapBottom, w, size.height - 18 - gapBottom);
+      final bottomRect = Rect.fromLTWH(
+        left,
+        gapBottom,
+        w,
+        size.height - 18 - gapBottom,
+      );
       final p = Paint()..color = pipe;
       final pd = Paint()..color = pipeDark;
       canvas.drawRRect(
-          RRect.fromRectAndRadius(topRect, const Radius.circular(8)), p);
+        RRect.fromRectAndRadius(topRect, const Radius.circular(8)),
+        p,
+      );
       canvas.drawRRect(
-          RRect.fromRectAndRadius(bottomRect, const Radius.circular(8)), p);
+        RRect.fromRectAndRadius(bottomRect, const Radius.circular(8)),
+        p,
+      );
       // light stripe for a glossy pipe
       final hl = Paint()..color = Colors.white.withValues(alpha: 0.35);
       canvas.drawRect(Rect.fromLTWH(left + 4, 0, 5, gapTop), hl);
-      canvas.drawRect(Rect.fromLTWH(left + 4, gapBottom, 5,
-          size.height - 18 - gapBottom), hl);
+      canvas.drawRect(
+        Rect.fromLTWH(left + 4, gapBottom, 5, size.height - 18 - gapBottom),
+        hl,
+      );
       // lips
-      canvas.drawRect(
-          Rect.fromLTWH(left - 3, gapTop - 10, w + 6, 10), pd);
-      canvas.drawRect(
-          Rect.fromLTWH(left - 3, gapBottom, w + 6, 10), pd);
+      canvas.drawRect(Rect.fromLTWH(left - 3, gapTop - 10, w + 6, 10), pd);
+      canvas.drawRect(Rect.fromLTWH(left - 3, gapBottom, w + 6, 10), pd);
     }
 
     // Bird (emoji, tilted by velocity)
@@ -547,10 +613,12 @@ class _FlappyPainter extends CustomPainter {
     final tilt = (run.velocity / 900).clamp(-0.5, 0.9);
     final tp = TextPainter(
       text: TextSpan(
-          text: crashed ? '💥' : '🐦',
-          style: TextStyle(
-              fontSize: FlappyRun.birdRadius * 2.4 * scale,
-              fontFamilyFallback: const ['Noto Color Emoji'])),
+        text: crashed ? '💥' : '🐦',
+        style: TextStyle(
+          fontSize: FlappyRun.birdRadius * 2.4 * scale,
+          fontFamilyFallback: const ['Noto Color Emoji'],
+        ),
+      ),
       textDirection: TextDirection.ltr,
     )..layout();
     canvas.save();
@@ -565,7 +633,10 @@ class _FlappyPainter extends CustomPainter {
       ..strokeWidth = 1;
     for (var x = 0.0; x < worldW; x += 100) {
       canvas.drawLine(
-          Offset(x * scale, 0), Offset(x * scale, size.height - 18), grid);
+        Offset(x * scale, 0),
+        Offset(x * scale, size.height - 18),
+        grid,
+      );
     }
   }
 

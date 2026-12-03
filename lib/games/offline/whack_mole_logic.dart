@@ -14,8 +14,8 @@ class WhackMoleMatch {
     this.roundTicks = 750, // ~45s at 60ms ticks
     this.moleUpTicks = 26,
     Random? random,
-  })  : assert(playerCount >= 1 && playerCount <= 4),
-        _random = random ?? Random() {
+  }) : assert(playerCount >= 1 && playerCount <= 4),
+       _random = random ?? Random() {
     for (var p = 0; p < playerCount; p++) {
       scores.add(0);
       for (var h = 0; h < holesPerPlayer; h++) {
@@ -42,6 +42,7 @@ class WhackMoleMatch {
   final List<int?> _moles = [];
 
   int tickCount = 0;
+
   /// Each player has their own pop schedule at the same rate, so the
   /// number of moles is equal for everyone (it used to be one global
   /// schedule spread over all grids, which left each grid mostly empty).

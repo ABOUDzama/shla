@@ -42,8 +42,9 @@ class _FusePassGameState extends State<FusePassGame> {
   bool _showIntro = true;
   bool _entranceFaded = false;
   _Phase _phase = _Phase.pickPlayers;
-  late final Random _random =
-      widget.randomSeed != null ? Random(widget.randomSeed!) : Random();
+  late final Random _random = widget.randomSeed != null
+      ? Random(widget.randomSeed!)
+      : Random();
 
   static const List<Color> _playerColors = [
     Color(0xFFFF8A5C),
@@ -155,7 +156,7 @@ class _FusePassGameState extends State<FusePassGame> {
         final inWindow = _practice
             ? false
             : _angDiff(_angle, _cornerAngle((_holder + 1) % _seats)) <=
-                _passWindow;
+                  _passWindow;
         if (inWindow && _random.nextDouble() < 0.45) {
           _tap(_holder);
         } else if (!inWindow && _random.nextDouble() < 0.012) {
@@ -186,8 +187,7 @@ class _FusePassGameState extends State<FusePassGame> {
       // Only the holder can pass. A silent ignore felt like a dead tap,
       // so buzz + say whose turn it is.
       ArcadeJuice.fail();
-      setState(() =>
-          _message = 'القنبلة مع ${_name(_holder)} — استنى دورك!');
+      setState(() => _message = 'القنبلة مع ${_name(_holder)} — استنى دورك!');
       return;
     }
     final inWindow = _angDiff(_angle, _targetAngle()) <= _passWindow;
@@ -230,8 +230,7 @@ class _FusePassGameState extends State<FusePassGame> {
       _holder = _random.nextInt(_seats);
     });
     if (!_practice) {
-      final best =
-          [for (var i = 0; i < _seats; i++) _scores[i]].reduce(max);
+      final best = [for (var i = 0; i < _seats; i++) _scores[i]].reduce(max);
       if (best >= _toWin) {
         _finish([
           for (var i = 0; i < _seats; i++)
@@ -260,68 +259,77 @@ class _FusePassGameState extends State<FusePassGame> {
     }
   }
 
-  TextStyle _t(double size,
-          {Color? color, FontWeight w = FontWeight.w800}) =>
-      flatCairo(fontSize: size, fontWeight: w, color: color ?? FlatColors.ink)
-          .copyWith(fontFamilyFallback: const ['Noto Color Emoji']);
+  TextStyle _t(double size, {Color? color, FontWeight w = FontWeight.w800}) =>
+      flatCairo(
+        fontSize: size,
+        fontWeight: w,
+        color: color ?? FlatColors.ink,
+      ).copyWith(fontFamilyFallback: const ['Noto Color Emoji']);
 
   Widget _bigChoice(String label, VoidCallback onTap) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 6),
-        child: SizedBox(
-          width: 220,
-          child: FilledButton(
-              onPressed: onTap,
-              child: Text(label, style: _t(18, color: Colors.white))),
-        ),
-      );
+    padding: const EdgeInsets.symmetric(vertical: 6),
+    child: SizedBox(
+      width: 220,
+      child: FilledButton(
+        onPressed: onTap,
+        child: Text(label, style: _t(18, color: Colors.white)),
+      ),
+    ),
+  );
 
   Widget _buildPicker() => Center(
-        child: SingleChildScrollView(
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Text('كام لاعب؟', style: _t(26)),
-            const SizedBox(height: 20),
-            _bigChoice('لاعب واحد', () {
-              _humans = 1;
-              setState(() => _phase = _Phase.pickBots);
+    child: SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text('كام لاعب؟', style: _t(26)),
+          const SizedBox(height: 20),
+          _bigChoice('لاعب واحد', () {
+            _humans = 1;
+            setState(() => _phase = _Phase.pickBots);
+          }),
+          for (final n in [2, 3, 4])
+            _bigChoice('${_arNum(n)} لاعبين', () {
+              _humans = n;
+              if (n == 4) {
+                _startMatch(4, false);
+              } else {
+                setState(() => _phase = _Phase.pickBots);
+              }
             }),
-            for (final n in [2, 3, 4])
-              _bigChoice('${_arNum(n)} لاعبين', () {
-                _humans = n;
-                if (n == 4) {
-                  _startMatch(4, false);
-                } else {
-                  setState(() => _phase = _Phase.pickBots);
-                }
-              }),
-          ]),
-        ),
-      );
+        ],
+      ),
+    ),
+  );
 
   Widget _buildBots() => Center(
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Text('نضيف بوتات؟', style: _t(26)),
-          const SizedBox(height: 8),
-          Text(
-            _humans == 1
-                ? 'من غير بوتات هتتدرب لوحدك وتعدّ تمريراتك الصح'
-                : 'البوتات بتكمّل لحد ٤ لاعبين',
-            style: _t(14, w: FontWeight.w600),
-          ),
-          const SizedBox(height: 20),
-          _bigChoice('اه 🤖', () => _startMatch(_humans, true)),
-          _bigChoice('لا', () => _startMatch(_humans, false)),
-        ]),
-      );
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text('نضيف بوتات؟', style: _t(26)),
+        const SizedBox(height: 8),
+        Text(
+          _humans == 1
+              ? 'من غير بوتات هتتدرب لوحدك وتعدّ تمريراتك الصح'
+              : 'البوتات بتكمّل لحد ٤ لاعبين',
+          style: _t(14, w: FontWeight.w600),
+        ),
+        const SizedBox(height: 20),
+        _bigChoice('اه 🤖', () => _startMatch(_humans, true)),
+        _bigChoice('لا', () => _startMatch(_humans, false)),
+      ],
+    ),
+  );
 
   Widget _scoreChip(int i) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(999),
-          border: Border.all(color: _playerColors[i], width: 2),
-        ),
-        child: Text('${_name(i)}: ${_arNum(_scores[i])}', style: _t(14)),
-      );
+    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+    decoration: BoxDecoration(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(999),
+      border: Border.all(color: _playerColors[i], width: 2),
+    ),
+    child: Text('${_name(i)}: ${_arNum(_scores[i])}', style: _t(14)),
+  );
 
   Widget _passButton(int seat) {
     final isHolder = seat == _holder;
@@ -333,8 +341,7 @@ class _FusePassGameState extends State<FusePassGame> {
       decoration: BoxDecoration(
         color: color.withValues(alpha: isHolder ? 1 : 0.45),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-            color: FlatColors.ink, width: isHolder ? 3 : 1.5),
+        border: Border.all(color: FlatColors.ink, width: isHolder ? 3 : 1.5),
         // Glow on the holder's button so it can't be missed.
         boxShadow: isHolder
             ? [
@@ -346,18 +353,27 @@ class _FusePassGameState extends State<FusePassGame> {
               ]
             : null,
       ),
-      child: Column(mainAxisSize: MainAxisSize.min, children: [
-        Text(_name(seat),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            _name(seat),
             style: flatCairo(
-                fontSize: 14,
-                fontWeight: FontWeight.w800,
-                color: onColor)),
-        Text(isHolder ? 'مرّر! 💣' : 'استنّى..',
+              fontSize: 14,
+              fontWeight: FontWeight.w800,
+              color: onColor,
+            ),
+          ),
+          Text(
+            isHolder ? 'مرّر! 💣' : 'استنّى..',
             style: flatCairo(
-                fontSize: 16,
-                fontWeight: FontWeight.w900,
-                color: onColor)),
-      ]),
+              fontSize: 16,
+              fontWeight: FontWeight.w900,
+              color: onColor,
+            ),
+          ),
+        ],
+      ),
     );
     return Align(
       alignment: _cornerAlignment(seat),
@@ -369,12 +385,12 @@ class _FusePassGameState extends State<FusePassGame> {
           // Continuous pulse on the holder's button (scale loop).
           child: isHolder
               ? button
-                  .animate(onPlay: (c) => c.repeat(reverse: true))
-                  .scale(
-                    begin: const Offset(1, 1),
-                    end: const Offset(1.08, 1.08),
-                    duration: 600.ms,
-                  )
+                    .animate(onPlay: (c) => c.repeat(reverse: true))
+                    .scale(
+                      begin: const Offset(1, 1),
+                      end: const Offset(1.08, 1.08),
+                      duration: 600.ms,
+                    )
               : button,
         ),
       ),
@@ -408,8 +424,11 @@ class _FusePassGameState extends State<FusePassGame> {
           style: _t(16, w: FontWeight.w700),
         ),
         const SizedBox(height: 4),
-        Text(_message, style: _t(14, w: FontWeight.w700),
-            textAlign: TextAlign.center),
+        Text(
+          _message,
+          style: _t(14, w: FontWeight.w700),
+          textAlign: TextAlign.center,
+        ),
         const SizedBox(height: 6),
         Expanded(
           child: Stack(
@@ -417,27 +436,30 @@ class _FusePassGameState extends State<FusePassGame> {
               Container(
                 decoration: FlatDecor.card(radius: 24),
                 child: Center(
-                  child: Column(mainAxisSize: MainAxisSize.min, children: [
-                    SizedBox(
-                      width: 170,
-                      height: 170,
-                      child: CustomPaint(
-                        painter: _BombPainter(
-                          angle: _angle,
-                          targetAngle: target,
-                          inWindow: inWindow,
-                          holderColor: _playerColors[_holder],
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      SizedBox(
+                        width: 170,
+                        height: 170,
+                        child: CustomPaint(
+                          painter: _BombPainter(
+                            angle: _angle,
+                            targetAngle: target,
+                            inWindow: inWindow,
+                            holderColor: _playerColors[_holder],
+                          ),
                         ),
                       ),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      _practice
-                          ? 'السهم الأخضر هو اتجاه التمريرة الصح'
-                          : 'القنبلة مع ${_name(_holder)}',
-                      style: _t(15, w: FontWeight.w700),
-                    ),
-                  ]),
+                      const SizedBox(height: 8),
+                      Text(
+                        _practice
+                            ? 'السهم الأخضر هو اتجاه التمريرة الصح'
+                            : 'القنبلة مع ${_name(_holder)}',
+                        style: _t(15, w: FontWeight.w700),
+                      ),
+                    ],
+                  ),
                 ),
               ),
               for (var i = 0; i < _seats; i++) _passButton(i),
@@ -461,44 +483,49 @@ class _FusePassGameState extends State<FusePassGame> {
   Widget _buildOver() {
     return Center(
       child: SingleChildScrollView(
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          if (_practice) ...[
-            Text('خلص الوقت!', style: _t(26)),
-            const SizedBox(height: 8),
-            Text('مرّرت ${_arNum(_passes)} تمريرة صح 💣',
-                style: _t(20)),
-          ] else if (_winners.isEmpty) ...[
-            Text('تعادل! محدش جاب نقط 🤝', style: _t(24)),
-          ] else if (_winners.every((w) => _botSeats.contains(w))) ...[
-            BotsWinLabel(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (_practice) ...[
+              Text('خلص الوقت!', style: _t(26)),
+              const SizedBox(height: 8),
+              Text('مرّرت ${_arNum(_passes)} تمريرة صح 💣', style: _t(20)),
+            ] else if (_winners.isEmpty) ...[
+              Text('تعادل! محدش جاب نقط 🤝', style: _t(24)),
+            ] else if (_winners.every((w) => _botSeats.contains(w))) ...[
+              BotsWinLabel(
                 gameTitle: 'مرّر القنبلة',
                 roundId: _roundId,
-                players: [for (var i = 0; i < _humans; i++) PlayerNames.name(i)],
-                style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
-          ] else ...[
-            VictoryFriends(
-              gameTitle: 'مرّر القنبلة',
-              winnerName: _humanWinners
-                  .map((w) => PlayerNames.name(w))
-                  .join(' و '),
-              winnerSeats: _humanWinners,
-              playerCount: _seats,
-              roundId: _roundId,
-              players: [for (var i = 0; i < _humans; i++) PlayerNames.name(i)],
-            ),
-            if (_humanWinners.length < _winners.length) ...[
-              const SizedBox(height: 8),
-              Text('تعادل مع البوت! 🤖',
-                  style: _t(16, w: FontWeight.w700)),
+                players: [
+                  for (var i = 0; i < _humans; i++) PlayerNames.name(i),
+                ],
+                style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900),
+              ),
+            ] else ...[
+              VictoryFriends(
+                gameTitle: 'مرّر القنبلة',
+                winnerName: _humanWinners
+                    .map((w) => PlayerNames.name(w))
+                    .join(' و '),
+                winnerSeats: _humanWinners,
+                playerCount: _seats,
+                roundId: _roundId,
+                players: [
+                  for (var i = 0; i < _humans; i++) PlayerNames.name(i),
+                ],
+              ),
+              if (_humanWinners.length < _winners.length) ...[
+                const SizedBox(height: 8),
+                Text('تعادل مع البوت! 🤖', style: _t(16, w: FontWeight.w700)),
+              ],
             ],
+            const SizedBox(height: 16),
+            FilledButton(
+              onPressed: () => setState(() => _phase = _Phase.pickPlayers),
+              child: Text('العب تاني', style: _t(18, color: Colors.white)),
+            ),
           ],
-          const SizedBox(height: 16),
-          FilledButton(
-            onPressed: () => setState(() => _phase = _Phase.pickPlayers),
-            child: Text('العب تاني',
-                style: _t(18, color: Colors.white)),
-          ),
-        ]),
+        ),
       ),
     );
   }
@@ -566,11 +593,12 @@ class _BombPainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = 12;
     canvas.drawArc(
-        Rect.fromCircle(center: c, radius: r),
-        _rad(targetAngle - 30),
-        60 * pi / 180,
-        false,
-        targetPaint);
+      Rect.fromCircle(center: c, radius: r),
+      _rad(targetAngle - 30),
+      60 * pi / 180,
+      false,
+      targetPaint,
+    );
     // Spinning bomb pointer.
     final a = _rad(angle);
     final linePaint = Paint()
@@ -578,18 +606,27 @@ class _BombPainter extends CustomPainter {
       ..strokeWidth = 6
       ..strokeCap = StrokeCap.round;
     canvas.drawLine(c, c + Offset(cos(a), sin(a)) * (r - 10), linePaint);
-    canvas.drawCircle(c + Offset(cos(a), sin(a)) * (r - 10), 12,
-        Paint()..color = holderColor);
+    canvas.drawCircle(
+      c + Offset(cos(a), sin(a)) * (r - 10),
+      12,
+      Paint()..color = holderColor,
+    );
     // Bomb body.
     canvas.drawCircle(c, 34, Paint()..color = FlatColors.ink);
     final fusePaint = Paint()
       ..color = const Color(0xFFFFC53D)
       ..strokeWidth = 4
       ..strokeCap = StrokeCap.round;
-    canvas.drawLine(c + const Offset(0, -34),
-        c + const Offset(14, -52), fusePaint);
-    canvas.drawCircle(c + const Offset(16, -54), 5,
-        Paint()..color = const Color(0xFFFFC53D));
+    canvas.drawLine(
+      c + const Offset(0, -34),
+      c + const Offset(14, -52),
+      fusePaint,
+    );
+    canvas.drawCircle(
+      c + const Offset(16, -54),
+      5,
+      Paint()..color = const Color(0xFFFFC53D),
+    );
   }
 
   @override

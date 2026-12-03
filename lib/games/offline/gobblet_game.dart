@@ -47,9 +47,9 @@ class _GobbletGameState extends State<GobbletGame> {
   bool noMoves = false;
 
   bool _canMove(int player) => PassRule.gobbletCanMove(_inventory[player - 1], [
-        for (final row in _board)
-          for (final st in row) st.isEmpty ? 0 : st.last.size,
-      ]);
+    for (final row in _board)
+      for (final st in row) st.isEmpty ? 0 : st.last.size,
+  ]);
 
   // Selection state
   // Can select from inventory (row = -1, col = size) or from board
@@ -207,10 +207,19 @@ class _GobbletGameState extends State<GobbletGame> {
       _passNotice = null;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) {
-          ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(
-            content: Text(note, textAlign: TextAlign.center, style: flatCairo(fontWeight: FontWeight.bold, color: Colors.white)),
-            duration: const Duration(seconds: 2),
-          ));
+          ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+            SnackBar(
+              content: Text(
+                note,
+                textAlign: TextAlign.center,
+                style: flatCairo(
+                  fontWeight: FontWeight.bold,
+                  color: Colors.white,
+                ),
+              ),
+              duration: const Duration(seconds: 2),
+            ),
+          );
         }
       });
     }
@@ -301,7 +310,11 @@ class _GobbletGameState extends State<GobbletGame> {
         final winnerIndex = winnerPlayer - 1;
         if (winnerIndex >= 0 && winnerIndex < scoreService.players.length) {
           scoreService.addScore(scoreService.players[winnerIndex].name, 10);
-            ResultsService.instance.recordWin(game: 'جوبلت', winner: scoreService.players[winnerIndex].name, players: scoreService.players.map((p) => p.name).toList());
+          ResultsService.instance.recordWin(
+            game: 'جوبلت',
+            winner: scoreService.players[winnerIndex].name,
+            players: scoreService.players.map((p) => p.name).toList(),
+          );
         }
       }
     }
@@ -334,7 +347,8 @@ class _GobbletGameState extends State<GobbletGame> {
                 });
               }
             },
-            style: ElevatedButton.styleFrom(elevation: 0,
+            style: ElevatedButton.styleFrom(
+              elevation: 0,
               backgroundColor: FlatColors.mintDark,
               foregroundColor: Colors.white,
             ),
@@ -362,9 +376,7 @@ class _GobbletGameState extends State<GobbletGame> {
         break; // Large
     }
 
-    Color baseColor = piece.player == 1
-        ? FunkyColors.coral
-        : FunkyColors.sky;
+    Color baseColor = piece.player == 1 ? FunkyColors.coral : FunkyColors.sky;
 
     return AnimatedContainer(
       duration: const Duration(milliseconds: 300),
@@ -469,7 +481,6 @@ class _GobbletGameState extends State<GobbletGame> {
             color: isSelected ? FlatColors.day : FlatColors.border,
             width: isSelected ? 4 : 2,
           ),
-          
         ),
         child: Center(
           child: topPiece != null
@@ -580,53 +591,51 @@ class _GobbletGameState extends State<GobbletGame> {
       body: SafeArea(
         child: SingleChildScrollView(
           child: Column(
-          children: [
-            const SizedBox(height: 8),
+            children: [
+              const SizedBox(height: 8),
 
-            // Player 2 Inventory (Top)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: _buildInventory(2),
-            ),
+              // Player 2 Inventory (Top)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: _buildInventory(2),
+              ),
 
-            const SizedBox(height: 8),
+              const SizedBox(height: 8),
 
-            // Game Board
-            Container(
-              margin: const EdgeInsets.symmetric(horizontal: 24),
-              padding: const EdgeInsets.all(12),
-              decoration: FlatDecor.card(radius: 24),
-              child: AspectRatio(
-                aspectRatio: 1,
-                child: Column(
-                  children: List.generate(3, (row) {
-                    return Expanded(
-                      child: Row(
-                        children: List.generate(3, (col) {
-                          return Expanded(child: _buildGridCell(row, col));
-                        }),
-                      ),
-                    );
-                  }),
+              // Game Board
+              Container(
+                margin: const EdgeInsets.symmetric(horizontal: 24),
+                padding: const EdgeInsets.all(12),
+                decoration: FlatDecor.card(radius: 24),
+                child: AspectRatio(
+                  aspectRatio: 1,
+                  child: Column(
+                    children: List.generate(3, (row) {
+                      return Expanded(
+                        child: Row(
+                          children: List.generate(3, (col) {
+                            return Expanded(child: _buildGridCell(row, col));
+                          }),
+                        ),
+                      );
+                    }),
+                  ),
                 ),
               ),
-            ),
 
-            const SizedBox(height: 8),
+              const SizedBox(height: 8),
 
-            // Player 1 Inventory (Bottom)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: _buildInventory(1),
-            ),
+              // Player 1 Inventory (Bottom)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: _buildInventory(1),
+              ),
 
-            const SizedBox(height: 12),
-          ],
-        ),
+              const SizedBox(height: 12),
+            ],
+          ),
         ),
       ),
     );
   }
 }
-
-

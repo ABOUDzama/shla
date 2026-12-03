@@ -66,8 +66,7 @@ class _RhythmGameState extends State<RhythmGame> {
   bool _showIntro = true;
   _RhythmPhase _phase = _RhythmPhase.pickPlayers;
 
-  late final RhythmGenerator _gen =
-      RhythmGenerator(seed: widget.randomSeed);
+  late final RhythmGenerator _gen = RhythmGenerator(seed: widget.randomSeed);
   late final int Function() _now =
       widget.nowMs ?? () => DateTime.now().millisecondsSinceEpoch;
 
@@ -144,17 +143,21 @@ class _RhythmGameState extends State<RhythmGame> {
     });
     final onsets = _pattern.onsetsMs;
     for (var i = 0; i < onsets.length; i++) {
-      _timers.add(Timer(Duration(milliseconds: onsets[i] + 600), () {
-        if (!mounted || _phase != _RhythmPhase.watching) return;
-        setState(() => _watchIndex = i);
-        // Pooled drum hit: the shared one-shot player cut rapid beats off.
-        ArcadeJuice.beat(accent: i == 0);
-      }));
+      _timers.add(
+        Timer(Duration(milliseconds: onsets[i] + 600), () {
+          if (!mounted || _phase != _RhythmPhase.watching) return;
+          setState(() => _watchIndex = i);
+          // Pooled drum hit: the shared one-shot player cut rapid beats off.
+          ArcadeJuice.beat(accent: i == 0);
+        }),
+      );
     }
-    _timers.add(Timer(Duration(milliseconds: _pattern.totalMs + 1200), () {
-      if (!mounted || _phase != _RhythmPhase.watching) return;
-      _listen();
-    }));
+    _timers.add(
+      Timer(Duration(milliseconds: _pattern.totalMs + 1200), () {
+        if (!mounted || _phase != _RhythmPhase.watching) return;
+        _listen();
+      }),
+    );
   }
 
   Future<void> _listen() async {
@@ -166,8 +169,7 @@ class _RhythmGameState extends State<RhythmGame> {
       _watchIndex = -1;
     });
     if (_useMic) {
-      final detector =
-          (widget.micDetectorFactory ?? MicClapDetector.new)();
+      final detector = (widget.micDetectorFactory ?? MicClapDetector.new)();
       detector.onClap = _recordOnset;
       final ok = await detector.start();
       if (!mounted) return;
@@ -260,10 +262,15 @@ class _RhythmGameState extends State<RhythmGame> {
 
   // -- UI -----------------------------------------------------------------
 
-  TextStyle _t(double size,
-          {FontWeight w = FontWeight.w800, Color color = FlatColors.ink}) =>
-      flatCairo(fontSize: size, fontWeight: w, color: color)
-          .copyWith(fontFamilyFallback: _emojiFallback);
+  TextStyle _t(
+    double size, {
+    FontWeight w = FontWeight.w800,
+    Color color = FlatColors.ink,
+  }) => flatCairo(
+    fontSize: size,
+    fontWeight: w,
+    color: color,
+  ).copyWith(fontFamilyFallback: _emojiFallback);
 
   Widget _bigChoice(String label, VoidCallback onTap) {
     return Padding(
@@ -305,8 +312,10 @@ class _RhythmGameState extends State<RhythmGame> {
             child: Text(
               'التصفيق بيستخدم المايك ولسه تحت التجربة على أجهزة حقيقية؛ لو المايك مش متاح هنحوّلك على الدوس تلقائي.',
               textAlign: TextAlign.center,
-              style: _t(13, w: FontWeight.w600)
-                  .copyWith(color: FlatColors.ink.withValues(alpha: 0.7)),
+              style: _t(
+                13,
+                w: FontWeight.w600,
+              ).copyWith(color: FlatColors.ink.withValues(alpha: 0.7)),
             ),
           ),
           const SizedBox(height: 20),
@@ -325,8 +334,7 @@ class _RhythmGameState extends State<RhythmGame> {
         children: [
           for (var i = 0; i < _players; i++)
             Container(
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
               decoration: BoxDecoration(
                 color: _colors[i].withValues(alpha: i == _turn ? 0.45 : 0.22),
                 borderRadius: BorderRadius.circular(14),
@@ -371,11 +379,14 @@ class _RhythmGameState extends State<RhythmGame> {
         children: [
           Text('مستوى $_level', style: _t(16, w: FontWeight.w700)),
           const SizedBox(height: 8),
-          Text('دور ${PlayerNames.name(_turn)}',
-              style: _t(30).copyWith(color: _colors[_turn])),
+          Text(
+            'دور ${PlayerNames.name(_turn)}',
+            style: _t(30).copyWith(color: _colors[_turn]),
+          ),
           const SizedBox(height: 8),
           Text(
-            _useMic ? 'اسمع الإيقاع كويس.. وبعدين صفّق زيه 👏'
+            _useMic
+                ? 'اسمع الإيقاع كويس.. وبعدين صفّق زيه 👏'
                 : 'اسمع الإيقاع كويس.. وبعدين دوس زيه 👆',
             textAlign: TextAlign.center,
             style: _t(16, w: FontWeight.w600),
@@ -411,12 +422,16 @@ class _RhythmGameState extends State<RhythmGame> {
               child: Text(
                 'المايك مش متاح أو الإذن مرفوض — كمّل بالدوس على الزرار 👆',
                 textAlign: TextAlign.center,
-                style: _t(14, w: FontWeight.w700)
-                    .copyWith(color: FunkyColors.coral),
+                style: _t(
+                  14,
+                  w: FontWeight.w700,
+                ).copyWith(color: FunkyColors.coral),
               ),
             ),
-          Text('دورك! قلّد الإيقاع دلوقتي',
-              style: _t(22).copyWith(color: _colors[_turn])),
+          Text(
+            'دورك! قلّد الإيقاع دلوقتي',
+            style: _t(22).copyWith(color: _colors[_turn]),
+          ),
           const SizedBox(height: 8),
           Text('${_onsets.length} من ${_pattern.claps}', style: _t(15)),
           const SizedBox(height: 18),
@@ -446,18 +461,17 @@ class _RhythmGameState extends State<RhythmGame> {
                 height: 130,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: _listeningFlash
-                      ? Colors.white
-                      : _colors[_turn],
+                  color: _listeningFlash ? Colors.white : _colors[_turn],
                   border: Border.all(color: FlatColors.ink, width: 3),
                 ),
                 child: Center(
-                  child: Text('دوس\n👆',
-                      textAlign: TextAlign.center,
-                      style: _t(20).copyWith(
-                          color: _listeningFlash
-                              ? _colors[_turn]
-                              : Colors.white)),
+                  child: Text(
+                    'دوس\n👆',
+                    textAlign: TextAlign.center,
+                    style: _t(20).copyWith(
+                      color: _listeningFlash ? _colors[_turn] : Colors.white,
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -476,8 +490,9 @@ class _RhythmGameState extends State<RhythmGame> {
         children: [
           Text(
             s.passed ? 'جامد! ${s.accuracy}%' : 'لسه.. ${s.accuracy}%',
-            style: _t(28).copyWith(
-                color: s.passed ? FlatColors.ink : FunkyColors.coral),
+            style: _t(
+              28,
+            ).copyWith(color: s.passed ? FlatColors.ink : FunkyColors.coral),
           ),
           const SizedBox(height: 10),
           Row(
@@ -490,8 +505,8 @@ class _RhythmGameState extends State<RhythmGame> {
                     s.errorsMs[i] == null
                         ? Icons.close
                         : s.errorsMs[i]! <= RhythmScoring.perfectMs
-                            ? Icons.star
-                            : Icons.star_half,
+                        ? Icons.star
+                        : Icons.star_half,
                     color: s.errorsMs[i] == null
                         ? FunkyColors.coral
                         : const Color(0xFFE0A800),
@@ -503,9 +518,13 @@ class _RhythmGameState extends State<RhythmGame> {
           if (_useMic)
             Padding(
               padding: const EdgeInsets.only(top: 8),
-              child: Text('نقاط وضع المايك تجريبية لحد ما تتأكد دقته على جهاز',
-                  style: _t(11, w: FontWeight.w600)
-                      .copyWith(color: FlatColors.ink.withValues(alpha: 0.6))),
+              child: Text(
+                'نقاط وضع المايك تجريبية لحد ما تتأكد دقته على جهاز',
+                style: _t(
+                  11,
+                  w: FontWeight.w600,
+                ).copyWith(color: FlatColors.ink.withValues(alpha: 0.6)),
+              ),
             ),
           const SizedBox(height: 22),
           _bigChoice('تمام', _nextTurn),
@@ -524,13 +543,18 @@ class _RhythmGameState extends State<RhythmGame> {
           for (var i = 0; i < _players; i++)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 3),
-              child: Text('${PlayerNames.name(i)}: ${_totals[i]} نقطة',
-                  style: _t(18).copyWith(color: _colors[i])),
+              child: Text(
+                '${PlayerNames.name(i)}: ${_totals[i]} نقطة',
+                style: _t(18).copyWith(color: _colors[i]),
+              ),
             ),
           const SizedBox(height: 20),
           _bigChoice(
-              _level >= widget.maxLevels ? 'النتيجة النهائية 🏁' : 'المستوى اللي بعده ⬆',
-              _nextLevel),
+            _level >= widget.maxLevels
+                ? 'النتيجة النهائية 🏁'
+                : 'المستوى اللي بعده ⬆',
+            _nextLevel,
+          ),
         ],
       ),
     );
@@ -541,8 +565,11 @@ class _RhythmGameState extends State<RhythmGame> {
     final practice = _players == 1;
     Widget head;
     if (practice) {
-      head = Text('انتهى التدريب 👏\nجمعت ${_totals[0]} نقطة',
-          textAlign: TextAlign.center, style: _t(20));
+      head = Text(
+        'انتهى التدريب 👏\nجمعت ${_totals[0]} نقطة',
+        textAlign: TextAlign.center,
+        style: _t(20),
+      );
     } else if (w == null) {
       head = Text('تعادل! 🤝', style: _t(24));
     } else {
@@ -562,10 +589,11 @@ class _RhythmGameState extends State<RhythmGame> {
           head,
           const SizedBox(height: 16),
           FilledButton(
-            onPressed: () =>
-                setState(() => _phase = _RhythmPhase.pickPlayers),
-            child:
-                Text('العبوا تاني 👏', style: _t(18).copyWith(color: Colors.white)),
+            onPressed: () => setState(() => _phase = _RhythmPhase.pickPlayers),
+            child: Text(
+              'العبوا تاني 👏',
+              style: _t(18).copyWith(color: Colors.white),
+            ),
           ),
         ],
       ),
@@ -579,18 +607,18 @@ class _RhythmGameState extends State<RhythmGame> {
         title: 'تحدّي الإيقاع',
         backgroundColor: FlatColors.bg,
         body: GameIntroWidget(
-        title: 'تحدّي الإيقاع',
-            playersLabel: '١-٤ لاعبين',
-            showBotsChip: false, // turn-based, no bots in this game
-        description:
-            'من ١ ل٤ لاعبين، واحد واحد بيلف عليهم الدور. الموبايل يشغّل إيقاع تصفيق قصير، واللي عليه الدور يقلّده: يا تصفيق قدام المايك 👏 (وضع تجريبي) يا دوس على الزرار 👆. كل مستوى الإيقاع بيطول ويصعب، وأدق توقيت يكسب!',
-        icon: '👏',
-        onStart: () => setState(() => _showIntro = false),
-      ),
+          title: 'تحدّي الإيقاع',
+          playersLabel: '١-٤ لاعبين',
+          showBotsChip: false, // turn-based, no bots in this game
+          description:
+              'من ١ ل٤ لاعبين، واحد واحد بيلف عليهم الدور. الموبايل يشغّل إيقاع تصفيق قصير، واللي عليه الدور يقلّده: يا تصفيق قدام المايك 👏 (وضع تجريبي) يا دوس على الزرار 👆. كل مستوى الإيقاع بيطول ويصعب، وأدق توقيت يكسب!',
+          icon: '👏',
+          onStart: () => setState(() => _showIntro = false),
+        ),
       );
     }
-    final inMatch = _phase != _RhythmPhase.pickPlayers &&
-        _phase != _RhythmPhase.pickMode;
+    final inMatch =
+        _phase != _RhythmPhase.pickPlayers && _phase != _RhythmPhase.pickMode;
     return OfflineGameScaffold(
       title: 'تحدّي الإيقاع',
       backgroundColor: FlatColors.bg,

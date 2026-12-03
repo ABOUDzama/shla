@@ -237,7 +237,6 @@ class _OddOneOutState extends State<OddOneOut> {
     }
   }
 
-
   void _pickAnswer(String answer) {
     if (answered || isGameOver) return;
     _timer?.cancel();
@@ -457,7 +456,9 @@ class _OddOneOutState extends State<OddOneOut> {
                                   cardColor = Colors.white.withValues(
                                     alpha: 0.6,
                                   );
-                                  textColor = FlatColors.ink.withValues(alpha: 0.6);
+                                  textColor = FlatColors.ink.withValues(
+                                    alpha: 0.6,
+                                  );
                                 }
                               }
 
@@ -470,7 +471,6 @@ class _OddOneOutState extends State<OddOneOut> {
                                       decoration: BoxDecoration(
                                         color: cardColor,
                                         borderRadius: BorderRadius.circular(16),
-                                        
                                       ),
                                       child: Center(
                                         child: Row(
@@ -566,7 +566,8 @@ class _OddOneOutState extends State<OddOneOut> {
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),
-                              style: ElevatedButton.styleFrom(elevation: 0, 
+                              style: ElevatedButton.styleFrom(
+                                elevation: 0,
                                 backgroundColor: Colors.white,
                                 foregroundColor: FlatColors.ink,
                                 padding: const EdgeInsets.symmetric(
@@ -627,17 +628,15 @@ class _OddOneOutState extends State<OddOneOut> {
                       const SizedBox(height: 8),
                       Text(
                         'أفضل نتيجة: $_bestScore',
-                        style: flatCairo(
-                          fontSize: 16,
-                          color: Colors.white70,
-                        ),
+                        style: flatCairo(fontSize: 16, color: Colors.white70),
                       ),
                       const SizedBox(height: 40),
                       ElevatedButton.icon(
                         onPressed: _restartGame,
                         icon: const Icon(Icons.play_arrow),
                         label: Text('حاول تاني'),
-                        style: ElevatedButton.styleFrom(elevation: 0, 
+                        style: ElevatedButton.styleFrom(
+                          elevation: 0,
                           backgroundColor: FlatColors.tilePastels[4],
                           foregroundColor: FlatColors.ink,
                           padding: const EdgeInsets.symmetric(
@@ -659,5 +658,3 @@ class _OddOneOutState extends State<OddOneOut> {
     );
   }
 }
-
-

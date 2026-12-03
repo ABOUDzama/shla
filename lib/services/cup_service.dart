@@ -143,7 +143,9 @@ class CupService extends ChangeNotifier {
       rounds = j['r'] as int? ?? 0;
       games = List<String>.from(j['g'] as List? ?? const []);
       roundIndex = j['i'] as int? ?? 0;
-      points = (j['p'] as Map? ?? {}).map((k, v) => MapEntry('$k', (v as num).toInt()));
+      points = (j['p'] as Map? ?? {}).map(
+        (k, v) => MapEntry('$k', (v as num).toInt()),
+      );
       roundOpen = j['o'] as bool? ?? false;
       roundStartMs = j['s'] as int? ?? 0;
       participants = j['n'] as int? ?? 0;
@@ -160,18 +162,19 @@ class CupService extends ChangeNotifier {
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString(
-          _key,
-          jsonEncode({
-            'a': active,
-            'r': rounds,
-            'g': games,
-            'i': roundIndex,
-            'p': points,
-            'o': roundOpen,
-            's': roundStartMs,
-            'n': participants,
-            'c': _consumed.toList(),
-          }));
+        _key,
+        jsonEncode({
+          'a': active,
+          'r': rounds,
+          'g': games,
+          'i': roundIndex,
+          'p': points,
+          'o': roundOpen,
+          's': roundStartMs,
+          'n': participants,
+          'c': _consumed.toList(),
+        }),
+      );
     } catch (e) {
       debugPrint('CupService.save failed: $e');
     }

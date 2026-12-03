@@ -17,7 +17,7 @@ enum ReactionOutcome { roundWin, falseStart, ignored }
 
 class ReactionMatch {
   ReactionMatch({required this.playerCount, this.targetScore = 5})
-      : scores = List<int>.filled(playerCount, 0);
+    : scores = List<int>.filled(playerCount, 0);
 
   final int playerCount;
   final int targetScore;
@@ -70,6 +70,7 @@ enum _Phase { pickPlayers, pickBots, waiting, green, resolved, matchOver }
 
 class _ReactionGameState extends State<ReactionGame> {
   bool _showIntro = true;
+
   /// Entrance fade runs once; flutter_animate restarts effects on every
   /// rebuild (new effect instances), which made the whole screen re-fade
   /// on every tap during play.
@@ -78,8 +79,9 @@ class _ReactionGameState extends State<ReactionGame> {
   late ReactionMatch _match;
   Timer? _greenTimer;
   Timer? _nextTimer;
-  late final Random _random =
-      widget.randomSeed != null ? Random(widget.randomSeed!) : Random();
+  late final Random _random = widget.randomSeed != null
+      ? Random(widget.randomSeed!)
+      : Random();
   final List<Timer> _botTimers = [];
   int _humans = 2;
   String _roundId = '';
@@ -153,9 +155,11 @@ class _ReactionGameState extends State<ReactionGame> {
       });
       for (final b in _botSeats) {
         if (_random.nextDouble() < 0.85) {
-          _botTimers.add(Timer(Duration(milliseconds: 300 + _random.nextInt(350)), () {
-            if (mounted && _phase == _Phase.green) _onZoneTap(b);
-          }));
+          _botTimers.add(
+            Timer(Duration(milliseconds: 300 + _random.nextInt(350)), () {
+              if (mounted && _phase == _Phase.green) _onZoneTap(b);
+            }),
+          );
         }
       }
     });
@@ -205,21 +209,23 @@ class _ReactionGameState extends State<ReactionGame> {
     final color = green
         ? FunkyColors.lime
         : waiting
-            ? FlatColors.tileWhite
-            : _zoneColors[player];
+        ? FlatColors.tileWhite
+        : _zoneColors[player];
     // max-contrast text on whatever the zone fill is (ink wins on every
     // flat pastel; white would fail on lime/cyan)
     final onZone = FlatDecor.textOn(color);
-    final label = _botSeats.contains(player) ? 'بوت ${player + 1}' : PlayerNames.name(player);
+    final label = _botSeats.contains(player)
+        ? 'بوت ${player + 1}'
+        : PlayerNames.name(player);
     final msg = green
         ? 'دوس!'
         : waiting
-            ? 'استنى الأخضر'
-            : _lastWinner == player
-                ? (_lastFalse
-                    ? 'بدري! -١'
-                    : (_lastMs != null ? 'الأسرع  $_lastMs ms' : 'الأسرع'))
-                : '';
+        ? 'استنى الأخضر'
+        : _lastWinner == player
+        ? (_lastFalse
+              ? 'بدري! -١'
+              : (_lastMs != null ? 'الأسرع  $_lastMs ms' : 'الأسرع'))
+        : '';
     final score = _match.scores[player];
     final content = Center(
       child: Column(
@@ -236,8 +242,14 @@ class _ReactionGameState extends State<ReactionGame> {
           if (msg.isNotEmpty)
             Padding(
               padding: const EdgeInsets.only(top: 2),
-              child: Text(msg,
-                  style: flatCairo(fontSize: 26, fontWeight: FontWeight.w900, color: onZone)),
+              child: Text(
+                msg,
+                style: flatCairo(
+                  fontSize: 26,
+                  fontWeight: FontWeight.w900,
+                  color: onZone,
+                ),
+              ),
             ),
           const SizedBox(height: 4),
           Container(
@@ -271,8 +283,7 @@ class _ReactionGameState extends State<ReactionGame> {
             borderRadius: BorderRadius.circular(20),
             border: Border.all(color: _zoneColors[player], width: 2),
           ),
-          child:
-              isTop ? Transform.rotate(angle: pi, child: content) : content,
+          child: isTop ? Transform.rotate(angle: pi, child: content) : content,
         ),
       ),
     );
@@ -290,9 +301,7 @@ class _ReactionGameState extends State<ReactionGame> {
               ? Column(children: [zones[1], zones[0]])
               : Column(
                   children: [
-                    Expanded(
-                      child: Row(children: [zones[1], zones[0]]),
-                    ),
+                    Expanded(child: Row(children: [zones[1], zones[0]])),
                     Expanded(
                       child: Row(
                         children: players == 4
@@ -304,31 +313,46 @@ class _ReactionGameState extends State<ReactionGame> {
                 ),
         ),
         if (_phase == _Phase.matchOver)
-          Builder(builder: (context) {
-            final w = _match.matchWinner!;
-            if (_practice) {
-              return Padding(
-                padding: const EdgeInsets.only(top: 8),
-                child: Text('خلصت ٥ جولات', style: _t(22)),
-              );
-            }
-            return w >= _humans
-                ? Padding(
-                    padding: const EdgeInsets.only(top: 8),
-                    child: BotsWinLabel(
+          Builder(
+            builder: (context) {
+              final w = _match.matchWinner!;
+              if (_practice) {
+                return Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: Text('خلصت ٥ جولات', style: _t(22)),
+                );
+              }
+              return w >= _humans
+                  ? Padding(
+                      padding: const EdgeInsets.only(top: 8),
+                      child: BotsWinLabel(
                         gameTitle: 'أسرع رد فعل',
                         roundId: _roundId,
-                        players: [for (var i = 0; i < _humans; i++) PlayerNames.name(i)],
-                        style: flatCairo(fontSize: 22, fontWeight: FontWeight.w900, color: FlatColors.ink)
-                            .copyWith(fontFamilyFallback: const ['Noto Color Emoji'])))
-                : VictoryFriends(
-                    gameTitle: 'أسرع رد فعل',
-                    winnerName: '${PlayerNames.name(w)}',
-                    winnerSeats: [w],
-                    playerCount: _match.playerCount,
-                    roundId: _roundId,
-                    players: [for (var i = 0; i < _humans; i++) PlayerNames.name(i)]);
-          }),
+                        players: [
+                          for (var i = 0; i < _humans; i++) PlayerNames.name(i),
+                        ],
+                        style:
+                            flatCairo(
+                              fontSize: 22,
+                              fontWeight: FontWeight.w900,
+                              color: FlatColors.ink,
+                            ).copyWith(
+                              fontFamilyFallback: const ['Noto Color Emoji'],
+                            ),
+                      ),
+                    )
+                  : VictoryFriends(
+                      gameTitle: 'أسرع رد فعل',
+                      winnerName: '${PlayerNames.name(w)}',
+                      winnerSeats: [w],
+                      playerCount: _match.playerCount,
+                      roundId: _roundId,
+                      players: [
+                        for (var i = 0; i < _humans; i++) PlayerNames.name(i),
+                      ],
+                    );
+            },
+          ),
         if (_phase == _Phase.matchOver)
           Padding(
             padding: const EdgeInsets.only(bottom: 16),
@@ -345,54 +369,66 @@ class _ReactionGameState extends State<ReactionGame> {
   }
 
   TextStyle _t(double size, {Color? color, FontWeight w = FontWeight.w800}) =>
-      flatCairo(fontSize: size, fontWeight: w, color: color ?? FlatColors.ink)
-          .copyWith(fontFamilyFallback: const ['Noto Color Emoji']);
+      flatCairo(
+        fontSize: size,
+        fontWeight: w,
+        color: color ?? FlatColors.ink,
+      ).copyWith(fontFamilyFallback: const ['Noto Color Emoji']);
 
   Widget _bigChoice(String label, VoidCallback onTap) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 6),
-        child: SizedBox(
-          width: 220,
-          child: FilledButton(onPressed: onTap, child: Text(label, style: _t(18, color: Colors.white))),
-        ),
-      );
+    padding: const EdgeInsets.symmetric(vertical: 6),
+    child: SizedBox(
+      width: 220,
+      child: FilledButton(
+        onPressed: onTap,
+        child: Text(label, style: _t(18, color: Colors.white)),
+      ),
+    ),
+  );
 
   Widget _buildPicker() => Center(
-        child: SingleChildScrollView(
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Text('كام لاعب؟', style: _t(26)),
-            const SizedBox(height: 20),
-            _bigChoice('لاعب واحد', () {
-              _humans = 1;
-              setState(() => _phase = _Phase.pickBots);
+    child: SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text('كام لاعب؟', style: _t(26)),
+          const SizedBox(height: 20),
+          _bigChoice('لاعب واحد', () {
+            _humans = 1;
+            setState(() => _phase = _Phase.pickBots);
+          }),
+          for (final n in [2, 3, 4])
+            _bigChoice('$n لاعبين', () {
+              _humans = n;
+              if (n == 4) {
+                _startMatch(4, false);
+              } else {
+                setState(() => _phase = _Phase.pickBots);
+              }
             }),
-            for (final n in [2, 3, 4])
-              _bigChoice('$n لاعبين', () {
-                _humans = n;
-                if (n == 4) {
-                  _startMatch(4, false);
-                } else {
-                  setState(() => _phase = _Phase.pickBots);
-                }
-              }),
-          ]),
-        ),
-      );
+        ],
+      ),
+    ),
+  );
 
   Widget _buildBots() => Center(
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Text('نضيف بوتات؟', style: _t(26)),
-          const SizedBox(height: 8),
-          Text(
-            _humans == 1
-                ? 'من غير بوتات هتتدرب لوحدك وتشوف سرعة ردّك'
-                : 'البوتات بتكمّل لحد ٤ لاعبين',
-            style: _t(14, w: FontWeight.w600),
-          ),
-          const SizedBox(height: 20),
-          _bigChoice('اه 🤖', () => _startMatch(_humans, true)),
-          _bigChoice('لا', () => _startMatch(_humans, false)),
-        ]),
-      );
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text('نضيف بوتات؟', style: _t(26)),
+        const SizedBox(height: 8),
+        Text(
+          _humans == 1
+              ? 'من غير بوتات هتتدرب لوحدك وتشوف سرعة ردّك'
+              : 'البوتات بتكمّل لحد ٤ لاعبين',
+          style: _t(14, w: FontWeight.w600),
+        ),
+        const SizedBox(height: 20),
+        _bigChoice('اه 🤖', () => _startMatch(_humans, true)),
+        _bigChoice('لا', () => _startMatch(_humans, false)),
+      ],
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -401,14 +437,14 @@ class _ReactionGameState extends State<ReactionGame> {
         title: 'أسرع رد فعل',
         backgroundColor: FlatColors.bg,
         body: GameIntroWidget(
-        title: 'أسرع رد فعل',
-            playersLabel: '١-٤ لاعبين',
-            showBotsChip: true,
-        description:
-            'الشاشة هتستنى شوية وبعدين تقلب خضرا.. أول واحد يدوس يكسب الجولة! اللي يدوس قبل الأخضر تتخصم منه نقطة. أول واحد يوصل ٥ نقط يكسب الماتش ⚡',
-        icon: '⚡',
-        onStart: () => setState(() => _showIntro = false),
-      ),
+          title: 'أسرع رد فعل',
+          playersLabel: '١-٤ لاعبين',
+          showBotsChip: true,
+          description:
+              'الشاشة هتستنى شوية وبعدين تقلب خضرا.. أول واحد يدوس يكسب الجولة! اللي يدوس قبل الأخضر تتخصم منه نقطة. أول واحد يوصل ٥ نقط يكسب الماتش ⚡',
+          icon: '⚡',
+          onStart: () => setState(() => _showIntro = false),
+        ),
       );
     }
     final scaffold = OfflineGameScaffold(

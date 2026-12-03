@@ -97,7 +97,11 @@ class _MostLikelyGameState extends State<MostLikelyGame> {
               children: [
                 const Text('🏆', style: TextStyle(fontSize: 80))
                     .animate(onPlay: (c) => c.repeat(reverse: true))
-                    .scale(duration: 800.ms, begin: const Offset(1, 1), end: const Offset(1.15, 1.15)),
+                    .scale(
+                      duration: 800.ms,
+                      begin: const Offset(1, 1),
+                      end: const Offset(1.15, 1.15),
+                    ),
                 const SizedBox(height: 16),
                 Text(
                   'المتهم الأول في الشلة:',
@@ -108,10 +112,13 @@ class _MostLikelyGameState extends State<MostLikelyGame> {
                   sorted.isEmpty
                       ? '—'
                       : bestScore == 0
-                          ? 'تعادل! محدش جاب ولا نقطة 🤝'
-                          : topNames,
+                      ? 'تعادل! محدش جاب ولا نقطة 🤝'
+                      : topNames,
                   textAlign: TextAlign.center,
-                  style: FunkyText.headline(size: 40, color: FlatColors.tilePastels[3]),
+                  style: FunkyText.headline(
+                    size: 40,
+                    color: FlatColors.tilePastels[3],
+                  ),
                 ).animate().fadeIn(duration: 500.ms).slideY(begin: 0.3),
                 const SizedBox(height: 24),
                 ...sorted.map(
@@ -125,7 +132,7 @@ class _MostLikelyGameState extends State<MostLikelyGame> {
                 ),
                 const SizedBox(height: 24),
                 FunkyButton(
-          label: 'العب تاني 🔄',
+                  label: 'العب تاني 🔄',
                   accent: FlatColors.tilePastels[2],
                   onPressed: () => setState(() {
                     _started = false;
@@ -151,30 +158,36 @@ class _MostLikelyGameState extends State<MostLikelyGame> {
             children: [
               Text(
                 'الجولة ${_round + 1} من $totalRounds',
-                style: FunkyText.body(size: 16, color: FlatColors.ink.withValues(alpha: 0.75)),
+                style: FunkyText.body(
+                  size: 16,
+                  color: FlatColors.ink.withValues(alpha: 0.75),
+                ),
               ),
               const SizedBox(height: 12),
               Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(24),
-                decoration: FlatDecor.card(radius: 26),
-                child: Column(
-                  children: [
-                    const Text('👉', style: TextStyle(fontSize: 56)),
-                    const SizedBox(height: 12),
-                    Text(
-                      prompt,
-                      textAlign: TextAlign.center,
-                      style: flatCairo(
-                        fontSize: 24,
-                        fontWeight: FontWeight.w900,
-                        color: FlatColors.ink,
-                        height: 1.5,
-                      ),
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(24),
+                    decoration: FlatDecor.card(radius: 26),
+                    child: Column(
+                      children: [
+                        const Text('👉', style: TextStyle(fontSize: 56)),
+                        const SizedBox(height: 12),
+                        Text(
+                          prompt,
+                          textAlign: TextAlign.center,
+                          style: flatCairo(
+                            fontSize: 24,
+                            fontWeight: FontWeight.w900,
+                            color: FlatColors.ink,
+                            height: 1.5,
+                          ),
+                        ),
+                      ],
                     ),
-                  ],
-                ),
-              ).animate(key: ValueKey(_round)).fadeIn(duration: 400.ms).scale(
+                  )
+                  .animate(key: ValueKey(_round))
+                  .fadeIn(duration: 400.ms)
+                  .scale(
                     begin: const Offset(0.9, 0.9),
                     duration: 400.ms,
                     curve: Curves.easeOutBack,
@@ -182,7 +195,7 @@ class _MostLikelyGameState extends State<MostLikelyGame> {
               const SizedBox(height: 16),
               if (!_counted)
                 FunkyButton(
-          label: 'عدّوا 3-2-1 وأشيروا! 👉',
+                  label: 'عدّوا 3-2-1 وأشيروا! 👉',
                   accent: FlatColors.tilePastels[5],
                   onPressed: () {
                     setState(() => _counted = true);
@@ -210,12 +223,19 @@ class _MostLikelyGameState extends State<MostLikelyGame> {
                               onTap: () => _pick(i),
                               child: Container(
                                 decoration: FlatDecor.tile(
-                                  FlatColors.tilePastels[i % FlatColors.tilePastels.length],
+                                  FlatColors.tilePastels[i %
+                                      FlatColors.tilePastels.length],
                                 ),
                                 child: Center(
                                   child: Text(
                                     '${_players[i]['name']} (${_players[i]['score']})',
-                                    style: FunkyText.title(size: 16, color: FlatDecor.textOn(FlatColors.tilePastels[i % FlatColors.tilePastels.length])),
+                                    style: FunkyText.title(
+                                      size: 16,
+                                      color: FlatDecor.textOn(
+                                        FlatColors.tilePastels[i %
+                                            FlatColors.tilePastels.length],
+                                      ),
+                                    ),
                                     overflow: TextOverflow.ellipsis,
                                   ),
                                 ),

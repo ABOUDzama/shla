@@ -193,8 +193,7 @@ class _ArcadeSectionScreenState extends State<ArcadeSectionScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final games =
-        GameRegistry.games.where((g) => g.arcade1234).toList();
+    final games = GameRegistry.games.where((g) => g.arcade1234).toList();
 
     final body = SafeArea(
       child: CustomScrollView(
@@ -230,15 +229,21 @@ class _ArcadeSectionScreenState extends State<ArcadeSectionScreen> {
             child: Padding(
               padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
               child: _CupBanner(
-                  emojiFallback: _emojiFallback, onOpenCup: widget.onOpenCup),
+                emojiFallback: _emojiFallback,
+                onOpenCup: widget.onOpenCup,
+              ),
             ),
           ),
           const SliverToBoxAdapter(child: SizedBox(height: 14)),
           SliverPadding(
-            padding: EdgeInsets.fromLTRB(16, 0, 16, widget.embedded ? ShlaBottomNav.reserve(context) + 16 : 24),
+            padding: EdgeInsets.fromLTRB(
+              16,
+              0,
+              16,
+              widget.embedded ? ShlaBottomNav.reserve(context) + 16 : 24,
+            ),
             sliver: SliverGrid(
-              gridDelegate:
-                  const SliverGridDelegateWithFixedCrossAxisCount(
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: 2,
                 mainAxisSpacing: 12,
                 crossAxisSpacing: 12,
@@ -251,7 +256,7 @@ class _ArcadeSectionScreenState extends State<ArcadeSectionScreen> {
                   emoji: ArcadeSectionScreen._emoji[games[i].title] ?? '🎮',
                   counts:
                       ArcadeSectionScreen.playerCounts[games[i].title] ??
-                          const [2, 3, 4],
+                      const [2, 3, 4],
                   onTap: () => Navigator.push(
                     context,
                     MaterialPageRoute(builder: (_) => games[i].screen),
@@ -332,8 +337,9 @@ class _ArcadeCard extends StatelessWidget {
                       errorBuilder: (_, __, ___) => Center(
                         child: Text(
                           emoji,
-                          style: const TextStyle(fontSize: 46).copyWith(
-                              fontFamilyFallback: _emojiFallback),
+                          style: const TextStyle(
+                            fontSize: 46,
+                          ).copyWith(fontFamilyFallback: _emojiFallback),
                         ),
                       ),
                     )
@@ -341,32 +347,35 @@ class _ArcadeCard extends StatelessWidget {
                     Center(
                       child: Text(
                         emoji,
-                        style: const TextStyle(fontSize: 46)
-                            .copyWith(fontFamilyFallback: _emojiFallback),
-                      ),
-                    ),
-                  if (cover == null)
-                  Positioned(
-                    top: 6,
-                    left: 6,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 7, vertical: 2),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(999),
-                        border: Border.all(color: FlatColors.border),
-                      ),
-                      child: Text(
-                        'غلاف مؤقت',
-                        style: GoogleFonts.cairo(
-                          fontSize: 9,
-                          fontWeight: FontWeight.w700,
-                          color: FlatColors.ink,
+                        style: const TextStyle(
+                          fontSize: 46,
                         ).copyWith(fontFamilyFallback: _emojiFallback),
                       ),
                     ),
-                  ),
+                  if (cover == null)
+                    Positioned(
+                      top: 6,
+                      left: 6,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 7,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(999),
+                          border: Border.all(color: FlatColors.border),
+                        ),
+                        child: Text(
+                          'غلاف مؤقت',
+                          style: GoogleFonts.cairo(
+                            fontSize: 9,
+                            fontWeight: FontWeight.w700,
+                            color: FlatColors.ink,
+                          ).copyWith(fontFamilyFallback: _emojiFallback),
+                        ),
+                      ),
+                    ),
                 ],
               ),
             ),
@@ -392,7 +401,9 @@ class _ArcadeCard extends StatelessWidget {
                         Container(
                           margin: const EdgeInsets.only(left: 4),
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 7, vertical: 1),
+                            horizontal: 7,
+                            vertical: 1,
+                          ),
                           decoration: BoxDecoration(
                             color: Color.lerp(game.color, Colors.white, 0.75),
                             borderRadius: BorderRadius.circular(999),
@@ -439,24 +450,25 @@ class _CupBanner extends StatelessWidget {
         final label = running
             ? 'الكأس شغال: الجولة ${cup.roundNumber} من ${cup.rounds} — كمّل'
             : done
-                ? 'الكأس خلص! شوف البطل'
-                : 'كأس الشلة';
+            ? 'الكأس خلص! شوف البطل'
+            : 'كأس الشلة';
         final sub = running
             ? 'ارجع كمّل البطولة من حيث وقفت'
             : done
-                ? 'البطولة خلصت — افتح شاشة البطل'
-                : 'بطولة جولات من ألعاب ١٢٣٤ — كل فوز بنقطة، والأكتر نقاط ياخد الكأس';
+            ? 'البطولة خلصت — افتح شاشة البطل'
+            : 'بطولة جولات من ألعاب ١٢٣٤ — كل فوز بنقطة، والأكتر نقاط ياخد الكأس';
         return InkWell(
           borderRadius: BorderRadius.circular(18),
-          onTap: onOpenCup ??
+          onTap:
+              onOpenCup ??
               () => Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => (running || done)
-                          ? const CupScreen()
-                          : const CupSetupScreen(),
-                    ),
-                  ),
+                context,
+                MaterialPageRoute(
+                  builder: (_) => (running || done)
+                      ? const CupScreen()
+                      : const CupSetupScreen(),
+                ),
+              ),
           child: Container(
             width: double.infinity,
             padding: const EdgeInsets.all(16),
@@ -492,8 +504,11 @@ class _CupBanner extends StatelessWidget {
                     ],
                   ),
                 ),
-                const Icon(Icons.arrow_forward_ios_rounded,
-                    size: 16, color: FlatColors.ink),
+                const Icon(
+                  Icons.arrow_forward_ios_rounded,
+                  size: 16,
+                  color: FlatColors.ink,
+                ),
               ],
             ),
           ),

@@ -8,7 +8,7 @@ import 'dart:math';
 /// and strips diacritics, so a guess never fails on spelling style alone.
 class HangmanEngine {
   HangmanEngine({required String word, this.maxWrong = 6})
-      : word = normalize(word);
+    : word = normalize(word);
 
   final String word;
   final int maxWrong;
@@ -20,13 +20,40 @@ class HangmanEngine {
 
   /// Arabic letters the on-screen keyboard offers, in alphabet order.
   static const List<String> letters = [
-    'ا', 'ب', 'ت', 'ث', 'ج', 'ح', 'خ', 'د', 'ذ', 'ر', 'ز', 'س', 'ش', 'ص',
-    'ض', 'ط', 'ظ', 'ع', 'غ', 'ف', 'ق', 'ك', 'ل', 'م', 'ن', 'ه', 'و', 'ي',
+    'ا',
+    'ب',
+    'ت',
+    'ث',
+    'ج',
+    'ح',
+    'خ',
+    'د',
+    'ذ',
+    'ر',
+    'ز',
+    'س',
+    'ش',
+    'ص',
+    'ض',
+    'ط',
+    'ظ',
+    'ع',
+    'غ',
+    'ف',
+    'ق',
+    'ك',
+    'ل',
+    'م',
+    'ن',
+    'ه',
+    'و',
+    'ي',
   ];
 
   /// Normalizes a word to the form the engine compares against.
   static String normalize(String input) {
-    const diacritics = '\u064B\u064C\u064D\u064E\u064F\u0650\u0651\u0652\u0653\u0654\u0655\u0640';
+    const diacritics =
+        '\u064B\u064C\u064D\u064E\u064F\u0650\u0651\u0652\u0653\u0654\u0655\u0640';
     final buffer = StringBuffer();
     for (final rune in input.runes) {
       final ch = String.fromCharCode(rune);

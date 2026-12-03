@@ -352,7 +352,6 @@ class _PictionaryGameState extends State<PictionaryGame> {
       ? _players[(_drawerIndex + 1) % _players.length]['name']
       : 'المخمن';
 
-
   @override
   Widget build(BuildContext context) {
     if (_showIntro) {
@@ -403,7 +402,10 @@ class _PictionaryGameState extends State<PictionaryGame> {
                 Text(
                   'واحد يرسم والباقي يخمّن!\nمين أسرع واحد هيعرف الكلمة؟ 🎨',
                   textAlign: TextAlign.center,
-                  style: flatCairo(fontSize: 15, color: FlatColors.ink.withValues(alpha: 0.7)),
+                  style: flatCairo(
+                    fontSize: 15,
+                    color: FlatColors.ink.withValues(alpha: 0.7),
+                  ),
                 ),
                 const SizedBox(height: 50),
                 FunkyButton(
@@ -499,7 +501,10 @@ class _PictionaryGameState extends State<PictionaryGame> {
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 child: Text(
                   'الفئة: ${_currentWord!['category']}',
-                  style: flatCairo(color: FlatColors.ink.withValues(alpha: 0.6), fontSize: 13),
+                  style: flatCairo(
+                    color: FlatColors.ink.withValues(alpha: 0.6),
+                    fontSize: 13,
+                  ),
                 ),
               ),
 
@@ -625,12 +630,10 @@ class _PictionaryGameState extends State<PictionaryGame> {
                   icon: const Icon(Icons.send_rounded, size: 22),
                   label: Text(
                     'خلصت الرسم! دي التلفون للمخمن 📱',
-                    style: flatCairo(
-                      fontWeight: FontWeight.w900,
-                      fontSize: 15,
-                    ),
+                    style: flatCairo(fontWeight: FontWeight.w900, fontSize: 15),
                   ),
-                  style: ElevatedButton.styleFrom(elevation: 0,
+                  style: ElevatedButton.styleFrom(
+                    elevation: 0,
                     backgroundColor: FlatColors.mintDark,
                     foregroundColor: Colors.white,
                     padding: const EdgeInsets.symmetric(vertical: 14),
@@ -699,22 +702,27 @@ class _PictionaryGameState extends State<PictionaryGame> {
                 controller: _guessCtrl,
                 autofocus: false,
                 textAlign: TextAlign.center,
-                style: flatCairo(
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
-                ),
+                style: flatCairo(fontSize: 20, fontWeight: FontWeight.bold),
                 decoration: InputDecoration(
                   hintText: 'اكتب تخمينك هنا...',
-                  hintStyle: flatCairo(color: FlatColors.ink.withValues(alpha: 0.4)),
+                  hintStyle: flatCairo(
+                    color: FlatColors.ink.withValues(alpha: 0.4),
+                  ),
                   filled: true,
                   fillColor: Colors.white,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(16),
-                    borderSide: const BorderSide(color: FlatColors.border, width: 2),
+                    borderSide: const BorderSide(
+                      color: FlatColors.border,
+                      width: 2,
+                    ),
                   ),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(16),
-                    borderSide: const BorderSide(color: FlatColors.border, width: 2),
+                    borderSide: const BorderSide(
+                      color: FlatColors.border,
+                      width: 2,
+                    ),
                   ),
                   contentPadding: const EdgeInsets.symmetric(
                     horizontal: 20,
@@ -732,12 +740,10 @@ class _PictionaryGameState extends State<PictionaryGame> {
                 icon: const Icon(Icons.check_circle, size: 24),
                 label: Text(
                   'تأكيد الإجابة ✅',
-                  style: flatCairo(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w900,
-                  ),
+                  style: flatCairo(fontSize: 18, fontWeight: FontWeight.w900),
                 ),
-                style: ElevatedButton.styleFrom(elevation: 0,
+                style: ElevatedButton.styleFrom(
+                  elevation: 0,
                   backgroundColor: FlatColors.day,
                   foregroundColor: FlatColors.ink,
                   padding: const EdgeInsets.symmetric(vertical: 16),
@@ -862,7 +868,8 @@ class _PictionaryGameState extends State<PictionaryGame> {
                                 fontSize: 16,
                               ),
                             ),
-                            style: ElevatedButton.styleFrom(elevation: 0,
+                            style: ElevatedButton.styleFrom(
+                              elevation: 0,
                               backgroundColor: FlatColors.mintDark,
                               foregroundColor: Colors.white,
                               padding: const EdgeInsets.symmetric(vertical: 18),
@@ -885,7 +892,8 @@ class _PictionaryGameState extends State<PictionaryGame> {
                                 fontSize: 16,
                               ),
                             ),
-                            style: ElevatedButton.styleFrom(elevation: 0,
+                            style: ElevatedButton.styleFrom(
+                              elevation: 0,
                               backgroundColor: FlatColors.mafia,
                               foregroundColor: Colors.white,
                               padding: const EdgeInsets.symmetric(vertical: 18),
@@ -909,7 +917,9 @@ class _PictionaryGameState extends State<PictionaryGame> {
                       style: flatCairo(
                         fontSize: 30,
                         fontWeight: FontWeight.w900,
-                        color: isCorrect ? FlatColors.mintDark : FlatColors.mafia,
+                        color: isCorrect
+                            ? FlatColors.mintDark
+                            : FlatColors.mafia,
                       ),
                     ).animate().fadeIn(),
                     const SizedBox(height: 12),
@@ -943,7 +953,9 @@ class _PictionaryGameState extends State<PictionaryGame> {
                                     Text(
                                       '${p['score']} نقطة',
                                       style: flatCairo(
-                                        color: FlatColors.ink.withValues(alpha: 0.7),
+                                        color: FlatColors.ink.withValues(
+                                          alpha: 0.7,
+                                        ),
                                         fontSize: 12,
                                       ),
                                     ),
@@ -984,5 +996,3 @@ class _PictionaryGameState extends State<PictionaryGame> {
     );
   }
 }
-
-

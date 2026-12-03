@@ -52,6 +52,7 @@ class _SeegaGameState extends State<SeegaGame> {
       _drawn = true;
     }
   }
+
   bool _showIntro = true;
 
   @override
@@ -77,9 +78,7 @@ class _SeegaGameState extends State<SeegaGame> {
     if (!mounted) return;
     final move = (data is Map && data['moveData'] != null)
         ? Map<String, dynamic>.from(data['moveData'])
-        : (data is Map
-              ? Map<String, dynamic>.from(data)
-              : <String, dynamic>{});
+        : (data is Map ? Map<String, dynamic>.from(data) : <String, dynamic>{});
     final raw = move['index'];
     final index = raw is int ? raw : int.tryParse(raw?.toString() ?? '');
     if (index == null || index < 0 || index > 8) return;
@@ -195,7 +194,11 @@ class _SeegaGameState extends State<SeegaGame> {
           final winnerIndex = board[line[0]] == 1 ? 0 : 1;
           if (winnerIndex < scoreService.players.length) {
             scoreService.addScore(scoreService.players[winnerIndex].name, 10);
-            ResultsService.instance.recordWin(game: 'السيجة', winner: scoreService.players[winnerIndex].name, players: scoreService.players.map((p) => p.name).toList());
+            ResultsService.instance.recordWin(
+              game: 'السيجة',
+              winner: scoreService.players[winnerIndex].name,
+              players: scoreService.players.map((p) => p.name).toList(),
+            );
           }
         }
         return;
@@ -248,153 +251,157 @@ class _SeegaGameState extends State<SeegaGame> {
       body: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-            Container(
-              margin: const EdgeInsets.symmetric(horizontal: 24),
-              padding: const EdgeInsets.all(16),
-              decoration: FlatDecor.card(radius: 16),
-              child: Column(
-                children: [
-                  Text(
-                    isPlacementPhase ? 'مرحلة التوزيع' : 'مرحلة التحريك',
-                    style: flatCairo(
-                      color: FlatColors.ink,
-                      fontWeight: FontWeight.w900,
-                      fontSize: 18,
-                    ),
+          Container(
+            margin: const EdgeInsets.symmetric(horizontal: 24),
+            padding: const EdgeInsets.all(16),
+            decoration: FlatDecor.card(radius: 16),
+            child: Column(
+              children: [
+                Text(
+                  isPlacementPhase ? 'مرحلة التوزيع' : 'مرحلة التحريك',
+                  style: flatCairo(
+                    color: FlatColors.ink,
+                    fontWeight: FontWeight.w900,
+                    fontSize: 18,
                   ),
-                  Text(
-                    isPlacementPhase
-                        ? 'حط حصواتك الـ 3 في الأماكن الفاضية'
-                        : 'حرك حصواتك جنب بعض عشان تكسب',
-                    textAlign: TextAlign.center,
-                    style: flatCairo(
-                      fontSize: 14,
-                      color: FlatColors.ink.withValues(alpha: 0.7),
-                      fontWeight: FontWeight.bold,
-                    ),
+                ),
+                Text(
+                  isPlacementPhase
+                      ? 'حط حصواتك الـ 3 في الأماكن الفاضية'
+                      : 'حرك حصواتك جنب بعض عشان تكسب',
+                  textAlign: TextAlign.center,
+                  style: flatCairo(
+                    fontSize: 14,
+                    color: FlatColors.ink.withValues(alpha: 0.7),
+                    fontWeight: FontWeight.bold,
                   ),
-                ],
-              ),
-            ).animate().fadeIn().slideY(begin: -0.2, end: 0),
-            const SizedBox(height: 20),
-            Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 24,
-                    vertical: 8,
+                ),
+              ],
+            ),
+          ).animate().fadeIn().slideY(begin: -0.2, end: 0),
+          const SizedBox(height: 20),
+          Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 24,
+                  vertical: 8,
+                ),
+                decoration: FlatDecor.tag().copyWith(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Text(
+                  winner != null
+                      ? 'المنتصر: $winner! 🏆'
+                      : _drawn
+                      ? 'تعادل 🤝'
+                      : widget.online
+                      ? (((widget.isHost && currentPlayer == 1) ||
+                                (!widget.isHost && currentPlayer == 2))
+                            ? 'دور حجر الألماس'
+                            : 'دور ${widget.opponentName ?? 'المنافس'}')
+                      : 'دور الحجر: ${currentPlayer == 1 ? 'الأحمر' : 'الأزرق'}',
+                  style: flatCairo(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w900,
+                    color: winner != null
+                        ? FlatColors.mintDark
+                        : (currentPlayer == 1
+                              ? FlatColors.playerRed
+                              : FlatColors.playerBlue),
                   ),
-                  decoration: FlatDecor.tag().copyWith(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Text(
-                    winner != null
-                        ? 'المنتصر: $winner! 🏆'
-                        : _drawn
-                        ? 'تعادل 🤝'
-                        : widget.online
-                        ? (((widget.isHost && currentPlayer == 1) ||
-                                  (!widget.isHost && currentPlayer == 2))
-                              ? 'دور حجر الألماس'
-                              : 'دور ${widget.opponentName ?? 'المنافس'}')
-                        : 'دور الحجر: ${currentPlayer == 1 ? 'الأحمر' : 'الأزرق'}',
-                    style: flatCairo(
-                      fontSize: 20,
-                      fontWeight: FontWeight.w900,
-                      color: winner != null
-                          ? FlatColors.mintDark
-                          : (currentPlayer == 1
-                                ? FlatColors.playerRed
-                                : FlatColors.playerBlue),
-                    ),
-                  ),
-                )
-                .animate(key: ValueKey(winner ?? currentPlayer.toString()))
-                .scale()
-                .fadeIn(),
-            if (_passNotice != null)
-              Padding(
-                padding: const EdgeInsets.only(top: 6),
-                child: Text(_passNotice!, key: const Key('seega_pass_notice'), style: flatCairo(fontSize: 14, fontWeight: FontWeight.w800, color: FlatColors.ink)),
-              ),
-            const SizedBox(height: 16),
+                ),
+              )
+              .animate(key: ValueKey(winner ?? currentPlayer.toString()))
+              .scale()
+              .fadeIn(),
+          if (_passNotice != null)
             Padding(
-              padding: const EdgeInsets.all(20.0),
-              child: AspectRatio(
-                aspectRatio: 1,
-                child: Container(
-                  padding: const EdgeInsets.all(20),
-                  decoration: BoxDecoration(
-                    color: FlatColors.tileWhite,
-                    borderRadius: BorderRadius.circular(40),
-                    border: Border.all(
-                      color: FlatColors.border,
-                      width: 12,
-                    ),
-                  ),
-                  child: GridView.builder(
-                    physics: const NeverScrollableScrollPhysics(),
-                    gridDelegate:
-                        const SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 3,
-                          crossAxisSpacing: 15,
-                          mainAxisSpacing: 15,
-                        ),
-                    itemCount: 9,
-                    itemBuilder: (context, index) {
-                      final value = board[index];
-                      final isSelected = selectedIndex == index;
-                      return GestureDetector(
-                        key: ValueKey('seega_cell_${index}'),
-                        onTap: () => _handleTap(index),
-                        child: AnimatedContainer(
-                          duration: 250.ms,
-                          decoration: BoxDecoration(
-                            color: FlatColors.bg,
-                            borderRadius: BorderRadius.circular(20),
-                            border: Border.all(
-                              color: isSelected ? FlatColors.day : FlatColors.border,
-                              width: 2,
-                            ),
-                          ),
-                          child: Center(
-                            child: value == 0
-                                ? null
-                                : Container(
-                                    width: 55,
-                                    height: 55,
-                                    decoration: BoxDecoration(
-                                      shape: BoxShape.circle,
-                                      color: value == 1
-                                          ? FlatColors.mafia
-                                          : FlatColors.detective,
-                                      border: Border.all(
-                                        color: Colors.white,
-                                        width: 3,
-                                      ),
-                                    ),
-                                  ).animate().scale(
-                                    curve: Curves.elasticOut,
-                                    duration: 600.ms,
-                                  ),
-                          ),
-                        ),
-                      );
-                    },
-                  ),
+              padding: const EdgeInsets.only(top: 6),
+              child: Text(
+                _passNotice!,
+                key: const Key('seega_pass_notice'),
+                style: flatCairo(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w800,
+                  color: FlatColors.ink,
                 ),
               ),
             ),
-            const SizedBox(height: 12),
-            if (winner != null || _drawn)
-              FunkyButton(
-                onPressed: _resetGame,
-                label: 'إعادة التحدي',
-                accent: FunkyColors.orange,
-                fontSize: 18,
-              ).animate().fadeIn().scale(),
-          ],
-        ),
+          const SizedBox(height: 16),
+          Padding(
+            padding: const EdgeInsets.all(20.0),
+            child: AspectRatio(
+              aspectRatio: 1,
+              child: Container(
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  color: FlatColors.tileWhite,
+                  borderRadius: BorderRadius.circular(40),
+                  border: Border.all(color: FlatColors.border, width: 12),
+                ),
+                child: GridView.builder(
+                  physics: const NeverScrollableScrollPhysics(),
+                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 3,
+                    crossAxisSpacing: 15,
+                    mainAxisSpacing: 15,
+                  ),
+                  itemCount: 9,
+                  itemBuilder: (context, index) {
+                    final value = board[index];
+                    final isSelected = selectedIndex == index;
+                    return GestureDetector(
+                      key: ValueKey('seega_cell_${index}'),
+                      onTap: () => _handleTap(index),
+                      child: AnimatedContainer(
+                        duration: 250.ms,
+                        decoration: BoxDecoration(
+                          color: FlatColors.bg,
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(
+                            color: isSelected
+                                ? FlatColors.day
+                                : FlatColors.border,
+                            width: 2,
+                          ),
+                        ),
+                        child: Center(
+                          child: value == 0
+                              ? null
+                              : Container(
+                                  width: 55,
+                                  height: 55,
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    color: value == 1
+                                        ? FlatColors.mafia
+                                        : FlatColors.detective,
+                                    border: Border.all(
+                                      color: Colors.white,
+                                      width: 3,
+                                    ),
+                                  ),
+                                ).animate().scale(
+                                  curve: Curves.elasticOut,
+                                  duration: 600.ms,
+                                ),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          if (winner != null || _drawn)
+            FunkyButton(
+              onPressed: _resetGame,
+              label: 'إعادة التحدي',
+              accent: FunkyColors.orange,
+              fontSize: 18,
+            ).animate().fadeIn().scale(),
+        ],
+      ),
     );
   }
 }
-
-

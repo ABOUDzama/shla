@@ -32,7 +32,11 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
 
   Future<void> _load() async {
     final r = await ResultsService.instance.load();
-    if (mounted) setState(() { _results = r; _loaded = true; });
+    if (mounted)
+      setState(() {
+        _results = r;
+        _loaded = true;
+      });
   }
 
   String? _avatarFor(String name) {
@@ -57,7 +61,12 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
             : DecorationImage(image: provider, fit: BoxFit.cover),
       ),
       child: provider == null
-          ? Center(child: Text(name.isEmpty ? '?' : name[0], style: FlatDecor.title(size: size * 0.4)))
+          ? Center(
+              child: Text(
+                name.isEmpty ? '?' : name[0],
+                style: FlatDecor.title(size: size * 0.4),
+              ),
+            )
           : null,
     );
   }
@@ -68,10 +77,17 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
     final recent = _results.reversed.take(15).toList();
     return SafeArea(
       child: ListView(
-        padding: EdgeInsets.fromLTRB(20, 12, 20, ShlaBottomNav.reserve(context) + 16),
+        padding: EdgeInsets.fromLTRB(
+          20,
+          12,
+          20,
+          ShlaBottomNav.reserve(context) + 16,
+        ),
         children: [
           Center(child: Text('الترتيب', style: FlatDecor.title(size: 28))),
-          Center(child: Text('مين بطل الشلة؟', style: FlatDecor.body(size: 13))),
+          Center(
+            child: Text('مين بطل الشلة؟', style: FlatDecor.body(size: 13)),
+          ),
           const SizedBox(height: 18),
           if (!_loaded)
             const SizedBox(height: 100)
@@ -79,12 +95,17 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
             Container(
               padding: const EdgeInsets.all(20),
               decoration: FlatDecor.card(radius: 22),
-              child: Column(children: [
-                Text('لسه مفيش نتايج', style: FlatDecor.title(size: 18)),
-                const SizedBox(height: 6),
-                Text('العبوا أي لعبة واتحسموا، وهتتسجل هنا باسم الفايز.',
-                    textAlign: TextAlign.center, style: FlatDecor.body(size: 14)),
-              ]),
+              child: Column(
+                children: [
+                  Text('لسه مفيش نتايج', style: FlatDecor.title(size: 18)),
+                  const SizedBox(height: 6),
+                  Text(
+                    'العبوا أي لعبة واتحسموا، وهتتسجل هنا باسم الفايز.',
+                    textAlign: TextAlign.center,
+                    style: FlatDecor.body(size: 14),
+                  ),
+                ],
+              ),
             )
           else ...[
             if (standings.isNotEmpty) _podium(standings),
@@ -93,16 +114,31 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
               Container(
                 key: ValueKey('rank_$i'),
                 margin: const EdgeInsets.only(bottom: 10),
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 8,
+                ),
                 decoration: FlatDecor.card(radius: 18),
-                child: Row(children: [
-                  Text('${i + 1}', style: FlatDecor.title(size: 18)),
-                  const SizedBox(width: 12),
-                  _face(standings[i].key, 40),
-                  const SizedBox(width: 12),
-                  Expanded(child: Text(standings[i].key, maxLines: 1, overflow: TextOverflow.ellipsis, style: FlatDecor.title(size: 16))),
-                  Text('${standings[i].value} فوز', style: FlatDecor.body(size: 14)),
-                ]),
+                child: Row(
+                  children: [
+                    Text('${i + 1}', style: FlatDecor.title(size: 18)),
+                    const SizedBox(width: 12),
+                    _face(standings[i].key, 40),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        standings[i].key,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: FlatDecor.title(size: 16),
+                      ),
+                    ),
+                    Text(
+                      '${standings[i].value} فوز',
+                      style: FlatDecor.body(size: 14),
+                    ),
+                  ],
+                ),
               ),
             const SizedBox(height: 10),
             Text('آخر الجولات', style: FlatDecor.title(size: 18)),
@@ -110,13 +146,31 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
             for (final r in recent)
               Container(
                 margin: const EdgeInsets.only(bottom: 8),
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 10,
+                ),
                 decoration: FlatDecor.card(radius: 16),
-                child: Row(children: [
-                  Expanded(child: Text(r.game, maxLines: 1, overflow: TextOverflow.ellipsis, style: FlatDecor.title(size: 14))),
-                  Text(r.winner == kBotsWinnerLabel ? r.winner : '🏆 ${r.winner}',
-                      style: FlatDecor.body(size: 14).copyWith(fontFamilyFallback: const ['Noto Color Emoji'])),
-                ]),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        r.game,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: FlatDecor.title(size: 14),
+                      ),
+                    ),
+                    Text(
+                      r.winner == kBotsWinnerLabel
+                          ? r.winner
+                          : '🏆 ${r.winner}',
+                      style: FlatDecor.body(size: 14).copyWith(
+                        fontFamilyFallback: const ['Noto Color Emoji'],
+                      ),
+                    ),
+                  ],
+                ),
               ),
           ],
         ],
@@ -130,15 +184,29 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
       if (i >= top.length) return const SizedBox(width: 90);
       return SizedBox(
         width: 96,
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Text(['🥇', '🥈', '🥉'][i], style: const TextStyle(fontSize: 22).copyWith(fontFamilyFallback: const ['Noto Color Emoji'])),
-          _face(top[i].key, face),
-          const SizedBox(height: 4),
-          Text(top[i].key, maxLines: 1, overflow: TextOverflow.ellipsis, style: FlatDecor.title(size: 14)),
-          Text('${top[i].value} فوز', style: FlatDecor.body(size: 12)),
-        ]),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              ['🥇', '🥈', '🥉'][i],
+              style: const TextStyle(
+                fontSize: 22,
+              ).copyWith(fontFamilyFallback: const ['Noto Color Emoji']),
+            ),
+            _face(top[i].key, face),
+            const SizedBox(height: 4),
+            Text(
+              top[i].key,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: FlatDecor.title(size: 14),
+            ),
+            Text('${top[i].value} فوز', style: FlatDecor.body(size: 12)),
+          ],
+        ),
       );
     }
+
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       crossAxisAlignment: CrossAxisAlignment.end,

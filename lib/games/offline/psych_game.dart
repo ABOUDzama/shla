@@ -92,11 +92,13 @@ class _PsychGameState extends State<PsychGame> {
       _started = true;
       _questionOrder
         ..clear()
-        ..addAll(PoolDeck(
-          key: 'psych.questions',
-          size: psychQuestions.length,
-          random: _rng,
-        ).takeOrder(psychQuestions.length));
+        ..addAll(
+          PoolDeck(
+            key: 'psych.questions',
+            size: psychQuestions.length,
+            random: _rng,
+          ).takeOrder(psychQuestions.length),
+        );
       _round = 1;
       _resetRound();
     });
@@ -741,10 +743,10 @@ class _PsychGameState extends State<PsychGame> {
                 sorted.isEmpty
                     ? 'مفيش نتيجة!'
                     : bestScore == 0
-                        ? 'تعادل! محدش جاب ولا نقطة 🤝'
-                        : topNames.contains(' و ')
-                            ? '$topNames أكدب ناس فيكم! 😈'
-                            : '$topNames أكدب واحد فيكم! 😈',
+                    ? 'تعادل! محدش جاب ولا نقطة 🤝'
+                    : topNames.contains(' و ')
+                    ? '$topNames أكدب ناس فيكم! 😈'
+                    : '$topNames أكدب واحد فيكم! 😈',
                 textAlign: TextAlign.center,
                 style: flatCairo(
                   fontSize: 26,

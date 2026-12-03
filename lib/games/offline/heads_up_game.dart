@@ -793,8 +793,8 @@ class _HeadsUpGameState extends State<HeadsUpGame> {
                 sorted.isEmpty
                     ? 'مفيش نتيجة!'
                     : bestScore == 0
-                        ? 'تعادل! محدش جاب ولا نقطة 🤝'
-                        : '$topNames ${topNames.contains(' و ') ? 'كسبوا!' : 'كسب!'}',
+                    ? 'تعادل! محدش جاب ولا نقطة 🤝'
+                    : '$topNames ${topNames.contains(' و ') ? 'كسبوا!' : 'كسب!'}',
                 style: flatCairo(
                   fontSize: 30,
                   fontWeight: FontWeight.w900,

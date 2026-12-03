@@ -877,7 +877,8 @@ class GameRegistry {
 
     GameModel(
       title: 'أونو',
-      description: 'أونو ١٠٨ كارت: طابق اللون أو الرقم، كروت خاصة، واللي إيده تفضى يكسب.',
+      description:
+          'أونو ١٠٨ كارت: طابق اللون أو الرقم، كروت خاصة، واللي إيده تفضى يكسب.',
       icon: Icons.style,
       color: FunkyColors.pink,
       screen: UnoGame(),
@@ -885,14 +886,16 @@ class GameRegistry {
     ),
     GameModel(
       title: 'تليفون الرسم',
-      description: 'سلسلة على موبايل واحد: رسم، تخمين، رسم، وفي الآخر فك السلسلة.',
+      description:
+          'سلسلة على موبايل واحد: رسم، تخمين، رسم، وفي الآخر فك السلسلة.',
       icon: Icons.brush,
       color: FunkyColors.sky,
       screen: TelestrationsGame(),
     ),
     GameModel(
       title: 'دومينو',
-      description: 'دومينو ٢٨ حجر: طابق الأطراف، اسحب من المخزن، واللي يخلص حجره يكسب.',
+      description:
+          'دومينو ٢٨ حجر: طابق الأطراف، اسحب من المخزن، واللي يخلص حجره يكسب.',
       icon: Icons.view_module,
       color: FunkyColors.mint,
       screen: DominoGame(),
@@ -900,8 +903,7 @@ class GameRegistry {
     ),
     GameModel(
       title: 'الطاولة',
-      description:
-          'طاولة: ١٥ قطعة، زهر، ضرب القطع للبار، والخروج من البيت.',
+      description: 'طاولة: ١٥ قطعة، زهر، ضرب القطع للبار، والخروج من البيت.',
       icon: Icons.casino,
       color: FunkyColors.amber,
       screen: BackgammonGame(),

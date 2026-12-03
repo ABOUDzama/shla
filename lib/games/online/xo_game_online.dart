@@ -155,7 +155,8 @@ class _TicTacToeGameOnlineState extends State<TicTacToeGameOnline> {
   @override
   Widget build(BuildContext context) {
     bool myTurn =
-        !_isSpectator && ((_mySeat == 0 && isXTurn) || (_mySeat == 1 && !isXTurn));
+        !_isSpectator &&
+        ((_mySeat == 0 && isXTurn) || (_mySeat == 1 && !isXTurn));
     final statusText = winner != null
         ? 'الفائز: $winner ✨'
         : isDraw
@@ -336,7 +337,10 @@ class _TicTacToeGameOnlineState extends State<TicTacToeGameOnline> {
                         decoration: BoxDecoration(
                           color: Colors.white,
                           borderRadius: BorderRadius.circular(25),
-                          border: Border.all(color: FlatColors.border, width: 2),
+                          border: Border.all(
+                            color: FlatColors.border,
+                            width: 2,
+                          ),
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,

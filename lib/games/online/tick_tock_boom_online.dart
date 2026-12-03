@@ -246,7 +246,6 @@ class _TickTockBoomOnlineState extends State<TickTockBoomOnline>
             fontSize: 38,
             fontWeight: FontWeight.bold,
             color: FlatColors.ink,
-
           ),
         ),
         const SizedBox(height: 10),

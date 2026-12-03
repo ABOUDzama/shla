@@ -33,8 +33,9 @@ class _TimingBarGameState extends State<TimingBarGame> {
   bool _showIntro = true;
   bool _entranceFaded = false;
   _Phase _phase = _Phase.pickPlayers;
-  late final Random _random =
-      widget.randomSeed != null ? Random(widget.randomSeed!) : Random();
+  late final Random _random = widget.randomSeed != null
+      ? Random(widget.randomSeed!)
+      : Random();
   final List<Timer> _timers = [];
 
   static const List<Color> _playerColors = [
@@ -136,12 +137,13 @@ class _TimingBarGameState extends State<TimingBarGame> {
 
   void _maybeBotTurn() {
     if (!_isBotTurn || _phase != _Phase.playing) return;
-    _addTimer(Timer(
-        Duration(milliseconds: 800 + _random.nextInt(1500)), () {
-      if (mounted && _phase == _Phase.playing && _sweeping && _isBotTurn) {
-        _stop();
-      }
-    }));
+    _addTimer(
+      Timer(Duration(milliseconds: 800 + _random.nextInt(1500)), () {
+        if (mounted && _phase == _Phase.playing && _sweeping && _isBotTurn) {
+          _stop();
+        }
+      }),
+    );
   }
 
   void _stop() {
@@ -173,12 +175,14 @@ class _TimingBarGameState extends State<TimingBarGame> {
     // Advance to the next attempt only when it actually starts: incrementing
     // here would make the "دور …" label and score chips show the NEXT
     // player during the 1100ms gap.
-    _addTimer(Timer(const Duration(milliseconds: 1100), () {
-      if (mounted && _phase == _Phase.playing) {
-        _attemptIndex++;
-        _setupAttempt();
-      }
-    }));
+    _addTimer(
+      Timer(const Duration(milliseconds: 1100), () {
+        if (mounted && _phase == _Phase.playing) {
+          _attemptIndex++;
+          _setupAttempt();
+        }
+      }),
+    );
   }
 
   void _finish() {
@@ -203,58 +207,67 @@ class _TimingBarGameState extends State<TimingBarGame> {
     }
   }
 
-  TextStyle _t(double size,
-          {Color? color, FontWeight w = FontWeight.w800}) =>
-      flatCairo(fontSize: size, fontWeight: w, color: color ?? FlatColors.ink)
-          .copyWith(fontFamilyFallback: const ['Noto Color Emoji']);
+  TextStyle _t(double size, {Color? color, FontWeight w = FontWeight.w800}) =>
+      flatCairo(
+        fontSize: size,
+        fontWeight: w,
+        color: color ?? FlatColors.ink,
+      ).copyWith(fontFamilyFallback: const ['Noto Color Emoji']);
 
   Widget _bigChoice(String label, VoidCallback onTap) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 6),
-        child: SizedBox(
-          width: 220,
-          child: FilledButton(
-              onPressed: onTap,
-              child: Text(label, style: _t(18, color: Colors.white))),
-        ),
-      );
+    padding: const EdgeInsets.symmetric(vertical: 6),
+    child: SizedBox(
+      width: 220,
+      child: FilledButton(
+        onPressed: onTap,
+        child: Text(label, style: _t(18, color: Colors.white)),
+      ),
+    ),
+  );
 
   Widget _buildPicker() => Center(
-        child: SingleChildScrollView(
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Text('كام لاعب؟', style: _t(26)),
-            const SizedBox(height: 20),
-            _bigChoice('لاعب واحد', () {
-              _humans = 1;
-              setState(() => _phase = _Phase.pickBots);
+    child: SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text('كام لاعب؟', style: _t(26)),
+          const SizedBox(height: 20),
+          _bigChoice('لاعب واحد', () {
+            _humans = 1;
+            setState(() => _phase = _Phase.pickBots);
+          }),
+          for (final n in [2, 3, 4])
+            _bigChoice('${_arNum(n)} لاعبين', () {
+              _humans = n;
+              if (n == 4) {
+                _startMatch(4, false);
+              } else {
+                setState(() => _phase = _Phase.pickBots);
+              }
             }),
-            for (final n in [2, 3, 4])
-              _bigChoice('${_arNum(n)} لاعبين', () {
-                _humans = n;
-                if (n == 4) {
-                  _startMatch(4, false);
-                } else {
-                  setState(() => _phase = _Phase.pickBots);
-                }
-              }),
-          ]),
-        ),
-      );
+        ],
+      ),
+    ),
+  );
 
   Widget _buildBots() => Center(
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Text('نضيف بوتات؟', style: _t(26)),
-          const SizedBox(height: 8),
-          Text(
-            _humans == 1
-                ? 'من غير بوتات هتتدرب لوحدك على توقيتك'
-                : 'البوتات بتكمّل لحد ٤ لاعبين',
-            style: _t(14, w: FontWeight.w600),
-          ),
-          const SizedBox(height: 20),
-          _bigChoice('اه 🤖', () => _startMatch(_humans, true)),
-          _bigChoice('لا', () => _startMatch(_humans, false)),
-        ]),
-      );
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text('نضيف بوتات؟', style: _t(26)),
+        const SizedBox(height: 8),
+        Text(
+          _humans == 1
+              ? 'من غير بوتات هتتدرب لوحدك على توقيتك'
+              : 'البوتات بتكمّل لحد ٤ لاعبين',
+          style: _t(14, w: FontWeight.w600),
+        ),
+        const SizedBox(height: 20),
+        _bigChoice('اه 🤖', () => _startMatch(_humans, true)),
+        _bigChoice('لا', () => _startMatch(_humans, false)),
+      ],
+    ),
+  );
 
   Widget _buildArena() {
     final label = _botSeats.contains(_current)
@@ -270,14 +283,17 @@ class _TimingBarGameState extends State<TimingBarGame> {
           children: [
             for (var i = 0; i < _seats; i++)
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(999),
                   border: Border.all(
-                      color: _playerColors[i],
-                      width: _current == i ? 3 : 2),
+                    color: _playerColors[i],
+                    width: _current == i ? 3 : 2,
+                  ),
                 ),
                 child: Text(
                   '${_botSeats.contains(i) ? 'بوت ${_arNum(i + 1)}' : PlayerNames.name(i)}: ${_arNum(_scores[i])}',
@@ -351,10 +367,12 @@ class _TimingBarGameState extends State<TimingBarGame> {
           child: Center(
             child: Text(
               _lastResult,
-              style: _t(22,
-                  color: (_lastPoints ?? 0) > 0
-                      ? const Color(0xFF17795A)
-                      : const Color(0xFFC63730)),
+              style: _t(
+                22,
+                color: (_lastPoints ?? 0) > 0
+                    ? const Color(0xFF17795A)
+                    : const Color(0xFFC63730),
+              ),
               textAlign: TextAlign.center,
             ),
           ),
@@ -364,8 +382,7 @@ class _TimingBarGameState extends State<TimingBarGame> {
           width: double.infinity,
           child: FilledButton(
             onPressed: (!_sweeping || _isBotTurn) ? null : _stop,
-            child: Text('أوقف! ⏱️',
-                style: _t(22, color: Colors.white)),
+            child: Text('أوقف! ⏱️', style: _t(22, color: Colors.white)),
           ),
         ),
         const SizedBox(height: 16),
@@ -383,49 +400,54 @@ class _TimingBarGameState extends State<TimingBarGame> {
     final best = _scores.reduce(max);
     return Center(
       child: SingleChildScrollView(
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          if (_practice) ...[
-            Text('خلصت المحاولات!', style: _t(26)),
-            const SizedBox(height: 8),
-            Text('مجموع نقاطك: ${_arNum(_scores[0])}',
-                style: _t(20)),
-          ] else if (_winners.isEmpty) ...[
-            // 0-0 draw: nobody won, no win recorded.
-            Text('تعادل! محدش كسب 🤝', style: _t(26)),
-            const SizedBox(height: 8),
-            Text('محدش جاب ولا نقطة', style: _t(18)),
-          ] else if (_winners.every((w) => _botSeats.contains(w))) ...[
-            BotsWinLabel(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (_practice) ...[
+              Text('خلصت المحاولات!', style: _t(26)),
+              const SizedBox(height: 8),
+              Text('مجموع نقاطك: ${_arNum(_scores[0])}', style: _t(20)),
+            ] else if (_winners.isEmpty) ...[
+              // 0-0 draw: nobody won, no win recorded.
+              Text('تعادل! محدش كسب 🤝', style: _t(26)),
+              const SizedBox(height: 8),
+              Text('محدش جاب ولا نقطة', style: _t(18)),
+            ] else if (_winners.every((w) => _botSeats.contains(w))) ...[
+              BotsWinLabel(
                 gameTitle: 'شريط التوقيت',
                 roundId: _roundId,
-                players: [for (var i = 0; i < _humans; i++) PlayerNames.name(i)],
-                style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
-            const SizedBox(height: 8),
-            Text('أعلى نتيجة: ${_arNum(best)}', style: _t(18)),
-          ] else ...[
-            VictoryFriends(
-              gameTitle: 'شريط التوقيت',
-              winnerName: _humanWinners
-                  .map((w) => PlayerNames.name(w))
-                  .join(' و '),
-              winnerSeats: _humanWinners,
-              playerCount: _seats,
-              roundId: _roundId,
-              players: [for (var i = 0; i < _humans; i++) PlayerNames.name(i)],
-            ),
-            if (_humanWinners.length < _winners.length) ...[
+                players: [
+                  for (var i = 0; i < _humans; i++) PlayerNames.name(i),
+                ],
+                style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900),
+              ),
               const SizedBox(height: 8),
-              Text('تعادل مع البوت! 🤖',
-                  style: _t(16, w: FontWeight.w700)),
+              Text('أعلى نتيجة: ${_arNum(best)}', style: _t(18)),
+            ] else ...[
+              VictoryFriends(
+                gameTitle: 'شريط التوقيت',
+                winnerName: _humanWinners
+                    .map((w) => PlayerNames.name(w))
+                    .join(' و '),
+                winnerSeats: _humanWinners,
+                playerCount: _seats,
+                roundId: _roundId,
+                players: [
+                  for (var i = 0; i < _humans; i++) PlayerNames.name(i),
+                ],
+              ),
+              if (_humanWinners.length < _winners.length) ...[
+                const SizedBox(height: 8),
+                Text('تعادل مع البوت! 🤖', style: _t(16, w: FontWeight.w700)),
+              ],
             ],
+            const SizedBox(height: 16),
+            FilledButton(
+              onPressed: () => setState(() => _phase = _Phase.pickPlayers),
+              child: Text('العب تاني', style: _t(18, color: Colors.white)),
+            ),
           ],
-          const SizedBox(height: 16),
-          FilledButton(
-            onPressed: () => setState(() => _phase = _Phase.pickPlayers),
-            child: Text('العب تاني',
-                style: _t(18, color: Colors.white)),
-          ),
-        ]),
+        ),
       ),
     );
   }

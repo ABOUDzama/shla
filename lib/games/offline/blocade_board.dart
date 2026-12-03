@@ -44,11 +44,11 @@ class BlocadeBoardPainter extends CustomPainter {
     final gap = s * 0.10;
     final r = Radius.circular(s * 0.16);
     canvas.drawRRect(
-        RRect.fromRectAndRadius(
-            Offset.zero & size, Radius.circular(s * 0.2)),
-        Paint()..color = const Color(0xFFE9DFCB));
-    Rect cellRect(int row, int col) => Rect.fromLTWH(
-        col * s + gap / 2, row * s + gap / 2, s - gap, s - gap);
+      RRect.fromRectAndRadius(Offset.zero & size, Radius.circular(s * 0.2)),
+      Paint()..color = const Color(0xFFE9DFCB),
+    );
+    Rect cellRect(int row, int col) =>
+        Rect.fromLTWH(col * s + gap / 2, row * s + gap / 2, s - gap, s - gap);
 
     // Goal tint per seat
     Color? goalTint(int row, int col) {
@@ -68,31 +68,38 @@ class BlocadeBoardPainter extends CustomPainter {
 
     for (var row = 0; row < 9; row++) {
       for (var col = 0; col < 9; col++) {
-        canvas.drawRRect(RRect.fromRectAndRadius(cellRect(row, col), r),
-            Paint()..color = goalTint(row, col) ?? const Color(0xFFFFFBF2));
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(cellRect(row, col), r),
+          Paint()..color = goalTint(row, col) ?? const Color(0xFFFFFBF2),
+        );
       }
     }
     // Last move trail
     if (lastFrom != null) {
       canvas.drawRRect(
-          RRect.fromRectAndRadius(cellRect(lastFrom!.r, lastFrom!.c), r),
-          Paint()
-            ..color = FlatColors.ink.withValues(alpha: 0.35)
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 2);
+        RRect.fromRectAndRadius(cellRect(lastFrom!.r, lastFrom!.c), r),
+        Paint()
+          ..color = FlatColors.ink.withValues(alpha: 0.35)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2,
+      );
     }
     // Legal moves
     for (final m in legal) {
       final c = cellRect(m.r, m.c).center;
       canvas.drawCircle(
-          c, s * 0.2, Paint()..color = previewColor.withValues(alpha: 0.85));
+        c,
+        s * 0.2,
+        Paint()..color = previewColor.withValues(alpha: 0.85),
+      );
       canvas.drawCircle(
-          c,
-          s * 0.34,
-          Paint()
-            ..color = previewColor.withValues(alpha: 0.3)
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 3);
+        c,
+        s * 0.34,
+        Paint()
+          ..color = previewColor.withValues(alpha: 0.3)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 3,
+      );
     }
     // Walls
     void drawWall(Wall w, Color col, {double alpha = 1}) {
@@ -100,45 +107,62 @@ class BlocadeBoardPainter extends CustomPainter {
       final Rect rect;
       if (w.horizontal) {
         rect = Rect.fromLTWH(
-            w.c * s + gap / 2, (w.r + 1) * s - t / 2, 2 * s - gap, t);
+          w.c * s + gap / 2,
+          (w.r + 1) * s - t / 2,
+          2 * s - gap,
+          t,
+        );
       } else {
         rect = Rect.fromLTWH(
-            (w.c + 1) * s - t / 2, w.r * s + gap / 2, t, 2 * s - gap);
+          (w.c + 1) * s - t / 2,
+          w.r * s + gap / 2,
+          t,
+          2 * s - gap,
+        );
       }
-      canvas.drawRRect(RRect.fromRectAndRadius(rect, Radius.circular(t / 2)),
-          Paint()..color = col.withValues(alpha: alpha));
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(rect, Radius.circular(t / 2)),
+        Paint()..color = col.withValues(alpha: alpha),
+      );
     }
 
     for (final w in placed) {
       drawWall(w, w.owner >= 0 ? colorOf(w.owner) : FlatColors.ink);
     }
     if (preview != null) {
-      drawWall(preview!,
-          previewOk ? const Color(0xFF2FB36B) : const Color(0xFFD93025),
-          alpha: 0.85);
+      drawWall(
+        preview!,
+        previewOk ? const Color(0xFF2FB36B) : const Color(0xFFD93025),
+        alpha: 0.85,
+      );
     }
     // Pawns
     for (var i = 0; i < playerCount && i < pawns.length; i++) {
       final p = pawns[i];
       final c = cellRect(p.r, p.c).center;
-      canvas.drawCircle(c + Offset(0, s * 0.03), s * 0.33,
-          Paint()..color = Colors.black.withValues(alpha: 0.18));
+      canvas.drawCircle(
+        c + Offset(0, s * 0.03),
+        s * 0.33,
+        Paint()..color = Colors.black.withValues(alpha: 0.18),
+      );
       canvas.drawCircle(c, s * 0.33, Paint()..color = colorOf(i));
       canvas.drawCircle(
-          c,
-          s * 0.33,
-          Paint()
-            ..color = Colors.white
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 2.5);
+        c,
+        s * 0.33,
+        Paint()
+          ..color = Colors.white
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2.5,
+      );
       if (i == current) {
         canvas.drawCircle(
-            c,
-            s * 0.43,
-            Paint()
-              ..color = colorOf(i)
-              ..style = PaintingStyle.stroke
-              ..strokeWidth = 2.5);
+          c,
+          s * 0.43,
+          Paint()
+            ..color = colorOf(i)
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 2.5,
+        );
       }
     }
   }

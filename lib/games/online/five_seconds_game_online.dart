@@ -246,7 +246,6 @@ class _FiveSecondsGameOnlineState extends State<FiveSecondsGameOnline>
             fontSize: 40,
             fontWeight: FontWeight.bold,
             color: FlatColors.ink,
-
           ),
         ),
         const SizedBox(height: 10),

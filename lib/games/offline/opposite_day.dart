@@ -381,7 +381,9 @@ class _OppositeDayState extends State<OppositeDay> {
             aiQuestions.add({
               'question': q,
               'forbidden': item['forbidden'] is List
-                  ? List<String>.from(item['forbidden'].map((e) => e.toString()))
+                  ? List<String>.from(
+                      item['forbidden'].map((e) => e.toString()),
+                    )
                   : ['لا يوجد'],
               'icon': item['icon']?.toString() ?? '🎲',
             });
@@ -523,7 +525,6 @@ class _OppositeDayState extends State<OppositeDay> {
     });
   }
 
-
   @override
   Widget build(BuildContext context) {
     if (_showIntro) {
@@ -557,8 +558,7 @@ class _OppositeDayState extends State<OppositeDay> {
         title: '🙃 عكس العكاس',
         backgroundColor: FunkyColors.lime,
         showAi: false,
-        actions: [
-        ],
+        actions: [],
         body: Center(
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(24),
@@ -581,7 +581,10 @@ class _OppositeDayState extends State<OppositeDay> {
                 Text(
                   'المطلوب تجاوب إجابة غلط تماماً وبسرعة في 5 ثواني!\nالسرعة هي كل حاجة ⚡',
                   textAlign: TextAlign.center,
-                  style: flatCairo(fontSize: 15, color: FlatColors.ink.withValues(alpha: 0.75)),
+                  style: flatCairo(
+                    fontSize: 15,
+                    color: FlatColors.ink.withValues(alpha: 0.75),
+                  ),
                 ),
                 const SizedBox(height: 50),
                 ElevatedButton.icon(
@@ -611,12 +614,12 @@ class _OppositeDayState extends State<OppositeDay> {
                               },
                             ),
                           ),
-                          ).then((_) {
-                            if (mounted && !_setupDone) {
-                              setState(() => _showIntro = true);
-                            }
-                          });
-                        },
+                        ).then((_) {
+                          if (mounted && !_setupDone) {
+                            setState(() => _showIntro = true);
+                          }
+                        });
+                      },
                       icon: const Icon(Icons.people_alt, size: 28),
                       label: Text(
                         'اختار شلتك وابدأ!',
@@ -625,7 +628,8 @@ class _OppositeDayState extends State<OppositeDay> {
                           fontWeight: FontWeight.w900,
                         ),
                       ),
-                      style: ElevatedButton.styleFrom(elevation: 0, 
+                      style: ElevatedButton.styleFrom(
+                        elevation: 0,
                         backgroundColor: Colors.white,
                         foregroundColor: FunkyColors.card,
                         padding: const EdgeInsets.symmetric(
@@ -652,9 +656,7 @@ class _OppositeDayState extends State<OppositeDay> {
 
     if (_gameOver) {
       final sorted = List<Map<String, dynamic>>.from(_players)
-        ..sort(
-          (a, b) => (b['score'] as int).compareTo(a['score'] as int),
-        );
+        ..sort((a, b) => (b['score'] as int).compareTo(a['score'] as int));
       final bestScore = sorted.isEmpty ? 0 : sorted.first['score'] as int;
       final topNames = [
         for (final p in sorted)
@@ -730,10 +732,7 @@ class _OppositeDayState extends State<OppositeDay> {
                   icon: const Icon(Icons.refresh_rounded),
                   label: Text(
                     'العب تاني',
-                    style: flatCairo(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: flatCairo(fontSize: 18, fontWeight: FontWeight.bold),
                   ),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.white,
@@ -785,10 +784,14 @@ class _OppositeDayState extends State<OppositeDay> {
                       vertical: 10,
                     ),
                     decoration: BoxDecoration(
-                      color: isActive ? FlatColors.tilePastels[2] : Colors.white,
+                      color: isActive
+                          ? FlatColors.tilePastels[2]
+                          : Colors.white,
                       borderRadius: BorderRadius.circular(25),
                       border: Border.all(
-                        color: isActive ? Colors.transparent : FlatColors.border,
+                        color: isActive
+                            ? Colors.transparent
+                            : FlatColors.border,
                         width: 2,
                       ),
                     ),
@@ -885,7 +888,6 @@ class _OppositeDayState extends State<OppositeDay> {
                                 color: Colors.grey.shade300,
                                 width: 2,
                               ),
-                              
                             ),
                             child: Column(
                               children: [
@@ -931,7 +933,6 @@ class _OppositeDayState extends State<OppositeDay> {
                                     decoration: const BoxDecoration(
                                       color: Colors.white,
                                       shape: BoxShape.circle,
-                                      
                                     ),
                                     child: Center(
                                       child: Text(
@@ -978,7 +979,8 @@ class _OppositeDayState extends State<OppositeDay> {
                                     fontWeight: FontWeight.bold,
                                   ),
                                 ),
-                                style: ElevatedButton.styleFrom(elevation: 0, 
+                                style: ElevatedButton.styleFrom(
+                                  elevation: 0,
                                   backgroundColor: Colors.white,
                                   foregroundColor: Colors.green.shade700,
                                   padding: const EdgeInsets.symmetric(
@@ -1001,7 +1003,8 @@ class _OppositeDayState extends State<OppositeDay> {
                                     fontWeight: FontWeight.bold,
                                   ),
                                 ),
-                                style: ElevatedButton.styleFrom(elevation: 0, 
+                                style: ElevatedButton.styleFrom(
+                                  elevation: 0,
                                   backgroundColor: FlatColors.mafia,
                                   foregroundColor: Colors.white,
                                   padding: const EdgeInsets.symmetric(
@@ -1067,7 +1070,8 @@ class _OppositeDayState extends State<OppositeDay> {
                           const SizedBox(height: 50),
                           ElevatedButton(
                             onPressed: _nextPlayer,
-                            style: ElevatedButton.styleFrom(elevation: 0, 
+                            style: ElevatedButton.styleFrom(
+                              elevation: 0,
                               backgroundColor: Colors.white,
                               foregroundColor: FunkyColors.card,
                               padding: const EdgeInsets.symmetric(
@@ -1099,5 +1103,3 @@ class _OppositeDayState extends State<OppositeDay> {
     );
   }
 }
-
-

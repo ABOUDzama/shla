@@ -30,9 +30,9 @@ class MicroCar {
 
 class MicroRaceMatch {
   MicroRaceMatch({required this.seats, double? trackLength, Random? random})
-      : assert(seats >= 1 && seats <= 4),
-        trackLength = trackLength ?? 100.0,
-        _random = random ?? Random() {
+    : assert(seats >= 1 && seats <= 4),
+      trackLength = trackLength ?? 100.0,
+      _random = random ?? Random() {
     for (var i = 0; i < seats; i++) {
       cars.add(MicroCar());
       items.add(_buildStream());
@@ -59,7 +59,8 @@ class MicroRaceMatch {
   double time = 0;
   int? winnerSeat;
 
-  bool get over => winnerSeat != null || (seats == 1 && cars[0].finishedAt >= 0);
+  bool get over =>
+      winnerSeat != null || (seats == 1 && cars[0].finishedAt >= 0);
   bool get practice => seats == 1;
   int? get winner => seats == 1 ? null : winnerSeat;
 
@@ -75,16 +76,23 @@ class MicroRaceMatch {
       final type = roll < 0.34
           ? MicroItemType.block
           : roll < 0.50
-              ? MicroItemType.oil
-              : roll < 0.78
-                  ? MicroItemType.battery
-                  : MicroItemType.boost;
+          ? MicroItemType.oil
+          : roll < 0.78
+          ? MicroItemType.battery
+          : MicroItemType.boost;
       list.add(MicroItem(lane, type, d));
       // Occasionally a second item on a different lane in the same row.
       if (row % 3 == 1) {
         final other = (lane + 1 + rng.nextInt(2)) % 3;
-        list.add(MicroItem(
-            other, rng.nextDouble() < 0.6 ? MicroItemType.battery : MicroItemType.block, d));
+        list.add(
+          MicroItem(
+            other,
+            rng.nextDouble() < 0.6
+                ? MicroItemType.battery
+                : MicroItemType.block,
+            d,
+          ),
+        );
       }
       d += itemGap * (0.85 + rng.nextDouble() * 0.3);
       row++;
@@ -96,7 +104,9 @@ class MicroRaceMatch {
   List<MicroItem> upcoming(int seat, double ahead) {
     final c = cars[seat];
     return items[seat]
-        .where((it) => !it.taken && it.dist > c.dist - 1 && it.dist < c.dist + ahead)
+        .where(
+          (it) => !it.taken && it.dist > c.dist - 1 && it.dist < c.dist + ahead,
+        )
         .toList();
   }
 
@@ -157,7 +167,8 @@ class MicroRaceMatch {
     final next = ahead.first;
     // Only react close enough (human-like reaction window).
     if (next.dist - c.dist > 7 * _skill[i] + 1.5) return;
-    final hazardHere = (next.type == MicroItemType.block || next.type == MicroItemType.oil) &&
+    final hazardHere =
+        (next.type == MicroItemType.block || next.type == MicroItemType.oil) &&
         next.lane == c.lane;
     if (hazardHere) {
       cycleLane(i);
@@ -165,10 +176,14 @@ class MicroRaceMatch {
     }
     // Occasional greedy drift toward a battery/boost in the same row.
     final goodie = ahead.firstWhere(
-        (it) => (it.type == MicroItemType.battery || it.type == MicroItemType.boost) &&
-            it.dist - c.dist < 5,
-        orElse: () => ahead.first);
-    if ((goodie.type == MicroItemType.battery || goodie.type == MicroItemType.boost) &&
+      (it) =>
+          (it.type == MicroItemType.battery ||
+              it.type == MicroItemType.boost) &&
+          it.dist - c.dist < 5,
+      orElse: () => ahead.first,
+    );
+    if ((goodie.type == MicroItemType.battery ||
+            goodie.type == MicroItemType.boost) &&
         goodie.lane != c.lane &&
         _random.nextDouble() < 0.5) {
       cycleLane(i);

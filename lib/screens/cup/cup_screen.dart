@@ -40,9 +40,11 @@ class _CupScreenState extends State<CupScreen> {
   @override
   void initState() {
     super.initState();
-    unawaited(cup.restore().then((_) {
-      if (mounted) setState(() {});
-    }));
+    unawaited(
+      cup.restore().then((_) {
+        if (mounted) setState(() {});
+      }),
+    );
     ResultsService.instance.addListener(_onResults);
   }
 
@@ -74,7 +76,9 @@ class _CupScreenState extends State<CupScreen> {
     await cup.markRoundStarted();
     if (!mounted) return;
     await Navigator.push(
-        context, MaterialPageRoute(builder: (_) => model.screen));
+      context,
+      MaterialPageRoute(builder: (_) => model.screen),
+    );
     _busy = false;
     if (!mounted) return;
     // Back from the game. A recorded win already advanced the cup via the
@@ -90,21 +94,23 @@ class _CupScreenState extends State<CupScreen> {
       context: context,
       backgroundColor: FlatColors.tileWhite,
       shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
       builder: (ctx) => SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(20),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text('الجولة مخلصتش',
-                  style: _t(18, w: FontWeight.w900)),
+              Text('الجولة مخلصتش', style: _t(18, w: FontWeight.w900)),
               const SizedBox(height: 6),
               Text(
                 'مفيش نتيجة اتسجلت من اللعبة. تحبوا إيه؟',
                 textAlign: TextAlign.center,
-                style: _t(13, w: FontWeight.w700)
-                    .copyWith(color: FlatColors.ink.withValues(alpha: 0.75)),
+                style: _t(
+                  13,
+                  w: FontWeight.w700,
+                ).copyWith(color: FlatColors.ink.withValues(alpha: 0.75)),
               ),
               const SizedBox(height: 16),
               SizedBox(
@@ -120,9 +126,13 @@ class _CupScreenState extends State<CupScreen> {
                     foregroundColor: Colors.white,
                     elevation: 0,
                     shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14)),
+                      borderRadius: BorderRadius.circular(14),
+                    ),
                   ),
-                  child: Text('العبوا الجولة', style: _t(15, w: FontWeight.w900, c: Colors.white)),
+                  child: Text(
+                    'العبوا الجولة',
+                    style: _t(15, w: FontWeight.w900, c: Colors.white),
+                  ),
                 ),
               ),
               const SizedBox(height: 10),
@@ -139,10 +149,13 @@ class _CupScreenState extends State<CupScreen> {
                     foregroundColor: FlatColors.ink,
                     side: const BorderSide(color: FlatColors.border, width: 2),
                     shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14)),
+                      borderRadius: BorderRadius.circular(14),
+                    ),
                   ),
-                  child: Text('تخطي الجولة من غير نقاط',
-                      style: _t(15, w: FontWeight.w900)),
+                  child: Text(
+                    'تخطي الجولة من غير نقاط',
+                    style: _t(15, w: FontWeight.w900),
+                  ),
                 ),
               ),
             ],
@@ -164,14 +177,17 @@ class _CupScreenState extends State<CupScreen> {
     }
   }
 
-  TextStyle _t(double size,
-          {FontWeight w = FontWeight.w800, Color? c, double? h}) =>
-      GoogleFonts.cairo(
-        fontSize: size,
-        fontWeight: w,
-        color: c ?? FlatColors.ink,
-        height: h,
-      ).copyWith(fontFamilyFallback: _emojiFallback);
+  TextStyle _t(
+    double size, {
+    FontWeight w = FontWeight.w800,
+    Color? c,
+    double? h,
+  }) => GoogleFonts.cairo(
+    fontSize: size,
+    fontWeight: w,
+    color: c ?? FlatColors.ink,
+    height: h,
+  ).copyWith(fontFamilyFallback: _emojiFallback);
 
   @override
   Widget build(BuildContext context) {
@@ -187,18 +203,22 @@ class _CupScreenState extends State<CupScreen> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text('مفيش كأس شغال دلوقتي',
-                        style: _t(16, w: FontWeight.w900)),
+                    Text(
+                      'مفيش كأس شغال دلوقتي',
+                      style: _t(16, w: FontWeight.w900),
+                    ),
                     const SizedBox(height: 16),
                     FilledButton(
                       onPressed: () => Navigator.push(
                         context,
                         MaterialPageRoute(
-                            builder: (_) => const CupSetupScreen()),
+                          builder: (_) => const CupSetupScreen(),
+                        ),
                       ),
-                      child: Text('ابدأ كأس جديد',
-                          style: _t(15,
-                              w: FontWeight.w900, c: Colors.white)),
+                      child: Text(
+                        'ابدأ كأس جديد',
+                        style: _t(15, w: FontWeight.w900, c: Colors.white),
+                      ),
                     ),
                   ],
                 ),
@@ -211,28 +231,38 @@ class _CupScreenState extends State<CupScreen> {
           body: SafeArea(
             child: ListView(
               physics: const BouncingScrollPhysics(),
-              padding: EdgeInsets.fromLTRB(20, 12, 20, widget.embedded ? ShlaBottomNav.reserve(context) + 16 : 24),
+              padding: EdgeInsets.fromLTRB(
+                20,
+                12,
+                20,
+                widget.embedded ? ShlaBottomNav.reserve(context) + 16 : 24,
+              ),
               children: [
                 Row(
                   children: [
                     if (!widget.embedded)
                       IconButton(
                         onPressed: () => Navigator.pop(context),
-                        icon: const Icon(Icons.arrow_back_ios_new_rounded,
-                            color: FlatColors.ink),
+                        icon: const Icon(
+                          Icons.arrow_back_ios_new_rounded,
+                          color: FlatColors.ink,
+                        ),
                       ),
                     const Spacer(),
                     TextButton(
                       onPressed: _endCup,
-                      child: Text('إنهاء الكأس',
-                          style: _t(12, w: FontWeight.w800)
-                              .copyWith(color: Colors.redAccent)),
+                      child: Text(
+                        'إنهاء الكأس',
+                        style: _t(
+                          12,
+                          w: FontWeight.w800,
+                        ).copyWith(color: Colors.redAccent),
+                      ),
                     ),
                   ],
                 ),
                 Center(
-                  child: Text('كأس الشلة',
-                      style: _t(26, w: FontWeight.w900)),
+                  child: Text('كأس الشلة', style: _t(26, w: FontWeight.w900)),
                 ),
                 Center(
                   child: Text(
@@ -240,8 +270,10 @@ class _CupScreenState extends State<CupScreen> {
                         ? 'الكأس خلص!'
                         : 'الجولة ${cup.roundNumber} من ${cup.rounds}',
                     textDirection: TextDirection.rtl,
-                    style: _t(13, w: FontWeight.w700)
-                        .copyWith(color: FlatColors.ink.withValues(alpha: 0.7)),
+                    style: _t(
+                      13,
+                      w: FontWeight.w700,
+                    ).copyWith(color: FlatColors.ink.withValues(alpha: 0.7)),
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -281,20 +313,27 @@ class _CupScreenState extends State<CupScreen> {
                   : Container(
                       color: FlatColors.tilePastels[1].withValues(alpha: 0.2),
                       child: Center(
-                          child:
-                              Text(emoji, style: const TextStyle(fontSize: 56))),
+                        child: Text(
+                          emoji,
+                          style: const TextStyle(fontSize: 56),
+                        ),
+                      ),
                     ),
             ),
           ),
           const SizedBox(height: 12),
-          Text(title,
-              style: _t(20, w: FontWeight.w900),
-              textDirection: TextDirection.rtl),
+          Text(
+            title,
+            style: _t(20, w: FontWeight.w900),
+            textDirection: TextDirection.rtl,
+          ),
           const SizedBox(height: 4),
           Text(
             'الفايز ياخد نقطة ⭐',
-            style: _t(12, w: FontWeight.w700)
-                .copyWith(color: FlatColors.ink.withValues(alpha: 0.7)),
+            style: _t(
+              12,
+              w: FontWeight.w700,
+            ).copyWith(color: FlatColors.ink.withValues(alpha: 0.7)),
           ),
           const SizedBox(height: 12),
           SizedBox(
@@ -307,16 +346,22 @@ class _CupScreenState extends State<CupScreen> {
                 foregroundColor: Colors.white,
                 elevation: 0,
                 shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14)),
+                  borderRadius: BorderRadius.circular(14),
+                ),
               ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Icon(Icons.play_arrow_rounded,
-                      color: Colors.white, size: 22),
+                  const Icon(
+                    Icons.play_arrow_rounded,
+                    color: Colors.white,
+                    size: 22,
+                  ),
                   const SizedBox(width: 6),
-                  Text('ابدأ الجولة',
-                      style: _t(16, w: FontWeight.w900, c: Colors.white)),
+                  Text(
+                    'ابدأ الجولة',
+                    style: _t(16, w: FontWeight.w900, c: Colors.white),
+                  ),
                 ],
               ),
             ),
@@ -328,29 +373,27 @@ class _CupScreenState extends State<CupScreen> {
 
   Widget _championCard() {
     final leaders = cup.leaders;
-    final name = leaders.isEmpty
-        ? ''
-        : leaders.map((e) => e.key).join(' و ');
+    final name = leaders.isEmpty ? '' : leaders.map((e) => e.key).join(' و ');
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: FlatColors.tileWhite,
         borderRadius: BorderRadius.circular(20),
-        border:
-            Border.all(color: FlatColors.tilePastels[4], width: 3),
+        border: Border.all(color: FlatColors.tilePastels[4], width: 3),
       ),
       child: Column(
         children: [
           if (leaders.isEmpty) ...[
-            Text('الكأس بلا بطل',
-                style: _t(22, w: FontWeight.w900)),
+            Text('الكأس بلا بطل', style: _t(22, w: FontWeight.w900)),
             const SizedBox(height: 6),
             Text(
               'ولا لاعب كسب جولة — البوتات مسكوا الشلة المرة دي!',
               textAlign: TextAlign.center,
               textDirection: TextDirection.rtl,
-              style: _t(13, w: FontWeight.w700)
-                  .copyWith(color: FlatColors.ink.withValues(alpha: 0.75)),
+              style: _t(
+                13,
+                w: FontWeight.w700,
+              ).copyWith(color: FlatColors.ink.withValues(alpha: 0.75)),
             ),
           ] else ...[
             Text(
@@ -361,8 +404,7 @@ class _CupScreenState extends State<CupScreen> {
             VictoryFriends(
               winnerName: name,
               // Show the cup's real participant count, not a fake crowd.
-              playerCount:
-                  cup.participants > 0 ? cup.participants : 4,
+              playerCount: cup.participants > 0 ? cup.participants : 4,
               // The cup already records every round's win through the games
               // themselves; the champion screen celebrates only.
             ),
@@ -370,8 +412,10 @@ class _CupScreenState extends State<CupScreen> {
             Text(name, style: _t(20, w: FontWeight.w900)),
             Text(
               '${leaders.first.value} ${leaders.first.value == 1 ? 'نقطة' : 'نقاط'} من ${cup.rounds} جولات',
-              style: _t(13, w: FontWeight.w800)
-                  .copyWith(color: FlatColors.mintDark),
+              style: _t(
+                13,
+                w: FontWeight.w800,
+              ).copyWith(color: FlatColors.mintDark),
             ),
           ],
           const SizedBox(height: 16),
@@ -385,7 +429,8 @@ class _CupScreenState extends State<CupScreen> {
                 foregroundColor: FlatColors.ink,
                 elevation: 0,
                 shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14)),
+                  borderRadius: BorderRadius.circular(14),
+                ),
               ),
               child: Text('تم', style: _t(16, w: FontWeight.w900)),
             ),
@@ -416,8 +461,10 @@ class _CupScreenState extends State<CupScreen> {
               child: Center(
                 child: Text(
                   'لسه مفيش نقاط — أول جولة هي اللي هتحسم',
-                  style: _t(12, w: FontWeight.w700)
-                      .copyWith(color: FlatColors.ink.withValues(alpha: 0.65)),
+                  style: _t(
+                    12,
+                    w: FontWeight.w700,
+                  ).copyWith(color: FlatColors.ink.withValues(alpha: 0.65)),
                 ),
               ),
             )
@@ -432,10 +479,14 @@ class _CupScreenState extends State<CupScreen> {
                       backgroundColor: i == 0
                           ? FlatColors.tilePastels[4]
                           : FlatColors.border,
-                      child: Text('${i + 1}',
-                          style: _t(13,
-                              w: FontWeight.w900,
-                              c: i == 0 ? FlatColors.ink : FlatColors.ink)),
+                      child: Text(
+                        '${i + 1}',
+                        style: _t(
+                          13,
+                          w: FontWeight.w900,
+                          c: i == 0 ? FlatColors.ink : FlatColors.ink,
+                        ),
+                      ),
                     ),
                     const SizedBox(width: 10),
                     Expanded(
@@ -447,8 +498,10 @@ class _CupScreenState extends State<CupScreen> {
                         style: _t(15, w: FontWeight.w900),
                       ),
                     ),
-                    Text('${standings[i].value} ⭐',
-                        style: _t(14, w: FontWeight.w900)),
+                    Text(
+                      '${standings[i].value} ⭐',
+                      style: _t(14, w: FontWeight.w900),
+                    ),
                   ],
                 ),
               ),
@@ -479,27 +532,30 @@ class _CupScreenState extends State<CupScreen> {
                     i < cup.roundIndex
                         ? Icons.check_circle_rounded
                         : (i == cup.roundIndex
-                            ? Icons.play_circle_fill_rounded
-                            : Icons.hourglass_empty_rounded),
+                              ? Icons.play_circle_fill_rounded
+                              : Icons.hourglass_empty_rounded),
                     size: 18,
                     color: i < cup.roundIndex
                         ? FlatColors.mintDark
                         : (i == cup.roundIndex
-                            ? FlatColors.tilePastels[3]
-                            : FlatColors.border),
+                              ? FlatColors.tilePastels[3]
+                              : FlatColors.border),
                   ),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
                       '${i + 1}. ${cup.games[i]}',
-                      style: _t(13,
-                              w: i == cup.roundIndex
-                                  ? FontWeight.w900
-                                  : FontWeight.w700)
-                          .copyWith(
-                              color: i < cup.roundIndex
-                                  ? FlatColors.ink.withValues(alpha: 0.55)
-                                  : FlatColors.ink),
+                      style:
+                          _t(
+                            13,
+                            w: i == cup.roundIndex
+                                ? FontWeight.w900
+                                : FontWeight.w700,
+                          ).copyWith(
+                            color: i < cup.roundIndex
+                                ? FlatColors.ink.withValues(alpha: 0.55)
+                                : FlatColors.ink,
+                          ),
                     ),
                   ),
                 ],

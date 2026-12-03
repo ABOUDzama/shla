@@ -71,13 +71,14 @@ class _TickTockBoomState extends State<TickTockBoom>
         setState(() {
           categoryLetters = parsedCategories;
           allExamples = parsedExamples;
-          _shuffledCategories = PoolDeck(
-      key: 'tick_tock_boom.categories',
-      size: categoryLetters.length,
-    )
-        .takeOrder(categoryLetters.length)
-        .map((i) => categoryLetters.keys.elementAt(i))
-        .toList();
+          _shuffledCategories =
+              PoolDeck(
+                    key: 'tick_tock_boom.categories',
+                    size: categoryLetters.length,
+                  )
+                  .takeOrder(categoryLetters.length)
+                  .map((i) => categoryLetters.keys.elementAt(i))
+                  .toList();
           _categoryIndex = 0;
         });
         if (mounted) {
@@ -454,13 +455,14 @@ class _TickTockBoomState extends State<TickTockBoom>
           setState(() {
             categoryLetters = parsedCategories;
             allExamples = parsedExamples;
-            _shuffledCategories = PoolDeck(
-              key: 'tick_tock_boom.categories',
-              size: categoryLetters.length,
-            )
-                .takeOrder(categoryLetters.length)
-                .map((i) => categoryLetters.keys.elementAt(i))
-                .toList();
+            _shuffledCategories =
+                PoolDeck(
+                      key: 'tick_tock_boom.categories',
+                      size: categoryLetters.length,
+                    )
+                    .takeOrder(categoryLetters.length)
+                    .map((i) => categoryLetters.keys.elementAt(i))
+                    .toList();
             isLoadingData = false;
           });
         }
@@ -471,13 +473,14 @@ class _TickTockBoomState extends State<TickTockBoom>
     if (mounted) {
       setState(() {
         categoryLetters = _fallbackCategoryLetters;
-        _shuffledCategories = PoolDeck(
-          key: 'tick_tock_boom.categories',
-          size: categoryLetters.length,
-        )
-            .takeOrder(categoryLetters.length)
-            .map((i) => categoryLetters.keys.elementAt(i))
-            .toList();
+        _shuffledCategories =
+            PoolDeck(
+                  key: 'tick_tock_boom.categories',
+                  size: categoryLetters.length,
+                )
+                .takeOrder(categoryLetters.length)
+                .map((i) => categoryLetters.keys.elementAt(i))
+                .toList();
         isLoadingData = false;
       });
     }
@@ -498,13 +501,14 @@ class _TickTockBoomState extends State<TickTockBoom>
       tickCount = 0;
 
       if (_categoryIndex >= _shuffledCategories.length) {
-        _shuffledCategories = PoolDeck(
-          key: 'tick_tock_boom.categories',
-          size: categoryLetters.length,
-        )
-            .takeOrder(categoryLetters.length)
-            .map((i) => categoryLetters.keys.elementAt(i))
-            .toList();
+        _shuffledCategories =
+            PoolDeck(
+                  key: 'tick_tock_boom.categories',
+                  size: categoryLetters.length,
+                )
+                .takeOrder(categoryLetters.length)
+                .map((i) => categoryLetters.keys.elementAt(i))
+                .toList();
         _categoryIndex = 0;
       }
       currentCategory = _shuffledCategories[_categoryIndex++];
@@ -651,7 +655,6 @@ class _TickTockBoomState extends State<TickTockBoom>
                         decoration: BoxDecoration(
                           color: Colors.white,
                           shape: BoxShape.circle,
-                          
                         ),
                         child: Center(
                           child: Text(
@@ -677,8 +680,7 @@ class _TickTockBoomState extends State<TickTockBoom>
                         borderRadius: BorderRadius.circular(10),
                         child: LinearProgressIndicator(
                           value: explosionTime > 0
-                              ? (1 - tickCount / explosionTime)
-                                    .clamp(0.0, 1.0)
+                              ? (1 - tickCount / explosionTime).clamp(0.0, 1.0)
                               : 1.0,
                           backgroundColor: Colors.white.withValues(alpha: 0.4),
                           valueColor: AlwaysStoppedAnimation<Color>(
@@ -779,7 +781,8 @@ class _TickTockBoomState extends State<TickTockBoom>
                   children: [
                     ElevatedButton(
                       onPressed: resetGame,
-                      style: ElevatedButton.styleFrom(elevation: 0, 
+                      style: ElevatedButton.styleFrom(
+                        elevation: 0,
                         backgroundColor: Colors.white.withValues(alpha: 0.15),
                         foregroundColor: Colors.white,
                         padding: const EdgeInsets.symmetric(

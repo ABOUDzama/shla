@@ -16,8 +16,8 @@ class Crumb {
 
 class PigeonMatch {
   PigeonMatch({required this.seats, this.shots = 8, Random? random})
-      : assert(seats >= 1 && seats <= 4),
-        _random = random ?? Random() {
+    : assert(seats >= 1 && seats <= 4),
+      _random = random ?? Random() {
     left = List.filled(seats, shots);
     fed = List.filled(seats, 0);
     cooldown = List.filled(seats, 0.0);
@@ -52,14 +52,15 @@ class PigeonMatch {
   int? get winner {
     if (!over || seats == 1) return null;
     final best = fed.reduce(max);
-    final tops = [for (var i = 0; i < seats; i++) if (fed[i] == best) i];
+    final tops = [
+      for (var i = 0; i < seats; i++)
+        if (fed[i] == best) i,
+    ];
     return tops.length == 1 ? tops.first : null;
   }
 
-  ({double x, double y}) get pigeon => (
-        x: 0.5 + 0.24 * sin(1.1 * time),
-        y: 0.7 + 0.32 * sin(0.7 * time + 1.0),
-      );
+  ({double x, double y}) get pigeon =>
+      (x: 0.5 + 0.24 * sin(1.1 * time), y: 0.7 + 0.32 * sin(0.7 * time + 1.0));
 
   /// Aim direction (radians) of [seat]'s slingshot at [t].
   double aimAt(int seat, double t) {
@@ -74,7 +75,9 @@ class PigeonMatch {
     if (over || left[seat] <= 0 || cooldown[seat] > 0) return false;
     final a = aim(seat);
     final l = launchers[seat];
-    crumbs.add(Crumb(seat, l[0], l[1], cos(a) * crumbSpeed, sin(a) * crumbSpeed));
+    crumbs.add(
+      Crumb(seat, l[0], l[1], cos(a) * crumbSpeed, sin(a) * crumbSpeed),
+    );
     left[seat]--;
     cooldown[seat] = 0.4;
     return true;
@@ -109,7 +112,10 @@ class PigeonMatch {
         fed[c.seat]++;
         gulpFlash = 0.25;
         crumbs.remove(c);
-      } else if (c.x < -0.05 || c.x > 1.05 || c.y < -0.05 || c.y > arenaH + 0.05) {
+      } else if (c.x < -0.05 ||
+          c.x > 1.05 ||
+          c.y < -0.05 ||
+          c.y > arenaH + 0.05) {
         crumbs.remove(c);
       }
     }

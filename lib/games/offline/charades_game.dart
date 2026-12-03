@@ -122,7 +122,7 @@ class _CharadesGameState extends State<CharadesGame> {
       'باب الحارة',
       'ضو القمر',
       'صح النوم',
-          'الأصدقاء',
+      'الأصدقاء',
       'توم وجيري',
       'تايتانيك',
       'حرب النجوم',
@@ -132,7 +132,7 @@ class _CharadesGameState extends State<CharadesGame> {
       'عدنان ولينا',
       'سبونج بوب',
       'ميكي ماوس',
-],
+    ],
     '🐾 حيوانات': [
       'فيل',
       'قرد',
@@ -164,7 +164,7 @@ class _CharadesGameState extends State<CharadesGame> {
       'خروف',
       'بطة',
       'ضفدع',
-          'نملة',
+      'نملة',
       'نحلة',
       'عنكبوت',
       'بومة',
@@ -174,7 +174,7 @@ class _CharadesGameState extends State<CharadesGame> {
       'سلحفاة',
       'ذئب',
       'ثعلب',
-],
+    ],
     '⚽ رياضة': [
       'كرة قدم',
       'سباحة',
@@ -205,11 +205,11 @@ class _CharadesGameState extends State<CharadesGame> {
       'منافسات أولمبية',
       'ترياثلون',
       'بنتاثلون',
-          'جولف',
+      'جولف',
       'فروسية',
       'تسلق',
       'ركض',
-],
+    ],
     '🎭 شخصيات مشهورة': [
       'ميسي',
       'رونالدو',
@@ -240,10 +240,10 @@ class _CharadesGameState extends State<CharadesGame> {
       'أم كلثوم',
       'عبد الحليم حافظ',
       'فيروز',
-          'عادل إمام',
+      'عادل إمام',
       'أحمد حلمي',
       'عمرو دياب',
-],
+    ],
     '🏠 أشياء يومية': [
       'مكواة ملابس',
       'تلسكوب',
@@ -274,7 +274,7 @@ class _CharadesGameState extends State<CharadesGame> {
       'دلو',
       'غلاية',
       'مجفف شعر',
-          'فرشاة أسنان',
+      'فرشاة أسنان',
       'نظارة',
       'ساعة',
       'محفظة',
@@ -284,7 +284,7 @@ class _CharadesGameState extends State<CharadesGame> {
       'وسادة',
       'شمسية',
       'مظلة',
-],
+    ],
     '🎭 أفعال': [
       'يرقص',
       'يبكي',
@@ -315,7 +315,7 @@ class _CharadesGameState extends State<CharadesGame> {
       'يرمي الكرة',
       'يقفز',
       'يمشي عكسي',
-          'بيعيط',
+      'بيعيط',
       'بيرقص',
       'بينام',
       'بيجري',
@@ -327,7 +327,7 @@ class _CharadesGameState extends State<CharadesGame> {
       'بيضحك',
       'بيقع',
       'بيطير',
-],
+    ],
     '🌍 أماكن': [
       'برج إيفل',
       'أهرامات الجيزة',
@@ -353,7 +353,7 @@ class _CharadesGameState extends State<CharadesGame> {
       'النهر الأصفر',
       'بحيرة فيكتوريا',
       'الحواجز المرجانية الكبرى',
-          'مستشفى',
+      'مستشفى',
       'مدرسة',
       'مطعم',
       'ملعب',
@@ -364,7 +364,7 @@ class _CharadesGameState extends State<CharadesGame> {
       'بنك',
       'حديقة حيوان',
       'مكتبة',
-],
+    ],
   };
 
   List<String> _selectedCategories = [];
@@ -455,7 +455,8 @@ class _CharadesGameState extends State<CharadesGame> {
       // Every round draws its own order from the persistent deck, so a word
       // does not come back until the whole pool has been played.
       _shuffledWords = PoolDeck(
-        key: 'charades.words.${(_selectedCategories.toList()..sort()).join("|")}',
+        key:
+            'charades.words.${(_selectedCategories.toList()..sort()).join("|")}',
         size: poolWords.length,
         random: _rand,
       ).takeOrder(poolWords.length).map((i) => poolWords[i]).toList();
@@ -597,14 +598,14 @@ class _CharadesGameState extends State<CharadesGame> {
                 Text(
                   'مثّل الكلمة من غير ما تتكلم!\nفريقك يخمّن في 60 ثانية 🤫',
                   textAlign: TextAlign.center,
-                  style: flatCairo(fontSize: 15, color: FlatColors.ink.withValues(alpha: 0.75)),
+                  style: flatCairo(
+                    fontSize: 15,
+                    color: FlatColors.ink.withValues(alpha: 0.75),
+                  ),
                 ),
                 const SizedBox(height: 20),
                 // Category
-                Text(
-                  'اختار الفئة:',
-                  style: flatCairo(color: FlatColors.ink),
-                ),
+                Text('اختار الفئة:', style: flatCairo(color: FlatColors.ink)),
                 const SizedBox(height: 10),
                 Wrap(
                   spacing: 8,
@@ -662,36 +663,38 @@ class _CharadesGameState extends State<CharadesGame> {
                               Navigator.push(
                                 context,
                                 MaterialPageRoute(
-                                  builder: (context) =>
-                                      GlobalPlayerSelectionScreen(
-                                        gameTitle: 'تمثيل صامت',
-                                        minPlayers: 2,
-                                        onStartGame: (ctx, selectedPlayers) {
-                                          Navigator.pop(ctx);
-                                          setState(() {
-                                            _players.clear();
-                                            _players.addAll(
-                                              selectedPlayers.map(
-                                                (name) => '$name|0',
-                                              ),
+                                  builder: (context) => GlobalPlayerSelectionScreen(
+                                    gameTitle: 'تمثيل صامت',
+                                    minPlayers: 2,
+                                    onStartGame: (ctx, selectedPlayers) {
+                                      Navigator.pop(ctx);
+                                      setState(() {
+                                        _players.clear();
+                                        _players.addAll(
+                                          selectedPlayers.map(
+                                            (name) => '$name|0',
+                                          ),
+                                        );
+                                        _currentPlayer = 0;
+                                        _started = true;
+                                        _roundsPlayed = 0;
+                                        _matchOver = false;
+
+                                        // تهيئة الكلمات وتوزيعه مرة واحدة لكل اللعبة
+                                        _shuffledWords = [];
+                                        for (String cat
+                                            in _selectedCategories) {
+                                          if (categoryWords.containsKey(cat)) {
+                                            _shuffledWords.addAll(
+                                              categoryWords[cat]!,
                                             );
-                                            _currentPlayer = 0;
-                                            _started = true;
-                                            _roundsPlayed = 0;
-                                            _matchOver = false;
-                                            
-                                            // تهيئة الكلمات وتوزيعه مرة واحدة لكل اللعبة
-                                            _shuffledWords = [];
-                                            for (String cat in _selectedCategories) {
-                                              if (categoryWords.containsKey(cat)) {
-                                                _shuffledWords.addAll(categoryWords[cat]!);
-                                              }
-                                            }
-                                            _shuffledWords.shuffle(_rand);
-                                            _wordIndex = 0;
-                                          });
-                                        },
-                                      ),
+                                          }
+                                        }
+                                        _shuffledWords.shuffle(_rand);
+                                        _wordIndex = 0;
+                                      });
+                                    },
+                                  ),
                                 ),
                               );
                             }
@@ -812,10 +815,7 @@ class _CharadesGameState extends State<CharadesGame> {
                   icon: const Icon(Icons.refresh_rounded),
                   label: Text(
                     'العب تاني',
-                    style: flatCairo(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: flatCairo(fontSize: 18, fontWeight: FontWeight.bold),
                   ),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: FlatColors.tilePastels[1],
@@ -940,7 +940,8 @@ class _CharadesGameState extends State<CharadesGame> {
                             fontWeight: FontWeight.w900,
                           ),
                         ),
-                        style: ElevatedButton.styleFrom(elevation: 0, 
+                        style: ElevatedButton.styleFrom(
+                          elevation: 0,
                           backgroundColor: FlatColors.tilePastels[1],
                           foregroundColor: FlatColors.ink,
                           padding: const EdgeInsets.symmetric(
@@ -1020,7 +1021,6 @@ class _CharadesGameState extends State<CharadesGame> {
                               decoration: BoxDecoration(
                                 color: Colors.white,
                                 borderRadius: BorderRadius.circular(28),
-                                
                               ),
                               child: Text(
                                 _shuffledWords.isNotEmpty
@@ -1126,7 +1126,9 @@ class _CharadesGameState extends State<CharadesGame> {
                                 Text(
                                   'خمّن صح',
                                   style: flatCairo(
-                                    color: FlatColors.ink.withValues(alpha: 0.7),
+                                    color: FlatColors.ink.withValues(
+                                      alpha: 0.7,
+                                    ),
                                   ),
                                 ),
                               ],
@@ -1148,7 +1150,9 @@ class _CharadesGameState extends State<CharadesGame> {
                                 Text(
                                   'تجاوز',
                                   style: flatCairo(
-                                    color: FlatColors.ink.withValues(alpha: 0.7),
+                                    color: FlatColors.ink.withValues(
+                                      alpha: 0.7,
+                                    ),
                                   ),
                                 ),
                               ],
@@ -1168,7 +1172,8 @@ class _CharadesGameState extends State<CharadesGame> {
                               fontSize: 16,
                             ),
                           ),
-                          style: ElevatedButton.styleFrom(elevation: 0, 
+                          style: ElevatedButton.styleFrom(
+                            elevation: 0,
                             backgroundColor: FlatColors.tilePastels[1],
                             foregroundColor: FlatColors.ink,
                             padding: const EdgeInsets.symmetric(
@@ -1191,7 +1196,8 @@ class _CharadesGameState extends State<CharadesGame> {
                               fontSize: 16,
                             ),
                           ),
-                          style: ElevatedButton.styleFrom(elevation: 0, 
+                          style: ElevatedButton.styleFrom(
+                            elevation: 0,
                             backgroundColor: FlatColors.tilePastels[1],
                             foregroundColor: FlatColors.ink,
                             padding: const EdgeInsets.symmetric(

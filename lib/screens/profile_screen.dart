@@ -8,6 +8,7 @@ import '../services/settings_service.dart';
 import '../services/haptic_service.dart';
 import '../services/socket_service.dart' as ss;
 import '../theme/flat_theme.dart';
+
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
 
@@ -39,15 +40,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Future<void> _saveProfile() async {
     final name = _nameController.text.trim();
     if (name.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('برجاء إدخال اسمك')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('برجاء إدخال اسمك')));
       return;
     }
 
     await SettingsService.setUserName(name);
     await SettingsService.setUserAvatar(_avatarBase64);
-    
+
     // Sync with SocketService if active
     final socket = ss.SocketService();
     if (socket.currentRoomCode != null) {
@@ -59,7 +60,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       // Re-join to announce the update to other players
       socket.forceRoomSync();
     }
-    
+
     HapticService.success();
     if (mounted) {
       Navigator.pop(context);
@@ -120,63 +121,72 @@ class _ProfileScreenState extends State<ProfileScreen> {
               Center(
                 child: GestureDetector(
                   onTap: _pickAvatar,
-                  child: Stack(
-                    alignment: Alignment.bottomLeft,
-                    children: [
-                      Container(
-                        width: 140,
-                        height: 140,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: Colors.white,
-                          border:
-                              Border.all(color: FlatColors.ink, width: 3),
-                        ),
-                        padding: const EdgeInsets.all(4),
-                        child: ClipOval(
-                          child: AvatarService.providerFor(_avatarBase64) !=
-                                  null
-                              ? Image(
-                                  image: AvatarService.providerFor(
-                                      _avatarBase64)!,
-                                  fit: BoxFit.cover,
-                                )
-                              : Container(
-                                  color: FlatColors.border,
-                                  child: const Icon(
-                                    Icons.person_rounded,
-                                    size: 80,
-                                    color: FlatColors.ink,
-                                  ),
-                                ),
-                        ),
-                      ),
-                      Container(
-                        padding: const EdgeInsets.all(8),
-                        decoration: BoxDecoration(
-                          color: FlatColors.ink,
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                            color: FlatColors.bg,
-                            width: 3,
+                  child:
+                      Stack(
+                        alignment: Alignment.bottomLeft,
+                        children: [
+                          Container(
+                            width: 140,
+                            height: 140,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: Colors.white,
+                              border: Border.all(
+                                color: FlatColors.ink,
+                                width: 3,
+                              ),
+                            ),
+                            padding: const EdgeInsets.all(4),
+                            child: ClipOval(
+                              child:
+                                  AvatarService.providerFor(_avatarBase64) !=
+                                      null
+                                  ? Image(
+                                      image: AvatarService.providerFor(
+                                        _avatarBase64,
+                                      )!,
+                                      fit: BoxFit.cover,
+                                    )
+                                  : Container(
+                                      color: FlatColors.border,
+                                      child: const Icon(
+                                        Icons.person_rounded,
+                                        size: 80,
+                                        color: FlatColors.ink,
+                                      ),
+                                    ),
+                            ),
                           ),
-                        ),
-                        child: const Icon(
-                          Icons.camera_alt_rounded,
-                          color: Colors.white,
-                          size: 20,
-                        ),
+                          Container(
+                            padding: const EdgeInsets.all(8),
+                            decoration: BoxDecoration(
+                              color: FlatColors.ink,
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color: FlatColors.bg,
+                                width: 3,
+                              ),
+                            ),
+                            child: const Icon(
+                              Icons.camera_alt_rounded,
+                              color: Colors.white,
+                              size: 20,
+                            ),
+                          ),
+                        ],
+                      ).animate().scale(
+                        duration: 600.ms,
+                        curve: Curves.easeOutBack,
                       ),
-                    ],
-                  ).animate().scale(duration: 600.ms, curve: Curves.easeOutBack),
                 ),
               ),
               const SizedBox(height: 12),
               Text(
                 'تغيير الصورة',
                 textDirection: TextDirection.rtl,
-                style: FlatDecor.body(size: 14)
-                    .copyWith(fontWeight: FontWeight.w800),
+                style: FlatDecor.body(
+                  size: 14,
+                ).copyWith(fontWeight: FontWeight.w800),
               ),
 
               const SizedBox(height: 40),
@@ -193,10 +203,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   decoration: InputDecoration(
                     border: InputBorder.none,
                     hintText: 'أدخل اسمك هنا',
-                    hintStyle: FlatDecor.body(size: 15).copyWith(
-                        color: FlatColors.ink.withValues(alpha: 0.4)),
-                    icon: const Icon(Icons.badge_rounded,
-                        color: FlatColors.ink),
+                    hintStyle: FlatDecor.body(
+                      size: 15,
+                    ).copyWith(color: FlatColors.ink.withValues(alpha: 0.4)),
+                    icon: const Icon(
+                      Icons.badge_rounded,
+                      color: FlatColors.ink,
+                    ),
                   ),
                 ),
               ).animate().fadeIn(delay: 200.ms).slideX(begin: 0.1, end: 0),
@@ -215,8 +228,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       child: Text(
                         'حفظ التغييرات ✅',
                         textDirection: TextDirection.rtl,
-                        style: FlatDecor.title(
-                            size: 19, color: Colors.white),
+                        style: FlatDecor.title(size: 19, color: Colors.white),
                       ),
                     ),
                   ),

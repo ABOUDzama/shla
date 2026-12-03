@@ -221,10 +221,7 @@ class _CharadesGameOnlineState extends State<CharadesGameOnline> {
                     ),
                     child: Text(
                       'بانتظار المضيف يبدأ الغرفة... 💤',
-                      style: flatCairo(
-                        color: FlatColors.ink,
-                        fontSize: 16,
-                      ),
+                      style: flatCairo(color: FlatColors.ink, fontSize: 16),
                     ),
                   ),
               ],
@@ -298,7 +295,6 @@ class _CharadesGameOnlineState extends State<CharadesGameOnline> {
                 color: FlatColors.ink,
                 fontSize: 13,
                 fontWeight: FontWeight.bold,
-
               ),
             ),
           ),

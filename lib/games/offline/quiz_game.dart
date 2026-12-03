@@ -68,16 +68,8 @@ class _QuizGameState extends State<QuizGame> {
         'answer': 'روسيا',
         'icon': '🗺️',
       },
-      {
-        'question': 'ما هي عملة اليابان؟',
-        'answer': 'الين',
-        'icon': '💰',
-      },
-      {
-        'question': 'كم عدد أيام السنة الكبيسة؟',
-        'answer': '366',
-        'icon': '📅',
-      },
+      {'question': 'ما هي عملة اليابان؟', 'answer': 'الين', 'icon': '💰'},
+      {'question': 'كم عدد أيام السنة الكبيسة؟', 'answer': '366', 'icon': '📅'},
       {
         'question': 'ما هو أكبر حيوان في العالم؟',
         'answer': 'الحوت الأزرق',
@@ -121,7 +113,8 @@ class _QuizGameState extends State<QuizGame> {
         'icon': '📜',
       },
       {
-        'question': 'من هو الرحالة الأوروبي الشهير الذي وصل إلى أمريكا عام 1492؟',
+        'question':
+            'من هو الرحالة الأوروبي الشهير الذي وصل إلى أمريكا عام 1492؟',
         'answer': 'كريستوفر كولومبوس',
         'icon': '⛵',
       },
@@ -142,11 +135,7 @@ class _QuizGameState extends State<QuizGame> {
         'answer': 'الصحراء الكبرى',
         'icon': '🏜️',
       },
-      {
-        'question': 'ما هي عاصمة اليابان؟',
-        'answer': 'طوكيو',
-        'icon': '🗺',
-      },
+      {'question': 'ما هي عاصمة اليابان؟', 'answer': 'طوكيو', 'icon': '🗺'},
       {
         'question': 'ما هي أكبر دولة أفريقية من حيث المساحة؟',
         'answer': 'الجزائر',
@@ -172,11 +161,7 @@ class _QuizGameState extends State<QuizGame> {
         'answer': 'البحر الأحمر',
         'icon': '🚢',
       },
-      {
-        'question': 'ما هي عاصمة أستراليا؟',
-        'answer': 'كانبرا',
-        'icon': '🇦🇺',
-      },
+      {'question': 'ما هي عاصمة أستراليا؟', 'answer': 'كانبرا', 'icon': '🇦🇺'},
     ],
     'رياضة': [
       {
@@ -596,7 +581,9 @@ class _QuizGameState extends State<QuizGame> {
                         ),
                         decoration: BoxDecoration(
                           color: isSelected
-                              ? FlatColors.tilePastels[1].withValues(alpha: 0.18)
+                              ? FlatColors.tilePastels[1].withValues(
+                                  alpha: 0.18,
+                                )
                               : Colors.white,
                           borderRadius: BorderRadius.circular(30),
                           border: Border.all(
@@ -663,8 +650,7 @@ class _QuizGameState extends State<QuizGame> {
         ..sort(
           (a, b) => (_playerScores[b] ?? 0).compareTo(_playerScores[a] ?? 0),
         );
-      final bestScore =
-          sorted.isEmpty ? 0 : (_playerScores[sorted.first] ?? 0);
+      final bestScore = sorted.isEmpty ? 0 : (_playerScores[sorted.first] ?? 0);
       final topNames = sorted
           .where((p) => (_playerScores[p] ?? 0) == bestScore)
           .join(' و ');
@@ -741,10 +727,7 @@ class _QuizGameState extends State<QuizGame> {
                   icon: const Icon(Icons.refresh_rounded),
                   label: Text(
                     'العب تاني',
-                    style: flatCairo(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: flatCairo(fontSize: 18, fontWeight: FontWeight.bold),
                   ),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: FlatColors.tilePastels[3],
@@ -880,13 +863,16 @@ class _QuizGameState extends State<QuizGame> {
                       if (!showAnswer)
                         Text(
                               'انقر لرؤية الإجابة 💡',
-                              style: flatCairo(
-                                fontSize: 15,
-                                color: FlatColors.ink.withValues(alpha: 0.75),
-                                fontWeight: FontWeight.bold,
-                              ).copyWith(
-                                  fontFamilyFallback:
-                                      FunkyText.emojiFallback),
+                              style:
+                                  flatCairo(
+                                    fontSize: 15,
+                                    color: FlatColors.ink.withValues(
+                                      alpha: 0.75,
+                                    ),
+                                    fontWeight: FontWeight.bold,
+                                  ).copyWith(
+                                    fontFamilyFallback: FunkyText.emojiFallback,
+                                  ),
                             )
                             .animate(onPlay: (c) => c.repeat(reverse: true))
                             .fade(duration: 1.5.seconds)

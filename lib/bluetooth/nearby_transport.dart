@@ -19,8 +19,9 @@ class NearbyTransport implements LinkTransport {
     if (!_c.isClosed) _c.add(e);
   }
 
-  void _initiated(String id, ConnectionInfo info) =>
-      _emit(ConnectionInitiated(id, info.endpointName, info.authenticationToken));
+  void _initiated(String id, ConnectionInfo info) => _emit(
+    ConnectionInitiated(id, info.endpointName, info.authenticationToken),
+  );
 
   void _result(String id, Status s) {
     if (s == Status.CONNECTED) {

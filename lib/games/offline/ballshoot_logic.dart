@@ -6,7 +6,7 @@ import 'dart:math';
 /// Up to three balls fly at once so the sky stays busy.
 class BallShootRound {
   BallShootRound({Random? random, this.ballCount = 12})
-      : _random = random ?? Random() {
+    : _random = random ?? Random() {
     _spawnNext();
   }
 

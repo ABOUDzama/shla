@@ -53,7 +53,8 @@ class SeegaEngine implements LinkEngine {
 
   static bool adjacent(int a, int b) {
     final ra = a ~/ 3, ca = a % 3, rb = b ~/ 3, cb = b % 3;
-    return (ra == rb && (ca - cb).abs() == 1) || (ca == cb && (ra - rb).abs() == 1);
+    return (ra == rb && (ca - cb).abs() == 1) ||
+        (ca == cb && (ra - rb).abs() == 1);
   }
 
   @override
@@ -108,12 +109,19 @@ class SeegaEngine implements LinkEngine {
   void _check() {
     if (winnerPlayer != null) return;
     const lines = [
-      [0, 1, 2], [3, 4, 5], [6, 7, 8],
-      [0, 3, 6], [1, 4, 7], [2, 5, 8],
-      [0, 4, 8], [2, 4, 6],
+      [0, 1, 2],
+      [3, 4, 5],
+      [6, 7, 8],
+      [0, 3, 6],
+      [1, 4, 7],
+      [2, 5, 8],
+      [0, 4, 8],
+      [2, 4, 6],
     ];
     for (final l in lines) {
-      if (board[l[0]] != 0 && board[l[0]] == board[l[1]] && board[l[0]] == board[l[2]]) {
+      if (board[l[0]] != 0 &&
+          board[l[0]] == board[l[1]] &&
+          board[l[0]] == board[l[2]]) {
         winnerPlayer = board[l[0]];
         return;
       }

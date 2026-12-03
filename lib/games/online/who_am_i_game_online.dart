@@ -13,7 +13,6 @@ import '../../data/who_am_i_data.dart';
 import '../../widgets/game_result_overlay.dart';
 import '../../theme/funky_theme.dart';
 
-
 class WhoAmIGameOnline extends StatefulWidget {
   final bool isHost;
   final String roomCode;
@@ -44,7 +43,6 @@ class _WhoAmIGameOnlineState extends State<WhoAmIGameOnline> {
   bool _isGeneratingAi = false;
   bool _showOverlay = false;
   String? _winnerName;
-
 
   // Categories for the host
   final List<String> _categories = [
@@ -84,8 +82,7 @@ class _WhoAmIGameOnlineState extends State<WhoAmIGameOnline> {
         _gameStarted = true;
         _currentPlayerTurn = move['currentPlayerTurn'] ?? 0;
         _shuffled = List<Map<String, dynamic>>.from(raw);
-        _currentIndex =
-            (move['currentIndex'] as num?)?.toInt() ?? 0;
+        _currentIndex = (move['currentIndex'] as num?)?.toInt() ?? 0;
         _currentIndex = _currentIndex.clamp(0, _shuffled.length - 1);
         _hintsRevealed = 0;
         _answered = false;
@@ -95,8 +92,7 @@ class _WhoAmIGameOnlineState extends State<WhoAmIGameOnline> {
       } else if (type == 'next_card') {
         if (_shuffled.isEmpty) return;
         _currentPlayerTurn = move['currentPlayerTurn'] ?? 0;
-        _currentIndex =
-            (move['currentIndex'] as num?)?.toInt() ?? 0;
+        _currentIndex = (move['currentIndex'] as num?)?.toInt() ?? 0;
         _currentIndex = _currentIndex.clamp(0, _shuffled.length - 1);
         _hintsRevealed = 0;
         _answered = false;
@@ -132,9 +128,12 @@ class _WhoAmIGameOnlineState extends State<WhoAmIGameOnline> {
   }
 
   void _showStartSnackBar() {
-    final subjectName = (widget.roomPlayers != null && _currentPlayerTurn < widget.roomPlayers!.length)
-        ? widget.roomPlayers![_currentPlayerTurn]['name'] : 'اللاعب';
-    
+    final subjectName =
+        (widget.roomPlayers != null &&
+            _currentPlayerTurn < widget.roomPlayers!.length)
+        ? widget.roomPlayers![_currentPlayerTurn]['name']
+        : 'اللاعب';
+
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text('بدأنا! الدور على: $subjectName 👤'),
@@ -159,13 +158,20 @@ class _WhoAmIGameOnlineState extends State<WhoAmIGameOnline> {
           history: [], // Could track history if needed
         );
         if (content.isNotEmpty) {
-          gameData = content.map((item) => {
-            'name': (item['name'] ?? item['character'] ?? 'مجهول').toString(),
-            'hints': item['hints'] is List
-                ? List<String>.from(item['hints'].map((e) => e.toString()))
-                : ['لا يوجد معلومات إضافية'],
-            'icon': item['icon']?.toString() ?? '👤',
-          }).toList();
+          gameData = content
+              .map(
+                (item) => {
+                  'name': (item['name'] ?? item['character'] ?? 'مجهول')
+                      .toString(),
+                  'hints': item['hints'] is List
+                      ? List<String>.from(
+                          item['hints'].map((e) => e.toString()),
+                        )
+                      : ['لا يوجد معلومات إضافية'],
+                  'icon': item['icon']?.toString() ?? '👤',
+                },
+              )
+              .toList();
         }
       } catch (e) {
         debugPrint('AI generation failed: $e');
@@ -220,7 +226,8 @@ class _WhoAmIGameOnlineState extends State<WhoAmIGameOnline> {
   void _emitCorrectGuess() {
     if (!widget.isHost || _answered || _shuffled.isEmpty) return;
     final players = widget.roomPlayers;
-    final subjectName = (players != null &&
+    final subjectName =
+        (players != null &&
             _currentPlayerTurn >= 0 &&
             _currentPlayerTurn < players.length)
         ? players[_currentPlayerTurn]['name']?.toString() ?? 'لاعب'
@@ -258,25 +265,27 @@ class _WhoAmIGameOnlineState extends State<WhoAmIGameOnline> {
     super.dispose();
   }
 
-
-
   String _getPlayerName(String id) {
     if (widget.roomPlayers == null) return 'لاعب';
-    final player = widget.roomPlayers!.firstWhere((p) => p['id'] == id, orElse: () => null);
+    final player = widget.roomPlayers!.firstWhere(
+      (p) => p['id'] == id,
+      orElse: () => null,
+    );
     return player?['name'] ?? 'لاعب';
   }
 
   void _showTurnNotification() {
     if (!mounted) return;
     final players = widget.roomPlayers;
-    final inRange = players != null &&
+    final inRange =
+        players != null &&
         _currentPlayerTurn >= 0 &&
         _currentPlayerTurn < players.length;
-    final isMe = inRange &&
+    final isMe =
+        inRange &&
         players![_currentPlayerTurn]['id'] == SocketService().socket.id;
     final name = inRange
-        ? _getPlayerName(
-            players![_currentPlayerTurn]['id']?.toString() ?? '')
+        ? _getPlayerName(players![_currentPlayerTurn]['id']?.toString() ?? '')
         : 'لاعب';
 
     ScaffoldMessenger.of(context).showSnackBar(
@@ -311,17 +320,16 @@ class _WhoAmIGameOnlineState extends State<WhoAmIGameOnline> {
           ),
           if (_showOverlay)
             GameResultOverlay(
-              isWin: true, // In this game, a correct guess is a win for the team/subject
+              isWin:
+                  true, // In this game, a correct guess is a win for the team/subject
               title: 'توقع صحيح! 🎯',
               subtitle: '$_winnerName عرف الإجابة بذكاء!',
               onDismiss: () => setState(() => _showOverlay = false),
             ),
         ],
       ),
-
     );
   }
-
 
   Widget _buildSetupUI() {
     return SingleChildScrollView(
@@ -343,14 +351,13 @@ class _WhoAmIGameOnlineState extends State<WhoAmIGameOnline> {
               fontSize: 36,
               fontWeight: FontWeight.bold,
               color: FlatColors.ink,
-
             ),
           ),
           const SizedBox(height: 10),
           Text(
-            widget.isHost 
-              ? 'جهز اللعبة لشلتك بذكاء!' 
-              : 'بانتظار المضيف يضبط الشخصيات...',
+            widget.isHost
+                ? 'جهز اللعبة لشلتك بذكاء!'
+                : 'بانتظار المضيف يضبط الشخصيات...',
             textAlign: TextAlign.center,
             style: flatCairo(fontSize: 16, color: FlatColors.ink),
           ),
@@ -374,7 +381,8 @@ class _WhoAmIGameOnlineState extends State<WhoAmIGameOnline> {
                       HapticService.lightImpact();
                       setState(() {
                         if (isSelected) {
-                          if (_selectedCategories.length > 1) _selectedCategories.remove(cat);
+                          if (_selectedCategories.length > 1)
+                            _selectedCategories.remove(cat);
                         } else {
                           _selectedCategories.add(cat);
                         }
@@ -382,32 +390,66 @@ class _WhoAmIGameOnlineState extends State<WhoAmIGameOnline> {
                     },
                     child: AnimatedContainer(
                       duration: 200.ms,
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                      decoration: BoxDecoration(
-                        color: isSelected ? Colors.amberAccent.withValues(alpha: 0.2) : Colors.white,
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(color: isSelected ? Colors.amberAccent : FlatColors.border),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 8,
                       ),
-                      child: Text(cat, style: flatCairo(color: isSelected ? Colors.amberAccent : FlatColors.ink, fontSize: 13, fontWeight: isSelected ? FontWeight.bold : FontWeight.normal)),
+                      decoration: BoxDecoration(
+                        color: isSelected
+                            ? Colors.amberAccent.withValues(alpha: 0.2)
+                            : Colors.white,
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(
+                          color: isSelected
+                              ? Colors.amberAccent
+                              : FlatColors.border,
+                        ),
+                      ),
+                      child: Text(
+                        cat,
+                        style: flatCairo(
+                          color: isSelected
+                              ? Colors.amberAccent
+                              : FlatColors.ink,
+                          fontSize: 13,
+                          fontWeight: isSelected
+                              ? FontWeight.bold
+                              : FontWeight.normal,
+                        ),
+                      ),
                     ),
                   );
                 }).toList(),
               ),
             ).animate().fadeIn().slideY(begin: 0.1),
             const SizedBox(height: 50),
-            _isGeneratingAi 
-              ? const CircularProgressIndicator(color: const Color(0xFFB45309))
-              : GestureDetector(
-                  onTap: _start,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 60, vertical: 18),
-                    decoration: BoxDecoration(
-                      gradient: const LinearGradient(colors: [Colors.amberAccent, Colors.orangeAccent]),
-                      borderRadius: BorderRadius.circular(35),
+            _isGeneratingAi
+                ? const CircularProgressIndicator(
+                    color: const Color(0xFFB45309),
+                  )
+                : GestureDetector(
+                    onTap: _start,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 60,
+                        vertical: 18,
+                      ),
+                      decoration: BoxDecoration(
+                        gradient: const LinearGradient(
+                          colors: [Colors.amberAccent, Colors.orangeAccent],
+                        ),
+                        borderRadius: BorderRadius.circular(35),
+                      ),
+                      child: Text(
+                        'ابدأ التحدي 🕵️',
+                        style: flatCairo(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.black,
+                        ),
+                      ),
                     ),
-                    child: Text('ابدأ التحدي 🕵️', style: flatCairo(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.black)),
-                  ),
-                ).animate().scale(),
+                  ).animate().scale(),
           ],
         ],
       ),
@@ -419,10 +461,15 @@ class _WhoAmIGameOnlineState extends State<WhoAmIGameOnline> {
     final hints = currentCard['hints'] is List
         ? List<String>.from(currentCard['hints'])
         : const <String>[];
-    final currentSubject = (widget.roomPlayers != null && _currentPlayerTurn < widget.roomPlayers!.length)
-        ? widget.roomPlayers![_currentPlayerTurn] : null;
-    
-    final isMyTurn = currentSubject != null && currentSubject['id'] == SocketService().socket.id;
+    final currentSubject =
+        (widget.roomPlayers != null &&
+            _currentPlayerTurn < widget.roomPlayers!.length)
+        ? widget.roomPlayers![_currentPlayerTurn]
+        : null;
+
+    final isMyTurn =
+        currentSubject != null &&
+        currentSubject['id'] == SocketService().socket.id;
     final subjectName = currentSubject?['name'] ?? 'لاعب';
 
     return SingleChildScrollView(
@@ -440,111 +487,149 @@ class _WhoAmIGameOnlineState extends State<WhoAmIGameOnline> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(isMyTurn ? Icons.visibility_off : Icons.person_search_rounded, 
-                  color: isMyTurn ? Colors.greenAccent : Colors.amberAccent, size: 20),
+                Icon(
+                  isMyTurn ? Icons.visibility_off : Icons.person_search_rounded,
+                  color: isMyTurn ? Colors.greenAccent : Colors.amberAccent,
+                  size: 20,
+                ),
                 const SizedBox(width: 12),
                 Text(
-                  isMyTurn ? 'أنت الشخصية المجهولة! 🤐' : 'خمن الشخصية: $subjectName',
+                  isMyTurn
+                      ? 'أنت الشخصية المجهولة! 🤐'
+                      : 'خمن الشخصية: $subjectName',
                   style: flatCairo(
-                    fontSize: 16, 
-                    fontWeight: FontWeight.bold, 
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
                     color: isMyTurn ? Colors.greenAccent : Colors.amberAccent,
                   ),
                 ),
               ],
             ),
           ).animate().fadeIn().slideY(begin: -0.2),
-          
+
           const SizedBox(height: 30),
 
           // Main Reveal Card
           Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(30),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(35),
-              border: Border.all(color: FlatColors.border),
-              boxShadow: [
-                BoxShadow(color: Colors.black.withValues(alpha: 0.4), blurRadius: 30),
-              ],
-            ),
-            child: Column(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(20),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    shape: BoxShape.circle,
-                    border: Border.all(color: FlatColors.border),
-                  ),
-                  child: Text(currentCard['icon'] ?? '👤', style: const TextStyle(fontSize: 60)),
-                ),
-                const SizedBox(height: 25),
-                if (_answered)
-                  Text(
-                    currentCard['name']?.toString() ?? '؟؟؟',
-                    textAlign: TextAlign.center,
-                    style: flatCairo(
-                      fontSize: 36,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.amberAccent,
-                      shadows: [const Shadow(color: Colors.amberAccent, blurRadius: 15)],
+                width: double.infinity,
+                padding: const EdgeInsets.all(30),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(35),
+                  border: Border.all(color: FlatColors.border),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.4),
+                      blurRadius: 30,
                     ),
-                  ).animate().scale(curve: Curves.easeOutBack)
-                else
-                  Text(
-                    isMyTurn
-                        ? '؟؟؟'
-                        : (currentCard['name']?.toString() ?? '؟؟؟'),
-                    textAlign: TextAlign.center,
-                    style: flatCairo(
-                      fontSize: isMyTurn ? 54 : 30,
-                      fontWeight: FontWeight.bold,
-                      color: isMyTurn ? FlatColors.ink : FlatColors.ink,
-                    ),
-                  ),
-                
-                const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 25),
-                  child: Divider(color: FlatColors.border, height: 1),
+                  ],
                 ),
+                child: Column(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(20),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        shape: BoxShape.circle,
+                        border: Border.all(color: FlatColors.border),
+                      ),
+                      child: Text(
+                        currentCard['icon'] ?? '👤',
+                        style: const TextStyle(fontSize: 60),
+                      ),
+                    ),
+                    const SizedBox(height: 25),
+                    if (_answered)
+                      Text(
+                        currentCard['name']?.toString() ?? '؟؟؟',
+                        textAlign: TextAlign.center,
+                        style: flatCairo(
+                          fontSize: 36,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.amberAccent,
+                          shadows: [
+                            const Shadow(
+                              color: Colors.amberAccent,
+                              blurRadius: 15,
+                            ),
+                          ],
+                        ),
+                      ).animate().scale(curve: Curves.easeOutBack)
+                    else
+                      Text(
+                        isMyTurn
+                            ? '؟؟؟'
+                            : (currentCard['name']?.toString() ?? '؟؟؟'),
+                        textAlign: TextAlign.center,
+                        style: flatCairo(
+                          fontSize: isMyTurn ? 54 : 30,
+                          fontWeight: FontWeight.bold,
+                          color: isMyTurn ? FlatColors.ink : FlatColors.ink,
+                        ),
+                      ),
 
-                // Hints Section
-                ...List.generate(
-                  _answered ? hints.length : _hintsRevealed,
-                  (i) => Container(
-                    margin: const EdgeInsets.symmetric(vertical: 8),
-                    padding: const EdgeInsets.all(15),
-                    decoration: BoxDecoration(
-                      color: Colors.amberAccent.withValues(alpha: 0.05),
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: Colors.amberAccent.withValues(alpha: 0.1)),
+                    const Padding(
+                      padding: EdgeInsets.symmetric(vertical: 25),
+                      child: Divider(color: FlatColors.border, height: 1),
                     ),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Icon(Icons.tips_and_updates_rounded, color: Colors.amberAccent, size: 20),
-                        const SizedBox(width: 15),
-                        Expanded(
-                          child: Text(
-                            hints[i],
-                            style: flatCairo(color: FlatColors.ink, fontSize: 18, fontWeight: FontWeight.w600, height: 1.4),
+
+                    // Hints Section
+                    ...List.generate(
+                      _answered ? hints.length : _hintsRevealed,
+                      (i) => Container(
+                        margin: const EdgeInsets.symmetric(vertical: 8),
+                        padding: const EdgeInsets.all(15),
+                        decoration: BoxDecoration(
+                          color: Colors.amberAccent.withValues(alpha: 0.05),
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(
+                            color: Colors.amberAccent.withValues(alpha: 0.1),
                           ),
                         ),
-                      ],
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Icon(
+                              Icons.tips_and_updates_rounded,
+                              color: Colors.amberAccent,
+                              size: 20,
+                            ),
+                            const SizedBox(width: 15),
+                            Expanded(
+                              child: Text(
+                                hints[i],
+                                style: flatCairo(
+                                  color: FlatColors.ink,
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.w600,
+                                  height: 1.4,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ).animate().fadeIn().slideX(begin: 0.1),
                     ),
-                  ).animate().fadeIn().slideX(begin: 0.1),
+
+                    if (!_answered && _hintsRevealed == 0)
+                      Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 20),
+                            child: Text(
+                              'المضيف سيكشف التلميحات تدريجياً...',
+                              style: flatCairo(
+                                color: FlatColors.border,
+                                fontSize: 13,
+                              ),
+                            ),
+                          )
+                          .animate(onPlay: (c) => c.repeat())
+                          .shimmer(duration: 2.seconds),
+                  ],
                 ),
-                
-                if (!_answered && _hintsRevealed == 0)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 20),
-                    child: Text('المضيف سيكشف التلميحات تدريجياً...', style: flatCairo(color: FlatColors.border, fontSize: 13)),
-                  ).animate(onPlay: (c)=>c.repeat()).shimmer(duration: 2.seconds),
-              ],
-            ),
-          ).animate(key: ValueKey('$_currentIndex-$_answered')).fadeIn().scale(curve: Curves.easeOut),
+              )
+              .animate(key: ValueKey('$_currentIndex-$_answered'))
+              .fadeIn()
+              .scale(curve: Curves.easeOut),
 
           const SizedBox(height: 40),
 
@@ -591,9 +676,12 @@ class _WhoAmIGameOnlineState extends State<WhoAmIGameOnline> {
           ] else if (!isMyTurn)
             Container(
               padding: const EdgeInsets.all(15),
-              child: Text('المضيف يقود اللعبة الآن، انتظر التلميحات!', style: flatCairo(color: FlatColors.border, fontSize: 12)),
+              child: Text(
+                'المضيف يقود اللعبة الآن، انتظر التلميحات!',
+                style: flatCairo(color: FlatColors.border, fontSize: 12),
+              ),
             ),
-          
+
           const SizedBox(height: 60),
         ],
       ),
@@ -611,18 +699,28 @@ class _WhoAmIGameOnlineState extends State<WhoAmIGameOnline> {
       width: fullWidth ? double.infinity : null,
       decoration: BoxDecoration(
         boxShadow: [
-          if (onPressed != null) BoxShadow(color: color.withValues(alpha: 0.2), blurRadius: 20),
+          if (onPressed != null)
+            BoxShadow(color: color.withValues(alpha: 0.2), blurRadius: 20),
         ],
       ),
       child: ElevatedButton.icon(
         onPressed: onPressed,
         icon: Icon(icon, color: Colors.black, size: 20),
-        label: Text(label, style: flatCairo(fontWeight: FontWeight.bold, color: Colors.black, fontSize: 16)),
+        label: Text(
+          label,
+          style: flatCairo(
+            fontWeight: FontWeight.bold,
+            color: Colors.black,
+            fontSize: 16,
+          ),
+        ),
         style: ElevatedButton.styleFrom(
           backgroundColor: color,
           disabledBackgroundColor: color.withValues(alpha: 0.15),
           padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 25),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+          ),
           elevation: 0,
         ),
       ),

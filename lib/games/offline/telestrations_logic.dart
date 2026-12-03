@@ -67,8 +67,17 @@ class TelestrationsWords {
   static String normalize(String input) {
     var s = input.trim();
     const diacritics = [
-      '\u064B', '\u064C', '\u064D', '\u064E', '\u064F',
-      '\u0650', '\u0651', '\u0652', '\u0653', '\u0654', '\u0655',
+      '\u064B',
+      '\u064C',
+      '\u064D',
+      '\u064E',
+      '\u064F',
+      '\u0650',
+      '\u0651',
+      '\u0652',
+      '\u0653',
+      '\u0654',
+      '\u0655',
     ];
     for (final d in diacritics) {
       s = s.replaceAll(d, '');

@@ -423,13 +423,11 @@ class _FirstLetterGameState extends State<FirstLetterGame> {
   void generateNew() {
     if (_shuffledCategories.isEmpty ||
         _catIndex >= _shuffledCategories.length) {
-      _shuffledCategories = PoolDeck(
-        key: 'first_letter.categories',
-        size: categories.length,
-      )
-          .takeOrder(categories.length)
-          .map((i) => categories.keys.elementAt(i))
-          .toList();
+      _shuffledCategories =
+          PoolDeck(key: 'first_letter.categories', size: categories.length)
+              .takeOrder(categories.length)
+              .map((i) => categories.keys.elementAt(i))
+              .toList();
       _catIndex = 0;
     }
 
@@ -548,13 +546,11 @@ class _FirstLetterGameState extends State<FirstLetterGame> {
         setState(() {
           categories = aiCategories;
           examples = aiExamples;
-          _shuffledCategories = PoolDeck(
-            key: 'first_letter.categories',
-            size: categories.length,
-          )
-              .takeOrder(categories.length)
-              .map((i) => categories.keys.elementAt(i))
-              .toList();
+          _shuffledCategories =
+              PoolDeck(key: 'first_letter.categories', size: categories.length)
+                  .takeOrder(categories.length)
+                  .map((i) => categories.keys.elementAt(i))
+                  .toList();
           _catIndex = 0;
           _setupDone = false;
         });
@@ -648,7 +644,6 @@ class _FirstLetterGameState extends State<FirstLetterGame> {
     }
   }
 
-
   @override
   Widget build(BuildContext context) {
     if (_showIntro) {
@@ -669,8 +664,7 @@ class _FirstLetterGameState extends State<FirstLetterGame> {
       return OfflineGameScaffold(
         title: '🔤 أول حرف',
         backgroundColor: FunkyColors.orange,
-        actions: [
-        ],
+        actions: [],
         body: Center(
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(24),
@@ -693,7 +687,10 @@ class _FirstLetterGameState extends State<FirstLetterGame> {
                 Text(
                   'المطلوب تقول كلمة بتبدأ بالحرف اللي هيظهر في 5 ثواني!\nالسرعة هي كل حاجة ⚡',
                   textAlign: TextAlign.center,
-                  style: flatCairo(fontSize: 15, color: FlatColors.ink.withValues(alpha: 0.75)),
+                  style: flatCairo(
+                    fontSize: 15,
+                    color: FlatColors.ink.withValues(alpha: 0.75),
+                  ),
                 ),
                 const SizedBox(height: 50),
                 ElevatedButton.icon(
@@ -733,7 +730,8 @@ class _FirstLetterGameState extends State<FirstLetterGame> {
                           fontWeight: FontWeight.w900,
                         ),
                       ),
-                      style: ElevatedButton.styleFrom(elevation: 0, 
+                      style: ElevatedButton.styleFrom(
+                        elevation: 0,
                         backgroundColor: Colors.white,
                         foregroundColor: FlatColors.ink,
                         padding: const EdgeInsets.symmetric(
@@ -760,9 +758,7 @@ class _FirstLetterGameState extends State<FirstLetterGame> {
 
     if (_gameOver) {
       final sorted = List<Map<String, dynamic>>.from(_players)
-        ..sort(
-          (a, b) => (b['score'] as int).compareTo(a['score'] as int),
-        );
+        ..sort((a, b) => (b['score'] as int).compareTo(a['score'] as int));
       final bestScore = sorted.isEmpty ? 0 : sorted.first['score'] as int;
       final topNames = [
         for (final p in sorted)
@@ -837,10 +833,7 @@ class _FirstLetterGameState extends State<FirstLetterGame> {
                   icon: const Icon(Icons.refresh_rounded),
                   label: Text(
                     'العب تاني',
-                    style: flatCairo(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: flatCairo(fontSize: 18, fontWeight: FontWeight.bold),
                   ),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.white,
@@ -865,7 +858,8 @@ class _FirstLetterGameState extends State<FirstLetterGame> {
     return OfflineGameScaffold(
       title: '🔤 أول حرف',
       backgroundColor: FunkyColors.orange,
-        onAiRefresh: _generateAiContent,body: SafeArea(
+      onAiRefresh: _generateAiContent,
+      body: SafeArea(
         child: Column(
           children: [
             // Scoreboard (Premium)
@@ -887,7 +881,9 @@ class _FirstLetterGameState extends State<FirstLetterGame> {
                       vertical: 10,
                     ),
                     decoration: BoxDecoration(
-                      color: isActive ? Colors.white : Colors.white.withValues(alpha: 0.55),
+                      color: isActive
+                          ? Colors.white
+                          : Colors.white.withValues(alpha: 0.55),
                       borderRadius: BorderRadius.circular(25),
                       boxShadow: isActive
                           ? [
@@ -988,7 +984,9 @@ class _FirstLetterGameState extends State<FirstLetterGame> {
                             decoration: BoxDecoration(
                               color: Colors.white,
                               borderRadius: BorderRadius.circular(20),
-                              border: Border.all(color: FlatColors.ink.withValues(alpha: 0.15)),
+                              border: Border.all(
+                                color: FlatColors.ink.withValues(alpha: 0.15),
+                              ),
                             ),
                             child: Text(
                               currentCategory ?? '',
@@ -1015,7 +1013,9 @@ class _FirstLetterGameState extends State<FirstLetterGame> {
                                   color: _secondsLeft <= 1
                                       ? FlatColors.mafia
                                       : FlatColors.ink,
-                                  backgroundColor: FlatColors.ink.withValues(alpha: 0.15),
+                                  backgroundColor: FlatColors.ink.withValues(
+                                    alpha: 0.15,
+                                  ),
                                 ),
                               ),
                               Container(
@@ -1024,7 +1024,6 @@ class _FirstLetterGameState extends State<FirstLetterGame> {
                                     decoration: const BoxDecoration(
                                       color: Colors.white,
                                       shape: BoxShape.circle,
-                                      
                                     ),
                                     child: Center(
                                       child: Text(
@@ -1071,7 +1070,8 @@ class _FirstLetterGameState extends State<FirstLetterGame> {
                                     fontWeight: FontWeight.bold,
                                   ),
                                 ),
-                                style: ElevatedButton.styleFrom(elevation: 0, 
+                                style: ElevatedButton.styleFrom(
+                                  elevation: 0,
                                   backgroundColor: Colors.white,
                                   foregroundColor: Colors.green.shade700,
                                   padding: const EdgeInsets.symmetric(
@@ -1094,7 +1094,8 @@ class _FirstLetterGameState extends State<FirstLetterGame> {
                                     fontWeight: FontWeight.bold,
                                   ),
                                 ),
-                                style: ElevatedButton.styleFrom(elevation: 0, 
+                                style: ElevatedButton.styleFrom(
+                                  elevation: 0,
                                   backgroundColor: Colors.white,
                                   foregroundColor: FlatColors.ink,
                                   padding: const EdgeInsets.symmetric(
@@ -1142,7 +1143,8 @@ class _FirstLetterGameState extends State<FirstLetterGame> {
                           const SizedBox(height: 50),
                           ElevatedButton(
                             onPressed: _nextPlayer,
-                            style: ElevatedButton.styleFrom(elevation: 0, 
+                            style: ElevatedButton.styleFrom(
+                              elevation: 0,
                               backgroundColor: Colors.white,
                               foregroundColor: FlatColors.ink,
                               padding: const EdgeInsets.symmetric(
@@ -1174,5 +1176,3 @@ class _FirstLetterGameState extends State<FirstLetterGame> {
     );
   }
 }
-
-

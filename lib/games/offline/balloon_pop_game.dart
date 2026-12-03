@@ -33,8 +33,9 @@ class _BalloonPopGameState extends State<BalloonPopGame> {
   bool _showIntro = true;
   bool _entranceFaded = false;
   _Phase _phase = _Phase.pickPlayers;
-  late final Random _random =
-      widget.randomSeed != null ? Random(widget.randomSeed!) : Random();
+  late final Random _random = widget.randomSeed != null
+      ? Random(widget.randomSeed!)
+      : Random();
   final List<Timer> _timers = [];
 
   static const List<Color> _playerColors = [
@@ -166,9 +167,11 @@ class _BalloonPopGameState extends State<BalloonPopGame> {
       _endRound();
       return;
     }
-    _addTimer(Timer(const Duration(milliseconds: 900), () {
-      if (mounted && _phase == _Phase.playing) _startTurn();
-    }));
+    _addTimer(
+      Timer(const Duration(milliseconds: 900), () {
+        if (mounted && _phase == _Phase.playing) _startTurn();
+      }),
+    );
   }
 
   void _endRound() {
@@ -202,8 +205,9 @@ class _BalloonPopGameState extends State<BalloonPopGame> {
     if (!_practice && _round >= _totalRounds) {
       // Nobody won two rounds (ties / all popped): highest total locked
       // sum wins; a shared best total is a shared win.
-      final bestTotal =
-          [for (var i = 0; i < _seats; i++) _totalLocked[i]].reduce(max);
+      final bestTotal = [
+        for (var i = 0; i < _seats; i++) _totalLocked[i],
+      ].reduce(max);
       // A 0-0 finish is a draw: nobody is crowned, no win is recorded.
       if (bestTotal == 0) {
         _finish([]);
@@ -246,58 +250,67 @@ class _BalloonPopGameState extends State<BalloonPopGame> {
     }
   }
 
-  TextStyle _t(double size,
-          {Color? color, FontWeight w = FontWeight.w800}) =>
-      flatCairo(fontSize: size, fontWeight: w, color: color ?? FlatColors.ink)
-          .copyWith(fontFamilyFallback: const ['Noto Color Emoji']);
+  TextStyle _t(double size, {Color? color, FontWeight w = FontWeight.w800}) =>
+      flatCairo(
+        fontSize: size,
+        fontWeight: w,
+        color: color ?? FlatColors.ink,
+      ).copyWith(fontFamilyFallback: const ['Noto Color Emoji']);
 
   Widget _bigChoice(String label, VoidCallback onTap) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 6),
-        child: SizedBox(
-          width: 220,
-          child: FilledButton(
-              onPressed: onTap,
-              child: Text(label, style: _t(18, color: Colors.white))),
-        ),
-      );
+    padding: const EdgeInsets.symmetric(vertical: 6),
+    child: SizedBox(
+      width: 220,
+      child: FilledButton(
+        onPressed: onTap,
+        child: Text(label, style: _t(18, color: Colors.white)),
+      ),
+    ),
+  );
 
   Widget _buildPicker() => Center(
-        child: SingleChildScrollView(
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Text('كام لاعب؟', style: _t(26)),
-            const SizedBox(height: 20),
-            _bigChoice('لاعب واحد', () {
-              _humans = 1;
-              setState(() => _phase = _Phase.pickBots);
+    child: SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text('كام لاعب؟', style: _t(26)),
+          const SizedBox(height: 20),
+          _bigChoice('لاعب واحد', () {
+            _humans = 1;
+            setState(() => _phase = _Phase.pickBots);
+          }),
+          for (final n in [2, 3, 4])
+            _bigChoice('${_arNum(n)} لاعبين', () {
+              _humans = n;
+              if (n == 4) {
+                _startMatch(4, false);
+              } else {
+                setState(() => _phase = _Phase.pickBots);
+              }
             }),
-            for (final n in [2, 3, 4])
-              _bigChoice('${_arNum(n)} لاعبين', () {
-                _humans = n;
-                if (n == 4) {
-                  _startMatch(4, false);
-                } else {
-                  setState(() => _phase = _Phase.pickBots);
-                }
-              }),
-          ]),
-        ),
-      );
+        ],
+      ),
+    ),
+  );
 
   Widget _buildBots() => Center(
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Text('نضيف بوتات؟', style: _t(26)),
-          const SizedBox(height: 8),
-          Text(
-            _humans == 1
-                ? 'من غير بوتات هتتدرب لوحدك وتشوف أعلى رقم'
-                : 'البوتات بتكمّل لحد ٤ لاعبين',
-            style: _t(14, w: FontWeight.w600),
-          ),
-          const SizedBox(height: 20),
-          _bigChoice('اه 🤖', () => _startMatch(_humans, true)),
-          _bigChoice('لا', () => _startMatch(_humans, false)),
-        ]),
-      );
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text('نضيف بوتات؟', style: _t(26)),
+        const SizedBox(height: 8),
+        Text(
+          _humans == 1
+              ? 'من غير بوتات هتتدرب لوحدك وتشوف أعلى رقم'
+              : 'البوتات بتكمّل لحد ٤ لاعبين',
+          style: _t(14, w: FontWeight.w600),
+        ),
+        const SizedBox(height: 20),
+        _bigChoice('اه 🤖', () => _startMatch(_humans, true)),
+        _bigChoice('لا', () => _startMatch(_humans, false)),
+      ],
+    ),
+  );
 
   Widget _buildArena() {
     final label = _botSeats.contains(_turn)
@@ -313,14 +326,17 @@ class _BalloonPopGameState extends State<BalloonPopGame> {
           children: [
             for (var i = 0; i < _seats; i++)
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(999),
                   border: Border.all(
-                      color: _playerColors[i],
-                      width: _turn == i && !_betweenRounds ? 3 : 2),
+                    color: _playerColors[i],
+                    width: _turn == i && !_betweenRounds ? 3 : 2,
+                  ),
                 ),
                 child: Text(
                   '${_botSeats.contains(i) ? 'بوت ${_arNum(i + 1)}' : PlayerNames.name(i)}: ${_roundLocked[i] < 0 ? '…' : _arNum(_roundLocked[i])}  •  فوز: ${_arNum(_roundWins[i])}',
@@ -369,8 +385,7 @@ class _BalloonPopGameState extends State<BalloonPopGame> {
                     fontSize: 44,
                     fontWeight: FontWeight.w900,
                     color: FlatDecor.textOn(_balloonColor),
-                  ).copyWith(
-                      fontFamilyFallback: const ['Noto Color Emoji']),
+                  ).copyWith(fontFamilyFallback: const ['Noto Color Emoji']),
                 ),
               ),
             ),
@@ -381,8 +396,10 @@ class _BalloonPopGameState extends State<BalloonPopGame> {
             width: double.infinity,
             child: FilledButton(
               onPressed: _nextRound,
-              child: Text('الجولة اللي بعدها 🎈',
-                  style: _t(20, color: Colors.white)),
+              child: Text(
+                'الجولة اللي بعدها 🎈',
+                style: _t(20, color: Colors.white),
+              ),
             ),
           )
         else
@@ -390,8 +407,10 @@ class _BalloonPopGameState extends State<BalloonPopGame> {
             width: double.infinity,
             child: FilledButton(
               onPressed: _isBotTurn ? null : _lock,
-              child: Text(_isBotTurn ? 'البوت بيفكّر…' : 'أقفِل! ✋',
-                  style: _t(22, color: Colors.white)),
+              child: Text(
+                _isBotTurn ? 'البوت بيفكّر…' : 'أقفِل! ✋',
+                style: _t(22, color: Colors.white),
+              ),
             ),
           ),
         const SizedBox(height: 16),
@@ -408,47 +427,52 @@ class _BalloonPopGameState extends State<BalloonPopGame> {
   Widget _buildOver() {
     return Center(
       child: SingleChildScrollView(
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          if (_practice) ...[
-            Text('خلصت الجولات!', style: _t(26)),
-            const SizedBox(height: 8),
-            Text('أعلى رقم قفلت عليه: ${_arNum(_bestLock)}',
-                style: _t(20)),
-          ] else if (_winners.isEmpty) ...[
-            // 0-0 draw: nobody won, no win recorded.
-            Text('تعادل! محدش كسب 🤝', style: _t(26)),
-            const SizedBox(height: 8),
-            Text('محدش قفل على رقم', style: _t(18)),
-          ] else if (_winners.every((w) => _botSeats.contains(w))) ...[
-            BotsWinLabel(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (_practice) ...[
+              Text('خلصت الجولات!', style: _t(26)),
+              const SizedBox(height: 8),
+              Text('أعلى رقم قفلت عليه: ${_arNum(_bestLock)}', style: _t(20)),
+            ] else if (_winners.isEmpty) ...[
+              // 0-0 draw: nobody won, no win recorded.
+              Text('تعادل! محدش كسب 🤝', style: _t(26)),
+              const SizedBox(height: 8),
+              Text('محدش قفل على رقم', style: _t(18)),
+            ] else if (_winners.every((w) => _botSeats.contains(w))) ...[
+              BotsWinLabel(
                 gameTitle: 'لا تفجّر البالون',
                 roundId: _roundId,
-                players: [for (var i = 0; i < _humans; i++) PlayerNames.name(i)],
-                style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
-          ] else ...[
-            VictoryFriends(
-              gameTitle: 'لا تفجّر البالون',
-              winnerName: _humanWinners
-                  .map((w) => PlayerNames.name(w))
-                  .join(' و '),
-              winnerSeats: _humanWinners,
-              playerCount: _seats,
-              roundId: _roundId,
-              players: [for (var i = 0; i < _humans; i++) PlayerNames.name(i)],
-            ),
-            if (_humanWinners.length < _winners.length) ...[
-              const SizedBox(height: 8),
-              Text('تعادل مع البوت! 🤖',
-                  style: _t(16, w: FontWeight.w700)),
+                players: [
+                  for (var i = 0; i < _humans; i++) PlayerNames.name(i),
+                ],
+                style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900),
+              ),
+            ] else ...[
+              VictoryFriends(
+                gameTitle: 'لا تفجّر البالون',
+                winnerName: _humanWinners
+                    .map((w) => PlayerNames.name(w))
+                    .join(' و '),
+                winnerSeats: _humanWinners,
+                playerCount: _seats,
+                roundId: _roundId,
+                players: [
+                  for (var i = 0; i < _humans; i++) PlayerNames.name(i),
+                ],
+              ),
+              if (_humanWinners.length < _winners.length) ...[
+                const SizedBox(height: 8),
+                Text('تعادل مع البوت! 🤖', style: _t(16, w: FontWeight.w700)),
+              ],
             ],
+            const SizedBox(height: 16),
+            FilledButton(
+              onPressed: () => setState(() => _phase = _Phase.pickPlayers),
+              child: Text('العب تاني', style: _t(18, color: Colors.white)),
+            ),
           ],
-          const SizedBox(height: 16),
-          FilledButton(
-            onPressed: () => setState(() => _phase = _Phase.pickPlayers),
-            child: Text('العب تاني',
-                style: _t(18, color: Colors.white)),
-          ),
-        ]),
+        ),
       ),
     );
   }

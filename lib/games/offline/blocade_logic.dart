@@ -8,13 +8,18 @@ import 'dart:math';
 /// Rules follow the published Quoridor rules (20 walls total).
 class BlocadeGame {
   BlocadeGame({required this.playerCount, Random? random})
-      : assert(playerCount == 2 || playerCount == 4),
-        _random = random ?? Random() {
+    : assert(playerCount == 2 || playerCount == 4),
+      _random = random ?? Random() {
     final per = playerCount == 2 ? 10 : 5;
     wallsLeft = List.filled(playerCount, per);
     pawns = playerCount == 2
         ? [const Cell(8, 4), const Cell(0, 4)]
-        : [const Cell(8, 4), const Cell(4, 0), const Cell(0, 4), const Cell(4, 8)];
+        : [
+            const Cell(8, 4),
+            const Cell(4, 0),
+            const Cell(0, 4),
+            const Cell(4, 8),
+          ];
   }
 
   static const int size = 9;
@@ -167,7 +172,8 @@ class BlocadeGame {
       if (goalReached(seat, p)) return dist[p]!;
       for (final d in _dirs) {
         final n = Cell(p.r + d.r, p.c + d.c);
-        if (!_inside(n) || dist.containsKey(n) || blockedBetween(p, n)) continue;
+        if (!_inside(n) || dist.containsKey(n) || blockedBetween(p, n))
+          continue;
         dist[n] = dist[p]! + 1;
         q.add(n);
       }
@@ -201,8 +207,8 @@ class BlocadeGame {
             if (wallProblem(w) != null) continue;
             final set = h ? hWalls : vWalls;
             set.add(_k(r, c));
-            final score = (shortestPath(lead) - leadDist) -
-                (shortestPath(me) - myDist);
+            final score =
+                (shortestPath(lead) - leadDist) - (shortestPath(me) - myDist);
             set.remove(_k(r, c));
             if (score > bestScore) {
               bestScore = score;

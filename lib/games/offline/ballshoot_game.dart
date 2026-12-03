@@ -81,9 +81,10 @@ class _BallShootGameScreenState extends State<BallShootGameScreen>
   }
 
   BallShootRound _newRound() => BallShootRound(
-      random: widget.randomSeed != null ? Random(widget.randomSeed!) : null);
+    random: widget.randomSeed != null ? Random(widget.randomSeed!) : null,
+  );
 
-    void _juiceEnd() {
+  void _juiceEnd() {
     final best = _results.fold(0, (a, b) => a > b.$1 ? a : b.$1);
     final humanWin = [
       for (var i = 0; i < _seatCount; i++)
@@ -92,7 +93,7 @@ class _BallShootGameScreenState extends State<BallShootGameScreen>
     humanWin ? ArcadeJuice.win() : ArcadeJuice.lose();
   }
 
-void _startMatch(int humans, bool withBots) {
+  void _startMatch(int humans, bool withBots) {
     ArcadeJuice.tap();
     _roundId = ResultsService.newRoundId();
     _humans = humans;
@@ -142,8 +143,10 @@ void _startMatch(int humans, bool withBots) {
     if (_round.ball == null) {
       _botVisible = 0;
     } else {
-      if (ballCount < _prevBallCount) _botVisible = 0;
-      else _botVisible += step;
+      if (ballCount < _prevBallCount)
+        _botVisible = 0;
+      else
+        _botVisible += step;
     }
     _prevBallCount = ballCount;
     _round.step(step);
@@ -192,10 +195,16 @@ void _startMatch(int humans, bool withBots) {
     setState(() {});
   }
 
-  TextStyle _t(double size,
-          {Color? color, FontWeight w = FontWeight.w800, double? h}) =>
-      flatCairo(fontSize: size, fontWeight: w, color: color ?? FlatColors.ink)
-          .copyWith(fontFamilyFallback: _emojiFallback, height: h);
+  TextStyle _t(
+    double size, {
+    Color? color,
+    FontWeight w = FontWeight.w800,
+    double? h,
+  }) => flatCairo(
+    fontSize: size,
+    fontWeight: w,
+    color: color ?? FlatColors.ink,
+  ).copyWith(fontFamilyFallback: _emojiFallback, height: h);
 
   @override
   Widget build(BuildContext context) {
@@ -234,8 +243,10 @@ void _startMatch(int humans, bool withBots) {
         children: [
           Text('كام لاعب؟ 🎈', style: _t(22, w: FontWeight.w900)),
           const SizedBox(height: 8),
-          Text('١٢ بالونة لكل لاعب.. الأكثر فرقعة يكسب',
-              style: _t(13, color: FlatColors.ink.withValues(alpha: 0.6))),
+          Text(
+            '١٢ بالونة لكل لاعب.. الأكثر فرقعة يكسب',
+            style: _t(13, color: FlatColors.ink.withValues(alpha: 0.6)),
+          ),
           const SizedBox(height: 20),
           for (final n in [1, 2, 3, 4])
             _bigChoice(n == 1 ? 'لاعب واحد' : '$n لاعبين', () {
@@ -274,14 +285,15 @@ void _startMatch(int humans, bool withBots) {
   }
 
   Widget _bigChoice(String label, VoidCallback onTap) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 6),
-        child: SizedBox(
-          width: 220,
-          child: FilledButton(
-              onPressed: onTap,
-              child: Text(label, style: _t(18, color: Colors.white))),
-        ),
-      );
+    padding: const EdgeInsets.symmetric(vertical: 6),
+    child: SizedBox(
+      width: 220,
+      child: FilledButton(
+        onPressed: onTap,
+        child: Text(label, style: _t(18, color: Colors.white)),
+      ),
+    ),
+  );
 
   Widget _banner() {
     final isBot = _bots.contains(_seat);
@@ -291,13 +303,16 @@ void _startMatch(int humans, bool withBots) {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Text('🎈',
-                style: const TextStyle(
-                    fontSize: 64, fontFamilyFallback: _emojiFallback)),
+            Text(
+              '🎈',
+              style: const TextStyle(
+                fontSize: 64,
+                fontFamilyFallback: _emojiFallback,
+              ),
+            ),
             const SizedBox(height: 12),
             Container(
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
               decoration: BoxDecoration(
                 color: _colors[_seat].withValues(alpha: 0.16),
                 borderRadius: BorderRadius.circular(18),
@@ -324,11 +339,14 @@ void _startMatch(int humans, bool withBots) {
   Widget _arena() {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final scale = min(constraints.maxWidth / BallShootRound.worldWidth,
-            constraints.maxHeight / BallShootRound.worldHeight);
+        final scale = min(
+          constraints.maxWidth / BallShootRound.worldWidth,
+          constraints.maxHeight / BallShootRound.worldHeight,
+        );
         final origin = Offset(
-            (constraints.maxWidth - BallShootRound.worldWidth * scale) / 2,
-            (constraints.maxHeight - BallShootRound.worldHeight * scale) / 2);
+          (constraints.maxWidth - BallShootRound.worldWidth * scale) / 2,
+          (constraints.maxHeight - BallShootRound.worldHeight * scale) / 2,
+        );
         return GestureDetector(
           onTapDown: (d) => _tapAt(d, scale, origin),
           child: Container(
@@ -354,14 +372,19 @@ void _startMatch(int humans, bool withBots) {
                       children: [
                         Text(
                           '${_seatLabel(_seat)}: ${_round.hits} 🎈',
-                          style: _t(16,
-                              w: FontWeight.w900, color: _colors[_seat]),
+                          style: _t(
+                            16,
+                            w: FontWeight.w900,
+                            color: _colors[_seat],
+                          ),
                           textDirection: TextDirection.rtl,
                         ),
                         Text(
                           '${_round.launched}/${_round.ballCount}',
-                          style: _t(14,
-                              color: FlatColors.ink.withValues(alpha: 0.6)),
+                          style: _t(
+                            14,
+                            color: FlatColors.ink.withValues(alpha: 0.6),
+                          ),
                         ),
                       ],
                     ),
@@ -382,15 +405,22 @@ void _startMatch(int humans, bool withBots) {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Text('تمرين خلص! 💪', style: _t(26, w: FontWeight.w900),
-                textDirection: TextDirection.rtl),
+            Text(
+              'تمرين خلص! 💪',
+              style: _t(26, w: FontWeight.w900),
+              textDirection: TextDirection.rtl,
+            ),
             const SizedBox(height: 8),
-            Text(fmt(_results[0]),
-                style: _t(15, color: FlatColors.ink.withValues(alpha: 0.7)),
-                textDirection: TextDirection.rtl),
+            Text(
+              fmt(_results[0]),
+              style: _t(15, color: FlatColors.ink.withValues(alpha: 0.7)),
+              textDirection: TextDirection.rtl,
+            ),
             const SizedBox(height: 20),
-            _bigChoice('العب تاني 🔁',
-                () => setState(() => _phase = _ShootPhase.pickPlayers)),
+            _bigChoice(
+              'العب تاني 🔁',
+              () => setState(() => _phase = _ShootPhase.pickPlayers),
+            ),
           ],
         ),
       );
@@ -408,9 +438,11 @@ void _startMatch(int humans, bool withBots) {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           if (winners.isEmpty)
-            Text('تعادل! محدش كسب 🤝',
-                style: _t(26, w: FontWeight.w900),
-                textDirection: TextDirection.rtl)
+            Text(
+              'تعادل! محدش كسب 🤝',
+              style: _t(26, w: FontWeight.w900),
+              textDirection: TextDirection.rtl,
+            )
           else if (humanWinners.isNotEmpty)
             VictoryFriends(
               gameTitle: 'تصويب الشلة',
@@ -418,27 +450,46 @@ void _startMatch(int humans, bool withBots) {
               winnerSeats: humanWinners,
               playerCount: _seatCount,
               roundId: _roundId,
-              players: [for (var i = 0; i < _seatCount; i++) if (!_bots.contains(i)) PlayerNames.name(i)],
+              players: [
+                for (var i = 0; i < _seatCount; i++)
+                  if (!_bots.contains(i)) PlayerNames.name(i),
+              ],
             )
           else ...[
-            BotsWinLabel(gameTitle: 'تصويب الشلة', style: _t(24, w: FontWeight.w900), roundId: _roundId, players: [for (var i = 0; i < _seatCount; i++) if (!_bots.contains(i)) PlayerNames.name(i)]),
+            BotsWinLabel(
+              gameTitle: 'تصويب الشلة',
+              style: _t(24, w: FontWeight.w900),
+              roundId: _roundId,
+              players: [
+                for (var i = 0; i < _seatCount; i++)
+                  if (!_bots.contains(i)) PlayerNames.name(i),
+              ],
+            ),
             const SizedBox(height: 8),
-            Text('بوت ${winners.first + 1} ${fmt(_results[winners.first])}',
-                style: _t(13, color: FlatColors.ink.withValues(alpha: 0.6)),
-                textDirection: TextDirection.rtl),
+            Text(
+              'بوت ${winners.first + 1} ${fmt(_results[winners.first])}',
+              style: _t(13, color: FlatColors.ink.withValues(alpha: 0.6)),
+              textDirection: TextDirection.rtl,
+            ),
           ],
           const SizedBox(height: 12),
           for (var i = 0; i < _seatCount; i++)
-            Text('${_seatLabel(i)}: ${fmt(_results[i])}',
-                style: _t(15,
-                    w: FontWeight.w900,
-                    color: winners.contains(i)
-                        ? _colors[i]
-                        : FlatColors.ink.withValues(alpha: 0.55)),
-                textDirection: TextDirection.rtl),
+            Text(
+              '${_seatLabel(i)}: ${fmt(_results[i])}',
+              style: _t(
+                15,
+                w: FontWeight.w900,
+                color: winners.contains(i)
+                    ? _colors[i]
+                    : FlatColors.ink.withValues(alpha: 0.55),
+              ),
+              textDirection: TextDirection.rtl,
+            ),
           const SizedBox(height: 16),
-          _bigChoice('العبوا تاني 🔁',
-              () => setState(() => _phase = _ShootPhase.pickPlayers)),
+          _bigChoice(
+            'العبوا تاني 🔁',
+            () => setState(() => _phase = _ShootPhase.pickPlayers),
+          ),
         ],
       ),
     );
@@ -469,10 +520,12 @@ class _ShootPainter extends CustomPainter {
       final c = origin + Offset(b.$1 * scale, b.$2 * scale);
       final tp = TextPainter(
         text: TextSpan(
-            text: '🎈',
-            style: TextStyle(
-                fontSize: BallShootRound.ballRadius * 2.2 * scale,
-                fontFamilyFallback: const ['Noto Color Emoji'])),
+          text: '🎈',
+          style: TextStyle(
+            fontSize: BallShootRound.ballRadius * 2.2 * scale,
+            fontFamilyFallback: const ['Noto Color Emoji'],
+          ),
+        ),
         textDirection: TextDirection.ltr,
       )..layout();
       tp.paint(canvas, c - Offset(tp.width / 2, tp.height / 2));
@@ -480,17 +533,22 @@ class _ShootPainter extends CustomPainter {
     if (popFlash > 0) {
       final tp = TextPainter(
         text: TextSpan(
-            text: '💥',
-            style: TextStyle(
-                fontSize: 60 * scale,
-                fontFamilyFallback: const ['Noto Color Emoji'])),
+          text: '💥',
+          style: TextStyle(
+            fontSize: 60 * scale,
+            fontFamilyFallback: const ['Noto Color Emoji'],
+          ),
+        ),
         textDirection: TextDirection.ltr,
       )..layout();
       tp.paint(
-          canvas,
-          origin +
-              Offset(BallShootRound.worldWidth / 2 * scale - tp.width / 2,
-                  BallShootRound.worldHeight / 2 * scale - tp.height / 2));
+        canvas,
+        origin +
+            Offset(
+              BallShootRound.worldWidth / 2 * scale - tp.width / 2,
+              BallShootRound.worldHeight / 2 * scale - tp.height / 2,
+            ),
+      );
     }
   }
 

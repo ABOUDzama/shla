@@ -42,8 +42,9 @@ class _CrabSnapGameState extends State<CrabSnapGame> {
   bool _showIntro = true;
   bool _entranceFaded = false;
   _Phase _phase = _Phase.pickPlayers;
-  late final Random _random =
-      widget.randomSeed != null ? Random(widget.randomSeed!) : Random();
+  late final Random _random = widget.randomSeed != null
+      ? Random(widget.randomSeed!)
+      : Random();
   final List<Timer> _timers = [];
 
   static const List<Color> _playerColors = [
@@ -147,7 +148,9 @@ class _CrabSnapGameState extends State<CrabSnapGame> {
             final bombs = _targets.where((t) => t.owner == -1).toList();
             if (bombs.isNotEmpty) _resolveTap(b, bombs.first);
           } else if (roll < 0.64) {
-            final others = _targets.where((t) => t.owner >= 0 && t.owner != b).toList();
+            final others = _targets
+                .where((t) => t.owner >= 0 && t.owner != b)
+                .toList();
             if (others.isNotEmpty) _resolveTap(b, others.first);
           }
         }
@@ -160,13 +163,15 @@ class _CrabSnapGameState extends State<CrabSnapGame> {
     final owner = bomb ? -1 : _random.nextInt(_seats);
     final dir = _random.nextBool() ? 1 : -1;
     setState(() {
-      _targets.add(_SnapTarget(
-        owner,
-        dir == 1 ? -0.08 : 1.08,
-        0.15 + _random.nextDouble() * 0.7,
-        0.008 + _random.nextDouble() * 0.010,
-        dir,
-      ));
+      _targets.add(
+        _SnapTarget(
+          owner,
+          dir == 1 ? -0.08 : 1.08,
+          0.15 + _random.nextDouble() * 0.7,
+          0.008 + _random.nextDouble() * 0.010,
+          dir,
+        ),
+      );
     });
   }
 
@@ -204,8 +209,10 @@ class _CrabSnapGameState extends State<CrabSnapGame> {
     if (target.owner == -1) {
       ArcadeJuice.hit();
       _applyScore(tapper, -1);
-      setState(() => _message =
-          '${_botSeats.contains(tapper) ? 'بوت ${_arNum(tapper + 1)}' : PlayerNames.name(tapper)} فجّر قنبلة! 💣 −١');
+      setState(
+        () => _message =
+            '${_botSeats.contains(tapper) ? 'بوت ${_arNum(tapper + 1)}' : PlayerNames.name(tapper)} فجّر قنبلة! 💣 −١',
+      );
       return;
     }
     if (target.owner == tapper) {
@@ -218,8 +225,10 @@ class _CrabSnapGameState extends State<CrabSnapGame> {
     } else {
       ArcadeJuice.score();
       _applyScore(target.owner, 1);
-      setState(() => _message =
-          'غلطة! النقطة راحت لـ${_botSeats.contains(target.owner) ? 'بوت ${_arNum(target.owner + 1)}' : PlayerNames.name(target.owner)}');
+      setState(
+        () => _message =
+            'غلطة! النقطة راحت لـ${_botSeats.contains(target.owner) ? 'بوت ${_arNum(target.owner + 1)}' : PlayerNames.name(target.owner)}',
+      );
       if (!_practice && _scores[target.owner] >= _toWin) {
         _finish([target.owner]);
         return;
@@ -264,58 +273,67 @@ class _CrabSnapGameState extends State<CrabSnapGame> {
     }
   }
 
-  TextStyle _t(double size,
-          {Color? color, FontWeight w = FontWeight.w800}) =>
-      flatCairo(fontSize: size, fontWeight: w, color: color ?? FlatColors.ink)
-          .copyWith(fontFamilyFallback: const ['Noto Color Emoji']);
+  TextStyle _t(double size, {Color? color, FontWeight w = FontWeight.w800}) =>
+      flatCairo(
+        fontSize: size,
+        fontWeight: w,
+        color: color ?? FlatColors.ink,
+      ).copyWith(fontFamilyFallback: const ['Noto Color Emoji']);
 
   Widget _bigChoice(String label, VoidCallback onTap) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 6),
-        child: SizedBox(
-          width: 220,
-          child: FilledButton(
-              onPressed: onTap,
-              child: Text(label, style: _t(18, color: Colors.white))),
-        ),
-      );
+    padding: const EdgeInsets.symmetric(vertical: 6),
+    child: SizedBox(
+      width: 220,
+      child: FilledButton(
+        onPressed: onTap,
+        child: Text(label, style: _t(18, color: Colors.white)),
+      ),
+    ),
+  );
 
   Widget _buildPicker() => Center(
-        child: SingleChildScrollView(
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Text('كام لاعب؟', style: _t(26)),
-            const SizedBox(height: 20),
-            _bigChoice('لاعب واحد', () {
-              _humans = 1;
-              setState(() => _phase = _Phase.pickBots);
+    child: SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text('كام لاعب؟', style: _t(26)),
+          const SizedBox(height: 20),
+          _bigChoice('لاعب واحد', () {
+            _humans = 1;
+            setState(() => _phase = _Phase.pickBots);
+          }),
+          for (final n in [2, 3, 4])
+            _bigChoice('${_arNum(n)} لاعبين', () {
+              _humans = n;
+              if (n == 4) {
+                _startMatch(4, false);
+              } else {
+                setState(() => _phase = _Phase.pickBots);
+              }
             }),
-            for (final n in [2, 3, 4])
-              _bigChoice('${_arNum(n)} لاعبين', () {
-                _humans = n;
-                if (n == 4) {
-                  _startMatch(4, false);
-                } else {
-                  setState(() => _phase = _Phase.pickBots);
-                }
-              }),
-          ]),
-        ),
-      );
+        ],
+      ),
+    ),
+  );
 
   Widget _buildBots() => Center(
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Text('نضيف بوتات؟', style: _t(26)),
-          const SizedBox(height: 8),
-          Text(
-            _humans == 1
-                ? 'من غير بوتات هتتدرب لوحدك وتشوف أعلى عدد'
-                : 'البوتات بتكمّل لحد ٤ لاعبين',
-            style: _t(14, w: FontWeight.w600),
-          ),
-          const SizedBox(height: 20),
-          _bigChoice('اه 🤖', () => _startMatch(_humans, true)),
-          _bigChoice('لا', () => _startMatch(_humans, false)),
-        ]),
-      );
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text('نضيف بوتات؟', style: _t(26)),
+        const SizedBox(height: 8),
+        Text(
+          _humans == 1
+              ? 'من غير بوتات هتتدرب لوحدك وتشوف أعلى عدد'
+              : 'البوتات بتكمّل لحد ٤ لاعبين',
+          style: _t(14, w: FontWeight.w600),
+        ),
+        const SizedBox(height: 20),
+        _bigChoice('اه 🤖', () => _startMatch(_humans, true)),
+        _bigChoice('لا', () => _startMatch(_humans, false)),
+      ],
+    ),
+  );
 
   /// Corner of the play area this seat taps from: mirrors the
   /// _tapperFor/_playerForPosition quadrant mapping, so the chip shows
@@ -346,10 +364,7 @@ class _CrabSnapGameState extends State<CrabSnapGame> {
             borderRadius: BorderRadius.circular(999),
             border: Border.all(color: FlatColors.ink, width: 1.5),
           ),
-          child: Text(
-            label,
-            style: _t(12, color: FlatDecor.textOn(color)),
-          ),
+          child: Text(label, style: _t(12, color: FlatDecor.textOn(color))),
         ),
       ),
     );
@@ -395,14 +410,14 @@ class _CrabSnapGameState extends State<CrabSnapGame> {
                             ? Colors.black87
                             : _playerColors[t.owner],
                         shape: BoxShape.circle,
-                        border:
-                            Border.all(color: FlatColors.ink, width: 2),
+                        border: Border.all(color: FlatColors.ink, width: 2),
                       ),
                       child: Center(
                         child: Text(
                           t.owner == -1 ? '💣' : '🦀',
                           style: const TextStyle(fontSize: 24).copyWith(
-                              fontFamilyFallback: const ['Noto Color Emoji']),
+                            fontFamilyFallback: const ['Noto Color Emoji'],
+                          ),
                         ),
                       ),
                     ),
@@ -412,9 +427,11 @@ class _CrabSnapGameState extends State<CrabSnapGame> {
                   right: 0,
                   bottom: 8,
                   child: Center(
-                    child: Text(_message,
-                        style: _t(14, w: FontWeight.w700),
-                        textAlign: TextAlign.center),
+                    child: Text(
+                      _message,
+                      style: _t(14, w: FontWeight.w700),
+                      textAlign: TextAlign.center,
+                    ),
                   ),
                 ),
               ],
@@ -443,8 +460,10 @@ class _CrabSnapGameState extends State<CrabSnapGame> {
           textAlign: TextAlign.center,
         ),
         const SizedBox(height: 2),
-        Text('باقي ${_arNum(_secondsLeft)} ثانية — دوس من ركنك!',
-            style: _t(14, w: FontWeight.w700)),
+        Text(
+          'باقي ${_arNum(_secondsLeft)} ثانية — دوس من ركنك!',
+          style: _t(14, w: FontWeight.w700),
+        ),
         const SizedBox(height: 4),
         Expanded(
           child: Stack(
@@ -468,44 +487,49 @@ class _CrabSnapGameState extends State<CrabSnapGame> {
   Widget _buildOver() {
     return Center(
       child: SingleChildScrollView(
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          if (_practice) ...[
-            Text('خلص الوقت!', style: _t(26)),
-            const SizedBox(height: 8),
-            Text('جبت ${_arNum(_bestScore)} نقطة 🦀',
-                style: _t(20)),
-          ] else if (_winners.isEmpty) ...[
-            Text('تعادل! محدش جاب نقاط', style: _t(24)),
-          ] else if (_winners.every((w) => _botSeats.contains(w))) ...[
-            BotsWinLabel(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (_practice) ...[
+              Text('خلص الوقت!', style: _t(26)),
+              const SizedBox(height: 8),
+              Text('جبت ${_arNum(_bestScore)} نقطة 🦀', style: _t(20)),
+            ] else if (_winners.isEmpty) ...[
+              Text('تعادل! محدش جاب نقاط', style: _t(24)),
+            ] else if (_winners.every((w) => _botSeats.contains(w))) ...[
+              BotsWinLabel(
                 gameTitle: 'اقبض على لونك',
                 roundId: _roundId,
-                players: [for (var i = 0; i < _humans; i++) PlayerNames.name(i)],
-                style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
-          ] else ...[
-            VictoryFriends(
-              gameTitle: 'اقبض على لونك',
-              winnerName: _humanWinners
-                  .map((w) => PlayerNames.name(w))
-                  .join(' و '),
-              winnerSeats: _humanWinners,
-              playerCount: _seats,
-              roundId: _roundId,
-              players: [for (var i = 0; i < _humans; i++) PlayerNames.name(i)],
-            ),
-            if (_humanWinners.length < _winners.length) ...[
-              const SizedBox(height: 8),
-              Text('تعادل مع البوت! 🤖',
-                  style: _t(16, w: FontWeight.w700)),
+                players: [
+                  for (var i = 0; i < _humans; i++) PlayerNames.name(i),
+                ],
+                style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900),
+              ),
+            ] else ...[
+              VictoryFriends(
+                gameTitle: 'اقبض على لونك',
+                winnerName: _humanWinners
+                    .map((w) => PlayerNames.name(w))
+                    .join(' و '),
+                winnerSeats: _humanWinners,
+                playerCount: _seats,
+                roundId: _roundId,
+                players: [
+                  for (var i = 0; i < _humans; i++) PlayerNames.name(i),
+                ],
+              ),
+              if (_humanWinners.length < _winners.length) ...[
+                const SizedBox(height: 8),
+                Text('تعادل مع البوت! 🤖', style: _t(16, w: FontWeight.w700)),
+              ],
             ],
+            const SizedBox(height: 16),
+            FilledButton(
+              onPressed: () => setState(() => _phase = _Phase.pickPlayers),
+              child: Text('العب تاني', style: _t(18, color: Colors.white)),
+            ),
           ],
-          const SizedBox(height: 16),
-          FilledButton(
-            onPressed: () => setState(() => _phase = _Phase.pickPlayers),
-            child: Text('العب تاني',
-                style: _t(18, color: Colors.white)),
-          ),
-        ]),
+        ),
       ),
     );
   }

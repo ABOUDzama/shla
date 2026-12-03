@@ -49,14 +49,17 @@ class _CupSetupScreenState extends State<CupSetupScreen> {
     );
   }
 
-  TextStyle _t(double size,
-          {FontWeight w = FontWeight.w800, Color? c, double? h}) =>
-      GoogleFonts.cairo(
-        fontSize: size,
-        fontWeight: w,
-        color: c ?? FlatColors.ink,
-        height: h,
-      ).copyWith(fontFamilyFallback: _emojiFallback);
+  TextStyle _t(
+    double size, {
+    FontWeight w = FontWeight.w800,
+    Color? c,
+    double? h,
+  }) => GoogleFonts.cairo(
+    fontSize: size,
+    fontWeight: w,
+    color: c ?? FlatColors.ink,
+    height: h,
+  ).copyWith(fontFamilyFallback: _emojiFallback);
 
   @override
   Widget build(BuildContext context) {
@@ -72,22 +75,28 @@ class _CupSetupScreenState extends State<CupSetupScreen> {
               children: [
                 IconButton(
                   onPressed: () => Navigator.pop(context),
-                  icon: const Icon(Icons.arrow_back_ios_new_rounded,
-                      color: FlatColors.ink),
+                  icon: const Icon(
+                    Icons.arrow_back_ios_new_rounded,
+                    color: FlatColors.ink,
+                  ),
                 ),
                 const Spacer(),
               ],
             ),
             Center(
-                child: Text('كأس الشلة', style: _t(28, w: FontWeight.w900))),
+              child: Text('كأس الشلة', style: _t(28, w: FontWeight.w900)),
+            ),
             const SizedBox(height: 6),
             Center(
               child: Text(
                 'جولات من ألعاب ١٢٣٤، وكل فوز بنقطة.\nأكتر واحد يجمع نقاط ياخد الكأس!',
                 textAlign: TextAlign.center,
                 textDirection: TextDirection.rtl,
-                style: _t(13, w: FontWeight.w700, h: 1.5)
-                    .copyWith(color: FlatColors.ink.withValues(alpha: 0.75)),
+                style: _t(
+                  13,
+                  w: FontWeight.w700,
+                  h: 1.5,
+                ).copyWith(color: FlatColors.ink.withValues(alpha: 0.75)),
               ),
             ),
             const SizedBox(height: 20),
@@ -134,8 +143,10 @@ class _CupSetupScreenState extends State<CupSetupScreen> {
               const SizedBox(height: 8),
               Text(
                 'اختار $_rounds ألعاب (${_picked.length}/$_rounds)',
-                style: _t(12, w: FontWeight.w700)
-                    .copyWith(color: FlatColors.ink.withValues(alpha: 0.7)),
+                style: _t(
+                  12,
+                  w: FontWeight.w700,
+                ).copyWith(color: FlatColors.ink.withValues(alpha: 0.7)),
               ),
               const SizedBox(height: 10),
               GridView.builder(
@@ -156,8 +167,7 @@ class _CupSetupScreenState extends State<CupSetupScreen> {
                     cover: ArcadeSectionScreen.covers[g.title],
                     emoji: ArcadeSectionScreen.emojiOf(g.title),
                     selected: sel,
-                    order:
-                        sel ? _picked.toList().indexOf(g.title) + 1 : null,
+                    order: sel ? _picked.toList().indexOf(g.title) + 1 : null,
                     onTap: () => setState(() {
                       if (sel) {
                         _picked.remove(g.title);
@@ -180,7 +190,8 @@ class _CupSetupScreenState extends State<CupSetupScreen> {
                   foregroundColor: FlatColors.ink,
                   elevation: 0,
                   shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16)),
+                    borderRadius: BorderRadius.circular(16),
+                  ),
                 ),
                 child: Text('ابدأ الكأس', style: _t(18, w: FontWeight.w900)),
               ),
@@ -196,8 +207,11 @@ class _RoundChip extends StatelessWidget {
   final int n;
   final bool selected;
   final VoidCallback onTap;
-  const _RoundChip(
-      {required this.n, required this.selected, required this.onTap});
+  const _RoundChip({
+    required this.n,
+    required this.selected,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -211,8 +225,9 @@ class _RoundChip extends StatelessWidget {
           color: selected ? FlatColors.tilePastels[0] : FlatColors.tileWhite,
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
-              color: selected ? FlatColors.tilePastels[0] : FlatColors.border,
-              width: 2),
+            color: selected ? FlatColors.tilePastels[0] : FlatColors.border,
+            width: 2,
+          ),
         ),
         child: Center(
           child: Text(
@@ -233,8 +248,11 @@ class _ModeChip extends StatelessWidget {
   final String label;
   final bool selected;
   final VoidCallback onTap;
-  const _ModeChip(
-      {required this.label, required this.selected, required this.onTap});
+  const _ModeChip({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -248,8 +266,9 @@ class _ModeChip extends StatelessWidget {
           color: selected ? FlatColors.tilePastels[1] : FlatColors.tileWhite,
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
-              color: selected ? FlatColors.tilePastels[1] : FlatColors.border,
-              width: 2),
+            color: selected ? FlatColors.tilePastels[1] : FlatColors.border,
+            width: 2,
+          ),
         ),
         child: Center(
           child: Text(
@@ -304,20 +323,26 @@ class _PickCard extends StatelessWidget {
                 Expanded(
                   child: ClipRRect(
                     borderRadius: const BorderRadius.vertical(
-                        top: Radius.circular(12)),
+                      top: Radius.circular(12),
+                    ),
                     child: cover != null
-                        ? Image.asset(cover!,
+                        ? Image.asset(
+                            cover!,
                             fit: BoxFit.cover,
                             width: double.infinity,
                             opacity: AlwaysStoppedAnimation(
-                                selected ? 1.0 : 0.85))
+                              selected ? 1.0 : 0.85,
+                            ),
+                          )
                         : Center(
-                            child: Text(emoji,
-                                style: const TextStyle(
-                                    fontSize: 34,
-                                    fontFamilyFallback: [
-                                      'Noto Color Emoji'
-                                    ]))),
+                            child: Text(
+                              emoji,
+                              style: const TextStyle(
+                                fontSize: 34,
+                                fontFamilyFallback: ['Noto Color Emoji'],
+                              ),
+                            ),
+                          ),
                   ),
                 ),
                 Padding(
@@ -342,11 +367,14 @@ class _PickCard extends StatelessWidget {
                 child: CircleAvatar(
                   radius: 12,
                   backgroundColor: FlatColors.tilePastels[3],
-                  child: Text('$order',
-                      style: GoogleFonts.cairo(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w900,
-                          color: Colors.white)),
+                  child: Text(
+                    '$order',
+                    style: GoogleFonts.cairo(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w900,
+                      color: Colors.white,
+                    ),
+                  ),
                 ),
               ),
           ],

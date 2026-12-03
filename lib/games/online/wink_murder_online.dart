@@ -75,13 +75,13 @@ class _WinkMurderOnlineState extends State<WinkMurderOnline> {
   /// host's own state: a handler that clears a map or list before refilling it
   /// from the move would otherwise wipe the very data it is reading.
   Map<String, dynamic> _ownMove(Map<String, dynamic> moveData) => {
-        for (final e in moveData.entries)
-          e.key: e.value is Map
-              ? Map<String, dynamic>.from(e.value as Map)
-              : e.value is List
-                  ? List<dynamic>.from(e.value as List)
-                  : e.value,
-      };
+    for (final e in moveData.entries)
+      e.key: e.value is Map
+          ? Map<String, dynamic>.from(e.value as Map)
+          : e.value is List
+          ? List<dynamic>.from(e.value as List)
+          : e.value,
+  };
 
   String? _socketIdOf(String name) {
     for (final p in widget.roomPlayers ?? const []) {
@@ -141,7 +141,8 @@ class _WinkMurderOnlineState extends State<WinkMurderOnline> {
         _alive
           ..clear()
           ..addAll(
-              (move['alive'] as List?)?.map((e) => e.toString()) ?? const []);
+            (move['alive'] as List?)?.map((e) => e.toString()) ?? const [],
+          );
         _note = move['note']?.toString() ?? '';
         _winked = move['winked'] == true;
         // A role arrives first and the player leaves that screen himself;
@@ -220,7 +221,8 @@ class _WinkMurderOnlineState extends State<WinkMurderOnline> {
         _alive
           ..clear()
           ..addAll(
-              (move['alive'] as List?)?.map((e) => e.toString()) ?? const []);
+            (move['alive'] as List?)?.map((e) => e.toString()) ?? const [],
+          );
         AudioService.playWinVoice();
         setState(() => _phase = 'over');
         break;
@@ -279,8 +281,8 @@ class _WinkMurderOnlineState extends State<WinkMurderOnline> {
       final role = n == _hostWinker
           ? 'الغمّاز 😉'
           : n == _hostDetective
-              ? 'المحقق 🕵️'
-              : 'ضحية 😊';
+          ? 'المحقق 🕵️'
+          : 'ضحية 😊';
       if (n == widget.playerName && widget.isHost) {
         _myRole = role;
         _roleSeen = false;
@@ -432,8 +434,8 @@ class _WinkMurderOnlineState extends State<WinkMurderOnline> {
     final desc = _isWinker
         ? 'اقتلهم بالغمز واحد واحد.. من غير ما المحقق يمسكك!'
         : _isDetective
-            ? 'أعلن نفسك للكل، وراقب العيون.. عندك 3 اتهامات تمسك بيهم الغمّاز!'
-            : 'طالع الناس.. لو وصلك إن حد غمزلك، استنى ثواني ومُت بدراما.';
+        ? 'أعلن نفسك للكل، وراقب العيون.. عندك 3 اتهامات تمسك بيهم الغمّاز!'
+        : 'طالع الناس.. لو وصلك إن حد غمزلك، استنى ثواني ومُت بدراما.';
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
@@ -550,28 +552,28 @@ class _WinkMurderOnlineState extends State<WinkMurderOnline> {
                         onPressed: () => _wink(n),
                       )
                     : _isDetective && n != widget.playerName
-                        ? FunkyButton(
-                            label: 'اتهم $n 🕵️',
-                            accent: FlatColors.tilePastels[3],
-                            onPressed: () => _accuse(n),
-                          )
-                        : Container(
-                            padding: const EdgeInsets.symmetric(vertical: 12),
-                            alignment: Alignment.center,
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(16),
-                              border: Border.all(color: FlatColors.border),
-                            ),
-                            child: Text(
-                              n == widget.playerName ? '$n (انت)' : n,
-                              style: flatCairo(
-                                fontSize: 15,
-                                fontWeight: FontWeight.w700,
-                                color: FlatColors.ink,
-                              ),
-                            ),
+                    ? FunkyButton(
+                        label: 'اتهم $n 🕵️',
+                        accent: FlatColors.tilePastels[3],
+                        onPressed: () => _accuse(n),
+                      )
+                    : Container(
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(color: FlatColors.border),
+                        ),
+                        child: Text(
+                          n == widget.playerName ? '$n (انت)' : n,
+                          style: flatCairo(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700,
+                            color: FlatColors.ink,
                           ),
+                        ),
+                      ),
               ),
             ),
           if (_isWinker || _isDetective) ...[

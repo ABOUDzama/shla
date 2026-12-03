@@ -119,54 +119,66 @@ class _SnakeArenaGameState extends State<SnakeArenaGame> {
   }
 
   TextStyle _t(double size, {Color? color, FontWeight w = FontWeight.w800}) =>
-      flatCairo(fontSize: size, fontWeight: w, color: color ?? FlatColors.ink)
-          .copyWith(fontFamilyFallback: _emojiFallback);
+      flatCairo(
+        fontSize: size,
+        fontWeight: w,
+        color: color ?? FlatColors.ink,
+      ).copyWith(fontFamilyFallback: _emojiFallback);
 
   Widget _bigChoice(String label, VoidCallback onTap) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 6),
-        child: SizedBox(
-          width: 220,
-          child: FilledButton(onPressed: onTap, child: Text(label, style: _t(18, color: Colors.white))),
-        ),
-      );
+    padding: const EdgeInsets.symmetric(vertical: 6),
+    child: SizedBox(
+      width: 220,
+      child: FilledButton(
+        onPressed: onTap,
+        child: Text(label, style: _t(18, color: Colors.white)),
+      ),
+    ),
+  );
 
   Widget _buildPicker() => Center(
-        child: SingleChildScrollView(
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Text('كام لاعب؟', style: _t(26)),
-            const SizedBox(height: 20),
-            _bigChoice('لاعب واحد', () {
-              _humans = 1;
-              setState(() => _phase = _SnakePhase.pickBots);
+    child: SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text('كام لاعب؟', style: _t(26)),
+          const SizedBox(height: 20),
+          _bigChoice('لاعب واحد', () {
+            _humans = 1;
+            setState(() => _phase = _SnakePhase.pickBots);
+          }),
+          for (final n in [2, 3, 4])
+            _bigChoice('$n لاعبين', () {
+              _humans = n;
+              if (n == 4) {
+                _startMatch(4, false);
+              } else {
+                setState(() => _phase = _SnakePhase.pickBots);
+              }
             }),
-            for (final n in [2, 3, 4])
-              _bigChoice('$n لاعبين', () {
-                _humans = n;
-                if (n == 4) {
-                  _startMatch(4, false);
-                } else {
-                  setState(() => _phase = _SnakePhase.pickBots);
-                }
-              }),
-          ]),
-        ),
-      );
+        ],
+      ),
+    ),
+  );
 
   Widget _buildBots() => Center(
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Text('نضيف بوتات؟', style: _t(26)),
-          const SizedBox(height: 8),
-          Text(
-            _humans == 1
-                ? 'من غير بوتات هتلعب لوحدك وتشوف هتجمع كام تفاحة'
-                : 'البوتات بتكمّل لحد ٤ لاعبين',
-            style: _t(14, w: FontWeight.w600),
-          ),
-          const SizedBox(height: 20),
-          _bigChoice('اه 🤖', () => _startMatch(_humans, true)),
-          _bigChoice('لا', () => _startMatch(_humans, false)),
-        ]),
-      );
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text('نضيف بوتات؟', style: _t(26)),
+        const SizedBox(height: 8),
+        Text(
+          _humans == 1
+              ? 'من غير بوتات هتلعب لوحدك وتشوف هتجمع كام تفاحة'
+              : 'البوتات بتكمّل لحد ٤ لاعبين',
+          style: _t(14, w: FontWeight.w600),
+        ),
+        const SizedBox(height: 20),
+        _bigChoice('اه 🤖', () => _startMatch(_humans, true)),
+        _bigChoice('لا', () => _startMatch(_humans, false)),
+      ],
+    ),
+  );
 
   Widget _scorePill(int i) {
     final isBot = _match.botSeats.contains(i);
@@ -175,14 +187,18 @@ class _SnakeArenaGameState extends State<SnakeArenaGame> {
       decoration: BoxDecoration(
         color: _colors[i].withValues(alpha: _match.alive[i] ? 0.3 : 0.08),
         borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: _match.alive[i] ? _colors[i] : FlatColors.border),
+        border: Border.all(
+          color: _match.alive[i] ? _colors[i] : FlatColors.border,
+        ),
       ),
       child: Text(
         '${isBot ? 'بوت ${i + 1}' : PlayerNames.name(i)}: ${_match.score[i]}',
         style: flatCairo(
           fontSize: 13,
           fontWeight: FontWeight.w800,
-          color: _match.alive[i] ? FlatColors.ink : FlatColors.ink.withValues(alpha: 0.5),
+          color: _match.alive[i]
+              ? FlatColors.ink
+              : FlatColors.ink.withValues(alpha: 0.5),
           decoration: _match.alive[i] ? null : TextDecoration.lineThrough,
         ).copyWith(fontFamilyFallback: _emojiFallback),
       ),
@@ -232,9 +248,27 @@ class _SnakeArenaGameState extends State<SnakeArenaGame> {
     if (_practice) {
       head = Text('جبت ${_match.score[0]} تفاحة 🍎', style: _t(22));
     } else if (w != null && w >= 0 && _match.botSeats.contains(w)) {
-      head = BotsWinLabel(gameTitle: 'حية الشلة', style: _t(22), roundId: _roundId, players: [for (var i = 0; i < _match.playerCount; i++) if (!_match.botSeats.contains(i)) PlayerNames.name(i)]);
+      head = BotsWinLabel(
+        gameTitle: 'حية الشلة',
+        style: _t(22),
+        roundId: _roundId,
+        players: [
+          for (var i = 0; i < _match.playerCount; i++)
+            if (!_match.botSeats.contains(i)) PlayerNames.name(i),
+        ],
+      );
     } else if (w != null && w >= 0) {
-      head = VictoryFriends(gameTitle: 'حية الشلة', winnerName: '${PlayerNames.name(w)}', winnerSeats: [w], playerCount: _match.playerCount, roundId: _roundId, players: [for (var i = 0; i < _match.playerCount; i++) if (!_match.botSeats.contains(i)) PlayerNames.name(i)]);
+      head = VictoryFriends(
+        gameTitle: 'حية الشلة',
+        winnerName: '${PlayerNames.name(w)}',
+        winnerSeats: [w],
+        playerCount: _match.playerCount,
+        roundId: _roundId,
+        players: [
+          for (var i = 0; i < _match.playerCount; i++)
+            if (!_match.botSeats.contains(i)) PlayerNames.name(i),
+        ],
+      );
     } else {
       head = Text('تعادل! الكل وقع في بعض 😅', style: _t(20));
     }
@@ -258,14 +292,14 @@ class _SnakeArenaGameState extends State<SnakeArenaGame> {
         title: 'حية الشلة',
         backgroundColor: FlatColors.bg,
         body: GameIntroWidget(
-        title: 'حية الشلة',
-            playersLabel: '١-٤ لاعبين',
-            showBotsChip: true,
-        description:
-            '١-٤ لاعبين على نفس الموبايل، وتقدر تضيف بوتات. كل واحد ليه زرار على جنبه بيلفّ بيه حيته. كل التفاح عشان تكبر، ومتخبطش في الحيطة ولا في حد! آخر حية واقفة تكسب 🐍',
-        icon: '🐍',
-        onStart: () => setState(() => _showIntro = false),
-      ),
+          title: 'حية الشلة',
+          playersLabel: '١-٤ لاعبين',
+          showBotsChip: true,
+          description:
+              '١-٤ لاعبين على نفس الموبايل، وتقدر تضيف بوتات. كل واحد ليه زرار على جنبه بيلفّ بيه حيته. كل التفاح عشان تكبر، ومتخبطش في الحيطة ولا في حد! آخر حية واقفة تكسب 🐍',
+          icon: '🐍',
+          onStart: () => setState(() => _showIntro = false),
+        ),
       );
     }
     if (_phase == _SnakePhase.pickPlayers || _phase == _SnakePhase.pickBots) {
@@ -273,7 +307,9 @@ class _SnakeArenaGameState extends State<SnakeArenaGame> {
         title: 'حية الشلة',
         backgroundColor: FlatColors.bg,
         body: SafeArea(
-          child: _phase == _SnakePhase.pickPlayers ? _buildPicker() : _buildBots(),
+          child: _phase == _SnakePhase.pickPlayers
+              ? _buildPicker()
+              : _buildBots(),
         ),
       );
     }
@@ -298,11 +334,13 @@ class _SnakeArenaGameState extends State<SnakeArenaGame> {
                 padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
                 child: Transform.rotate(
                   angle: pi,
-                  child: Row(children: [
-                    // keep left/right seat order natural after rotation
-                    for (var i = topSeats.length - 1; i >= 0; i--)
-                      _turnButton(topSeats[i]),
-                  ]),
+                  child: Row(
+                    children: [
+                      // keep left/right seat order natural after rotation
+                      for (var i = topSeats.length - 1; i >= 0; i--)
+                        _turnButton(topSeats[i]),
+                    ],
+                  ),
                 ),
               ),
             Padding(
@@ -324,7 +362,9 @@ class _SnakeArenaGameState extends State<SnakeArenaGame> {
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(8, 0, 8, 10),
-              child: Row(children: [for (final i in bottomSeats) _turnButton(i)]),
+              child: Row(
+                children: [for (final i in bottomSeats) _turnButton(i)],
+              ),
             ),
           ],
         ),
@@ -367,7 +407,11 @@ class _SnakePainter extends CustomPainter {
     );
 
     Rect rect(Cell c) => Rect.fromLTWH(
-        ox + c.x * cell + 1, oy + c.y * cell + 1, cell - 2, cell - 2);
+      ox + c.x * cell + 1,
+      oy + c.y * cell + 1,
+      cell - 2,
+      cell - 2,
+    );
 
     final food = match.food;
     if (food != null) {

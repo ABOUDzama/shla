@@ -61,13 +61,13 @@ class _ChickenRunGameState extends State<ChickenRunGame> {
     super.dispose();
   }
 
-    void _juiceEnd() {
+  void _juiceEnd() {
     final w = _match.winner;
     if (w == null) return;
     (w >= _humans) ? ArcadeJuice.lose() : ArcadeJuice.win();
   }
 
-void _start(int humans, bool withBots) {
+  void _start(int humans, bool withBots) {
     ArcadeJuice.tap();
     _roundId = ResultsService.newRoundId();
     _ticker?.cancel();
@@ -106,62 +106,73 @@ void _start(int humans, bool withBots) {
   ChickenRunMatch get debugMatch => _match;
 
   TextStyle _t(double size, {Color? color, FontWeight w = FontWeight.w800}) =>
-      flatCairo(fontSize: size, fontWeight: w, color: color ?? FlatColors.ink)
-          .copyWith(fontFamilyFallback: _emojiFallback);
+      flatCairo(
+        fontSize: size,
+        fontWeight: w,
+        color: color ?? FlatColors.ink,
+      ).copyWith(fontFamilyFallback: _emojiFallback);
 
   Widget _bigChoice(String label, VoidCallback onTap) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 6),
-        child: SizedBox(
-          width: 220,
-          child: FilledButton(
-              onPressed: onTap, child: Text(label, style: _t(18, color: Colors.white))),
-        ),
-      );
+    padding: const EdgeInsets.symmetric(vertical: 6),
+    child: SizedBox(
+      width: 220,
+      child: FilledButton(
+        onPressed: onTap,
+        child: Text(label, style: _t(18, color: Colors.white)),
+      ),
+    ),
+  );
 
   Widget _buildPicker() => Center(
-        child: SingleChildScrollView(
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Text('كام لاعب؟', style: _t(26)),
-            const SizedBox(height: 20),
-            _bigChoice('لاعب واحد', () {
-              _humans = 1;
-              setState(() => _phase = _Phase.pickBots);
+    child: SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text('كام لاعب؟', style: _t(26)),
+          const SizedBox(height: 20),
+          _bigChoice('لاعب واحد', () {
+            _humans = 1;
+            setState(() => _phase = _Phase.pickBots);
+          }),
+          for (final n in [2, 3, 4])
+            _bigChoice('$n لاعبين', () {
+              _humans = n;
+              if (n == 4) {
+                _start(4, false);
+              } else {
+                setState(() => _phase = _Phase.pickBots);
+              }
             }),
-            for (final n in [2, 3, 4])
-              _bigChoice('$n لاعبين', () {
-                _humans = n;
-                if (n == 4) {
-                  _start(4, false);
-                } else {
-                  setState(() => _phase = _Phase.pickBots);
-                }
-              }),
-          ]),
-        ),
-      );
+        ],
+      ),
+    ),
+  );
 
   Widget _buildBots() => Center(
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Text('نضيف بوتات؟', style: _t(26)),
-          const SizedBox(height: 8),
-          Text(
-            _humans == 1
-                ? 'من غير بوتات هتتدرب لوحدك وتشوف هتفضل كام ثانية'
-                : 'البوتات بتكمّل لحد ٤ فراخ',
-            style: _t(14, w: FontWeight.w600),
-          ),
-          const SizedBox(height: 20),
-          _bigChoice('اه 🤖', () => _start(_humans, true)),
-          _bigChoice('لا', () => _start(_humans, false)),
-        ]),
-      );
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text('نضيف بوتات؟', style: _t(26)),
+        const SizedBox(height: 8),
+        Text(
+          _humans == 1
+              ? 'من غير بوتات هتتدرب لوحدك وتشوف هتفضل كام ثانية'
+              : 'البوتات بتكمّل لحد ٤ فراخ',
+          style: _t(14, w: FontWeight.w600),
+        ),
+        const SizedBox(height: 20),
+        _bigChoice('اه 🤖', () => _start(_humans, true)),
+        _bigChoice('لا', () => _start(_humans, false)),
+      ],
+    ),
+  );
 
   Alignment _corner(int seat) => const [
-        Alignment.bottomLeft,
-        Alignment.topRight,
-        Alignment.bottomRight,
-        Alignment.topLeft,
-      ][seat];
+    Alignment.bottomLeft,
+    Alignment.topRight,
+    Alignment.bottomRight,
+    Alignment.topLeft,
+  ][seat];
 
   Widget _pad(int seat) {
     final alive = _match.alive[seat];
@@ -188,24 +199,46 @@ void _start(int humans, bool withBots) {
     Widget head;
     if (_practice) {
       head = Text(
-          'وقعت بعد ${_match.survived[0].toStringAsFixed(1)} ثانية 👏',
-          textAlign: TextAlign.center,
-          style: _t(20));
+        'وقعت بعد ${_match.survived[0].toStringAsFixed(1)} ثانية 👏',
+        textAlign: TextAlign.center,
+        style: _t(20),
+      );
     } else if (w == null) {
       head = Text('تعادل! وقعوا مع بعض 😅', style: _t(22));
     } else if (w >= _humans) {
-      head = BotsWinLabel(gameTitle: 'جري الفراخ', style: _t(22), roundId: _roundId, players: [for (var i = 0; i < _match.seats; i++) if (!_match.botSeats.contains(i)) PlayerNames.name(i)]);
+      head = BotsWinLabel(
+        gameTitle: 'جري الفراخ',
+        style: _t(22),
+        roundId: _roundId,
+        players: [
+          for (var i = 0; i < _match.seats; i++)
+            if (!_match.botSeats.contains(i)) PlayerNames.name(i),
+        ],
+      );
     } else {
-      head = VictoryFriends(gameTitle: 'جري الفراخ', winnerName: '${PlayerNames.name(w)}', winnerSeats: [w], playerCount: _match.seats, roundId: _roundId, players: [for (var i = 0; i < _match.seats; i++) if (!_match.botSeats.contains(i)) PlayerNames.name(i)]);
+      head = VictoryFriends(
+        gameTitle: 'جري الفراخ',
+        winnerName: '${PlayerNames.name(w)}',
+        winnerSeats: [w],
+        playerCount: _match.seats,
+        roundId: _roundId,
+        players: [
+          for (var i = 0; i < _match.seats; i++)
+            if (!_match.botSeats.contains(i)) PlayerNames.name(i),
+        ],
+      );
     }
-    return Column(mainAxisSize: MainAxisSize.min, children: [
-      head,
-      const SizedBox(height: 16),
-      FilledButton(
-        onPressed: () => setState(() => _phase = _Phase.pickPlayers),
-        child: Text('العبوا تاني', style: _t(18, color: Colors.white)),
-      ),
-    ]);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        head,
+        const SizedBox(height: 16),
+        FilledButton(
+          onPressed: () => setState(() => _phase = _Phase.pickPlayers),
+          child: Text('العبوا تاني', style: _t(18, color: Colors.white)),
+        ),
+      ],
+    );
   }
 
   @override
@@ -215,14 +248,14 @@ void _start(int humans, bool withBots) {
         title: 'جري الفراخ',
         backgroundColor: FlatColors.bg,
         body: GameIntroWidget(
-        title: 'جري الفراخ',
-            playersLabel: '١-٤ لاعبين',
-            showBotsChip: true,
-        description:
-            'كل واحد فرخته بتجري على أرضية فيها حفر. دوس على زرارك في ركنك عشان تقلب الجاذبية وتنط للأرضية التانية قبل الحفرة. متقدرش تنط وانت في الهوا. آخر فرخة واقفة تكسب',
-        icon: '🐓',
-        onStart: () => setState(() => _showIntro = false),
-      ),
+          title: 'جري الفراخ',
+          playersLabel: '١-٤ لاعبين',
+          showBotsChip: true,
+          description:
+              'كل واحد فرخته بتجري على أرضية فيها حفر. دوس على زرارك في ركنك عشان تقلب الجاذبية وتنط للأرضية التانية قبل الحفرة. متقدرش تنط وانت في الهوا. آخر فرخة واقفة تكسب',
+          icon: '🐓',
+          onStart: () => setState(() => _showIntro = false),
+        ),
       );
     }
     return OfflineGameScaffold(
@@ -234,8 +267,9 @@ void _start(int humans, bool withBots) {
           _Phase.pickBots => _buildBots(),
           _Phase.over => Center(child: _buildOver()),
           _Phase.playing => Padding(
-              padding: const EdgeInsets.all(6),
-              child: Stack(children: [
+            padding: const EdgeInsets.all(6),
+            child: Stack(
+              children: [
                 Positioned.fill(
                   child: Listener(
                     behavior: HitTestBehavior.opaque,
@@ -258,8 +292,9 @@ void _start(int humans, bool withBots) {
                       child: _pad(s),
                     ),
                   ),
-              ]),
+              ],
             ),
+          ),
         },
       ),
     );
@@ -274,7 +309,10 @@ class _RunPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final rows = [for (final s in rowOrder) if (s < m.seats) s];
+    final rows = [
+      for (final s in rowOrder)
+        if (s < m.seats) s,
+    ];
     final gap = 6.0;
     final rh = (size.height - gap * (rows.length - 1)) / rows.length;
     for (var r = 0; r < rows.length; r++) {
@@ -302,7 +340,10 @@ class _RunPainter extends CustomPainter {
       final x1 = rect.left + (h.end - m.scroll) * w;
       if (x1 < rect.left || x0 > rect.right) continue;
       final y = h.surface == 0 ? floorY : ceilY;
-      canvas.drawRect(Rect.fromLTRB(x0, y, x1, y + thick), Paint()..color = FlatColors.bg);
+      canvas.drawRect(
+        Rect.fromLTRB(x0, y, x1, y + thick),
+        Paint()..color = FlatColors.bg,
+      );
     }
     // chicken
     final cx = rect.left + ChickenRunMatch.chickenX * w;
@@ -326,11 +367,21 @@ class _RunPainter extends CustomPainter {
         text: alive
             ? '${PlayerNames.name(seat)}'
             : '${PlayerNames.name(seat)} وقع بعد ${m.survived[seat].toStringAsFixed(1)} ث',
-        style: flatCairo(fontSize: 12, fontWeight: FontWeight.w800, color: FlatColors.ink),
+        style: flatCairo(
+          fontSize: 12,
+          fontWeight: FontWeight.w800,
+          color: FlatColors.ink,
+        ),
       ),
       textDirection: TextDirection.rtl,
     )..layout();
-    label.paint(canvas, Offset(rect.left + (w - label.width) / 2, rect.center.dy - label.height / 2));
+    label.paint(
+      canvas,
+      Offset(
+        rect.left + (w - label.width) / 2,
+        rect.center.dy - label.height / 2,
+      ),
+    );
     canvas.restore();
     canvas.drawRRect(
       rr,
@@ -355,11 +406,25 @@ class _RunPainter extends CustomPainter {
     c.drawCircle(Offset(-r * 0.95, -r * 0.1), r * 0.4, Paint()..color = tint);
     c.drawCircle(Offset(-r * 0.95, -r * 0.1), r * 0.4, ink);
     // body
-    c.drawOval(Rect.fromCenter(center: Offset.zero, width: r * 2.1, height: r * 1.8), Paint()..color = Colors.white);
-    c.drawOval(Rect.fromCenter(center: Offset.zero, width: r * 2.1, height: r * 1.8), ink);
+    c.drawOval(
+      Rect.fromCenter(center: Offset.zero, width: r * 2.1, height: r * 1.8),
+      Paint()..color = Colors.white,
+    );
+    c.drawOval(
+      Rect.fromCenter(center: Offset.zero, width: r * 2.1, height: r * 1.8),
+      ink,
+    );
     // comb
-    c.drawCircle(Offset(r * 0.55, -r * 0.95), r * 0.28, Paint()..color = const Color(0xFFE5483B));
-    c.drawCircle(Offset(r * 0.3, -r * 0.9), r * 0.22, Paint()..color = const Color(0xFFE5483B));
+    c.drawCircle(
+      Offset(r * 0.55, -r * 0.95),
+      r * 0.28,
+      Paint()..color = const Color(0xFFE5483B),
+    );
+    c.drawCircle(
+      Offset(r * 0.3, -r * 0.9),
+      r * 0.22,
+      Paint()..color = const Color(0xFFE5483B),
+    );
     // beak
     final beak = Path()
       ..moveTo(r * 1.0, -r * 0.2)
@@ -368,7 +433,11 @@ class _RunPainter extends CustomPainter {
       ..close();
     c.drawPath(beak, Paint()..color = const Color(0xFFFFB02E));
     // eye
-    c.drawCircle(Offset(r * 0.55, -r * 0.3), r * 0.12, Paint()..color = FlatColors.ink);
+    c.drawCircle(
+      Offset(r * 0.55, -r * 0.3),
+      r * 0.12,
+      Paint()..color = FlatColors.ink,
+    );
     c.restore();
     // keep `up` referenced for readers: dir handled via scale.
     assert(up.abs() == 1);
@@ -398,8 +467,16 @@ class _FlipSymbol extends CustomPainter {
       canvas.drawLine(Offset(x, top), Offset(x, bot), p);
       final tip = sgn < 0 ? top : bot;
       final d = sgn < 0 ? 1.0 : -1.0;
-      canvas.drawLine(Offset(x, tip), Offset(x - a * 0.6, tip + d * a * 0.7), p);
-      canvas.drawLine(Offset(x, tip), Offset(x + a * 0.6, tip + d * a * 0.7), p);
+      canvas.drawLine(
+        Offset(x, tip),
+        Offset(x - a * 0.6, tip + d * a * 0.7),
+        p,
+      );
+      canvas.drawLine(
+        Offset(x, tip),
+        Offset(x + a * 0.6, tip + d * a * 0.7),
+        p,
+      );
     }
   }
 

@@ -138,8 +138,8 @@ class _UnoGameState extends State<UnoGame> {
               onStart: () => setState(() => _showIntro = false),
             )
           : _game.isOver
-              ? _over()
-              : _board(),
+          ? _over()
+          : _board(),
     );
   }
 
@@ -151,7 +151,9 @@ class _UnoGameState extends State<UnoGame> {
         color: active ? FlatColors.tileWhite : Colors.transparent,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
-            color: active ? FlatColors.ink : FlatColors.border, width: 2),
+          color: active ? FlatColors.ink : FlatColors.border,
+          width: 2,
+        ),
       ),
       child: Text(
         '${_players[player - 1]} · ${_game.handOf(player).length}',
@@ -160,7 +162,13 @@ class _UnoGameState extends State<UnoGame> {
     );
   }
 
-  Widget _card(UnoCard card, {double width = 60, double height = 84, bool playable = false, VoidCallback? onTap}) {
+  Widget _card(
+    UnoCard card, {
+    double width = 60,
+    double height = 84,
+    bool playable = false,
+    VoidCallback? onTap,
+  }) {
     final color = _colors[card.color] ?? FlatColors.ink;
     return GestureDetector(
       onTap: onTap,
@@ -172,11 +180,19 @@ class _UnoGameState extends State<UnoGame> {
           color: color,
           borderRadius: BorderRadius.circular(10),
           border: Border.all(
-            color: playable ? Colors.white : Colors.black.withValues(alpha: 0.2),
+            color: playable
+                ? Colors.white
+                : Colors.black.withValues(alpha: 0.2),
             width: playable ? 3 : 1.5,
           ),
           boxShadow: playable
-              ? [const BoxShadow(color: Color(0x33000000), blurRadius: 6, offset: Offset(0, 3))]
+              ? [
+                  const BoxShadow(
+                    color: Color(0x33000000),
+                    blurRadius: 6,
+                    offset: Offset(0, 3),
+                  ),
+                ]
               : null,
         ),
         child: Stack(
@@ -189,21 +205,26 @@ class _UnoGameState extends State<UnoGame> {
                   borderRadius: BorderRadius.circular(6),
                 ),
                 child: Text(
-                    card.label,
-                    textDirection: TextDirection.ltr,
-                    style: _t(card.kind == UnoKind.skip || card.kind == UnoKind.reverse
+                  card.label,
+                  textDirection: TextDirection.ltr,
+                  style: _t(
+                    card.kind == UnoKind.skip || card.kind == UnoKind.reverse
                         ? height * 0.17
                         : height * 0.32,
-                        w: FontWeight.w900,
-                        color: Colors.white)),
+                    w: FontWeight.w900,
+                    color: Colors.white,
+                  ),
+                ),
               ),
             ),
             if (card.kind == UnoKind.draw2 || card.kind == UnoKind.wildDraw4)
               Positioned(
                 right: 4,
                 top: 2,
-                child: Text(card.label,
-                    style: _t(10, w: FontWeight.w900, color: Colors.white)),
+                child: Text(
+                  card.label,
+                  style: _t(10, w: FontWeight.w900, color: Colors.white),
+                ),
               ),
           ],
         ),
@@ -219,14 +240,13 @@ class _UnoGameState extends State<UnoGame> {
         const SizedBox(height: 4),
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            _chip(1),
-            const SizedBox(width: 8),
-            _chip(2),
-          ],
+          children: [_chip(1), const SizedBox(width: 8), _chip(2)],
         ),
         const SizedBox(height: 4),
-        Text('دور ${_players[_game.turn - 1]}', style: _t(15, w: FontWeight.w900)),
+        Text(
+          'دور ${_players[_game.turn - 1]}',
+          style: _t(15, w: FontWeight.w900),
+        ),
         const SizedBox(height: 6),
         // The table fills the room between the header and the hand, the same
         // warm surface the board games use, with the opponent's hand and the
@@ -235,68 +255,83 @@ class _UnoGameState extends State<UnoGame> {
           child: GameTableSurface(
             margin: const EdgeInsets.fromLTRB(14, 4, 14, 10),
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-            child: LayoutBuilder(builder: (context, c) {
-              final cardW = (c.maxWidth * 0.29).clamp(70.0, 130.0);
-              final cardH = cardW * 1.42;
-              return Center(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    _opponentHand(),
-                    const SizedBox(height: 24),
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Column(
-                          children: [
-                            _card(_game.top, width: cardW, height: cardH),
-                            const SizedBox(height: 6),
-                            Text('على الأرض',
-                                style: _t(12,
-                                    color:
-                                        FlatColors.ink.withValues(alpha: 0.6))),
-                          ],
-                        ),
-                        const SizedBox(width: 28),
-                        Column(
-                          children: [
-                            GestureDetector(
-                              onTap: _draw,
-                              child: Container(
-                                width: cardW,
-                                height: cardH,
-                                decoration: BoxDecoration(
-                                  color: FlatColors.ink,
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                                child: Center(
-                                  child: Text('اسحب\n${_game.cardsLeft}',
-                                      textAlign: TextAlign.center,
-                                      style: _t(16,
-                                          w: FontWeight.w900,
-                                          color: Colors.white)),
+            child: LayoutBuilder(
+              builder: (context, c) {
+                final cardW = (c.maxWidth * 0.29).clamp(70.0, 130.0);
+                final cardH = cardW * 1.42;
+                return Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      _opponentHand(),
+                      const SizedBox(height: 24),
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Column(
+                            children: [
+                              _card(_game.top, width: cardW, height: cardH),
+                              const SizedBox(height: 6),
+                              Text(
+                                'على الأرض',
+                                style: _t(
+                                  12,
+                                  color: FlatColors.ink.withValues(alpha: 0.6),
                                 ),
                               ),
-                            ),
-                            const SizedBox(height: 6),
-                            Text('المخزن',
-                                style: _t(12,
-                                    color:
-                                        FlatColors.ink.withValues(alpha: 0.6))),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              );
-            }),
+                            ],
+                          ),
+                          const SizedBox(width: 28),
+                          Column(
+                            children: [
+                              GestureDetector(
+                                onTap: _draw,
+                                child: Container(
+                                  width: cardW,
+                                  height: cardH,
+                                  decoration: BoxDecoration(
+                                    color: FlatColors.ink,
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                  child: Center(
+                                    child: Text(
+                                      'اسحب\n${_game.cardsLeft}',
+                                      textAlign: TextAlign.center,
+                                      style: _t(
+                                        16,
+                                        w: FontWeight.w900,
+                                        color: Colors.white,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: 6),
+                              Text(
+                                'المخزن',
+                                style: _t(
+                                  12,
+                                  color: FlatColors.ink.withValues(alpha: 0.6),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                );
+              },
+            ),
           ),
         ),
         if (_msg.isNotEmpty) ...[
           const SizedBox(height: 6),
-          Text(_msg, style: _t(13, w: FontWeight.w900, color: FlatColors.mintDark)),
+          Text(
+            _msg,
+            style: _t(13, w: FontWeight.w900, color: FlatColors.mintDark),
+          ),
         ],
         if (_pendingWild != null) _colorChooser(),
         if (hand.length == 1 && !_announced)
@@ -304,8 +339,13 @@ class _UnoGameState extends State<UnoGame> {
             padding: const EdgeInsets.only(bottom: 6),
             child: TextButton(
               onPressed: _announce,
-              style: TextButton.styleFrom(backgroundColor: const Color(0xFFE5484D)),
-              child: Text('أونو!', style: _t(15, w: FontWeight.w900, color: Colors.white)),
+              style: TextButton.styleFrom(
+                backgroundColor: const Color(0xFFE5484D),
+              ),
+              child: Text(
+                'أونو!',
+                style: _t(15, w: FontWeight.w900, color: Colors.white),
+              ),
             ),
           ),
         if (!canPlayAny)
@@ -314,8 +354,10 @@ class _UnoGameState extends State<UnoGame> {
             child: TextButton(
               onPressed: _pass,
               style: TextButton.styleFrom(backgroundColor: FlatColors.ink),
-              child: Text('مفيش كارت ينفع، عدّي الدور',
-                  style: _t(13, color: Colors.white)),
+              child: Text(
+                'مفيش كارت ينفع، عدّي الدور',
+                style: _t(13, color: Colors.white),
+              ),
             ),
           ),
         SizedBox(
@@ -326,9 +368,11 @@ class _UnoGameState extends State<UnoGame> {
             child: Row(
               children: [
                 for (final card in hand)
-                  _card(card,
-                      playable: _game.canPlay(card),
-                      onTap: () => _tapCard(card)),
+                  _card(
+                    card,
+                    playable: _game.canPlay(card),
+                    onTap: () => _tapCard(card),
+                  ),
               ],
             ),
           ),
@@ -366,8 +410,10 @@ class _UnoGameState extends State<UnoGame> {
           ],
         ),
         const SizedBox(height: 2),
-        Text('إيد ${_players[other - 1]} · $count',
-            style: _t(11, color: FlatColors.ink.withValues(alpha: 0.6))),
+        Text(
+          'إيد ${_players[other - 1]} · $count',
+          style: _t(11, color: FlatColors.ink.withValues(alpha: 0.6)),
+        ),
       ],
     );
   }
@@ -439,7 +485,10 @@ class _UnoGameState extends State<UnoGame> {
               width: 240,
               child: FilledButton(
                 onPressed: _restart,
-                child: Text('العبوا تاني 🔁', style: _t(16, color: Colors.white)),
+                child: Text(
+                  'العبوا تاني 🔁',
+                  style: _t(16, color: Colors.white),
+                ),
               ),
             ),
           ],

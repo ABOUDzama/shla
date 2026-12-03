@@ -71,30 +71,43 @@ class _GlobalPlayerSelectionScreenState
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: FlatColors.ink.withValues(alpha: 0.5), width: 2),
-      ),
-      child: Row(children: [
-        Container(
-          width: 46,
-          height: 46,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            border: Border.all(color: FlatColors.ink.withValues(alpha: 0.5), width: 2),
-            image: provider == null
-                ? null
-                : DecorationImage(image: provider, fit: BoxFit.cover),
-          ),
+        border: Border.all(
+          color: FlatColors.ink.withValues(alpha: 0.5),
+          width: 2,
         ),
-        const SizedBox(width: 14),
-        Expanded(
-          child: Text('$me (أنت)',
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 46,
+            height: 46,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              border: Border.all(
+                color: FlatColors.ink.withValues(alpha: 0.5),
+                width: 2,
+              ),
+              image: provider == null
+                  ? null
+                  : DecorationImage(image: provider, fit: BoxFit.cover),
+            ),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Text(
+              '$me (أنت)',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: GoogleFonts.cairo(
-                  fontSize: 17, color: FlatColors.ink, fontWeight: FontWeight.bold)),
-        ),
-        const Icon(Icons.check_circle, color: FlatColors.mintDark, size: 24),
-      ]),
+                fontSize: 17,
+                color: FlatColors.ink,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ),
+          const Icon(Icons.check_circle, color: FlatColors.mintDark, size: 24),
+        ],
+      ),
     );
   }
 
@@ -109,7 +122,8 @@ class _GlobalPlayerSelectionScreenState
   void _addPlayer() {
     final name = _playerCtrl.text.trim();
     if (name.isNotEmpty) {
-      bool exists = name == SettingsService.userName ||
+      bool exists =
+          name == SettingsService.userName ||
           _allSavedPlayers.any((p) => p['name'] == name);
       if (!exists) {
         setState(() {
@@ -121,9 +135,9 @@ class _GlobalPlayerSelectionScreenState
         SettingsService.savePlayersProfiles(_allSavedPlayers);
         _playerCtrl.clear();
       } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('هذا الاسم موجود بالفعل')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('هذا الاسم موجود بالفعل')));
       }
     }
   }
@@ -230,12 +244,14 @@ class _GlobalPlayerSelectionScreenState
                       child: Text(
                         widget.gameTitle,
                         textAlign: TextAlign.center,
-                        style: GoogleFonts.cairo(
-                          fontSize: 20,
-                          fontWeight: FontWeight.w900,
-                          color: FlatColors.ink,
-                        ).copyWith(
-                            fontFamilyFallback: const ['Noto Color Emoji']),
+                        style:
+                            GoogleFonts.cairo(
+                              fontSize: 20,
+                              fontWeight: FontWeight.w900,
+                              color: FlatColors.ink,
+                            ).copyWith(
+                              fontFamilyFallback: const ['Noto Color Emoji'],
+                            ),
                       ),
                     ),
                     const SizedBox(width: 42),
@@ -262,10 +278,14 @@ class _GlobalPlayerSelectionScreenState
                             height: 62,
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              border:
-                                  Border.all(color: FlatColors.ink, width: 2.5),
+                              border: Border.all(
+                                color: FlatColors.ink,
+                                width: 2.5,
+                              ),
                               image: DecorationImage(
-                                  image: AssetImage(f), fit: BoxFit.cover),
+                                image: AssetImage(f),
+                                fit: BoxFit.cover,
+                              ),
                             ),
                           ),
                         ),
@@ -286,7 +306,9 @@ class _GlobalPlayerSelectionScreenState
                 Center(
                   child: Container(
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 14, vertical: 5),
+                      horizontal: 14,
+                      vertical: 5,
+                    ),
                     decoration: FlatDecor.tag(),
                     child: Text(
                       'العدد المسموح: ${widget.minPlayers} - ${widget.maxPlayers ?? "مفتوح"}',
@@ -319,16 +341,22 @@ class _GlobalPlayerSelectionScreenState
                               width: 2,
                             ),
                           ),
-                          child: AvatarService.providerFor(
-                                      _tempAvatarBase64) !=
+                          child:
+                              AvatarService.providerFor(_tempAvatarBase64) !=
                                   null
                               ? ClipOval(
                                   child: Image(
-                                      image: AvatarService.providerFor(
-                                          _tempAvatarBase64)!,
-                                      fit: BoxFit.cover))
-                              : const Icon(Icons.camera_alt_outlined,
-                                  color: FlatColors.ink, size: 22),
+                                    image: AvatarService.providerFor(
+                                      _tempAvatarBase64,
+                                    )!,
+                                    fit: BoxFit.cover,
+                                  ),
+                                )
+                              : const Icon(
+                                  Icons.camera_alt_outlined,
+                                  color: FlatColors.ink,
+                                  size: 22,
+                                ),
                         ),
                       ),
                       const SizedBox(width: 14),
@@ -336,11 +364,14 @@ class _GlobalPlayerSelectionScreenState
                         child: TextField(
                           controller: _playerCtrl,
                           style: GoogleFonts.cairo(
-                              color: FlatColors.ink, fontSize: 16),
+                            color: FlatColors.ink,
+                            fontSize: 16,
+                          ),
                           decoration: InputDecoration(
                             hintText: 'اسم لاعب جديد',
-                            hintStyle:
-                                GoogleFonts.cairo(color: FlatColors.ink.withValues(alpha: 0.5)),
+                            hintStyle: GoogleFonts.cairo(
+                              color: FlatColors.ink.withValues(alpha: 0.5),
+                            ),
                             border: InputBorder.none,
                             isDense: true,
                           ),
@@ -360,8 +391,11 @@ class _GlobalPlayerSelectionScreenState
                               width: 2,
                             ),
                           ),
-                          child: const Icon(Icons.add_rounded,
-                              color: FlatColors.ink, size: 26),
+                          child: const Icon(
+                            Icons.add_rounded,
+                            color: FlatColors.ink,
+                            size: 26,
+                          ),
                         ),
                       ),
                     ],
@@ -380,105 +414,119 @@ class _GlobalPlayerSelectionScreenState
                         Padding(
                           padding: const EdgeInsets.only(top: 24),
                           child: Center(
-                          child: Text(
-                            'لا يوجد لاعبين مسجلين حالياً\nقم بإضافة أصدقائك للبدء',
-                            textAlign: TextAlign.center,
-                            style: GoogleFonts.cairo(
-                                fontSize: 15, color: FlatColors.ink.withValues(alpha: 0.5)),
-                          ).animate().fadeIn(),
-                        ))
+                            child: Text(
+                              'لا يوجد لاعبين مسجلين حالياً\nقم بإضافة أصدقائك للبدء',
+                              textAlign: TextAlign.center,
+                              style: GoogleFonts.cairo(
+                                fontSize: 15,
+                                color: FlatColors.ink.withValues(alpha: 0.5),
+                              ),
+                            ).animate().fadeIn(),
+                          ),
+                        )
                       else
                         ...List.generate(_allSavedPlayers.length, (index) {
-                            final player = _allSavedPlayers[index];
-                            final name = player['name'] ?? '';
-                            final avatar = player['avatar'];
-                            final isSelected =
-                                _selectedPlayerNames.contains(name);
-                            final accent = FunkyColors
-                                .accents[index % FunkyColors.accents.length];
+                          final player = _allSavedPlayers[index];
+                          final name = player['name'] ?? '';
+                          final avatar = player['avatar'];
+                          final isSelected = _selectedPlayerNames.contains(
+                            name,
+                          );
+                          final accent = FunkyColors
+                              .accents[index % FunkyColors.accents.length];
 
-                            return Container(
-                              margin: const EdgeInsets.only(bottom: 12),
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(18),
-                                border: Border.all(
-                                  color: isSelected
-                                      ? FlatColors.ink.withValues(alpha: 0.5)
-                                      : FlatColors.border,
-                                  width: 2,
+                          return Container(
+                                margin: const EdgeInsets.only(bottom: 12),
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  borderRadius: BorderRadius.circular(18),
+                                  border: Border.all(
+                                    color: isSelected
+                                        ? FlatColors.ink.withValues(alpha: 0.5)
+                                        : FlatColors.border,
+                                    width: 2,
+                                  ),
                                 ),
-                              ),
-                              child: Material(
-                                type: MaterialType.transparency,
-                                child: ListTile(
-                                  onTap: () => _toggleSelection(name),
-                                  contentPadding:
-                                      const EdgeInsets.symmetric(
-                                          horizontal: 14, vertical: 4),
-                                  leading: Container(
-                                    width: 46,
-                                    height: 46,
-                                    decoration: BoxDecoration(
-                                      shape: BoxShape.circle,
-                                      color: FlatColors.tilePastels[index % FlatColors.tilePastels.length],
-                                      border: Border.all(
-                                        color: FlatColors.ink.withValues(
-                                            alpha: isSelected ? 0.5 : 0.2),
-                                        width: 2,
-                                      ),
+                                child: Material(
+                                  type: MaterialType.transparency,
+                                  child: ListTile(
+                                    onTap: () => _toggleSelection(name),
+                                    contentPadding: const EdgeInsets.symmetric(
+                                      horizontal: 14,
+                                      vertical: 4,
                                     ),
-                                    child: AvatarService.providerFor(
-                                                avatar) !=
-                                            null
-                                        ? ClipOval(
-                                            child: Image(
+                                    leading: Container(
+                                      width: 46,
+                                      height: 46,
+                                      decoration: BoxDecoration(
+                                        shape: BoxShape.circle,
+                                        color:
+                                            FlatColors.tilePastels[index %
+                                                FlatColors.tilePastels.length],
+                                        border: Border.all(
+                                          color: FlatColors.ink.withValues(
+                                            alpha: isSelected ? 0.5 : 0.2,
+                                          ),
+                                          width: 2,
+                                        ),
+                                      ),
+                                      child:
+                                          AvatarService.providerFor(avatar) !=
+                                              null
+                                          ? ClipOval(
+                                              child: Image(
                                                 image:
                                                     AvatarService.providerFor(
-                                                        avatar)!,
-                                                fit: BoxFit.cover))
-                                        : Center(
-                                            child: Text(
-                                              name.isNotEmpty
-                                                  ? name[0]
-                                                  : '?',
-                                              style: GoogleFonts.cairo(
-                                                color: FlatColors.ink,
-                                                fontWeight: FontWeight.w900,
-                                                fontSize: 17,
+                                                      avatar,
+                                                    )!,
+                                                fit: BoxFit.cover,
+                                              ),
+                                            )
+                                          : Center(
+                                              child: Text(
+                                                name.isNotEmpty ? name[0] : '?',
+                                                style: GoogleFonts.cairo(
+                                                  color: FlatColors.ink,
+                                                  fontWeight: FontWeight.w900,
+                                                  fontSize: 17,
+                                                ),
                                               ),
                                             ),
+                                    ),
+                                    title: Text(
+                                      name,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: GoogleFonts.cairo(
+                                        fontSize: 17,
+                                        color: FlatColors.ink,
+                                        fontWeight: isSelected
+                                            ? FontWeight.bold
+                                            : FontWeight.normal,
+                                      ),
+                                    ),
+                                    trailing: isSelected
+                                        ? const Icon(
+                                            Icons.check_circle,
+                                            color: FlatColors.mintDark,
+                                            size: 24,
+                                          )
+                                        : IconButton(
+                                            icon: const Icon(
+                                              Icons.close,
+                                              color: FlatColors.ink,
+                                              size: 18,
+                                            ),
+                                            onPressed: () =>
+                                                _removePlayer(player),
                                           ),
                                   ),
-                                  title: Text(
-                                    name,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: GoogleFonts.cairo(
-                                      fontSize: 17,
-                                      color: FlatColors.ink,
-                                      fontWeight: isSelected
-                                          ? FontWeight.bold
-                                          : FontWeight.normal,
-                                    ),
-                                  ),
-                                  trailing: isSelected
-                                      ? const Icon(Icons.check_circle,
-                                          color: FlatColors.mintDark, size: 24)
-                                      : IconButton(
-                                          icon: const Icon(Icons.close,
-                                              color: FlatColors.ink,
-                                              size: 18),
-                                          onPressed: () =>
-                                              _removePlayer(player),
-                                        ),
                                 ),
-                              ),
-                            )
-                                .animate()
-                                .fadeIn(duration: 300.ms)
-                                .slideX(begin: 0.05, curve: Curves.easeOut);
-                          }),
+                              )
+                              .animate()
+                              .fadeIn(duration: 300.ms)
+                              .slideX(begin: 0.05, curve: Curves.easeOut);
+                        }),
                     ],
                   ),
                 ),

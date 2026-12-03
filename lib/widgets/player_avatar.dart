@@ -42,7 +42,9 @@ class PlayerAvatar extends StatelessWidget {
 
   List<Color> _colors() {
     final key = (playerId ?? name).trim();
-    final idx = key.isEmpty ? 0 : key.codeUnits.fold<int>(0, (a, b) => a + b) % _palettes.length;
+    final idx = key.isEmpty
+        ? 0
+        : key.codeUnits.fold<int>(0, (a, b) => a + b) % _palettes.length;
     return _palettes[idx];
   }
 

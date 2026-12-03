@@ -38,16 +38,26 @@ class GameIntroWidget extends StatelessWidget {
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: FlatColors.border, width: 2),
       ),
-      child: Row(mainAxisSize: MainAxisSize.min, children: [
-        Text(emoji,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            emoji,
             style: const TextStyle(
-                fontSize: 13, fontFamilyFallback: ['Noto Color Emoji'])),
-        const SizedBox(width: 6),
-        Text(label,
+              fontSize: 13,
+              fontFamilyFallback: ['Noto Color Emoji'],
+            ),
+          ),
+          const SizedBox(width: 6),
+          Text(
+            label,
             textDirection: TextDirection.rtl,
-            style: FlatDecor.body(size: 13)
-                .copyWith(fontWeight: FontWeight.w800)),
-      ]),
+            style: FlatDecor.body(
+              size: 13,
+            ).copyWith(fontWeight: FontWeight.w800),
+          ),
+        ],
+      ),
     );
   }
 
@@ -75,10 +85,12 @@ class GameIntroWidget extends StatelessWidget {
               ),
             ).animate().scale(duration: 500.ms, curve: Curves.elasticOut),
             const SizedBox(height: 16),
-            Text(title,
-                textAlign: TextAlign.center,
-                textDirection: TextDirection.rtl,
-                style: FlatDecor.title(size: 28)).animate().fadeIn(delay: 150.ms),
+            Text(
+              title,
+              textAlign: TextAlign.center,
+              textDirection: TextDirection.rtl,
+              style: FlatDecor.title(size: 28),
+            ).animate().fadeIn(delay: 150.ms),
             const SizedBox(height: 12),
             Wrap(
               alignment: WrapAlignment.center,
@@ -98,16 +110,22 @@ class GameIntroWidget extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 12, vertical: 4),
-                      decoration: FlatDecor.tag(),
-                      child: Text('إزاي تلعب؟',
+                  Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 4,
+                        ),
+                        decoration: FlatDecor.tag(),
+                        child: Text(
+                          'إزاي تلعب؟',
                           style: FlatDecor.title(size: 13),
-                          textDirection: TextDirection.rtl),
-                    ),
-                  ]),
+                          textDirection: TextDirection.rtl,
+                        ),
+                      ),
+                    ],
+                  ),
                   const SizedBox(height: 10),
                   Text(
                     description,
@@ -127,17 +145,18 @@ class GameIntroWidget extends StatelessWidget {
                 onTap: onStart,
                 child: Container(
                   padding: const EdgeInsets.symmetric(vertical: 16),
-                  decoration:
-                      FlatDecor.button(FlatColors.ink, radius: 18),
+                  decoration: FlatDecor.button(FlatColors.ink, radius: 18),
                   child: Center(
                     child: Text(
                       'ابدأ اللعبة 🚀',
                       textDirection: TextDirection.rtl,
-                      style: FlatDecor.title(
-                              size: 19,
-                              color: FlatDecor.textOn(FlatColors.ink))
-                          .copyWith(
-                              fontFamilyFallback: const ['Noto Color Emoji']),
+                      style:
+                          FlatDecor.title(
+                            size: 19,
+                            color: FlatDecor.textOn(FlatColors.ink),
+                          ).copyWith(
+                            fontFamilyFallback: const ['Noto Color Emoji'],
+                          ),
                     ),
                   ),
                 ),

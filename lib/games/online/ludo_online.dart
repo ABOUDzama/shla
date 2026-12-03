@@ -64,13 +64,13 @@ class _LudoOnlineState extends State<LudoOnline> {
   }
 
   Map<String, dynamic> _ownMove(Map<String, dynamic> moveData) => {
-        for (final e in moveData.entries)
-          e.key: e.value is Map
-              ? Map<String, dynamic>.from(e.value as Map)
-              : e.value is List
-                  ? List<dynamic>.from(e.value as List)
-                  : e.value,
-      };
+    for (final e in moveData.entries)
+      e.key: e.value is Map
+          ? Map<String, dynamic>.from(e.value as Map)
+          : e.value is List
+          ? List<dynamic>.from(e.value as List)
+          : e.value,
+  };
 
   String? _hostSocketId() {
     for (final p in widget.roomPlayers ?? const []) {
@@ -100,18 +100,21 @@ class _LudoOnlineState extends State<LudoOnline> {
 
     switch (move['type']) {
       case 'state':
-        _names = (move['names'] as List?)?.map((e) => e.toString()).toList() ??
+        _names =
+            (move['names'] as List?)?.map((e) => e.toString()).toList() ??
             const [];
-        _tokens = (move['tokens'] as List?)
-                ?.map((p) => (p as List).map((t) => (t as num).toInt()).toList())
+        _tokens =
+            (move['tokens'] as List?)
+                ?.map(
+                  (p) => (p as List).map((t) => (t as num).toInt()).toList(),
+                )
                 .toList() ??
             const [];
         _current = (move['current'] as num?)?.toInt() ?? 0;
         _dice = (move['dice'] as num?)?.toInt();
         _winner = (move['winner'] as num?)?.toInt() ?? -1;
-        _legal = (move['legal'] as List?)
-                ?.map((e) => (e as num).toInt())
-                .toList() ??
+        _legal =
+            (move['legal'] as List?)?.map((e) => (e as num).toInt()).toList() ??
             const [];
         _note = move['note']?.toString() ?? '';
         _seat = _names.indexOf(widget.playerName ?? '');
@@ -165,9 +168,7 @@ class _LudoOnlineState extends State<LudoOnline> {
     _emit({
       'type': 'state',
       'names': List<String>.from(_names),
-      'tokens': [
-        for (final p in g.tokens) List<int>.from(p)
-      ],
+      'tokens': [for (final p in g.tokens) List<int>.from(p)],
       'current': g.currentPlayer,
       'dice': g.dice,
       'winner': g.winner ?? -1,
@@ -190,8 +191,7 @@ class _LudoOnlineState extends State<LudoOnline> {
     if (g == null || g.isOver) return;
     final ok = g.moveToken(token);
     if (!ok) return;
-    _hostPublish(
-        note: g.isOver ? '${_names[g.winner!]} كسب! 🏆' : '');
+    _hostPublish(note: g.isOver ? '${_names[g.winner!]} كسب! 🏆' : '');
   }
 
   // ---- Player ----
@@ -307,22 +307,26 @@ class _LudoOnlineState extends State<LudoOnline> {
         const SizedBox(height: 8),
         Expanded(
           child: Center(
-            child: LayoutBuilder(builder: (context, c) {
-              final side =
-                  c.maxWidth < c.maxHeight ? c.maxWidth : c.maxHeight;
-              return SizedBox(
-                width: side,
-                height: side,
-                child: LudoBoard(
-                  tokens: _tokens,
-                  playerCount: _names.isEmpty ? 2 : _names.length,
-                  currentPlayer: _current,
-                  seatLabel: (seat) => seat < _names.length ? _names[seat] : '',
-                  legal: _myTurn ? _legal : const <int>[],
-                  onTokenTap: _myTurn ? _move : null,
-                ),
-              );
-            }),
+            child: LayoutBuilder(
+              builder: (context, c) {
+                final side = c.maxWidth < c.maxHeight
+                    ? c.maxWidth
+                    : c.maxHeight;
+                return SizedBox(
+                  width: side,
+                  height: side,
+                  child: LudoBoard(
+                    tokens: _tokens,
+                    playerCount: _names.isEmpty ? 2 : _names.length,
+                    currentPlayer: _current,
+                    seatLabel: (seat) =>
+                        seat < _names.length ? _names[seat] : '',
+                    legal: _myTurn ? _legal : const <int>[],
+                    onTokenTap: _myTurn ? _move : null,
+                  ),
+                );
+              },
+            ),
           ),
         ),
         const SizedBox(height: 8),
@@ -377,9 +381,7 @@ class _LudoOnlineState extends State<LudoOnline> {
   }
 
   Widget _buildOver() {
-    final name = _winner >= 0 && _winner < _names.length
-        ? _names[_winner]
-        : '';
+    final name = _winner >= 0 && _winner < _names.length ? _names[_winner] : '';
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [

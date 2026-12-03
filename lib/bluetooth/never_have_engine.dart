@@ -19,9 +19,11 @@ class NeverHaveEngine implements LinkEngine {
   int get maxTurns => names.length * 3;
   int get reader => names.isEmpty ? 0 : turn % names.length;
   @override
-  bool get over => names.isNotEmpty && (turn >= maxTurns || turn >= order.length);
+  bool get over =>
+      names.isNotEmpty && (turn >= maxTurns || turn >= order.length);
 
-  String get statement => NeverHaveIGame.statements[order[turn] % NeverHaveIGame.statements.length];
+  String get statement =>
+      NeverHaveIGame.statements[order[turn] % NeverHaveIGame.statements.length];
 
   @override
   void begin(Random rng, List<String> n, {List<int>? poolOrder}) {
@@ -59,7 +61,10 @@ class NeverHaveEngine implements LinkEngine {
   List<int> get winners {
     if (confessions.isEmpty) return [];
     final best = confessions.reduce(max);
-    return [for (var i = 0; i < confessions.length; i++) if (confessions[i] == best) i];
+    return [
+      for (var i = 0; i < confessions.length; i++)
+        if (confessions[i] == best) i,
+    ];
   }
 
   @override

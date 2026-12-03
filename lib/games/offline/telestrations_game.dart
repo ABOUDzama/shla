@@ -97,7 +97,9 @@ class _TelestrationsGameState extends State<TelestrationsGame> {
 
   void _startChain(int playerCount) {
     setState(() {
-      _players = widget.debugPlayers ?? List.generate(playerCount, (i) => PlayerNames.name(i));
+      _players =
+          widget.debugPlayers ??
+          List.generate(playerCount, (i) => PlayerNames.name(i));
       if (_players.length > playerCount) {
         _players = _players.sublist(0, playerCount);
       }
@@ -130,11 +132,13 @@ class _TelestrationsGameState extends State<TelestrationsGame> {
 
   void _finishDraw() {
     setState(() {
-      _chain.add(_ChainEntry(
-        drawing: true,
-        player: _step,
-        strokes: List<_Stroke>.from(_strokes),
-      ));
+      _chain.add(
+        _ChainEntry(
+          drawing: true,
+          player: _step,
+          strokes: List<_Stroke>.from(_strokes),
+        ),
+      );
       AudioService.playClick();
     });
     _afterEntry();
@@ -212,8 +216,10 @@ class _TelestrationsGameState extends State<TelestrationsGame> {
           children: [
             Text('كام واحد بيلعب؟', style: _t(20, w: FontWeight.w900)),
             const SizedBox(height: 6),
-            Text('من ٣ لـ ٤، وكل واحد بيلعب دوره لوحده',
-                style: _t(13, color: FlatColors.ink.withValues(alpha: 0.6))),
+            Text(
+              'من ٣ لـ ٤، وكل واحد بيلعب دوره لوحده',
+              style: _t(13, color: FlatColors.ink.withValues(alpha: 0.6)),
+            ),
             const SizedBox(height: 20),
             for (final count in [3, 4])
               Padding(
@@ -222,7 +228,10 @@ class _TelestrationsGameState extends State<TelestrationsGame> {
                   width: 220,
                   child: FilledButton(
                     onPressed: () => _startChain(count),
-                    child: Text('$count لاعبين', style: _t(16, color: Colors.white)),
+                    child: Text(
+                      '$count لاعبين',
+                      style: _t(16, color: Colors.white),
+                    ),
                   ),
                 ),
               ),
@@ -241,7 +250,11 @@ class _TelestrationsGameState extends State<TelestrationsGame> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(isDraw ? Icons.edit : Icons.keyboard, size: 44, color: FlatColors.ink),
+            Icon(
+              isDraw ? Icons.edit : Icons.keyboard,
+              size: 44,
+              color: FlatColors.ink,
+            ),
             const SizedBox(height: 10),
             Text('سلّم الموبايل لـ $name', style: _t(20, w: FontWeight.w900)),
             const SizedBox(height: 6),
@@ -257,7 +270,10 @@ class _TelestrationsGameState extends State<TelestrationsGame> {
               width: 220,
               child: FilledButton(
                 onPressed: _beginStep,
-                child: Text('أنا $name، يلا', style: _t(15, color: Colors.white)),
+                child: Text(
+                  'أنا $name، يلا',
+                  style: _t(15, color: Colors.white),
+                ),
               ),
             ),
           ],
@@ -281,28 +297,30 @@ class _TelestrationsGameState extends State<TelestrationsGame> {
       ),
       clipBehavior: Clip.antiAlias,
       child: interactive
-          ? LayoutBuilder(builder: (context, c) {
-              final size = Size(c.maxWidth, c.maxHeight);
-              void addPoint(Offset p, {bool start = false}) {
-                setState(() {
-                  if (start || _strokes.isEmpty) {
-                    _strokes.add(_Stroke(_color, [_normalize(p, size)]));
-                  } else {
-                    _strokes.last.points.add(_normalize(p, size));
-                  }
-                });
-              }
+          ? LayoutBuilder(
+              builder: (context, c) {
+                final size = Size(c.maxWidth, c.maxHeight);
+                void addPoint(Offset p, {bool start = false}) {
+                  setState(() {
+                    if (start || _strokes.isEmpty) {
+                      _strokes.add(_Stroke(_color, [_normalize(p, size)]));
+                    } else {
+                      _strokes.last.points.add(_normalize(p, size));
+                    }
+                  });
+                }
 
-              return GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onPanStart: (d) => addPoint(d.localPosition, start: true),
-                onPanUpdate: (d) => addPoint(d.localPosition),
-                child: CustomPaint(
-                  size: size,
-                  painter: _StrokesPainter(strokes: _strokes),
-                ),
-              );
-            })
+                return GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onPanStart: (d) => addPoint(d.localPosition, start: true),
+                  onPanUpdate: (d) => addPoint(d.localPosition),
+                  child: CustomPaint(
+                    size: size,
+                    painter: _StrokesPainter(strokes: _strokes),
+                  ),
+                );
+              },
+            )
           : CustomPaint(
               painter: _StrokesPainter(strokes: strokes, fit: fit),
               child: const SizedBox.expand(),
@@ -352,7 +370,9 @@ class _TelestrationsGameState extends State<TelestrationsGame> {
                     color: color,
                     shape: BoxShape.circle,
                     border: Border.all(
-                      color: _color == color ? FlatColors.ink : Colors.transparent,
+                      color: _color == color
+                          ? FlatColors.ink
+                          : Colors.transparent,
                       width: 3,
                     ),
                   ),
@@ -394,8 +414,10 @@ class _TelestrationsGameState extends State<TelestrationsGame> {
         const SizedBox(height: 6),
         Text('$name يخمّن', style: _t(15, w: FontWeight.w900)),
         const SizedBox(height: 2),
-        Text('شوف الرسمة بس واكتب تخمينك',
-            style: _t(12, color: FlatColors.ink.withValues(alpha: 0.6))),
+        Text(
+          'شوف الرسمة بس واكتب تخمينك',
+          style: _t(12, color: FlatColors.ink.withValues(alpha: 0.6)),
+        ),
         const SizedBox(height: 8),
         Expanded(
           child: Padding(
@@ -415,14 +437,22 @@ class _TelestrationsGameState extends State<TelestrationsGame> {
                   style: _t(15),
                   decoration: InputDecoration(
                     hintText: 'اكتب تخمينك',
-                    hintStyle: _t(14, color: FlatColors.ink.withValues(alpha: 0.4)),
+                    hintStyle: _t(
+                      14,
+                      color: FlatColors.ink.withValues(alpha: 0.4),
+                    ),
                     filled: true,
                     fillColor: FlatColors.tileWhite,
-                    contentPadding:
-                        const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 10,
+                    ),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(color: FlatColors.border, width: 2),
+                      borderSide: const BorderSide(
+                        color: FlatColors.border,
+                        width: 2,
+                      ),
                     ),
                   ),
                   onSubmitted: (_) => _finishGuess(),
@@ -444,7 +474,8 @@ class _TelestrationsGameState extends State<TelestrationsGame> {
   Widget _revealScreen() {
     final last = _chain.last;
     final finalGuess = last.drawing ? '' : last.text;
-    final matched = finalGuess.isNotEmpty &&
+    final matched =
+        finalGuess.isNotEmpty &&
         TelestrationsWords.isCorrect(finalGuess, _word);
     return Column(
       children: [
@@ -477,7 +508,9 @@ class _TelestrationsGameState extends State<TelestrationsGame> {
           ),
         ),
         Padding(
-          padding: EdgeInsets.only(bottom: 12 + MediaQuery.of(context).viewPadding.bottom),
+          padding: EdgeInsets.only(
+            bottom: 12 + MediaQuery.of(context).viewPadding.bottom,
+          ),
           child: SizedBox(
             width: 240,
             child: FilledButton(
@@ -507,9 +540,14 @@ class _TelestrationsGameState extends State<TelestrationsGame> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(title,
-              style: _t(12, w: FontWeight.w900,
-                  color: accent ?? FlatColors.ink.withValues(alpha: 0.6))),
+          Text(
+            title,
+            style: _t(
+              12,
+              w: FontWeight.w900,
+              color: accent ?? FlatColors.ink.withValues(alpha: 0.6),
+            ),
+          ),
           const SizedBox(height: 4),
           if (drawing != null)
             SizedBox(
@@ -523,7 +561,8 @@ class _TelestrationsGameState extends State<TelestrationsGame> {
     );
   }
 
-  Offset _normalize(Offset p, Size size) => Offset(p.dx / size.width, p.dy / size.height);
+  Offset _normalize(Offset p, Size size) =>
+      Offset(p.dx / size.width, p.dy / size.height);
 }
 
 class _StrokesPainter extends CustomPainter {
@@ -563,17 +602,23 @@ class _StrokesPainter extends CustomPainter {
       if (stroke.points.isEmpty) continue;
       if (stroke.points.length == 1) {
         final p = Offset(
-            stroke.points.first.dx * mx + dx, stroke.points.first.dy * my + dy);
+          stroke.points.first.dx * mx + dx,
+          stroke.points.first.dy * my + dy,
+        );
         canvas.drawCircle(p, 2.5, Paint()..color = stroke.color);
         continue;
       }
       final path = Path();
-      final first =
-          Offset(stroke.points.first.dx * mx + dx, stroke.points.first.dy * my + dy);
+      final first = Offset(
+        stroke.points.first.dx * mx + dx,
+        stroke.points.first.dy * my + dy,
+      );
       path.moveTo(first.dx, first.dy);
       for (var i = 1; i < stroke.points.length; i++) {
-        final p =
-            Offset(stroke.points[i].dx * mx + dx, stroke.points[i].dy * my + dy);
+        final p = Offset(
+          stroke.points[i].dx * mx + dx,
+          stroke.points[i].dy * my + dy,
+        );
         path.lineTo(p.dx, p.dy);
       }
       canvas.drawPath(

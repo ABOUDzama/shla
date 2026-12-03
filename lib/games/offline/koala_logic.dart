@@ -67,10 +67,13 @@ class KoalaRun {
     // Meteor spawns get denser over time.
     _nextSpawn -= dt;
     if (_nextSpawn <= 0) {
-      meteors.add((_random.nextDouble() * (worldWidth - 40) + 20, -meteorR,
-          70 + _random.nextDouble() * 60 + time * 1.2));
-      _nextSpawn = (1.1 - time * 0.008).clamp(0.45, 1.1) +
-          _random.nextDouble() * 0.5;
+      meteors.add((
+        _random.nextDouble() * (worldWidth - 40) + 20,
+        -meteorR,
+        70 + _random.nextDouble() * 60 + time * 1.2,
+      ));
+      _nextSpawn =
+          (1.1 - time * 0.008).clamp(0.45, 1.1) + _random.nextDouble() * 0.5;
     }
 
     // Meteors fall; laser hits; ship collision.

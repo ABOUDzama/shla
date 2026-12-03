@@ -15,8 +15,8 @@ class SnakeArenaMatch {
     this.width = 14,
     this.height = 20,
     Random? random,
-  })  : assert(playerCount >= 1 && playerCount <= 4),
-        _random = random ?? Random() {
+  }) : assert(playerCount >= 1 && playerCount <= 4),
+       _random = random ?? Random() {
     _spawnSnakes();
     _spawnFood();
   }
@@ -55,6 +55,7 @@ class SnakeArenaMatch {
     if (playerCount == 1) return !alive[0]; // solo practice ends on death
     return alive.where((a) => a).length <= 1;
   }
+
   int get aliveCount => alive.where((a) => a).length;
 
   void _spawnSnakes() {
@@ -64,9 +65,24 @@ class SnakeArenaMatch {
     // so an unsteered snake lives long enough for its player to react.
     final starts = <List<Cell>>[
       [Cell(2, 5), Cell(2, 4), Cell(2, 3), Cell(2, 2)],
-      [Cell(width - 3, height - 6), Cell(width - 3, height - 5), Cell(width - 3, height - 4), Cell(width - 3, height - 3)],
-      [Cell(width - 5, 5), Cell(width - 5, 4), Cell(width - 5, 3), Cell(width - 5, 2)],
-      [Cell(4, height - 6), Cell(4, height - 5), Cell(4, height - 4), Cell(4, height - 3)],
+      [
+        Cell(width - 3, height - 6),
+        Cell(width - 3, height - 5),
+        Cell(width - 3, height - 4),
+        Cell(width - 3, height - 3),
+      ],
+      [
+        Cell(width - 5, 5),
+        Cell(width - 5, 4),
+        Cell(width - 5, 3),
+        Cell(width - 5, 2),
+      ],
+      [
+        Cell(4, height - 6),
+        Cell(4, height - 5),
+        Cell(4, height - 4),
+        Cell(4, height - 3),
+      ],
     ];
     final facings = [2, 0, 2, 0]; // down, up, down, up
     for (var p = 0; p < playerCount; p++) {
@@ -238,7 +254,9 @@ class SnakeArenaMatch {
       var best = -1, bestScore = 0, tie = false;
       for (var p = 0; p < playerCount; p++) {
         if (score[p] > bestScore) {
-          best = p; bestScore = score[p]; tie = false;
+          best = p;
+          bestScore = score[p];
+          tie = false;
         } else if (score[p] == bestScore) {
           tie = true;
         }

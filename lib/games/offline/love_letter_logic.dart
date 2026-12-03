@@ -5,7 +5,12 @@ import 'dart:math';
 enum LlCard {
   guard(1, 'الحرس', 'خمّن كارت لاعب تاني (مش الحرس). لو صح بيخرج.', 5),
   priest(2, 'الكاهن', 'اتفرج على كارت لاعب تاني في السر.', 2),
-  baron(3, 'البارون', 'قارن كارتك بكارت لاعب تاني، صاحب الكارت الأقل بيخرج.', 2),
+  baron(
+    3,
+    'البارون',
+    'قارن كارتك بكارت لاعب تاني، صاحب الكارت الأقل بيخرج.',
+    2,
+  ),
   handmaid(4, 'الوصيفة', 'انتي في أمان لحد دورك الجاي.', 2),
   prince(5, 'الأمير', 'اختار لاعب (ممكن نفسك) يرمي كارته ويسحب غيرها.', 2),
   king(6, 'الملك', 'بدّل كارته بكارته.', 1),
@@ -45,8 +50,7 @@ class LlPlayer {
 
   LlCard? get card => hand.isEmpty ? null : hand.first;
 
-  int get discardTotal =>
-      discard.fold<int>(0, (sum, c) => sum + c.value);
+  int get discardTotal => discard.fold<int>(0, (sum, c) => sum + c.value);
 }
 
 /// Pure Love Letter rules engine: dealing, turn order, card effects, round and
@@ -215,8 +219,7 @@ class LoveLetterEngine {
     if (needsTarget && (target == null || !targetsFor(c).contains(target))) {
       return false;
     }
-    if (c == LlCard.guard &&
-        (guess == null || guess == LlCard.guard)) {
+    if (c == LlCard.guard && (guess == null || guess == LlCard.guard)) {
       return false;
     }
 
@@ -231,7 +234,10 @@ class LoveLetterEngine {
     switch (c) {
       case LlCard.guard:
         if (target!.card == guess) {
-          _eliminate(target, '${me.name} خمّن صح: ${target.name} كان معاه ${guess!.label}');
+          _eliminate(
+            target,
+            '${me.name} خمّن صح: ${target.name} كان معاه ${guess!.label}',
+          );
         } else {
           banner = '${me.name} خمّن غلط (${guess!.label})';
           log.add(banner!);
@@ -249,9 +255,15 @@ class LoveLetterEngine {
         final theirs = target!.card;
         if (mine != null && theirs != null) {
           if (mine.value < theirs.value) {
-            _eliminate(me, '${me.name} (${mine.label}) أقل من ${target.name} (${theirs.label})');
+            _eliminate(
+              me,
+              '${me.name} (${mine.label}) أقل من ${target.name} (${theirs.label})',
+            );
           } else if (theirs.value < mine.value) {
-            _eliminate(target, '${target.name} (${theirs.label}) أقل من ${me.name} (${mine.label})');
+            _eliminate(
+              target,
+              '${target.name} (${theirs.label}) أقل من ${me.name} (${mine.label})',
+            );
           } else {
             banner = 'تعادل في البارون، مفيش حد خرج';
             log.add(banner!);
@@ -348,9 +360,11 @@ class LoveLetterEngine {
     });
     final best = left.first;
     final tied = left
-        .where((p) =>
-            (p.card?.value ?? 0) == (best.card?.value ?? 0) &&
-            p.discardTotal == best.discardTotal)
+        .where(
+          (p) =>
+              (p.card?.value ?? 0) == (best.card?.value ?? 0) &&
+              p.discardTotal == best.discardTotal,
+        )
         .toList();
     final winner = tied.length > 1 ? _nearestToStarter(tied) : best;
     _finishRound(winner.name, reason: 'الكروت خلصت');

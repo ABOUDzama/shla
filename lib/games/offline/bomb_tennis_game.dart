@@ -38,8 +38,9 @@ class _BombTennisGameState extends State<BombTennisGame> {
   bool _showIntro = true;
   bool _entranceFaded = false;
   _Phase _phase = _Phase.pickPlayers;
-  late final Random _random =
-      widget.randomSeed != null ? Random(widget.randomSeed!) : Random();
+  late final Random _random = widget.randomSeed != null
+      ? Random(widget.randomSeed!)
+      : Random();
 
   static const List<Color> _playerColors = [
     Color(0xFFFF8A5C),
@@ -258,8 +259,9 @@ class _BombTennisGameState extends State<BombTennisGame> {
     }
     if (_elapsed >= _matchCap) {
       // Absolute cap: most lives, then most hits; a full tie is a draw.
-      final bestLives =
-          [for (var i = 0; i < _seats; i++) _livesLeft[i]].reduce(max);
+      final bestLives = [
+        for (var i = 0; i < _seats; i++) _livesLeft[i],
+      ].reduce(max);
       final tied = [
         for (var i = 0; i < _seats; i++)
           if (_livesLeft[i] == bestLives) i,
@@ -300,72 +302,80 @@ class _BombTennisGameState extends State<BombTennisGame> {
     }
   }
 
-  TextStyle _t(double size,
-          {Color? color, FontWeight w = FontWeight.w800}) =>
-      flatCairo(fontSize: size, fontWeight: w, color: color ?? FlatColors.ink)
-          .copyWith(fontFamilyFallback: const ['Noto Color Emoji']);
+  TextStyle _t(double size, {Color? color, FontWeight w = FontWeight.w800}) =>
+      flatCairo(
+        fontSize: size,
+        fontWeight: w,
+        color: color ?? FlatColors.ink,
+      ).copyWith(fontFamilyFallback: const ['Noto Color Emoji']);
 
   Widget _bigChoice(String label, VoidCallback onTap) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 6),
-        child: SizedBox(
-          width: 220,
-          child: FilledButton(
-              onPressed: onTap,
-              child: Text(label, style: _t(18, color: Colors.white))),
-        ),
-      );
+    padding: const EdgeInsets.symmetric(vertical: 6),
+    child: SizedBox(
+      width: 220,
+      child: FilledButton(
+        onPressed: onTap,
+        child: Text(label, style: _t(18, color: Colors.white)),
+      ),
+    ),
+  );
 
   Widget _buildPicker() => Center(
-        child: SingleChildScrollView(
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Text('كام لاعب؟', style: _t(26)),
-            const SizedBox(height: 20),
-            _bigChoice('لاعب واحد', () {
-              _humans = 1;
-              setState(() => _phase = _Phase.pickBots);
+    child: SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text('كام لاعب؟', style: _t(26)),
+          const SizedBox(height: 20),
+          _bigChoice('لاعب واحد', () {
+            _humans = 1;
+            setState(() => _phase = _Phase.pickBots);
+          }),
+          for (final n in [2, 3, 4])
+            _bigChoice('${_arNum(n)} لاعبين', () {
+              _humans = n;
+              if (n == 4) {
+                _startMatch(4, false);
+              } else {
+                setState(() => _phase = _Phase.pickBots);
+              }
             }),
-            for (final n in [2, 3, 4])
-              _bigChoice('${_arNum(n)} لاعبين', () {
-                _humans = n;
-                if (n == 4) {
-                  _startMatch(4, false);
-                } else {
-                  setState(() => _phase = _Phase.pickBots);
-                }
-              }),
-          ]),
-        ),
-      );
+        ],
+      ),
+    ),
+  );
 
   Widget _buildBots() => Center(
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Text('نضيف بوتات؟', style: _t(26)),
-          const SizedBox(height: 8),
-          Text(
-            _humans == 1
-                ? 'من غير بوتات هتتدرب لوحدك وتعدّ ضرباتك'
-                : 'البوتات بتكمّل لحد ٤ لاعبين',
-            style: _t(14, w: FontWeight.w600),
-          ),
-          const SizedBox(height: 20),
-          _bigChoice('اه 🤖', () => _startMatch(_humans, true)),
-          _bigChoice('لا', () => _startMatch(_humans, false)),
-        ]),
-      );
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text('نضيف بوتات؟', style: _t(26)),
+        const SizedBox(height: 8),
+        Text(
+          _humans == 1
+              ? 'من غير بوتات هتتدرب لوحدك وتعدّ ضرباتك'
+              : 'البوتات بتكمّل لحد ٤ لاعبين',
+          style: _t(14, w: FontWeight.w600),
+        ),
+        const SizedBox(height: 20),
+        _bigChoice('اه 🤖', () => _startMatch(_humans, true)),
+        _bigChoice('لا', () => _startMatch(_humans, false)),
+      ],
+    ),
+  );
 
   Alignment _edgeAlignment(int seat) => const [
-        Alignment.bottomCenter,
-        Alignment.topCenter,
-        Alignment.centerLeft,
-        Alignment.centerRight,
-      ][seat];
+    Alignment.bottomCenter,
+    Alignment.topCenter,
+    Alignment.centerLeft,
+    Alignment.centerRight,
+  ][seat];
 
   Widget _edgeButton(int seat) {
     final color = _playerColors[seat];
     final onColor = FlatDecor.textOn(color);
     final danger = _quarterOwner == seat;
-    final lives =
-        '❤️' * _livesLeft[seat] + '💔' * (_lives - _livesLeft[seat]);
+    final lives = '❤️' * _livesLeft[seat] + '💔' * (_lives - _livesLeft[seat]);
     return Align(
       alignment: _edgeAlignment(seat),
       child: Padding(
@@ -378,32 +388,46 @@ class _BombTennisGameState extends State<BombTennisGame> {
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 120),
             padding: EdgeInsets.symmetric(
-                horizontal: seat < 2 ? 18 : 10, vertical: 8),
+              horizontal: seat < 2 ? 18 : 10,
+              vertical: 8,
+            ),
             decoration: BoxDecoration(
               color: color.withValues(
-                  alpha: _alive[seat] ? (danger ? 1 : 0.75) : 0.3),
+                alpha: _alive[seat] ? (danger ? 1 : 0.75) : 0.3,
+              ),
               borderRadius: BorderRadius.circular(14),
               border: Border.all(
-                  color: danger
-                      ? const Color(0xFFE5484D)
-                      : FlatColors.ink,
-                  width: danger ? 3 : 1.5),
+                color: danger ? const Color(0xFFE5484D) : FlatColors.ink,
+                width: danger ? 3 : 1.5,
+              ),
             ),
-            child: Column(mainAxisSize: MainAxisSize.min, children: [
-              Text(_name(seat),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  _name(seat),
                   style: flatCairo(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w800,
-                      color: onColor)),
-              Text(lives,
-                  style: const TextStyle(fontSize: 12).copyWith(
-                      fontFamilyFallback: const ['Noto Color Emoji'])),
-              Text(danger ? 'اضرب!! 🧨' : 'ضربات: ${_arNum(_hits[seat])}',
+                    fontSize: 13,
+                    fontWeight: FontWeight.w800,
+                    color: onColor,
+                  ),
+                ),
+                Text(
+                  lives,
+                  style: const TextStyle(
+                    fontSize: 12,
+                  ).copyWith(fontFamilyFallback: const ['Noto Color Emoji']),
+                ),
+                Text(
+                  danger ? 'اضرب!! 🧨' : 'ضربات: ${_arNum(_hits[seat])}',
                   style: flatCairo(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w900,
-                      color: onColor)),
-            ]),
+                    fontSize: 13,
+                    fontWeight: FontWeight.w900,
+                    color: onColor,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -417,14 +441,17 @@ class _BombTennisGameState extends State<BombTennisGame> {
           _practice
               ? 'اضرب القنبلة بعيد عن ركنك — باقي ${_arNum(_secondsLeft)} ثانية!'
               : _suddenDeath
-                  ? 'موت مفاجئ! 💀 أي انفجار بيقصي صاحبه'
-                  : 'آخر واحد عنده قلوب يكسب — القنبلة بتسرّع مع كل ضربة!',
+              ? 'موت مفاجئ! 💀 أي انفجار بيقصي صاحبه'
+              : 'آخر واحد عنده قلوب يكسب — القنبلة بتسرّع مع كل ضربة!',
           style: _t(16),
           textAlign: TextAlign.center,
         ),
         const SizedBox(height: 2),
-        Text(_message, style: _t(14, w: FontWeight.w700),
-            textAlign: TextAlign.center),
+        Text(
+          _message,
+          style: _t(14, w: FontWeight.w700),
+          textAlign: TextAlign.center,
+        ),
         const SizedBox(height: 6),
         Expanded(
           child: LayoutBuilder(
@@ -441,13 +468,13 @@ class _BombTennisGameState extends State<BombTennisGame> {
                         left: _quarterOwner == 2
                             ? 0
                             : _quarterOwner == 3
-                                ? size.width * 0.75
-                                : 0,
+                            ? size.width * 0.75
+                            : 0,
                         top: _quarterOwner == 1
                             ? 0
                             : _quarterOwner == 0
-                                ? size.height * 0.75
-                                : 0,
+                            ? size.height * 0.75
+                            : 0,
                         width: _quarterOwner < 2
                             ? size.width
                             : size.width * 0.25,
@@ -456,19 +483,22 @@ class _BombTennisGameState extends State<BombTennisGame> {
                             : size.height,
                         child: Container(
                           color: const Color(0xFFE5484D).withValues(
-                              alpha: 0.15 +
-                                  0.35 * (_quarterTime / _fuseNow)
-                                      .clamp(0.0, 1.0)),
+                            alpha:
+                                0.15 +
+                                0.35 *
+                                    (_quarterTime / _fuseNow).clamp(0.0, 1.0),
+                          ),
                         ),
                       ),
                     Positioned(
                       left: _bomb.dx * size.width - 20,
                       top: _bomb.dy * size.height - 20,
-                      child: Text('🧨',
-                          style: TextStyle(fontSize: 40).copyWith(
-                              fontFamilyFallback: const [
-                                'Noto Color Emoji'
-                              ])),
+                      child: Text(
+                        '🧨',
+                        style: TextStyle(fontSize: 40).copyWith(
+                          fontFamilyFallback: const ['Noto Color Emoji'],
+                        ),
+                      ),
                     ),
                     for (var i = 0; i < _seats; i++) _edgeButton(i),
                   ],
@@ -488,44 +518,49 @@ class _BombTennisGameState extends State<BombTennisGame> {
   Widget _buildOver() {
     return Center(
       child: SingleChildScrollView(
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          if (_practice) ...[
-            Text('خلص الوقت!', style: _t(26)),
-            const SizedBox(height: 8),
-            Text('ضربت القنبلة ${_arNum(_bestHits)} ضربة 🧨',
-                style: _t(20)),
-          ] else if (_winners.isEmpty) ...[
-            Text('تعادل! 🤝', style: _t(24)),
-          ] else if (_winners.every((w) => _botSeats.contains(w))) ...[
-            BotsWinLabel(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (_practice) ...[
+              Text('خلص الوقت!', style: _t(26)),
+              const SizedBox(height: 8),
+              Text('ضربت القنبلة ${_arNum(_bestHits)} ضربة 🧨', style: _t(20)),
+            ] else if (_winners.isEmpty) ...[
+              Text('تعادل! 🤝', style: _t(24)),
+            ] else if (_winners.every((w) => _botSeats.contains(w))) ...[
+              BotsWinLabel(
                 gameTitle: 'تنس القنابل',
                 roundId: _roundId,
-                players: [for (var i = 0; i < _humans; i++) PlayerNames.name(i)],
-                style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
-          ] else ...[
-            VictoryFriends(
-              gameTitle: 'تنس القنابل',
-              winnerName: _humanWinners
-                  .map((w) => PlayerNames.name(w))
-                  .join(' و '),
-              winnerSeats: _humanWinners,
-              playerCount: _seats,
-              roundId: _roundId,
-              players: [for (var i = 0; i < _humans; i++) PlayerNames.name(i)],
-            ),
-            if (_humanWinners.length < _winners.length) ...[
-              const SizedBox(height: 8),
-              Text('تعادل مع البوت! 🤖',
-                  style: _t(16, w: FontWeight.w700)),
+                players: [
+                  for (var i = 0; i < _humans; i++) PlayerNames.name(i),
+                ],
+                style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900),
+              ),
+            ] else ...[
+              VictoryFriends(
+                gameTitle: 'تنس القنابل',
+                winnerName: _humanWinners
+                    .map((w) => PlayerNames.name(w))
+                    .join(' و '),
+                winnerSeats: _humanWinners,
+                playerCount: _seats,
+                roundId: _roundId,
+                players: [
+                  for (var i = 0; i < _humans; i++) PlayerNames.name(i),
+                ],
+              ),
+              if (_humanWinners.length < _winners.length) ...[
+                const SizedBox(height: 8),
+                Text('تعادل مع البوت! 🤖', style: _t(16, w: FontWeight.w700)),
+              ],
             ],
+            const SizedBox(height: 16),
+            FilledButton(
+              onPressed: () => setState(() => _phase = _Phase.pickPlayers),
+              child: Text('العب تاني', style: _t(18, color: Colors.white)),
+            ),
           ],
-          const SizedBox(height: 16),
-          FilledButton(
-            onPressed: () => setState(() => _phase = _Phase.pickPlayers),
-            child: Text('العب تاني',
-                style: _t(18, color: Colors.white)),
-          ),
-        ]),
+        ),
       ),
     );
   }
