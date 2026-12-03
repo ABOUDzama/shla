@@ -100,6 +100,15 @@ class _DominoLinkViewState extends State<DominoLinkView> {
               ),
             ),
           Expanded(child: Column(children: [
+          // The opponent's hand: face-down stones at the top of the table.
+          if (g.handOf(2 - me).isNotEmpty || true)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 4),
+              child: DominoHiddenHand(
+                count: g.handOf(2 - me).length,
+                tileWidth: 16,
+              ),
+            ),
           SizedBox(
             height: 150,
             child: chain.isEmpty
@@ -107,23 +116,7 @@ class _DominoLinkViewState extends State<DominoLinkView> {
                     child: Text('السلسلة فاضية، ابدأ بأي حجر',
                         style: FlatDecor.body(size: 13)),
                   )
-                : SingleChildScrollView(
-                    child: Wrap(
-                      spacing: 4,
-                      runSpacing: 4,
-                      alignment: WrapAlignment.center,
-                      children: [
-                        for (var i = 0; i < chain.length; i++)
-                          DominoTileView(
-                            key: Key('bt_domino_chain_$i'),
-                            tile: chain[i],
-                            end: i == 0 || i == chain.length - 1,
-                            width: 62,
-                            height: 31,
-                          ),
-                      ],
-                    ),
-                  ),
+                : Center(child: DominoChain(chain: chain, tileWidth: 52)),
           ),
           const SizedBox(height: 6),
           Row(mainAxisAlignment: MainAxisAlignment.center, children: [

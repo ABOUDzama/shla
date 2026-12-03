@@ -301,23 +301,6 @@ class _DominoGameState extends State<DominoGame> {
     );
   }
 
-  Widget _chip(int player) {
-    final active = _game.turn == player;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-      decoration: BoxDecoration(
-        color: active ? FlatColors.tileWhite : Colors.transparent,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(
-            color: active ? FlatColors.ink : FlatColors.border, width: 2),
-      ),
-      child: Text(
-        '${_players[player - 1]} · ${_game.handOf(player).length}',
-        style: _t(13, w: active ? FontWeight.w900 : FontWeight.w700),
-      ),
-    );
-  }
-
   Widget _endChip(String value) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
@@ -341,12 +324,20 @@ class _DominoGameState extends State<DominoGame> {
           _scoreRow(),
           const SizedBox(height: 4),
         ],
+        // Every other hand is a row of face-down stones at the top of the
+        // table; the stones are the count, so no counter text.
         Wrap(
           alignment: WrapAlignment.center,
           spacing: 6,
           runSpacing: 4,
           children: [
-            for (var seat = 1; seat <= _game.players; seat++) _chip(seat),
+            for (var seat = 1; seat <= _game.players; seat++)
+              if (seat != _game.turn)
+                DominoHiddenHand(
+                  count: _game.handOf(seat).length,
+                  name: _game.players == 4 ? _players[seat - 1] : null,
+                  tileWidth: _game.players == 4 ? 15 : 20,
+                ),
           ],
         ),
         const SizedBox(height: 4),
@@ -393,39 +384,7 @@ class _DominoGameState extends State<DominoGame> {
                               style: _t(13,
                                   color: FlatColors.ink.withValues(alpha: 0.6))),
                         )
-                      : LayoutBuilder(builder: (context, outer) {
-                          return SingleChildScrollView(
-                            child: ConstrainedBox(
-                              constraints:
-                                  BoxConstraints(minHeight: outer.maxHeight),
-                              child: Center(
-                                child: LayoutBuilder(builder: (context, c) {
-                                  final n = chain.length;
-                                  const spacing = 4.0;
-                                  // Tiles sized so the chain spans the board
-                                  // width instead of clustering in the middle.
-                                  final usable = c.maxWidth;
-                                  final w = ((usable - spacing * (n - 1)) / n)
-                                      .clamp(52.0, 168.0);
-                                  return Wrap(
-                                    spacing: spacing,
-                                    runSpacing: spacing,
-                                    alignment: WrapAlignment.center,
-                                    children: [
-                                      for (var i = 0; i < n; i++)
-                                        DominoTileView(
-                                          tile: chain[i],
-                                          end: i == 0 || i == n - 1,
-                                          width: w,
-                                          height: w / 2,
-                                        ),
-                                    ],
-                                  );
-                                }),
-                              ),
-                            ),
-                          );
-                        }),
+                      : Center(child: DominoChain(chain: chain))
                 ),
                 const SizedBox(height: 6),
                 // Open ends live on the board, next to the chain.

@@ -456,26 +456,21 @@ class _DominoOnlineState extends State<DominoOnline> {
           ),
           const SizedBox(height: 6),
         ],
+        // Every other phone is a row of face-down stones at the top of the
+        // table; the stones are the count, so no counter text.
         Wrap(
           alignment: WrapAlignment.center,
           spacing: 6,
           runSpacing: 4,
           children: [
             for (var s = 0; s < names.length; s++)
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                decoration: BoxDecoration(
-                  color: s == _turn
-                      ? FlatColors.tilePastels[2]
-                      : Colors.white.withValues(alpha: 0.7),
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: FlatColors.ink, width: 1.4),
+              if (s != _myIndex)
+                DominoHiddenHand(
+                  count: s < _counts.length ? _counts[s] : 0,
+                  name: _n == 4 ? names[s] : null,
+                  active: s == _turn,
+                  tileWidth: _n == 4 ? 15 : 20,
                 ),
-                child: Text(
-                  '${names[s]} · ${s < _counts.length ? _counts[s] : 0}',
-                  style: _t(11, w: FontWeight.w900),
-                ),
-              ),
           ],
         ),
         const SizedBox(height: 4),
@@ -525,37 +520,7 @@ class _DominoOnlineState extends State<DominoOnline> {
                                   color:
                                       FlatColors.ink.withValues(alpha: 0.6))),
                         )
-                      : LayoutBuilder(builder: (context, outer) {
-                          return SingleChildScrollView(
-                            child: ConstrainedBox(
-                              constraints:
-                                  BoxConstraints(minHeight: outer.maxHeight),
-                              child: Center(
-                                child: LayoutBuilder(builder: (context, c) {
-                                  final n = chain.length;
-                                  const spacing = 4.0;
-                                  final w =
-                                      ((c.maxWidth - spacing * (n - 1)) / n)
-                                          .clamp(52.0, 168.0);
-                                  return Wrap(
-                                    spacing: spacing,
-                                    runSpacing: spacing,
-                                    alignment: WrapAlignment.center,
-                                    children: [
-                                      for (var i = 0; i < n; i++)
-                                        DominoTileView(
-                                          tile: chain[i],
-                                          end: i == 0 || i == n - 1,
-                                          width: w,
-                                          height: w / 2,
-                                        ),
-                                    ],
-                                  );
-                                }),
-                              ),
-                            ),
-                          );
-                        }),
+                      : Center(child: DominoChain(chain: chain))
                 ),
                 const SizedBox(height: 6),
                 Row(

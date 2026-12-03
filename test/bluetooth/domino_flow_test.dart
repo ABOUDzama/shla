@@ -9,6 +9,7 @@ import 'package:shella/bluetooth/bt_permissions.dart';
 import 'package:shella/bluetooth/fake_transport.dart';
 import 'package:shella/screens/bluetooth_screen.dart';
 import 'package:shella/services/settings_service.dart';
+import 'package:shella/widgets/domino_tile.dart';
 
 class FakePlatform implements BtPlatform {
   int sdk;
@@ -128,12 +129,15 @@ void main() {
       await t.tap(find.byKey(const Key('bt_domino_tile_0')).last,
           warnIfMissed: false);
       await settle(t);
-      expect(find.byKey(const Key('bt_domino_chain_0')), findsNothing);
+      expect(find.byType(DominoChain), findsNothing);
 
       await t.tap(find.byKey(const Key('bt_domino_tile_0')).first);
       await settle(t);
 
-      expect(find.byKey(const Key('bt_domino_chain_0')), findsNWidgets(2));
+      // Both phones show the same single stone on the table.
+      final chains = t.widgetList<DominoChain>(find.byType(DominoChain));
+      expect(chains.length, 2);
+      expect(chains.every((c) => c.chain.length == 1), isTrue);
       // Six stones left on the host, seven still on the guest.
       expect(find.byKey(const Key('bt_domino_tile_6')), findsOneWidget);
       // Turn passed to the guest.
@@ -153,7 +157,7 @@ void main() {
       if (drawButton.evaluate().isNotEmpty) {
         await t.tap(drawButton.first);
         await settle(t);
-        expect(find.byKey(const Key('bt_domino_chain_0')), findsNWidgets(2));
+        expect(find.byType(DominoChain), findsNWidgets(2));
       }
       await finish(t);
     });

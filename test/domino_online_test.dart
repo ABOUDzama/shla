@@ -103,10 +103,12 @@ void main() {
     expect(find.byKey(const Key('on_domino_tile_7')), findsNothing);
     // Four players deal all 28 stones: no side pile at all.
     expect(find.byKey(const Key('domino_pile')), findsNothing);
-    // Every seat's stone count is on the table.
-    expect(find.text('كريم · 7'), findsOneWidget);
-    expect(find.text('سارة · 7'), findsOneWidget);
-    expect(find.text('يوسف · 7'), findsOneWidget);
+    // Every other seat is a row of seven face-down stones at the top.
+    final rows = tester
+        .widgetList<DominoHiddenHand>(find.byType(DominoHiddenHand))
+        .toList();
+    expect(rows.length, 3);
+    expect(rows.every((r) => r.count == 7), isTrue);
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump();
     await tester.runAsync(

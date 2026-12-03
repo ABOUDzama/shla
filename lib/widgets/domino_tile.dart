@@ -185,3 +185,145 @@ class DominoPile extends StatelessWidget {
     );
   }
 }
+
+/// A hand that is not yours, shown the way the reference games show it: a row
+/// of face-down stones. The count is the number of stones, so no counter text.
+class DominoHiddenHand extends StatelessWidget {
+  const DominoHiddenHand({
+    super.key,
+    required this.count,
+    this.name,
+    this.active = false,
+    this.tileWidth = 20,
+  });
+
+  final int count;
+  final String? name;
+  final bool active;
+  final double tileWidth;
+
+  @override
+  Widget build(BuildContext context) {
+    final w = tileWidth;
+    final h = w * 1.9;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+      decoration: BoxDecoration(
+        color: active ? const Color(0xFFEFE7FF) : Colors.white.withValues(alpha: 0.75),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: active ? const Color(0xFF6C5CE7) : const Color(0xFFDCC29C),
+          width: active ? 2.2 : 1.4,
+        ),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (var i = 0; i < count; i++)
+                Container(
+                  width: w,
+                  height: h,
+                  margin: const EdgeInsets.symmetric(horizontal: 1),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF3E3C8),
+                    borderRadius: BorderRadius.circular(4),
+                    border: Border.all(
+                        color: const Color(0xFFB99A72), width: 1.2),
+                  ),
+                  child: Center(
+                    child: Container(
+                      width: 4,
+                      height: 4,
+                      decoration: const BoxDecoration(
+                        color: Color(0xFFB99A72),
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          if (name != null) ...[
+            const SizedBox(height: 2),
+            Text(
+              name!,
+              style: TextStyle(
+                fontSize: 10,
+                fontWeight: FontWeight.w900,
+                color: active ? const Color(0xFF6C5CE7) : const Color(0xFF6B5B7A),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// The chain on the table. Stones keep one size and the chain turns at the
+/// table edge into a new row: the next row runs the other way and starts from
+/// the edge the previous row ended on, like stones laid on a real table.
+class DominoChain extends StatelessWidget {
+  const DominoChain({
+    super.key,
+    required this.chain,
+    this.tileWidth = 54,
+    this.gap = 3,
+  });
+
+  final List<DominoTile> chain;
+  final double tileWidth;
+  final double gap;
+
+  @override
+  Widget build(BuildContext context) {
+    if (chain.isEmpty) return const SizedBox.shrink();
+    final h = tileWidth / 2;
+    return LayoutBuilder(builder: (context, c) {
+      final perRow =
+          ((c.maxWidth - gap) / (tileWidth + gap)).floor().clamp(2, 12);
+      final rows = <List<int>>[];
+      for (var i = 0; i < chain.length; i += perRow) {
+        rows.add([for (var j = i; j < i + perRow && j < chain.length; j++) j]);
+      }
+      return SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (var r = 0; r < rows.length; r++)
+              Padding(
+                padding: EdgeInsets.only(top: r == 0 ? 0 : gap),
+                child: SizedBox(
+                  width: c.maxWidth,
+                  child: Row(
+                    // A row that turns back starts at the edge the previous
+                    // row finished on, so the chain reads as one line.
+                    mainAxisAlignment: r.isEven
+                        ? MainAxisAlignment.start
+                        : MainAxisAlignment.end,
+                    children: [
+                      for (final idx in (r.isEven
+                          ? rows[r]
+                          : rows[r].reversed.toList()))
+                        Padding(
+                          padding: EdgeInsets.symmetric(horizontal: gap / 2),
+                          child: DominoTileView(
+                            tile: chain[idx],
+                            width: tileWidth,
+                            height: h,
+                            end: idx == 0 || idx == chain.length - 1,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+          ],
+        ),
+      );
+    });
+  }
+}
