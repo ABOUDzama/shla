@@ -192,3 +192,11 @@ HEAD: 55ef081 pushed to origin/main (GitHub push authorized by user WhatsApp 23:
 - Mockup: test/widget_mockup_test.dart renders 3-panel composite (5th widget = نرد الشلة per user pick); /downloads/widgets_mockup_v5.png.
 - Verified: compileDebugKotlin BUILD SUCCESSFUL (JDK17 at ~/sdk/jdk17, bumped ~/.gradle jvmargs), consumer suite 53 green. No device: widget behavior on a real launcher unverified.
 - HEAD 5f5850f local only. Gates: push needs fresh ارفع; APK needs ودي.
+
+## 2026-12-03 tests+online+polish (local only)
+- Full 71-file suite green (batched; small_screen via --name splits; golden rewrites reverted per practice).
+- All 33 live e2e pairs verified: 29 had completion markers from before; mt/bl/bc/xo re-verified live. xo was the only never-completed pair; now green. Long pairs: processes survive bash timeout kill, poll /tmp/live_pairs.log; never run two of the same pair at once (compiler crash).
+- Visual 360px sweep of key screens: clean, no overflow. small360_flat_home is a harness-only prototype, not live UI.
+- b1337c8: board widget empty state ("العبوا أول جولة واعتلوا اللوحة!"), streak flame hidden at 0.
+- Org scan: 104k LOC, zero TODO/FIXME. No blind refactor without a device.
+- Still gated: push (ارفع), APK (ودي). Biggest missing verification: on-device widget behavior.
