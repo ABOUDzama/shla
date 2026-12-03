@@ -313,7 +313,7 @@ class _GobbletGameOnlineState extends State<GobbletGameOnline> {
       light: true,
       isHost: widget.isHost,
       gameName: 'gobblet',
-      title: 'جووبليت (أونلاين)',
+      title: 'جوبلت (أونلاين)',
       backgroundColor: FunkyColors.pink,
       roomCode: widget.roomCode,
       myId: SocketService().socket.id,

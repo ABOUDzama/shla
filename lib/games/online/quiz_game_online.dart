@@ -319,7 +319,7 @@ class _QuizGameOnlineState extends State<QuizGameOnline> {
     return BaseGameScaffold(
       isHost: widget.isHost,
       gameName: 'quiz',
-      title: 'تحدي المعلومات (أونلاين)',
+      title: 'لعبة الأسئلة (أونلاين)',
       backgroundColor: FunkyColors.amber,
       roomCode: widget.roomCode,
       myId: SocketService().socket.id,

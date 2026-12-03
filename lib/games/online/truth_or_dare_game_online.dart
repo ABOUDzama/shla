@@ -180,7 +180,7 @@ class _TruthOrDareGameOnlineState extends State<TruthOrDareGameOnline>
     return BaseGameScaffold(
       isHost: widget.isHost,
       gameName: 'truth_or_dare',
-      title: '🎲 حقيقة أم جرأة (أونلاين)',
+      title: '🎲 صراحة ولا جرأة (أونلاين)',
       backgroundColor: FunkyColors.magenta,
       roomCode: widget.roomCode,
       myId: SocketService().socket.id,
@@ -220,7 +220,7 @@ class _TruthOrDareGameOnlineState extends State<TruthOrDareGameOnline>
         ),
         const SizedBox(height: 30),
         Text(
-          'حقيقة أم جرأة',
+          'صراحة ولا جرأة',
           style: flatCairo(
             fontSize: 40,
             fontWeight: FontWeight.bold,

@@ -194,7 +194,7 @@ class _FiveSecondsGameOnlineState extends State<FiveSecondsGameOnline>
     return BaseGameScaffold(
       isHost: widget.isHost,
       gameName: 'five_seconds',
-      title: '٥ ثواني (أونلاين)',
+      title: 'تحدي الـ ٥ ثواني (أونلاين)',
       backgroundColor: FunkyColors.magenta,
       roomCode: widget.roomCode,
       myId: SocketService().socket.id,
@@ -241,7 +241,7 @@ class _FiveSecondsGameOnlineState extends State<FiveSecondsGameOnline>
             .scale(duration: 800.ms, curve: Curves.elasticOut),
         const SizedBox(height: 30),
         Text(
-          'خمس ثواني',
+          'تحدي الـ ٥ ثواني',
           style: flatCairo(
             fontSize: 40,
             fontWeight: FontWeight.bold,

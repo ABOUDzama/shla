@@ -866,7 +866,7 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
                                         : null,
                                   ),
                                   _GameCard(
-                                    title: 'سيجَا',
+                                    title: 'السيجة',
                                     art: _onlineCovers['seega'],
                                     emoji: '♟️',
                                     color: FlatColors.tilePastels[3],
@@ -875,7 +875,7 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
                                         : null,
                                   ),
                                   _GameCard(
-                                    title: 'الكبير ياكل',
+                                    title: 'جوبلت',
                                     art: _onlineCovers['gobblet'],
                                     emoji: '🔴🔵',
                                     color: FlatColors.tilePastels[0],
@@ -965,7 +965,7 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
                                         : null,
                                   ),
                                   _GameCard(
-                                    title: 'خمس ثواني',
+                                    title: 'تحدي الـ ٥ ثواني',
                                     art: _onlineCovers['five_seconds'],
                                     emoji: '⏱️',
                                     color: FlatColors.tilePastels[5],
@@ -983,7 +983,7 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
                                         : null,
                                   ),
                                   _GameCard(
-                                    title: 'حقيقة أم جرأة',
+                                    title: 'صراحة ولا جرأة',
                                     art: _onlineCovers['truth_or_dare'],
                                     emoji: '😈',
                                     color: FlatColors.tilePastels[5],
@@ -992,7 +992,7 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
                                         : null,
                                   ),
                                   _GameCard(
-                                    title: 'تحدي التعريف',
+                                    title: 'سلسلة الكلمات',
                                     art: _onlineCovers['word_chain'],
                                     emoji: '⏱️',
                                     color: FlatColors.tilePastels[2],
@@ -1019,7 +1019,7 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
                                         : null,
                                   ),
                                   _GameCard(
-                                    title: 'تحدي الأسئلة',
+                                    title: 'لعبة الأسئلة',
                                     art: _onlineCovers['quiz'],
                                     emoji: '🧠',
                                     color: FlatColors.tilePastels[4],

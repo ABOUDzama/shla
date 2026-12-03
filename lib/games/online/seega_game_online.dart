@@ -210,7 +210,7 @@ class _SeegaGameOnlineState extends State<SeegaGameOnline> {
       light: true,
       isHost: widget.isHost,
       gameName: 'seega',
-      title: 'لعبة السيجة (أونلاين)',
+      title: 'السيجة (أونلاين)',
       backgroundColor: FunkyColors.orange,
       roomCode: widget.roomCode,
       myId: SocketService().socket.id,

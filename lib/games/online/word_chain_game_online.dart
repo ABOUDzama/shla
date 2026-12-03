@@ -249,7 +249,7 @@ class _WordChainGameOnlineState extends State<WordChainGameOnline>
     return BaseGameScaffold(
       isHost: widget.isHost,
       gameName: 'word_chain',
-      title: '⏱️ تحدي التعريف (أونلاين)',
+      title: '⏱️ سلسلة الكلمات (أونلاين)',
       backgroundColor: FunkyColors.lime,
       roomCode: widget.roomCode,
       myId: SocketService().socket.id,
@@ -294,7 +294,7 @@ class _WordChainGameOnlineState extends State<WordChainGameOnline>
             .scale(duration: 800.ms, curve: Curves.elasticOut),
         const SizedBox(height: 30),
         Text(
-          'تحدي التعريف',
+          'سلسلة الكلمات',
           textAlign: TextAlign.center,
           style: flatCairo(
             fontSize: 38,
