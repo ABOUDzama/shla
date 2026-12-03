@@ -10,6 +10,7 @@ import '../bluetooth/penguins_engine.dart';
 import '../bluetooth/seega_engine.dart';
 import '../games/offline/penguins_game.dart' show PenguinPainter;
 import '../games/offline/penguins_logic.dart';
+import '../games/offline/pass_rule.dart';
 import '../theme/flat_theme.dart';
 
 const _emoji = ['Noto Color Emoji'];
@@ -44,6 +45,8 @@ class GobbletLinkView extends StatelessWidget {
       return Column(mainAxisSize: MainAxisSize.min, children: [
         Text('🔴🔵 جوبلت', style: _title(22)),
         Text(status, key: const Key('bt_status'), style: _title(18, color: mine)),
+        if (e.passedSeat != null && !e.over)
+          Text('${e.names[e.passedSeat!]}: ${PassRule.notice}', key: const Key('bt_pass_notice'), style: _body(13)),
         const SizedBox(height: 10),
         SizedBox(
           width: side,
@@ -126,7 +129,7 @@ class SeegaLinkView extends StatelessWidget {
     final me = c.mySeat;
     final myTurn = !e.over && e.currentSeat == me;
     final status = e.over
-        ? _result(e.winnerPlayer == me + 1, false)
+        ? _result(e.winnerPlayer == me + 1, e.winnerPlayer == null)
         : myTurn
             ? (e.placement ? 'دورك: حط حجر' : (e.selected == null ? 'دورك: اختار حجر' : 'اتحرك لخانة جنبك'))
             : 'دور ${e.names[e.currentSeat]}';
@@ -135,8 +138,10 @@ class SeegaLinkView extends StatelessWidget {
       return Column(mainAxisSize: MainAxisSize.min, children: [
         Text('♟️ السيجة', style: _title(22)),
         Text(status, key: const Key('bt_status'), style: _title(18, color: me == 0 ? _red : _blue)),
-        if (!e.placement && myTurn && !e.canMove)
-          Text('مفيش حركة متاحة ليك', key: const Key('bt_seega_stuck'), style: _body(13)),
+        if (e.passedSeat != null && !e.over)
+          Text('${e.names[e.passedSeat!]}: ${PassRule.notice}', key: const Key('bt_pass_notice'), style: _body(13)),
+        if (e.drawn)
+          Text(PassRule.drawNotice, style: _body(13)),
         const SizedBox(height: 10),
         SizedBox(
           width: side,

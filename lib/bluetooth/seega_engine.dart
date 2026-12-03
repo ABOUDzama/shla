@@ -1,4 +1,5 @@
 import 'dart:math';
+import '../games/offline/pass_rule.dart';
 import 'link_engine.dart';
 
 /// السيجة over a link: the offline rules exactly (3x3, 3 stones each,
@@ -16,9 +17,11 @@ class SeegaEngine implements LinkEngine {
   int? selected;
   int? winnerPlayer;
   bool placement = true;
+  int? passedSeat; // seat skipped for having no legal move
+  bool drawn = false;
 
   @override
-  bool get over => winnerPlayer != null;
+  bool get over => winnerPlayer != null || drawn;
   int get currentSeat => current - 1;
 
   @override
@@ -31,23 +34,26 @@ class SeegaEngine implements LinkEngine {
     selected = null;
     winnerPlayer = null;
     placement = true;
+    passedSeat = null;
+    drawn = false;
+  }
+
+  /// After a turn: skip a stuck player; if both are stuck, draw.
+  void _nextTurn() {
+    passedSeat = null;
+    final next = current == 1 ? 2 : 1;
+    if (PassRule.seegaCanMove(board, next, placement)) {
+      current = next;
+    } else if (PassRule.seegaCanMove(board, current, placement)) {
+      passedSeat = next - 1;
+    } else {
+      drawn = true;
+    }
   }
 
   static bool adjacent(int a, int b) {
     final ra = a ~/ 3, ca = a % 3, rb = b ~/ 3, cb = b % 3;
     return (ra == rb && (ca - cb).abs() == 1) || (ca == cb && (ra - rb).abs() == 1);
-  }
-
-  /// True when the current player has at least one legal slide (UI hint).
-  bool get canMove {
-    if (placement) return true;
-    for (var i = 0; i < 9; i++) {
-      if (board[i] != current) continue;
-      for (var j = 0; j < 9; j++) {
-        if (board[j] == 0 && adjacent(i, j)) return true;
-      }
-    }
-    return false;
   }
 
   @override
@@ -65,7 +71,11 @@ class SeegaEngine implements LinkEngine {
       }
       if (placed1 == 3 && placed2 == 3) placement = false;
       _check();
-      current = current == 1 ? 2 : 1;
+      if (!over) {
+        _nextTurn();
+      } else {
+        current = current == 1 ? 2 : 1;
+      }
       return true;
     }
     final sel = selected;
@@ -81,7 +91,11 @@ class SeegaEngine implements LinkEngine {
       board[sel] = 0;
       selected = null;
       _check();
-      current = current == 1 ? 2 : 1;
+      if (!over) {
+        _nextTurn();
+      } else {
+        current = current == 1 ? 2 : 1;
+      }
       return true;
     }
     if (board[i] == current) {
@@ -116,6 +130,8 @@ class SeegaEngine implements LinkEngine {
     'sel': selected,
     'win': winnerPlayer,
     'pl': placement,
+    'pass': passedSeat,
+    'draw': drawn,
   };
 
   @override
@@ -129,5 +145,7 @@ class SeegaEngine implements LinkEngine {
     selected = v['sel'] is int ? v['sel'] as int : null;
     winnerPlayer = v['win'] is int ? v['win'] as int : null;
     placement = v['pl'] != false;
+    passedSeat = v['pass'] is int ? v['pass'] as int : null;
+    drawn = v['draw'] == true;
   }
 }

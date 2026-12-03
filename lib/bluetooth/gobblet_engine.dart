@@ -1,4 +1,5 @@
 import 'dart:math';
+import '../games/offline/pass_rule.dart';
 import 'link_engine.dart';
 
 /// جوبلت over a link: the offline rules exactly. 3x3, each player has 3
@@ -18,6 +19,7 @@ class GobbletEngine implements LinkEngine {
   int? selected; // size index 0..2 chosen from the hand
   bool over_ = false;
   int? winnerPlayer; // 1 or 2; null with over_ = draw
+  int? passedSeat; // seat whose turn was skipped for having no legal move
 
   static List<List<List<int>>> _empty() =>
       List.generate(3, (_) => List.generate(3, (_) => <int>[]));
@@ -35,7 +37,11 @@ class GobbletEngine implements LinkEngine {
     selected = null;
     over_ = false;
     winnerPlayer = null;
+    passedSeat = null;
   }
+
+  bool canMove(int player) => PassRule.gobbletCanMove(inventory[player - 1],
+      [for (final row in board) for (final st in row) st.isEmpty ? 0 : st.last % 10]);
 
   int? top(int r, int c) => board[r][c].isEmpty ? null : board[r][c].last;
 
@@ -63,9 +69,17 @@ class GobbletEngine implements LinkEngine {
         inventory[currentSeat][sel]--;
         board[r][c].add(current * 10 + size);
         _checkWin();
+        passedSeat = null;
         if (!over_) {
-          current = current == 1 ? 2 : 1;
+          final next = current == 1 ? 2 : 1;
           selected = null;
+          if (canMove(next)) {
+            current = next;
+          } else if (canMove(current)) {
+            passedSeat = next - 1; // next player is skipped
+          } else {
+            _end(null); // nobody can move
+          }
         }
         return true;
     }
@@ -102,6 +116,7 @@ class GobbletEngine implements LinkEngine {
     'sel': selected,
     'over': over_,
     'win': winnerPlayer,
+    'pass': passedSeat,
   };
 
   @override
@@ -130,5 +145,6 @@ class GobbletEngine implements LinkEngine {
     selected = v['sel'] is int ? v['sel'] as int : null;
     over_ = v['over'] == true;
     winnerPlayer = v['win'] is int ? v['win'] as int : null;
+    passedSeat = v['pass'] is int ? v['pass'] as int : null;
   }
 }

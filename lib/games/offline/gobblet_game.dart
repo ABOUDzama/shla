@@ -7,6 +7,7 @@ import '../../services/socket_service.dart';
 import '../../theme/funky_theme.dart';
 import '../../theme/flat_theme.dart';
 import '../../services/audio_service.dart';
+import 'pass_rule.dart';
 
 class Piece {
   final int player; // 1 for Red, 2 for Blue
@@ -42,6 +43,13 @@ class _GobbletGameState extends State<GobbletGame> {
 
   int _currentPlayer = 1; // 1: Red, 2: Blue
   bool _isGameOver = false;
+  String? _passNotice;
+  bool noMoves = false;
+
+  bool _canMove(int player) => PassRule.gobbletCanMove(_inventory[player - 1], [
+        for (final row in _board)
+          for (final st in row) st.isEmpty ? 0 : st.last.size,
+      ]);
 
   // Selection state
   // Can select from inventory (row = -1, col = size) or from board
@@ -94,6 +102,7 @@ class _GobbletGameState extends State<GobbletGame> {
       ];
       _currentPlayer = 1;
       _isGameOver = false;
+      noMoves = false;
       _selectedRow = null;
       _selectedCol = null;
       _selectedPiece = null;
@@ -159,10 +168,18 @@ class _GobbletGameState extends State<GobbletGame> {
           _checkWin();
 
           if (!_isGameOver) {
-            _currentPlayer = _currentPlayer == 1 ? 2 : 1;
+            final next = _currentPlayer == 1 ? 2 : 1;
             _selectedRow = null;
             _selectedCol = null;
             _selectedPiece = null;
+            if (_canMove(next)) {
+              _currentPlayer = next;
+            } else if (_canMove(_currentPlayer)) {
+              _passNotice = PassRule.notice; // next player has no legal move
+            } else {
+              _passNotice = PassRule.drawNotice;
+              noMoves = true;
+            }
           }
         } else {
           _selectedRow = null;
@@ -180,6 +197,22 @@ class _GobbletGameState extends State<GobbletGame> {
     });
     if (placed && !_isGameOver) {
       AudioService.playClick();
+    }
+    if (noMoves && !_isGameOver) {
+      noMoves = false;
+      _endGame(null);
+    }
+    final note = _passNotice;
+    if (note != null) {
+      _passNotice = null;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(
+            content: Text(note, textAlign: TextAlign.center, style: flatCairo(fontWeight: FontWeight.bold, color: Colors.white)),
+            duration: const Duration(seconds: 2),
+          ));
+        }
+      });
     }
   }
 

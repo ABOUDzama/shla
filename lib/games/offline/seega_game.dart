@@ -8,6 +8,7 @@ import '../../services/audio_service.dart';
 import '../../widgets/game_intro_widget.dart';
 import '../../theme/funky_theme.dart';
 import '../../theme/flat_theme.dart';
+import 'pass_rule.dart';
 
 class SeegaGame extends StatefulWidget {
   final bool online;
@@ -35,6 +36,22 @@ class _SeegaGameState extends State<SeegaGame> {
   int? selectedIndex;
   String? winner;
   bool isPlacementPhase = true;
+  String? _passNotice; // shown under the status after a skipped turn
+  bool _drawn = false;
+
+  /// Next player; skips a player with no legal move, draw if both are stuck.
+  void _advanceTurn() {
+    _passNotice = null;
+    final next = currentPlayer == 1 ? 2 : 1;
+    if (PassRule.seegaCanMove(board, next, isPlacementPhase)) {
+      currentPlayer = next;
+    } else if (PassRule.seegaCanMove(board, currentPlayer, isPlacementPhase)) {
+      _passNotice = PassRule.notice;
+    } else {
+      _passNotice = PassRule.drawNotice;
+      _drawn = true;
+    }
+  }
   bool _showIntro = true;
 
   @override
@@ -79,7 +96,7 @@ class _SeegaGameState extends State<SeegaGame> {
   }
 
   void _processTap(int index, {required bool isFromNetwork}) {
-    if (winner != null) return;
+    if (winner != null || _drawn) return;
 
     if (widget.online && !isFromNetwork) {
       bool myTurn =
@@ -113,7 +130,11 @@ class _SeegaGameState extends State<SeegaGame> {
       }
       if (piecesPlaced1 == 3 && piecesPlaced2 == 3) isPlacementPhase = false;
       _checkWinner();
-      currentPlayer = currentPlayer == 1 ? 2 : 1;
+      if (winner == null) {
+        _advanceTurn();
+      } else {
+        currentPlayer = currentPlayer == 1 ? 2 : 1;
+      }
     });
     AudioService.playClick();
   }
@@ -128,7 +149,11 @@ class _SeegaGameState extends State<SeegaGame> {
           board[selectedIndex!] = 0;
           selectedIndex = null;
           _checkWinner();
-          currentPlayer = currentPlayer == 1 ? 2 : 1;
+          if (winner == null) {
+            _advanceTurn();
+          } else {
+            currentPlayer = currentPlayer == 1 ? 2 : 1;
+          }
         });
         AudioService.playClick();
       } else if (board[index] == currentPlayer) {
@@ -187,6 +212,8 @@ class _SeegaGameState extends State<SeegaGame> {
       selectedIndex = null;
       winner = null;
       isPlacementPhase = true;
+      _passNotice = null;
+      _drawn = false;
     });
   }
 
@@ -261,6 +288,8 @@ class _SeegaGameState extends State<SeegaGame> {
                   child: Text(
                     winner != null
                         ? 'المنتصر: $winner! 🏆'
+                        : _drawn
+                        ? 'تعادل 🤝'
                         : widget.online
                         ? (((widget.isHost && currentPlayer == 1) ||
                                   (!widget.isHost && currentPlayer == 2))
@@ -281,6 +310,11 @@ class _SeegaGameState extends State<SeegaGame> {
                 .animate(key: ValueKey(winner ?? currentPlayer.toString()))
                 .scale()
                 .fadeIn(),
+            if (_passNotice != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Text(_passNotice!, key: const Key('seega_pass_notice'), style: flatCairo(fontSize: 14, fontWeight: FontWeight.w800, color: FlatColors.ink)),
+              ),
             const SizedBox(height: 16),
             Padding(
               padding: const EdgeInsets.all(20.0),
@@ -350,7 +384,7 @@ class _SeegaGameState extends State<SeegaGame> {
               ),
             ),
             const SizedBox(height: 12),
-            if (winner != null)
+            if (winner != null || _drawn)
               FunkyButton(
                 onPressed: _resetGame,
                 label: 'إعادة التحدي',

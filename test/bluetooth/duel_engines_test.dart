@@ -8,6 +8,7 @@ import 'package:shella/bluetooth/link_session.dart';
 import 'package:shella/bluetooth/memory_engine.dart';
 import 'package:shella/bluetooth/penguins_engine.dart';
 import 'package:shella/bluetooth/seega_engine.dart';
+import 'package:shella/games/offline/pass_rule.dart';
 import 'package:shella/games/offline/penguins_logic.dart';
 
 Future<void> tick() => Future<void>.delayed(const Duration(milliseconds: 2));
@@ -77,7 +78,7 @@ void main() {
       expect(m.current, 2);
       expect(m.inventory[0], [3, 3, 2]);
     });
-    test('random games end, or the mover truly has no legal placement (same as offline)', () {
+    test('random games always end, the mover is never stuck (pass rule)', () {
       final rng = Random(5);
       var stuck = 0;
       for (var g = 0; g < 200; g++) {
@@ -103,11 +104,9 @@ void main() {
           expect(e.apply(s, {'a': 'pick', 's': m.$1}), isTrue);
           expect(e.apply(s, {'a': 'tap', 'r': m.$2, 'c': m.$3}), isTrue);
         }
-        expect(e.over || stuck > 0, isTrue);
+        expect(e.over, isTrue);
       }
-      // Informational: offline has no pass rule, so a stuck mover is possible.
-      // ignore: avoid_print
-      print('gobblet random games with a stuck mover: $stuck / 200');
+      expect(stuck, 0, reason: 'pass rule: a mover is never left without a legal move');
     });
   });
 
@@ -372,6 +371,72 @@ void main() {
         await tick();
       }
       expect(sg.engine.winnerPlayer, 1);
+    });
+  });
+
+  group('Pass rule (shared with offline)', () {
+    test('PassRule gobblet', () {
+      expect(PassRule.gobbletCanMove([1, 0, 0], List.filled(9, 1)), isFalse);
+      expect(PassRule.gobbletCanMove([0, 0, 1], List.filled(9, 1)), isTrue);
+      expect(PassRule.gobbletCanMove([1, 0, 0], [1, 1, 1, 1, 1, 1, 1, 1, 0]), isTrue);
+    });
+    test('PassRule seega', () {
+      expect(PassRule.seegaCanMove([2, 2, 1, 1, 0, 1, 0, 0, 0], 2, false), isTrue);
+      expect(PassRule.seegaCanMove([2, 2, 1, 1, 1, 1, 0, 0, 0], 2, false), isFalse);
+      expect(PassRule.seegaCanMove([2, 2, 1, 1, 1, 1, 0, 0, 0], 1, false), isTrue);
+      expect(PassRule.seegaCanMove(List.filled(9, 1), 1, true), isFalse);
+    });
+    test('gobblet: stuck opponent is skipped and the view carries it', () {
+      final e = GobbletEngine()..begin(Random(1), ['A', 'B']);
+      e.board = [for (var r = 0; r < 3; r++) [for (var c = 0; c < 3; c++) <int>[([1, 3, 4, 6].contains(r * 3 + c) ? 10 : 20) + 1]]];
+      e.board[2][2] = <int>[];
+      e.inventory = [[1, 0, 1], [2, 0, 0]];
+      expect(e.apply(0, {'a': 'pick', 's': 0}), isTrue);
+      expect(e.apply(0, {'a': 'tap', 'r': 2, 'c': 2}), isTrue);
+      expect(e.over, isFalse);
+      expect(e.current, 1, reason: 'blue has no move, red plays again');
+      expect(e.passedSeat, 1);
+      final g = GobbletEngine()..loadView(e.view(1));
+      expect(g.passedSeat, 1);
+      // red's next real move clears the notice
+      expect(e.apply(0, {'a': 'pick', 's': 2}), isTrue);
+      expect(e.apply(0, {'a': 'tap', 'r': 0, 'c': 0}), isTrue);
+    });
+    test('gobblet: both stuck is a draw', () {
+      final e = GobbletEngine()..begin(Random(1), ['A', 'B']);
+      e.board = [for (var r = 0; r < 3; r++) [for (var c = 0; c < 3; c++) <int>[([1, 3, 4, 6].contains(r * 3 + c) ? 10 : 20) + 1]]];
+      e.board[2][2] = <int>[];
+      e.inventory = [[1, 0, 0], [2, 0, 0]];
+      e.apply(0, {'a': 'pick', 's': 0});
+      e.apply(0, {'a': 'tap', 'r': 2, 'c': 2});
+      expect(e.over, isTrue);
+      expect(e.winnerPlayer, isNull);
+    });
+    test('seega: stuck slider is skipped', () {
+      final e = SeegaEngine()..begin(Random(1), ['A', 'B']);
+      e.board = [2, 2, 1, 1, 0, 1, 0, 0, 0];
+      e.placement = false;
+      e.current = 1;
+      expect(e.apply(0, {'a': 'tap', 'i': 5}), isTrue);
+      expect(e.apply(0, {'a': 'tap', 'i': 4}), isTrue);
+      expect(e.over, isFalse);
+      expect(e.passedSeat, 1);
+      expect(e.current, 1);
+      final g = SeegaEngine()..loadView(e.view(0));
+      expect(g.passedSeat, 1);
+    });
+    test('seega: nobody can move is a draw', () {
+      final e = SeegaEngine()..begin(Random(1), ['A', 'B']);
+      e.board = [2, 1, 2, 1, 1, 2, 1, 2, 0];
+      e.placement = true;
+      e.placed1 = 2;
+      e.placed2 = 3;
+      e.current = 1;
+      expect(e.apply(0, {'a': 'tap', 'i': 8}), isTrue);
+      expect(e.drawn, isTrue);
+      expect(e.over, isTrue);
+      expect(SeegaEngine()..loadView(e.view(0)), isA<SeegaEngine>());
+      expect((SeegaEngine()..loadView(e.view(0))).drawn, isTrue);
     });
   });
 }
