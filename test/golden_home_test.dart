@@ -1,6 +1,8 @@
 import 'dart:io';
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -134,6 +136,34 @@ Future<void> warmGoogleFonts(WidgetTester tester) async {
       find.byType(HomeScreen),
       matchesGoldenFile('goldens/home_screen_new_games.png'),
     );
+
+    // Proof shot: the new رسالة حب tile with its cover art.
+    final scProof = find.byType(Scrollable).first;
+    for (var i = 0; i < 6; i++) {
+      await tester.drag(scProof, const Offset(0, 350));
+      await tester.pump(const Duration(milliseconds: 250));
+    }
+    for (var i = 0; i < 12; i++) {
+      if (find.text('رسالة حب').evaluate().isNotEmpty) break;
+      await tester.drag(scProof, const Offset(0, -220));
+      await tester.pump(const Duration(milliseconds: 250));
+    }
+    expect(find.text('رسالة حب'), findsOneWidget);
+    await tester.ensureVisible(find.text('رسالة حب'));
+    // Pull the row fully into view: ensureVisible aligns the label at the edge.
+    await tester.drag(scProof, const Offset(0, 190));
+    for (var i = 0; i < 5; i++) {
+      await tester.pump(const Duration(milliseconds: 400));
+    }
+    final proofBoundary = tester.firstRenderObject<RenderRepaintBoundary>(
+      find.byType(RepaintBoundary),
+    );
+    final proofImage =
+        await tester.runAsync(() => proofBoundary.toImage(pixelRatio: 2));
+    final proofBytes = await tester
+        .runAsync(() => proofImage!.toByteData(format: ui.ImageByteFormat.png));
+    File('/downloads/love_letter_tile_proof.png')
+        .writeAsBytesSync(proofBytes!.buffer.asUint8List());
 
     await tester.pumpWidget(const SizedBox());
     await tester.pump();
