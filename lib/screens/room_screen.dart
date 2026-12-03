@@ -25,6 +25,7 @@ import '../games/online/wavelength_game_online.dart';
 import '../games/online/heads_up_game_online.dart';
 import '../games/online/just_one_game_online.dart';
 import '../games/online/psych_game_online.dart';
+import '../games/online/never_have_i_online.dart';
 import '../games/online/would_rather_game_online.dart';
 import '../games/online/charades_game_online.dart';
 import '../games/online/truth_or_lie_game_online.dart';
@@ -467,6 +468,14 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
           break;
         case 'psych':
           gameScreen = PsychGameOnline(
+            isHost: widget.isHost,
+            roomCode: widget.roomCode,
+            playerName: widget.playerName,
+            roomPlayers: _players,
+          );
+          break;
+        case 'never_have_i':
+          gameScreen = NeverHaveIOnline(
             isHost: widget.isHost,
             roomCode: widget.roomCode,
             playerName: widget.playerName,
@@ -1142,6 +1151,15 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
                                     color: FlatColors.tilePastels[4],
                                     onTap: (isReady && widget.isHost)
                                         ? () => _selectGame('truth_or_lie')
+                                        : null,
+                                  ),
+                                  _GameCard(
+                                    title: 'أنا عمري ما',
+                                    art: _onlineCovers['never_have_i'],
+                                    emoji: '🙅',
+                                    color: FlatColors.tilePastels[3],
+                                    onTap: (isReady && widget.isHost)
+                                        ? () => _selectGame('never_have_i')
                                         : null,
                                   ),
                                   _GameCard(
