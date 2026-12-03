@@ -114,7 +114,7 @@ void main() {
       expect(find.byKey(const Key('bt_domino_tile_7')), findsNothing);
       // Only the host moves first.
       expect(find.text('دورك'), findsOneWidget);
-      expect(find.text('المخزن 14'), findsNWidgets(2));
+      expect(find.byKey(const Key('domino_pile')), findsNWidgets(2));
       await finish(t);
     });
 

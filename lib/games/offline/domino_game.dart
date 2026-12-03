@@ -368,7 +368,23 @@ class _DominoGameState extends State<DominoGame> {
               borderRadius: BorderRadius.circular(18),
               border: Border.all(color: const Color(0xFFDCC29C), width: 2),
             ),
-            child: Column(
+            child: Row(
+              children: [
+                // The boneyard sits at the side of the table, face down. It
+                // lights up only when the player to move must draw.
+                if (_game.stock.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(left: 6),
+                    child: Center(
+                      child: DominoPile(
+                        count: _game.stock.length,
+                        active: !canPlay,
+                        onTap: _drawTile,
+                      ),
+                    ),
+                  ),
+                Expanded(
+                  child: Column(
               children: [
                 Expanded(
                   child: chain.isEmpty
@@ -424,6 +440,9 @@ class _DominoGameState extends State<DominoGame> {
                     const SizedBox(width: 4),
                     _endChip(chain.isEmpty ? '—' : '${_game.rightEnd}'),
                   ],
+                ),
+              ],
+                  ),
                 ),
               ],
             ),
@@ -497,13 +516,10 @@ class _DominoGameState extends State<DominoGame> {
             padding: EdgeInsets.only(
                 bottom: 8 + MediaQuery.of(context).viewPadding.bottom),
             child: _game.stock.isNotEmpty
-                ? TextButton(
-                    onPressed: _drawTile,
-                    style: TextButton.styleFrom(
-                        backgroundColor: FunkyColorsFor.domino),
-                    child: Text('اسحب من المخزن (${_game.stock.length})',
-                        style: _t(13, color: Colors.white)),
-                  )
+                // Nothing to play but the pile still has stones: tap the pile.
+                ? Text('دوس على الكومة اللي على الجنب',
+                    style: _t(13,
+                        color: FlatColors.ink.withValues(alpha: 0.7)))
                 : TextButton(
                     onPressed: _pass,
                     style: TextButton.styleFrom(

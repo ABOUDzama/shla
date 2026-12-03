@@ -100,3 +100,88 @@ class DominoPipsPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant DominoPipsPainter old) => old.value != value;
 }
+
+/// The boneyard as a pile of face-down stones at the side of the table. No
+/// label: the pile is the draw. It lights up (and can be tapped) only when the
+/// phone to move has nothing to play, which is the only time drawing is legal.
+class DominoPile extends StatelessWidget {
+  const DominoPile({
+    super.key,
+    required this.count,
+    this.active = false,
+    this.onTap,
+    this.size = 30,
+  });
+
+  final int count;
+  final bool active;
+  final VoidCallback? onTap;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    if (count <= 0) return const SizedBox.shrink();
+    final w = size * 1.9;
+    final h = size;
+    Widget back(double dx, double dy) => Positioned(
+          left: dx,
+          top: dy,
+          child: Container(
+            width: w,
+            height: h,
+            decoration: BoxDecoration(
+              color: const Color(0xFFF3E3C8),
+              borderRadius: BorderRadius.circular(6),
+              border: Border.all(color: const Color(0xFFB99A72), width: 1.4),
+            ),
+            child: Center(
+              child: Container(
+                width: h * 0.22,
+                height: h * 0.22,
+                decoration: const BoxDecoration(
+                  color: Color(0xFFB99A72),
+                  shape: BoxShape.circle,
+                ),
+              ),
+            ),
+          ),
+        );
+
+    return GestureDetector(
+      key: const Key('domino_pile'),
+      onTap: active ? onTap : null,
+      child: Container(
+        padding: const EdgeInsets.all(4),
+        decoration: BoxDecoration(
+          color: active ? Colors.white : Colors.white.withValues(alpha: 0.55),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: active ? const Color(0xFF35C99E) : const Color(0xFFDCC29C),
+            width: active ? 2.6 : 1.6,
+          ),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            SizedBox(
+              width: w + 8,
+              height: h + 8,
+              child: Stack(children: [back(0, 0), back(4, 4), back(8, 8)]),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              '$count',
+              style: TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w900,
+                color: active
+                    ? const Color(0xFF1E9C77)
+                    : FlatColors.ink.withValues(alpha: 0.55),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

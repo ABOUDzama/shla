@@ -87,7 +87,19 @@ class _DominoLinkViewState extends State<DominoLinkView> {
           borderRadius: BorderRadius.circular(18),
           border: Border.all(color: const Color(0xFFDCC29C), width: 2),
         ),
-        child: Column(children: [
+        child: Row(children: [
+          if (g.stock.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(left: 6),
+              child: Center(
+                child: DominoPile(
+                  count: g.stock.length,
+                  active: myTurn && !hasPlay,
+                  onTap: () => c.act({'a': 'draw'}),
+                ),
+              ),
+            ),
+          Expanded(child: Column(children: [
           SizedBox(
             height: 150,
             child: chain.isEmpty
@@ -120,9 +132,9 @@ class _DominoLinkViewState extends State<DominoLinkView> {
             _endChip(chain.isEmpty ? '—' : '${g.leftEnd}'),
             const SizedBox(width: 4),
             _endChip(chain.isEmpty ? '—' : '${g.rightEnd}'),
-            const SizedBox(width: 12),
-            Text('المخزن ${g.stock.length}', style: FlatDecor.body(size: 11)),
           ]),
+            ]),
+          ),
         ]),
       ),
       const SizedBox(height: 10),
@@ -180,12 +192,9 @@ class _DominoLinkViewState extends State<DominoLinkView> {
         ),
         if (myTurn && !hasPlay && g.stock.isNotEmpty) ...[
           const SizedBox(height: 8),
-          FilledButton(
-            key: const Key('bt_domino_draw'),
-            onPressed: () => c.act({'a': 'draw'}),
-            child: Text('اسحب من المخزن',
-                style: FlatDecor.title(size: 15, color: Colors.white)),
-          ),
+          Text('دوس على الكومة اللي على الجنب',
+              key: const Key('bt_domino_draw'),
+              style: FlatDecor.body(size: 13)),
         ],
       ],
     ]);

@@ -21,12 +21,19 @@ class DominoOnline extends StatefulWidget {
   final String? playerName;
   final List<dynamic>? roomPlayers;
 
+  /// Tests and stills only: a fixed deal and a scripted opening, so a
+  /// position that needs a draw can be reproduced on demand.
+  final int? debugSeed;
+  final List<Map<String, dynamic>>? debugMoves;
+
   const DominoOnline({
     super.key,
     required this.isHost,
     required this.roomCode,
     this.playerName,
     this.roomPlayers,
+    this.debugSeed,
+    this.debugMoves,
   });
 
   @override
@@ -190,9 +197,13 @@ class _DominoOnlineState extends State<DominoOnline> {
       return;
     }
     _eng = DominoLinkEngine(players: _seats.length)
-      ..begin(Random(), [for (final s in _seats) s.name]);
+      ..begin(Random(widget.debugSeed), [for (final s in _seats) s.name]);
     _hostPublish(
         note: _eng!.players == 4 ? 'فريقين: الزميل قدامك' : 'ارمي حجرك');
+    for (final m in widget.debugMoves ?? const <Map<String, dynamic>>[]) {
+      final seat = (m['s'] as num?)?.toInt() ?? 0;
+      _hostApply(seat, m['a']);
+    }
   }
 
   void _hostPublish({String note = ''}) {
@@ -488,7 +499,23 @@ class _DominoOnlineState extends State<DominoOnline> {
               borderRadius: BorderRadius.circular(18),
               border: Border.all(color: const Color(0xFFDCC29C), width: 2),
             ),
-            child: Column(
+            child: Row(
+              children: [
+                // The boneyard at the side of the table, face down; it lights
+                // up only when this phone has nothing to play.
+                if (_stock > 0)
+                  Padding(
+                    padding: const EdgeInsets.only(left: 6),
+                    child: Center(
+                      child: DominoPile(
+                        count: _stock,
+                        active: _myTurn && !_hasPlay,
+                        onTap: _drawTile,
+                      ),
+                    ),
+                  ),
+                Expanded(
+                  child: Column(
               children: [
                 Expanded(
                   child: chain.isEmpty
@@ -541,11 +568,10 @@ class _DominoOnlineState extends State<DominoOnline> {
                     _endChip(chain.isEmpty ? '—' : '$_leftEnd'),
                     const SizedBox(width: 4),
                     _endChip(chain.isEmpty ? '—' : '$_rightEnd'),
-                    const SizedBox(width: 12),
-                    Text('المخزن $_stock',
-                        style: _t(11,
-                            color: FlatColors.ink.withValues(alpha: 0.6))),
                   ],
+                ),
+              ],
+                  ),
                 ),
               ],
             ),
@@ -596,12 +622,8 @@ class _DominoOnlineState extends State<DominoOnline> {
                 }),
               if (_myTurn && !_hasPlay && _stock > 0) ...[
                 const SizedBox(height: 6),
-                FunkyButton(
-                  label: 'اسحب من المخزن',
-                  accent: FlatColors.tilePastels[4],
-                  icon: Icons.download_rounded,
-                  onPressed: _drawTile,
-                ),
+                Text('دوس على الكومة اللي على الجنب',
+                    style: _t(13, color: FlatColors.ink.withValues(alpha: 0.7))),
               ],
             ],
           ),

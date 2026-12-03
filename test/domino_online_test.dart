@@ -73,8 +73,9 @@ void main() {
     expect(find.byKey(const Key('on_domino_tile_6')), findsOneWidget);
     expect(find.byKey(const Key('on_domino_tile_7')), findsNothing);
     expect(find.text('السلسلة فاضية، ابدأ بأي حجر'), findsOneWidget);
-    // 28 stones - 7 for each of two seats = 14 in the stock.
-    expect(find.text('المخزن 14'), findsOneWidget);
+    // 28 stones - 7 for each of two seats = 14 in the side pile.
+    expect(tester.widget<DominoPile>(find.byType(DominoPile)).count,
+        14);
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump();
     await tester.runAsync(
@@ -100,7 +101,8 @@ void main() {
     expect(find.text('الفريق التاني 0'), findsOneWidget);
     expect(find.byKey(const Key('on_domino_tile_6')), findsOneWidget);
     expect(find.byKey(const Key('on_domino_tile_7')), findsNothing);
-    expect(find.text('المخزن 0'), findsOneWidget);
+    // Four players deal all 28 stones: no side pile at all.
+    expect(find.byKey(const Key('domino_pile')), findsNothing);
     // Every seat's stone count is on the table.
     expect(find.text('كريم · 7'), findsOneWidget);
     expect(find.text('سارة · 7'), findsOneWidget);
