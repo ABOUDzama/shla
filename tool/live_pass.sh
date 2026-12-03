@@ -51,7 +51,9 @@ for entry in "${games[@]}"; do
   players="${entry##*:}"
   abbr="$(echo "$id" | tr -d '_')"
   rm -rf "/tmp/shla_live_$abbr"
-  echo "=== GAME $id players=$players $(date +%H:%M:%S)" >> "$LOG"
+  GAMELOG="/tmp/live_pass_$abbr.log"
+  : > "$GAMELOG"
+  echo "=== GAME $id players=$players $(date +%H:%M:%S)" >> "$GAMELOG"
 
   files=("test/e2e_live/generic_host_live_test.dart")
   for ((k = 2; k <= players; k++)); do
@@ -61,18 +63,18 @@ for entry in "${games[@]}"; do
   # processes would fight over the build directory).
   if timeout 300 flutter test --concurrency=$((players + 1)) \
       --dart-define="GAME=$id" --dart-define="ABBR=$abbr" \
-      --dart-define="PLAYERS=$players" "${files[@]}" >> "$LOG" 2>&1; then
+      --dart-define="PLAYERS=$players" "${files[@]}" >> "$GAMELOG" 2>&1; then
     ok=1
   else
     ok=0
   fi
 
   if [ "$ok" = "1" ]; then
-    echo "PAIR $id PASS" >> "$LOG"
+    echo "PAIR $id PASS" >> "$GAMELOG"
     echo "$id PASS" >> "$TABLE"
     pass=$((pass + 1))
   else
-    echo "PAIR $id FAIL" >> "$LOG"
+    echo "PAIR $id FAIL" >> "$GAMELOG"
     echo "$id FAIL" >> "$TABLE"
     fail=$((fail + 1))
     failed+=("$id")

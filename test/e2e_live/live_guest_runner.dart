@@ -46,16 +46,16 @@ Future<void> runLiveGuest(WidgetTester tester, {required int seat}) async {
   var startStates = 0;
   List<dynamic> roomPlayers = [];
 
-  addTearDown(() async {
-    await tester.pumpWidget(const SizedBox());
-    await tester.pump(const Duration(seconds: 3));
-  });
+  // Close the socket first so its keep-alive timer is gone, then tear the
+  // tree down and let any leftover one-shot timers finish.
   addTearDown(() async {
     await tester.runAsync(() async {
       try {
         socket.disposeService();
       } catch (_) {}
     });
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 8));
   });
 
   Future<bool> waitFor(bool Function() cond,

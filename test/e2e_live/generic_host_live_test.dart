@@ -46,16 +46,16 @@ void main() {
     List<dynamic> roomPlayers = [];
     final dir = Directory('/tmp/shla_live_$abbr')..createSync(recursive: true);
 
-    addTearDown(() async {
-      await tester.pumpWidget(const SizedBox());
-      await tester.pump(const Duration(seconds: 3));
-    });
+    // Close the socket first so its keep-alive timer is gone, then tear the
+    // tree down and let any leftover one-shot timers finish.
     addTearDown(() async {
       await tester.runAsync(() async {
         try {
           socket.disposeService();
         } catch (_) {}
       });
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(seconds: 8));
     });
 
     Future<bool> waitFor(bool Function() cond,
@@ -127,11 +127,28 @@ void main() {
           reason: 'guest $k never opened the screen');
     }
 
-    final startBtn = find.textContaining('ابدأ');
-    expect(startBtn, findsWidgets, reason: 'no start button on the host screen');
+    // Most games start with an ابدأ button; the few that name it differently
+    // are listed here.
+    const startLabels = <String, String>{
+      'travel_bag': 'افتح الشنطة',
+      'word_story': 'ابدأ القصة',
+      'never_have_i': 'ابدأ الجولة',
+      'proverb': 'ابدأ الجولة',
+      'who_said': 'ابدأ الجولة',
+      'password': 'ابدأ',
+      'bluff': 'ابدأ',
+      'ai_real': 'ابدأ',
+    };
+    final startLabel = startLabels[game] ?? 'ابدأ اللعبة';
+    // Exact text: some play screens contain words that start with ابدأ
+    // (e.g. ghost_word's hint), so a substring match would never clear.
+    final startBtn = find.text(startLabel);
+    expect(startBtn, findsWidgets,
+        reason: 'no start button ($startLabel) on the host screen');
     await tester.tap(startBtn.first);
     await tester.pump();
-    expect(await waitFor(() => find.textContaining('ابدأ').evaluate().isEmpty),
+    expect(
+        await waitFor(() => find.text(startLabel).evaluate().isEmpty),
         isTrue,
         reason: 'host screen stayed on the lobby after start');
 
