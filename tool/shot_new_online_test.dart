@@ -1,5 +1,6 @@
 import 'package:shella/games/online/ai_real_online.dart';
 import 'package:shella/games/online/pair_quiz_online.dart';
+import 'package:shella/games/online/fake_artist_online.dart';
 import 'package:shella/games/online/three_rounds_online.dart';
 import 'package:shella/games/online/wink_murder_online.dart';
 import 'package:shella/games/online/ghost_word_online.dart';
@@ -36,6 +37,7 @@ import 'package:shella/games/online/truth_or_lie_game_online.dart';
 import 'package:shella/games/online/odd_one_out_online.dart';
 import 'package:shella/games/online/word_chain_game_online.dart';
 import 'package:shella/services/audio_service.dart';
+import 'package:shella/theme/funky_theme.dart';
 import 'package:shella/services/settings_service.dart';
 
 /// Screenshots of converted online screens (lobby state) for eyeballing.
@@ -185,6 +187,30 @@ void main() {
         after: (t) async {
           await t.tap(find.text('ابدأ اللعبة'));
           await t.pump(const Duration(seconds: 21));
+        });
+  });
+
+  testWidgets('fake artist lobby', (tester) async {
+    await shoot(tester, const FakeArtistOnline(isHost: true, roomCode: '1234', playerName: 'هوست'), 'ol_fake_host');
+  });
+
+  testWidgets('fake artist draw', (tester) async {
+    await shoot(
+        tester,
+        const FakeArtistOnline(
+            isHost: true,
+            roomCode: '1234',
+            playerName: 'هوست',
+            roomPlayers: [
+              {'id': 'h', 'name': 'هوست', 'isHost': true},
+              {'id': 'g1', 'name': 'كريم'},
+              {'id': 'g2', 'name': 'سارة'},
+            ]),
+        'ol_fake_draw',
+        after: (t) async {
+          await t.tap(find.text('ابدأ اللعبة'));
+          await t.pump(const Duration(milliseconds: 200));
+          await t.tap(find.byType(FunkyButton).first);
         });
   });
 

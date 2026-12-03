@@ -15,6 +15,7 @@ import 'package:shella/games/online/word_story_online.dart';
 import 'package:shella/games/online/travel_bag_online.dart';
 import 'package:shella/games/online/pair_quiz_online.dart';
 import 'package:shella/games/online/password_online.dart';
+import 'package:shella/games/online/fake_artist_online.dart';
 import 'package:shella/games/online/three_rounds_online.dart';
 import 'package:shella/games/online/wink_murder_online.dart';
 import 'package:shella/games/online/bluff_online.dart';
@@ -127,6 +128,8 @@ void main() {
         'wink_murder': (h) => WinkMurderOnline(
             isHost: h, roomCode: '12345', roomPlayers: roomPlayers),
         'three_rounds': (h) => ThreeRoundsOnline(
+            isHost: h, roomCode: '12345', roomPlayers: roomPlayers),
+        'fake_artist': (h) => FakeArtistOnline(
             isHost: h, roomCode: '12345', roomPlayers: roomPlayers),
       };
 

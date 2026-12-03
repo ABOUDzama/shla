@@ -33,6 +33,7 @@ import '../games/online/ghost_word_online.dart';
 import '../games/online/pair_quiz_online.dart';
 import '../games/online/wink_murder_online.dart';
 import '../games/online/three_rounds_online.dart';
+import '../games/online/fake_artist_online.dart';
 import '../games/online/bluff_online.dart';
 import '../games/online/password_online.dart';
 import '../games/online/travel_bag_online.dart';
@@ -103,6 +104,7 @@ const Map<String, String> _onlineCovers = {
   'pair_quiz': 'assets/tiles/pair_quiz.png',
   'wink_murder': 'assets/tiles/wink_murder.png',
   'three_rounds': 'assets/tiles/three_rounds.png',
+  'fake_artist': 'assets/tiles/fake_artist.png',
 };
 
 class RoomScreen extends StatefulWidget {
@@ -529,6 +531,14 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
           break;
         case 'three_rounds':
           gameScreen = ThreeRoundsOnline(
+            isHost: widget.isHost,
+            roomCode: widget.roomCode,
+            playerName: widget.playerName,
+            roomPlayers: _players,
+          );
+          break;
+        case 'fake_artist':
+          gameScreen = FakeArtistOnline(
             isHost: widget.isHost,
             roomCode: widget.roomCode,
             playerName: widget.playerName,
@@ -1305,6 +1315,15 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
                                     color: FlatColors.tilePastels[0],
                                     onTap: (isReady && widget.isHost)
                                         ? () => _selectGame('three_rounds')
+                                        : null,
+                                  ),
+                                  _GameCard(
+                                    title: 'الرسام المزيف',
+                                    art: _onlineCovers['fake_artist'],
+                                    emoji: '🖌️',
+                                    color: FlatColors.tilePastels[1],
+                                    onTap: (isReady && widget.isHost)
+                                        ? () => _selectGame('fake_artist')
                                         : null,
                                   ),
                                   _GameCard(
