@@ -35,6 +35,7 @@ class _HomeScreenState extends State<HomeScreen> {
   /// Big emoji "character" per game tile (all verified against the bundled
   /// emoji font).
   static const Map<String, String> _gameEmoji = {
+    'رسالة حب': '💌',
     'إكس أو': '❌',
     'السيجة': '⭕',
     'جوبلت': '🥤',
@@ -123,6 +124,7 @@ class _HomeScreenState extends State<HomeScreen> {
     'ارسم وخمّن': 'assets/tiles/draw.png',
     'تمثيل صامت': 'assets/tiles/charades.png',
     'حقيقة أو هبد': 'assets/tiles/truth_cap.png',
+    'رسالة حب': 'assets/tiles/love_letter.png',
     'صراحة ولا جرأة': 'assets/tiles/truth_dare.png',
     'مين أنا؟': 'assets/tiles/who_am_i.png',
     'سلسلة الكلمات': 'assets/tiles/word_chain.png',

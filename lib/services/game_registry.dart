@@ -16,6 +16,7 @@ import '../games/offline/who_am_i_game.dart';
 import '../games/offline/word_chain_game.dart';
 import '../games/offline/truth_or_dare_game.dart';
 
+import '../games/offline/love_letter_game.dart';
 import '../games/offline/pictionary_game.dart';
 import '../games/offline/charades_game.dart';
 import '../games/offline/gobblet_game.dart';
@@ -202,6 +203,14 @@ class GameRegistry {
       icon: Icons.casino,
       color: FunkyColors.magenta,
       screen: TruthOrDareGame(),
+    ),
+    GameModel(
+      title: 'رسالة حب',
+      description:
+          'اسحب كارت وارمي واحد، وخمّن واقنع وخبّي كارته.. آخر واحد صاحي ياخد القلب 💗',
+      icon: Icons.favorite_rounded,
+      color: FunkyColors.pink,
+      screen: const LoveLetterGame(),
     ),
     GameModel(
       title: 'ارسم وخمّن',
