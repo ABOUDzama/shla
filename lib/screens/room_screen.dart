@@ -26,6 +26,7 @@ import '../games/online/heads_up_game_online.dart';
 import '../games/online/just_one_game_online.dart';
 import '../games/online/psych_game_online.dart';
 import '../games/online/never_have_i_online.dart';
+import '../games/online/proverb_online.dart';
 import '../games/online/would_rather_game_online.dart';
 import '../games/online/charades_game_online.dart';
 import '../games/online/truth_or_lie_game_online.dart';
@@ -468,6 +469,14 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
           break;
         case 'psych':
           gameScreen = PsychGameOnline(
+            isHost: widget.isHost,
+            roomCode: widget.roomCode,
+            playerName: widget.playerName,
+            roomPlayers: _players,
+          );
+          break;
+        case 'proverb':
+          gameScreen = ProverbOnline(
             isHost: widget.isHost,
             roomCode: widget.roomCode,
             playerName: widget.playerName,
@@ -1151,6 +1160,15 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
                                     color: FlatColors.tilePastels[4],
                                     onTap: (isReady && widget.isHost)
                                         ? () => _selectGame('truth_or_lie')
+                                        : null,
+                                  ),
+                                  _GameCard(
+                                    title: 'أكمل المثل',
+                                    art: _onlineCovers['proverb'],
+                                    emoji: '📜',
+                                    color: FlatColors.tilePastels[1],
+                                    onTap: (isReady && widget.isHost)
+                                        ? () => _selectGame('proverb')
                                         : null,
                                   ),
                                   _GameCard(
