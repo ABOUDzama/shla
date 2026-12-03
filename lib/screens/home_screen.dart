@@ -16,6 +16,7 @@ import 'settings_screen.dart';
 import 'shellty_screen.dart';
 import 'arcade_section_screen.dart';
 import 'lobby_screen.dart';
+import 'bluetooth_screen.dart';
 
 /// Home — flat/cartoon direction (user-approved WePlay reference):
 /// light cream background, flat pastel game tiles with a big emoji
@@ -178,7 +179,9 @@ class _HomeScreenState extends State<HomeScreen> {
               transitionBuilder: (Widget child, Animation<double> animation) {
                 return FadeTransition(opacity: animation, child: child);
               },
-              child: _tab == 5
+              child: _tab == 6
+                  ? const BluetoothScreen(key: ValueKey('bt_tab'), embedded: true)
+                  : _tab == 5
                   ? const Padding(
                       padding: EdgeInsets.only(bottom: 127),
                       child: LobbyScreen(
@@ -355,6 +358,8 @@ class _HomeScreenState extends State<HomeScreen> {
             index: 0, label: 'الألعاب', emoji: '🎮', color: Color(0xFFFF8A5C)),
         ShlaNavDestination(
             index: 5, label: 'أونلاين', emoji: '🌐', color: Color(0xFF4D8DFF)),
+        ShlaNavDestination(
+            index: 6, label: 'بلوتوث', emoji: '📶', color: Color(0xFF2BB8D9)),
         ShlaNavDestination(
             index: 1, label: 'شلتي', emoji: '👥', color: Color(0xFF35C99E)),
         ShlaNavDestination(

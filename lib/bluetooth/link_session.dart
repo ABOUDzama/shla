@@ -1,0 +1,203 @@
+import 'dart:async';
+import 'package:flutter/foundation.dart';
+import 'link_protocol.dart';
+import 'link_transport.dart';
+
+enum LinkState {
+  idle,
+  hosting, // advertising, waiting for a friend
+  discovering, // looking for rooms
+  connecting, // connection being set up
+  handshaking, // connected, exchanging hello
+  ready, // both sides verified, same version
+  versionMismatch,
+  disconnected, // lost after being ready
+  failed, // could not connect / rejected
+}
+
+class LinkPeer {
+  final String name;
+  final String? avatar;
+  const LinkPeer(this.name, this.avatar);
+}
+
+class FoundRoom {
+  final String id;
+  final String name;
+  const FoundRoom(this.id, this.name);
+}
+
+/// Lobby state machine + message layer over a [LinkTransport].
+/// Host-authoritative: exactly one guest (2 phones) in stage 0.
+class LinkSession extends ChangeNotifier {
+  final LinkTransport transport;
+  final String myName;
+  final String? myAvatar;
+  final int protocolVersion;
+
+  LinkSession(
+    this.transport, {
+    required this.myName,
+    this.myAvatar,
+    this.protocolVersion = kLinkProtocolVersion,
+  }) {
+    _sub = transport.events.listen(_onEvent);
+  }
+
+  late final StreamSubscription<LinkEvent> _sub;
+  LinkState _state = LinkState.idle;
+  LinkState get state => _state;
+  bool isHost = false;
+  String? peerEndpoint;
+  LinkPeer? peer;
+  int? peerVersion;
+  final List<FoundRoom> rooms = [];
+  bool _disposed = false;
+
+  final _game = StreamController<Map<String, dynamic>>.broadcast();
+
+  /// Game messages from the other phone ('game' envelopes).
+  Stream<Map<String, dynamic>> get gameMessages => _game.stream;
+
+  void _set(LinkState s) {
+    if (_disposed) return;
+    _state = s;
+    notifyListeners();
+  }
+
+  Future<bool> host() async {
+    isHost = true;
+    final ok = await transport.startHosting(myName);
+    _set(ok ? LinkState.hosting : LinkState.failed);
+    return ok;
+  }
+
+  Future<bool> search() async {
+    isHost = false;
+    rooms.clear();
+    final ok = await transport.startDiscovery(myName);
+    _set(ok ? LinkState.discovering : LinkState.failed);
+    return ok;
+  }
+
+  Future<void> join(FoundRoom r) async {
+    _set(LinkState.connecting);
+    final ok = await transport.connect(myName, r.id);
+    if (!ok) _set(LinkState.failed);
+  }
+
+  Map<String, dynamic> _hello() => {
+    'ver': protocolVersion,
+    'name': myName,
+    if (myAvatar != null && myAvatar!.length <= kMaxAvatarChars)
+      'avatar': myAvatar,
+  };
+
+  Future<void> _send(LinkMessage m) async {
+    final id = peerEndpoint;
+    if (id == null) return;
+    await transport.send(id, m.encode());
+  }
+
+  /// Send a game-level message to the other phone.
+  Future<void> sendGame(Map<String, dynamic> body) async {
+    if (_state != LinkState.ready) return;
+    await _send(LinkMessage('game', body));
+  }
+
+  void _onEvent(LinkEvent e) {
+    switch (e) {
+      case EndpointFound():
+        if (!rooms.any((r) => r.id == e.id)) {
+          rooms.add(FoundRoom(e.id, e.name));
+          notifyListeners();
+        }
+      case EndpointLost():
+        rooms.removeWhere((r) => r.id == e.id);
+        notifyListeners();
+      case ConnectionInitiated():
+        // One friend only: reject extra connections while in a pair.
+        if (peerEndpoint != null && peerEndpoint != e.id) {
+          transport.reject(e.id);
+        } else {
+          peerEndpoint = e.id;
+          if (_state != LinkState.ready) _set(LinkState.connecting);
+          transport.accept(e.id);
+        }
+      case LinkConnected():
+        peerEndpoint = e.id;
+        _set(LinkState.handshaking);
+        transport.stopDiscovery();
+        transport.stopHosting();
+        // Guest speaks first.
+        if (!isHost) _send(LinkMessage('hello', _hello()));
+      case LinkFailed():
+        if (peerEndpoint == e.id) peerEndpoint = null;
+        _set(LinkState.failed);
+      case LinkDisconnected():
+        if (e.id != peerEndpoint) return;
+        peerEndpoint = null;
+        if (_state == LinkState.versionMismatch) return;
+        _set(
+          _state == LinkState.ready || _state == LinkState.handshaking
+              ? LinkState.disconnected
+              : LinkState.failed,
+        );
+      case LinkData():
+        if (e.id != peerEndpoint) return;
+        _onData(LinkMessage.decode(e.bytes));
+    }
+  }
+
+  void _onData(LinkMessage? m) {
+    if (m == null) return; // garbage ignored
+    switch (m.type) {
+      case 'hello': // host side
+        if (!isHost) return;
+        _acceptPeerHello(m, reply: true);
+      case 'welcome': // guest side
+        if (isHost) return;
+        _acceptPeerHello(m, reply: false);
+      case 'game':
+        if (_state == LinkState.ready) _game.add(m.body);
+      case 'bye':
+        break;
+    }
+  }
+
+  void _acceptPeerHello(LinkMessage m, {required bool reply}) {
+    final pv = m.body['ver'];
+    peerVersion = pv is int ? pv : -1;
+    if (peerVersion != protocolVersion) {
+      // Tell the other side why, then drop.
+      if (reply) _send(LinkMessage('welcome', _hello()));
+      _set(LinkState.versionMismatch);
+      return;
+    }
+    final a = m.body['avatar'];
+    peer = LinkPeer('${m.body['name'] ?? ''}', a is String ? a : null);
+    if (reply) _send(LinkMessage('welcome', _hello()));
+    _set(LinkState.ready);
+  }
+
+  Future<void> leave() async {
+    final id = peerEndpoint;
+    if (id != null) {
+      await _send(const LinkMessage('bye'));
+      await transport.disconnect(id);
+    }
+    await transport.stopDiscovery();
+    await transport.stopHosting();
+    peerEndpoint = null;
+    _set(LinkState.idle);
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    _sub.cancel();
+    _game.close();
+    transport.shutdown();
+    super.dispose();
+  }
+}

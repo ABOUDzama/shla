@@ -1,0 +1,352 @@
+import 'dart:async';
+import 'package:flutter/material.dart';
+import '../bluetooth/bt_permissions.dart';
+import '../bluetooth/link_session.dart';
+import '../bluetooth/link_transport.dart';
+import '../bluetooth/nearby_transport.dart';
+import '../bluetooth/xo_link_game.dart';
+import '../services/settings_service.dart';
+import '../theme/flat_theme.dart';
+import '../widgets/player_avatar.dart';
+
+/// بلوتوث: play with a friend's phone, no internet. Stage 0: XO only.
+class BluetoothScreen extends StatefulWidget {
+  final bool embedded;
+  final BtPlatform? platform; // test seam
+  final LinkTransport Function()? transportFactory; // test seam
+  const BluetoothScreen({
+    super.key,
+    this.embedded = false,
+    this.platform,
+    this.transportFactory,
+  });
+
+  @override
+  State<BluetoothScreen> createState() => _BluetoothScreenState();
+}
+
+enum _Step { checking, blocked, choose, lobby, playing }
+
+class _BluetoothScreenState extends State<BluetoothScreen> {
+  _Step _step = _Step.checking;
+  BtGate _gate = BtGate.ok;
+  LinkSession? _session;
+  XoLinkGame? _game;
+  Timer? _slowHint;
+  bool _slow = false;
+
+  late final BtPlatform _platform = widget.platform ?? RealBtPlatform();
+
+  String get _myName {
+    final n = SettingsService.userName.trim();
+    return n.isEmpty ? 'لاعب' : n;
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _runGate();
+  }
+
+  Future<void> _runGate() async {
+    setState(() => _step = _Step.checking);
+    final g = await BtPermissionFlow(_platform).check();
+    if (!mounted) return;
+    setState(() {
+      _gate = g;
+      _step = g == BtGate.ok ? _Step.choose : _Step.blocked;
+    });
+  }
+
+  LinkSession _newSession() {
+    _closeSession();
+    final t = widget.transportFactory?.call() ?? NearbyTransport();
+    final s = LinkSession(t, myName: _myName, myAvatar: SettingsService.userAvatar);
+    s.addListener(_onSession);
+    _session = s;
+    return s;
+  }
+
+  void _closeSession() {
+    _slowHint?.cancel();
+    _game?.dispose();
+    _game = null;
+    _session?.removeListener(_onSession);
+    _session?.dispose();
+    _session = null;
+    _slow = false;
+  }
+
+  void _onSession() {
+    final s = _session;
+    if (s == null || !mounted) return;
+    if (s.state == LinkState.ready && _game == null) {
+      _game = XoLinkGame(s)..addListener(() {
+        if (mounted) setState(() => _step = _Step.playing);
+      });
+    }
+    setState(() {});
+  }
+
+  Future<void> _host() async {
+    final s = _newSession();
+    setState(() => _step = _Step.lobby);
+    await s.host();
+  }
+
+  Future<void> _search() async {
+    final s = _newSession();
+    setState(() => _step = _Step.lobby);
+    await s.search();
+    _slowHint = Timer(const Duration(seconds: 15), () {
+      if (mounted) setState(() => _slow = true);
+    });
+  }
+
+  void _backToChoose() {
+    _session?.leave();
+    _closeSession();
+    setState(() => _step = _Step.choose);
+  }
+
+  @override
+  void dispose() {
+    _closeSession();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final body = switch (_step) {
+      _Step.checking => const Center(child: CircularProgressIndicator()),
+      _Step.blocked => _blocked(),
+      _Step.choose => _choose(),
+      _Step.lobby => _lobby(),
+      _Step.playing => _playing(),
+    };
+    return Scaffold(
+      backgroundColor: FlatColors.bg,
+      body: SafeArea(
+        child: Padding(
+          padding: EdgeInsets.only(bottom: widget.embedded ? 127 : 0),
+          child: body,
+        ),
+      ),
+    );
+  }
+
+  Widget _card(String emoji, String title, String sub, Color color, VoidCallback onTap, {Key? key}) {
+    return GestureDetector(
+      key: key,
+      onTap: onTap,
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 14),
+        padding: const EdgeInsets.all(18),
+        decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(22)),
+        child: Row(children: [
+          Text(emoji, style: const TextStyle(fontSize: 34)),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(title, style: FlatDecor.title(size: 20, color: Colors.white)),
+              Text(sub, style: FlatDecor.body(size: 13, color: Colors.white)),
+            ]),
+          ),
+        ]),
+      ),
+    );
+  }
+
+  Widget _blocked() {
+    final (emoji, title, msg) = switch (_gate) {
+      BtGate.bluetoothOff => (
+        '📴',
+        'البلوتوث مقفول',
+        'افتح البلوتوث من إعدادات الموبايل أو من شريط الإشعارات، وارجع داس «جرّب تاني».',
+      ),
+      BtGate.unsupported => (
+        '📵',
+        'مش متاح هنا',
+        'اللعب بالبلوتوث شغال على موبايلات أندرويد بس.',
+      ),
+      BtGate.permanentlyDenied => (
+        '🔒',
+        'الصلاحية مرفوضة',
+        'اللعب بالبلوتوث محتاج صلاحية «الأجهزة القريبة». افتح إعدادات التطبيق وسمح بيها.',
+      ),
+      _ => (
+        '🙏',
+        'محتاجين صلاحية',
+        'اللعب بالبلوتوث محتاج صلاحية «الأجهزة القريبة» عشان موبايلك يلاقي موبايل صاحبك. مفيش نت ولا موقع بيتبعت.',
+      ),
+    };
+    return Padding(
+      padding: const EdgeInsets.all(24),
+      child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+        Text(emoji, style: const TextStyle(fontSize: 64)),
+        const SizedBox(height: 12),
+        Text(title, style: FlatDecor.title(size: 22)),
+        const SizedBox(height: 8),
+        Text(msg, textAlign: TextAlign.center, style: FlatDecor.body(size: 15)),
+        const SizedBox(height: 20),
+        FilledButton(
+          key: const Key('bt_retry'),
+          onPressed: _runGate,
+          child: Text('جرّب تاني', style: FlatDecor.title(size: 16, color: Colors.white)),
+        ),
+        if (_gate == BtGate.permanentlyDenied)
+          TextButton(
+            key: const Key('bt_settings'),
+            onPressed: _platform.openAppSettings,
+            child: Text('افتح إعدادات التطبيق', style: FlatDecor.title(size: 15, color: FlatColors.ink)),
+          ),
+      ]),
+    );
+  }
+
+  Widget _choose() {
+    return ListView(padding: const EdgeInsets.fromLTRB(20, 16, 20, 20), children: [
+      Text('بلوتوث 📶', style: FlatDecor.title(size: 26)),
+      const SizedBox(height: 4),
+      Text('العب مع صاحبك موبايل لموبايل من غير نت', style: FlatDecor.body(size: 14)),
+      const SizedBox(height: 18),
+      _card('🏠', 'اعمل غرفة', 'انت الهوست وصاحبك يدخل', const Color(0xFF4D8DFF), _host,
+          key: const Key('bt_host')),
+      _card('🔎', 'ادخل غرفة', 'دوّر على غرفة صاحبك', const Color(0xFF35C99E), _search,
+          key: const Key('bt_join')),
+      const SizedBox(height: 6),
+      Text('دلوقتي متاح: XO. باقي الألعاب جاية.', style: FlatDecor.body(size: 13)),
+    ]);
+  }
+
+  Widget _lobby() {
+    final s = _session!;
+    Widget inner;
+    switch (s.state) {
+      case LinkState.hosting:
+        inner = _status('📶', 'الغرفة مفتوحة', 'استنى صاحبك يدوس «ادخل غرفة» وهيلاقي اسمك: $_myName');
+      case LinkState.discovering:
+        inner = s.rooms.isEmpty
+            ? _status('🔎', 'بندوّر...',
+                _slow ? 'لسه مفيش غرفة. اتأكد إن صاحبك عمل غرفة والبلوتوث مفتوح وإنكم قريبين.' : 'استنى ثواني.')
+            : ListView(shrinkWrap: true, children: [
+                for (final r in s.rooms)
+                  _card('🏠', r.name, 'اضغط للدخول', const Color(0xFF4D8DFF), () => s.join(r),
+                      key: Key('bt_room_${r.id}')),
+              ]);
+      case LinkState.connecting:
+      case LinkState.handshaking:
+        inner = _status('🔗', 'بنوصّل...', 'ثواني');
+      case LinkState.ready:
+        final g = _game!;
+        inner = Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+          PlayerAvatar(name: s.peer?.name ?? '', avatar: s.peer?.avatar, size: 80),
+          const SizedBox(height: 10),
+          Text('اتوصلت مع ${s.peer?.name ?? ''} ✅', style: FlatDecor.title(size: 20)),
+          const SizedBox(height: 16),
+          if (s.isHost)
+            FilledButton(
+              key: const Key('bt_start_xo'),
+              onPressed: g.start,
+              child: Text('ابدأ XO', style: FlatDecor.title(size: 16, color: Colors.white)),
+            )
+          else
+            Text('استنى الهوست يبدأ XO', style: FlatDecor.body(size: 15)),
+        ]);
+      case LinkState.versionMismatch:
+        inner = _status('⚠️', 'نسخة التطبيق مختلفة',
+            'لازم الموبايلين يكون عليهم نفس نسخة شلة. حدّث التطبيق على الموبايل الأقدم وجرّب تاني.');
+      case LinkState.disconnected:
+        inner = _status('💔', 'الاتصال اتقطع', 'ابعدوا عن بعض أو البلوتوث اتقفل. ارجع وادخل تاني.');
+      case LinkState.failed:
+        inner = _status('😕', 'الاتصال ما نفعش',
+            'جرّب تاني، وتأكد إن البلوتوث مفتوح وإنكم قريبين من بعض.');
+      case LinkState.idle:
+        inner = const SizedBox();
+    }
+    return _frame(inner);
+  }
+
+  Widget _status(String e, String t, String m) => Column(
+    mainAxisAlignment: MainAxisAlignment.center,
+    children: [
+      Text(e, style: const TextStyle(fontSize: 60)),
+      const SizedBox(height: 10),
+      Text(t, style: FlatDecor.title(size: 22)),
+      const SizedBox(height: 8),
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 24),
+        child: Text(m, textAlign: TextAlign.center, style: FlatDecor.body(size: 15)),
+      ),
+    ],
+  );
+
+  Widget _frame(Widget inner) => Column(children: [
+    Align(
+      alignment: Alignment.centerRight,
+      child: IconButton(
+        key: const Key('bt_back'),
+        icon: const Icon(Icons.arrow_forward_rounded),
+        onPressed: _backToChoose,
+      ),
+    ),
+    Expanded(child: Center(child: inner)),
+  ]);
+
+  Widget _playing() {
+    final s = _session!;
+    final g = _game!;
+    // Connection loss during a game replaces the board with a clear notice.
+    if (s.state != LinkState.ready) return _lobby();
+    final e = g.engine;
+    String status;
+    if (e.winner != null) {
+      status = e.winner == g.myMark ? 'كسبت! 🏆' : 'خسرت 😅';
+    } else if (e.isDraw) {
+      status = 'تعادل 🤝';
+    } else {
+      status = g.myTurn ? 'دورك (${g.myMark})' : 'دور ${s.peer?.name ?? 'صاحبك'}';
+    }
+    return _frame(Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+      Text(status, key: const Key('bt_status'), style: FlatDecor.title(size: 24)),
+      const SizedBox(height: 16),
+      SizedBox(
+        width: 300,
+        height: 300,
+        child: GridView.count(
+          crossAxisCount: 3,
+          mainAxisSpacing: 8,
+          crossAxisSpacing: 8,
+          physics: const NeverScrollableScrollPhysics(),
+          children: [
+            for (var i = 0; i < 9; i++)
+              GestureDetector(
+                key: Key('bt_cell_$i'),
+                onTap: () => g.tap(i),
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: (e.line?.contains(i) ?? false) ? const Color(0xFFFFC233) : Colors.white,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: FlatColors.border, width: 2),
+                  ),
+                  alignment: Alignment.center,
+                  child: Text(
+                    e.board[i],
+                    style: FlatDecor.title(
+                      size: 44,
+                      color: e.board[i] == 'X' ? FlatColors.playerRed : FlatColors.playerBlue,
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+      const SizedBox(height: 16),
+      if (e.over && s.isHost)
+        FilledButton(key: const Key('bt_again'), onPressed: g.start, child: Text('جولة تانية', style: FlatDecor.title(size: 16, color: Colors.white)))
+      else if (e.over)
+        Text('استنى الهوست يبدأ جولة تانية', style: FlatDecor.body(size: 14)),
+    ]));
+  }
+}
