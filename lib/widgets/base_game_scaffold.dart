@@ -571,9 +571,12 @@ class _EmojiPickerState extends State<_EmojiPicker> {
           hoverElevation: 0,
           highlightElevation: 0,
           shape: const CircleBorder(side: BorderSide(color: Color(0xFFEFE3D0), width: 1.5)),
-          child: Text(
-            _expanded ? '❌' : '⚡',
-            style: const TextStyle(fontSize: 18, fontFamilyFallback: ['Noto Color Emoji']),
+          // A drawn icon, not an emoji: chrome in this app never relies on an
+          // emoji glyph (a phone without the emoji font showed an empty box).
+          child: Icon(
+            _expanded ? Icons.close_rounded : Icons.bolt_rounded,
+            size: 22,
+            color: const Color(0xFF6C5CE7),
           ),
         ),
       ],

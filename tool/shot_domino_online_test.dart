@@ -37,6 +37,10 @@ void main() {
       final bytes = await File('assets/fonts/Cairo-$name.ttf').readAsBytes();
       await (FontLoader('Cairo')..addFont(Future.value(ByteData.sublistView(bytes)))).load();
     }
+    final emoji = await File('test/fonts_NotoColorEmoji.ttf').readAsBytes();
+    await (FontLoader('Noto Color Emoji')
+          ..addFont(Future.value(ByteData.sublistView(emoji))))
+        .load();
     final icons = await File(Platform.environment['HOME']! +
             '/sdk/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf')
         .readAsBytes();

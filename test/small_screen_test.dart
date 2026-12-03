@@ -2164,7 +2164,8 @@ void main() {
     await fixedPumps(tester);
     await tester.drag(listView, const Offset(0, -600));
     await fixedPumps(tester);
-    final fabRect = tester.getRect(find.text('⚡').last);
+    // The picker trigger is a drawn icon now, not the ⚡ glyph.
+    final fabRect = tester.getRect(find.byIcon(Icons.bolt_rounded).last);
     // The scroll viewport itself ends above the picker, so no content can
     // be hidden behind it at ANY scroll position (initial included).
     final viewportRect = tester.getRect(
