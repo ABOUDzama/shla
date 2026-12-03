@@ -885,7 +885,7 @@ class GameRegistry {
     ),
     GameModel(
       title: 'تليفون الرسم',
-      description: 'موبايل واحد بيلف: واحد يرسم كلمة والتاني يخمّنها.',
+      description: 'سلسلة على موبايل واحد: رسم، تخمين، رسم، وفي الآخر فك السلسلة.',
       icon: Icons.brush,
       color: FunkyColors.sky,
       screen: TelestrationsGame(),
