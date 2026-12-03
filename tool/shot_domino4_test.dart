@@ -87,7 +87,7 @@ void main() {
     await tester.tap(find.byKey(const Key('domino_ready')));
     await tester.pump();
     final tiles = find.byWidgetPredicate(
-        (w) => w.runtimeType.toString() == '_DominoTileView');
+        (w) => w.runtimeType.toString() == 'DominoTileView');
     await tester.tap(tiles.first);
     await tester.pump();
     if (find.text('ينزل فين؟').evaluate().isNotEmpty) {

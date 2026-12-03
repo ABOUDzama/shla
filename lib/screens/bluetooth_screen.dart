@@ -12,6 +12,8 @@ import '../bluetooth/link_game_controller.dart';
 import '../bluetooth/ludo_engine.dart';
 import '../bluetooth/never_have_engine.dart';
 import '../bluetooth/password_engine.dart';
+import '../games/shared/domino_link_engine.dart';
+import 'bluetooth_domino_view.dart';
 import 'bluetooth_game_views.dart';
 import 'bluetooth_duel_views.dart';
 import '../bluetooth/croc_engine.dart';
@@ -130,6 +132,7 @@ class _BluetoothScreenState extends State<BluetoothScreen> {
       reg(MemoryEngine());
       reg(CrocEngine());
       reg(PenguinsEngine());
+      reg(DominoLinkEngine());
     }
     setState(() {});
   }
@@ -272,6 +275,7 @@ class _BluetoothScreenState extends State<BluetoothScreen> {
     ('memory', 'ذاكرة الشلة', 'assets/tiles/memory.png'),
     ('croc', 'تمساح الشلة', 'assets/tiles/crocodile.png'),
     ('penguins', 'حرب البطاريق', 'assets/tiles/penguins.png'),
+    ('domino', 'دومينو', 'assets/tiles/domino.png'),
   ];
 
   void _needRoom() {
@@ -395,6 +399,8 @@ class _BluetoothScreenState extends State<BluetoothScreen> {
                     'assets/tiles/crocodile.png', _ctl['croc']!.start, s.isHost),
                 _gameCard('bt_start_penguins', 'حرب البطاريق',
                     'assets/tiles/penguins.png', _ctl['penguins']!.start, s.isHost),
+                _gameCard('bt_start_domino', 'دومينو',
+                    'assets/tiles/domino.png', _ctl['domino']!.start, s.isHost),
               ],
             ),
           ),
@@ -527,6 +533,7 @@ class _BluetoothScreenState extends State<BluetoothScreen> {
       'seega' => SeegaLinkView(c as LinkGameController<SeegaEngine>),
       'memory' => MemoryLinkView(c as LinkGameController<MemoryEngine>),
       'croc' => CrocLinkView(c as LinkGameController<CrocEngine>),
+      'domino' => DominoLinkView(c as LinkGameController<DominoLinkEngine>),
       _ => PenguinsLinkView(c as LinkGameController<PenguinsEngine>),
     };
     return _frame(Column(mainAxisAlignment: MainAxisAlignment.center, children: [

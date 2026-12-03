@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../services/audio_service.dart';
 import '../../services/player_names.dart';
 import '../../theme/flat_theme.dart';
+import '../../widgets/domino_tile.dart';
 import '../../widgets/game_intro_widget.dart';
 import '../../widgets/offline_game_scaffold.dart';
 import '../../widgets/victory_friends.dart';
@@ -396,7 +397,7 @@ class _DominoGameState extends State<DominoGame> {
                                     alignment: WrapAlignment.center,
                                     children: [
                                       for (var i = 0; i < n; i++)
-                                        _DominoTileView(
+                                        DominoTileView(
                                           tile: chain[i],
                                           end: i == 0 || i == n - 1,
                                           width: w,
@@ -456,7 +457,7 @@ class _DominoGameState extends State<DominoGame> {
                     for (final tile in hand)
                       GestureDetector(
                         onTap: () => _tapTile(tile),
-                        child: _DominoTileView(
+                        child: DominoTileView(
                           tile: tile,
                           width: w,
                           height: w / 2,
@@ -574,99 +575,4 @@ class _DominoGameState extends State<DominoGame> {
 /// The app's domino accent, kept here so the screen has no theme import cycle.
 class FunkyColorsFor {
   static const Color domino = Color(0xFF35C99E);
-}
-
-class _DominoTileView extends StatelessWidget {
-  const _DominoTileView({
-    required this.tile,
-    this.width = 62,
-    this.height = 31,
-    this.playable = false,
-    this.selected = false,
-    this.end = false,
-  });
-
-  final DominoTile tile;
-  final double width;
-  final double height;
-  final bool playable;
-  final bool selected;
-  final bool end;
-
-  @override
-  Widget build(BuildContext context) {
-    final border = selected
-        ? const Color(0xFFFFC233)
-        : end
-            ? const Color(0xFF35C99E)
-            : playable
-                ? FlatColors.ink
-                : const Color(0xFFB9A184);
-    return Container(
-      width: width,
-      height: height,
-      decoration: BoxDecoration(
-        // Every tile is white with a visible outline: a tile that can't be
-        // played used to be cream-on-cream and read as a sliced tile.
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(6),
-        border: Border.all(
-            color: border, width: selected || end ? 2.5 : 1.8),
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: CustomPaint(
-              painter: _PipsPainter(tile.a),
-              child: const SizedBox.expand(),
-            ),
-          ),
-          Container(width: 1.2, color: FlatColors.ink.withValues(alpha: 0.35)),
-          Expanded(
-            child: CustomPaint(
-              painter: _PipsPainter(tile.b),
-              child: const SizedBox.expand(),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _PipsPainter extends CustomPainter {
-  _PipsPainter(this.value);
-
-  final int value;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (value == 0) return;
-    final r = size.shortestSide * 0.09;
-    final paint = Paint()..color = FlatColors.ink;
-    final xs = [size.width * 0.28, size.width * 0.5, size.width * 0.72];
-    final ys = [size.height * 0.26, size.height * 0.5, size.height * 0.74];
-    final positions = <(int, int)>[];
-    switch (value) {
-      case 1:
-        positions.add((1, 1));
-      case 2:
-        positions.addAll([(0, 0), (2, 2)]);
-      case 3:
-        positions.addAll([(0, 0), (1, 1), (2, 2)]);
-      case 4:
-        positions.addAll([(0, 0), (2, 0), (0, 2), (2, 2)]);
-      case 5:
-        positions.addAll([(0, 0), (2, 0), (1, 1), (0, 2), (2, 2)]);
-      case 6:
-        positions.addAll(
-            [(0, 0), (2, 0), (0, 1), (2, 1), (0, 2), (2, 2)]);
-    }
-    for (final (xi, yi) in positions) {
-      canvas.drawCircle(Offset(xs[xi], ys[yi]), r, paint);
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _PipsPainter old) => old.value != value;
 }

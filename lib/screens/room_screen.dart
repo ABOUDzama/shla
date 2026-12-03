@@ -37,6 +37,7 @@ import '../games/online/fake_artist_online.dart';
 import '../games/online/reactor_quiz_online.dart';
 import '../games/online/love_letter_online.dart';
 import '../games/online/blocade_online.dart';
+import '../games/online/domino_online.dart';
 import '../games/online/ludo_online.dart';
 import '../games/online/bluff_online.dart';
 import '../games/online/password_online.dart';
@@ -113,6 +114,7 @@ const Map<String, String> _onlineCovers = {
   'love_letter': 'assets/tiles/love_letter.png',
   'blocade': 'assets/tiles/blocade.png',
   'ludo': 'assets/tiles/ludo.png',
+  'domino': 'assets/tiles/domino.png',
 };
 
 class RoomScreen extends StatefulWidget {
@@ -571,6 +573,14 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
           break;
         case 'blocade':
           gameScreen = BlocadeOnline(
+            isHost: widget.isHost,
+            roomCode: widget.roomCode,
+            playerName: widget.playerName,
+            roomPlayers: _players,
+          );
+          break;
+        case 'domino':
+          gameScreen = DominoOnline(
             isHost: widget.isHost,
             roomCode: widget.roomCode,
             playerName: widget.playerName,
@@ -1391,6 +1401,15 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
                                     color: FlatColors.tilePastels[4],
                                     onTap: (isReady && widget.isHost)
                                         ? () => _selectGame('blocade')
+                                        : null,
+                                  ),
+                                  _GameCard(
+                                    title: 'دومينو',
+                                    art: _onlineCovers['domino'],
+                                    emoji: '🁣',
+                                    color: FlatColors.tilePastels[3],
+                                    onTap: (isReady && widget.isHost)
+                                        ? () => _selectGame('domino')
                                         : null,
                                   ),
                                   _GameCard(
