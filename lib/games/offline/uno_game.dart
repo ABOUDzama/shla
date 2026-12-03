@@ -227,42 +227,71 @@ class _UnoGameState extends State<UnoGame> {
         const SizedBox(height: 4),
         Text('دور ${_players[_game.turn - 1]}', style: _t(15, w: FontWeight.w900)),
         const SizedBox(height: 6),
-        // The pile and the draw button.
-        Expanded(child: Center(child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Column(
-              children: [
-                _card(_game.top, width: 70, height: 100),
-                const SizedBox(height: 4),
-                Text('على الأرض', style: _t(11, color: FlatColors.ink.withValues(alpha: 0.6))),
-              ],
-            ),
-            const SizedBox(width: 18),
-            Column(
-              children: [
-                GestureDetector(
-                  onTap: _draw,
-                  child: Container(
-                    width: 70,
-                    height: 100,
-                    decoration: BoxDecoration(
-                      color: FlatColors.ink,
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: Center(
-                      child: Text('اسحب\n${_game.cardsLeft}',
-                          textAlign: TextAlign.center,
-                          style: _t(13, w: FontWeight.w900, color: Colors.white)),
-                    ),
+        // The table: one panel holding the other player's hand and the two piles,
+        // hugging its content and sitting just above the hand area, so the space
+        // left over is a single gap under the header instead of a void mid-screen.
+        Expanded(
+          child: Align(
+            alignment: Alignment.bottomCenter,
+            child: Container(
+              margin: const EdgeInsets.fromLTRB(16, 6, 16, 12),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+              decoration: BoxDecoration(
+                color: FlatColors.tileWhite,
+                borderRadius: BorderRadius.circular(24),
+                border: Border.all(color: FlatColors.border, width: 2),
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _opponentHand(),
+                  const SizedBox(height: 18),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Column(
+                        children: [
+                          _card(_game.top, width: 84, height: 120),
+                          const SizedBox(height: 4),
+                          Text('على الأرض',
+                              style: _t(11,
+                                  color: FlatColors.ink.withValues(alpha: 0.6))),
+                        ],
+                      ),
+                      const SizedBox(width: 22),
+                      Column(
+                        children: [
+                          GestureDetector(
+                            onTap: _draw,
+                            child: Container(
+                              width: 84,
+                              height: 120,
+                              decoration: BoxDecoration(
+                                color: FlatColors.ink,
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: Center(
+                                child: Text('اسحب\n${_game.cardsLeft}',
+                                    textAlign: TextAlign.center,
+                                    style: _t(14,
+                                        w: FontWeight.w900, color: Colors.white)),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text('المخزن',
+                              style: _t(11,
+                                  color: FlatColors.ink.withValues(alpha: 0.6))),
+                        ],
+                      ),
+                    ],
                   ),
-                ),
-                const SizedBox(height: 4),
-                Text('المخزن', style: _t(11, color: FlatColors.ink.withValues(alpha: 0.6))),
-              ],
+                ],
+              ),
             ),
-          ],
-        ))),
+          ),
+        ),
         if (_msg.isNotEmpty) ...[
           const SizedBox(height: 6),
           Text(_msg, style: _t(13, w: FontWeight.w900, color: FlatColors.mintDark)),
@@ -302,7 +331,41 @@ class _UnoGameState extends State<UnoGame> {
             ),
           ),
         ),
-        const SizedBox(height: 10),
+        SizedBox(height: 12 + MediaQuery.of(context).viewPadding.bottom),
+      ],
+    );
+  }
+
+  Widget _opponentHand() {
+    final other = _game.turn == 1 ? 2 : 1;
+    final count = _game.handOf(other).length;
+    final shown = count > 10 ? 10 : count;
+    return Column(
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            for (var i = 0; i < shown; i++)
+              Container(
+                width: 16,
+                height: 24,
+                margin: const EdgeInsets.symmetric(horizontal: 1.5),
+                decoration: BoxDecoration(
+                  color: FlatColors.ink,
+                  borderRadius: BorderRadius.circular(3),
+                  border: Border.all(color: Colors.white, width: 1),
+                ),
+              ),
+            if (count > 10)
+              Padding(
+                padding: const EdgeInsets.only(left: 4),
+                child: Text('+${count - 10}', style: _t(11)),
+              ),
+          ],
+        ),
+        const SizedBox(height: 2),
+        Text('إيد ${_players[other - 1]} · $count',
+            style: _t(11, color: FlatColors.ink.withValues(alpha: 0.6))),
       ],
     );
   }
