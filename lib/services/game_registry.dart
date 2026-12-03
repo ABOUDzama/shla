@@ -23,6 +23,7 @@ import '../games/offline/connect4_game.dart';
 import '../games/offline/checkers_game.dart';
 import '../games/offline/backgammon_game.dart';
 import '../games/offline/domino_game.dart';
+import '../games/offline/uno_game.dart';
 import '../games/offline/pictionary_game.dart';
 import '../games/offline/charades_game.dart';
 import '../games/offline/gobblet_game.dart';
@@ -873,6 +874,14 @@ class GameRegistry {
       arcade1234: true,
     ),
 
+    GameModel(
+      title: 'أونو',
+      description: 'أونو ١٠٨ كارت: طابق اللون أو الرقم، كروت خاصة، واللي إيده تفضى يكسب.',
+      icon: Icons.style,
+      color: FunkyColors.pink,
+      screen: UnoGame(),
+      arcade1234: true,
+    ),
     GameModel(
       title: 'دومينو',
       description: 'دومينو ٢٨ حجر: طابق الأطراف، اسحب من المخزن، واللي يخلص حجره يكسب.',
