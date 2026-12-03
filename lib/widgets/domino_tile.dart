@@ -76,6 +76,9 @@ class DominoTileView extends StatelessWidget {
         ),
       ),
       child: Row(
+        // The first number is always the left half; an RTL screen must not
+        // swap the halves or the chain stops matching.
+        textDirection: TextDirection.ltr,
         children: [
           Expanded(
             child: CustomPaint(
@@ -355,72 +358,20 @@ class DominoChain extends StatelessWidget {
         // spills over, the whole picture is scaled down to fit.
         final fieldW = maxW;
         final fieldH = maxH;
-        final mid = (chain.length / 2).ceil();
-        final placed = <_Placed>[];
-        const dirs = [Offset(1, 0), Offset(0, 1), Offset(-1, 0), Offset(0, -1)];
-
-        // arm: indices in travel order, first direction, turn direction (+1
-        // clockwise for the right arm, +1 for the left arm too: it goes
-        // left, then up, then right).
-        Offset walk(List<int> idxs, int d0, bool rightArm, Offset start) {
-          var d = d0;
-          var hDir = d0;
-          var cursor = start;
-          var vertRun = 0;
-          var prevDbl = false;
-          const margin = 4.0;
-          for (final i in idxs) {
-            final t = chain[i];
-            final dbl = t.a == t.b;
-            final len = dbl ? h : w;
-            var v = dirs[d];
-            var isH = v.dx != 0;
-            final probe = cursor + v * (len / 2);
-            final leaves =
-                isH &&
-                (probe.dx + len / 2 > fieldW - margin ||
-                    probe.dx - len / 2 < margin);
-            if (leaves || (!isH && vertRun >= 2)) {
-              final old = v;
-              if (isH) {
-                hDir = d;
-                d = rightArm ? 1 : 3;
-              } else {
-                d = (hDir + 2) % 4;
-              }
-              v = dirs[d];
-              isH = v.dx != 0;
-              cursor =
-                  cursor -
-                  old * (gap + h / 2) +
-                  v * ((prevDbl ? w / 2 : h / 2) + gap);
-              vertRun = 0;
-            }
-            final center = cursor + v * (len / 2);
-            final aSide = rightArm ? (d + 2) % 4 : d;
-            const turnsFor = {2: 0, 3: 1, 0: 2, 1: 3};
-            var turns = turnsFor[aSide]!;
-            if (dbl) turns = isH ? 1 : 0;
-            placed.add(_Placed(i, center, turns, isH, dbl));
-            cursor = cursor + v * (len + gap);
-            vertRun = isH ? 0 : vertRun + 1;
-            prevDbl = dbl;
-          }
-          return cursor;
-        }
-
-        final centerPt = Offset(fieldW / 2, fieldH / 2);
-        // Right arm starts at the middle of the chain going right; the left
-        // arm starts at the same spot going left.
-        final rightIdx = [for (var i = mid; i < chain.length; i++) i];
-        final leftIdx = [for (var i = mid - 1; i >= 0; i--) i];
-        // The first stone of the right arm starts at the centre line.
-        final rEnd = walk(rightIdx, 0, true, centerPt + Offset(gap / 2, 0));
-        final lEnd = walk(leftIdx, 2, false, centerPt - Offset(gap / 2, 0));
+        final layout = layoutDominoChain(
+          chain,
+          w: w,
+          gap: gap,
+          fieldW: fieldW,
+          fieldH: fieldH,
+        );
+        final placed = layout.placed;
+        final rEnd = layout.rightEnd;
+        final lEnd = layout.leftEnd;
 
         var minX = double.infinity, minY = double.infinity;
         var maxX = -double.infinity, maxY = -double.infinity;
-        Rect rectOf(_Placed p) => Rect.fromCenter(
+        Rect rectOf(DominoPlacement p) => Rect.fromCenter(
           center: p.center,
           width: p.horizontal ? (p.dbl ? h : w) : (p.dbl ? w : h),
           height: p.horizontal ? (p.dbl ? w : h) : (p.dbl ? h : w),
@@ -507,10 +458,101 @@ class DominoChain extends StatelessWidget {
   }
 }
 
-class _Placed {
-  _Placed(this.index, this.center, this.turns, this.horizontal, this.dbl);
+class DominoLayout {
+  DominoLayout(this.placed, this.leftEnd, this.rightEnd);
+  final List<DominoPlacement> placed;
+  final Offset leftEnd;
+  final Offset rightEnd;
+}
+
+/// Where each stone of [chain] sits on the table: from the centre both ways,
+/// turning at the table edge. Pure geometry, so tests can check it.
+DominoLayout layoutDominoChain(
+  List<DominoTile> chain, {
+  required double w,
+  required double gap,
+  required double fieldW,
+  required double fieldH,
+}) {
+  final h = w / 2;
+  final placed = <DominoPlacement>[];
+  const dirs = [Offset(1, 0), Offset(0, 1), Offset(-1, 0), Offset(0, -1)];
+  final mid = (chain.length / 2).ceil();
+
+  // arm: indices in travel order, first direction, turn direction (+1
+  // clockwise for the right arm, +1 for the left arm too: it goes
+  // left, then up, then right).
+  Offset walk(List<int> idxs, int d0, bool rightArm, Offset start) {
+    var d = d0;
+    var hDir = d0;
+    var cursor = start;
+    var vertRun = 0;
+    var prevDbl = false;
+    const margin = 4.0;
+    for (final i in idxs) {
+      final t = chain[i];
+      final dbl = t.a == t.b;
+      final len = dbl ? h : w;
+      var v = dirs[d];
+      var isH = v.dx != 0;
+      final probe = cursor + v * (len / 2);
+      final leaves =
+          isH &&
+          (probe.dx + len / 2 > fieldW - margin || probe.dx - len / 2 < margin);
+      if (leaves || (!isH && vertRun >= 2)) {
+        final old = v;
+        if (isH) {
+          hDir = d;
+          d = rightArm ? 1 : 3;
+        } else {
+          d = (hDir + 2) % 4;
+        }
+        v = dirs[d];
+        isH = v.dx != 0;
+        cursor =
+            cursor -
+            old * (gap + h / 2) +
+            v * ((prevDbl ? w / 2 : h / 2) + gap);
+        vertRun = 0;
+      }
+      final center = cursor + v * (len / 2);
+      final aSide = rightArm ? (d + 2) % 4 : d;
+      const turnsFor = {2: 0, 3: 1, 0: 2, 1: 3};
+      var turns = turnsFor[aSide]!;
+      if (dbl) turns = isH ? 1 : 0;
+      placed.add(DominoPlacement(i, center, turns, isH, dbl));
+      cursor = cursor + v * (len + gap);
+      vertRun = isH ? 0 : vertRun + 1;
+      prevDbl = dbl;
+    }
+    return cursor;
+  }
+
+  final centerPt = Offset(fieldW / 2, fieldH / 2);
+  // Right arm starts at the middle of the chain going right; the left
+  // arm starts at the same spot going left.
+  final rightIdx = [for (var i = mid; i < chain.length; i++) i];
+  final leftIdx = [for (var i = mid - 1; i >= 0; i--) i];
+  // The first stone of the right arm starts at the centre line.
+  final rEnd = walk(rightIdx, 0, true, centerPt + Offset(gap / 2, 0));
+  final lEnd = walk(leftIdx, 2, false, centerPt - Offset(gap / 2, 0));
+
+  return DominoLayout(placed, lEnd, rEnd);
+}
+
+class DominoPlacement {
+  DominoPlacement(
+    this.index,
+    this.center,
+    this.turns,
+    this.horizontal,
+    this.dbl,
+  );
   final int index;
   final Offset center;
+
+  /// Quarter turns of the stone: 0 = first half on the left, 1 = on top,
+  /// 2 = on the right, 3 = at the bottom.
   final int turns;
   final bool horizontal;
   final bool dbl;
