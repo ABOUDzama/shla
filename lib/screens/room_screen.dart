@@ -2094,9 +2094,11 @@ class _EmojiPickerState extends State<_EmojiPicker> {
               shape: BoxShape.circle,
             ),
             child: Center(
-              child: Text(
-                _expanded ? '❌' : '⚡',
-                style: const TextStyle(fontSize: 24),
+              // A drawn icon, not an emoji glyph.
+              child: Icon(
+                _expanded ? Icons.close_rounded : Icons.bolt_rounded,
+                size: 28,
+                color: const Color(0xFF6C5CE7),
               ),
             ),
           ),
