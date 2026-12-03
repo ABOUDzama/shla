@@ -241,7 +241,7 @@ class LudoGame {
 }
 
 /// Board geometry on the 15x15 grid, shared by the offline and Bluetooth boards.
-class LudoBoard {
+class LudoGeometry {
   /// The 52 main-track squares as (row, col) on the 15x15 board grid.
   static const List<(int, int)> path = [
     (6, 1), (6, 2), (6, 3), (6, 4), (6, 5),

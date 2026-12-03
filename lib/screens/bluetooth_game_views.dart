@@ -203,7 +203,7 @@ class LudoLinkView extends StatelessWidget {
 
   static int? _startOwner(int row, int col) {
     for (var p = 0; p < 4; p++) {
-      if (LudoBoard.path[(p * 13) % 52] == (row, col)) return p;
+      if (LudoGeometry.path[(p * 13) % 52] == (row, col)) return p;
     }
     return null;
   }
@@ -226,14 +226,14 @@ class LudoLinkView extends StatelessWidget {
           }
         }
         if (inYard) continue;
-        final onTrack = LudoBoard.path.contains((row, col));
+        final onTrack = LudoGeometry.path.contains((row, col));
         final homeOwner = [
           for (var p = 0; p < 4; p++)
-            if (LudoBoard.homeCol[p].contains((row, col)) || LudoBoard.homeEnd[p] == (row, col)) p
+            if (LudoGeometry.homeCol[p].contains((row, col)) || LudoGeometry.homeEnd[p] == (row, col)) p
         ];
         if (!onTrack && homeOwner.isEmpty) continue;
         final start = _startOwner(row, col);
-        final idx = onTrack ? LudoBoard.path.indexOf((row, col)) : -1;
+        final idx = onTrack ? LudoGeometry.path.indexOf((row, col)) : -1;
         final safe = onTrack && start == null && LudoGame.isSafeSquare(idx);
         out.add(Positioned(
           left: col * cell, top: row * cell, width: cell, height: cell,
@@ -258,7 +258,7 @@ class LudoLinkView extends StatelessWidget {
           child: Container(color: _allColors[p])));
       out.add(Positioned(left: (c0 + 1) * cell, top: (r0 + 1) * cell, width: cell * 4, height: cell * 4,
           child: Container(decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(cell * 0.45)))));
-      for (final (sr, sc) in LudoBoard.yardSpots[p]) {
+      for (final (sr, sc) in LudoGeometry.yardSpots[p]) {
         out.add(Positioned(
           left: (sc + 0.12) * cell, top: (sr + 0.12) * cell, width: cell * 0.76, height: cell * 0.76,
           child: Container(decoration: BoxDecoration(
@@ -288,11 +288,11 @@ class LudoLinkView extends StatelessWidget {
         final steps = e.game.tokens[p][t];
         final (int, int) spot;
         if (steps == LudoGame.yard) {
-          spot = LudoBoard.yardSpots[p][t];
+          spot = LudoGeometry.yardSpots[p][t];
         } else if (steps >= 51) {
-          spot = steps >= 56 ? LudoBoard.homeEnd[p] : LudoBoard.homeCol[p][steps - 51];
+          spot = steps >= 56 ? LudoGeometry.homeEnd[p] : LudoGeometry.homeCol[p][steps - 51];
         } else {
-          spot = LudoBoard.path[LudoGame.absoluteSquare(p, steps)!];
+          spot = LudoGeometry.path[LudoGame.absoluteSquare(p, steps)!];
         }
         final inYard = steps == LudoGame.yard;
         final i = inYard ? -1 : (placed[spot] ?? 0);

@@ -59,10 +59,10 @@ class _LudoGameScreenState extends State<LudoGameScreen> {
   String _seatLabel(int seat) =>
       _game.isBot(seat) ? 'بوت ${seat + 1}' : PlayerNames.name(seat);
 
-  static const List<(int, int)> _path = LudoBoard.path;
-  static const List<List<(int, int)>> _homeCol = LudoBoard.homeCol;
-  static const List<(int, int)> _homeEnd = LudoBoard.homeEnd;
-  static const List<List<(int, int)>> _yardSpots = LudoBoard.yardSpots;
+  static const List<(int, int)> _path = LudoGeometry.path;
+  static const List<List<(int, int)>> _homeCol = LudoGeometry.homeCol;
+  static const List<(int, int)> _homeEnd = LudoGeometry.homeEnd;
+  static const List<List<(int, int)>> _yardSpots = LudoGeometry.yardSpots;
 
   @visibleForTesting
   LudoGame get debugGame => _game;
