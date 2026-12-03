@@ -70,7 +70,7 @@ void main() {
     tester.view.devicePixelRatio = 2.0;
     addTearDown(tester.view.reset);
     Widget bar(bool dark, int cur) => ShlaBottomNav(
-        destinations: seven, current: cur, onSelect: (_) {}, dark: dark);
+        destinations: seven, current: cur, onSelect: (_) {});
     await tester.pumpWidget(Directionality(
       textDirection: TextDirection.rtl,
       child: MediaQuery(
