@@ -27,6 +27,7 @@ import 'package:shella/games/online/ghost_word_online.dart';
 import 'package:shella/games/online/first_letter_game_online.dart';
 import 'package:shella/games/online/five_seconds_game_online.dart';
 import 'package:shella/games/online/gobblet_game_online.dart';
+import 'package:shella/games/online/ludo_online.dart';
 import 'package:shella/games/online/memory_game_online.dart';
 import 'package:shella/games/online/most_likely_game_online.dart';
 import 'package:shella/games/online/multi_touch_screen_online.dart';
@@ -139,6 +140,8 @@ void main() {
         'love_letter': (h) => LoveLetterOnline(
             isHost: h, roomCode: '12345', roomPlayers: roomPlayers),
         'blocade': (h) => BlocadeOnline(
+            isHost: h, roomCode: '12345', roomPlayers: roomPlayers),
+        'ludo': (h) => LudoOnline(
             isHost: h, roomCode: '12345', roomPlayers: roomPlayers),
       };
 

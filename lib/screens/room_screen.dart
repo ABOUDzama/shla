@@ -37,6 +37,7 @@ import '../games/online/fake_artist_online.dart';
 import '../games/online/reactor_quiz_online.dart';
 import '../games/online/love_letter_online.dart';
 import '../games/online/blocade_online.dart';
+import '../games/online/ludo_online.dart';
 import '../games/online/bluff_online.dart';
 import '../games/online/password_online.dart';
 import '../games/online/travel_bag_online.dart';
@@ -111,6 +112,7 @@ const Map<String, String> _onlineCovers = {
   'reactor_quiz': 'assets/tiles/reactor_quiz.png',
   'love_letter': 'assets/tiles/love_letter.png',
   'blocade': 'assets/tiles/blocade.png',
+  'ludo': 'assets/tiles/ludo.png',
 };
 
 class RoomScreen extends StatefulWidget {
@@ -569,6 +571,14 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
           break;
         case 'blocade':
           gameScreen = BlocadeOnline(
+            isHost: widget.isHost,
+            roomCode: widget.roomCode,
+            playerName: widget.playerName,
+            roomPlayers: _players,
+          );
+          break;
+        case 'ludo':
+          gameScreen = LudoOnline(
             isHost: widget.isHost,
             roomCode: widget.roomCode,
             playerName: widget.playerName,
@@ -1381,6 +1391,15 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
                                     color: FlatColors.tilePastels[4],
                                     onTap: (isReady && widget.isHost)
                                         ? () => _selectGame('blocade')
+                                        : null,
+                                  ),
+                                  _GameCard(
+                                    title: 'لودو',
+                                    art: _onlineCovers['ludo'],
+                                    emoji: '🎲',
+                                    color: FlatColors.tilePastels[2],
+                                    onTap: (isReady && widget.isHost)
+                                        ? () => _selectGame('ludo')
                                         : null,
                                   ),
                                   _GameCard(
