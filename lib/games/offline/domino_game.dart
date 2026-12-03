@@ -153,101 +153,113 @@ class _DominoGameState extends State<DominoGame> {
         const SizedBox(height: 4),
         Text('دور ${_players[_game.turn - 1]}', style: _t(15, w: FontWeight.w900)),
         const SizedBox(height: 8),
-        // The board hugs the chain: fixed padding, as tall as the chain needs.
-        // A long chain scrolls inside it instead of stretching the board.
-        Container(
-          margin: const EdgeInsets.symmetric(horizontal: 10),
-          padding: const EdgeInsets.fromLTRB(10, 10, 10, 8),
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [Color(0xFFF6E7CF), Color(0xFFEAD5B4)],
+        // The board is the play area: it fills the room between the header and
+        // the hand, and the chain is centred in it with tiles sized to span the
+        // width. Long chains scroll inside the board.
+        Expanded(
+          child: Container(
+            margin: const EdgeInsets.symmetric(horizontal: 10),
+            padding: const EdgeInsets.fromLTRB(10, 10, 10, 8),
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [Color(0xFFF6E7CF), Color(0xFFEAD5B4)],
+              ),
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: const Color(0xFFDCC29C), width: 2),
             ),
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: const Color(0xFFDCC29C), width: 2),
+            child: Column(
+              children: [
+                Expanded(
+                  child: chain.isEmpty
+                      ? Center(
+                          child: Text('السلسلة فاضية، ابدأ بأي حجر',
+                              style: _t(13,
+                                  color: FlatColors.ink.withValues(alpha: 0.6))),
+                        )
+                      : LayoutBuilder(builder: (context, outer) {
+                          return SingleChildScrollView(
+                            child: ConstrainedBox(
+                              constraints:
+                                  BoxConstraints(minHeight: outer.maxHeight),
+                              child: Center(
+                                child: LayoutBuilder(builder: (context, c) {
+                                  final n = chain.length;
+                                  const spacing = 4.0;
+                                  // Tiles sized so the chain spans the board
+                                  // width instead of clustering in the middle.
+                                  final usable = c.maxWidth;
+                                  final w = ((usable - spacing * (n - 1)) / n)
+                                      .clamp(52.0, 168.0);
+                                  return Wrap(
+                                    spacing: spacing,
+                                    runSpacing: spacing,
+                                    alignment: WrapAlignment.center,
+                                    children: [
+                                      for (var i = 0; i < n; i++)
+                                        _DominoTileView(
+                                          tile: chain[i],
+                                          end: i == 0 || i == n - 1,
+                                          width: w,
+                                          height: w / 2,
+                                        ),
+                                    ],
+                                  );
+                                }),
+                              ),
+                            ),
+                          );
+                        }),
+                ),
+                const SizedBox(height: 6),
+                // Open ends live on the board, next to the chain.
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text('الأطراف',
+                        style: _t(11,
+                            color: FlatColors.ink.withValues(alpha: 0.6))),
+                    const SizedBox(width: 6),
+                    _endChip(chain.isEmpty ? '—' : '${_game.leftEnd}'),
+                    const SizedBox(width: 4),
+                    _endChip(chain.isEmpty ? '—' : '${_game.rightEnd}'),
+                  ],
+                ),
+              ],
+            ),
           ),
+        ),
+        // The hand sits directly under the board, inside the safe area.
+        Padding(
+          padding: EdgeInsets.fromLTRB(
+              10, 8, 10, 6 + MediaQuery.of(context).viewPadding.bottom),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              ConstrainedBox(
-                constraints: const BoxConstraints(maxHeight: 300),
-                child: chain.isEmpty
-                    ? Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 26),
-                        child: Text('السلسلة فاضية، ابدأ بأي حجر',
-                            style: _t(13,
-                                color: FlatColors.ink.withValues(alpha: 0.6))),
-                      )
-                    : SingleChildScrollView(
-                        child: LayoutBuilder(builder: (context, c) {
-                          final n = chain.length;
-                          const spacing = 4.0;
-                          // Size the tiles to the chain so a short chain spans
-                          // the board width instead of clustering in the middle.
-                          final usable = c.maxWidth;
-                          final w =
-                              ((usable - spacing * (n - 1)) / n).clamp(52.0, 168.0);
-                          return Wrap(
-                            spacing: spacing,
-                            runSpacing: spacing,
-                            alignment: WrapAlignment.center,
-                            children: [
-                              for (var i = 0; i < n; i++)
-                                _DominoTileView(
-                                  tile: chain[i],
-                                  end: i == 0 || i == n - 1,
-                                  width: w,
-                                  height: w / 2,
-                                ),
-                            ],
-                          );
-                        }),
-                      ),
-              ),
-              const SizedBox(height: 8),
-              // Open ends belong to the board, next to the chain.
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
+              Text('حجر ${_players[_game.turn - 1]}',
+                  style: _t(13, w: FontWeight.w900)),
+              const SizedBox(height: 6),
+              Wrap(
+                spacing: 6,
+                runSpacing: 6,
+                alignment: WrapAlignment.center,
                 children: [
-                  Text('الأطراف',
-                      style:
-                          _t(11, color: FlatColors.ink.withValues(alpha: 0.6))),
-                  const SizedBox(width: 6),
-                  _endChip(chain.isEmpty ? '—' : '${_game.leftEnd}'),
-                  const SizedBox(width: 4),
-                  _endChip(chain.isEmpty ? '—' : '${_game.rightEnd}'),
+                  for (final tile in hand)
+                    GestureDetector(
+                      onTap: () => _tapTile(tile),
+                      child: _DominoTileView(
+                        tile: tile,
+                        width: 58,
+                        height: 29,
+                        playable: _game.canPlay(tile),
+                        selected: _choosing != null &&
+                            _choosing!.a == tile.a &&
+                            _choosing!.b == tile.b,
+                      ),
+                    ),
                 ],
               ),
-            ],
-          ),
-        ),
-        const Spacer(),
-        Text('حجر ${_players[_game.turn - 1]}', style: _t(13, w: FontWeight.w900)),
-        const SizedBox(height: 6),
-        // The hand wraps to as many rows as it needs and stays inside the
-        // bottom safe area, so no tile is ever clipped.
-        Padding(
-          padding: EdgeInsets.fromLTRB(
-              10, 0, 10, 10 + MediaQuery.of(context).viewPadding.bottom),
-          child: Wrap(
-            spacing: 6,
-            runSpacing: 6,
-            alignment: WrapAlignment.center,
-            children: [
-              for (final tile in hand)
-                GestureDetector(
-                  onTap: () => _tapTile(tile),
-                  child: _DominoTileView(
-                    tile: tile,
-                    width: 58,
-                    height: 29,
-                    playable: _game.canPlay(tile),
-                    selected: _choosing != null &&
-                        _choosing!.a == tile.a &&
-                        _choosing!.b == tile.b,
-                  ),
-                ),
             ],
           ),
         ),
@@ -291,7 +303,7 @@ class _DominoGameState extends State<DominoGame> {
                   ),
           )
         else
-          const SizedBox(height: 10),
+          const SizedBox(height: 8),
       ],
     );
   }
