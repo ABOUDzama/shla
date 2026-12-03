@@ -28,6 +28,7 @@ import '../games/online/psych_game_online.dart';
 import '../games/online/never_have_i_online.dart';
 import '../games/online/proverb_online.dart';
 import '../games/online/who_said_online.dart';
+import '../games/online/bluff_online.dart';
 import '../games/online/password_online.dart';
 import '../games/online/travel_bag_online.dart';
 import '../games/online/word_story_online.dart';
@@ -473,6 +474,14 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
           break;
         case 'psych':
           gameScreen = PsychGameOnline(
+            isHost: widget.isHost,
+            roomCode: widget.roomCode,
+            playerName: widget.playerName,
+            roomPlayers: _players,
+          );
+          break;
+        case 'bluff':
+          gameScreen = BluffOnline(
             isHost: widget.isHost,
             roomCode: widget.roomCode,
             playerName: widget.playerName,
@@ -1196,6 +1205,15 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
                                     color: FlatColors.tilePastels[4],
                                     onTap: (isReady && widget.isHost)
                                         ? () => _selectGame('truth_or_lie')
+                                        : null,
+                                  ),
+                                  _GameCard(
+                                    title: 'حقيقي ولا خدعة',
+                                    art: _onlineCovers['bluff'],
+                                    emoji: '🤥',
+                                    color: FlatColors.tilePastels[1],
+                                    onTap: (isReady && widget.isHost)
+                                        ? () => _selectGame('bluff')
                                         : null,
                                   ),
                                   _GameCard(
