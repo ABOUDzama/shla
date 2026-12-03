@@ -180,7 +180,7 @@ class _BluetoothScreenState extends State<BluetoothScreen> {
     );
   }
 
-  Widget _card(String emoji, String title, String sub, Color color, VoidCallback onTap, {Key? key}) {
+  Widget _card(IconData icon, String title, String sub, Color color, VoidCallback onTap, {Key? key}) {
     return GestureDetector(
       key: key,
       onTap: onTap,
@@ -189,10 +189,7 @@ class _BluetoothScreenState extends State<BluetoothScreen> {
         padding: const EdgeInsets.all(18),
         decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(22)),
         child: Row(children: [
-          Text(emoji,
-              style: const TextStyle(
-                  fontSize: 34,
-                  fontFamilyFallback: ['Noto Color Emoji'])),
+          Icon(icon, size: 32, color: Colors.white),
           const SizedBox(width: 14),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -208,22 +205,22 @@ class _BluetoothScreenState extends State<BluetoothScreen> {
   Widget _blocked() {
     final (emoji, title, msg) = switch (_gate) {
       BtGate.bluetoothOff => (
-        '📴',
+        Icons.bluetooth_disabled_rounded,
         'البلوتوث مقفول',
         'افتح البلوتوث من إعدادات الموبايل أو من شريط الإشعارات، وارجع داس «جرّب تاني».',
       ),
       BtGate.unsupported => (
-        '📵',
+        Icons.phonelink_erase_rounded,
         'مش متاح هنا',
         'اللعب بالبلوتوث شغال على موبايلات أندرويد بس.',
       ),
       BtGate.permanentlyDenied => (
-        '🔒',
+        Icons.lock_outline_rounded,
         'الصلاحية مرفوضة',
         'اللعب بالبلوتوث محتاج صلاحية «الأجهزة القريبة». افتح إعدادات التطبيق وسمح بيها.',
       ),
       _ => (
-        '🙏',
+        Icons.bluetooth_searching_rounded,
         'محتاجين صلاحية',
         'اللعب بالبلوتوث محتاج صلاحية «الأجهزة القريبة» عشان موبايلك يلاقي موبايل صاحبك. مفيش نت ولا موقع بيتبعت.',
       ),
@@ -231,7 +228,16 @@ class _BluetoothScreenState extends State<BluetoothScreen> {
     return Padding(
       padding: const EdgeInsets.all(24),
       child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-        Text(emoji, style: const TextStyle(fontSize: 64)),
+        Container(
+          width: 92,
+          height: 92,
+          decoration: BoxDecoration(
+            color: Colors.white,
+            shape: BoxShape.circle,
+            border: Border.all(color: FlatColors.border, width: 2),
+          ),
+          child: Icon(emoji, size: 46, color: FlatColors.ink),
+        ),
         const SizedBox(height: 12),
         Text(title, style: FlatDecor.title(size: 22)),
         const SizedBox(height: 8),
@@ -252,19 +258,75 @@ class _BluetoothScreenState extends State<BluetoothScreen> {
     );
   }
 
+  /// The ten games the Bluetooth section can play, with the same covers the
+  /// home grid uses.
+  static const List<(String, String, String)> _catalogue = [
+    ('xo', 'XO', 'assets/tiles/xo.png'),
+    ('password', 'كلمة السر', 'assets/tiles/password.png'),
+    ('never_have_i', 'أنا عمري ما', 'assets/tiles/never_have_i.png'),
+    ('ludo', 'لودو', 'assets/tiles/ludo.png'),
+    ('blocade', 'بلوكيد', 'assets/tiles/blocade.png'),
+    ('gobblet', 'جوبلت', 'assets/tiles/goblet.png'),
+    ('seega', 'السيجة', 'assets/tiles/seega.png'),
+    ('memory', 'ذاكرة الشلة', 'assets/tiles/memory.png'),
+    ('croc', 'تمساح الشلة', 'assets/tiles/crocodile.png'),
+    ('penguins', 'حرب البطاريق', 'assets/tiles/penguins.png'),
+  ];
+
+  void _needRoom() {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('اعمل غرفة أو ادخل غرفة عشان تلعبها مع صاحبك')),
+    );
+  }
+
   Widget _choose() {
-    return ListView(padding: const EdgeInsets.fromLTRB(20, 16, 20, 20), children: [
-      Text('بلوتوث 📶', style: FlatDecor.title(size: 26)),
-      const SizedBox(height: 4),
-      Text('العب مع صاحبك موبايل لموبايل من غير نت', style: FlatDecor.body(size: 14)),
-      const SizedBox(height: 18),
-      _card('🏠', 'اعمل غرفة', 'انت الهوست وصاحبك يدخل', const Color(0xFF4D8DFF), _host,
-          key: const Key('bt_host')),
-      _card('🔎', 'ادخل غرفة', 'دوّر على غرفة صاحبك', const Color(0xFF35C99E), _search,
-          key: const Key('bt_join')),
-      const SizedBox(height: 6),
-      Text('١٠ ألعاب: XO، كلمة السر، أنا عمري ما، لودو، بلوكيد، جوبلت، السيجة، الذاكرة، التمساح، البطاريق.', style: FlatDecor.body(size: 13)),
-    ]);
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 4, 20, 0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  const Icon(Icons.bluetooth_rounded,
+                      size: 26, color: Color(0xFF2BB8D9)),
+                  const SizedBox(width: 8),
+                  Text('بلوتوث', style: FlatDecor.title(size: 26)),
+                ],
+              ),
+              const SizedBox(height: 2),
+              Text('العب مع صاحبك موبايل لموبايل من غير نت',
+                  style: FlatDecor.body(size: 14)),
+              const SizedBox(height: 14),
+              _card(Icons.home_rounded, 'اعمل غرفة', 'انت الهوست وصاحبك يدخل',
+                  const Color(0xFF4D8DFF), _host,
+                  key: const Key('bt_host')),
+              _card(Icons.search_rounded, 'ادخل غرفة', 'دوّر على غرفة صاحبك',
+                  const Color(0xFF35C99E), _search,
+                  key: const Key('bt_join')),
+              const SizedBox(height: 4),
+              Text('١٠ ألعاب على البلوتوث', style: FlatDecor.title(size: 16)),
+              const SizedBox(height: 8),
+            ],
+          ),
+        ),
+        Expanded(
+          child: GridView.count(
+            crossAxisCount: 2,
+            childAspectRatio: 0.86,
+            mainAxisSpacing: 12,
+            crossAxisSpacing: 12,
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+            children: [
+              for (final g in _catalogue)
+                _gameCard('bt_pick_${g.$1}', g.$2, g.$3, () async => _needRoom(),
+                    true),
+            ],
+          ),
+        ),
+      ],
+    );
   }
 
   Widget _lobby() {
@@ -272,26 +334,35 @@ class _BluetoothScreenState extends State<BluetoothScreen> {
     Widget inner;
     switch (s.state) {
       case LinkState.hosting:
-        inner = _status('📶', 'الغرفة مفتوحة', 'استنى صاحبك يدوس «ادخل غرفة» وهيلاقي اسمك: $_myName');
+        inner = _status(Icons.wifi_tethering_rounded, 'الغرفة مفتوحة', 'استنى صاحبك يدوس «ادخل غرفة» وهيلاقي اسمك: $_myName');
       case LinkState.discovering:
         inner = s.rooms.isEmpty
-            ? _status('🔎', 'بندوّر...',
+            ? _status(Icons.search_rounded, 'بندوّر...',
                 _slow ? 'لسه مفيش غرفة. اتأكد إن صاحبك عمل غرفة والبلوتوث مفتوح وإنكم قريبين.' : 'استنى ثواني.')
             : ListView(shrinkWrap: true, children: [
                 for (final r in s.rooms)
-                  _card('🏠', r.name, 'اضغط للدخول', const Color(0xFF4D8DFF), () => s.join(r),
+                  _card(Icons.home_rounded, r.name, 'اضغط للدخول', const Color(0xFF4D8DFF), () => s.join(r),
                       key: Key('bt_room_${r.id}')),
               ]);
       case LinkState.connecting:
       case LinkState.handshaking:
-        inner = _status('🔗', 'بنوصّل...', 'ثواني');
+        inner = _status(Icons.link_rounded, 'بنوصّل...', 'ثواني');
       case LinkState.ready:
         final g = _game!;
         inner = Column(children: [
           const SizedBox(height: 8),
           PlayerAvatar(name: s.peer?.name ?? '', avatar: s.peer?.avatar, size: 64),
           const SizedBox(height: 8),
-          Text('اتوصلت مع ${s.peer?.name ?? ''} ✅', style: FlatDecor.title(size: 18)),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.check_circle_rounded,
+                  size: 20, color: Color(0xFF2FB36B)),
+              const SizedBox(width: 6),
+              Text('اتوصلت مع ${s.peer?.name ?? ''}',
+                  style: FlatDecor.title(size: 18)),
+            ],
+          ),
           const SizedBox(height: 4),
           Text(s.isHost ? 'اختار لعبة' : 'استنى الهوست يختار اللعبة',
               style: FlatDecor.body(size: 13)),
@@ -328,12 +399,12 @@ class _BluetoothScreenState extends State<BluetoothScreen> {
           ),
         ]);
       case LinkState.versionMismatch:
-        inner = _status('⚠️', 'نسخة التطبيق مختلفة',
+        inner = _status(Icons.warning_amber_rounded, 'نسخة التطبيق مختلفة',
             'لازم الموبايلين يكون عليهم نفس نسخة شلة. حدّث التطبيق على الموبايل الأقدم وجرّب تاني.');
       case LinkState.disconnected:
-        inner = _status('💔', 'الاتصال اتقطع', 'ابعدوا عن بعض أو البلوتوث اتقفل. ارجع وادخل تاني.');
+        inner = _status(Icons.link_off_rounded, 'الاتصال اتقطع', 'ابعدوا عن بعض أو البلوتوث اتقفل. ارجع وادخل تاني.');
       case LinkState.failed:
-        inner = _status('😕', 'الاتصال ما نفعش',
+        inner = _status(Icons.error_outline_rounded, 'الاتصال ما نفعش',
             'جرّب تاني، وتأكد إن البلوتوث مفتوح وإنكم قريبين من بعض.');
       case LinkState.idle:
         inner = const SizedBox();
@@ -367,7 +438,8 @@ class _BluetoothScreenState extends State<BluetoothScreen> {
               Expanded(
                 child: SizedBox(
                   width: double.infinity,
-                  child: Image.asset(cover, fit: BoxFit.cover),
+                  child: Image.asset(cover, fit: BoxFit.cover,
+                      errorBuilder: (_, __, ___) => Container(color: const Color(0xFFEDEBFF), child: const Icon(Icons.sports_esports_rounded, size: 44, color: Color(0xFF6C5CE7)))),
                 ),
               ),
               Padding(
@@ -408,11 +480,20 @@ class _BluetoothScreenState extends State<BluetoothScreen> {
     child: Text(label, style: FlatDecor.title(size: 16, color: Colors.white)),
   );
 
-  Widget _status(String e, String t, String m) => Column(
+  Widget _status(IconData icon, String t, String m) => Column(
     mainAxisAlignment: MainAxisAlignment.center,
     children: [
-      Text(e, style: const TextStyle(fontSize: 60)),
-      const SizedBox(height: 10),
+      Container(
+        width: 92,
+        height: 92,
+        decoration: BoxDecoration(
+          color: Colors.white,
+          shape: BoxShape.circle,
+          border: Border.all(color: FlatColors.border, width: 2),
+        ),
+        child: Icon(icon, size: 46, color: FlatColors.ink),
+      ),
+      const SizedBox(height: 12),
       Text(t, style: FlatDecor.title(size: 22)),
       const SizedBox(height: 8),
       Padding(
@@ -474,9 +555,9 @@ class _BluetoothScreenState extends State<BluetoothScreen> {
     final e = g.engine;
     String status;
     if (e.winner != null) {
-      status = e.winner == g.myMark ? 'كسبت! 🏆' : 'خسرت 😅';
+      status = e.winner == g.myMark ? 'كسبت!' : 'خسرت';
     } else if (e.isDraw) {
-      status = 'تعادل 🤝';
+      status = 'تعادل';
     } else {
       status = g.myTurn ? 'دورك (${g.myMark})' : 'دور ${s.peer?.name ?? 'صاحبك'}';
     }

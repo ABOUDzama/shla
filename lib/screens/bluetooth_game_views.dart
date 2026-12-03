@@ -51,8 +51,8 @@ class PasswordLinkView extends StatelessWidget {
     if (e.over) {
       final w = e.winners;
       return Column(mainAxisSize: MainAxisSize.min, children: [
-        const Text('🎉', style: TextStyle(fontSize: 60)),
-        Text(w.length == 1 ? 'الفايز: ${e.names[w.first]}' : 'تعادل 🤝',
+        const Icon(Icons.emoji_events_rounded, size: 60, color: Color(0xFFFFB800)),
+        Text(w.length == 1 ?'الفايز: ${e.names[w.first]}' :'تعادل',
             key: const Key('bt_result'), style: _title(24)),
         const SizedBox(height: 10),
         _scores(e.names, e.scores),
@@ -62,7 +62,7 @@ class PasswordLinkView extends StatelessWidget {
     final word = c.session.isHost ? e.wordFor(0) : e.mirrorWord;
     final other = e.names[e.giver == 0 ? 1 : 0];
     return Column(mainAxisSize: MainAxisSize.min, children: [
-      Text('🔑 كلمة السر', style: _title(22)),
+      Text('كلمة السر', style: _title(22)),
       Text('الجولة ${e.round + 1} من ${e.totalRounds}', style: _body(14)),
       const SizedBox(height: 14),
       if (iGive) ...[
@@ -70,20 +70,20 @@ class PasswordLinkView extends StatelessWidget {
           Text('انت اللي بتدّي التلميحات. الكلمة هتظهر على موبايلك بس.',
               textAlign: TextAlign.center, style: _body(15)),
           const SizedBox(height: 12),
-          _btn(const Key('bt_pw_show'), 'اعرض الكلمة', () => c.act({'a': 'seen'})),
+          _btn(const Key('bt_pw_show'), 'اعرض الكلمة', () => c.act({'a':'seen'})),
         ] else ...[
-          Text(word ?? '', key: const Key('bt_pw_word'), style: _title(40)),
+          Text(word ??'', key: const Key('bt_pw_word'), style: _title(40)),
           const SizedBox(height: 6),
           Text('لمّح من غير ما تقول الكلمة', style: _body(14)),
           const SizedBox(height: 14),
-          _btn(const Key('bt_pw_guessed'), '$other خمّن صح ✅',
-              () => c.act({'a': 'guessed', 'by': me == 0 ? 1 : 0})),
+          _btn(const Key('bt_pw_guessed'), '$other خمّن صح',
+              () => c.act({'a':'guessed', 'by': me == 0 ? 1 : 0})),
           const SizedBox(height: 8),
-          _btn(const Key('bt_pw_none'), 'محدش عرف ❌', () => c.act({'a': 'none'}),
+          _btn(const Key('bt_pw_none'), 'محدش عرف', () => c.act({'a':'none'}),
               color: Colors.grey.shade600),
         ],
       ] else ...[
-        Text('${e.names[e.giver]} بيدّيك تلميحات 🤔', style: _title(20)),
+        Text('${e.names[e.giver]} بيدّيك تلميحات', style: _title(20)),
         const SizedBox(height: 6),
         Text('خمّن الكلمة. الكلمة مش بتظهر على موبايلك.', style: _body(14)),
       ],
@@ -105,8 +105,8 @@ class NeverHaveLinkView extends StatelessWidget {
     if (e.over) {
       final w = e.winners;
       return Column(mainAxisSize: MainAxisSize.min, children: [
-        const Text('🙈', style: TextStyle(fontSize: 60)),
-        Text(w.length == 1 ? 'أكتر واحد عمل: ${e.names[w.first]}' : 'تعادل 🤝',
+        const Icon(Icons.emoji_events_rounded, size: 60, color: Color(0xFFFFB800)),
+        Text(w.length == 1 ?'أكتر واحد عمل: ${e.names[w.first]}' :'تعادل',
             key: const Key('bt_result'), style: _title(22)),
         const SizedBox(height: 10),
         _scores(e.names, e.confessions),
@@ -117,7 +117,7 @@ class NeverHaveLinkView extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
       child: Column(mainAxisSize: MainAxisSize.min, children: [
-        Text('🙊 أنا عمري ما', style: _title(22)),
+        Text('أنا عمري ما', style: _title(22)),
         Text('${e.turn + 1} من ${e.maxTurns} • القارئ: ${e.names[e.reader]}', style: _body(14)),
         const SizedBox(height: 16),
         Text(e.statement,
@@ -125,10 +125,10 @@ class NeverHaveLinkView extends StatelessWidget {
             textAlign: TextAlign.center,
             style: _title(24)),
         const SizedBox(height: 18),
-        _btn(const Key('bt_nhi_toggle'), did ? 'لا، تراجعت' : 'أنا عملتها 🙋', () => c.act({'a': 'toggle'}),
+        _btn(const Key('bt_nhi_toggle'), did ?'لا، تراجعت' :'أنا عملتها', () => c.act({'a':'toggle'}),
             color: did ? Colors.grey.shade600 : null),
         const SizedBox(height: 8),
-        _btn(const Key('bt_nhi_next'), 'العبارة اللي بعدها', () => c.act({'a': 'next', 'turn': e.turn})),
+        _btn(const Key('bt_nhi_next'), 'العبارة اللي بعدها', () => c.act({'a':'next', 'turn': e.turn})),
         const SizedBox(height: 16),
         _scores(e.names, e.confessions),
       ]),
@@ -152,9 +152,9 @@ class LudoLinkView extends StatelessWidget {
     final legal = myTurn ? e.legalMoves() : const <int>[];
     String status;
     if (e.over) {
-      status = e.winner == me ? 'كسبت! 🏆' : 'خسرت 😅';
+      status = e.winner == me ?'كسبت!' :'خسرت';
     } else if (myTurn) {
-      status = e.dice == null ? 'دورك: ارمي الزهر 🎲' : 'دوس على حجر يتحرك 🎯';
+      status = e.dice == null ?'دورك: ارمي الزهر' :'دوس على حجر يتحرك';
     } else {
       status = 'دور ${e.names[e.current]}';
     }
@@ -179,7 +179,7 @@ class LudoLinkView extends StatelessWidget {
         Row(mainAxisAlignment: MainAxisAlignment.center, children: [
           GestureDetector(
             key: const Key('bt_ludo_die'),
-            onTap: (myTurn && e.dice == null) ? () => c.act({'a': 'roll'}) : null,
+            onTap: (myTurn && e.dice == null) ? () => c.act({'a':'roll'}) : null,
             child: Container(
               width: 64,
               height: 64,
@@ -190,12 +190,12 @@ class LudoLinkView extends StatelessWidget {
                     color: _ludoColors[e.lastRollSeat], width: (myTurn && e.dice == null) ? 4 : 2),
               ),
               child: shown == null
-                  ? const Center(child: Text('🎲', style: TextStyle(fontSize: 30)))
+                  ? const Center(child: Icon(Icons.casino_rounded, size: 30, color: Colors.white))
                   : LudoDiceFace(value: shown, color: _ludoColors[e.lastRollSeat]),
             ),
           ),
           const SizedBox(width: 12),
-          Text('انت: ${me == 0 ? 'الأحمر' : 'الأخضر'}', style: _body(14)),
+          Text('انت: ${me == 0 ?'الأحمر' :'الأخضر'}', style: _body(14)),
         ]),
       ]);
     });
@@ -245,7 +245,7 @@ class LudoLinkView extends StatelessWidget {
               border: Border.all(color: FlatColors.border, width: 0.6),
             ),
             child: safe
-                ? Center(child: Text('⭐', style: TextStyle(fontSize: cell * 0.42, fontFamilyFallback: _emoji)))
+                ? Center(child: Icon(Icons.star_rounded, size: cell * 0.5, color: const Color(0xFFFFB800)))
                 : null,
           ),
         ));
@@ -306,7 +306,7 @@ class LudoLinkView extends StatelessWidget {
           width: size, height: size,
           child: GestureDetector(
             key: Key('bt_token_${p}_$t'),
-            onTap: movable ? () => c.act({'a': 'move', 't': t}) : null,
+            onTap: movable ? () => c.act({'a':'move', 't': t}) : null,
             child: Container(
               decoration: BoxDecoration(
                 color: _ludoColors[p], shape: BoxShape.circle,
@@ -350,7 +350,7 @@ class _BlocadeLinkViewState extends State<BlocadeLinkView> {
     }
     final cell = Cell((local.dy / s).floor().clamp(0, 8), (local.dx / s).floor().clamp(0, 8));
     if (e.game.legalMoves(e.current).contains(cell)) {
-      widget.c.act({'a': 'move', 'r': cell.r, 'c': cell.c});
+      widget.c.act({'a':'move', 'r': cell.r, 'c': cell.c});
       setState(() => hint = null);
     } else {
       setState(() => hint = 'اضغط على نقطة من النقط الملونة عشان تتحرك');
@@ -381,9 +381,9 @@ class _BlocadeLinkViewState extends State<BlocadeLinkView> {
     final wallOk = preview != null && myTurn && e.game.wallProblem(preview!) == null;
     String status;
     if (e.over) {
-      status = e.winner == me ? 'كسبت! 🏆' : 'خسرت 😅';
+      status = e.winner == me ?'كسبت!' :'خسرت';
     } else if (myTurn) {
-      status = wallMode ? 'حدد مكان الحيطة' : 'دورك: حرّك أو حط حيطة';
+      status = wallMode ?'حدد مكان الحيطة' :'دورك: حرّك أو حط حيطة';
     } else {
       status = 'دور ${e.names[e.current]}';
     }
@@ -416,7 +416,7 @@ class _BlocadeLinkViewState extends State<BlocadeLinkView> {
             ),
           ),
         ),
-        SizedBox(height: 22, child: Text(hint ?? '', style: _body(12))),
+        SizedBox(height: 22, child: Text(hint ??'', style: _body(12))),
         if (myTurn)
           Row(mainAxisAlignment: MainAxisAlignment.center, children: [
             OutlinedButton(
@@ -428,7 +428,7 @@ class _BlocadeLinkViewState extends State<BlocadeLinkView> {
             OutlinedButton(
               key: const Key('bt_blocade_wall_mode'),
               onPressed: e.game.wallsLeft[me] > 0 ? () => setState(() => wallMode = true) : null,
-              child: Text('حيطة 🧱', style: _title(14)),
+              child: Text('حيطة', style: _title(14)),
             ),
             if (wallMode) ...[
               const SizedBox(width: 8),
@@ -450,7 +450,7 @@ class _BlocadeLinkViewState extends State<BlocadeLinkView> {
                 onPressed: wallOk
                     ? () {
                         final w = preview!;
-                        c.act({'a': 'wall', 'r': w.r, 'c': w.c, 'h': w.horizontal});
+                        c.act({'a':'wall', 'r': w.r, 'c': w.c, 'h': w.horizontal});
                         setState(() { preview = null; wallMode = false; hint = null; });
                       }
                     : null,

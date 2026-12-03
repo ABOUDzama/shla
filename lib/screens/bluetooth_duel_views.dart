@@ -21,7 +21,7 @@ TextStyle _title(double s, {Color? color}) =>
     FlatDecor.title(size: s, color: color ?? FlatColors.ink).copyWith(fontFamilyFallback: _emoji);
 TextStyle _body(double s) => FlatDecor.body(size: s).copyWith(fontFamilyFallback: _emoji);
 
-String _result(bool iWon, bool draw) => draw ? 'تعادل 🤝' : (iWon ? 'كسبت! 🏆' : 'خسرت 😅');
+String _result(bool iWon, bool draw) => draw ?'تعادل' : (iWon ?'كسبت!' :'خسرت');
 
 // -------------------------------------------------------------- gobblet --
 
@@ -38,12 +38,12 @@ class GobbletLinkView extends StatelessWidget {
     final status = e.over
         ? _result(e.winnerPlayer == me + 1, e.winnerPlayer == null)
         : myTurn
-            ? (e.selected == null ? 'دورك: اختار حجر من إيدك' : 'دوس على الخانة')
-            : 'دور ${e.names[e.currentSeat]}';
+            ? (e.selected == null ?'دورك: اختار حجر من إيدك' :'دوس على الخانة')
+            :'دور ${e.names[e.currentSeat]}';
     return LayoutBuilder(builder: (context, bc) {
       final side = min(bc.maxWidth - 24, 330.0);
       return Column(mainAxisSize: MainAxisSize.min, children: [
-        Text('🔴🔵 جوبلت', style: _title(22)),
+        Text('جوبلت', style: _title(22)),
         Text(status, key: const Key('bt_status'), style: _title(18, color: mine)),
         if (e.passedSeat != null && !e.over)
           Text('${e.names[e.passedSeat!]}: ${PassRule.notice}', key: const Key('bt_pass_notice'), style: _body(13)),
@@ -60,7 +60,7 @@ class GobbletLinkView extends StatelessWidget {
               for (var i = 0; i < 9; i++)
                 GestureDetector(
                   key: Key('bt_gob_cell_$i'),
-                  onTap: myTurn ? () => c.act({'a': 'tap', 'r': i ~/ 3, 'c': i % 3}) : null,
+                  onTap: myTurn ? () => c.act({'a':'tap', 'r': i ~/ 3, 'c': i % 3}) : null,
                   child: Container(
                     decoration: BoxDecoration(
                       color: Colors.white,
@@ -79,7 +79,7 @@ class GobbletLinkView extends StatelessWidget {
           for (var s = 0; s < 3; s++)
             GestureDetector(
               key: Key('bt_gob_hand_$s'),
-              onTap: (myTurn && e.inventory[me][s] > 0) ? () => c.act({'a': 'pick', 's': s}) : null,
+              onTap: (myTurn && e.inventory[me][s] > 0) ? () => c.act({'a':'pick', 's': s}) : null,
               child: Container(
                 margin: const EdgeInsets.all(6),
                 padding: const EdgeInsets.all(8),
@@ -131,12 +131,12 @@ class SeegaLinkView extends StatelessWidget {
     final status = e.over
         ? _result(e.winnerPlayer == me + 1, e.winnerPlayer == null)
         : myTurn
-            ? (e.placement ? 'دورك: حط حجر' : (e.selected == null ? 'دورك: اختار حجر' : 'اتحرك لخانة جنبك'))
-            : 'دور ${e.names[e.currentSeat]}';
+            ? (e.placement ?'دورك: حط حجر' : (e.selected == null ?'دورك: اختار حجر' :'اتحرك لخانة جنبك'))
+            :'دور ${e.names[e.currentSeat]}';
     return LayoutBuilder(builder: (context, bc) {
       final side = min(bc.maxWidth - 24, 330.0);
       return Column(mainAxisSize: MainAxisSize.min, children: [
-        Text('♟️ السيجة', style: _title(22)),
+        Text('السيجة', style: _title(22)),
         Text(status, key: const Key('bt_status'), style: _title(18, color: me == 0 ? _red : _blue)),
         if (e.passedSeat != null && !e.over)
           Text('${e.names[e.passedSeat!]}: ${PassRule.notice}', key: const Key('bt_pass_notice'), style: _body(13)),
@@ -155,7 +155,7 @@ class SeegaLinkView extends StatelessWidget {
               for (var i = 0; i < 9; i++)
                 GestureDetector(
                   key: Key('bt_seega_cell_$i'),
-                  onTap: myTurn ? () => c.act({'a': 'tap', 'i': i}) : null,
+                  onTap: myTurn ? () => c.act({'a':'tap', 'i': i}) : null,
                   child: Container(
                     decoration: BoxDecoration(
                       color: e.selected == i ? const Color(0xFFFFE08A) : Colors.white,
@@ -216,7 +216,7 @@ class _MemoryLinkViewState extends State<MemoryLinkView> {
     if (c.engine.busy && _t == null) {
       _t = Timer(const Duration(milliseconds: 900), () {
         _t = null;
-        if (mounted) c.act({'a': 'hide'});
+        if (mounted) c.act({'a':'hide'});
       });
     }
   }
@@ -236,12 +236,12 @@ class _MemoryLinkViewState extends State<MemoryLinkView> {
     final myTurn = !e.over && e.turn == me && !e.busy;
     final w = e.winners;
     final status = e.over
-        ? (w.length == 2 ? 'تعادل 🤝' : _result(w.first == me, false))
-        : (e.turn == me ? 'دورك' : 'دور ${e.names[e.turn]}');
+        ? (w.length == 2 ?'تعادل' : _result(w.first == me, false))
+        : (e.turn == me ?'دورك' :'دور ${e.names[e.turn]}');
     return LayoutBuilder(builder: (context, bc) {
       final side = min(bc.maxWidth - 24, 340.0);
       return Column(mainAxisSize: MainAxisSize.min, children: [
-        Text('🧠 ذاكرة الشلة', style: _title(22)),
+        Text('ذاكرة الشلة', style: _title(22)),
         Text(status, key: const Key('bt_status'), style: _title(18, color: me == 0 ? _red : _blue)),
         Text('${e.names[0]}: ${e.scores[0]}   •   ${e.names[1]}: ${e.scores[1]}', key: const Key('bt_mem_score'), style: _body(14)),
         const SizedBox(height: 8),
@@ -257,7 +257,7 @@ class _MemoryLinkViewState extends State<MemoryLinkView> {
               for (var i = 0; i < 16; i++)
                 GestureDetector(
                   key: Key('bt_mem_$i'),
-                  onTap: myTurn ? () => c.act({'a': 'flip', 'i': i}) : null,
+                  onTap: myTurn ? () => c.act({'a':'flip', 'i': i}) : null,
                   child: Container(
                     decoration: BoxDecoration(
                       color: e.matched[i]
@@ -267,8 +267,10 @@ class _MemoryLinkViewState extends State<MemoryLinkView> {
                       border: Border.all(color: FlatColors.border, width: 2),
                     ),
                     alignment: Alignment.center,
-                    child: Text(e.shown[i] ?? '❓',
-                        style: TextStyle(fontSize: side / 4 * 0.5, fontFamilyFallback: _emoji)),
+                    child: e.shown[i] == null
+                        ? Icon(Icons.question_mark_rounded, size: side / 4 * 0.5, color: Colors.white)
+                        : Text(e.shown[i]!,
+                            style: TextStyle(fontSize: side / 4 * 0.5, fontFamilyFallback: _emoji)),
                   ),
                 ),
             ],
@@ -293,12 +295,12 @@ class CrocLinkView extends StatelessWidget {
     final myTurn = !e.over && e.current == me;
     String status;
     if (e.over) {
-      status = g.winner == me ? 'كسبت! 🏆 التمساح قضم صاحبك' : 'اتقضمت! 🐊';
+      status = g.winner == me ?'كسبت! التمساح قضم صاحبك' :'اتقضمت!';
     } else {
-      status = myTurn ? 'دورك: اسحب سنة' : 'دور ${e.names[e.current]}';
+      status = myTurn ?'دورك: اسحب سنة' :'دور ${e.names[e.current]}';
     }
     return Column(mainAxisSize: MainAxisSize.min, children: [
-      const Text('🐊', style: TextStyle(fontSize: 64, fontFamilyFallback: _emoji)),
+      const Icon(Icons.pets_rounded, size: 64, color: Color(0xFF2FB36B)),
       Text('تمساح الشلة', style: _title(22)),
       Text(status, key: const Key('bt_status'), style: _title(18, color: me == 0 ? _red : _blue)),
       const SizedBox(height: 12),
@@ -306,7 +308,7 @@ class CrocLinkView extends StatelessWidget {
         for (var t = 0; t < g.toothCount; t++)
           GestureDetector(
             key: Key('bt_croc_$t'),
-            onTap: (myTurn && !g.pulled.contains(t)) ? () => c.act({'a': 'pull', 't': t}) : null,
+            onTap: (myTurn && !g.pulled.contains(t)) ? () => c.act({'a':'pull', 't': t}) : null,
             child: Container(
               width: 52,
               height: 64,
@@ -316,7 +318,7 @@ class CrocLinkView extends StatelessWidget {
                 border: Border.all(color: FlatColors.border, width: 2),
               ),
               alignment: Alignment.center,
-              child: Text(g.pulled.contains(t) ? '' : '🦷', style: const TextStyle(fontSize: 26, fontFamilyFallback: _emoji)),
+              child: g.pulled.contains(t) ? null : const Icon(Icons.expand_more_rounded, size: 30, color: Color(0xFF2FB36B), key: Key('bt_tooth')),
             ),
           ),
       ]),
@@ -388,9 +390,9 @@ class _PenguinsLinkViewState extends State<PenguinsLinkView> with SingleTickerPr
       _animating = false;
       _ticker.stop();
       _banner = switch (widget.c.engine.shotOutcome) {
-        'hit' => 'هدف مباشر! 🎯',
-        'berg' => 'الجبل حجب الكرة 🧊',
-        _ => 'وقعت في المية 💦',
+        'hit' => 'هدف مباشر!',
+        'berg' => 'الجبل حجب الكرة',
+        _ => 'وقعت في المية',
       };
     }
     if (mounted) setState(() {});
@@ -417,11 +419,11 @@ class _PenguinsLinkViewState extends State<PenguinsLinkView> with SingleTickerPr
     final me = c.mySeat;
     String status;
     if (e.over) {
-      status = _animating ? '...' : (e.duel.winner == me ? 'كسبت! 🏆' : 'خسرت 😅');
+      status = _animating ?'...' : (e.duel.winner == me ?'كسبت!' :'خسرت');
     } else if (_animating) {
       status = '${e.names[e.shotSeat]} رمى...';
     } else {
-      status = e.turn == me ? 'دورك: اسحب من البطريق' : 'دور ${e.names[e.turn]}';
+      status = e.turn == me ?'دورك: اسحب من البطريق' :'دور ${e.names[e.turn]}';
     }
     // Show the live replay ball when animating, otherwise a resting duel.
     final shown = PenguinDuel()
@@ -433,7 +435,7 @@ class _PenguinsLinkViewState extends State<PenguinsLinkView> with SingleTickerPr
       shown.flying = true;
     }
     return Column(mainAxisSize: MainAxisSize.min, children: [
-      Text('🐧 حرب البطاريق', style: _title(22)),
+      Text('حرب البطاريق', style: _title(22)),
       Text(status, key: const Key('bt_status'), style: _title(18, color: me == 0 ? _red : _blue)),
       if (_banner.isNotEmpty) Text(_banner, key: const Key('bt_peng_banner'), style: _body(14)),
       const SizedBox(height: 6),
@@ -469,7 +471,7 @@ class _PenguinsLinkViewState extends State<PenguinsLinkView> with SingleTickerPr
               if (dx <= 0 || dy >= 0) return;
               final angle = atan2(-dy, dx.abs()) * 180 / pi;
               final power = (aim.distance / 180).clamp(0.1, 1.0);
-              c.act({'a': 'shoot', 'ang': angle, 'pow': power});
+              c.act({'a':'shoot', 'ang': angle, 'pow': power});
             },
             child: CustomPaint(
               size: Size(bc.maxWidth, bc.maxHeight),

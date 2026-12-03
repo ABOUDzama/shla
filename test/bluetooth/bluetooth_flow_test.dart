@@ -163,8 +163,8 @@ void main() {
       expect(find.byKey(const Key('bt_room_A')), findsOneWidget);
       await t.tap(find.byKey(const Key('bt_room_A')));
       await settle();
-      expect(find.text('اتوصلت مع Aboud ✅'), findsNWidgets(2)); // same profile name on both fake phones
-      await t.tap(find.byKey(const Key('bt_start_xo')));
+      expect(find.text('اتوصلت مع Aboud'), findsNWidgets(2)); // same profile name on both fake phones
+      await t.tap(find.byKey(const Key('bt_start_xo')).first);
       await settle();
       expect(find.byKey(const Key('bt_status')), findsNWidgets(2));
       // host = left, guest = right. X wins on top row.
@@ -178,8 +178,8 @@ void main() {
       await mv(1, 0);
       await mv(4, 1);
       await mv(2, 0);
-      expect(find.text('كسبت! 🏆'), findsOneWidget);
-      expect(find.text('خسرت 😅'), findsOneWidget);
+      expect(find.text('كسبت!'), findsOneWidget);
+      expect(find.text('خسرت'), findsOneWidget);
 
       // Disconnect mid-session: both see the notice.
       link.a.dropLink();
