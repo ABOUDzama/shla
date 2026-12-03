@@ -19,6 +19,7 @@ import '../games/offline/truth_or_dare_game.dart';
 import '../games/offline/coup_game.dart';
 import '../games/offline/love_letter_game.dart';
 import '../games/offline/hangman_game.dart';
+import '../games/offline/connect4_game.dart';
 import '../games/offline/pictionary_game.dart';
 import '../games/offline/charades_game.dart';
 import '../games/offline/gobblet_game.dart';
@@ -866,6 +867,16 @@ class GameRegistry {
       icon: Icons.keyboard,
       color: FunkyColors.amber,
       screen: HangmanGame(),
+      arcade1234: true,
+    ),
+
+    GameModel(
+      title: 'أربعة في صف',
+      description:
+          '٧ أعمدة و٦ صفوف: نزّل قرصك وخلي ٤ ورا بعض أفقي أو رأسي أو بالعرض.',
+      icon: Icons.view_column,
+      color: FunkyColors.coral,
+      screen: Connect4Game(),
       arcade1234: true,
     ),
     GameModel(
