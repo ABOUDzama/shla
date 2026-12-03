@@ -66,6 +66,21 @@ void main() {
     ));
     await tester.pump();
 
+    Future<void> shoot(String path) async {
+      for (var i = 0; i < 6; i++) {
+        await tester.pump(const Duration(milliseconds: 120));
+      }
+      final b = boundaryKey.currentContext!.findRenderObject()!
+          as RenderRepaintBoundary;
+      final img = await b.toImage(pixelRatio: 1.0);
+      final data = await img.toByteData(format: ui.ImageByteFormat.png);
+      File(path).writeAsBytesSync(data!.buffer.asUint8List());
+      debugPrint('SHOT $path ${img.width}x${img.height}');
+    }
+
+    // Fresh deal: a full seven-tile hand, the worst case for the hand row.
+    await shoot('/downloads/domino_start.png');
+
     final tiles = find.byWidgetPredicate(
         (w) => w.runtimeType.toString() == '_DominoTileView');
     for (var i = 0; i < 8; i++) {

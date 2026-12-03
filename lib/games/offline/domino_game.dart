@@ -240,26 +240,37 @@ class _DominoGameState extends State<DominoGame> {
               Text('حجر ${_players[_game.turn - 1]}',
                   style: _t(13, w: FontWeight.w900)),
               const SizedBox(height: 6),
-              Wrap(
-                spacing: 6,
-                runSpacing: 6,
-                alignment: WrapAlignment.center,
-                children: [
-                  for (final tile in hand)
-                    GestureDetector(
-                      onTap: () => _tapTile(tile),
-                      child: _DominoTileView(
-                        tile: tile,
-                        width: 58,
-                        height: 29,
-                        playable: _game.canPlay(tile),
-                        selected: _choosing != null &&
-                            _choosing!.a == tile.a &&
-                            _choosing!.b == tile.b,
+              LayoutBuilder(builder: (context, c) {
+                final n = hand.length;
+                const spacing = 6.0;
+                // Shrink the tiles just enough that the whole hand fits with
+                // equal spacing and nothing is sliced at the screen edge.
+                final w = n == 0
+                    ? 58.0
+                    : ((c.maxWidth - spacing * (n - 1)) / n)
+                        .floorToDouble()
+                        .clamp(34.0, 58.0);
+                return Wrap(
+                  spacing: spacing,
+                  runSpacing: spacing,
+                  alignment: WrapAlignment.center,
+                  children: [
+                    for (final tile in hand)
+                      GestureDetector(
+                        onTap: () => _tapTile(tile),
+                        child: _DominoTileView(
+                          tile: tile,
+                          width: w,
+                          height: w / 2,
+                          playable: _game.canPlay(tile),
+                          selected: _choosing != null &&
+                              _choosing!.a == tile.a &&
+                              _choosing!.b == tile.b,
+                        ),
                       ),
-                    ),
-                ],
-              ),
+                  ],
+                );
+              }),
             ],
           ),
         ),
