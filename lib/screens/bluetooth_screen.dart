@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import '../widgets/bottom_nav.dart';
 import '../bluetooth/bt_permissions.dart';
 import '../bluetooth/link_session.dart';
 import '../bluetooth/link_transport.dart';
@@ -173,7 +174,7 @@ class _BluetoothScreenState extends State<BluetoothScreen> {
       backgroundColor: FlatColors.bg,
       body: SafeArea(
         child: Padding(
-          padding: EdgeInsets.only(bottom: widget.embedded ? 127 : 0),
+          padding: EdgeInsets.only(bottom: widget.embedded ? ShlaBottomNav.reserve(context) : 0),
           child: body,
         ),
       ),

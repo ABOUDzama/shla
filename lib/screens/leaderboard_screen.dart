@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/bottom_nav.dart';
 import '../services/avatar_service.dart';
 import '../services/results_service.dart';
 import '../services/settings_service.dart';
@@ -67,7 +68,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
     final recent = _results.reversed.take(15).toList();
     return SafeArea(
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 12, 20, 150),
+        padding: EdgeInsets.fromLTRB(20, 12, 20, ShlaBottomNav.reserve(context) + 16),
         children: [
           Center(child: Text('الترتيب 🏆', style: FlatDecor.title(size: 28))),
           Center(child: Text('مين بطل الشلة؟', style: FlatDecor.body(size: 13))),

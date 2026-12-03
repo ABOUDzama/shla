@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import '../../widgets/bottom_nav.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../models/game_model.dart';
@@ -210,7 +211,7 @@ class _CupScreenState extends State<CupScreen> {
           body: SafeArea(
             child: ListView(
               physics: const BouncingScrollPhysics(),
-              padding: EdgeInsets.fromLTRB(20, 12, 20, widget.embedded ? 150 : 24),
+              padding: EdgeInsets.fromLTRB(20, 12, 20, widget.embedded ? ShlaBottomNav.reserve(context) + 16 : 24),
               children: [
                 Row(
                   children: [

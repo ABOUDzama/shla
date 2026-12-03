@@ -32,6 +32,11 @@ class ShlaBottomNav extends StatelessWidget {
 
   static const Color accent = Color(0xFF6C5CE7);
 
+  /// Space the bar takes at the bottom of the screen (8 + 56 + 8 + inset).
+  /// Screens under the bar reserve this plus a little air.
+  static double reserve(BuildContext context) =>
+      72 + MediaQuery.of(context).viewPadding.bottom;
+
   final List<ShlaNavDestination> destinations;
   final int current;
   final ValueChanged<int> onSelect;

@@ -183,9 +183,9 @@ class _HomeScreenState extends State<HomeScreen> {
               child: _tab == 6
                   ? const BluetoothScreen(key: ValueKey('bt_tab'), embedded: true)
                   : _tab == 5
-                  ? const Padding(
-                      padding: EdgeInsets.only(bottom: 127),
-                      child: LobbyScreen(
+                  ? Padding(
+                      padding: EdgeInsets.only(bottom: ShlaBottomNav.reserve(context)),
+                      child: const LobbyScreen(
                         key: ValueKey('online_tab'),
                         showBackButton: false,
                       ),
@@ -205,7 +205,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       key: const ValueKey('games_feed'),
                       child: ListView(
                         physics: const BouncingScrollPhysics(),
-                        padding: const EdgeInsets.fromLTRB(20, 12, 20, 150),
+                        padding: EdgeInsets.fromLTRB(20, 12, 20, ShlaBottomNav.reserve(context) + 16),
                         children: [
                           _buildHeader(),
                           const SizedBox(height: 10),
