@@ -8,7 +8,8 @@ import '../../widgets/offline_game_scaffold.dart';
 import '../../widgets/victory_friends.dart';
 import 'domino_logic.dart';
 
-/// دومينو — double-six dominoes for two players on one phone.
+/// دومينو — double-six dominoes on one phone: one against one, or four
+/// players in two teams of two (partners sit opposite).
 class DominoGame extends StatefulWidget {
   const DominoGame({super.key, this.debugPlayers, this.debugSeed});
 
@@ -25,9 +26,21 @@ class DominoGame extends StatefulWidget {
 }
 
 class _DominoGameState extends State<DominoGame> {
-  final DominoEngine _game = DominoEngine();
+  DominoEngine _game = DominoEngine();
   List<String> _players = const ['لاعب 1', 'لاعب 2'];
   bool _showIntro = true;
+
+  /// True until the 2 / 4 player picker is answered.
+  bool _picking = true;
+
+  /// Four player mode: the hand is hidden until the phone has been passed to
+  /// the seat whose turn it is.
+  bool _covered = false;
+  int _lastTurn = 1;
+
+  /// Running team scores across rounds (four player mode).
+  final List<int> _teamScore = [0, 0];
+  bool _scored = false;
   DominoTile? _choosing;
 
   static const String _title = DominoGame.gameTitle;
@@ -39,10 +52,42 @@ class _DominoGameState extends State<DominoGame> {
     if (names != null && names.length >= 2) {
       _players = names;
       _showIntro = false;
+      _picking = false;
+      _game = DominoEngine(players: names.length >= 4 ? 4 : 2);
+      _players = names.length >= 4 ? names.sublist(0, 4) : names.sublist(0, 2);
     } else {
-      _players = [PlayerNames.name(0), PlayerNames.name(1)];
+      _players = [for (var i = 0; i < 4; i++) PlayerNames.name(i)];
     }
     _game.deal(seed: widget.debugSeed ?? 7);
+    _covered = _game.players == 4 && !_picking;
+  }
+
+  void _choose(int count) {
+    setState(() {
+      _game = DominoEngine(players: count)..deal(seed: widget.debugSeed ?? 7);
+      _players = _players.sublist(0, count);
+      _picking = false;
+      _teamScore
+        ..[0] = 0
+        ..[1] = 0;
+      _scored = false;
+      _covered = count == 4;
+      _lastTurn = 1;
+    });
+  }
+
+  /// After a move in four player mode, hide the hand until the next seat has
+  /// the phone.
+  void _afterMove() {
+    if (_game.players == 4 && !_game.isOver && _game.turn != _lastTurn) {
+      _covered = true;
+    }
+    _lastTurn = _game.turn;
+    if (_game.isOver && !_scored && _game.players == 4) {
+      final t = _game.winnerTeam;
+      if (t != null) _teamScore[t] += _game.roundPoints;
+      _scored = true;
+    }
   }
 
   TextStyle _t(double size, {FontWeight w = FontWeight.w700, Color? color}) =>
@@ -64,7 +109,10 @@ class _DominoGameState extends State<DominoGame> {
     if (!_game.play(tile, side)) return;
     AudioService.playClick();
     if (_game.winner != null && before == null) AudioService.playWinVoice();
-    setState(() => _choosing = null);
+    setState(() {
+      _choosing = null;
+      _afterMove();
+    });
   }
 
   void _drawTile() {
@@ -75,7 +123,10 @@ class _DominoGameState extends State<DominoGame> {
   }
 
   void _pass() {
-    setState(() => _game.pass());
+    setState(() {
+      _game.pass();
+      _afterMove();
+    });
   }
 
   void _restart() {
@@ -83,6 +134,9 @@ class _DominoGameState extends State<DominoGame> {
       _game.deal(seed: widget.debugSeed ?? 7);
       _showIntro = false;
       _choosing = null;
+      _scored = false;
+      _lastTurn = 1;
+      _covered = _game.players == 4;
     });
   }
 
@@ -95,14 +149,154 @@ class _DominoGameState extends State<DominoGame> {
           ? GameIntroWidget(
               icon: '🁣',
               title: _title,
-              playersLabel: 'لاعبين على موبايل واحد',
+              playersLabel: '٢ أو ٤ لاعبين على موبايل واحد',
               description:
-                  '٢٨ حجر من ٠ لـ٦، كل واحد بياخد ٧ والباقي في المخزن. العب حجر طرفه بيطابق واحد من طرفي السلسلة. لو مفيش، اسحب من المخزن، ولو المخزن خلص عدّي الدور. اللي يخلص حجره الأول يكسب، ولو الاتنين اتقفلوا اللي نقاطه أقل يكسب. 🁣',
+                  '٢٨ حجر من ٠ لـ٦، كل واحد بياخد ٧ والباقي في المخزن. العب حجر طرفه بيطابق واحد من طرفي السلسلة. لو مفيش، اسحب من المخزن، ولو المخزن خلص عدّي الدور. اللي يخلص حجره الأول يكسب، ولو الاتنين اتقفلوا اللي نقاطه أقل يكسب. وفي أربعة لاعبين بتتلعب فريقين: الزميل قدامك، كل واحد ٧ أحجار من غير مخزن، ومعاك تعدّي لو مفيش حجر، ونقاط الفريق بتتجمع.',
               onStart: () => setState(() => _showIntro = false),
             )
-          : _game.isOver
-              ? _over()
-              : _board(),
+          : _picking
+              ? _picker()
+              : _game.isOver
+                  ? _over()
+                  : (_game.players == 4 && _covered)
+                      ? _handover()
+                      : _board(),
+    );
+  }
+
+  Widget _scoreRow() {
+    Widget team(int t) {
+      final a = t == 0 ? 1 : 2;
+      final color = t == 0 ? FlatColors.playerRed : FlatColors.playerBlue;
+      return Expanded(
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+          decoration: BoxDecoration(
+            color: color.withValues(alpha: 0.12),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('فريق ${t + 1}',
+                        style: _t(12, w: FontWeight.w900, color: color)),
+                    Text('${_players[a - 1]} و ${_players[a + 1]}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: _t(11)),
+                  ],
+                ),
+              ),
+              Text('${_teamScore[t]}',
+                  textDirection: TextDirection.ltr,
+                  style: _t(20, w: FontWeight.w900, color: color)),
+            ],
+          ),
+        ),
+      );
+    }
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 10),
+      child: Row(
+        children: [team(0), const SizedBox(width: 8), team(1)],
+      ),
+    );
+  }
+
+  Widget _picker() {
+    Widget option(String title, String sub, IconData icon, Color color, int n) {
+      return GestureDetector(
+        key: Key('domino_pick_$n'),
+        onTap: () => _choose(n),
+        child: Container(
+          width: double.infinity,
+          margin: const EdgeInsets.only(bottom: 14),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 22),
+          decoration: BoxDecoration(
+            color: color,
+            borderRadius: BorderRadius.circular(22),
+            border: Border(
+                bottom: BorderSide(
+                    color: HSLColor.fromColor(color)
+                        .withLightness(
+                            (HSLColor.fromColor(color).lightness - 0.18)
+                                .clamp(0.0, 1.0))
+                        .toColor(),
+                    width: 5)),
+          ),
+          child: Row(
+            children: [
+              Icon(icon, color: Colors.white, size: 40),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title, style: _t(22, w: FontWeight.w900, color: Colors.white)),
+                    const SizedBox(height: 2),
+                    Text(sub, style: _t(13, color: Colors.white)),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          children: [
+            Text('كام لاعب؟', style: _t(26, w: FontWeight.w900)),
+            const SizedBox(height: 18),
+            option('٢ لاعبين', 'واحد ضد واحد، ٧ أحجار ومخزن', Icons.person,
+                const Color(0xFF35C99E), 2),
+            option('٤ لاعبين', 'فريقين، الزميل قدامك، من غير مخزن',
+                Icons.groups_rounded, const Color(0xFF6C5CE7), 4),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// Four players share one phone: this screen hides the hand until the seat
+  /// whose turn it is has the phone.
+  Widget _handover() {
+    final seat = _game.turn;
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _scoreRow(),
+            const SizedBox(height: 22),
+            const Icon(Icons.swap_horiz_rounded, size: 56, color: FlatColors.ink),
+            const SizedBox(height: 10),
+            Text('ادّي الموبايل لـ ${_players[seat - 1]}',
+                textAlign: TextAlign.center, style: _t(22, w: FontWeight.w900)),
+            const SizedBox(height: 6),
+            Text(
+                'فريق ${_game.teamOf(seat) + 1}، الزميل ${_players[_game.partnerOf(seat) - 1]}',
+                style: _t(13, color: FlatColors.ink.withValues(alpha: 0.7))),
+            const SizedBox(height: 22),
+            SizedBox(
+              width: 240,
+              child: FilledButton(
+                key: const Key('domino_ready'),
+                onPressed: () => setState(() => _covered = false),
+                child: Text('أنا جاهز', style: _t(16, color: Colors.white)),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 
@@ -142,12 +336,16 @@ class _DominoGameState extends State<DominoGame> {
     return Column(
       children: [
         const SizedBox(height: 4),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
+        if (_game.players == 4) ...[
+          _scoreRow(),
+          const SizedBox(height: 4),
+        ],
+        Wrap(
+          alignment: WrapAlignment.center,
+          spacing: 6,
+          runSpacing: 4,
           children: [
-            _chip(1),
-            const SizedBox(width: 8),
-            _chip(2),
+            for (var seat = 1; seat <= _game.players; seat++) _chip(seat),
           ],
         ),
         const SizedBox(height: 4),
@@ -321,36 +519,49 @@ class _DominoGameState extends State<DominoGame> {
 
   Widget _over() {
     final w = _game.winner;
+    final four = _game.players == 4;
+    final teamNames = w == null
+        ? ''
+        : four
+            ? '${_players[w - 1]} و ${_players[_game.partnerOf(w) - 1]}'
+            : _players[w - 1];
     return Center(
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
         child: Column(
           children: [
             if (w == null)
-              Text('تعادل! 🤝', style: _t(24, w: FontWeight.w900))
+              Text('تعادل!', style: _t(24, w: FontWeight.w900))
             else
               VictoryFriends(
                 gameTitle: _title,
-                winnerName: _players[w - 1],
-                winnerSeats: [w - 1],
+                winnerName: teamNames,
+                winnerSeats: four ? [w - 1, _game.partnerOf(w) - 1] : [w - 1],
                 playerCount: _players.length,
-                roundId: 'domino-$w-${_game.chain.length}',
+                roundId: 'domino-${_game.players}-$w-${_game.chain.length}',
                 players: _players,
               ),
             const SizedBox(height: 10),
             Text(
               w == null
                   ? 'نفس النقاط في الإيد، الجولة تعادل'
-                  : '${_players[w - 1]} خلّص حجره! (نقاط الخصم ${_game.pipsIn(w == 1 ? 2 : 1)})',
+                  : four
+                      ? 'فريق ${_game.winnerTeam! + 1} كسب الجولة: $teamNames (+${_game.roundPoints} نقطة)'
+                      : '${_players[w - 1]} خلّص حجره! (نقاط الخصم ${_game.pipsIn(w == 1 ? 2 : 1)})',
               textAlign: TextAlign.center,
               style: _t(14, color: FlatColors.ink.withValues(alpha: 0.7)),
             ),
+            if (four) ...[
+              const SizedBox(height: 10),
+              _scoreRow(),
+            ],
             const SizedBox(height: 20),
             SizedBox(
               width: 240,
               child: FilledButton(
+                key: const Key('domino_again'),
                 onPressed: _restart,
-                child: Text('العبوا تاني 🔁', style: _t(16, color: Colors.white)),
+                child: Text('العبوا تاني', style: _t(16, color: Colors.white)),
               ),
             ),
           ],

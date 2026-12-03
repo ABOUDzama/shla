@@ -5,6 +5,11 @@
 /// When nothing matches, the player draws from the stock and passes if it runs
 /// dry. The first empty hand wins; when both players are stuck the lower pip
 /// total wins, and equal totals are a draw.
+///
+/// Four players (two teams of two, partners sit opposite: seats 1+3 against
+/// 2+4) use the whole set, seven each, with no stock. Play passes in seat
+/// order and a player with no matching tile passes. The first empty hand wins
+/// for its team; when nobody can move the team with the lower pip total wins.
 library;
 
 class DominoTile {
@@ -27,23 +32,39 @@ class DominoTile {
 enum DominoSide { left, right }
 
 class DominoEngine {
-  DominoEngine() {
+  DominoEngine({this.players = 2}) : assert(players == 2 || players == 4) {
     deal();
   }
 
+  /// 2 (one against one) or 4 (two teams of two).
+  final int players;
+
   final List<DominoTile> stock = [];
-  final List<DominoTile> hand1 = [];
-  final List<DominoTile> hand2 = [];
+  final List<List<DominoTile>> hands = [[], [], [], []];
   final List<DominoTile> chain = [];
 
+  List<DominoTile> get hand1 => hands[0];
+  List<DominoTile> get hand2 => hands[1];
+
   int turn = 1;
-  int? winner; // 1 or 2
+  int? winner; // seat 1..players
   bool draw = false;
 
   int get leftEnd => chain.isEmpty ? -1 : chain.first.a;
   int get rightEnd => chain.isEmpty ? -1 : chain.last.b;
 
-  List<DominoTile> handOf(int player) => player == 1 ? hand1 : hand2;
+  List<DominoTile> handOf(int player) => hands[player - 1];
+
+  /// Team index (0 or 1) of a seat. In a two player game every seat is its own
+  /// team. In four player games seats 1+3 are team 0 and 2+4 are team 1.
+  int teamOf(int seat) => (seat - 1) % 2;
+
+  /// The seat across the table from [seat] (four players), the same seat for
+  /// two players.
+  int partnerOf(int seat) => players == 4 ? (seat + 1) % 4 + 1 : seat;
+
+  /// Winning team (0 or 1), or null before the round ends or on a draw.
+  int? get winnerTeam => winner == null ? null : teamOf(winner!);
 
   /// Builds the 28 tile set in a fixed order.
   static List<DominoTile> fullSet() {
@@ -59,8 +80,9 @@ class DominoEngine {
   /// Deals a new round. [seed] makes the shuffle repeatable in tests.
   void deal({int seed = 1, List<DominoTile>? forcedOrder}) {
     stock.clear();
-    hand1.clear();
-    hand2.clear();
+    for (final h in hands) {
+      h.clear();
+    }
     chain.clear();
     turn = 1;
     winner = null;
@@ -79,8 +101,9 @@ class DominoEngine {
       }
     }
     for (var i = 0; i < 7; i++) {
-      hand1.add(tiles.removeLast());
-      hand2.add(tiles.removeLast());
+      for (var seat = 0; seat < players; seat++) {
+        hands[seat].add(tiles.removeLast());
+      }
     }
     stock.addAll(tiles);
   }
@@ -141,9 +164,11 @@ class DominoEngine {
     return true;
   }
 
-  /// True when neither player can move and the stock is empty.
+  /// True when nobody can move and the stock is empty.
   bool get isBlocked =>
-      stock.isEmpty && !hasPlay(1) && !hasPlay(2);
+      stock.isEmpty &&
+      [for (var seat = 1; seat <= players; seat++) hasPlay(seat)]
+          .every((can) => !can);
 
   void pass() {
     if (winner != null) return;
@@ -155,24 +180,56 @@ class DominoEngine {
   }
 
   void _settleBlocked() {
-    final p1 = hand1.fold<int>(0, (sum, t) => sum + t.pips);
-    final p2 = hand2.fold<int>(0, (sum, t) => sum + t.pips);
-    if (p1 < p2) {
-      winner = 1;
-    } else if (p2 < p1) {
-      winner = 2;
-    } else {
+    if (players == 2) {
+      final p1 = pipsIn(1);
+      final p2 = pipsIn(2);
+      if (p1 < p2) {
+        winner = 1;
+      } else if (p2 < p1) {
+        winner = 2;
+      } else {
+        draw = true;
+        winner = null;
+      }
+      return;
+    }
+    final t0 = teamPips(0);
+    final t1 = teamPips(1);
+    if (t0 == t1) {
       draw = true;
       winner = null;
+      return;
     }
+    final team = t0 < t1 ? 0 : 1;
+    // The seat on the winning team with the fewest pips takes the round.
+    final seats = [for (var s = 1; s <= 4; s++) if (teamOf(s) == team) s];
+    seats.sort((a, b) => pipsIn(a).compareTo(pipsIn(b)));
+    winner = seats.first;
   }
 
   void _next() {
-    turn = turn == 1 ? 2 : 1;
+    turn = turn % players + 1;
   }
 
   bool get isOver => winner != null || draw;
 
   int pipsIn(int player) =>
       handOf(player).fold<int>(0, (sum, t) => sum + t.pips);
+
+  /// Pips left in the hands of one team (four players) or one seat (two).
+  int teamPips(int team) {
+    var sum = 0;
+    for (var seat = 1; seat <= players; seat++) {
+      if (teamOf(seat) == team) sum += pipsIn(seat);
+    }
+    return sum;
+  }
+
+  /// Points the winning side scores: the pips left in the other side's hands.
+  /// Zero before the round ends or on a draw.
+  int get roundPoints {
+    final team = winnerTeam;
+    if (team == null) return 0;
+    return teamPips(1 - team);
+  }
 }

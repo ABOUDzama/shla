@@ -148,4 +148,86 @@ void main() {
       expect(e.winner, isNull);
     });
   });
+
+  group('four players, two teams', () {
+    test('28 tiles dealt seven each, no stock, partners across', () {
+      final e = DominoEngine(players: 4);
+      for (var seat = 1; seat <= 4; seat++) {
+        expect(e.handOf(seat).length, 7);
+      }
+      expect(e.stock, isEmpty);
+      final all = [for (var s = 1; s <= 4; s++) ...e.handOf(s)];
+      expect(all.map((t) => t.toString()).toSet().length, 28);
+      expect([for (var s = 1; s <= 4; s++) e.partnerOf(s)], [3, 4, 1, 2]);
+      expect([for (var s = 1; s <= 4; s++) e.teamOf(s)], [0, 1, 0, 1]);
+    });
+
+    test('turns go 1,2,3,4 and back to 1', () {
+      final e = DominoEngine(players: 4)..deal(forcedOrder: DominoEngine.fullSet());
+      final seen = <int>[];
+      for (var i = 0; i < 5; i++) {
+        seen.add(e.turn);
+        final hand = e.handOf(e.turn);
+        final tile = hand.firstWhere(e.canPlay, orElse: () => hand.first);
+        if (e.canPlay(tile)) {
+          e.play(tile, e.sidesFor(tile).first);
+        } else {
+          e.pass();
+        }
+      }
+      expect(seen, [1, 2, 3, 4, 1]);
+    });
+
+    test('emptying a hand wins for the team and scores the other team pips', () {
+      final e = DominoEngine(players: 4)..deal(forcedOrder: DominoEngine.fullSet());
+      e.hands[0]
+        ..clear()
+        ..add(const DominoTile(2, 2));
+      e.play(const DominoTile(2, 2), DominoSide.right);
+      expect(e.winner, 1);
+      expect(e.winnerTeam, 0);
+      expect(e.roundPoints, e.teamPips(1));
+      expect(e.roundPoints, e.pipsIn(2) + e.pipsIn(4));
+    });
+
+    test('a blocked table goes to the team with fewer pips', () {
+      final e = DominoEngine(players: 4)..deal(forcedOrder: DominoEngine.fullSet());
+      e.chain
+        ..clear()
+        ..addAll(const [DominoTile(0, 0)]);
+      for (final h in e.hands) {
+        h.clear();
+      }
+      e.hands[0].add(const DominoTile(1, 1));
+      e.hands[2].add(const DominoTile(1, 2));
+      e.hands[1].add(const DominoTile(6, 6));
+      e.hands[3].add(const DominoTile(5, 5));
+      expect(e.isBlocked, isTrue);
+      e.pass();
+      expect(e.winnerTeam, 0);
+      expect(e.roundPoints, 22);
+    });
+
+    test('a player with no tile passes to the next seat', () {
+      final e = DominoEngine(players: 4)..deal(forcedOrder: DominoEngine.fullSet());
+      e.chain
+        ..clear()
+        ..add(const DominoTile(0, 0));
+      for (final h in e.hands) {
+        h.clear();
+      }
+      e.hands[0].add(const DominoTile(3, 4));
+      e.hands[1].add(const DominoTile(0, 5));
+      expect(e.hasPlay(1), isFalse);
+      e.pass();
+      expect(e.turn, 2);
+    });
+
+    test('two players still behave as before', () {
+      final e = DominoEngine();
+      expect(e.players, 2);
+      expect(e.stock.length, 14);
+      expect(e.hands[2], isEmpty);
+    });
+  });
 }
