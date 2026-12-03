@@ -22,6 +22,7 @@ import '../games/offline/hangman_game.dart';
 import '../games/offline/connect4_game.dart';
 import '../games/offline/checkers_game.dart';
 import '../games/offline/backgammon_game.dart';
+import '../games/offline/domino_game.dart';
 import '../games/offline/pictionary_game.dart';
 import '../games/offline/charades_game.dart';
 import '../games/offline/gobblet_game.dart';
@@ -872,6 +873,14 @@ class GameRegistry {
       arcade1234: true,
     ),
 
+    GameModel(
+      title: 'دومينو',
+      description: 'دومينو ٢٨ حجر: طابق الأطراف، اسحب من المخزن، واللي يخلص حجره يكسب.',
+      icon: Icons.view_module,
+      color: FunkyColors.mint,
+      screen: DominoGame(),
+      arcade1234: true,
+    ),
     GameModel(
       title: 'الطاولة',
       description:
