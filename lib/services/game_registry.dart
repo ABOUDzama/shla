@@ -24,6 +24,7 @@ import '../games/offline/checkers_game.dart';
 import '../games/offline/backgammon_game.dart';
 import '../games/offline/domino_game.dart';
 import '../games/offline/uno_game.dart';
+import '../games/offline/telestrations_game.dart';
 import '../games/offline/pictionary_game.dart';
 import '../games/offline/charades_game.dart';
 import '../games/offline/gobblet_game.dart';
@@ -881,6 +882,13 @@ class GameRegistry {
       color: FunkyColors.pink,
       screen: UnoGame(),
       arcade1234: true,
+    ),
+    GameModel(
+      title: 'تليفون الرسم',
+      description: 'موبايل واحد بيلف: واحد يرسم كلمة والتاني يخمّنها.',
+      icon: Icons.brush,
+      color: FunkyColors.sky,
+      screen: TelestrationsGame(),
     ),
     GameModel(
       title: 'دومينو',
