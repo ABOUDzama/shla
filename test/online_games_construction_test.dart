@@ -15,6 +15,7 @@ import 'package:shella/games/online/word_story_online.dart';
 import 'package:shella/games/online/travel_bag_online.dart';
 import 'package:shella/games/online/pair_quiz_online.dart';
 import 'package:shella/games/online/password_online.dart';
+import 'package:shella/games/online/wink_murder_online.dart';
 import 'package:shella/games/online/bluff_online.dart';
 import 'package:shella/games/online/ai_real_online.dart';
 import 'package:shella/games/online/ghost_word_online.dart';
@@ -121,6 +122,8 @@ void main() {
         'ghost_word': (h) => GhostWordOnline(
             isHost: h, roomCode: '12345', roomPlayers: roomPlayers),
         'pair_quiz': (h) => PairQuizOnline(
+            isHost: h, roomCode: '12345', roomPlayers: roomPlayers),
+        'wink_murder': (h) => WinkMurderOnline(
             isHost: h, roomCode: '12345', roomPlayers: roomPlayers),
       };
 

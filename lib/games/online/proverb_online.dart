@@ -65,10 +65,22 @@ class _ProverbOnlineState extends State<ProverbOnline> {
     // never see its own state changes. Apply it locally first, exactly the way
     // guests apply it when it arrives.
     if (widget.isHost) {
-      _onMove({'moveData': Map<String, dynamic>.from(moveData)});
+      _onMove({'moveData': _ownMove(moveData)});
     }
     SocketService().sendGameMove(widget.roomCode, moveData);
   }
+
+  /// A one-level copy of a move, so applying it locally cannot alias the
+  /// host's own state: a handler that clears a map or list before refilling it
+  /// from the move would otherwise wipe the very data it is reading.
+  Map<String, dynamic> _ownMove(Map<String, dynamic> moveData) => {
+        for (final e in moveData.entries)
+          e.key: e.value is Map
+              ? Map<String, dynamic>.from(e.value as Map)
+              : e.value is List
+                  ? List<dynamic>.from(e.value as List)
+                  : e.value,
+      };
 
   void _onMove(dynamic data) {
     if (!mounted) return;
