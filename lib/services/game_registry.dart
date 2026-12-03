@@ -16,6 +16,7 @@ import '../games/offline/who_am_i_game.dart';
 import '../games/offline/word_chain_game.dart';
 import '../games/offline/truth_or_dare_game.dart';
 
+import '../games/offline/coup_game.dart';
 import '../games/offline/love_letter_game.dart';
 import '../games/offline/pictionary_game.dart';
 import '../games/offline/charades_game.dart';
@@ -203,6 +204,14 @@ class GameRegistry {
       icon: Icons.casino,
       color: FunkyColors.magenta,
       screen: TruthOrDareGame(),
+    ),
+    GameModel(
+      title: 'كوب',
+      description:
+          'كارتين مخفيين و2 عملة: ادّعي كارت، حدّي غيرك، احجب، واقتل.. آخر واحد فاضل يكسب 🃏',
+      icon: Icons.style_rounded,
+      color: FunkyColors.violet,
+      screen: const CoupGame(),
     ),
     GameModel(
       title: 'رسالة حب',

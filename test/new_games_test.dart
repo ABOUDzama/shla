@@ -66,7 +66,7 @@ void main() {
 
   group('Registry', () {
     test('has 91 games and 25 new-badge games', () {
-      expect(GameRegistry.games.length, 92);
+      expect(GameRegistry.games.length, 93);
       final newOnes = GameRegistry.games
           .where((g) => g.badge == 'جديد')
           .toList();
