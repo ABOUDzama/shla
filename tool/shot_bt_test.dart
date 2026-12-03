@@ -86,7 +86,7 @@ void main() {
               ShlaNavDestination(index: 0, label: 'الألعاب', icon: Icons.sports_esports_rounded),
               ShlaNavDestination(index: 5, label: 'أونلاين', icon: Icons.public_rounded),
               ShlaNavDestination(index: 1, label: 'شلتي', icon: Icons.groups_rounded),
-              ShlaNavDestination(index: 2, label: '1234', icon: Icons.bolt_rounded),
+              ShlaNavDestination(index: 2, label: '1234', icon: Icons.smartphone_rounded),
               ShlaNavDestination(index: 4, label: 'الكأس', icon: Icons.emoji_events_rounded),
               ShlaNavDestination(index: 3, label: 'الترتيب', icon: Icons.leaderboard_rounded),
               ShlaNavDestination(index: 6, label: 'بلوتوث', icon: Icons.bluetooth_rounded),
@@ -104,9 +104,9 @@ void main() {
           as RenderRepaintBoundary;
       final image = await boundary.toImage(pixelRatio: 1.0);
       final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
-      File('/downloads/bt_entry4.png').writeAsBytesSync(bytes!.buffer.asUint8List());
+      File('/downloads/bt_entry5.png').writeAsBytesSync(bytes!.buffer.asUint8List());
     });
-    debugPrint('SHOT /downloads/bt_entry4.png');
+    debugPrint('SHOT /downloads/bt_entry5.png');
     await tester.pumpWidget(const SizedBox.shrink());
   });
 }

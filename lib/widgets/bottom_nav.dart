@@ -32,10 +32,10 @@ class ShlaBottomNav extends StatelessWidget {
 
   static const Color accent = Color(0xFF6C5CE7);
 
-  /// Space the bar takes at the bottom of the screen (8 + 56 + 8 + inset).
+  /// Space the bar takes at the bottom of the screen (68 + 10 + inset).
   /// Screens under the bar reserve this plus a little air.
   static double reserve(BuildContext context) =>
-      72 + MediaQuery.of(context).viewPadding.bottom;
+      68 + 10 + MediaQuery.of(context).viewPadding.bottom;
 
   final List<ShlaNavDestination> destinations;
   final int current;
@@ -50,26 +50,39 @@ class ShlaBottomNav extends StatelessWidget {
     final idle = dark ? const Color(0xFFB5AECB) : const Color(0xFF7A7090);
     final pill = dark ? const Color(0xFF3B3366) : const Color(0xFFEAE6FF);
     final on = dark ? const Color(0xFFB9AEFF) : accent;
-    return Container(
-      decoration: BoxDecoration(
-        color: surface,
-        border: Border(top: BorderSide(color: line, width: 1.5)),
-      ),
-      padding: EdgeInsets.fromLTRB(4, 8, 4, 8 + inset),
-      child: Row(
-        children: <Widget>[
-          for (final d in destinations)
-            Expanded(
-              child: _NavItem(
-                destination: d,
-                active: d.index == current,
-                onColor: on,
-                idleColor: idle,
-                pillColor: pill,
-                onTap: () => onSelect(d.index),
-              ),
+    return Padding(
+      padding: EdgeInsets.fromLTRB(14, 0, 14, 10 + inset),
+      child: Container(
+        height: 68,
+        padding: const EdgeInsets.symmetric(horizontal: 6),
+        decoration: BoxDecoration(
+          color: surface,
+          borderRadius: BorderRadius.circular(26),
+          border: Border.all(color: line, width: 2),
+          boxShadow: <BoxShadow>[
+            BoxShadow(
+              color: (dark ? Colors.black : const Color(0xFF8A6A3A))
+                  .withValues(alpha: dark ? 0.45 : 0.18),
+              blurRadius: 18,
+              offset: const Offset(0, 6),
             ),
-        ],
+          ],
+        ),
+        child: Row(
+          children: <Widget>[
+            for (final d in destinations)
+              Expanded(
+                child: _NavItem(
+                  destination: d,
+                  active: d.index == current,
+                  onColor: on,
+                  idleColor: idle,
+                  pillColor: pill,
+                  onTap: () => onSelect(d.index),
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -103,24 +116,24 @@ class _NavItem extends StatelessWidget {
         onTap: onTap,
         behavior: HitTestBehavior.opaque,
         child: SizedBox(
-          height: 56,
+          height: 64,
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: <Widget>[
               AnimatedContainer(
                 duration: const Duration(milliseconds: 180),
-                width: 52,
-                height: 30,
+                width: 54,
+                height: 32,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: active ? pillColor : Colors.transparent,
-                  borderRadius: BorderRadius.circular(15),
+                  borderRadius: BorderRadius.circular(16),
                 ),
                 child: Icon(
                   active
                       ? (destination.activeIcon ?? destination.icon)
                       : destination.icon,
-                  size: 24,
+                  size: 26,
                   color: color,
                 ),
               ),
@@ -135,7 +148,7 @@ class _NavItem extends StatelessWidget {
                     fontFamily: 'Cairo',
                     fontSize: 11,
                     height: 1.2,
-                    fontWeight: active ? FontWeight.w800 : FontWeight.w600,
+                    fontWeight: active ? FontWeight.w900 : FontWeight.w700,
                     color: color,
                   ),
                 ),

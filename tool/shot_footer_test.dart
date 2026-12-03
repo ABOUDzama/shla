@@ -52,7 +52,7 @@ void main() {
     ShlaNavDestination(
         index: 1, label: 'شلتي', icon: Icons.groups_rounded),
     ShlaNavDestination(
-        index: 2, label: '1234', icon: Icons.bolt_rounded),
+        index: 2, label: '1234', icon: Icons.smartphone_rounded),
     ShlaNavDestination(
         index: 4, label: 'الكأس', icon: Icons.emoji_events_rounded),
     ShlaNavDestination(

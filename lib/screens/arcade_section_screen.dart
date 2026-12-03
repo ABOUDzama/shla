@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/bottom_nav.dart';
 import '../theme/flat_theme.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -234,7 +235,7 @@ class _ArcadeSectionScreenState extends State<ArcadeSectionScreen> {
           ),
           const SliverToBoxAdapter(child: SizedBox(height: 14)),
           SliverPadding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 132),
+            padding: EdgeInsets.fromLTRB(16, 0, 16, widget.embedded ? ShlaBottomNav.reserve(context) + 16 : 24),
             sliver: SliverGrid(
               gridDelegate:
                   const SliverGridDelegateWithFixedCrossAxisCount(

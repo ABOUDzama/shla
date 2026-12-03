@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/bottom_nav.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../services/avatar_service.dart';
 import '../services/settings_service.dart';
@@ -216,7 +217,7 @@ class _ShelltyScreenState extends State<ShelltyScreen> {
   Widget build(BuildContext context) {
     final content = ListView(
       physics: const BouncingScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(20, 12, 20, 132),
+      padding: EdgeInsets.fromLTRB(20, 12, 20, widget.embedded ? ShlaBottomNav.reserve(context) + 16 : 24),
       children: [
         if (!widget.embedded)
           Align(
