@@ -5,6 +5,7 @@ import '../../services/socket_service.dart';
 import '../../theme/flat_theme.dart';
 import '../../theme/funky_theme.dart';
 import '../../widgets/base_game_scaffold.dart';
+import '../offline/blocade_board.dart';
 import '../offline/blocade_logic.dart';
 
 /// بلوكيد (أونلاين): نفس محرك الأوفلاين (Quoridor) بالحرف. المضيف هو الحكم
@@ -39,6 +40,7 @@ class _BlocadeOnlineState extends State<BlocadeOnline> {
   List<int> _wallsLeft = const [];
   List<Cell> _hWalls = const [];
   List<Cell> _vWalls = const [];
+  List<Wall> _placed = const [];
   bool _wallMode = false;
   bool _horizontal = true;
   String _note = '';
@@ -123,6 +125,14 @@ class _BlocadeOnlineState extends State<BlocadeOnline> {
                     (e[1] as num).toInt()))
                 .toList() ??
             const [];
+        _placed = (move['walls'] as List?)
+                ?.map((e) => Wall(
+                    ((e as List)[0] as num).toInt(),
+                    (e[1] as num).toInt(),
+                    (e[2] as num).toInt() == 1,
+                    (e[3] as num?)?.toInt() ?? -1))
+                .toList() ??
+            const [];
         _current = (move['current'] as num?)?.toInt() ?? 0;
         _winner = (move['winner'] as num?)?.toInt() ?? -1;
         _note = move['note']?.toString() ?? '';
@@ -195,6 +205,9 @@ class _BlocadeOnlineState extends State<BlocadeOnline> {
       ],
       'v': [
         for (final w in g.vWalls) [(w ~/ 8), (w % 8)]
+      ],
+      'walls': [
+        for (final w in g.placed) [w.r, w.c, w.horizontal ? 1 : 0, w.owner]
       ],
       'current': g.current,
       'winner': g.winner ?? -1,
@@ -306,6 +319,23 @@ class _BlocadeOnlineState extends State<BlocadeOnline> {
     }
   }
 
+  /// Seat -> start side, same as the offline engine.
+  String _sideOf(int seat) => _names.length >= 4
+      ? const ['bottom', 'left', 'top', 'right'][seat % 4]
+      : (seat == 0 ? 'bottom' : 'top');
+
+  /// The offline game's seat colors, so both boards look the same.
+  static const List<Color> _seatColors = [
+    Color(0xFFE5484D), // bottom: red
+    Color(0xFF3E7BFA), // left: blue
+    Color(0xFF2FB36B), // top: green
+    Color(0xFFF2B01E), // right: yellow
+  ];
+
+  Color _color(int seat) => _names.length >= 4
+      ? _seatColors[seat % 4]
+      : (seat == 0 ? _seatColors[0] : _seatColors[2]);
+
   @override
   Widget build(BuildContext context) {
     return BaseGameScaffold(
@@ -410,14 +440,14 @@ class _BlocadeOnlineState extends State<BlocadeOnline> {
                     _tapCell(row, col);
                   },
                   child: CustomPaint(
-                    painter: _BoardPainter(
+                    painter: BlocadeBoardPainter(
+                      playerCount: _names.length >= 4 ? 4 : 2,
+                      sideOf: _sideOf,
                       pawns: _pawns,
-                      hWalls: _hWalls,
-                      vWalls: _vWalls,
-                      legal: _legal,
-                      seat: _seat,
-                      wallMode: _wallMode,
-                      horizontal: _horizontal,
+                      placed: _placed,
+                      current: _current,
+                      colorOf: _color,
+                      legal: _myTurn && !_wallMode ? _legal : const <Cell>[],
                     ),
                     size: Size.square(side),
                   ),
@@ -484,95 +514,4 @@ class _BlocadeOnlineState extends State<BlocadeOnline> {
       ],
     );
   }
-}
-
-class _BoardPainter extends CustomPainter {
-  final List<Cell> pawns;
-  final List<Cell> hWalls;
-  final List<Cell> vWalls;
-  final List<Cell> legal;
-  final int seat;
-  final bool wallMode;
-  final bool horizontal;
-
-  _BoardPainter({
-    required this.pawns,
-    required this.hWalls,
-    required this.vWalls,
-    required this.legal,
-    required this.seat,
-    required this.wallMode,
-    required this.horizontal,
-  });
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    const n = 9;
-    final cell = size.width / n;
-    final bg = Paint()..color = Colors.white;
-    canvas.drawRect(Rect.fromLTWH(0, 0, size.width, size.height), bg);
-
-    final grid = Paint()
-      ..color = const Color(0xFFE6E1D8)
-      ..strokeWidth = 1;
-    for (var i = 0; i <= n; i++) {
-      canvas.drawLine(Offset(i * cell, 0), Offset(i * cell, size.height), grid);
-      canvas.drawLine(Offset(0, i * cell), Offset(size.width, i * cell), grid);
-    }
-
-    // Legal move hints.
-    final hint = Paint()..color = const Color(0x3333CC88);
-    for (final m in legal) {
-      canvas.drawCircle(
-        Offset((m.c + 0.5) * cell, (m.r + 0.5) * cell),
-        cell * 0.28,
-        hint,
-      );
-    }
-
-    // Walls.
-    final wall = Paint()
-      ..color = const Color(0xFF5B4636)
-      ..strokeWidth = 5
-      ..strokeCap = StrokeCap.round;
-    for (final w in hWalls) {
-      final y = (w.r + 1) * cell;
-      canvas.drawLine(
-          Offset(w.c * cell, y), Offset((w.c + 2) * cell, y), wall);
-    }
-    for (final w in vWalls) {
-      final x = (w.c + 1) * cell;
-      canvas.drawLine(
-          Offset(x, w.r * cell), Offset(x, (w.r + 2) * cell), wall);
-    }
-
-    // Pawns.
-    const colors = [
-      Color(0xFF2E86DE),
-      Color(0xFFFF6B57),
-      Color(0xFF3DDC97),
-      Color(0xFFFFC233),
-    ];
-    for (var i = 0; i < pawns.length; i++) {
-      final p = pawns[i];
-      canvas.drawCircle(
-        Offset((p.c + 0.5) * cell, (p.r + 0.5) * cell),
-        cell * 0.34,
-        Paint()..color = colors[i % colors.length],
-      );
-      if (i == seat) {
-        canvas.drawCircle(
-          Offset((p.c + 0.5) * cell, (p.r + 0.5) * cell),
-          cell * 0.34,
-          Paint()
-            ..color = Colors.black26
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 2,
-        );
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _BoardPainter old) => true;
 }

@@ -1,9 +1,8 @@
-import 'dart:math';
-
 import 'package:flutter/material.dart';
 
 import '../../services/audio_service.dart';
 import '../../services/socket_service.dart';
+import '../offline/ludo_board.dart';
 import '../../theme/flat_theme.dart';
 import '../../theme/funky_theme.dart';
 import '../../widgets/base_game_scaffold.dart';
@@ -314,13 +313,13 @@ class _LudoOnlineState extends State<LudoOnline> {
               return SizedBox(
                 width: side,
                 height: side,
-                child: CustomPaint(
-                  painter: _LudoPainter(
-                    tokens: _tokens,
-                    names: _names,
-                    seat: _seat,
-                  ),
-                  size: Size.square(side),
+                child: LudoBoard(
+                  tokens: _tokens,
+                  playerCount: _names.isEmpty ? 2 : _names.length,
+                  currentPlayer: _current,
+                  seatLabel: (seat) => seat < _names.length ? _names[seat] : '',
+                  legal: _myTurn ? _legal : const <int>[],
+                  onTokenTap: _myTurn ? _move : null,
                 ),
               );
             }),
@@ -401,121 +400,3 @@ class _LudoOnlineState extends State<LudoOnline> {
 }
 
 /// Board: a 52-square ring with four coloured home zones and home columns.
-class _LudoPainter extends CustomPainter {
-  final List<List<int>> tokens;
-  final List<String> names;
-  final int seat;
-
-  _LudoPainter({required this.tokens, required this.names, required this.seat});
-
-  static const List<Color> _colors = [
-    Color(0xFF2E86DE),
-    Color(0xFFFF6B57),
-    Color(0xFF3DDC97),
-    Color(0xFFFFC233),
-  ];
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final w = size.width;
-    final rect = Rect.fromLTWH(0, 0, w, w);
-    canvas.drawRect(rect, Paint()..color = Colors.white);
-
-    final center = Offset(w / 2, w / 2);
-    final ringRadius = w * 0.42;
-    const squares = 52;
-
-    // Track ring.
-    final ring = Paint()
-      ..color = const Color(0xFFE6E1D8)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = w * 0.10;
-    canvas.drawCircle(center, ringRadius, ring);
-
-    // Home zones in the corners.
-    for (var p = 0; p < 4; p++) {
-      final corner = [
-        Offset(w * 0.12, w * 0.12),
-        Offset(w * 0.88, w * 0.12),
-        Offset(w * 0.88, w * 0.88),
-        Offset(w * 0.12, w * 0.88),
-      ][p];
-      canvas.drawCircle(
-        corner,
-        w * 0.11,
-        Paint()..color = _colors[p].withValues(alpha: 0.18),
-      );
-      canvas.drawCircle(
-        corner,
-        w * 0.11,
-        Paint()
-          ..color = _colors[p]
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 2,
-      );
-    }
-
-    // Centre home.
-    canvas.drawCircle(center, w * 0.07, Paint()..color = const Color(0xFFF3EFE6));
-
-    // Tokens.
-    final positions = <Offset>[];
-    final colors = <Color>[];
-    for (var p = 0; p < tokens.length; p++) {
-      for (var t = 0; t < tokens[p].length; t++) {
-        final steps = tokens[p][t];
-        Offset pos;
-        if (steps == LudoGame.yard) {
-          final corner = [
-            Offset(w * 0.12, w * 0.12),
-            Offset(w * 0.88, w * 0.12),
-            Offset(w * 0.88, w * 0.88),
-            Offset(w * 0.12, w * 0.88),
-          ][p % 4];
-          pos = corner + Offset((t % 2) * w * 0.05 - w * 0.025,
-              (t ~/ 2) * w * 0.05 - w * 0.025);
-        } else if (steps >= LudoGame.finished) {
-          pos = center + Offset((t % 2) * w * 0.05 - w * 0.025,
-              (t ~/ 2) * w * 0.05 - w * 0.025);
-        } else {
-          // Main ring for 0..50, then the home column 51..56 pulls inwards.
-          if (steps <= 50) {
-            final sq = LudoGame.absoluteSquare(p, steps) ?? 0;
-            final angle = (sq / squares) * 2 * 3.1415926 - 3.1415926 / 2;
-            pos = center +
-                Offset(ringRadius * cos(angle), ringRadius * sin(angle));
-          } else {
-            final corner = [
-              Offset(w * 0.12, w * 0.12),
-              Offset(w * 0.88, w * 0.12),
-              Offset(w * 0.88, w * 0.88),
-              Offset(w * 0.12, w * 0.88),
-            ][p % 4];
-            final t2 = ((steps - 51) / 6).clamp(0.0, 1.0);
-            pos = Offset(
-              corner.dx + (center.dx - corner.dx) * t2,
-              corner.dy + (center.dy - corner.dy) * t2,
-            );
-          }
-        }
-        positions.add(pos);
-        colors.add(_colors[p % 4]);
-      }
-    }
-
-    for (var i = 0; i < positions.length; i++) {
-      canvas.drawCircle(positions[i], w * 0.022, Paint()..color = colors[i]);
-      canvas.drawCircle(
-        positions[i],
-        w * 0.022,
-        Paint()
-          ..color = Colors.black26
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1,
-      );
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _LudoPainter old) => true;
-}

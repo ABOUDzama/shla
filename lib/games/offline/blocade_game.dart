@@ -8,6 +8,7 @@ import '../../widgets/victory_friends.dart';
 import '../../services/player_names.dart';
 import '../../services/results_service.dart';
 import '../../services/arcade_juice.dart';
+import 'blocade_board.dart';
 import 'blocade_logic.dart';
 
 /// بلوكيد: Quoridor-style wall race on one phone. Move one step or place a
@@ -311,8 +312,12 @@ class _BlocadeGameScreenState extends State<BlocadeGameScreen> {
                       ? (d) => _setPreviewFromPoint(d.localPosition, px / 9)
                       : null,
                   child: CustomPaint(
-                    painter: _BoardPainter(
-                      game: _game,
+                    painter: BlocadeBoardPainter(
+                      playerCount: _game.playerCount,
+                      sideOf: _game.sideOf,
+                      pawns: _game.pawns,
+                      placed: _game.placed,
+                      current: _game.current,
                       colorOf: _color,
                       legal: !_wallMode && !isBot
                           ? _game.legalMoves(_game.current)
@@ -466,129 +471,4 @@ class _BlocadeGameScreenState extends State<BlocadeGameScreen> {
       ),
     );
   }
-}
-
-class _BoardPainter extends CustomPainter {
-  _BoardPainter({
-    required this.game,
-    required this.colorOf,
-    required this.legal,
-    required this.preview,
-    required this.previewOk,
-    required this.previewColor,
-    required this.lastFrom,
-    required this.lastTo,
-  });
-
-  final BlocadeGame game;
-  final Color Function(int) colorOf;
-  final List<Cell> legal;
-  final Wall? preview;
-  final bool previewOk;
-  final Color previewColor;
-  final Cell? lastFrom, lastTo;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final s = size.width / BlocadeGame.size;
-    final gap = s * 0.10;
-    final r = Radius.circular(s * 0.16);
-    canvas.drawRRect(RRect.fromRectAndRadius(Offset.zero & size, Radius.circular(s * 0.2)),
-        Paint()..color = const Color(0xFFE9DFCB));
-    Rect cellRect(int row, int col) => Rect.fromLTWH(
-        col * s + gap / 2, row * s + gap / 2, s - gap, s - gap);
-
-    // Goal tint per seat
-    Color? goalTint(int row, int col) {
-      for (var i = 0; i < game.playerCount; i++) {
-        final side = game.sideOf(i);
-        // goal side of seat i is the OPPOSITE of its start side
-        final bool inGoal = switch (side) {
-          'bottom' => row == 0,
-          'top' => row == 8,
-          'left' => col == 8,
-          _ => col == 0,
-        };
-        if (inGoal) return colorOf(i).withValues(alpha: 0.22);
-      }
-      return null;
-    }
-
-    for (var row = 0; row < 9; row++) {
-      for (var col = 0; col < 9; col++) {
-        canvas.drawRRect(RRect.fromRectAndRadius(cellRect(row, col), r),
-            Paint()..color = goalTint(row, col) ?? const Color(0xFFFFFBF2));
-      }
-    }
-    // Last move trail
-    if (lastFrom != null) {
-      canvas.drawRRect(
-          RRect.fromRectAndRadius(cellRect(lastFrom!.r, lastFrom!.c), r),
-          Paint()
-            ..color = FlatColors.ink.withValues(alpha: 0.35)
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 2);
-    }
-    // Legal moves
-    for (final m in legal) {
-      final c = cellRect(m.r, m.c).center;
-      canvas.drawCircle(c, s * 0.2, Paint()..color = previewColor.withValues(alpha: 0.85));
-      canvas.drawCircle(
-          c,
-          s * 0.34,
-          Paint()
-            ..color = previewColor.withValues(alpha: 0.3)
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 3);
-    }
-    // Walls
-    void drawWall(Wall w, Color col, {double alpha = 1}) {
-      final t = s * 0.14;
-      final Rect rect;
-      if (w.horizontal) {
-        rect = Rect.fromLTWH(w.c * s + gap / 2, (w.r + 1) * s - t / 2,
-            2 * s - gap, t);
-      } else {
-        rect = Rect.fromLTWH((w.c + 1) * s - t / 2, w.r * s + gap / 2, t,
-            2 * s - gap);
-      }
-      canvas.drawRRect(RRect.fromRectAndRadius(rect, Radius.circular(t / 2)),
-          Paint()..color = col.withValues(alpha: alpha));
-    }
-
-    for (final w in game.placed) {
-      drawWall(w, w.owner >= 0 ? colorOf(w.owner) : FlatColors.ink);
-    }
-    if (preview != null) {
-      drawWall(preview!, previewOk ? const Color(0xFF2FB36B) : const Color(0xFFD93025),
-          alpha: 0.85);
-    }
-    // Pawns
-    for (var i = 0; i < game.playerCount; i++) {
-      final p = game.pawns[i];
-      final c = cellRect(p.r, p.c).center;
-      canvas.drawCircle(c + Offset(0, s * 0.03), s * 0.33,
-          Paint()..color = Colors.black.withValues(alpha: 0.18));
-      canvas.drawCircle(c, s * 0.33, Paint()..color = colorOf(i));
-      canvas.drawCircle(
-          c,
-          s * 0.33,
-          Paint()
-            ..color = Colors.white
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 2.5);
-      if (i == game.current) {
-        canvas.drawCircle(
-            c,
-            s * 0.43,
-            Paint()
-              ..color = colorOf(i)
-              ..style = PaintingStyle.stroke
-              ..strokeWidth = 2.5);
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _BoardPainter old) => true;
 }
