@@ -21,6 +21,7 @@
         android:layout_height="match_parent"
         android:orientation="vertical"
         android:gravity="center_vertical"
+        android:layoutDirection="ltr"
         android:paddingStart="14dp"
         android:paddingEnd="110dp"
         android:paddingTop="10dp"
