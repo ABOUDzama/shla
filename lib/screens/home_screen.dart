@@ -10,6 +10,7 @@ import '../services/settings_service.dart';
 import '../services/game_registry.dart';
 import '../models/game_model.dart';
 import '../theme/flat_theme.dart';
+import '../widgets/bottom_nav.dart';
 import 'profile_screen.dart';
 import 'settings_screen.dart';
 import 'shellty_screen.dart';
@@ -246,11 +247,7 @@ class _HomeScreenState extends State<HomeScreen> {
             left: 0,
             right: 0,
             bottom: 0,
-            child: Container(
-              color: FlatColors.bg,
-              padding: const EdgeInsets.fromLTRB(14, 10, 14, 26),
-              child: _buildBottomNav(),
-            ),
+            child: _buildBottomNav(),
           ),
         ],
       ),
@@ -344,137 +341,29 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  /// Deep-violet floating bar; each tab lights up in its own bright color.
-  /// Redesigned 2026-11-25 after the user rejected the white pill.
+  /// The bottom navigation: one colour card per destination, built from a list
+  /// so the bar holds however many sections the app has (six today, seven when
+  /// the Bluetooth section lands) without cramming.
   Widget _buildBottomNav() {
-    // Card-style nav: three separate chunky buttons in the same visual
-    // language as the game tiles (bright color + white label pill), no
-    // enclosing bar.
-    return Row(
-      children: [
-        _navCard(
-          label: 'الألعاب',
-          emoji: '🎮',
-          color: const Color(0xFFFF8A5C),
-          active: _tab == 0,
-          onTap: () {
-            if (_tab != 0) setState(() => _tab = 0);
-          },
-        ),
-        const SizedBox(width: 8),
-        _navCard(
-          label: 'أونلاين',
-          emoji: '🌐',
-          color: const Color(0xFF4D8DFF),
-          active: _tab == 5,
-          onTap: () {
-            if (_tab != 5) setState(() => _tab = 5);
-          },
-        ),
-        const SizedBox(width: 8),
-        _navCard(
-          label: 'شلتي',
-          emoji: '👥',
-          color: const Color(0xFF35C99E),
-          active: _tab == 1,
-          onTap: () {
-            if (_tab != 1) setState(() => _tab = 1);
-          },
-        ),
-        const SizedBox(width: 8),
-        _navCard(
-          label: '1234',
-          emoji: '⚡',
-          color: const Color(0xFFFFC233),
-          active: _tab == 2,
-          onTap: () {
-            if (_tab != 2) setState(() => _tab = 2);
-          },
-        ),
-        const SizedBox(width: 8),
-        _navCard(
-          label: 'الكأس',
-          emoji: '🏆',
-          color: const Color(0xFFFF6FA5),
-          active: _tab == 4,
-          onTap: () {
-            if (_tab != 4) setState(() => _tab = 4);
-          },
-        ),
-        const SizedBox(width: 8),
-        _navCard(
-          label: 'الترتيب',
-          emoji: '🥇',
-          color: const Color(0xFF8B7CFF),
-          active: _tab == 3,
-          onTap: () {
-            if (_tab != 3) setState(() => _tab = 3);
-          },
-        ),
+    return ShlaBottomNav(
+      current: _tab,
+      onSelect: (index) {
+        if (_tab != index) setState(() => _tab = index);
+      },
+      destinations: const <ShlaNavDestination>[
+        ShlaNavDestination(
+            index: 0, label: 'الألعاب', emoji: '🎮', color: Color(0xFFFF8A5C)),
+        ShlaNavDestination(
+            index: 5, label: 'أونلاين', emoji: '🌐', color: Color(0xFF4D8DFF)),
+        ShlaNavDestination(
+            index: 1, label: 'شلتي', emoji: '👥', color: Color(0xFF35C99E)),
+        ShlaNavDestination(
+            index: 2, label: '1234', emoji: '⚡', color: Color(0xFFFFC233)),
+        ShlaNavDestination(
+            index: 4, label: 'الكأس', emoji: '🏆', color: Color(0xFFFF6FA5)),
+        ShlaNavDestination(
+            index: 3, label: 'الترتيب', emoji: '🥇', color: Color(0xFF8B7CFF)),
       ],
-    );
-  }
-
-  Widget _navCard({
-    required String label,
-    required String emoji,
-    required Color color,
-    required bool active,
-    required VoidCallback onTap,
-  }) {
-    return Expanded(
-      child: GestureDetector(
-        onTap: onTap,
-        child: AnimatedScale(
-          duration: const Duration(milliseconds: 200),
-          scale: active ? 1.0 : 0.93,
-          child: Container(
-            height: 76,
-            decoration: BoxDecoration(
-              color: active ? color : Color.lerp(color, Colors.white, 0.25),
-              borderRadius: BorderRadius.circular(20),
-              border: active ? Border.all(color: Colors.white, width: 3) : null,
-              boxShadow: [
-                BoxShadow(
-                  color: color.withValues(alpha: 0.45),
-                  blurRadius: active ? 14 : 6,
-                  offset: const Offset(0, 5),
-                ),
-              ],
-            ),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(
-                  emoji,
-                  style: const TextStyle(
-                    fontSize: 24,
-                  ).copyWith(fontFamilyFallback: const ['Noto Color Emoji']),
-                ),
-                const SizedBox(height: 3),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 6,
-                    vertical: 2,
-                  ),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(
-                      label,
-                      maxLines: 1,
-                      style: FlatDecor.title(size: 14),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
     );
   }
 }
