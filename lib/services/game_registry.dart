@@ -21,6 +21,7 @@ import '../games/offline/love_letter_game.dart';
 import '../games/offline/hangman_game.dart';
 import '../games/offline/connect4_game.dart';
 import '../games/offline/checkers_game.dart';
+import '../games/offline/backgammon_game.dart';
 import '../games/offline/pictionary_game.dart';
 import '../games/offline/charades_game.dart';
 import '../games/offline/gobblet_game.dart';
@@ -871,6 +872,15 @@ class GameRegistry {
       arcade1234: true,
     ),
 
+    GameModel(
+      title: 'الطاولة',
+      description:
+          'طاولة: ١٥ قطعة، زهر، ضرب القطع للبار، والخروج من البيت.',
+      icon: Icons.casino,
+      color: FunkyColors.amber,
+      screen: BackgammonGame(),
+      arcade1234: true,
+    ),
     GameModel(
       title: 'الضامة',
       description:
