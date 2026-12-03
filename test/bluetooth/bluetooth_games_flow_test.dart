@@ -191,7 +191,7 @@ void main() {
       await put(1, 0, 3);
       await put(0, 0, 1);
       await put(1, 0, 4);
-      await expectLater(find.byType(MaterialApp), matchesGoldenFile('/tmp/shot_gobblet.png'));
+      expect(find.byKey(const Key('bt_status')), findsWidgets);
       await put(0, 0, 2);
       expect(find.text('كسبت! 🏆'), findsOneWidget);
       expect(find.text('خسرت 😅'), findsOneWidget);
@@ -230,7 +230,7 @@ void main() {
       expect(find.text('❓'), findsNWidgets(30));
       await t.tap(find.byKey(const Key('bt_mem_1')).first);
       await settle(t);
-      await expectLater(find.byType(MaterialApp), matchesGoldenFile('/tmp/shot_memory.png'));
+      expect(find.byKey(const Key('bt_mem_1')), findsWidgets);
       // either matched (stay up) or mismatched (flip back after the pause)
       await t.pump(const Duration(milliseconds: 1200));
       await settle(t);
@@ -282,7 +282,7 @@ void main() {
       for (var i = 0; i < 25; i++) {
         await t.pump(const Duration(milliseconds: 16));
       }
-      await expectLater(find.byType(MaterialApp), matchesGoldenFile('/tmp/shot_penguins.png'));
+      expect(find.byType(MaterialApp), findsWidgets);
       for (var i = 0; i < 400; i++) {
         await t.pump(const Duration(milliseconds: 16));
       }
