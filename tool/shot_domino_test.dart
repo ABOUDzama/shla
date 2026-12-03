@@ -72,10 +72,13 @@ void main() {
       }
       final b = boundaryKey.currentContext!.findRenderObject()!
           as RenderRepaintBoundary;
-      final img = await b.toImage(pixelRatio: 1.0);
-      final data = await img.toByteData(format: ui.ImageByteFormat.png);
-      File(path).writeAsBytesSync(data!.buffer.asUint8List());
-      debugPrint('SHOT $path ${img.width}x${img.height}');
+      await tester.runAsync(() async {
+        final img = await b.toImage(pixelRatio: 1.0);
+        final data = await img.toByteData(format: ui.ImageByteFormat.png);
+        File(path).writeAsBytesSync(data!.buffer.asUint8List());
+        debugPrint('SHOT $path ${img.width}x${img.height}');
+        img.dispose();
+      });
     }
 
     // Fresh deal: a full seven-tile hand, the worst case for the hand row.
@@ -93,15 +96,7 @@ void main() {
         await tester.pump();
       }
     }
-    for (var i = 0; i < 6; i++) {
-      await tester.pump(const Duration(milliseconds: 120));
-    }
-    final boundary = boundaryKey.currentContext!.findRenderObject()!
-        as RenderRepaintBoundary;
-    final image = await boundary.toImage(pixelRatio: 1.0);
-    final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
-    File('/downloads/domino_play.png').writeAsBytesSync(bytes!.buffer.asUint8List());
-    debugPrint('SHOT ${image.width}x${image.height}');
+    await shoot('/downloads/domino_midgame_v2.png');
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(milliseconds: 1));
   });

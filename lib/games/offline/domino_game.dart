@@ -390,14 +390,17 @@ class _DominoTileView extends StatelessWidget {
             ? const Color(0xFF35C99E)
             : playable
                 ? FlatColors.ink
-                : FlatColors.border;
+                : const Color(0xFFB9A184);
     return Container(
       width: width,
       height: height,
       decoration: BoxDecoration(
-        color: playable || end ? Colors.white : const Color(0xFFF1E8DA),
+        // Every tile is white with a visible outline: a tile that can't be
+        // played used to be cream-on-cream and read as a sliced tile.
+        color: Colors.white,
         borderRadius: BorderRadius.circular(6),
-        border: Border.all(color: border, width: selected || end ? 2.5 : 1.5),
+        border: Border.all(
+            color: border, width: selected || end ? 2.5 : 1.8),
       ),
       child: Row(
         children: [
