@@ -6,6 +6,7 @@ import '../../services/audio_service.dart';
 import '../../services/player_names.dart';
 import '../../theme/flat_theme.dart';
 import '../../widgets/game_intro_widget.dart';
+import '../../widgets/game_table_surface.dart';
 import '../../widgets/offline_game_scaffold.dart';
 import '../../widgets/victory_friends.dart';
 import 'backgammon_logic.dart';
@@ -275,73 +276,92 @@ class _BackgammonGameState extends State<BackgammonGame> {
     return Column(
       children: [
         const SizedBox(height: 4),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            _scoreChip(1),
-            const SizedBox(width: 8),
-            _scoreChip(2),
-          ],
-        ),
-        const SizedBox(height: 4),
-        Text('دور ${_players[_game.turn - 1]}', style: _t(15, w: FontWeight.w900)),
-        const SizedBox(height: 4),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            if (_game.rolled)
-              ..._game.dice.map(_die)
-            else
-              TextButton(
-                onPressed: _roll,
-                style: TextButton.styleFrom(
-                  backgroundColor: FlatColors.ink,
-                  foregroundColor: Colors.white,
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
-                ),
-                child: Text('ارمِ الزهر 🎲', style: _t(15, color: Colors.white)),
-              ),
-          ],
-        ),
-        if (_msg.isNotEmpty)
-          Text(_msg, style: _t(12, color: FlatColors.ink.withValues(alpha: 0.65))),
-        const SizedBox(height: 4),
         Expanded(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
-            child: Center(
-              child: AspectRatio(
-                aspectRatio: 1.55,
-                child: LayoutBuilder(builder: (context, c) {
-              final size = Size(c.maxWidth, c.maxHeight);
-              return GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTapDown: (d) => _tap(d.localPosition, size),
-                child: CustomPaint(
-                  size: size,
-                  painter: _BgPainter(
-                    board: _game.board,
-                    bar1: _game.bar1,
-                    bar2: _game.bar2,
-                    off1: _game.off1,
-                    off2: _game.off2,
-                    selected: _selected,
-                    targets: _targets,
-                    p1: _p1,
-                    p2: _p2,
-                    boardColor: _board,
-                    boardDark: _boardDark,
-                    pointA: _pointA,
-                    pointB: _pointB,
-                  ),
+          child: GameTableSurface(
+            padding: const EdgeInsets.fromLTRB(8, 10, 8, 8),
+            child: LayoutBuilder(builder: (context, c) {
+              const chrome = 168.0;
+              final availH = (c.maxHeight - chrome).clamp(140.0, c.maxHeight);
+              final boardW = (availH * 1.55).clamp(0.0, c.maxWidth);
+              final boardH = boardW / 1.55;
+              return Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        _scoreChip(1),
+                        const SizedBox(width: 8),
+                        _scoreChip(2),
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                    Text('دور ${_players[_game.turn - 1]}',
+                        style: _t(15, w: FontWeight.w900)),
+                    const SizedBox(height: 8),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        if (_game.rolled)
+                          ..._game.dice.map(_die)
+                        else
+                          TextButton(
+                            onPressed: _roll,
+                            style: TextButton.styleFrom(
+                              backgroundColor: FlatColors.ink,
+                              foregroundColor: Colors.white,
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 18, vertical: 8),
+                            ),
+                            child: Text('ارمِ الزهر',
+                                style: _t(15, color: Colors.white)),
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    SizedBox(
+                      width: boardW,
+                      height: boardH,
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTapDown: (d) =>
+                            _tap(d.localPosition, Size(boardW, boardH)),
+                        child: CustomPaint(
+                          size: Size(boardW, boardH),
+                          painter: _BgPainter(
+                            board: _game.board,
+                            bar1: _game.bar1,
+                            bar2: _game.bar2,
+                            off1: _game.off1,
+                            off2: _game.off2,
+                            selected: _selected,
+                            targets: _targets,
+                            p1: _p1,
+                            p2: _p2,
+                            boardColor: _board,
+                            boardDark: _boardDark,
+                            pointA: _pointA,
+                            pointB: _pointB,
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Text(
+                        _msg.isNotEmpty
+                            ? _msg
+                            : 'اختار قطعة وبعدين المكان اللي تحبها',
+                        textAlign: TextAlign.center,
+                        style: _t(12,
+                            color: FlatColors.ink.withValues(alpha: 0.6))),
+                  ],
                 ),
               );
             }),
-              ),
-            ),
           ),
         ),
+        const SizedBox(height: 6),
       ],
     );
   }

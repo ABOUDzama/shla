@@ -108,7 +108,7 @@ class _UnoGameState extends State<UnoGame> {
   void _announce() {
     setState(() {
       _announced = true;
-      _msg = 'أونو! 🔥';
+      _msg = 'أونو!';
     });
   }
 

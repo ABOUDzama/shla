@@ -147,7 +147,7 @@ class _HangmanGameState extends State<HangmanGame> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Text('مين هيلعب؟ 🔤', style: _t(22, w: FontWeight.w900)),
+            Text('مين هيلعب؟', style: _t(22, w: FontWeight.w900)),
             const SizedBox(height: 8),
             Text('محتاجين لاعبين اتنين على نفس الموبايل',
                 style: _t(13, color: FlatColors.ink.withValues(alpha: 0.6))),

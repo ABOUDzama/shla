@@ -95,90 +95,100 @@ class _Connect4GameState extends State<Connect4Game> {
         const SizedBox(height: 4),
         Expanded(
           child: GameTableSurface(
-            top: Column(
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    for (var p = 1; p <= 2; p++) ...[
-                      if (p == 2) const SizedBox(width: 16),
-                      Icon(Icons.circle, color: _color(p), size: 15),
-                      const SizedBox(width: 6),
-                      Text(
-                        _players[p - 1],
-                        style: _t(14,
-                            w: _game.turn == p
-                                ? FontWeight.w900
-                                : FontWeight.w700),
-                      ),
-                    ],
-                  ],
-                ),
-                const SizedBox(height: 4),
-                Text('دور ${_players[_game.turn - 1]}',
-                    style: _t(16, w: FontWeight.w900)),
-                const SizedBox(height: 6),
-              ],
-            ),
-            bottom: Padding(
-              padding: const EdgeInsets.only(top: 6),
-              child: Text('دوس على العمود اللي تحبه',
-                  style: _t(12, color: FlatColors.ink.withValues(alpha: 0.55))),
-            ),
-            child: Center(
-              child: LayoutBuilder(builder: (context, c) {
+            padding: const EdgeInsets.fromLTRB(8, 10, 8, 8),
+            child: LayoutBuilder(builder: (context, c) {
+              // The whole block (chips, turn, board, hint) is centred in the
+              // surface and the hint sits right under the board.
+              const chrome = 122.0;
+              final availH = (c.maxHeight - chrome).clamp(140.0, c.maxHeight);
               final cell = (c.maxWidth / Connect4Engine.columns)
-                  .clamp(0.0, c.maxHeight / (Connect4Engine.rows + 0.9));
+                  .clamp(0.0, availH / (Connect4Engine.rows + 0.9));
               final boardW = cell * Connect4Engine.columns;
               final boardH = cell * Connect4Engine.rows;
-              return SizedBox(
-                width: boardW,
-                height: boardH + cell * 0.9,
+              return Center(
                 child: Column(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    // Drop buttons, one per column.
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        for (var p = 1; p <= 2; p++) ...[
+                          if (p == 2) const SizedBox(width: 16),
+                          Icon(Icons.circle, color: _color(p), size: 15),
+                          const SizedBox(width: 6),
+                          Text(
+                            _players[p - 1],
+                            style: _t(14,
+                                w: _game.turn == p
+                                    ? FontWeight.w900
+                                    : FontWeight.w700),
+                          ),
+                        ],
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                    Text('دور ${_players[_game.turn - 1]}',
+                        style: _t(16, w: FontWeight.w900)),
+                    const SizedBox(height: 10),
                     SizedBox(
-                      height: cell * 0.9,
-                      child: Row(
+                      width: boardW,
+                      height: boardH + cell * 0.9,
+                      child: Column(
                         children: [
-                          for (var col = 0; col < Connect4Engine.columns; col++)
-                            SizedBox(
-                              width: cell,
-                              child: Center(
-                                child: GestureDetector(
-                                  onTap: _game.canDrop(col) ? () => _drop(col) : null,
-                                  child: Icon(
-                                    Icons.arrow_drop_down_rounded,
-                                    size: cell * 0.85,
-                                    color: _game.canDrop(col)
-                                        ? _color(_game.turn)
-                                        : FlatColors.ink.withValues(alpha: 0.2),
+                          // Drop buttons, one per column.
+                          SizedBox(
+                            height: cell * 0.9,
+                            child: Row(
+                              children: [
+                                for (var col = 0;
+                                    col < Connect4Engine.columns;
+                                    col++)
+                                  SizedBox(
+                                    width: cell,
+                                    child: Center(
+                                      child: GestureDetector(
+                                        onTap: _game.canDrop(col)
+                                            ? () => _drop(col)
+                                            : null,
+                                        child: Icon(
+                                          Icons.arrow_drop_down_rounded,
+                                          size: cell * 0.85,
+                                          color: _game.canDrop(col)
+                                              ? _color(_game.turn)
+                                              : FlatColors.ink
+                                                  .withValues(alpha: 0.2),
+                                        ),
+                                      ),
+                                    ),
                                   ),
-                                ),
+                              ],
+                            ),
+                          ),
+                          SizedBox(
+                            width: boardW,
+                            height: boardH,
+                            child: CustomPaint(
+                              painter: _BoardPainter(
+                                board: _game.board,
+                                p1: _p1,
+                                p2: _p2,
+                                line: _game.winningLine,
+                                columns: Connect4Engine.columns,
+                                rows: Connect4Engine.rows,
                               ),
                             ),
+                          ),
                         ],
                       ),
                     ),
-                    SizedBox(
-                      width: boardW,
-                      height: boardH,
-                      child: CustomPaint(
-                        painter: _BoardPainter(
-                          board: _game.board,
-                          p1: _p1,
-                          p2: _p2,
-                          line: _game.winningLine,
-                          columns: Connect4Engine.columns,
-                          rows: Connect4Engine.rows,
-                        ),
-                      ),
-                    ),
+                    const SizedBox(height: 10),
+                    Text('دوس على العمود اللي تحبه',
+                        style: _t(12,
+                            color: FlatColors.ink.withValues(alpha: 0.55))),
                   ],
                 ),
               );
             }),
-            ),
           ),
         ),
         const SizedBox(height: 6),
