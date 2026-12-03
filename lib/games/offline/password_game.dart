@@ -16,6 +16,9 @@ import '../../services/pool_deck.dart';
 class PasswordGame extends StatefulWidget {
   const PasswordGame({super.key});
 
+  /// The secret-word pool (shared with the Bluetooth version).
+  static List<String> get words => _PasswordGameState._words;
+
   /// Pure scoring: guesser gets 2, clue-giver gets 1.
   static Map<String, int> scoreRound(
       Map<String, int> scores, String clueGiver, String guesser) {

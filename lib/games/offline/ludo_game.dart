@@ -59,41 +59,10 @@ class _LudoGameScreenState extends State<LudoGameScreen> {
   String _seatLabel(int seat) =>
       _game.isBot(seat) ? 'بوت ${seat + 1}' : PlayerNames.name(seat);
 
-  /// The 52 main-track squares as (row, col) on the 15x15 board grid.
-  static const List<(int, int)> _path = [
-    (6, 1), (6, 2), (6, 3), (6, 4), (6, 5),
-    (5, 6), (4, 6), (3, 6), (2, 6), (1, 6), (0, 6),
-    (0, 7),
-    (0, 8), (1, 8), (2, 8), (3, 8), (4, 8), (5, 8),
-    (6, 9), (6, 10), (6, 11), (6, 12), (6, 13), (6, 14),
-    (7, 14),
-    (8, 14), (8, 13), (8, 12), (8, 11), (8, 10), (8, 9),
-    (9, 8), (10, 8), (11, 8), (12, 8), (13, 8), (14, 8),
-    (14, 7),
-    (14, 6), (13, 6), (12, 6), (11, 6), (10, 6), (9, 6),
-    (8, 5), (8, 4), (8, 3), (8, 2), (8, 1), (8, 0),
-    (7, 0),
-    (6, 0),
-  ];
-
-  /// Home-column cells per player (steps 51..55; step 56 lands on [homeEnd]).
-  static const List<List<(int, int)>> _homeCol = [
-    [(7, 1), (7, 2), (7, 3), (7, 4), (7, 5)],
-    [(1, 7), (2, 7), (3, 7), (4, 7), (5, 7)],
-    [(7, 13), (7, 12), (7, 11), (7, 10), (7, 9)],
-    [(13, 7), (12, 7), (11, 7), (10, 7), (9, 7)],
-  ];
-
-  /// The cell a token sits on when it has finished (step 57 shows here).
-  static const List<(int, int)> _homeEnd = [(7, 6), (6, 7), (7, 8), (8, 7)];
-
-  /// Yard spots (the four token pads) per player, absolute (row, col).
-  static const List<List<(int, int)>> _yardSpots = [
-    [(1, 1), (1, 4), (4, 1), (4, 4)],
-    [(1, 10), (1, 13), (4, 10), (4, 13)],
-    [(10, 10), (10, 13), (13, 10), (13, 13)],
-    [(10, 1), (10, 4), (13, 1), (13, 4)],
-  ];
+  static const List<(int, int)> _path = LudoBoard.path;
+  static const List<List<(int, int)>> _homeCol = LudoBoard.homeCol;
+  static const List<(int, int)> _homeEnd = LudoBoard.homeEnd;
+  static const List<List<(int, int)>> _yardSpots = LudoBoard.yardSpots;
 
   @visibleForTesting
   LudoGame get debugGame => _game;
@@ -504,7 +473,7 @@ class _LudoGameScreenState extends State<LudoGameScreen> {
                 ),
                 child: Center(
                   child: rolled != null
-                      ? _DiceFace(value: rolled, color: Colors.white)
+                      ? LudoDiceFace(value: rolled, color: Colors.white)
                       : isBot
                           ? Text('🤖',
                               style: TextStyle(
@@ -717,7 +686,7 @@ class _LudoGameScreenState extends State<LudoGameScreen> {
       top: 6 * cell,
       width: cell * 3,
       height: cell * 3,
-      child: CustomPaint(painter: _LudoCenterPainter(_colors)),
+      child: CustomPaint(painter: LudoCenterPainter(_colors)),
     ));
     return cells;
   }
@@ -880,8 +849,8 @@ class _LudoGameScreenState extends State<LudoGameScreen> {
   }
 }
 
-class _DiceFace extends StatelessWidget {
-  const _DiceFace({required this.value, required this.color});
+class LudoDiceFace extends StatelessWidget {
+  const LudoDiceFace({required this.value, required this.color});
 
   final int value;
   final Color color;
@@ -935,8 +904,8 @@ class _DiceFace extends StatelessWidget {
 /// The four colored home triangles at the board center (left = player 0,
 /// top = player 1, right = player 2, bottom = player 3), matching the home
 /// column that meets each one. Original flat art of the classic layout.
-class _LudoCenterPainter extends CustomPainter {
-  const _LudoCenterPainter(this.colors);
+class LudoCenterPainter extends CustomPainter {
+  const LudoCenterPainter(this.colors);
 
   final List<Color> colors;
 
@@ -975,5 +944,5 @@ class _LudoCenterPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_LudoCenterPainter oldDelegate) => false;
+  bool shouldRepaint(LudoCenterPainter oldDelegate) => false;
 }

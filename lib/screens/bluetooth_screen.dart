@@ -5,6 +5,13 @@ import '../bluetooth/link_session.dart';
 import '../bluetooth/link_transport.dart';
 import '../bluetooth/nearby_transport.dart';
 import '../bluetooth/xo_link_game.dart';
+import '../bluetooth/blocade_engine.dart';
+import '../bluetooth/link_engine.dart';
+import '../bluetooth/link_game_controller.dart';
+import '../bluetooth/ludo_engine.dart';
+import '../bluetooth/never_have_engine.dart';
+import '../bluetooth/password_engine.dart';
+import 'bluetooth_game_views.dart';
 import '../services/settings_service.dart';
 import '../theme/flat_theme.dart';
 import '../widgets/player_avatar.dart';
@@ -32,6 +39,8 @@ class _BluetoothScreenState extends State<BluetoothScreen> {
   BtGate _gate = BtGate.ok;
   LinkSession? _session;
   XoLinkGame? _game;
+  final Map<String, LinkGameController> _ctl = {};
+  String _active = 'xo';
   Timer? _slowHint;
   bool _slow = false;
 
@@ -71,6 +80,10 @@ class _BluetoothScreenState extends State<BluetoothScreen> {
     _slowHint?.cancel();
     _game?.dispose();
     _game = null;
+    for (final c in _ctl.values) {
+      c.dispose();
+    }
+    _ctl.clear();
     _session?.removeListener(_onSession);
     _session?.dispose();
     _session = null;
@@ -82,8 +95,29 @@ class _BluetoothScreenState extends State<BluetoothScreen> {
     if (s == null || !mounted) return;
     if (s.state == LinkState.ready && _game == null) {
       _game = XoLinkGame(s)..addListener(() {
-        if (mounted) setState(() => _step = _Step.playing);
+        if (mounted) {
+          setState(() {
+            _active = 'xo';
+            _step = _Step.playing;
+          });
+        }
       });
+      void reg<E extends LinkEngine>(E engine) {
+        final c = LinkGameController<E>(s, engine);
+        _ctl[engine.id] = c;
+        c.addListener(() {
+          if (mounted && c.started) {
+            setState(() {
+              _active = engine.id;
+              _step = _Step.playing;
+            });
+          }
+        });
+      }
+      reg(PasswordEngine());
+      reg(NeverHaveEngine());
+      reg(LudoEngine());
+      reg(BlocadeEngine());
     }
     setState(() {});
   }
@@ -215,7 +249,7 @@ class _BluetoothScreenState extends State<BluetoothScreen> {
       _card('🔎', 'ادخل غرفة', 'دوّر على غرفة صاحبك', const Color(0xFF35C99E), _search,
           key: const Key('bt_join')),
       const SizedBox(height: 6),
-      Text('دلوقتي متاح: XO. باقي الألعاب جاية.', style: FlatDecor.body(size: 13)),
+      Text('الألعاب: XO، كلمة السر، أنا عمري ما، لودو، بلوكيد.', style: FlatDecor.body(size: 13)),
     ]);
   }
 
@@ -245,13 +279,15 @@ class _BluetoothScreenState extends State<BluetoothScreen> {
           Text('اتوصلت مع ${s.peer?.name ?? ''} ✅', style: FlatDecor.title(size: 20)),
           const SizedBox(height: 16),
           if (s.isHost)
-            FilledButton(
-              key: const Key('bt_start_xo'),
-              onPressed: g.start,
-              child: Text('ابدأ XO', style: FlatDecor.title(size: 16, color: Colors.white)),
-            )
+            Wrap(spacing: 8, runSpacing: 8, alignment: WrapAlignment.center, children: [
+              _pick('bt_start_xo', '❌⭕ XO', g.start),
+              _pick('bt_start_password', '🔑 كلمة السر', _ctl['password']!.start),
+              _pick('bt_start_never_have_i', '🙊 أنا عمري ما', _ctl['never_have_i']!.start),
+              _pick('bt_start_ludo', '🎲 لودو', _ctl['ludo']!.start),
+              _pick('bt_start_blocade', '🧱 بلوكيد', _ctl['blocade']!.start),
+            ])
           else
-            Text('استنى الهوست يبدأ XO', style: FlatDecor.body(size: 15)),
+            Text('استنى الهوست يختار اللعبة', style: FlatDecor.body(size: 15)),
         ]);
       case LinkState.versionMismatch:
         inner = _status('⚠️', 'نسخة التطبيق مختلفة',
@@ -266,6 +302,12 @@ class _BluetoothScreenState extends State<BluetoothScreen> {
     }
     return _frame(inner);
   }
+
+  Widget _pick(String key, String label, Future<void> Function() go) => FilledButton(
+    key: Key(key),
+    onPressed: () => go(),
+    child: Text(label, style: FlatDecor.title(size: 16, color: Colors.white)),
+  );
 
   Widget _status(String e, String t, String m) => Column(
     mainAxisAlignment: MainAxisAlignment.center,
@@ -293,11 +335,38 @@ class _BluetoothScreenState extends State<BluetoothScreen> {
     Expanded(child: Center(child: inner)),
   ]);
 
+  Widget _otherGame(LinkSession s) {
+    final c = _ctl[_active]!;
+    final view = switch (_active) {
+      'password' => PasswordLinkView(c as LinkGameController<PasswordEngine>),
+      'never_have_i' => NeverHaveLinkView(c as LinkGameController<NeverHaveEngine>),
+      'ludo' => LudoLinkView(c as LinkGameController<LudoEngine>),
+      _ => BlocadeLinkView(c as LinkGameController<BlocadeEngine>),
+    };
+    return _frame(Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+      Flexible(child: SingleChildScrollView(child: view)),
+      if (c.engine.over && s.isHost)
+        Padding(
+          padding: const EdgeInsets.all(8),
+          child: Wrap(spacing: 8, children: [
+            FilledButton(key: const Key('bt_again'), onPressed: c.start,
+                child: Text('جولة تانية', style: FlatDecor.title(size: 16, color: Colors.white))),
+            OutlinedButton(key: const Key('bt_menu'),
+                onPressed: () => setState(() { _step = _Step.lobby; }),
+                child: Text('لعبة تانية', style: FlatDecor.title(size: 16))),
+          ]),
+        )
+      else if (c.engine.over)
+        Text('استنى الهوست', style: FlatDecor.body(size: 14)),
+    ]));
+  }
+
   Widget _playing() {
     final s = _session!;
     final g = _game!;
     // Connection loss during a game replaces the board with a clear notice.
     if (s.state != LinkState.ready) return _lobby();
+    if (_active != 'xo') return _otherGame(s);
     final e = g.engine;
     String status;
     if (e.winner != null) {
