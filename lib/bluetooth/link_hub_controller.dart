@@ -22,7 +22,18 @@ class LinkHubController<E extends LinkEngine> extends ChangeNotifier
   LinkHubController(this.hub, this.engine, {Random? rng})
     : rng = rng ?? Random() {
     _sub = hub.gameMessages.listen(_onMsg);
-    hub.addListener(notifyListeners);
+    hub.addListener(_hubChanged);
+  }
+
+  int _known = 0;
+
+  /// A guest came back: bring that phone up to date with the table.
+  void _hubChanged() {
+    if (started && hub.guests.length > _known) {
+      _broadcast();
+    }
+    _known = hub.guests.length;
+    notifyListeners();
   }
 
   @override
@@ -38,6 +49,7 @@ class LinkHubController<E extends LinkEngine> extends ChangeNotifier
     if (!hub.full) return;
     engine.begin(rng, seatNames);
     started = true;
+    hub.locked = true;
     notifyListeners();
     await _broadcast();
   }
@@ -75,7 +87,7 @@ class LinkHubController<E extends LinkEngine> extends ChangeNotifier
   @override
   void dispose() {
     _sub.cancel();
-    hub.removeListener(notifyListeners);
+    hub.removeListener(_hubChanged);
     super.dispose();
   }
 }

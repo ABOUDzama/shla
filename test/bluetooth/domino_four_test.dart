@@ -5,6 +5,7 @@ import 'package:shella/bluetooth/link_game_controller.dart';
 import 'package:shella/bluetooth/link_hub.dart';
 import 'package:shella/bluetooth/link_hub_controller.dart';
 import 'package:shella/bluetooth/link_session.dart';
+import 'package:shella/games/offline/domino_logic.dart';
 import 'package:shella/games/shared/domino_link_engine.dart';
 
 import 'star_fake.dart';
@@ -180,5 +181,79 @@ void main() {
     expect(r.hub.lostGuest, true);
     expect(r.hub.full, false);
     expect(r.hub.guests.map((g) => g.seat).toList(), [1, 3]);
+  });
+
+  test('a dropped guest comes back to the same seat with the same hand; a stranger cannot take it', () async {
+    final r = Room();
+    await r.open(3);
+    await r.host.start();
+    await settle();
+    final handBefore = r.host.engine
+        .myHand(2)
+        .map((t) => '${t.a}${t.b}')
+        .toList();
+    r.nodes[1].drop(); // ضيف2, seat 2
+    await settle();
+    expect(r.hub.guests.map((g) => g.seat).toList(), [1, 3]);
+    expect(r.hub.vacant, {2: 'ضيف2'});
+
+    // A stranger tries the open room: refused, seat stays reserved.
+    final other = r.net.node('X');
+    final xs = LinkSession(other, myName: 'غريب');
+    await xs.search();
+    await xs.join(xs.rooms.first);
+    await settle();
+    expect(r.hub.guests.map((g) => g.seat).toList(), [1, 3]);
+    expect(xs.state, isNot(LinkState.ready));
+
+    // The same friend comes back on a fresh connection.
+    final back = r.net.node('G2b');
+    final bs = LinkSession(back, myName: 'ضيف2');
+    final bc = LinkGameController(bs, DominoLinkEngine());
+    await bs.search();
+    await bs.join(bs.rooms.first);
+    await settle();
+    expect(r.hub.guests.map((g) => (g.seat, g.name)).toList(),
+        [(1, 'ضيف1'), (2, 'ضيف2'), (3, 'ضيف3')]);
+    expect(bc.started, true);
+    expect(bc.mySeat, 2);
+    expect(bc.engine.myHand(2).map((t) => '${t.a}${t.b}').toList(), handBefore);
+    expect(r.hub.vacant, isEmpty);
+
+    // And the game goes on: the returned phone can play when it is its turn.
+    final e = r.host.engine;
+    var guard = 0;
+    while (e.turnSeat != 2 && !e.over && guard++ < 8) {
+      final seat = e.turnSeat;
+      final SeatedLinkGame<DominoLinkEngine> phone =
+          seat == 0 ? r.host : r.guests[seat - 1];
+      final g = phone.engine.game;
+      final hand = phone.engine.myHand(seat);
+      final t = hand.firstWhere(
+        (t) => g.chain.isEmpty || t.a == g.leftEnd || t.b == g.leftEnd || t.a == g.rightEnd || t.b == g.rightEnd,
+        orElse: () => const DominoTile(-1, -1),
+      );
+      if (t.a < 0) {
+        await phone.act({'a': 'draw'});
+      } else {
+        final side = g.chain.isEmpty || t.a == g.rightEnd || t.b == g.rightEnd ? 'r' : 'l';
+        await phone.act({'a': 'play', 't': [t.a, t.b], 's': side});
+      }
+      await settle();
+    }
+    if (e.turnSeat == 2 && !e.over) {
+      final g = bc.engine.game;
+      final t = bc.engine.myHand(2).firstWhere(
+        (t) => g.chain.isEmpty || t.a == g.leftEnd || t.b == g.leftEnd || t.a == g.rightEnd || t.b == g.rightEnd,
+        orElse: () => const DominoTile(-1, -1),
+      );
+      if (t.a >= 0) {
+        final before = e.game.chain.length;
+        final side = g.chain.isEmpty || t.a == g.rightEnd || t.b == g.rightEnd ? 'r' : 'l';
+        await bc.act({'a': 'play', 't': [t.a, t.b], 's': side});
+        await settle();
+        expect(e.game.chain.length, before + 1);
+      }
+    }
   });
 }

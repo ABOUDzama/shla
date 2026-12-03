@@ -48,6 +48,13 @@ class LinkHub extends ChangeNotifier {
   /// True once a guest that had joined went away.
   bool lostGuest = false;
 
+  /// Seats whose guest dropped, by the name they had. A guest who comes back
+  /// with the same name gets the same seat.
+  final Map<int, String> vacant = {};
+
+  /// Set once a game is running: then only a returning guest may take a seat.
+  bool locked = false;
+
   bool get full => guests.length >= maxGuests;
 
   /// Game messages from a guest; `seat` says which one.
@@ -100,9 +107,17 @@ class LinkHub extends ChangeNotifier {
         _accepting.remove(e.id);
         _linked.remove(e.id);
         final before = guests.length;
+        final gone = guests.where((g) => g.endpoint == e.id).toList();
         guests.removeWhere((g) => g.endpoint == e.id);
         if (guests.length != before) {
           lostGuest = true;
+          for (final g in gone) {
+            vacant[g.seat] = g.name;
+          }
+          // Open the room again so the same friend can come back.
+          if (!hosting) {
+            transport.startHosting(myName).then((ok) => hosting = ok);
+          }
           _changed();
         }
       case LinkData():
@@ -131,8 +146,18 @@ class LinkHub extends ChangeNotifier {
           _send(id, reply);
           return;
         }
-        final seat = _freeSeat();
+        final name = '${m.body['name'] ?? ''}';
+        final back = vacant.entries.where((v) => v.value == name);
+        int? seat;
+        if (back.isNotEmpty) {
+          seat = back.first.key;
+          vacant.remove(seat);
+        } else if (!locked) {
+          seat = _freeSeat();
+        }
         if (seat == null) {
+          _accepting.remove(id);
+          _linked.remove(id);
           transport.disconnect(id);
           return;
         }
@@ -143,7 +168,11 @@ class LinkHub extends ChangeNotifier {
         guests.sort((x, y) => x.seat.compareTo(y.seat));
         _accepting.remove(id);
         _send(id, reply);
-        if (full) transport.stopHosting();
+        if (full) {
+          transport.stopHosting();
+          hosting = false;
+        }
+        if (guests.length == maxGuests) lostGuest = false;
         _changed();
       case 'game':
         final g = guests.where((g) => g.endpoint == id);
