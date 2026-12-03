@@ -13,6 +13,7 @@ import 'package:shella/games/online/proverb_online.dart';
 import 'package:shella/games/online/who_said_online.dart';
 import 'package:shella/games/online/word_story_online.dart';
 import 'package:shella/games/online/travel_bag_online.dart';
+import 'package:shella/games/online/pair_quiz_online.dart';
 import 'package:shella/games/online/password_online.dart';
 import 'package:shella/games/online/bluff_online.dart';
 import 'package:shella/games/online/ai_real_online.dart';
@@ -118,6 +119,8 @@ void main() {
         'ai_real': (h) => AiRealOnline(
             isHost: h, roomCode: '12345', roomPlayers: roomPlayers),
         'ghost_word': (h) => GhostWordOnline(
+            isHost: h, roomCode: '12345', roomPlayers: roomPlayers),
+        'pair_quiz': (h) => PairQuizOnline(
             isHost: h, roomCode: '12345', roomPlayers: roomPlayers),
       };
 

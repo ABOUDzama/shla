@@ -1,4 +1,5 @@
 import 'package:shella/games/online/ai_real_online.dart';
+import 'package:shella/games/online/pair_quiz_online.dart';
 import 'package:shella/games/online/ghost_word_online.dart';
 import 'package:shella/games/online/multi_touch_screen_online.dart';
 import 'package:shella/games/online/pictionary_game_online.dart';
@@ -57,7 +58,8 @@ void main() {
     await (FontLoader('Noto Color Emoji')..addFont(Future.value(ByteData.sublistView(emoji)))).load();
   });
 
-  Future<void> shoot(WidgetTester tester, Widget w, String name) async {
+  Future<void> shoot(WidgetTester tester, Widget w, String name,
+      {Future<void> Function(WidgetTester)? after}) async {
     tester.view.physicalSize = const Size(412, 900);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
@@ -78,6 +80,12 @@ void main() {
     for (var i = 0; i < 5; i++) {
       await tester.pump(const Duration(milliseconds: 120));
     }
+    if (after != null) {
+      await after(tester);
+      for (var i = 0; i < 3; i++) {
+        await tester.pump(const Duration(milliseconds: 120));
+      }
+    }
     await tester.runAsync(() => Future.delayed(const Duration(milliseconds: 400)));
     await tester.pump(const Duration(milliseconds: 120));
     final b = boundaryKey.currentContext!.findRenderObject()! as RenderRepaintBoundary;
@@ -88,6 +96,28 @@ void main() {
 
   testWidgets('ai_real lobby', (tester) async {
     await shoot(tester, const AiRealOnline(isHost: true, roomCode: '1234', playerName: 'هوست'), 'ol_ai_real_host');
+  });
+
+  testWidgets('pair lobby', (tester) async {
+    await shoot(tester, const PairQuizOnline(isHost: true, roomCode: '1234', playerName: 'هوست'), 'ol_pair_host');
+  });
+
+  testWidgets('pair asking', (tester) async {
+    await shoot(
+        tester,
+        const PairQuizOnline(
+            isHost: true,
+            roomCode: '1234',
+            playerName: 'هوست',
+            roomPlayers: [
+              {'id': 'h', 'name': 'هوست', 'isHost': true},
+              {'id': 'g1', 'name': 'كريم'},
+              {'id': 'g2', 'name': 'سارة'},
+            ]),
+        'ol_pair_asking',
+        after: (t) async {
+          await t.tap(find.text('ابدأ اللعبة'));
+        });
   });
 
   testWidgets('ghost lobby', (tester) async {

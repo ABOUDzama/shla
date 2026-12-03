@@ -30,6 +30,7 @@ import '../games/online/proverb_online.dart';
 import '../games/online/who_said_online.dart';
 import '../games/online/ai_real_online.dart';
 import '../games/online/ghost_word_online.dart';
+import '../games/online/pair_quiz_online.dart';
 import '../games/online/bluff_online.dart';
 import '../games/online/password_online.dart';
 import '../games/online/travel_bag_online.dart';
@@ -97,6 +98,7 @@ const Map<String, String> _onlineCovers = {
   'password': 'assets/tiles/password.png',
   'ai_real': 'assets/tiles/ai_real.png',
   'ghost_word': 'assets/tiles/ghost_word.png',
+  'pair_quiz': 'assets/tiles/pair_quiz.png',
 };
 
 class RoomScreen extends StatefulWidget {
@@ -499,6 +501,14 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
           break;
         case 'ghost_word':
           gameScreen = GhostWordOnline(
+            isHost: widget.isHost,
+            roomCode: widget.roomCode,
+            playerName: widget.playerName,
+            roomPlayers: _players,
+          );
+          break;
+        case 'pair_quiz':
+          gameScreen = PairQuizOnline(
             isHost: widget.isHost,
             roomCode: widget.roomCode,
             playerName: widget.playerName,
@@ -1244,10 +1254,19 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
                                   _GameCard(
                                     title: 'كلمة عالحبل',
                                     art: _onlineCovers['ghost_word'],
-                                    emoji: '🪢',
+                                    emoji: '👻',
                                     color: FlatColors.tilePastels[2],
                                     onTap: (isReady && widget.isHost)
                                         ? () => _selectGame('ghost_word')
+                                        : null,
+                                  ),
+                                  _GameCard(
+                                    title: 'مين يعرف مين؟',
+                                    art: _onlineCovers['pair_quiz'],
+                                    emoji: '🤝',
+                                    color: FlatColors.tilePastels[3],
+                                    onTap: (isReady && widget.isHost)
+                                        ? () => _selectGame('pair_quiz')
                                         : null,
                                   ),
                                   _GameCard(
