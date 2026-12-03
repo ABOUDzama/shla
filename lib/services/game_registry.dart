@@ -18,6 +18,7 @@ import '../games/offline/truth_or_dare_game.dart';
 
 import '../games/offline/coup_game.dart';
 import '../games/offline/love_letter_game.dart';
+import '../games/offline/hangman_game.dart';
 import '../games/offline/pictionary_game.dart';
 import '../games/offline/charades_game.dart';
 import '../games/offline/gobblet_game.dart';
@@ -855,6 +856,16 @@ class GameRegistry {
       color: FunkyColors.orange,
       screen: const SwishShotGame(),
       badge: 'جديد',
+      arcade1234: true,
+    ),
+
+    GameModel(
+      title: 'الكلمة المخفية',
+      description:
+          'واحد يختار كلمة سرية والتاني يخمّن حرف حرف. ٦ غلطات والكلمة بتتقفل!',
+      icon: Icons.keyboard,
+      color: FunkyColors.amber,
+      screen: HangmanGame(),
       arcade1234: true,
     ),
     GameModel(
