@@ -32,6 +32,7 @@ import '../games/online/ai_real_online.dart';
 import '../games/online/ghost_word_online.dart';
 import '../games/online/pair_quiz_online.dart';
 import '../games/online/wink_murder_online.dart';
+import '../games/online/three_rounds_online.dart';
 import '../games/online/bluff_online.dart';
 import '../games/online/password_online.dart';
 import '../games/online/travel_bag_online.dart';
@@ -101,6 +102,7 @@ const Map<String, String> _onlineCovers = {
   'ghost_word': 'assets/tiles/ghost_word.png',
   'pair_quiz': 'assets/tiles/pair_quiz.png',
   'wink_murder': 'assets/tiles/wink_murder.png',
+  'three_rounds': 'assets/tiles/three_rounds.png',
 };
 
 class RoomScreen extends StatefulWidget {
@@ -519,6 +521,14 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
           break;
         case 'wink_murder':
           gameScreen = WinkMurderOnline(
+            isHost: widget.isHost,
+            roomCode: widget.roomCode,
+            playerName: widget.playerName,
+            roomPlayers: _players,
+          );
+          break;
+        case 'three_rounds':
+          gameScreen = ThreeRoundsOnline(
             isHost: widget.isHost,
             roomCode: widget.roomCode,
             playerName: widget.playerName,
@@ -1286,6 +1296,15 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
                                     color: FlatColors.tilePastels[4],
                                     onTap: (isReady && widget.isHost)
                                         ? () => _selectGame('wink_murder')
+                                        : null,
+                                  ),
+                                  _GameCard(
+                                    title: 'ثلاث جولات',
+                                    art: _onlineCovers['three_rounds'],
+                                    emoji: '⏱️',
+                                    color: FlatColors.tilePastels[0],
+                                    onTap: (isReady && widget.isHost)
+                                        ? () => _selectGame('three_rounds')
                                         : null,
                                   ),
                                   _GameCard(
