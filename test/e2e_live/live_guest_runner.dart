@@ -85,7 +85,9 @@ Future<void> runLiveGuest(WidgetTester tester, {required int seat}) async {
     // Count the host's live state moves for this game.
     socket.socket.on('game_move', (d) {
       final raw = (d is Map && d['moveData'] != null) ? d['moveData'] : d;
-      if (raw is Map && raw['gameName'] == game && raw['type'] == 'state') {
+      // Any real move for this game counts: the host's first publish is the
+      // start, and games label it differently (state / round / ...).
+      if (raw is Map && raw['gameName'] == game) {
         startStates++;
       }
     });
