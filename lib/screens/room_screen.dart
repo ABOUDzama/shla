@@ -29,6 +29,7 @@ import '../games/online/never_have_i_online.dart';
 import '../games/online/proverb_online.dart';
 import '../games/online/who_said_online.dart';
 import '../games/online/ai_real_online.dart';
+import '../games/online/ghost_word_online.dart';
 import '../games/online/bluff_online.dart';
 import '../games/online/password_online.dart';
 import '../games/online/travel_bag_online.dart';
@@ -89,6 +90,13 @@ const Map<String, String> _onlineCovers = {
   'opposite_game': 'assets/tiles/opposite.png',
   'truth_or_lie': 'assets/tiles/truth_cap.png',
   'charades': 'assets/tiles/charades.png',
+  'never_have_i': 'assets/tiles/never_have_i.png',
+  'proverb': 'assets/tiles/proverb.jpg',
+  'who_said': 'assets/tiles/who_said.png',
+  'travel_bag': 'assets/tiles/travel_bag.png',
+  'password': 'assets/tiles/password.png',
+  'ai_real': 'assets/tiles/ai_real.png',
+  'ghost_word': 'assets/tiles/ghost_word.png',
 };
 
 class RoomScreen extends StatefulWidget {
@@ -483,6 +491,14 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
           break;
         case 'ai_real':
           gameScreen = AiRealOnline(
+            isHost: widget.isHost,
+            roomCode: widget.roomCode,
+            playerName: widget.playerName,
+            roomPlayers: _players,
+          );
+          break;
+        case 'ghost_word':
+          gameScreen = GhostWordOnline(
             isHost: widget.isHost,
             roomCode: widget.roomCode,
             playerName: widget.playerName,
@@ -1223,6 +1239,15 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
                                     color: FlatColors.tilePastels[5],
                                     onTap: (isReady && widget.isHost)
                                         ? () => _selectGame('ai_real')
+                                        : null,
+                                  ),
+                                  _GameCard(
+                                    title: 'كلمة عالحبل',
+                                    art: _onlineCovers['ghost_word'],
+                                    emoji: '🪢',
+                                    color: FlatColors.tilePastels[2],
+                                    onTap: (isReady && widget.isHost)
+                                        ? () => _selectGame('ghost_word')
                                         : null,
                                   ),
                                   _GameCard(

@@ -8,6 +8,15 @@ import 'package:shella/games/online/balance_game_online.dart';
 import 'package:shella/games/online/bus_complete_game_online.dart';
 import 'package:shella/games/online/charades_game_online.dart';
 import 'package:shella/games/online/emoji_guess_game_online.dart';
+import 'package:shella/games/online/never_have_i_online.dart';
+import 'package:shella/games/online/proverb_online.dart';
+import 'package:shella/games/online/who_said_online.dart';
+import 'package:shella/games/online/word_story_online.dart';
+import 'package:shella/games/online/travel_bag_online.dart';
+import 'package:shella/games/online/password_online.dart';
+import 'package:shella/games/online/bluff_online.dart';
+import 'package:shella/games/online/ai_real_online.dart';
+import 'package:shella/games/online/ghost_word_online.dart';
 import 'package:shella/games/online/first_letter_game_online.dart';
 import 'package:shella/games/online/five_seconds_game_online.dart';
 import 'package:shella/games/online/gobblet_game_online.dart';
@@ -91,6 +100,24 @@ void main() {
         'memory_match': (h) => MemoryGameOnline(
             isHost: h, roomCode: '12345', roomPlayers: roomPlayers),
         'emoji_guess': (h) => EmojiGuessGameOnline(
+            isHost: h, roomCode: '12345', roomPlayers: roomPlayers),
+        'never_have_i': (h) => NeverHaveIOnline(
+            isHost: h, roomCode: '12345', roomPlayers: roomPlayers),
+        'proverb': (h) => ProverbOnline(
+            isHost: h, roomCode: '12345', roomPlayers: roomPlayers),
+        'who_said': (h) => WhoSaidOnline(
+            isHost: h, roomCode: '12345', roomPlayers: roomPlayers),
+        'word_story': (h) => WordStoryOnline(
+            isHost: h, roomCode: '12345', roomPlayers: roomPlayers),
+        'travel_bag': (h) => TravelBagOnline(
+            isHost: h, roomCode: '12345', roomPlayers: roomPlayers),
+        'password': (h) => PasswordOnline(
+            isHost: h, roomCode: '12345', roomPlayers: roomPlayers),
+        'bluff': (h) => BluffOnline(
+            isHost: h, roomCode: '12345', roomPlayers: roomPlayers),
+        'ai_real': (h) => AiRealOnline(
+            isHost: h, roomCode: '12345', roomPlayers: roomPlayers),
+        'ghost_word': (h) => GhostWordOnline(
             isHost: h, roomCode: '12345', roomPlayers: roomPlayers),
       };
 
