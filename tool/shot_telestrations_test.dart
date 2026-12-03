@@ -61,52 +61,81 @@ void main() {
         child: RepaintBoundary(
             key: boundaryKey,
             child: TelestrationsGame(
-                debugPlayers: const ['هوست', 'كريم'])),
+                debugPlayers: const ['هوست', 'كريم', 'نور'])),
       ),
     ));
     await tester.pump();
 
-    final canvas = find.byWidgetPredicate((w) =>
+    final canvasFinder = find.byWidgetPredicate((w) =>
         w is CustomPaint && w.painter.runtimeType.toString() == '_StrokesPainter');
-    expect(canvas, findsOneWidget);
-    final r = tester.getRect(canvas);
-    Future<void> stroke(List<Offset> points, int colorIndex) async {
-      if (colorIndex > 0) {
-        final dots = find.byWidgetPredicate((w) =>
-            w is Container && w.constraints?.maxWidth == 26);
-        await tester.tap(dots.at(colorIndex));
-        await tester.pump();
+
+    Future<void> capture(String path) async {
+      for (var i = 0; i < 6; i++) {
+        await tester.pump(const Duration(milliseconds: 120));
       }
-      final g = await tester.startGesture(r.topLeft + points.first);
-      for (final p in points.skip(1)) {
-        await g.moveTo(r.topLeft + p);
-        await tester.pump();
-      }
-      await g.up();
-      await tester.pump();
+      final boundary = boundaryKey.currentContext!.findRenderObject()!
+          as RenderRepaintBoundary;
+      await tester.runAsync(() async {
+        final image = await boundary.toImage(pixelRatio: 1.0);
+        final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+        File(path).writeAsBytesSync(bytes!.buffer.asUint8List());
+        debugPrint('SHOT $path ${image.width}x${image.height}');
+        image.dispose();
+      });
     }
 
-    // A house with a sun: a few real strokes on the pad.
-    await stroke(const [
-      Offset(60, 120), Offset(60, 200), Offset(180, 200), Offset(180, 120),
-      Offset(60, 120), Offset(120, 70), Offset(180, 120),
-    ], 0);
-    await stroke(const [
-      Offset(100, 200), Offset(100, 160), Offset(140, 160), Offset(140, 200),
-    ], 2);
-    await stroke(const [
-      Offset(240, 90), Offset(262, 90), Offset(278, 108), Offset(262, 126),
-      Offset(240, 126), Offset(224, 108), Offset(240, 90),
-    ], 4);
-    for (var i = 0; i < 6; i++) {
-      await tester.pump(const Duration(milliseconds: 120));
+    Future<void> drawHouse() async {
+      final r = tester.getRect(canvasFinder.last);
+      Future<void> stroke(List<Offset> points, int colorIndex) async {
+        if (colorIndex > 0) {
+          final dots = find.byWidgetPredicate((w) =>
+              w is Container && w.constraints?.maxWidth == 26);
+          await tester.tap(dots.at(colorIndex));
+          await tester.pump();
+        }
+        final g = await tester.startGesture(r.topLeft + points.first);
+        for (final p in points.skip(1)) {
+          await g.moveTo(r.topLeft + p);
+          await tester.pump();
+        }
+        await g.up();
+        await tester.pump();
+      }
+
+      await stroke(const [
+        Offset(60, 110), Offset(60, 190), Offset(180, 190), Offset(180, 110),
+        Offset(60, 110), Offset(120, 60), Offset(180, 110),
+      ], 0);
+      await stroke(const [
+        Offset(100, 190), Offset(100, 150), Offset(140, 150), Offset(140, 190),
+      ], 2);
+      await stroke(const [
+        Offset(240, 80), Offset(262, 80), Offset(278, 98), Offset(262, 116),
+        Offset(240, 116), Offset(224, 98), Offset(240, 80),
+      ], 4);
     }
-    final boundary = boundaryKey.currentContext!.findRenderObject()!
-        as RenderRepaintBoundary;
-    final image = await boundary.toImage(pixelRatio: 1.0);
-    final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
-    File('/downloads/telestrations_play.png').writeAsBytesSync(bytes!.buffer.asUint8List());
-    debugPrint('SHOT ${image.width}x${image.height}');
+
+    await tester.tap(find.text('3 لاعبين'));
+    await tester.pump();
+    await tester.tap(find.textContaining('يلا'));
+    await tester.pump();
+    await drawHouse();
+    await capture('/downloads/telestrations_draw.png');
+    await tester.tap(find.text('خلصت الرسم'));
+    await tester.pump();
+    await tester.tap(find.textContaining('يلا'));
+    await tester.pump();
+    await tester.enterText(find.byType(TextField), 'بيت');
+    await tester.pump();
+    await capture('/downloads/telestrations_guess.png');
+    await tester.tap(find.text('تم'));
+    await tester.pump();
+    await tester.tap(find.textContaining('يلا'));
+    await tester.pump();
+    await drawHouse();
+    await tester.tap(find.text('خلصت الرسم'));
+    await tester.pump();
+    await capture('/downloads/telestrations_reveal.png');
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(milliseconds: 1));
   });
