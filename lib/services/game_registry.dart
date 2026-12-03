@@ -20,6 +20,7 @@ import '../games/offline/coup_game.dart';
 import '../games/offline/love_letter_game.dart';
 import '../games/offline/hangman_game.dart';
 import '../games/offline/connect4_game.dart';
+import '../games/offline/checkers_game.dart';
 import '../games/offline/pictionary_game.dart';
 import '../games/offline/charades_game.dart';
 import '../games/offline/gobblet_game.dart';
@@ -870,6 +871,15 @@ class GameRegistry {
       arcade1234: true,
     ),
 
+    GameModel(
+      title: 'الضامة',
+      description:
+          'ضامة مصرية: ١٢ قطعة لكل واحد، أكل إجباري، وترقية لبنت في آخر صف.',
+      icon: Icons.grid_on,
+      color: FunkyColors.violet,
+      screen: CheckersGame(),
+      arcade1234: true,
+    ),
     GameModel(
       title: 'أربعة في صف',
       description:
