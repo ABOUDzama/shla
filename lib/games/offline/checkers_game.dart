@@ -4,6 +4,7 @@ import '../../services/audio_service.dart';
 import '../../services/player_names.dart';
 import '../../theme/flat_theme.dart';
 import '../../widgets/game_intro_widget.dart';
+import '../../widgets/game_table_surface.dart';
 import '../../widgets/offline_game_scaffold.dart';
 import '../../widgets/victory_friends.dart';
 import 'checkers_logic.dart';
@@ -172,25 +173,36 @@ class _CheckersGameState extends State<CheckersGame> {
   Widget _play() {
     return Column(
       children: [
-        const SizedBox(height: 6),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            _scoreChip(1),
-            const SizedBox(width: 10),
-            _scoreChip(2),
-          ],
-        ),
-        const SizedBox(height: 6),
-        Text('دور ${_players[_game.turn - 1]}', style: _t(16, w: FontWeight.w900)),
         const SizedBox(height: 4),
-        Text(_hint,
-            style: _t(13, color: FlatColors.ink.withValues(alpha: 0.7))),
-        const SizedBox(height: 8),
         Expanded(
-          child: Center(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 10),
+          child: GameTableSurface(
+            padding: const EdgeInsets.fromLTRB(6, 10, 6, 8),
+            top: Column(
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    _scoreChip(1),
+                    const SizedBox(width: 10),
+                    _scoreChip(2),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                Text('دور ${_players[_game.turn - 1]}',
+                    style: _t(16, w: FontWeight.w900)),
+                const SizedBox(height: 4),
+                Text(_hint,
+                    style:
+                        _t(13, color: FlatColors.ink.withValues(alpha: 0.7))),
+                const SizedBox(height: 6),
+              ],
+            ),
+            bottom: Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Text('دوس على القطعة وبعدين على المربع',
+                  style: _t(12, color: FlatColors.ink.withValues(alpha: 0.55))),
+            ),
+            child: Center(
               child: LayoutBuilder(builder: (context, c) {
                 final cell = (c.maxWidth / CheckersEngine.size)
                     .clamp(0.0, c.maxHeight / CheckersEngine.size);
@@ -228,7 +240,6 @@ class _CheckersGameState extends State<CheckersGame> {
           ),
         ),
         const SizedBox(height: 6),
-
       ],
     );
   }

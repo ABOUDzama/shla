@@ -4,6 +4,7 @@ import '../../services/audio_service.dart';
 import '../../services/player_names.dart';
 import '../../theme/flat_theme.dart';
 import '../../widgets/game_intro_widget.dart';
+import '../../widgets/game_table_surface.dart';
 import '../../widgets/offline_game_scaffold.dart';
 import '../../widgets/victory_friends.dart';
 import 'connect4_logic.dart';
@@ -91,21 +92,43 @@ class _Connect4GameState extends State<Connect4Game> {
   Widget _play() {
     return Column(
       children: [
-        const SizedBox(height: 8),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(Icons.circle, color: _color(_game.turn), size: 16),
-            const SizedBox(width: 8),
-            Text('دور ${_players[_game.turn - 1]}', style: _t(16, w: FontWeight.w900)),
-          ],
-        ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 4),
         Expanded(
-          child: Center(
-            child: LayoutBuilder(builder: (context, c) {
+          child: GameTableSurface(
+            top: Column(
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    for (var p = 1; p <= 2; p++) ...[
+                      if (p == 2) const SizedBox(width: 16),
+                      Icon(Icons.circle, color: _color(p), size: 15),
+                      const SizedBox(width: 6),
+                      Text(
+                        _players[p - 1],
+                        style: _t(14,
+                            w: _game.turn == p
+                                ? FontWeight.w900
+                                : FontWeight.w700),
+                      ),
+                    ],
+                  ],
+                ),
+                const SizedBox(height: 4),
+                Text('دور ${_players[_game.turn - 1]}',
+                    style: _t(16, w: FontWeight.w900)),
+                const SizedBox(height: 6),
+              ],
+            ),
+            bottom: Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Text('دوس على العمود اللي تحبه',
+                  style: _t(12, color: FlatColors.ink.withValues(alpha: 0.55))),
+            ),
+            child: Center(
+              child: LayoutBuilder(builder: (context, c) {
               final cell = (c.maxWidth / Connect4Engine.columns)
-                  .clamp(0.0, c.maxHeight / Connect4Engine.rows);
+                  .clamp(0.0, c.maxHeight / (Connect4Engine.rows + 0.9));
               final boardW = cell * Connect4Engine.columns;
               final boardH = cell * Connect4Engine.rows;
               return SizedBox(
@@ -155,9 +178,10 @@ class _Connect4GameState extends State<Connect4Game> {
                 ),
               );
             }),
+            ),
           ),
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 6),
       ],
     );
   }
