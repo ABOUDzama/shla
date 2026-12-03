@@ -66,7 +66,7 @@ void main() {
   ];
 
   testWidgets('footer light and dark', (tester) async {
-    tester.view.physicalSize = const Size(824, 400);
+    tester.view.physicalSize = const Size(824, 520);
     tester.view.devicePixelRatio = 2.0;
     addTearDown(tester.view.reset);
     Widget bar(bool dark, int cur) => ShlaBottomNav(
@@ -75,12 +75,12 @@ void main() {
       textDirection: TextDirection.rtl,
       child: MediaQuery(
         data: const MediaQueryData(
-            size: Size(412, 200), viewPadding: EdgeInsets.only(bottom: 20)),
+            size: Size(412, 260), viewPadding: EdgeInsets.only(bottom: 20)),
         child: RepaintBoundary(
           key: boundaryKey,
           child: Container(
             width: 412,
-            height: 200,
+            height: 260,
             color: FlatColors.bg,
             child: Column(children: [
               const Spacer(),
