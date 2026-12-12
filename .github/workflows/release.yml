@@ -50,8 +50,13 @@ jobs:
           echo "ANDROID_NDK_HOME=$NDK" >> "$GITHUB_ENV"
           sed -i "s|ndkVersion = flutter.ndkVersion|ndkVersion = \"$(basename "$NDK")\"|" android/app/build.gradle.kts
           grep -n ndkVersion android/app/build.gradle.kts
+      - name: Tune Gradle for the runner
+        run: |
+          sed -i 's/^org.gradle.jvmargs=.*/org.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g/' android/gradle.properties
+          sed -i 's/^org.gradle.workers.max=.*/org.gradle.workers.max=4/' android/gradle.properties
+          grep -nE 'jvmargs|workers.max|logging.level|Timeout' android/gradle.properties
       - name: arm64 release APK
-        run: flutter build apk --release --target-platform android-arm64
+        run: flutter build apk --release --target-platform android-arm64 --verbose
       - uses: actions/upload-artifact@v4
         with:
           name: shla-apk-arm64
