@@ -7,6 +7,7 @@ import 'mascot/mascot_controller.dart';
 import 'screens/home_screen.dart';
 import 'screens/welcome_screen.dart';
 import 'widgets/mascot_fx.dart';
+import 'widgets/error_card.dart';
 import 'data/user_packs.dart';
 import 'services/settings_service.dart';
 import 'services/unlock_service.dart';
@@ -33,23 +34,52 @@ final GlobalKey<ScaffoldMessengerState> scaffoldMessengerKey =
 /// Navigation target for home-screen widget taps (shla://random, shla://play).
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
+
+/// Startup must not hang. A network call that never returns used to keep the
+/// app sitting on its launch screen with nothing to show, which is exactly what
+/// a grey screen with only the mascot looks like from the outside. Every step
+/// now gets five seconds; a failure or a timeout leaves the app running on the
+/// local data it already has.
+Future<void> _startupStep(String name, Future<void> Function() run) async {
+  try {
+    await run().timeout(const Duration(seconds: 5));
+  } catch (e) {
+    debugPrint('startup step "$name" failed: $e');
+  }
+}
+
+Future<T> _startupValue<T>(String name, Future<T> Function() run, T fallback) async {
+  try {
+    return await run().timeout(const Duration(seconds: 5));
+  } catch (e) {
+    debugPrint('startup step "$name" failed: $e');
+    return fallback;
+  }
+}
+
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // A thrown widget must say what broke, not turn into a grey box: the phone
+  // screenshot is the only log the owner has.
+  ErrorWidget.builder = (FlutterErrorDetails details) => ErrorCard(
+        message: details.exceptionAsString(),
+        context: details.context?.toString(),
+      );
   GoogleFonts.config.allowRuntimeFetching =
       false; // Cairo bundled in assets/fonts
-  await SettingsService.init();
-  await UgcService.init();
-  await UnlockService.init();
-  await ThemeService.init();
+  await _startupStep('settings', SettingsService.init);
+  await _startupStep('ugc', UgcService.init);
+  await _startupStep('unlock', UnlockService.init);
+  await _startupStep('theme', ThemeService.init);
   // Mascot skin: the stored theme id is the only thing that picks a
   // folder. No id, or an id whose art is missing, keeps the default
   // blue bird.
-  FarfoushRig.skin = await MascotSkin.load();
-  await OutfitService.ensureLoaded();
-  await OutfitService.dropUnsupported(FarfoushRig.skin);
-  await UserPacks.load();
-  await PoolDeck.init();
-  await SupabaseService.initialize();
+  FarfoushRig.skin = await _startupValue('skin', MascotSkin.load, '');
+  await _startupStep('outfits', OutfitService.ensureLoaded);
+  await _startupStep('outfit-fit', () => OutfitService.dropUnsupported(FarfoushRig.skin));
+  await _startupStep('packs', UserPacks.load);
+  await _startupStep('pool', PoolDeck.init);
+  await _startupStep('supabase', SupabaseService.initialize);
   FxSprites.load(); // particles are sprites; draw the fallback only until they land
 
   // فرفوش بيتفاعل مع كل إجابة صح أو غلط في الألعاب من هنا، بدل ما كل لعبة
