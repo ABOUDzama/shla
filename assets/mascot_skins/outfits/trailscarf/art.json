@@ -1,0 +1,21 @@
+{
+  "name": "trailscarf",
+  "source": "/downloads/art_trailscarf.png",
+  "route": "tile_art.py: standalone product shot",
+  "backdrop": [
+    0.0039,
+    0.8667,
+    0.9451
+  ],
+  "canvas": [
+    512,
+    512
+  ],
+  "fill": 0.9,
+  "art_bbox": [
+    35,
+    25,
+    476,
+    486
+  ]
+}

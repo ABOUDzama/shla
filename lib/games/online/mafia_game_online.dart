@@ -781,7 +781,7 @@ class MafiaGameOnlineState extends State<MafiaGameOnline> {
     return BaseGameScaffold(
       isHost: widget.isHost,
       gameName: 'mafia',
-      title: '🔫 مافيا (أونلاين)',
+      title: 'مافيا (أونلاين)',
       backgroundColor: FunkyColors.coral,
       roomCode: widget.roomCode,
       myId: SocketService().socket.id,
@@ -977,7 +977,7 @@ class MafiaGameOnlineState extends State<MafiaGameOnline> {
           )
         else if (_host)
           _btn(
-            'ابدأ الليل 🌙',
+            'ابدأ الليل',
             _startNight,
             key: const ValueKey('mafia_night_start'),
             color: FlatColors.tilePastels[2],
@@ -1250,7 +1250,7 @@ class MafiaGameOnlineState extends State<MafiaGameOnline> {
         const SizedBox(height: 12),
         if (_host)
           _btn(
-            'ابدأ التصويت ⚖️',
+            'ابدأ التصويت',
             _startVotePhase,
             key: const ValueKey('mafia_start_vote'),
             color: FlatColors.tilePastels[4],

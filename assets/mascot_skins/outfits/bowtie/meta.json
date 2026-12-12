@@ -1,0 +1,31 @@
+{
+  "name": "bowtie",
+  "route": "anchored: tool/anchor_place.py + tool/outfit_anchors.json",
+  "anchor": "neck",
+  "anchor_xy": [
+    188,
+    156
+  ],
+  "ref": "centre",
+  "dx": 0,
+  "dy": 0.5,
+  "width": 70,
+  "height": null,
+  "placed": {
+    "width": 70,
+    "height": 39,
+    "left": 153,
+    "top": 137
+  },
+  "bbox": [
+    153,
+    137,
+    223,
+    176
+  ],
+  "behind": false,
+  "frame_canvas": [
+    384,
+    384
+  ]
+}

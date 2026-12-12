@@ -242,7 +242,7 @@ class _Connect4GameState extends State<Connect4Game> {
               child: FilledButton(
                 onPressed: _restart,
                 child: Text(
-                  'العبوا تاني 🔁',
+                  'العبوا تاني',
                   style: _t(16, color: Colors.white),
                 ),
               ),

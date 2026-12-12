@@ -643,7 +643,7 @@ class WavelengthGameOnlineState extends State<WavelengthGameOnline> {
     return BaseGameScaffold(
       isHost: widget.isHost,
       gameName: 'wavelength',
-      title: '📶 المؤشر (أونلاين)',
+      title: 'المؤشر (أونلاين)',
       backgroundColor: FunkyColors.cyan,
       roomCode: widget.roomCode,
       myId: SocketService().socket.id,
@@ -965,11 +965,11 @@ class WavelengthGameOnlineState extends State<WavelengthGameOnline> {
               fillColor: Colors.white,
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(20),
-                borderSide: const BorderSide(color: FlatColors.ink, width: 2),
+                borderSide: BorderSide(color: FlatColors.ink, width: 2),
               ),
               enabledBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(20),
-                borderSide: const BorderSide(color: FlatColors.ink, width: 2),
+                borderSide: BorderSide(color: FlatColors.ink, width: 2),
               ),
             ),
             onSubmitted: (_) => _sendClue(),

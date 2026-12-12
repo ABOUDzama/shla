@@ -229,10 +229,10 @@ class _FiveSecondsGameState extends State<FiveSecondsGame> {
   Widget build(BuildContext context) {
     if (isLoadingData || questions.isEmpty) {
       return OfflineGameScaffold(
-        title: '⏱️ تحدي الـ ٥ ثواني',
+        title: '⏱ تحدي الـ ٥ ثواني',
         backgroundColor: FunkyColors.magenta, // Deeper Pink
         showAi: false,
-        body: const Center(
+        body: Center(
           child: CircularProgressIndicator(color: FlatColors.ink),
         ),
       );
@@ -240,11 +240,11 @@ class _FiveSecondsGameState extends State<FiveSecondsGame> {
 
     if (_showIntro) {
       return OfflineGameScaffold(
-        title: '⏱️ تحدي الـ ٥ ثواني',
+        title: '⏱ تحدي الـ ٥ ثواني',
         backgroundColor: FunkyColors.magenta,
         showAi: false,
         body: GameIntroWidget(
-          title: '⏱️ تحدي الـ ٥ ثواني',
+          title: '⏱ تحدي الـ ٥ ثواني',
           icon: '⏱️',
           description:
               'قدامك 5 ثواني بس عشان تجاوب على السؤال! تفتكر هتلحق؟\n\nاللعبة دي محتاجة تركيز وسرعة رهيبة!',
@@ -255,7 +255,7 @@ class _FiveSecondsGameState extends State<FiveSecondsGame> {
 
     if (!_setupDone) {
       return OfflineGameScaffold(
-        title: '⏱️ تحدي الـ ٥ ثواني',
+        title: '⏱ تحدي الـ ٥ ثواني',
         backgroundColor: FunkyColors.magenta,
         showAi: false,
         body: Center(
@@ -344,7 +344,7 @@ class _FiveSecondsGameState extends State<FiveSecondsGame> {
       final tied = sorted.where((p) => p['score'] as int == topScore).toList();
       final isDraw = tied.length > 1;
       return OfflineGameScaffold(
-        title: '⏱️ تحدي الـ ٥ ثواني',
+        title: '⏱ تحدي الـ ٥ ثواني',
         backgroundColor: FunkyColors.magenta,
         showAi: false,
         body: Center(
@@ -424,7 +424,7 @@ class _FiveSecondsGameState extends State<FiveSecondsGame> {
 
     final currentQuestion = questions[currentQuestionIndex];
     return OfflineGameScaffold(
-      title: '⏱️ تحدي الـ ٥ ثواني',
+      title: '⏱ تحدي الـ ٥ ثواني',
       backgroundColor: FunkyColors.pink,
       showAi: false,
       body: SafeArea(
@@ -670,7 +670,7 @@ class _FiveSecondsGameState extends State<FiveSecondsGame> {
           elevation: 0,
         ),
         child: Text(
-          'ابدأ التحدي 🔥',
+          'ابدأ التحدي',
           style: flatCairo(fontSize: 24, fontWeight: FontWeight.w900),
         ),
       ).animate(onPlay: (c) => c.repeat()).shimmer(duration: 2.seconds);
@@ -728,7 +728,7 @@ class _FiveSecondsGameState extends State<FiveSecondsGame> {
               onPressed: nextQuestion,
               icon: const Icon(Icons.bolt_rounded, size: 30),
               label: Text(
-                'التحدي التالي ➡️',
+                'التحدي التالي',
                 style: flatCairo(fontSize: 22, fontWeight: FontWeight.w900),
               ),
               style: ElevatedButton.styleFrom(

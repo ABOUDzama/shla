@@ -265,11 +265,11 @@ class _CodeNamesGameState extends State<CodeNamesGame> {
   Widget build(BuildContext context) {
     if (_showIntro) {
       return OfflineGameScaffold(
-        title: '🕵 الشيفرة',
+        title: 'الشيفرة',
         backgroundColor: FunkyColors.violet,
         showAi: false,
         body: GameIntroWidget(
-          title: '🕵 الشيفرة',
+          title: 'الشيفرة',
           icon: '🕵',
           description:
               'فريقين وشبكة كلمات! قائد كل فريق هو بس اللي يشوف الخريطة السرية، ويدي تلميح من كلمة واحدة + عدد. خمّنوا كلماتكم وابعدوا عن كلمات الفريق التاني.. وبالذات القاتل! محتاجين ٤ لاعيبة أو أكتر.',
@@ -289,7 +289,7 @@ class _CodeNamesGameState extends State<CodeNamesGame> {
     if (_winner != null) return _buildWin();
 
     return OfflineGameScaffold(
-      title: '🕵 الشيفرة',
+      title: 'الشيفرة',
       backgroundColor: FunkyColors.violet,
       showAi: false,
       body: Padding(
@@ -545,7 +545,7 @@ class _CodeNamesGameState extends State<CodeNamesGame> {
   Widget _buildWin() {
     final winners = _winner == 'red' ? _red : _blue;
     return OfflineGameScaffold(
-      title: '🕵 الشيفرة',
+      title: 'الشيفرة',
       backgroundColor: FunkyColors.violet,
       showAi: false,
       body: Padding(

@@ -1,0 +1,21 @@
+{
+  "name": "bowtie",
+  "source": "/downloads/art_bowtie.png",
+  "route": "tile_art.py: standalone product shot",
+  "backdrop": [
+    0.0039,
+    0.8745,
+    0.9569
+  ],
+  "canvas": [
+    512,
+    512
+  ],
+  "fill": 0.9,
+  "art_bbox": [
+    25,
+    128,
+    486,
+    383
+  ]
+}

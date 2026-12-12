@@ -158,10 +158,10 @@ class _WinkMurderGameState extends State<WinkMurderGame> {
   Widget build(BuildContext context) {
     if (_showIntro) {
       return OfflineGameScaffold(
-        title: '😉 الغمّاز',
+        title: 'الغمّاز',
         backgroundColor: FunkyColors.coral,
         body: GameIntroWidget(
-          title: '😉 الغمّاز',
+          title: 'الغمّاز',
           icon: '😉',
           description:
               'لعبة الحفلات الكلاسيكية!\n\n🎭 الموبايل بيلف وكل واحد يشوف دوره في سرية: غمّاز واحد، محقق واحد، والباقي ضحايا.\n🕵️ المحقق يعلن نفسه. الكل يقعدوا يطالعوا بعض..\n😉 الغمّاز يقتل بالغمزة! اللي اتغمزله يستنى ثواني ويموت بدراما ويدوس على اسمه هنا.\n🔍 المحقق معاه 3 اتهامات بس يمسك بيهم الغمّاز.\n\nالغمّاز يكسب لو فضل هو وواحد بس!',
@@ -227,7 +227,7 @@ class _WinkMurderGameState extends State<WinkMurderGame> {
 
   Widget _buildRolePass() {
     return OfflineGameScaffold(
-      title: '😉 الغمّاز',
+      title: 'الغمّاز',
       backgroundColor: FunkyColors.coral,
       body: Center(
         child: Padding(
@@ -312,7 +312,7 @@ class _WinkMurderGameState extends State<WinkMurderGame> {
 
   Widget _buildRoleShow() {
     return OfflineGameScaffold(
-      title: '😉 الغمّاز',
+      title: 'الغمّاز',
       backgroundColor: FunkyColors.coral,
       body: Center(
         child: Padding(
@@ -386,7 +386,7 @@ class _WinkMurderGameState extends State<WinkMurderGame> {
                 child: Text(
                   _passIndex + 1 < _players.length
                       ? 'فهمت دوري، عدّيها ⏭️'
-                      : 'يلا نبدأ الليلة! 🌙',
+                      : 'يلا نبدأ الليلة!',
                   style: flatCairo(fontSize: 19, fontWeight: FontWeight.w900),
                   textDirection: TextDirection.rtl,
                 ),
@@ -400,7 +400,7 @@ class _WinkMurderGameState extends State<WinkMurderGame> {
 
   Widget _buildPlay() {
     return OfflineGameScaffold(
-      title: '😉 الغمّاز',
+      title: 'الغمّاز',
       backgroundColor: FunkyColors.coral,
       body: SafeArea(
         child: Padding(
@@ -528,7 +528,7 @@ class _WinkMurderGameState extends State<WinkMurderGame> {
 
   Widget _buildAccuse() {
     return OfflineGameScaffold(
-      title: '😉 الغمّاز',
+      title: 'الغمّاز',
       backgroundColor: FunkyColors.coral,
       body: SafeArea(
         child: Padding(
@@ -587,7 +587,7 @@ class _WinkMurderGameState extends State<WinkMurderGame> {
                           padding: const EdgeInsets.all(14),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(16),
-                            side: const BorderSide(
+                            side: BorderSide(
                               color: FlatColors.ink,
                               width: 2,
                             ),
@@ -640,7 +640,7 @@ class _WinkMurderGameState extends State<WinkMurderGame> {
     final sorted = List<Map<String, dynamic>>.from(_players)
       ..sort((a, b) => (b['score'] as int).compareTo(a['score'] as int));
     return OfflineGameScaffold(
-      title: '😉 الغمّاز',
+      title: 'الغمّاز',
       backgroundColor: FunkyColors.coral,
       body: SafeArea(
         child: Padding(

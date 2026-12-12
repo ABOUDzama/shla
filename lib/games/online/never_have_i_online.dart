@@ -230,7 +230,7 @@ class _NeverHaveIOnlineState extends State<NeverHaveIOnline> {
     return BaseGameScaffold(
       isHost: widget.isHost,
       gameName: _game,
-      title: '🙅 أنا عمري ما (أونلاين)',
+      title: 'أنا عمري ما (أونلاين)',
       backgroundColor: FunkyColors.violet,
       roomCode: widget.roomCode,
       myId: SocketService().socket.id,

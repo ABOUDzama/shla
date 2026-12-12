@@ -1,0 +1,22 @@
+{
+ "id": "goat",
+ "source": "new_08_goat-e939898b.png",
+ "source_size": [
+  1107,
+  1421
+ ],
+ "ink_bbox": [
+  107,
+  34,
+  1039,
+  1380
+ ],
+ "stored": [
+  720,
+  720
+ ],
+ "ink_height": 720,
+ "rig_target_height": 360,
+ "scale_from_source": 0.5349,
+ "padded": true
+}

@@ -491,7 +491,7 @@ class _MiniGolfGameScreenState extends State<MiniGolfGameScreen>
             ),
             const SizedBox(height: 20),
             _bigChoice(
-              'العب تاني 🔁',
+              'العب تاني',
               () => setState(() => _phase = _GolfPhase.pickPlayers),
             ),
           ],
@@ -552,7 +552,7 @@ class _MiniGolfGameScreenState extends State<MiniGolfGameScreen>
             ),
           const SizedBox(height: 16),
           _bigChoice(
-            'العبوا تاني 🔁',
+            'العبوا تاني',
             () => setState(() => _phase = _GolfPhase.pickPlayers),
           ),
         ],

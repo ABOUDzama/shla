@@ -1,0 +1,573 @@
+{
+ "_comment": "Anchors measured off each delivered character's own art by tool/bird_anchors.py. The rule passes its gate on the chick (8 of 8 fields within 6 px), and every character here also passes the structural check: skull above eyes above neck above chest above waist, body width inside the canvas, roll within 45 degrees. Re-run tool/bird_anchors.py --check after any change to the rule.",
+ "gate": {
+  "checked_against": "chick assets/mascot_rig/frames/base.png",
+  "fields_ok": 8,
+  "fields_total": 8,
+  "worst_error_px": 6.0,
+  "failing": [],
+  "trusted": true,
+  "measured_at": "2026-12-12"
+ },
+ "structural_failures": [],
+ "characters": {
+  "chameleon": {
+   "eye": [
+    373.6,
+    148.2
+   ],
+   "pupils": [
+    [
+     279.2,
+     145.9
+    ],
+    [
+     468.0,
+     150.5
+    ]
+   ],
+   "roll": 1.4,
+   "skull_top": [
+    369.5,
+    86.0
+   ],
+   "neck_y": 303,
+   "throat_y": 268.9,
+   "chest": [
+    329.6,
+    373.0
+   ],
+   "waist_y": 406,
+   "body_width": 364,
+   "body_bottom": 459,
+   "head_width": 282
+  },
+  "crocodile": {
+   "eye": [
+    349.7,
+    84.0
+   ],
+   "pupils": [
+    [
+     277.4,
+     70.7
+    ],
+    [
+     422.0,
+     97.2
+    ]
+   ],
+   "roll": 10.4,
+   "skull_top": [
+    355.5,
+    12.0
+   ],
+   "neck_y": 281,
+   "throat_y": 237.7,
+   "chest": [
+    381.4,
+    435.0
+   ],
+   "waist_y": 556,
+   "body_width": 418,
+   "body_bottom": 624,
+   "head_width": 224
+  },
+  "donkey": {
+   "eye": [
+    352.9,
+    158.7
+   ],
+   "pupils": [
+    [
+     311.5,
+     164.8
+    ],
+    [
+     394.4,
+     152.6
+    ]
+   ],
+   "roll": -8.3,
+   "skull_top": [
+    360.5,
+    100.0
+   ],
+   "neck_y": 297,
+   "throat_y": 266.6,
+   "chest": [
+    361.5,
+    366.0
+   ],
+   "waist_y": 387,
+   "body_width": 365,
+   "body_bottom": 451,
+   "head_width": 334
+  },
+  "duck": {
+   "eye": [
+    370.1,
+    157.9
+   ],
+   "pupils": [
+    [
+     315.4,
+     150.8
+    ],
+    [
+     424.8,
+     165.0
+    ]
+   ],
+   "roll": 7.4,
+   "skull_top": [
+    358.0,
+    67.0
+   ],
+   "neck_y": 313,
+   "throat_y": 278.9,
+   "chest": [
+    355.0,
+    398.0
+   ],
+   "waist_y": 413,
+   "body_width": 637,
+   "body_bottom": 501,
+   "head_width": 235
+  },
+  "fennec": {
+   "eye": [
+    355.4,
+    280.8
+   ],
+   "pupils": [
+    [
+     304.9,
+     286.1
+    ],
+    [
+     406.0,
+     275.4
+    ]
+   ],
+   "roll": -6.0,
+   "skull_top": [
+    346.0,
+    4.0
+   ],
+   "neck_y": 389,
+   "throat_y": 365.2,
+   "chest": [
+    463.8,
+    495.0
+   ],
+   "waist_y": 544,
+   "body_width": 407,
+   "body_bottom": 625,
+   "head_width": 542
+  },
+  "flamingo": {
+   "eye": [
+    371.3,
+    107.2
+   ],
+   "pupils": [
+    [
+     347.6,
+     98.9
+    ],
+    [
+     395.1,
+     115.5
+    ]
+   ],
+   "roll": 19.2,
+   "skull_top": [
+    373.0,
+    21.0
+   ],
+   "neck_y": 193,
+   "throat_y": 174.1,
+   "chest": [
+    319.3,
+    309.0
+   ],
+   "waist_y": 380,
+   "body_width": 489,
+   "body_bottom": 451,
+   "head_width": 125
+  },
+  "goat": {
+   "eye": [
+    360.2,
+    159.2
+   ],
+   "pupils": [
+    [
+     300.0,
+     167.3
+    ],
+    [
+     420.4,
+     151.0
+    ]
+   ],
+   "roll": -7.7,
+   "skull_top": [
+    365.0,
+    14.0
+   ],
+   "neck_y": 295,
+   "throat_y": 265.1,
+   "chest": [
+    352.7,
+    423.0
+   ],
+   "waist_y": 508,
+   "body_width": 260,
+   "body_bottom": 580,
+   "head_width": 287
+  },
+  "hedgehog": {
+   "eye": [
+    370.2,
+    253.7
+   ],
+   "pupils": [
+    [
+     302.3,
+     247.3
+    ],
+    [
+     438.2,
+     260.0
+    ]
+   ],
+   "roll": 5.3,
+   "skull_top": [
+    353.0,
+    61.0
+   ],
+   "neck_y": 260,
+   "throat_y": 258.6,
+   "chest": [
+    358.0,
+    410.0
+   ],
+   "waist_y": 454,
+   "body_width": 535,
+   "body_bottom": 593,
+   "head_width": 529
+  },
+  "hoopoe": {
+   "eye": [
+    373.1,
+    242.5
+   ],
+   "pupils": [
+    [
+     306.0,
+     236.9
+    ],
+    [
+     440.2,
+     248.1
+    ]
+   ],
+   "roll": 4.8,
+   "skull_top": [
+    346.5,
+    48.0
+   ],
+   "neck_y": 336,
+   "throat_y": 315.4,
+   "chest": [
+    359.0,
+    434.0
+   ],
+   "waist_y": 468,
+   "body_width": 573,
+   "body_bottom": 554,
+   "head_width": 303
+  },
+  "hummingbird": {
+   "eye": [
+    436.1,
+    113.4
+   ],
+   "pupils": [
+    [
+     339.8,
+     127.1
+    ],
+    [
+     532.3,
+     99.8
+    ]
+   ],
+   "roll": -8.1,
+   "skull_top": [
+    507.0,
+    57.0
+   ],
+   "neck_y": 286,
+   "throat_y": 248.0,
+   "chest": [
+    432.5,
+    367.0
+   ],
+   "waist_y": 395,
+   "body_width": 552,
+   "body_bottom": 467,
+   "head_width": 260
+  },
+  "jerboa": {
+   "eye": [
+    380.2,
+    170.4
+   ],
+   "pupils": [
+    [
+     348.7,
+     165.3
+    ],
+    [
+     411.8,
+     175.4
+    ]
+   ],
+   "roll": 9.0,
+   "skull_top": [
+    291.5,
+    2.0
+   ],
+   "neck_y": 298,
+   "throat_y": 269.9,
+   "chest": [
+    319.2,
+    355.0
+   ],
+   "waist_y": 370,
+   "body_width": 492,
+   "body_bottom": 424,
+   "head_width": 374
+  },
+  "owl": {
+   "eye": [
+    371.8,
+    273.8
+   ],
+   "pupils": [
+    [
+     308.1,
+     273.8
+    ],
+    [
+     435.5,
+     273.7
+    ]
+   ],
+   "roll": -0.1,
+   "skull_top": [
+    369.5,
+    0.0
+   ],
+   "neck_y": 370,
+   "throat_y": 348.8,
+   "chest": [
+    369.0,
+    443.0
+   ],
+   "waist_y": 468,
+   "body_width": 641,
+   "body_bottom": 533,
+   "head_width": 406
+  },
+  "parrot": {
+   "eye": [
+    376.0,
+    146.6
+   ],
+   "pupils": [
+    [
+     322.2,
+     134.0
+    ],
+    [
+     429.9,
+     159.1
+    ]
+   ],
+   "roll": 13.1,
+   "skull_top": [
+    363.5,
+    53.0
+   ],
+   "neck_y": 290,
+   "throat_y": 258.5,
+   "chest": [
+    367.0,
+    379.0
+   ],
+   "waist_y": 413,
+   "body_width": 569,
+   "body_bottom": 488,
+   "head_width": 235
+  },
+  "peacock": {
+   "eye": [
+    383.4,
+    181.0
+   ],
+   "pupils": [
+    [
+     345.8,
+     185.9
+    ],
+    [
+     420.9,
+     176.0
+    ]
+   ],
+   "roll": -7.5,
+   "skull_top": [
+    376.0,
+    89.0
+   ],
+   "neck_y": 199,
+   "throat_y": 195.0,
+   "chest": [
+    376.5,
+    373.0
+   ],
+   "waist_y": 436,
+   "body_width": 712,
+   "body_bottom": 586,
+   "head_width": 304
+  },
+  "pelican": {
+   "eye": [
+    363.3,
+    135.9
+   ],
+   "pupils": [
+    [
+     328.9,
+     119.5
+    ],
+    [
+     397.6,
+     152.2
+    ]
+   ],
+   "roll": 25.5,
+   "skull_top": [
+    359.5,
+    58.0
+   ],
+   "neck_y": 142,
+   "throat_y": 140.7,
+   "chest": [
+    418.0,
+    220.0
+   ],
+   "waist_y": 230,
+   "body_width": 442,
+   "body_bottom": 315,
+   "head_width": 124
+  },
+  "penguin": {
+   "eye": [
+    344.3,
+    186.8
+   ],
+   "pupils": [
+    [
+     279.6,
+     189.6
+    ],
+    [
+     409.0,
+     184.0
+    ]
+   ],
+   "roll": -2.5,
+   "skull_top": [
+    353.0,
+    63.0
+   ],
+   "neck_y": 321,
+   "throat_y": 291.5,
+   "chest": [
+    361.0,
+    467.0
+   ],
+   "waist_y": 519,
+   "body_width": 400,
+   "body_bottom": 645,
+   "head_width": 325
+  },
+  "rooster": {
+   "eye": [
+    354.7,
+    177.4
+   ],
+   "pupils": [
+    [
+     319.5,
+     172.0
+    ],
+    [
+     390.0,
+     182.8
+    ]
+   ],
+   "roll": 8.7,
+   "skull_top": [
+    447.5,
+    127.0
+   ],
+   "neck_y": 267,
+   "throat_y": 247.3,
+   "chest": [
+    359.0,
+    373.0
+   ],
+   "waist_y": 405,
+   "body_width": 597,
+   "body_bottom": 502,
+   "head_width": 147
+  },
+  "toucan": {
+   "eye": [
+    327.8,
+    222.1
+   ],
+   "pupils": [
+    [
+     209.2,
+     202.5
+    ],
+    [
+     446.2,
+     241.8
+    ]
+   ],
+   "roll": 9.4,
+   "skull_top": [
+    380.0,
+    74.0
+   ],
+   "neck_y": 328,
+   "throat_y": 304.7,
+   "chest": [
+    359.0,
+    406.0
+   ],
+   "waist_y": 430,
+   "body_width": 622,
+   "body_bottom": 501,
+   "head_width": 383
+  }
+ }
+}

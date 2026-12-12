@@ -38,7 +38,7 @@ class ScoreboardScreen extends StatelessWidget {
                               width: 2,
                             ),
                           ),
-                          child: const Icon(
+                          child: Icon(
                             Icons.arrow_back_ios_new,
                             color: FlatColors.ink,
                             size: 18,
@@ -71,7 +71,7 @@ class ScoreboardScreen extends StatelessWidget {
                                 width: 2,
                               ),
                             ),
-                            child: const Icon(
+                            child: Icon(
                               Icons.delete_sweep_rounded,
                               color: FlatColors.playerRed,
                               size: 20,

@@ -231,11 +231,11 @@ class _SeegaGameState extends State<SeegaGame> {
   Widget build(BuildContext context) {
     if (_showIntro) {
       return OfflineGameScaffold(
-        title: '🎮 السيجة',
+        title: 'السيجة',
         backgroundColor: FunkyColors.orange,
         showAi: false,
         body: GameIntroWidget(
-          title: '🎮 السيجة',
+          title: 'السيجة',
           icon: '♟️',
           description:
               'اللعبة القديمة الأصيلة اللي محتاجة ذكاء وتخطيط! السجا هي لعبة مصرية عريقة.. وزع حصواتك وفكر إزاي تحاصر خصمك وتكسب!',
@@ -245,7 +245,7 @@ class _SeegaGameState extends State<SeegaGame> {
     }
 
     return OfflineGameScaffold(
-      title: '🎮 السيجة',
+      title: 'السيجة',
       backgroundColor: FlatColors.bg,
       showAi: false,
       body: Column(

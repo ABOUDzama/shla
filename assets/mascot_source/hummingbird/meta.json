@@ -1,0 +1,22 @@
+{
+ "id": "hummingbird",
+ "source": "b18_hummingbird-b2f70f6b.png",
+ "source_size": [
+  1254,
+  1254
+ ],
+ "ink_bbox": [
+  21,
+  125,
+  1236,
+  1140
+ ],
+ "stored": [
+  862,
+  862
+ ],
+ "ink_height": 720,
+ "rig_target_height": 360,
+ "scale_from_source": 0.7094,
+ "padded": false
+}

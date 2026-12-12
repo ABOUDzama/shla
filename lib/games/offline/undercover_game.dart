@@ -345,11 +345,11 @@ class _UndercoverGameState extends State<UndercoverGame> {
   Widget build(BuildContext context) {
     if (_showIntro) {
       return OfflineGameScaffold(
-        title: '🥷 أندر كافر',
+        title: 'أندر كافر',
         backgroundColor: FunkyColors.violet,
         showAi: false,
         body: GameIntroWidget(
-          title: '🥷 أندر كافر',
+          title: 'أندر كافر',
           icon: '🥷',
           description:
               'المدنيين معاهم كلمة سر واحدة، الأندر كافر معاه كلمة شبهها، ومستر وايت ممعاهوش حاجة! اوصفوا كلمتكم من غير ما تحرقوها، وصوّتوا تطردوا المتسللين. المدنيين يكسبوا لو طردوهم كلهم. على قواعد اللعبة الأصلية، بس التصويت عندنا سري بالتناوب على الموبايل والتعادل بيتحسم عشوائيًا.',
@@ -373,7 +373,7 @@ class _UndercoverGameState extends State<UndercoverGame> {
     if (_oustedName != null) return _buildOusted();
 
     return OfflineGameScaffold(
-      title: '🥷 أندر كافر',
+      title: 'أندر كافر',
       backgroundColor: FunkyColors.violet,
       showAi: false,
       body: Padding(
@@ -574,7 +574,7 @@ class _UndercoverGameState extends State<UndercoverGame> {
   Widget _buildOusted() {
     final role = _roles[_oustedName]!;
     return OfflineGameScaffold(
-      title: '🥷 أندر كافر',
+      title: 'أندر كافر',
       backgroundColor: FunkyColors.coral,
       showAi: false,
       body: Padding(
@@ -632,7 +632,7 @@ class _UndercoverGameState extends State<UndercoverGame> {
 
   Widget _buildMrWhiteGuess() {
     return OfflineGameScaffold(
-      title: '🥷 أندر كافر',
+      title: 'أندر كافر',
       backgroundColor: FunkyColors.amber,
       showAi: false,
       body: Padding(
@@ -704,7 +704,7 @@ class _UndercoverGameState extends State<UndercoverGame> {
     final sorted = _scores.keys.toList()
       ..sort((a, b) => _scores[b]!.compareTo(_scores[a]!));
     return OfflineGameScaffold(
-      title: '🥷 أندر كافر',
+      title: 'أندر كافر',
       backgroundColor: FunkyColors.mint,
       showAi: false,
       body: Padding(

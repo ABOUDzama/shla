@@ -280,7 +280,7 @@ class _BluffOnlineState extends State<BluffOnline> {
     return BaseGameScaffold(
       isHost: widget.isHost,
       gameName: _game,
-      title: '🤥 حقيقي ولا خدعة (أونلاين)',
+      title: 'حقيقي ولا خدعة (أونلاين)',
       backgroundColor: FunkyColors.coral,
       roomCode: widget.roomCode,
       myId: SocketService().socket.id,

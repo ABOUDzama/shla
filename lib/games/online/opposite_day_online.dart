@@ -313,7 +313,7 @@ class _OppositeDayOnlineState extends State<OppositeDayOnline>
                       ),
                     )
                   : Text(
-                      'ابدأ السؤال 🚀',
+                      'ابدأ السؤال',
                       style: flatCairo(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
@@ -349,7 +349,7 @@ class _OppositeDayOnlineState extends State<OppositeDayOnline>
                     const Icon(Icons.skip_next_rounded, color: Colors.white),
                     const SizedBox(width: 10),
                     Text(
-                      'اللاعب التالي ➡️',
+                      'اللاعب التالي',
                       style: flatCairo(
                         color: FlatColors.ink,
                         fontWeight: FontWeight.bold,
@@ -505,7 +505,7 @@ class _OppositeDayOnlineState extends State<OppositeDayOnline>
                           ),
                           const SizedBox(width: 10),
                           Text(
-                            'اللاعب التالي ➡️',
+                            'اللاعب التالي',
                             style: flatCairo(
                               color: FlatColors.ink,
                               fontWeight: FontWeight.bold,

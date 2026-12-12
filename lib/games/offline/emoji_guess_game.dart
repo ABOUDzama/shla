@@ -10,6 +10,7 @@ import '../../theme/funky_theme.dart';
 import '../../theme/flat_theme.dart';
 import '../../data/emoji_guess_data.dart';
 import '../../services/pool_deck.dart';
+import '../../services/raw_data_manager.dart';
 
 /// إيموجي إيه؟ — مجموعة إيموجي على الشاشة، والشلة تخمّن الكلمة أو الموقف.
 class EmojiGuessGame extends StatefulWidget {
@@ -23,6 +24,23 @@ class _EmojiGuessGameState extends State<EmojiGuessGame> {
   bool _showIntro = true;
   bool _started = false;
   List<Map<String, dynamic>> _players = [];
+  /// الباك المختار لو فيه كروت كاملة (إجابة + إيموجي)، وإلا الكروت الأصلية.
+  late final List<EmojiGuessCard> _cards = () {
+    final pack = RawDataManager.chosenPackItems('emoji_guess');
+    if (pack == null || pack.isEmpty) return emojiGuessCards;
+    final out = pack
+        .where((e) =>
+            (e['answer'] ?? e['word'] ?? '').toString().isNotEmpty &&
+            (e['emojis'] ?? e['emoji'] ?? '').toString().isNotEmpty)
+        .map((e) => EmojiGuessCard(
+              (e['answer'] ?? e['word']).toString(),
+              (e['emojis'] ?? e['emoji']).toString(),
+              (e['category'] ?? 'من عندك').toString(),
+            ))
+        .toList();
+    return out.isEmpty ? emojiGuessCards : out;
+  }();
+
   List<int> _order = [];
   int _round = 0;
   bool _revealed = false;
@@ -34,15 +52,15 @@ class _EmojiGuessGameState extends State<EmojiGuessGame> {
       _players = names.map((n) => {'name': n, 'score': 0}).toList();
       _order = PoolDeck(
         key: 'emoji_guess.cards',
-        size: emojiGuessCards.length,
-      ).takeOrder(emojiGuessCards.length);
+        size: _cards.length,
+      ).takeOrder(_cards.length);
       _round = 0;
       _revealed = false;
       _started = true;
     });
   }
 
-  EmojiGuessCard get _card => emojiGuessCards[_order[_round % _order.length]];
+  EmojiGuessCard get _card => _cards[_order[_round % _order.length]];
 
   void _next() {
     setState(() {
@@ -65,10 +83,10 @@ class _EmojiGuessGameState extends State<EmojiGuessGame> {
   Widget build(BuildContext context) {
     if (_showIntro) {
       return OfflineGameScaffold(
-        title: '🧩 إيموجي إيه؟',
+        title: 'إيموجي إيه؟',
         backgroundColor: FunkyColors.amber,
         body: GameIntroWidget(
-          title: '🧩 إيموجي إيه؟',
+          title: 'إيموجي إيه؟',
           icon: '🤔',
           description:
               'شوية إيموجي يظهروا على الشاشة... مين أول واحد يخمّن الكلمة أو الموقف صح؟ اللي يخمّن ياخد النقطة!',
@@ -96,7 +114,7 @@ class _EmojiGuessGameState extends State<EmojiGuessGame> {
           if ((p['score'] as int) == bestScore) p['name'] as String,
       ].join(' و ');
       return OfflineGameScaffold(
-        title: '🧩 إيموجي إيه؟',
+        title: 'إيموجي إيه؟',
         backgroundColor: FunkyColors.amber,
         body: Center(
           child: Padding(
@@ -133,7 +151,7 @@ class _EmojiGuessGameState extends State<EmojiGuessGame> {
                 ),
                 const SizedBox(height: 24),
                 FunkyButton(
-                  label: 'العب تاني 🔄',
+                  label: 'العب تاني',
                   accent: FlatColors.tilePastels[4],
                   onPressed: () => setState(() {
                     _started = false;
@@ -150,7 +168,7 @@ class _EmojiGuessGameState extends State<EmojiGuessGame> {
     final card = _card;
 
     return OfflineGameScaffold(
-      title: '🧩 إيموجي إيه؟',
+      title: 'إيموجي إيه؟',
       backgroundColor: FunkyColors.amber,
       body: SafeArea(
         child: Padding(

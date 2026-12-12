@@ -1,0 +1,31 @@
+{
+  "name": "trailscarf",
+  "route": "anchored: tool/anchor_place.py + tool/outfit_anchors.json",
+  "anchor": "neck",
+  "anchor_xy": [
+    188,
+    156
+  ],
+  "ref": "top",
+  "dx": -63,
+  "dy": -23,
+  "width": 226,
+  "height": null,
+  "placed": {
+    "width": 226,
+    "height": 194,
+    "left": 12,
+    "top": 133
+  },
+  "bbox": [
+    12,
+    133,
+    238,
+    327
+  ],
+  "behind": false,
+  "frame_canvas": [
+    384,
+    384
+  ]
+}

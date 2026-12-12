@@ -1,0 +1,31 @@
+{
+  "name": "labcoat",
+  "route": "anchored: tool/anchor_place.py + tool/outfit_anchors.json",
+  "anchor": "collar",
+  "anchor_xy": [
+    189,
+    189
+  ],
+  "ref": "top",
+  "dx": 0,
+  "dy": 0,
+  "width": 205,
+  "height": null,
+  "placed": {
+    "width": 182,
+    "height": 173,
+    "left": 98,
+    "top": 189
+  },
+  "bbox": [
+    98,
+    189,
+    280,
+    362
+  ],
+  "behind": false,
+  "frame_canvas": [
+    384,
+    384
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "name": "sunglasses2",
+  "source": "/downloads/art_sunglasses2.png",
+  "route": "tile_art.py: standalone product shot",
+  "backdrop": [
+    0.0039,
+    0.8667,
+    0.9451
+  ],
+  "canvas": [
+    512,
+    512
+  ],
+  "fill": 0.9,
+  "art_bbox": [
+    25,
+    154,
+    486,
+    357
+  ]
+}

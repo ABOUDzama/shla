@@ -1,7 +1,10 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
+
 import 'package:home_widget/home_widget.dart';
 
+import '../data/game_art.dart';
 import 'avatar_service.dart';
 import 'cup_service.dart';
 import 'game_registry.dart';
@@ -85,6 +88,16 @@ class HomeWidgets {
         'playnow_title',
         GameRegistry.games[featuredIndex].title,
       );
+      // The widget's cover follows the featured game instead of being pinned to
+      // one fixed image. Drawables live in res/drawable-nodpi as gt_<slug>.jpg.
+      final art = kGameArt[GameRegistry.games[featuredIndex].title];
+      final slug = art == null
+          ? ''
+          : art.split('/').last.split('.').first.toLowerCase();
+      await HomeWidget.saveWidgetData(
+        'playnow_art',
+        slug.isEmpty ? '' : 'gt_$slug',
+      );
 
       final standings = ResultsService.standings(results);
       final avatars = _avatarByName();
@@ -131,8 +144,10 @@ class HomeWidgets {
       for (final p in providers) {
         await HomeWidget.updateWidget(androidName: p);
       }
-    } catch (_) {
-      // Widget sync is best-effort; never break a game flow for it.
+    } catch (e, st) {
+      // Widget sync is best-effort and must never break a game flow, but a
+      // silent failure is what made the widgets look dead with no trail.
+      debugPrint('HomeWidgets.sync failed: $e\n$st');
     }
   }
 }

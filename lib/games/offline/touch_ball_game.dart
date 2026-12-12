@@ -608,7 +608,7 @@ class _TouchBallGameState extends State<TouchBallGame> {
                         onPressed: () =>
                             setState(() => _phase = _BallPhase.pickPlayers),
                         child: Text(
-                          'العبوا تاني ⚽',
+                          'العبوا تاني',
                           style: flatCairo(fontWeight: FontWeight.w800),
                         ),
                       ),

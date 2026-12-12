@@ -219,7 +219,7 @@ class _AiRealOnlineState extends State<AiRealOnline> {
     return BaseGameScaffold(
       isHost: widget.isHost,
       gameName: _game,
-      title: '🤖 حقيقي ولا AI (أونلاين)',
+      title: 'حقيقي ولا AI (أونلاين)',
       backgroundColor: FunkyColors.violet,
       roomCode: widget.roomCode,
       myId: SocketService().socket.id,

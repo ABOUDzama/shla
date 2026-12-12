@@ -1,0 +1,22 @@
+{
+  "name": "duffel",
+  "anchor": "collar",
+  "anchor_xy": [
+    189,
+    189
+  ],
+  "ref": "top",
+  "placed": {
+    "width": 190,
+    "height": 142,
+    "left": 94,
+    "top": 189
+  },
+  "bbox": [
+    94,
+    189,
+    284,
+    331
+  ],
+  "source": "wear_19_duffel-d3c5dc9c.png"
+}

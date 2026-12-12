@@ -1,0 +1,42 @@
+{
+ "theme": "ember",
+ "label": "جمر",
+ "colors": {
+  "body": [
+   156,
+   26,
+   42
+  ],
+  "belly": [
+   255,
+   198,
+   112
+  ],
+  "beak": [
+   186,
+   86,
+   14
+  ],
+  "crest_red": [
+   238,
+   84,
+   28
+  ],
+  "crest_green": [
+   250,
+   164,
+   40
+  ],
+  "crest_pink": [
+   128,
+   20,
+   40
+  ]
+ },
+ "pattern": {
+  "kind": "none"
+ },
+ "files": 59,
+ "seconds": 7.0,
+ "source": "assets/mascot, assets/mascot_rig (masters untouched)"
+}

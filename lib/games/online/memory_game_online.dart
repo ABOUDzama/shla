@@ -184,7 +184,7 @@ class _MemoryGameOnlineState extends State<MemoryGameOnline> {
   @override
   Widget build(BuildContext context) {
     return BaseGameScaffold(
-      title: '🧠 ذاكرة الشلة',
+      title: 'ذاكرة الشلة',
       backgroundColor: FunkyColors.sky,
       roomCode: widget.roomCode,
       playerName: widget.playerName,

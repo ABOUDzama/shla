@@ -521,7 +521,7 @@ class _PictionaryGameOnlineState extends State<PictionaryGameOnline> {
             ],
           ),
           if (_gameStarted) ...[
-            const Padding(
+            Padding(
               padding: EdgeInsets.symmetric(vertical: 15),
               child: Divider(color: FlatColors.border, height: 1),
             ),
@@ -707,7 +707,7 @@ class _PictionaryGameOnlineState extends State<PictionaryGameOnline> {
           const SizedBox(height: 10),
           Row(
             children: [
-              const Icon(Icons.line_weight, color: FlatColors.ink, size: 18),
+              Icon(Icons.line_weight, color: FlatColors.ink, size: 18),
               Expanded(
                 child: Slider(
                   value: _strokeWidth,
@@ -720,7 +720,7 @@ class _PictionaryGameOnlineState extends State<PictionaryGameOnline> {
               ),
               Text(
                 '${_strokeWidth.toInt()}',
-                style: const TextStyle(color: FlatColors.ink, fontSize: 12),
+                style: TextStyle(color: FlatColors.ink, fontSize: 12),
               ),
             ],
           ),
@@ -763,7 +763,7 @@ class _PictionaryGameOnlineState extends State<PictionaryGameOnline> {
                   ),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(35),
-                    borderSide: const BorderSide(color: FlatColors.border),
+                    borderSide: BorderSide(color: FlatColors.border),
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(35),
@@ -879,7 +879,7 @@ class _PictionaryGameOnlineState extends State<PictionaryGameOnline> {
                   ],
                 ),
                 child: Text(
-                  'ابدأ الرسم 🚀',
+                  'ابدأ الرسم',
                   style: flatCairo(
                     fontSize: 18,
                     fontWeight: FontWeight.bold,

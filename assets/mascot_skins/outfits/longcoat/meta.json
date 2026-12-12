@@ -1,0 +1,22 @@
+{
+  "name": "longcoat",
+  "anchor": "collar",
+  "anchor_xy": [
+    189,
+    189
+  ],
+  "ref": "top",
+  "placed": {
+    "width": 179,
+    "height": 156,
+    "left": 100,
+    "top": 189
+  },
+  "bbox": [
+    100,
+    189,
+    279,
+    345
+  ],
+  "source": "wear_01_longcoat-91aff70e.png"
+}

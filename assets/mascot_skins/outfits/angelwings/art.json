@@ -1,0 +1,21 @@
+{
+  "name": "angelwings",
+  "source": "/downloads/art_angelwings.png",
+  "route": "tile_art.py: standalone product shot",
+  "backdrop": [
+    0.1765,
+    0.6471,
+    0.1882
+  ],
+  "canvas": [
+    512,
+    512
+  ],
+  "fill": 0.9,
+  "art_bbox": [
+    29,
+    25,
+    483,
+    486
+  ]
+}

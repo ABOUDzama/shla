@@ -9,6 +9,7 @@ import '../../data/wavelength_data.dart';
 import '../../theme/funky_theme.dart';
 import '../../theme/flat_theme.dart';
 import '../../services/pool_deck.dart';
+import '../../services/raw_data_manager.dart';
 
 /// المؤشر — exact clone of Wavelength, adapted for one phone:
 /// - 2 teams, rotating Psychic. The Psychic secretly sees the hidden
@@ -56,15 +57,29 @@ class _WavelengthGameState extends State<WavelengthGame> {
   final List<int> _psychicIdx = [0, 0];
 
   _WPhase _phase = _WPhase.psychicPass;
+  /// الباك اللي المستخدم اختاره للعبة دي لو موجود، وإلا الأزواج الأصلية.
+  late final List<Map<String, String>> _pairs = () {
+    final pack = RawDataManager.chosenPackItems('wavelength');
+    if (pack == null || pack.isEmpty) return wavelengthPairs;
+    final out = pack
+        .map((e) => <String, String>{
+              'left': (e['left'] ?? e['a'] ?? e['first'] ?? '').toString(),
+              'right': (e['right'] ?? e['b'] ?? e['second'] ?? '').toString(),
+            })
+        .where((e) => e['left']!.isNotEmpty && e['right']!.isNotEmpty)
+        .toList();
+    return out.isEmpty ? wavelengthPairs : out;
+  }();
+
   Map<String, String> _pair = wavelengthPairs[0];
 
   /// Shuffled pair order for this match, so no two rounds share a
   /// spectrum pair before the pool runs out.
   late List<int> _pairOrder = PoolDeck(
     key: 'wavelength.pairs',
-    size: wavelengthPairs.length,
+    size: _pairs.length,
     random: _rng,
-  ).takeOrder(wavelengthPairs.length);
+  ).takeOrder(_pairs.length);
   int _pairIdx = 0;
   double _target = 50;
   double _dial = 50;
@@ -99,9 +114,9 @@ class _WavelengthGameState extends State<WavelengthGame> {
     if (_pairIdx >= _pairOrder.length) {
       _pairOrder = PoolDeck(
         key: 'wavelength.pairs',
-        size: wavelengthPairs.length,
+        size: _pairs.length,
         random: _rng,
-      ).takeOrder(wavelengthPairs.length);
+      ).takeOrder(_pairs.length);
       _pairIdx = 0;
     }
     _pair = wavelengthPairs[_pairOrder[_pairIdx++]];
@@ -205,10 +220,10 @@ class _WavelengthGameState extends State<WavelengthGame> {
   Widget build(BuildContext context) {
     if (_showIntro) {
       return OfflineGameScaffold(
-        title: '📶 المؤشر',
+        title: 'المؤشر',
         backgroundColor: FunkyColors.cyan,
         body: GameIntroWidget(
-          title: '📶 المؤشر',
+          title: 'المؤشر',
           icon: '📶',
           description:
               'فريقين بيقروا أفكار بعض!\n\n✨ الواصي (الوسيط) بيشوف هدف مخفي على مؤشر بين حاجتين متضادتين (حار / ساقع) ويقول تلميح واحد بس.\n🎯 فريقه يتناقش ويحرك المؤشر لأقرب نقطة للهدف.\n↔️ الفريق التاني يخمن الهدف شمال ولا يمين المؤشر — ولو صح ياخد نقطة!\n\n⭐ قلب الهدف = 4 نقاط. أول فريق يوصل 10 يكسب. وممنوع النسب والأرقام في النقاش!',
@@ -313,7 +328,7 @@ class _WavelengthGameState extends State<WavelengthGame> {
   Widget _buildPsychicPass() {
     final teamName = _teamATurn ? 'الأول' : 'التاني';
     return OfflineGameScaffold(
-      title: '📶 المؤشر',
+      title: 'المؤشر',
       backgroundColor: FunkyColors.cyan,
       body: Center(
         child: Padding(
@@ -389,7 +404,7 @@ class _WavelengthGameState extends State<WavelengthGame> {
 
   Widget _buildPsychic() {
     return OfflineGameScaffold(
-      title: '📶 المؤشر',
+      title: 'المؤشر',
       backgroundColor: FunkyColors.cyan,
       body: SafeArea(
         child: SingleChildScrollView(
@@ -438,14 +453,14 @@ class _WavelengthGameState extends State<WavelengthGame> {
                   fillColor: Colors.white,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(20),
-                    borderSide: const BorderSide(
+                    borderSide: BorderSide(
                       color: FlatColors.ink,
                       width: 2,
                     ),
                   ),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(20),
-                    borderSide: const BorderSide(
+                    borderSide: BorderSide(
                       color: FlatColors.ink,
                       width: 2,
                     ),
@@ -522,7 +537,7 @@ class _WavelengthGameState extends State<WavelengthGame> {
   Widget _buildTeam() {
     final teamName = _teamATurn ? 'الأول' : 'التاني';
     return OfflineGameScaffold(
-      title: '📶 المؤشر',
+      title: 'المؤشر',
       backgroundColor: FunkyColors.cyan,
       body: SafeArea(
         child: Padding(
@@ -595,7 +610,7 @@ class _WavelengthGameState extends State<WavelengthGame> {
   Widget _buildLeftRight() {
     final teamName = _teamATurn ? 'التاني' : 'الأول';
     return OfflineGameScaffold(
-      title: '📶 المؤشر',
+      title: 'المؤشر',
       backgroundColor: FunkyColors.cyan,
       body: SafeArea(
         child: Padding(
@@ -693,7 +708,7 @@ class _WavelengthGameState extends State<WavelengthGame> {
       _ => ('💨', 'بره الهدف خالص!'),
     };
     return OfflineGameScaffold(
-      title: '📶 المؤشر',
+      title: 'المؤشر',
       backgroundColor: FunkyColors.cyan,
       body: SafeArea(
         child: SingleChildScrollView(
@@ -771,7 +786,7 @@ class _WavelengthGameState extends State<WavelengthGame> {
     final winners = aWon ? _teamA : _teamB;
     final winName = aWon ? 'الأول' : 'التاني';
     return OfflineGameScaffold(
-      title: '📶 المؤشر',
+      title: 'المؤشر',
       backgroundColor: FunkyColors.cyan,
       body: SafeArea(
         child: Padding(

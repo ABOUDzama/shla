@@ -134,10 +134,10 @@ class _TravelBagGameState extends State<TravelBagGame> {
   Widget build(BuildContext context) {
     if (_showIntro) {
       return OfflineGameScaffold(
-        title: '🧳 شنطة السفر',
+        title: 'شنطة السفر',
         backgroundColor: FunkyColors.orange,
         body: GameIntroWidget(
-          title: '🧳 شنطة السفر',
+          title: 'شنطة السفر',
           icon: '🧳',
           description:
               'لعبة الذاكرة الحلقية!\n\n🗣️ كل واحد في دوره يقول الشنطة كلها بصوت عالي من الذاكرة: "شنت في شنطة السفر..." ويكمّل كل الأغراض بالترتيب، وبعدين يضيف غرض جديد.\n\n❌ نسيت أو لخبطت؟ بتخسر قلب ❤️ (عندك 3).\n⏱️ وعندك 20 ثانية بس!\n\nآخر واحد واقف هو الكسبان.',
@@ -196,7 +196,7 @@ class _TravelBagGameState extends State<TravelBagGame> {
   Widget _buildRecite() {
     final name = _players[_current]['name'] as String;
     return OfflineGameScaffold(
-      title: '🧳 شنطة السفر',
+      title: 'شنطة السفر',
       backgroundColor: FunkyColors.orange,
       body: SafeArea(
         child: Padding(
@@ -317,7 +317,7 @@ class _TravelBagGameState extends State<TravelBagGame> {
                       backgroundColor: FlatColors.bg,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(24),
-                        side: const BorderSide(color: FlatColors.ink, width: 3),
+                        side: BorderSide(color: FlatColors.ink, width: 3),
                       ),
                       title: Text(
                         'الشنطة للتأكد بس! 👀',
@@ -389,7 +389,7 @@ class _TravelBagGameState extends State<TravelBagGame> {
     final name = _players[_current]['name'] as String;
     final sugg = _suggestions.take(3).toList();
     return OfflineGameScaffold(
-      title: '🧳 شنطة السفر',
+      title: 'شنطة السفر',
       backgroundColor: FunkyColors.orange,
       body: SafeArea(
         child: SingleChildScrollView(
@@ -471,14 +471,14 @@ class _TravelBagGameState extends State<TravelBagGame> {
                   fillColor: Colors.white,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(20),
-                    borderSide: const BorderSide(
+                    borderSide: BorderSide(
                       color: FlatColors.ink,
                       width: 2,
                     ),
                   ),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(20),
-                    borderSide: const BorderSide(
+                    borderSide: BorderSide(
                       color: FlatColors.ink,
                       width: 2,
                     ),
@@ -526,7 +526,7 @@ class _TravelBagGameState extends State<TravelBagGame> {
   Widget _buildGameOver() {
     final winner = _alive.isNotEmpty ? _alive.first : null;
     return OfflineGameScaffold(
-      title: '🧳 شنطة السفر',
+      title: 'شنطة السفر',
       backgroundColor: FunkyColors.orange,
       body: Center(
         child: Padding(

@@ -322,7 +322,7 @@ class _WhoAmIGameOnlineState extends State<WhoAmIGameOnline> {
             GameResultOverlay(
               isWin:
                   true, // In this game, a correct guess is a win for the team/subject
-              title: 'توقع صحيح! 🎯',
+              title: 'توقع صحيح!',
               subtitle: '$_winnerName عرف الإجابة بذكاء!',
               onDismiss: () => setState(() => _showOverlay = false),
             ),
@@ -441,7 +441,7 @@ class _WhoAmIGameOnlineState extends State<WhoAmIGameOnline> {
                         borderRadius: BorderRadius.circular(35),
                       ),
                       child: Text(
-                        'ابدأ التحدي 🕵️',
+                        'ابدأ التحدي',
                         style: flatCairo(
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
@@ -568,7 +568,7 @@ class _WhoAmIGameOnlineState extends State<WhoAmIGameOnline> {
                         ),
                       ),
 
-                    const Padding(
+                    Padding(
                       padding: EdgeInsets.symmetric(vertical: 25),
                       child: Divider(color: FlatColors.border, height: 1),
                     ),
@@ -669,7 +669,7 @@ class _WhoAmIGameOnlineState extends State<WhoAmIGameOnline> {
               _buildActionBtn(
                 onPressed: _next,
                 icon: Icons.skip_next_rounded,
-                label: 'الشخصية التالية ➡️',
+                label: 'الشخصية التالية',
                 color: Colors.blueAccent,
                 fullWidth: true,
               ),

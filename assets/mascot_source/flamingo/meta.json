@@ -1,0 +1,22 @@
+{
+ "id": "flamingo",
+ "source": "b15_flamingo-53891b5a.png",
+ "source_size": [
+  1254,
+  1254
+ ],
+ "ink_bbox": [
+  172,
+  14,
+  1086,
+  1222
+ ],
+ "stored": [
+  720,
+  720
+ ],
+ "ink_height": 720,
+ "rig_target_height": 360,
+ "scale_from_source": 0.596,
+ "padded": true
+}

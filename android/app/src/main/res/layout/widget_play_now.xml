@@ -5,6 +5,7 @@
     android:layout_height="match_parent">
 
     <ImageView
+        android:id="@+id/playnow_art"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:src="@drawable/cover_air_hockey"

@@ -300,7 +300,7 @@ class _DominoGameState extends State<DominoGame> {
           children: [
             _scoreRow(),
             const SizedBox(height: 22),
-            const Icon(
+            Icon(
               Icons.swap_horiz_rounded,
               size: 56,
               color: FlatColors.ink,

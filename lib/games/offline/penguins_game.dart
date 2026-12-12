@@ -401,7 +401,7 @@ class _PenguinsGameScreenState extends State<PenguinsGameScreen>
           ],
           const SizedBox(height: 20),
           _bigChoice(
-            'العبوا تاني 🔁',
+            'العبوا تاني',
             () => setState(() => _phase = _PengPhase.pickPlayers),
           ),
         ],

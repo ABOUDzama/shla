@@ -1,16 +1,31 @@
 import 'cup/cup_screen.dart';
 import 'leaderboard_screen.dart';
+import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import '../theme/funky_theme.dart';
+import 'packs_screen.dart';
+import '../data/pack_registry.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../services/avatar_service.dart';
+import '../data/pack_model.dart';
+import '../services/pack_opener.dart';
 import '../services/settings_service.dart';
 import '../services/game_registry.dart';
 import '../models/game_model.dart';
+import '../theme/app_themes.dart';
+import '../data/game_art.dart';
 import '../theme/flat_theme.dart';
+import '../theme/theme_world.dart';
+import '../services/unlock_service.dart';
+import 'store_screen.dart';
 import '../widgets/bottom_nav.dart';
+import '../mascot/mascot_controller.dart';
+import '../mascot/mascot_perches.dart';
+import '../mascot/mascot_hero.dart';
 import 'profile_screen.dart';
 import 'settings_screen.dart';
 import 'shellty_screen.dart';
@@ -28,7 +43,18 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> {
+class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
+  /// حواف أول كروت الشبكة، عشان فرفوش يقف عليها.
+  /// الصور بتتحمّل بعد أول فريم، فقياسات الكروت بتتغيّر. بنعيد القياس
+  /// كل شوية بدل ما نقيس مرة واحدة على تخطيط ناقص.
+  Timer? _perchTimer;
+  final GlobalKey _crewKey = GlobalKey();
+  final GlobalKey _packsKey = GlobalKey();
+  final List<GlobalKey> _perchKeys = List<GlobalKey>.generate(
+    6,
+    (_) => GlobalKey(),
+  );
+
   bool _isNavigating = false;
   int _tab =
       0; // 0 = الألعاب, 1 = شلتي, 2 = ألعاب ١٢٣٤, 3 = الترتيب, 4 = الكأس, 5 = أونلاين
@@ -95,62 +121,76 @@ class _HomeScreenState extends State<HomeScreen> {
   /// (WePlay-inspired richness, original characters and scenes). A tile with
   /// art renders the illustration; the rest keep the emoji tile until their
   /// artwork is generated.
-  static const Map<String, String> _gameArt = {
-    'إكس أو': 'assets/tiles/xo.png',
-    'السيجة': 'assets/tiles/seega.png',
-    'جوبلت': 'assets/tiles/goblet.png',
-    'لعبة الأسئلة': 'assets/tiles/questions.png',
-    'قنبلة الحروف': 'assets/tiles/letter_bomb.png',
-    'تحدي اللمس': 'assets/tiles/touch.png',
-    'تحدي التوازن': 'assets/tiles/balance.png',
-    'تحدي الـ ٥ ثواني': 'assets/tiles/five_seconds.png',
-    'الأسئلة المعكوسة': 'assets/tiles/reverse_quiz.png',
-    'طلع الغريب': 'assets/tiles/odd_one.png',
-    'أول حرف': 'assets/tiles/first_letter.png',
-    'عكس العكاس': 'assets/tiles/opposite.png',
-    'كلمة بكلمة': 'assets/tiles/story.png',
-    'الشيفرة': 'assets/tiles/code.png',
-    'مافيا': 'assets/tiles/mafia.png',
-    'لو خيروك': 'assets/tiles/would_rather.png',
-    'أنا عمري ما': 'assets/tiles/never_have_i.png',
-    'تحدي الترتيب': 'assets/tiles/ranking.png',
-    'أتوبيس كومبليت': 'assets/tiles/bus.png',
-    'مين فينا؟': 'assets/tiles/most_likely.png',
-    'كلمات ممنوعة': 'assets/tiles/taboo.png',
-    'ذاكرة الشلة': 'assets/tiles/memory.png',
-    'مين قالها؟': 'assets/tiles/who_said.png',
-    'أكمل المثل': 'assets/tiles/proverb.jpg',
-    'أندر كافر': 'assets/tiles/undercover.png',
-    'الجاسوس': 'assets/tiles/spy.png',
-    'كلمة السر': 'assets/tiles/password.png',
-    'إيموجي إيه؟': 'assets/tiles/emoji_guess.png',
-    'ارسم وخمّن': 'assets/tiles/draw.png',
-    'تمثيل صامت': 'assets/tiles/charades.png',
-    'حقيقة أو هبد': 'assets/tiles/truth_cap.png',
-    'رسالة حب': 'assets/tiles/love_letter.png',
-    'كوب': 'assets/tiles/coup.png',
-    'صراحة ولا جرأة': 'assets/tiles/truth_dare.png',
-    'مين أنا؟': 'assets/tiles/who_am_i.png',
-    'سلسلة الكلمات': 'assets/tiles/word_chain.png',
-    'كود نيمز': 'assets/tiles/codenames.png',
-    'تليفون الرسم': 'assets/tiles/telestrations.png',
-    'حقيقي ولا خدعة': 'assets/tiles/truth_lie.png',
-    'حقيقي ولا AI': 'assets/tiles/ai_real.png',
-    'مين يعرف مين؟': 'assets/tiles/pair_quiz.png',
-    'الرسام المزيف': 'assets/tiles/fake_artist.png',
-    'ثلاث جولات': 'assets/tiles/three_rounds.png',
-    'الغمّاز': 'assets/tiles/wink_murder.png',
-    'كلمة عالحبل': 'assets/tiles/ghost_word.png',
-    'شنطة السفر': 'assets/tiles/travel_bag.png',
-    'المؤشر': 'assets/tiles/wavelength.png',
-    'كلمة واحدة': 'assets/tiles/just_one.png',
-    'أقنعهم': 'assets/tiles/psych.png',
-    'خمّنها': 'assets/tiles/heads_up.png',
-    'كورة اللمسة': 'assets/covers/touch_ball.png',
-  };
+  static const Map<String, String> _gameArt = kGameArt;
+
+  /// فرفوش's idle nudge: fires when the home screen sits untouched.
+  Timer? _idleTimer;
+  static const Duration _idleAfter = Duration(seconds: 25);
+  static const Duration _absenceAfter = Duration(minutes: 30);
+
+  void _touch() {
+    _idleTimer?.cancel();
+    _idleTimer = Timer(_idleAfter, () {
+      if (mounted) MascotController.instance.onIdleNudge();
+    });
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      SharedPreferences.getInstance().then((p) {
+        final last = p.getInt('farfoush_last_seen') ?? 0;
+        final gap = DateTime.now().millisecondsSinceEpoch - last;
+        if (last > 0 && gap > _absenceAfter.inMilliseconds && mounted) {
+          MascotController.instance.onBackAfterAbsence();
+        }
+        p.setInt('farfoush_last_seen', DateTime.now().millisecondsSinceEpoch);
+      });
+    } else if (state == AppLifecycleState.paused) {
+      SharedPreferences.getInstance().then(
+        (p) => p.setInt('farfoush_last_seen', DateTime.now().millisecondsSinceEpoch),
+      );
+    }
+  }
+
+  @override
+  void dispose() {
+    if (MascotPerches.remeasure == _publishPerches) {
+      MascotPerches.remeasure = null;
+    }
+    _perchTimer?.cancel();
+    _idleTimer?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _touch();
+    // the mascot greets on open, once the first frame is on screen
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      MascotPerches.remeasure = _publishPerches;
+      _publishPerches();
+      _perchTimer?.cancel();
+      _perchTimer = Timer.periodic(
+        const Duration(milliseconds: 1200),
+        (_) => _publishPerches(),
+      );
+      final prefs = SharedPreferences.getInstance();
+      prefs.then((p) {
+        final first = !(p.getBool('farfoush_seen') ?? false);
+        p.setBool('farfoush_seen', true);
+        if (mounted) MascotController.instance.onAppOpen(first: first);
+      });
+    });
+  }
 
   void _handleNavigation(Widget screen) async {
     if (_isNavigating) return;
+    MascotController.instance.onRoundStart();
     setState(() => _isNavigating = true);
     try {
       await Navigator.push(
@@ -170,9 +210,20 @@ class _HomeScreenState extends State<HomeScreen> {
         .where((g) => g.arcade1234 != true)
         .toList();
 
+    // باكات كل لعبة، عشان تبان تحت كارت اللعبة نفسها من غير رحلة لصفحة
+    // الباكات.
+    final packsByGameTitle = <String, List<ContentPack>>{};
+    for (final list in contentPacksByGame().values) {
+      for (final pack in list) {
+        packsByGameTitle.putIfAbsent(pack.gameTitle, () => []).add(pack);
+      }
+    }
+
     return Scaffold(
-      backgroundColor: FlatColors.bg,
-      body: Stack(
+      backgroundColor: Colors.transparent,
+      body: WorldBackground(
+        theme: ThemeService.current.value,
+        child: Stack(
         children: [
           Positioned.fill(
             child: AnimatedSwitcher(
@@ -206,9 +257,17 @@ class _HomeScreenState extends State<HomeScreen> {
                       embedded: true,
                       onOpenCup: () => setState(() => _tab = 4),
                     )
-                  : SafeArea(
+                  : (SafeArea(
                       key: const ValueKey('games_feed'),
-                      child: ListView(
+                      child: NotificationListener<ScrollNotification>(
+                        onNotification: (_) {
+                          _touch();
+                          _publishPerches();
+                          return false;
+                        },
+                        child: Listener(
+                          onPointerDown: (_) => _touch(),
+                          child: ListView(
                         physics: const BouncingScrollPhysics(),
                         padding: EdgeInsets.fromLTRB(
                           20,
@@ -218,10 +277,18 @@ class _HomeScreenState extends State<HomeScreen> {
                         ),
                         children: [
                           _buildHeader(),
-                          const SizedBox(height: 10),
-                          _buildWelcomeFriends(),
+                          const SizedBox(height: 6),
+                          KeyedSubtree(
+                            key: _crewKey,
+                            child: _buildWelcomeFriends(),
+                          ),
                           const SizedBox(height: 10),
                           _buildRandomCta(games),
+                          const SizedBox(height: 14),
+                          KeyedSubtree(
+                            key: _packsKey,
+                            child: _buildPacksEntry(),
+                          ),
                           const SizedBox(height: 18),
                           Align(
                             alignment: Alignment.centerRight,
@@ -237,30 +304,192 @@ class _HomeScreenState extends State<HomeScreen> {
                             physics: const NeverScrollableScrollPhysics(),
                             mainAxisSpacing: 14,
                             crossAxisSpacing: 14,
-                            childAspectRatio: 0.95,
+                            childAspectRatio: 0.78,
                             children: [
                               for (var i = 0; i < games.length; i++)
-                                _FlatGameTile(
-                                  game: games[i],
-                                  emoji: _gameEmoji[games[i].title] ?? '🎮',
-                                  art: _gameArt[games[i].title],
-                                  color:
-                                      FlatColors.tilePastels[i %
-                                          FlatColors.tilePastels.length],
-                                  onTap: () =>
-                                      _handleNavigation(games[i].screen),
+                                Column(
+                                  children: [
+                                    Expanded(
+                                      child: _FlatGameTile(
+                                        key: i < _perchKeys.length
+                                            ? _perchKeys[i]
+                                            : null,
+                                        game: games[i],
+                                        emoji: _gameEmoji[games[i].title] ?? '🎮',
+                                        art: _gameArt[games[i].title],
+                                        color: FlatColors
+                                            .tilePastels[i %
+                                                FlatColors.tilePastels.length],
+                                        onTap: () => _handleNavigation(
+                                            games[i].screen),
+                                      ),
+                                    ),
+                                    const SizedBox(height: 5),
+                                    SizedBox(
+                                      height: 26,
+                                      child: _GamePackLine(
+                                        gameTitle: games[i].title,
+                                        count: (packsByGameTitle[games[i].title] ??
+                                                const [])
+                                            .length,
+                                      ),
+                                    ),
+                                  ],
                                 ),
                             ],
                           ),
                         ],
                       ),
-                    ),
+                        ),
+                      ),
+                    )),
             ),
           ),
           Positioned(left: 0, right: 0, bottom: 0, child: _buildBottomNav()),
         ],
+        ),
       ),
     );
+  }
+
+  /// مدخل صفحة الباكات: كل محتوى التطبيق في مكان واحد.
+  Widget _buildPacksEntry() {
+    final packs = contentPacksByGame();
+    var packCount = 0;
+    for (final list in packs.values) {
+      packCount += list.length;
+    }
+    return GestureDetector(
+      onTap: () => _handleNavigation(const PacksScreen()),
+      child: Container(
+        height: 54,
+        padding: const EdgeInsets.symmetric(horizontal: 14),
+        decoration: ShlaSurfaces.card(radius: 18),
+        child: Row(
+          children: [
+            Container(
+              width: 32,
+              height: 32,
+              decoration: BoxDecoration(
+                color: FlatColors.tilePastels[0].withValues(alpha: 0.28),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Center(
+                child: Icon(
+                  Icons.inventory_2_rounded,
+                  size: 17,
+                  color: FlatColors.ink,
+                ),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Text(
+              'الباكات',
+              style: flatCairo(
+                fontSize: 15,
+                fontWeight: FontWeight.w900,
+                color: FlatColors.ink,
+              ),
+            ),
+            const SizedBox(width: 8),
+            Text(
+              '${_GamePackLine._ar(packCount)} باك',
+              style: flatCairo(
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+                color: FlatColors.ink.withValues(alpha: 0.55),
+              ),
+            ),
+            const Spacer(),
+            Icon(
+              Icons.chevron_left_rounded,
+              size: 18,
+              color: FlatColors.ink.withValues(alpha: 0.45),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildStoreEntry() {
+    return ValueListenableBuilder<bool>(
+      valueListenable: UnlockService.unlocked,
+      builder: (context, unlocked, _) {
+        return GestureDetector(
+          onTap: () => _handleNavigation(const StoreScreen()),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            decoration: ShlaSurfaces.card(radius: 22),
+            child: Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(9),
+                  decoration: BoxDecoration(
+                    color: FlatColors.tilePastels[4].withValues(alpha: 0.28),
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: Icon(
+                    unlocked
+                        ? Icons.check_circle_rounded
+                        : Icons.lock_open_rounded,
+                    size: 20,
+                    color: FlatColors.ink,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('المتجر', style: FlatDecor.title(size: 17)),
+                      const SizedBox(height: 2),
+                      Text(
+                        unlocked
+                            ? 'النسخة الكاملة مفتوحة على الجهاز ده'
+                            : 'النسخة الكاملة: باكات إضافية وشكليات، فتحة واحدة',
+                        style: flatCairo(
+                          fontSize: 12,
+                          color: FlatColors.ink.withValues(alpha: 0.65),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Icon(Icons.arrow_forward_ios,
+                    size: 15, color: FlatColors.ink),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  /// بيقول للطبقة العايمة فين حواف الكروت، بعد ما الشاشة تتقيس.
+  void _publishPerches() {
+    if (_tab != 0) {
+      if (MascotPerches.points.value.isNotEmpty) {
+        MascotPerches.points.value = const <Offset>[];
+      }
+      return;
+    }
+    final pts = <Offset>[];
+    for (final k in _perchKeys) {
+      final box = k.currentContext?.findRenderObject() as RenderBox?;
+      if (box == null || !box.hasSize) continue;
+      final top = box.localToGlobal(Offset(box.size.width / 2, 0));
+      pts.add(top);
+    }
+    if (pts.isNotEmpty) MascotPerches.points.value = pts;
+    final avoid = <Rect>[];
+    for (final k in [_crewKey, _packsKey]) {
+      final box = k.currentContext?.findRenderObject() as RenderBox?;
+      if (box == null || !box.hasSize) continue;
+      final tl = box.localToGlobal(Offset.zero);
+      avoid.add(tl & box.size);
+    }
+    if (avoid.isNotEmpty) MascotPerches.avoid.value = avoid;
   }
 
   Widget _buildHeader() {
@@ -275,7 +504,7 @@ class _HomeScreenState extends State<HomeScreen> {
               SettingsService.userAvatar,
             ),
             child: SettingsService.userAvatar == null
-                ? const Icon(Icons.person, size: 20, color: FlatColors.ink)
+                ? Icon(Icons.person, size: 20, color: FlatColors.ink)
                 : null,
           ),
         ),
@@ -292,9 +521,37 @@ class _HomeScreenState extends State<HomeScreen> {
             ],
           ),
         ),
+        Stack(
+          clipBehavior: Clip.none,
+          children: [
+            _FlatRoundButton(
+              onTap: () => _handleNavigation(const StoreScreen()),
+              child: Icon(
+                Icons.storefront_rounded,
+                color: FlatColors.ink,
+                size: 20,
+              ),
+            ),
+            if (!UnlockService.unlocked.value)
+              Positioned(
+                right: 6,
+                top: 6,
+                child: Container(
+                  width: 10,
+                  height: 10,
+                  decoration: BoxDecoration(
+                    color: FlatColors.playerRed,
+                    shape: BoxShape.circle,
+                    border: Border.all(color: FlatColors.bg, width: 1.6),
+                  ),
+                ),
+              ),
+          ],
+        ),
+        const SizedBox(width: 8),
         _FlatRoundButton(
           onTap: () => _handleNavigation(const SettingsScreen()),
-          child: const Icon(
+          child: Icon(
             Icons.settings_rounded,
             color: FlatColors.ink,
             size: 20,
@@ -396,6 +653,84 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 }
 
+/// سطر الباكات تحت كارت اللعبة: ارتفاعه ثابت لكل الألعاب، سطر واحد
+/// مبيقفش سطرين، وبيودّي لباكات اللعبة دي في صفحة الباكات.
+class _GamePackLine extends StatelessWidget {
+  final String gameTitle;
+  final int count;
+
+  const _GamePackLine({required this.gameTitle, required this.count});
+
+  static String _ar(int n) => n.toString().split('').map((c) {
+        final d = int.tryParse(c);
+        return d == null ? c : '٠١٢٣٤٥٦٧٨٩'[d];
+      }).join();
+
+  @override
+  Widget build(BuildContext context) {
+    if (count == 0) {
+      return const SizedBox.shrink();
+    }
+    return GestureDetector(
+      onTap: () => Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => PacksScreen(initialGameTitle: gameTitle),
+        ),
+      ),
+      child: Container(
+        width: double.infinity,
+        alignment: Alignment.center,
+        padding: const EdgeInsets.symmetric(horizontal: 6),
+        decoration: BoxDecoration(
+          color: FlatColors.tileWhite,
+          borderRadius: BorderRadius.circular(9),
+          border: Border.all(
+            color: FlatColors.ink.withValues(alpha: 0.18),
+            width: 1.4,
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.08),
+              offset: const Offset(0, 2),
+              blurRadius: 0,
+            ),
+          ],
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              Icons.grid_view_rounded,
+              size: 10,
+              color: FlatColors.ink.withValues(alpha: 0.55),
+            ),
+            const SizedBox(width: 3),
+            Flexible(
+              child: Text(
+                count == 1 ? 'باك واحد' : '${_ar(count)} باكات',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: flatCairo(
+                  fontSize: 10,
+                  fontWeight: FontWeight.w900,
+                  color: FlatColors.ink.withValues(alpha: 0.85),
+                ),
+              ),
+            ),
+            const SizedBox(width: 1),
+            Icon(
+              Icons.chevron_left_rounded,
+              size: 13,
+              color: FlatColors.ink.withValues(alpha: 0.5),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 /// Flat white circular chrome button (plain border, no glow).
 class _FlatRoundButton extends StatelessWidget {
   final Widget child;
@@ -412,7 +747,7 @@ class _FlatRoundButton extends StatelessWidget {
         height: 44,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          color: Colors.white,
+          color: FlatColors.tileWhite,
           border: Border.all(color: FlatColors.border, width: 2),
         ),
         child: Center(child: child),
@@ -431,6 +766,7 @@ class _FlatGameTile extends StatelessWidget {
   final VoidCallback onTap;
 
   const _FlatGameTile({
+    super.key,
     required this.game,
     required this.emoji,
     required this.art,
@@ -452,7 +788,7 @@ class _FlatGameTile extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: FlatColors.tileWhite,
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Row(

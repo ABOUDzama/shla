@@ -22,7 +22,19 @@ class AvatarService {
 
   /// Avatars offered in the picker: the first three legacy ones stay in
   /// [builtInAvatars] so saved `asset:` ids keep resolving, but are hidden.
-  static List<String> get pickerAvatars => builtInAvatars.sublist(3);
+  /// The four other birds the artist delivered on the same sheet as فرفوش.
+  /// They have no rig, so they cannot be worn forms yet; as portraits they work
+  /// today, which is why they are avatars and not characters.
+  static const List<String> shlaBirdAvatars = [
+    'assets/avatars/avatar_shla_blue.png',
+    'assets/avatars/avatar_shla_pigeon.png',
+    'assets/avatars/avatar_shla_crane.png',
+    'assets/avatars/avatar_shla_hen.png',
+    'assets/avatars/avatar_shla_plume.png',
+  ];
+
+  static List<String> get pickerAvatars =>
+      [...shlaBirdAvatars, ...builtInAvatars.sublist(3)];
 
   static const String assetPrefix = 'asset:';
 

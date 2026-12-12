@@ -1,0 +1,21 @@
+{
+  "name": "duckring",
+  "source": "/downloads/art_duckring.png",
+  "route": "tile_art.py: standalone product shot",
+  "backdrop": [
+    0.1882,
+    0.5922,
+    0.2627
+  ],
+  "canvas": [
+    512,
+    512
+  ],
+  "fill": 0.9,
+  "art_bbox": [
+    25,
+    59,
+    486,
+    452
+  ]
+}

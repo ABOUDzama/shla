@@ -37,7 +37,7 @@ subprojects {
     // vibration@2.0.0 (android-33) pulls androidx deps compiled for 34+; each
     // pin reveals another. The check is advisory for API-level mismatches, so
     // disable it for library modules and rely on the pins above + runtime tests.
-    tasks.matching { it.name == "checkReleaseAarMetadata" || it.name == "checkDebugAarMetadata" || it.name.startsWith("lintVital") }.configureEach {
+    tasks.matching { it.name == "checkReleaseAarMetadata" || it.name == "checkDebugAarMetadata" || it.name.startsWith("lintVital") || (project.name != "app" && (it.name == "bundleReleaseLocalLintAar" || it.name == "bundleReleaseAar" || it.name == "bundleDebugAar" || it.name == "bundleDebugLocalLintAar")) }.configureEach {
         enabled = false
     }
 }

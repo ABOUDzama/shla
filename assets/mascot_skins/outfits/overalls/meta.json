@@ -1,0 +1,22 @@
+{
+  "name": "overalls",
+  "anchor": "collar",
+  "anchor_xy": [
+    189,
+    189
+  ],
+  "ref": "top",
+  "placed": {
+    "width": 160,
+    "height": 145,
+    "left": 109,
+    "top": 189
+  },
+  "bbox": [
+    109,
+    189,
+    269,
+    334
+  ],
+  "source": "wear_14_overalls-dac88caf.png"
+}

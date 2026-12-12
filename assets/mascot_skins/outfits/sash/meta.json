@@ -1,0 +1,31 @@
+{
+  "name": "sash",
+  "route": "anchored: tool/anchor_place.py + tool/outfit_anchors.json",
+  "anchor": "throat",
+  "anchor_xy": [
+    190,
+    151
+  ],
+  "ref": "top",
+  "dx": 4.5,
+  "dy": 0,
+  "width": 125,
+  "height": null,
+  "placed": {
+    "width": 156,
+    "height": 154,
+    "left": 116,
+    "top": 151
+  },
+  "bbox": [
+    116,
+    151,
+    272,
+    305
+  ],
+  "behind": false,
+  "frame_canvas": [
+    384,
+    384
+  ]
+}

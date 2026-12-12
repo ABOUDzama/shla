@@ -8,6 +8,7 @@
         android:id="@+id/streak_bg"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:src="@drawable/widget_morning"
         android:scaleType="centerCrop"
         android:contentDescription="@null" />
 
@@ -35,6 +36,7 @@
             android:textColor="#FFFFFF"
             android:textSize="14sp"
             android:textStyle="bold"
+            android:text="شِلَّة"
             android:maxLines="2" />
 
         <TextView
@@ -49,7 +51,8 @@
             android:paddingBottom="3dp"
             android:textColor="#FFFFFF"
             android:textSize="11sp"
-            android:textStyle="bold" />
+            android:textStyle="bold"
+            android:text="ابدأ جولتك الأولى" />
 
         <ProgressBar
             android:id="@+id/streak_progress"

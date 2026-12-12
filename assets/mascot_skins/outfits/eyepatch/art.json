@@ -1,0 +1,21 @@
+{
+  "name": "eyepatch",
+  "source": "/downloads/art_eyepatch.png",
+  "route": "tile_art.py: standalone product shot",
+  "backdrop": [
+    0.0078,
+    0.9098,
+    0.502
+  ],
+  "canvas": [
+    512,
+    512
+  ],
+  "fill": 0.9,
+  "art_bbox": [
+    25,
+    134,
+    486,
+    378
+  ]
+}

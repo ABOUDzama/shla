@@ -49,6 +49,11 @@ android {
     }
 }
 
+dependencies {
+    // JVM unit tests for the widget data -> view mapping (no device needed).
+    testImplementation("junit:junit:4.13.2")
+}
+
 kotlin {
     compilerOptions {
         jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17

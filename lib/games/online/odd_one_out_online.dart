@@ -287,7 +287,7 @@ class _OddOneOutOnlineState extends State<OddOneOutOnline> {
                 borderRadius: BorderRadius.circular(35),
               ),
               child: Text(
-                'ابدأ اللعبة 🚀',
+                'ابدأ اللعبة',
                 style: flatCairo(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,

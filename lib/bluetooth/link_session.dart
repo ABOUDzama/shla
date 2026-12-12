@@ -180,6 +180,32 @@ class LinkSession extends ChangeNotifier {
     _set(LinkState.ready);
   }
 
+  /// Stops advertising and discovery while the app is not in front of the
+  /// player. Scanning is foreground-only: nothing here runs in the background.
+  LinkState? _pausedState;
+
+  Future<void> pauseScanning() async {
+    if (_disposed) return;
+    if (_state == LinkState.hosting || _state == LinkState.discovering) {
+      _pausedState = _state;
+      await transport.stopDiscovery();
+      await transport.stopHosting();
+      _set(LinkState.idle);
+    }
+  }
+
+  /// Picks scanning back up when the player returns, and only if it was on.
+  Future<void> resumeScanning() async {
+    final was = _pausedState;
+    _pausedState = null;
+    if (_disposed || was == null) return;
+    if (was == LinkState.hosting) {
+      await host();
+    } else if (was == LinkState.discovering) {
+      await search();
+    }
+  }
+
   Future<void> leave() async {
     final id = peerEndpoint;
     if (id != null) {

@@ -430,12 +430,12 @@ class _BalanceGameOnlineState extends State<BalanceGameOnline>
         children: [
           Row(
             children: [
-              const Icon(
+              Icon(
                 Icons.rocket_launch,
                 color: Colors.purpleAccent,
                 size: 18,
               ),
-              const SizedBox(width: 8),
+              SizedBox(width: 8),
               Text(
                 'المنافسة الفضائية',
                 style: flatCairo(
@@ -445,7 +445,7 @@ class _BalanceGameOnlineState extends State<BalanceGameOnline>
               ),
             ],
           ),
-          const Divider(color: FlatColors.border),
+          Divider(color: FlatColors.border),
           Wrap(
             spacing: 10,
             children: _playerStates.entries.map((e) {

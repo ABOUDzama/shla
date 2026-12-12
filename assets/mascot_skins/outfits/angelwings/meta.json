@@ -1,0 +1,31 @@
+{
+  "name": "angelwings",
+  "route": "anchored: tool/anchor_place.py + tool/outfit_anchors.json",
+  "anchor": "throat",
+  "anchor_xy": [
+    190,
+    151
+  ],
+  "ref": "top",
+  "dx": 0,
+  "dy": -60,
+  "width": 280,
+  "height": null,
+  "placed": {
+    "width": 280,
+    "height": 228,
+    "left": 50,
+    "top": 91
+  },
+  "bbox": [
+    50,
+    91,
+    330,
+    319
+  ],
+  "behind": true,
+  "frame_canvas": [
+    384,
+    384
+  ]
+}

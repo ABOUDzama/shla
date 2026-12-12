@@ -1,0 +1,22 @@
+{
+ "id": "hedgehog",
+ "source": "new_05_hedgehog-563d40ec.png",
+ "source_size": [
+  1254,
+  1254
+ ],
+ "ink_bbox": [
+  134,
+  36,
+  1120,
+  1204
+ ],
+ "stored": [
+  720,
+  720
+ ],
+ "ink_height": 720,
+ "rig_target_height": 360,
+ "scale_from_source": 0.6164,
+ "padded": true
+}

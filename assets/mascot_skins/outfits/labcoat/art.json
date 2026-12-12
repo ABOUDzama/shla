@@ -1,0 +1,21 @@
+{
+  "name": "labcoat",
+  "source": "/downloads/art_labcoat.png",
+  "route": "tile_art.py: standalone product shot",
+  "backdrop": [
+    0.1922,
+    0.6392,
+    0.2235
+  ],
+  "canvas": [
+    512,
+    512
+  ],
+  "fill": 0.9,
+  "art_bbox": [
+    25,
+    37,
+    486,
+    475
+  ]
+}

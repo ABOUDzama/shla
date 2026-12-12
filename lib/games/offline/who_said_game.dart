@@ -99,6 +99,86 @@ class WhoSaidGame extends StatefulWidget {
       question: 'تفضل قعدة شلة فين؟',
       options: ['قهوة', 'بيت حد فينا', 'خروجة مفاجئة'],
     ),
+    (
+      question: 'إيه أكتر حاجة بتخليك تضحك؟',
+      options: ['نكتة', 'موقف محرج', 'حد بيعمل حركة'],
+    ),
+    (
+      question: 'لو صحيت لقيت نفسك مشهور، هتعمل إيه؟',
+      options: ['أستغل الفرصة', 'أختفي', 'أعمل فيديو'],
+    ),
+    (
+      question: 'إيه أول حاجة بتعملها لما تدخل البيت؟',
+      options: ['أفصل الجزمة', 'أفتح التلاجة', 'أرمي نفسي على السرير'],
+    ),
+    (
+      question: 'إيه الحاجة اللي بتنسى تعملها على طول؟',
+      options: ['مكالمة', 'مذاكرة', 'رد على رسالة'],
+    ),
+    (
+      question: 'لو معاك عربية دلوقتي هتروح فين؟',
+      options: ['البحر', 'القهوة', 'ألف في البلد'],
+    ),
+    (
+      question: 'إيه أكتر حاجة بتخاف منها؟',
+      options: ['الظلام', 'المرتفعات', 'الزحمة'],
+    ),
+    (
+      question: 'إيه اللي بيخليك تزعل؟',
+      options: ['كلمة وحشة', 'إنك تتظلم', 'حد مبيسمعكش'],
+    ),
+    (
+      question: 'لو هتتعلم حاجة جديدة، هتكون إيه؟',
+      options: ['لغة', 'موسيقى', 'رياضة'],
+    ),
+    (
+      question: 'إيه أحسن حاجة في الشتاء؟',
+      options: ['النوم', 'المشروب السخن', 'البطانية'],
+    ),
+    (
+      question: 'إيه أسوأ حاجة في الصيف؟',
+      options: ['الحر', 'العرق', 'الفاتورة'],
+    ),
+    (
+      question: 'لو خيروك تسكن فين؟',
+      options: ['مدينة كبيرة', 'قرية', 'على البحر'],
+    ),
+    (
+      question: 'إيه اللي بتعمله لما تكون مضايق؟',
+      options: ['أنام', 'آكل', 'أتكلم مع حد'],
+    ),
+    (
+      question: 'إيه أكتر حاجة بتشتريها من غير ما تفكر؟',
+      options: ['أكل', 'قهوة', 'هدوم'],
+    ),
+    (
+      question: 'مين أكتر حد بتسأله لما تحتار؟',
+      options: ['أمي', 'صاحبي', 'جوجل'],
+    ),
+    (
+      question: 'إيه الحاجة اللي مش هتسيبها أبدًا؟',
+      options: ['الموبايل', 'الفلوس', 'السماعات'],
+    ),
+    (
+      question: 'لو عندك يوم فاضي، هتعمله إيه؟',
+      options: ['أنام', 'أخرج', 'أخلص شغل'],
+    ),
+    (
+      question: 'إيه أكتر عادة وحشة عندك؟',
+      options: ['التأخير', 'النسيان', 'السهر'],
+    ),
+    (
+      question: 'إيه أحلى حاجة حصلتلك الشهر ده؟',
+      options: ['مقابلة حد', 'فلوس', 'رحلة'],
+    ),
+    (
+      question: 'لو هتسافر بكرة، أول حاجة تحطها في الشنطة؟',
+      options: ['الموبايل', 'الهدوم', 'الشاحن'],
+    ),
+    (
+      question: 'إيه الحاجة اللي بتخليك تحس إنك كبير؟',
+      options: ['شغل', 'مسؤولية', 'فلوس في جيبك'],
+    ),
   ];
 
   @override
@@ -166,11 +246,11 @@ class _WhoSaidGameState extends State<WhoSaidGame> {
   Widget build(BuildContext context) {
     if (_showIntro) {
       return OfflineGameScaffold(
-        title: '🗣️ مين قالها؟',
+        title: 'مين قالها؟',
         backgroundColor: FunkyColors.mint,
         showAi: false,
         body: GameIntroWidget(
-          title: '🗣️ مين قالها؟',
+          title: 'مين قالها؟',
           icon: '🗣️',
           description:
               'واحد يجاوب سؤال في سرية من 3 اختيارات.. والشلة تشوف السؤال والإجابة وتخمن مين اللي جاوبها!',
@@ -193,7 +273,7 @@ class _WhoSaidGameState extends State<WhoSaidGame> {
       final top = sorted.first['score'] as int;
       final winners = sorted.where((p) => p['score'] == top).toList();
       return OfflineGameScaffold(
-        title: '🗣️ مين قالها؟',
+        title: 'مين قالها؟',
         backgroundColor: FunkyColors.mint,
         showAi: false,
         body: Center(
@@ -250,7 +330,7 @@ class _WhoSaidGameState extends State<WhoSaidGame> {
     // Secret answering phase: pass the phone to the answerer.
     if (_chosenAnswer == null) {
       return OfflineGameScaffold(
-        title: '🗣️ مين قالها؟',
+        title: 'مين قالها؟',
         backgroundColor: FunkyColors.mint,
         showAi: false,
         body: Padding(
@@ -361,7 +441,7 @@ class _WhoSaidGameState extends State<WhoSaidGame> {
 
     // Group vote phase.
     return OfflineGameScaffold(
-      title: '🗣️ مين قالها؟',
+      title: 'مين قالها؟',
       backgroundColor: FunkyColors.mint,
       showAi: false,
       body: Padding(

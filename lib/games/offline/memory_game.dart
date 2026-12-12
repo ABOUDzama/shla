@@ -136,10 +136,10 @@ class _MemoryGameState extends State<MemoryGame> {
   Widget build(BuildContext context) {
     if (_showIntro) {
       return OfflineGameScaffold(
-        title: '🧠 ذاكرة الشلة',
+        title: 'ذاكرة الشلة',
         backgroundColor: FunkyColors.sky,
         body: GameIntroWidget(
-          title: '🧠 ذاكرة الشلة',
+          title: 'ذاكرة الشلة',
           icon: '🃏',
           description:
               'افتح كارتين... لو شبه بعض يبقوا ليك وتلعب تاني! اللي يجمع أزواج أكتر يكسب. والبورد بتكبر كل ما الشلة تكبر! ذاكرتك قد التحدي؟',
@@ -164,7 +164,7 @@ class _MemoryGameState extends State<MemoryGame> {
       final topScore = sorted.first['score'] as int;
       final winners = sorted.where((p) => p['score'] == topScore).toList();
       return OfflineGameScaffold(
-        title: '🧠 ذاكرة الشلة',
+        title: 'ذاكرة الشلة',
         backgroundColor: FunkyColors.sky,
         body: Center(
           child: Padding(
@@ -199,7 +199,7 @@ class _MemoryGameState extends State<MemoryGame> {
                 ),
                 const SizedBox(height: 24),
                 FunkyButton(
-                  label: 'العب تاني 🔄',
+                  label: 'العب تاني',
                   accent: FunkyColors.sky,
                   onPressed: () => setState(() {
                     _started = false;
@@ -217,7 +217,7 @@ class _MemoryGameState extends State<MemoryGame> {
         FunkyColors.accents[_turn % FunkyColors.accents.length];
 
     return OfflineGameScaffold(
-      title: '🧠 ذاكرة الشلة',
+      title: 'ذاكرة الشلة',
       backgroundColor: FunkyColors.sky,
       body: SafeArea(
         child: Padding(

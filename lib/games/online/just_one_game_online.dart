@@ -626,7 +626,7 @@ class JustOneGameOnlineState extends State<JustOneGameOnline> {
     return BaseGameScaffold(
       isHost: widget.isHost,
       gameName: 'just_one',
-      title: '1️⃣ كلمة واحدة (أونلاين)',
+      title: '1⃣ كلمة واحدة (أونلاين)',
       backgroundColor: FunkyColors.amber,
       roomCode: widget.roomCode,
       myId: SocketService().socket.id,
@@ -829,11 +829,11 @@ class JustOneGameOnlineState extends State<JustOneGameOnline> {
                 fillColor: Colors.white,
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(18),
-                  borderSide: const BorderSide(color: FlatColors.ink, width: 2),
+                  borderSide: BorderSide(color: FlatColors.ink, width: 2),
                 ),
                 enabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(18),
-                  borderSide: const BorderSide(color: FlatColors.ink, width: 2),
+                  borderSide: BorderSide(color: FlatColors.ink, width: 2),
                 ),
               ),
               onSubmitted: (_) => _sendClue(),
@@ -968,7 +968,7 @@ class JustOneGameOnlineState extends State<JustOneGameOnline> {
         ),
         const SizedBox(height: 8),
         if (_host)
-          _btn('يلا يخمّن 👀', _toGuess, key: const ValueKey('jo_to_guess'))
+          _btn('يلا يخمّن', _toGuess, key: const ValueKey('jo_to_guess'))
         else
           Text('استنى الهوست ⏳', textAlign: TextAlign.center, style: _t(14)),
       ],
@@ -1052,11 +1052,11 @@ class JustOneGameOnlineState extends State<JustOneGameOnline> {
                 fillColor: Colors.white,
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(18),
-                  borderSide: const BorderSide(color: FlatColors.ink, width: 2),
+                  borderSide: BorderSide(color: FlatColors.ink, width: 2),
                 ),
                 enabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(18),
-                  borderSide: const BorderSide(color: FlatColors.ink, width: 2),
+                  borderSide: BorderSide(color: FlatColors.ink, width: 2),
                 ),
               ),
               onSubmitted: (_) => _sendGuess(skip: false),

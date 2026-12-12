@@ -1,0 +1,352 @@
+// Screenshot harness: renders one real screen at a time so the paid layer can
+// be captured as it actually looks. Not part of the shipped app (its own
+// entrypoint, never imported by main.dart).
+//
+//   flutter build web -t lib/shot_harness.dart
+//   open /shot.html?s=store
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+
+import 'data/user_packs.dart';
+import 'mascot/dressed_mascot.dart';
+import 'mascot/farfoush_rig.dart';
+import 'mascot/mascot_skin.dart';
+import 'mascot/outfit_registry.dart';
+import 'services/outfit_service.dart';
+import 'screens/home_screen.dart';
+import 'screens/packs_screen.dart';
+import 'widgets/base_game_scaffold.dart';
+import 'games/offline/xo_game.dart';
+import 'games/offline/seega_game.dart';
+import 'screens/profile_screen.dart';
+import 'screens/settings_screen.dart';
+import 'screens/store_screen.dart';
+import 'widgets/victory_friends.dart';
+import 'screens/arcade_section_screen.dart';
+import 'services/pool_deck.dart';
+import 'services/settings_service.dart';
+import 'services/unlock_service.dart';
+import 'theme/app_themes.dart';
+import 'theme/flat_theme.dart';
+
+
+Widget _playDemo({required bool result}) => BaseGameScaffold(
+  title: 'لعبة الأسئلة',
+  backgroundColor: FlatColors.accent,
+  light: true,
+  showResultOverlay: result,
+  isWin: true,
+  resultTitle: 'مبروك!',
+  resultSubtitle: '٣ صح من ٥',
+  onDismissResult: () {},
+  body: Column(
+    children: [
+      Padding(
+        padding: const EdgeInsets.fromLTRB(18, 12, 18, 0),
+        child: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              decoration: FlatDecor.card(radius: 14),
+              child: Row(children: [
+                Icon(Icons.timer_outlined, size: 16, color: FlatColors.ink.withValues(alpha: 0.7)),
+                const SizedBox(width: 6),
+                Text('٠:١٤', style: flatCairo(fontSize: 14, fontWeight: FontWeight.w900)),
+              ]),
+            ),
+            const Spacer(),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              decoration: FlatDecor.card(radius: 14),
+              child: Row(children: [
+                Icon(Icons.stars_rounded, size: 16, color: FlatColors.accent),
+                const SizedBox(width: 6),
+                Text('٣ صح', style: flatCairo(fontSize: 14, fontWeight: FontWeight.w900)),
+              ]),
+            ),
+          ],
+        ),
+      ),
+      Expanded(
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 18),
+            child: Container(
+              width: double.infinity,
+              padding: const EdgeInsets.fromLTRB(18, 18, 18, 20),
+              decoration: FlatDecor.card(radius: 24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text('السؤال ٣ من ٥',
+                      style: flatCairo(fontSize: 12, fontWeight: FontWeight.w900, color: FlatColors.ink.withValues(alpha: 0.55))),
+                  const SizedBox(height: 10),
+                  Text('إيه أطول نهر في العالم؟', textAlign: TextAlign.center, style: FlatDecor.title(size: 22)),
+                  const SizedBox(height: 16),
+                  for (var i = 0; i < 4; i++)
+                    Container(
+                      margin: const EdgeInsets.only(bottom: 10),
+                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 15),
+                      decoration: BoxDecoration(
+                        color: FlatColors.tilePastels[i % FlatColors.tilePastels.length],
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      child: Row(
+                        children: [
+                          Text(['النيل', 'الأمازون', 'المسيسيبي', 'اليانغتسي'][i],
+                              style: flatCairo(fontSize: 16, fontWeight: FontWeight.w900, color: FlatColors.onTile)),
+                          const Spacer(),
+                          Icon(Icons.circle_outlined, size: 18, color: FlatColors.onTile.withValues(alpha: 0.7)),
+                        ],
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+      Padding(
+        padding: const EdgeInsets.fromLTRB(18, 0, 18, 18),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          decoration: FlatDecor.card(radius: 18),
+          child: Row(
+            children: [
+              Text('الأسئلة', style: flatCairo(fontSize: 12, fontWeight: FontWeight.w900, color: FlatColors.ink.withValues(alpha: 0.6))),
+              const SizedBox(width: 10),
+              for (var i = 0; i < 5; i++)
+                Container(
+                  width: 26,
+                  height: 8,
+                  margin: const EdgeInsets.only(left: 5),
+                  decoration: BoxDecoration(
+                    color: i < 2
+                        ? FlatColors.mintDark
+                        : i == 2
+                        ? FlatColors.accent
+                        : FlatColors.ink.withValues(alpha: 0.14),
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                ),
+              const Spacer(),
+              Text('٢ لاعبين', style: flatCairo(fontSize: 12, color: FlatColors.ink.withValues(alpha: 0.6))),
+            ],
+          ),
+        ),
+      ),
+    ],
+  ),
+);
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  GoogleFonts.config.allowRuntimeFetching = false;
+  await SettingsService.init();
+  await UnlockService.init();
+  // Harness only: ?unlocked=1 forces the paid layer on so a capture can show
+  // the unlocked store header (the party expression), without touching prefs.
+  if (Uri.base.queryParameters['unlocked'] == '1') {
+    await UnlockService.setUnlocked(true);
+  }
+  await ThemeService.init();
+  // Harness only: ?skin=<id> beats the stored pref, so a capture never
+  // depends on localStorage surviving between runs.
+  final skinParam = Uri.base.queryParameters['skin'] ?? '';
+  FarfoushRig.skin = MascotSkin.available.contains(skinParam)
+      ? skinParam
+      : await MascotSkin.load();
+  await UserPacks.load();
+  await PoolDeck.init();
+  // Harness only: ?outfit=<id> wears it, so the capture can show the section
+  // with something on rather than an empty wardrobe.
+  final outfitParam = Uri.base.queryParameters['outfit'] ?? '';
+  if (outfitParam.isNotEmpty) {
+    // أكتر من واحدة مفصولة بفاصلة، عشان الشوت يوريّ القبعة والنضارة مع بعض.
+    final next = <OutfitSlot, String>{};
+    for (final id in outfitParam.split(',')) {
+      final o = outfitById(id.trim());
+      if (o != null) next[o.slot] = o.id;
+    }
+    OutfitService.worn.value = next;
+    // نفس اللي بيحصل لما اللاعب يختار الجسم: اللي مالوش لبسة عليه بيتشال.
+    await OutfitService.dropUnsupported(FarfoushRig.skin);
+  }
+
+  // Harness only: ?theme=<id> forces a theme so a capture can show a section in
+  // both, and ?scroll=<px> opens the store already scrolled to a section.
+  final themeParam = Uri.base.queryParameters['theme'] ?? '';
+  if (themeParam.isNotEmpty) {
+    await ThemeService.setTheme(themeParam, unlocked: true);
+  }
+  final scrollParam =
+      double.tryParse(Uri.base.queryParameters['scroll'] ?? '') ?? 0.0;
+
+  final which = Uri.base.queryParameters['s'] ?? 'store';
+  final game = Uri.base.queryParameters['game'];
+  runApp(
+    MaterialApp(
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData(
+        useMaterial3: true,
+        scaffoldBackgroundColor: FlatColors.bg,
+        textTheme: GoogleFonts.cairoTextTheme(ThemeData.light().textTheme),
+      ),
+      home: switch (which) {
+        'home' => const HomeScreen(),
+        'packs' => PacksScreen(initialGameTitle: game),
+        'xo' => const TicTacToeGame(
+          debugSkipIntro: true,
+          debugOpening: [4, 0, 8, 2],
+        ),
+        'seega' => const SeegaGame(),
+        'play' => _playDemo(result: false),
+        'result' => _playDemo(result: true),
+        'profile' => const ProfileScreen(),
+        'settings' => const SettingsScreen(),
+        'store_before' =>
+          StoreScreen(initialAfter: false, debugScroll: scrollParam),
+        'arcade' => const ArcadeSectionScreen(),
+        'sibling-preview' => _SiblingPreview(
+            bird: Uri.base.queryParameters['bird'] == 'hen' ? 'hen' : 'plume',
+            pose: switch (Uri.base.queryParameters['pose']) {
+              'drop' => 'drop',
+              'loop' => 'loop',
+              _ => 'lift',
+            },
+          ),
+        'worn-single' => Scaffold(
+          backgroundColor: const Color(0xFFFAFAFA),
+          body: Align(
+            alignment: Alignment.topCenter,
+            child: DressedMascot(
+              size: 170,
+              frame: Uri.base.queryParameters['frame'] ?? 'fl_bank',
+              skin: skinParam,
+              outfits: outfitParam.split(',').where((e) => e.isNotEmpty).toList(),
+              calibrate: Uri.base.queryParameters['bare'] != '1',
+            ),
+          ),
+        ),
+        'worn' => _WornGrid(
+            skin: skinParam,
+            frame: Uri.base.queryParameters['frame'] ?? 'fr_idle1',
+            outfits: outfitParam.split(',').where((e) => e.isNotEmpty).toList(),
+          ),
+        // The victory line as it appears on a match-over screen, so the party
+        // expression can be captured on the screen that actually draws it.
+        'victory' => Scaffold(
+          body: Center(
+            child: VictoryFriends(winnerName: 'لاعب ٢', playerCount: 2),
+          ),
+        ),
+        _ => StoreScreen(debugScroll: scrollParam),
+      },
+    ),
+  );
+}
+
+
+/// شبكة اللبس: نفس الجسم على فريمات مختلفة، كل خلية بلبس. الهارنس بس.
+class _WornGrid extends StatelessWidget {
+  const _WornGrid({required this.skin, required this.frame, required this.outfits});
+
+  final String skin;
+  final String frame;
+  final List<String> outfits;
+
+  @override
+  Widget build(BuildContext context) {
+    final frames = <String>['fr_idle1', 'fl_up45', 'fl_rec45', 'fl_glide'];
+    final list = outfits.isEmpty ? <String>['cap', 'scarf', 'apron'] : outfits;
+    return Scaffold(
+      backgroundColor: const Color(0xFFFAFAFA),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          child: Column(
+            children: <Widget>[
+              for (final o in list)
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  children: <Widget>[
+                    for (final f in frames)
+                      Column(mainAxisSize: MainAxisSize.min, children: <Widget>[
+                        DressedMascot(
+                          size: 170,
+                          frame: f,
+                          skin: skin,
+                          outfits: <String>[o],
+                          calibrate:
+                              Uri.base.queryParameters['bare'] != '1',
+                        ),
+                        Text('$f  $o', style: const TextStyle(fontSize: 8)),
+                      ]),
+                  ],
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// Preview only: not selectable until expression and fit checks pass.
+class _SiblingPreview extends StatefulWidget {
+  const _SiblingPreview({required this.bird, required this.pose});
+  final String bird;
+  final String pose;
+
+  @override
+  State<_SiblingPreview> createState() => _SiblingPreviewState();
+}
+
+class _SiblingPreviewState extends State<_SiblingPreview> {
+  static const _length = 12;
+  Timer? _timer;
+  int _frame = 0;
+
+  String _beat(int i) => 'beat${i.toString().padLeft(2, '0')}';
+  AssetImage _asset(String pose) =>
+      AssetImage('assets/sibling_previews/${widget.bird}_$pose.png');
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (widget.pose != 'loop' || _timer != null) return;
+    // Start only after all frames have decoded so a slow first load cannot
+    // make the wingbeat skip its extremes.
+    _timer = Timer(Duration.zero, () async {
+      await Future.wait([
+        for (var i = 0; i < _length; i++) precacheImage(_asset(_beat(i)), context),
+      ]);
+      if (!mounted) return;
+      _timer = Timer.periodic(const Duration(milliseconds: 72), (_) {
+        setState(() => _frame = (_frame + 1) % _length);
+      });
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        backgroundColor: const Color(0xFFFAFAFA),
+        body: Align(
+          alignment: Alignment.topCenter,
+          child: Image(
+            image: _asset(widget.pose == 'loop' ? _beat(_frame) : widget.pose),
+            width: 170,
+            height: 170,
+            gaplessPlayback: true,
+            filterQuality: FilterQuality.high,
+          ),
+        ),
+      );
+}

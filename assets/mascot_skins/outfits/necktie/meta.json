@@ -1,0 +1,31 @@
+{
+  "name": "necktie",
+  "route": "anchored: tool/anchor_place.py + tool/outfit_anchors.json",
+  "anchor": "throat",
+  "anchor_xy": [
+    190,
+    175
+  ],
+  "ref": "top",
+  "dx": -2,
+  "dy": 2,
+  "width": 50,
+  "height": null,
+  "placed": {
+    "width": 38,
+    "height": 108,
+    "left": 169,
+    "top": 177
+  },
+  "bbox": [
+    169,
+    177,
+    207,
+    285
+  ],
+  "behind": false,
+  "frame_canvas": [
+    384,
+    384
+  ]
+}

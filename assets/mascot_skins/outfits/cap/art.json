@@ -1,0 +1,21 @@
+{
+  "name": "cap",
+  "source": "/downloads/art_cap.png",
+  "route": "tile_art.py: standalone product shot",
+  "backdrop": [
+    0.0078,
+    0.9137,
+    0.4902
+  ],
+  "canvas": [
+    512,
+    512
+  ],
+  "fill": 0.9,
+  "art_bbox": [
+    25,
+    59,
+    486,
+    453
+  ]
+}

@@ -215,7 +215,7 @@ class _ProverbOnlineState extends State<ProverbOnline> {
     return BaseGameScaffold(
       isHost: widget.isHost,
       gameName: _game,
-      title: '📜 أكمل المثل (أونلاين)',
+      title: 'أكمل المثل (أونلاين)',
       backgroundColor: FunkyColors.lime,
       roomCode: widget.roomCode,
       myId: SocketService().socket.id,

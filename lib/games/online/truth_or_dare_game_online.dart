@@ -180,7 +180,7 @@ class _TruthOrDareGameOnlineState extends State<TruthOrDareGameOnline>
     return BaseGameScaffold(
       isHost: widget.isHost,
       gameName: 'truth_or_dare',
-      title: '🎲 صراحة ولا جرأة (أونلاين)',
+      title: 'صراحة ولا جرأة (أونلاين)',
       backgroundColor: FunkyColors.magenta,
       roomCode: widget.roomCode,
       myId: SocketService().socket.id,
@@ -245,7 +245,7 @@ class _TruthOrDareGameOnlineState extends State<TruthOrDareGameOnline>
                 borderRadius: BorderRadius.circular(35),
               ),
               child: Text(
-                'ابدأ اللعبة 🚀',
+                'ابدأ اللعبة',
                 style: flatCairo(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
@@ -332,7 +332,7 @@ class _TruthOrDareGameOnlineState extends State<TruthOrDareGameOnline>
                 color: Colors.white,
                 shape: BoxShape.circle,
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.hourglass_empty,
                 color: FlatColors.border,
                 size: 60,
@@ -366,7 +366,7 @@ class _TruthOrDareGameOnlineState extends State<TruthOrDareGameOnline>
                     const Icon(Icons.skip_next_rounded, color: Colors.white),
                     const SizedBox(width: 10),
                     Text(
-                      'اللاعب التالي ➡️',
+                      'اللاعب التالي',
                       style: flatCairo(
                         fontWeight: FontWeight.bold,
                         fontSize: 18,

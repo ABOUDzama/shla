@@ -191,7 +191,7 @@ class _MostLikelyGameOnlineState extends State<MostLikelyGameOnline> {
   @override
   Widget build(BuildContext context) {
     return BaseGameScaffold(
-      title: '👉 مين فينا؟',
+      title: 'مين فينا؟',
       backgroundColor: FunkyColors.lime,
       roomCode: widget.roomCode,
       playerName: widget.playerName,
@@ -230,7 +230,7 @@ class _MostLikelyGameOnlineState extends State<MostLikelyGameOnline> {
             const SizedBox(height: 24),
             if (widget.isHost)
               FunkyButton(
-                label: 'ابدأ أول سؤال 🎬',
+                label: 'ابدأ أول سؤال',
                 accent: FunkyColors.lime,
                 onPressed: _hostStartRound,
               ),
@@ -474,7 +474,7 @@ class _MostLikelyGameOnlineState extends State<MostLikelyGameOnline> {
             if (widget.isHost) ...[
               const SizedBox(height: 24),
               FunkyButton(
-                label: 'العب تاني 🔄',
+                label: 'العب تاني',
                 accent: FunkyColors.lime,
                 onPressed: _hostReset,
               ),

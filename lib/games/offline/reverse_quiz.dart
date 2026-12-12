@@ -616,11 +616,11 @@ class _ReverseQuizState extends State<ReverseQuiz> {
   Widget build(BuildContext context) {
     if (_showIntro) {
       return OfflineGameScaffold(
-        title: '🔄 الأسئلة المعكوسة',
+        title: 'الأسئلة المعكوسة',
         backgroundColor: FunkyColors.mint,
         showAi: false,
         body: GameIntroWidget(
-          title: '🔄 الأسئلة المعكوسة',
+          title: 'الأسئلة المعكوسة',
           icon: '🧠',
           description:
               'اللعبة هنا بالعكس! إحنا هنديك الإجابة، وأنت تقولنا كان إيه السؤال.. التايمر بيجري فكر بسرعة وخمن السؤال أو استسلم واقلب الكارت!',
@@ -631,10 +631,10 @@ class _ReverseQuizState extends State<ReverseQuiz> {
 
     if (isLoadingData || questions.isEmpty) {
       return OfflineGameScaffold(
-        title: '🔄 الأسئلة المعكوسة',
+        title: 'الأسئلة المعكوسة',
         backgroundColor: FunkyColors.mint,
         showAi: false,
-        body: const Center(
+        body: Center(
           child: CircularProgressIndicator(color: FlatColors.ink),
         ),
       );
@@ -642,7 +642,7 @@ class _ReverseQuizState extends State<ReverseQuiz> {
 
     if (!_setupDone) {
       return OfflineGameScaffold(
-        title: '🔄 الأسئلة المعكوسة',
+        title: 'الأسئلة المعكوسة',
         backgroundColor: FunkyColors.mint,
         showAi: false,
         actions: [],
@@ -754,7 +754,7 @@ class _ReverseQuizState extends State<ReverseQuiz> {
           .map((i) => _players[i]['name'] as String)
           .join(' و ');
       return OfflineGameScaffold(
-        title: '🔄 الأسئلة المعكوسة',
+        title: 'الأسئلة المعكوسة',
         backgroundColor: FunkyColors.violet,
         showAi: false,
         body: Center(
@@ -859,7 +859,7 @@ class _ReverseQuizState extends State<ReverseQuiz> {
     }
 
     return OfflineGameScaffold(
-      title: '🔄 الأسئلة المعكوسة',
+      title: 'الأسئلة المعكوسة',
       backgroundColor: FunkyColors.violet,
       showAi: false,
       onAiRefresh: _generateAiContent,
@@ -962,7 +962,7 @@ class _ReverseQuizState extends State<ReverseQuiz> {
                                   elevation: 0,
                                 ),
                                 child: Text(
-                                  'يلا جاهز؟ 🏁',
+                                  'يلا جاهز؟',
                                   style: flatCairo(
                                     fontSize: 24,
                                     fontWeight: FontWeight.bold,
@@ -1041,7 +1041,7 @@ class _ReverseQuizState extends State<ReverseQuiz> {
                               ),
                               style: OutlinedButton.styleFrom(
                                 foregroundColor: FlatColors.ink,
-                                side: const BorderSide(color: FlatColors.ink),
+                                side: BorderSide(color: FlatColors.ink),
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: 20,
                                   vertical: 12,
@@ -1136,7 +1136,7 @@ class _ReverseQuizState extends State<ReverseQuiz> {
                           if (_roundOver) ...[
                             const SizedBox(height: 20),
                             if (_secondsLeft <= 0)
-                              const Text(
+                              Text(
                                 'انتهى الوقت! ⏰',
                                 textAlign: TextAlign.center,
                                 style: TextStyle(

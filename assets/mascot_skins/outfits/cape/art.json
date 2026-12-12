@@ -1,0 +1,21 @@
+{
+  "name": "cape",
+  "source": "/downloads/outfit_cape_v2.png",
+  "route": "tile_art.py: standalone product shot",
+  "backdrop": [
+    0.0039,
+    0.8667,
+    0.9412
+  ],
+  "canvas": [
+    512,
+    512
+  ],
+  "fill": 0.9,
+  "art_bbox": [
+    25,
+    73,
+    486,
+    438
+  ]
+}

@@ -1,0 +1,22 @@
+{
+ "id": "jerboa",
+ "source": "new_02_jerboa-3a1aa59f.png",
+ "source_size": [
+  1254,
+  1254
+ ],
+ "ink_bbox": [
+  177,
+  26,
+  1225,
+  1211
+ ],
+ "stored": [
+  720,
+  720
+ ],
+ "ink_height": 720,
+ "rig_target_height": 360,
+ "scale_from_source": 0.6076,
+ "padded": true
+}

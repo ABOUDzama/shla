@@ -1,0 +1,21 @@
+{
+  "name": "medal",
+  "source": "/downloads/art_medal.png",
+  "route": "tile_art.py: standalone product shot",
+  "backdrop": [
+    0.0039,
+    0.9176,
+    0.5098
+  ],
+  "canvas": [
+    512,
+    512
+  ],
+  "fill": 0.9,
+  "art_bbox": [
+    76,
+    25,
+    435,
+    486
+  ]
+}

@@ -75,7 +75,7 @@ class _CupSetupScreenState extends State<CupSetupScreen> {
               children: [
                 IconButton(
                   onPressed: () => Navigator.pop(context),
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.arrow_back_ios_new_rounded,
                     color: FlatColors.ink,
                   ),

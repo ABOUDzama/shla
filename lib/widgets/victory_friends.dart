@@ -4,6 +4,8 @@ import 'package:google_fonts/google_fonts.dart';
 import '../theme/flat_theme.dart';
 import '../services/results_service.dart';
 import '../services/player_names.dart';
+import '../mascot/mascot_controller.dart';
+import '../mascot/farfoush_rig.dart';
 
 /// Light victory celebration: the Shla friends cheer the match winner.
 /// Shown only on match-over screens — never during gameplay.
@@ -62,6 +64,9 @@ class _VictoryFriendsState extends State<VictoryFriends> {
   @override
   void initState() {
     super.initState();
+    // The mascot takes the local player's outcome: seat 0 is 'لاعب 1' in every
+    // offline match, so a win that does not include seat 0 is a loss here.
+    MascotController.instance.matchOver(localWon: widget.seats.contains(0));
     final g = widget.gameTitle;
     if (g != null) {
       ResultsService.instance.recordWin(
@@ -165,15 +170,25 @@ class _VictoryFriendsState extends State<VictoryFriends> {
             ],
           ),
         ),
-        const SizedBox(height: 6),
-        Text(
-          '${widget.winnerName} كسب! 🎉',
-          textDirection: TextDirection.rtl,
-          style: flatCairo(
-            fontSize: 20,
-            fontWeight: FontWeight.w900,
-            color: FlatColors.ink,
-          ).copyWith(fontFamilyFallback: const ['Noto Color Emoji']),
+        const SizedBox(height: 2),
+        // فرفوش takes the match's outcome beside the result line
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            const FarfoushRig(size: 128, expression: 'party', popToken: 1),
+            Flexible(
+              child: Text(
+                '${widget.winnerName} كسب! 🎉',
+                textDirection: TextDirection.rtl,
+                style: flatCairo(
+                  fontSize: 20,
+                  fontWeight: FontWeight.w900,
+                  color: FlatColors.ink,
+                ).copyWith(fontFamilyFallback: const ['Noto Color Emoji']),
+              ),
+            ),
+          ],
         ).animate().scale(
           begin: const Offset(0.8, 0.8),
           end: const Offset(1, 1),

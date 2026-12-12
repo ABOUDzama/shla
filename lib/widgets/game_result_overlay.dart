@@ -3,6 +3,7 @@ import '../theme/funky_theme.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import '../theme/flat_theme.dart';
+import '../theme/theme_world.dart';
 
 /// Full-screen win/lose celebration overlay shown over online games.
 class GameResultOverlay extends StatelessWidget {
@@ -24,27 +25,42 @@ class GameResultOverlay extends StatelessWidget {
     final accent = isWin ? FunkyColors.amber : FunkyColors.sky;
     return Positioned.fill(
       child: Material(
-        color: Colors.black.withValues(alpha: 0.75),
+        color: Colors.black.withValues(alpha: 0.55),
         child: InkWell(
           onTap: onDismiss,
           child: Center(
-            child: Padding(
-              padding: const EdgeInsets.all(32),
+            child: Container(
+              width: double.infinity,
+              margin: const EdgeInsets.all(24),
+              padding: const EdgeInsets.fromLTRB(24, 28, 24, 26),
+              decoration: ShlaSurfaces.card(radius: 30),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(
-                        isWin ? '🏆' : '💪',
-                        style: const TextStyle(fontSize: 90),
+                  // Drawn icon, not an emoji: the win overlay is the most
+                  // looked-at moment in the app and it follows the same rule as
+                  // the rest of the chrome.
+                  Container(
+                        width: 104,
+                        height: 104,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: accent.withValues(alpha: 0.16),
+                        ),
+                        child: Icon(
+                          isWin
+                              ? Icons.emoji_events_rounded
+                              : Icons.sports_mma_rounded,
+                          size: 60,
+                          color: accent,
+                        ),
                       )
                       .animate(onPlay: (c) => c.repeat(reverse: true))
                       .scale(
                         begin: const Offset(1, 1),
-                        end: const Offset(1.12, 1.12),
-                        duration: 700.ms,
-                      )
-                      .then()
-                      .shake(duration: 500.ms, hz: 2),
+                        end: const Offset(1.06, 1.06),
+                        duration: 900.ms,
+                      ),
                   const SizedBox(height: 20),
                   Text(
                     title,
@@ -61,7 +77,7 @@ class GameResultOverlay extends StatelessWidget {
                     textAlign: TextAlign.center,
                     style: flatCairo(
                       fontSize: 17,
-                      color: Colors.white70,
+                      color: FlatColors.ink.withValues(alpha: 0.72),
                       height: 1.5,
                     ),
                   ).animate().fadeIn(delay: 200.ms, duration: 400.ms),
@@ -79,9 +95,9 @@ class GameResultOverlay extends StatelessWidget {
                         style: ElevatedButton.styleFrom(
                           elevation: 0,
                           backgroundColor: isWin
-                              ? FunkyColors.magenta
-                              : FunkyColors.cardLight,
-                          foregroundColor: Colors.white,
+                              ? FlatColors.accent
+                              : FlatColors.ink.withValues(alpha: 0.82),
+                          foregroundColor: FlatColors.onTile,
                           padding: const EdgeInsets.symmetric(
                             horizontal: 40,
                             vertical: 14,

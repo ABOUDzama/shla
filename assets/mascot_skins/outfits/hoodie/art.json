@@ -1,0 +1,21 @@
+{
+  "name": "hoodie",
+  "source": "/downloads/art_hoodie.png",
+  "route": "tile_art.py: standalone product shot",
+  "backdrop": [
+    0.1294,
+    0.6706,
+    0.2275
+  ],
+  "canvas": [
+    512,
+    512
+  ],
+  "fill": 0.9,
+  "art_bbox": [
+    28,
+    25,
+    483,
+    486
+  ]
+}

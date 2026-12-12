@@ -449,7 +449,7 @@ class _TelestrationsGameState extends State<TelestrationsGame> {
                     ),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(
+                      borderSide: BorderSide(
                         color: FlatColors.border,
                         width: 2,
                       ),
@@ -515,7 +515,7 @@ class _TelestrationsGameState extends State<TelestrationsGame> {
             width: 240,
             child: FilledButton(
               onPressed: _restart,
-              child: Text('العبوا تاني 🔁', style: _t(16, color: Colors.white)),
+              child: Text('العبوا تاني', style: _t(16, color: Colors.white)),
             ),
           ),
         ),

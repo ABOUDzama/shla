@@ -1,0 +1,21 @@
+{
+  "name": "vr",
+  "source": "/downloads/art_vr.png",
+  "route": "tile_art.py: standalone product shot",
+  "backdrop": [
+    0.0078,
+    0.9137,
+    0.498
+  ],
+  "canvas": [
+    512,
+    512
+  ],
+  "fill": 0.9,
+  "art_bbox": [
+    25,
+    89,
+    486,
+    422
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "name": "earmuffs",
+  "route": "anchored: tool/anchor_place.py + tool/outfit_anchors.json",
+  "anchor": "skull_top",
+  "anchor_xy": [
+    183,
+    75
+  ],
+  "ref": "top",
+  "dx": 6,
+  "dy": -13,
+  "width": 182,
+  "height": null,
+  "placed": {
+    "width": 182,
+    "height": 120,
+    "left": 98,
+    "top": 62
+  },
+  "bbox": [
+    98,
+    62,
+    280,
+    182
+  ],
+  "behind": false,
+  "frame_canvas": [
+    384,
+    384
+  ]
+}

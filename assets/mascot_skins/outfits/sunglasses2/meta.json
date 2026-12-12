@@ -1,0 +1,31 @@
+{
+  "name": "sunglasses2",
+  "route": "anchored: tool/anchor_place.py + tool/outfit_anchors.json",
+  "anchor": "eye",
+  "anchor_xy": [
+    187.5,
+    155.6
+  ],
+  "ref": "centre",
+  "dx": 0,
+  "dy": 0,
+  "width": 110,
+  "height": null,
+  "placed": {
+    "width": 110,
+    "height": 48,
+    "left": 132,
+    "top": 132
+  },
+  "bbox": [
+    132,
+    132,
+    242,
+    180
+  ],
+  "behind": false,
+  "frame_canvas": [
+    384,
+    384
+  ]
+}

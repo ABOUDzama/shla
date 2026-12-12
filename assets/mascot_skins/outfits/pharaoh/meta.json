@@ -1,0 +1,31 @@
+{
+  "name": "pharaoh",
+  "route": "anchored: tool/anchor_place.py + tool/outfit_anchors.json",
+  "anchor": "eye",
+  "anchor_xy": [
+    187.5,
+    155.6
+  ],
+  "ref": "centre",
+  "dx": -6.0,
+  "dy": -32.0,
+  "width": 190,
+  "height": null,
+  "placed": {
+    "width": 190,
+    "height": 110,
+    "left": 86,
+    "top": 69
+  },
+  "bbox": [
+    86,
+    69,
+    276,
+    179
+  ],
+  "behind": false,
+  "frame_canvas": [
+    384,
+    384
+  ]
+}

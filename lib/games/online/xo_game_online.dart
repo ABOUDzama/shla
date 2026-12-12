@@ -182,7 +182,7 @@ class _TicTacToeGameOnlineState extends State<TicTacToeGameOnline> {
           ...(widget.isHost
               ? [
                   IconButton(
-                    icon: const Icon(Icons.refresh, color: FlatColors.mintDark),
+                    icon: Icon(Icons.refresh, color: FlatColors.mintDark),
                     onPressed: _resetGame,
                   ),
                 ]
@@ -345,7 +345,7 @@ class _TicTacToeGameOnlineState extends State<TicTacToeGameOnline> {
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Icon(
+                            Icon(
                               Icons.refresh_rounded,
                               color: FlatColors.ink,
                             ),

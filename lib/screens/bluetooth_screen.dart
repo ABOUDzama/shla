@@ -13,6 +13,22 @@ import '../bluetooth/ludo_engine.dart';
 import '../bluetooth/never_have_engine.dart';
 import '../bluetooth/password_engine.dart';
 import '../games/shared/domino_link_engine.dart';
+import '../bluetooth/bus_complete_engine.dart';
+import '../bluetooth/checkers_link_engine.dart';
+import '../bluetooth/connect4_link_engine.dart';
+import '../bluetooth/ranking_engine.dart';
+import '../bluetooth/would_rather_engine.dart';
+import '../bluetooth/auction_engine.dart';
+import '../bluetooth/bluff_engine.dart';
+import '../bluetooth/first_letter_engine.dart';
+import '../bluetooth/most_likely_engine.dart';
+import '../bluetooth/secret_number_engine.dart';
+import '../bluetooth/spy_engine.dart';
+import '../bluetooth/travel_bag_engine.dart';
+import '../bluetooth/truth_or_lie_engine.dart';
+import '../bluetooth/word_chain_engine.dart';
+import '../bluetooth/word_story_engine.dart';
+import 'bluetooth_group_views.dart';
 import 'bluetooth_domino_view.dart';
 import 'bluetooth_domino_room.dart';
 import 'bluetooth_game_views.dart';
@@ -44,7 +60,8 @@ class BluetoothScreen extends StatefulWidget {
 
 enum _Step { checking, blocked, choose, lobby, playing }
 
-class _BluetoothScreenState extends State<BluetoothScreen> {
+class _BluetoothScreenState extends State<BluetoothScreen>
+    with WidgetsBindingObserver {
   _Step _step = _Step.checking;
   BtGate _gate = BtGate.ok;
   LinkSession? _session;
@@ -64,7 +81,24 @@ class _BluetoothScreenState extends State<BluetoothScreen> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _runGate();
+  }
+
+  /// Scanning only runs while this screen is in front of the player: leaving
+  /// the app stops discovery and advertising, coming back restarts them.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    final s = _session;
+    if (s == null) return;
+    if (state == AppLifecycleState.resumed) {
+      s.resumeScanning();
+    } else if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.inactive ||
+        state == AppLifecycleState.hidden ||
+        state == AppLifecycleState.detached) {
+      s.pauseScanning();
+    }
   }
 
   Future<void> _runGate() async {
@@ -140,6 +174,21 @@ class _BluetoothScreenState extends State<BluetoothScreen> {
       reg(CrocEngine());
       reg(PenguinsEngine());
       reg(DominoLinkEngine());
+      reg(BusCompleteEngine());
+      reg(RankingEngine());
+      reg(WouldRatherEngine());
+      reg(MostLikelyEngine());
+      reg(WordStoryEngine());
+      reg(WordChainEngine());
+      reg(FirstLetterEngine());
+      reg(BluffEngine());
+      reg(SpyEngine());
+      reg(TravelBagEngine());
+      reg(TruthOrLieEngine());
+      reg(AuctionEngine());
+      reg(SecretNumberEngine());
+      reg(Connect4LinkEngine());
+      reg(CheckersLinkEngine());
     }
     setState(() {});
   }
@@ -167,6 +216,9 @@ class _BluetoothScreenState extends State<BluetoothScreen> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    // Leaving the screen stops discovery and advertising for good.
+    _session?.leave();
     _closeSession();
     super.dispose();
   }
@@ -305,7 +357,13 @@ class _BluetoothScreenState extends State<BluetoothScreen> {
     );
   }
 
-  /// The ten games the Bluetooth section can play, with the same covers the
+  /// ٢١ rather than 21: the rest of the screen counts in Arabic numerals.
+  static String _arabicNum(int n) => '$n'
+      .split('')
+      .map((c) => '٠١٢٣٤٥٦٧٨٩'[int.parse(c)])
+      .join();
+
+  /// The games the Bluetooth section can play, with the same covers the
   /// home grid uses.
   static const List<(String, String, String)> _catalogue = [
     ('xo', 'XO', 'assets/tiles/xo.png'),
@@ -319,6 +377,21 @@ class _BluetoothScreenState extends State<BluetoothScreen> {
     ('croc', 'تمساح الشلة', 'assets/tiles/crocodile.png'),
     ('penguins', 'حرب البطاريق', 'assets/tiles/penguins.png'),
     ('domino', 'دومينو', 'assets/tiles/domino.png'),
+    ('bus_complete', 'أتوبيس كومبليت', 'assets/tiles/bus.png'),
+    ('ranking', 'تحدي الترتيب', 'assets/tiles/ranking.png'),
+    ('would_rather', 'لو خيروك', 'assets/tiles/would_rather.png'),
+    ('most_likely', 'مين فينا؟', 'assets/tiles/most_likely.png'),
+    ('word_story', 'كلمة بكلمة', 'assets/tiles/story.png'),
+    ('word_chain', 'سلسلة الكلمات', 'assets/tiles/word_chain.png'),
+    ('first_letter', 'أول حرف', 'assets/tiles/first_letter.png'),
+    ('bluff', 'الخدعة', 'assets/tiles/truth_lie.png'),
+    ('spy', 'الجاسوس', 'assets/tiles/spy.png'),
+    ('travel_bag', 'شنطة السفر', 'assets/tiles/travel_bag.png'),
+    ('truth_or_lie', 'حقيقة أو هبد', 'assets/tiles/truth_cap.png'),
+    ('auction', 'المزاد', 'assets/tiles/cup.png'),
+    ('secret_number', 'الرقم السري', 'assets/tiles/questions.png'),
+    ('connect4', 'أربعة في صف', 'assets/tiles/connect4.png'),
+    ('checkers', 'الضامة', 'assets/tiles/checkers.png'),
   ];
 
   void _needRoom() {
@@ -372,12 +445,12 @@ class _BluetoothScreenState extends State<BluetoothScreen> {
               ),
               _card(
                 Icons.groups_rounded,
-                'دومينو ٤ لاعبين',
-                'اعمل غرفة لـ٣ أصحاب، فريقين',
+                'غرفة جماعية',
+                'من ٣ لـ٤ لاعبين: دومينو، أتوبيس كومبليت، تحدي الترتيب، لو خيروك',
                 const Color(0xFFFF8A3D),
                 () => Navigator.of(context).push(
                   MaterialPageRoute(
-                    builder: (_) => BluetoothDominoRoom(
+                    builder: (_) => BluetoothGroupPicker(
                       transportFactory: widget.transportFactory,
                     ),
                   ),
@@ -385,7 +458,7 @@ class _BluetoothScreenState extends State<BluetoothScreen> {
                 key: const Key('bt_host_domino4'),
               ),
               const SizedBox(height: 4),
-              Text('١٠ ألعاب على البلوتوث', style: FlatDecor.title(size: 16)),
+              Text('${_arabicNum(_catalogue.length)} لعبة على البلوتوث', style: FlatDecor.title(size: 16)),
               const SizedBox(height: 8),
             ],
           ),
@@ -566,6 +639,111 @@ class _BluetoothScreenState extends State<BluetoothScreen> {
                     _ctl['domino']!.start,
                     s.isHost,
                   ),
+                  _gameCard(
+                    'bt_start_bus_complete',
+                    'أتوبيس كومبليت',
+                    'assets/tiles/bus.png',
+                    _ctl['bus_complete']!.start,
+                    s.isHost,
+                  ),
+                  _gameCard(
+                    'bt_start_ranking',
+                    'تحدي الترتيب',
+                    'assets/tiles/ranking.png',
+                    _ctl['ranking']!.start,
+                    s.isHost,
+                  ),
+                  _gameCard(
+                    'bt_start_would_rather',
+                    'لو خيروك',
+                    'assets/tiles/would_rather.png',
+                    _ctl['would_rather']!.start,
+                    s.isHost,
+                  ),
+                  _gameCard(
+                    'bt_start_most_likely',
+                    'مين فينا؟',
+                    'assets/tiles/most_likely.png',
+                    _ctl['most_likely']!.start,
+                    s.isHost,
+                  ),
+                  _gameCard(
+                    'bt_start_word_story',
+                    'كلمة بكلمة',
+                    'assets/tiles/story.png',
+                    _ctl['word_story']!.start,
+                    s.isHost,
+                  ),
+                  _gameCard(
+                    'bt_start_word_chain',
+                    'سلسلة الكلمات',
+                    'assets/tiles/word_chain.png',
+                    _ctl['word_chain']!.start,
+                    s.isHost,
+                  ),
+                  _gameCard(
+                    'bt_start_first_letter',
+                    'أول حرف',
+                    'assets/tiles/first_letter.png',
+                    _ctl['first_letter']!.start,
+                    s.isHost,
+                  ),
+                  _gameCard(
+                    'bt_start_bluff',
+                    'الخدعة',
+                    'assets/tiles/truth_lie.png',
+                    _ctl['bluff']!.start,
+                    s.isHost,
+                  ),
+                  _gameCard(
+                    'bt_start_spy',
+                    'الجاسوس',
+                    'assets/tiles/spy.png',
+                    _ctl['spy']!.start,
+                    s.isHost,
+                  ),
+                  _gameCard(
+                    'bt_start_travel_bag',
+                    'شنطة السفر',
+                    'assets/tiles/travel_bag.png',
+                    _ctl['travel_bag']!.start,
+                    s.isHost,
+                  ),
+                  _gameCard(
+                    'bt_start_truth_or_lie',
+                    'حقيقة أو هبد',
+                    'assets/tiles/truth_cap.png',
+                    _ctl['truth_or_lie']!.start,
+                    s.isHost,
+                  ),
+                  _gameCard(
+                    'bt_start_auction',
+                    'المزاد',
+                    'assets/tiles/cup.png',
+                    _ctl['auction']!.start,
+                    s.isHost,
+                  ),
+                  _gameCard(
+                    'bt_start_secret_number',
+                    'الرقم السري',
+                    'assets/tiles/questions.png',
+                    _ctl['secret_number']!.start,
+                    s.isHost,
+                  ),
+                  _gameCard(
+                    'bt_start_checkers',
+                    'الضامة',
+                    'assets/tiles/checkers.png',
+                    _ctl['checkers']!.start,
+                    s.isHost,
+                  ),
+                  _gameCard(
+                    'bt_start_connect4',
+                    'أربعة في صف',
+                    'assets/tiles/connect4.png',
+                    _ctl['connect4']!.start,
+                    s.isHost,
+                  ),
                 ],
               ),
             ),
@@ -738,6 +916,45 @@ class _BluetoothScreenState extends State<BluetoothScreen> {
       'memory' => MemoryLinkView(c as LinkGameController<MemoryEngine>),
       'croc' => CrocLinkView(c as LinkGameController<CrocEngine>),
       'domino' => DominoLinkView(c as LinkGameController<DominoLinkEngine>),
+      'bus_complete' => BusCompleteLinkView(
+        c as LinkGameController<BusCompleteEngine>,
+      ),
+      'ranking' => RankingLinkView(c as LinkGameController<RankingEngine>),
+      'would_rather' => WouldRatherLinkView(
+        c as LinkGameController<WouldRatherEngine>,
+      ),
+      'most_likely' => MostLikelyLinkView(
+        c as LinkGameController<MostLikelyEngine>,
+      ),
+      'word_story' => WordStoryLinkView(
+        c as LinkGameController<WordStoryEngine>,
+      ),
+      'word_chain' => WordChainLinkView(
+        c as LinkGameController<WordChainEngine>,
+      ),
+      'first_letter' => FirstLetterLinkView(
+        c as LinkGameController<FirstLetterEngine>,
+      ),
+      'bluff' => BluffLinkView(c as LinkGameController<BluffEngine>),
+      'spy' => SpyLinkView(c as LinkGameController<SpyEngine>),
+      'travel_bag' => TravelBagLinkView(
+        c as LinkGameController<TravelBagEngine>,
+      ),
+      'truth_or_lie' => TruthOrLieLinkView(
+        c as LinkGameController<TruthOrLieEngine>,
+      ),
+      'auction' => AuctionLinkView(
+        c as LinkGameController<AuctionEngine>,
+      ),
+      'secret_number' => SecretNumberLinkView(
+        c as LinkGameController<SecretNumberEngine>,
+      ),
+      'checkers' => CheckersLinkView(
+        c as LinkGameController<CheckersLinkEngine>,
+      ),
+      'connect4' => Connect4LinkView(
+        c as LinkGameController<Connect4LinkEngine>,
+      ),
       _ => PenguinsLinkView(c as LinkGameController<PenguinsEngine>),
     };
     return _frame(

@@ -154,6 +154,8 @@ class LinkHub extends ChangeNotifier {
           vacant.remove(seat);
         } else if (!locked) {
           seat = _freeSeat();
+          // A new friend took an empty seat: nobody is coming back to it.
+          if (seat != null) vacant.remove(seat);
         }
         if (seat == null) {
           _accepting.remove(id);

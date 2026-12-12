@@ -1,0 +1,21 @@
+{
+  "name": "crown",
+  "source": "/downloads/art_crown.png",
+  "route": "tile_art.py: standalone product shot",
+  "backdrop": [
+    0.0039,
+    0.8706,
+    0.9569
+  ],
+  "canvas": [
+    512,
+    512
+  ],
+  "fill": 0.9,
+  "art_bbox": [
+    25,
+    71,
+    486,
+    441
+  ]
+}

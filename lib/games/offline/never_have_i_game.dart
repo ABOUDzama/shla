@@ -160,11 +160,11 @@ class _NeverHaveIGameState extends State<NeverHaveIGame> {
   Widget build(BuildContext context) {
     if (_showIntro) {
       return OfflineGameScaffold(
-        title: '✋ أنا عمري ما',
+        title: 'أنا عمري ما',
         backgroundColor: FunkyColors.pink,
         showAi: false,
         body: GameIntroWidget(
-          title: '✋ أنا عمري ما',
+          title: 'أنا عمري ما',
           icon: '✋',
           description:
               'لعبة الاعترافات الأشهر في الجلسات: واحد يقرا الجملة بصوت عالي، وكل اللي عملها يعترف وياخد نقطة خبث. اللي اعترف أكتر.. ده اللي عايش حياته صح! التصويت والاعتراف بيحصل بصوتكم، والتطبيق بيدير الجمل والنقاط.',
@@ -185,7 +185,7 @@ class _NeverHaveIGameState extends State<NeverHaveIGame> {
 
     final statement = _order[_turn];
     return OfflineGameScaffold(
-      title: '✋ أنا عمري ما',
+      title: 'أنا عمري ما',
       backgroundColor: FunkyColors.pink,
       showAi: false,
       body: Padding(
@@ -265,7 +265,7 @@ class _NeverHaveIGameState extends State<NeverHaveIGame> {
                             ),
                           ),
                           if (confessed)
-                            const Padding(
+                            Padding(
                               padding: EdgeInsets.only(right: 8),
                               child: Icon(
                                 Icons.check_circle_rounded,
@@ -312,7 +312,7 @@ class _NeverHaveIGameState extends State<NeverHaveIGame> {
     final topNames = sorted.where((n) => _confessions[n] == best).toList();
     final topSeats = topNames.map((n) => _names.indexOf(n)).toList();
     return OfflineGameScaffold(
-      title: '✋ أنا عمري ما',
+      title: 'أنا عمري ما',
       backgroundColor: FunkyColors.pink,
       showAi: false,
       body: Padding(

@@ -1,0 +1,31 @@
+{
+  "name": "cap",
+  "route": "anchored: tool/anchor_place.py + tool/outfit_anchors.json",
+  "anchor": "skull_top",
+  "anchor_xy": [
+    183,
+    75
+  ],
+  "ref": "top",
+  "dx": 8.5,
+  "dy": 2,
+  "width": 157,
+  "height": null,
+  "placed": {
+    "width": 157,
+    "height": 92,
+    "left": 113,
+    "top": 77
+  },
+  "bbox": [
+    113,
+    77,
+    270,
+    169
+  ],
+  "behind": false,
+  "frame_canvas": [
+    384,
+    384
+  ]
+}

@@ -406,7 +406,7 @@ class _GobbletGameOnlineState extends State<GobbletGameOnline> {
                                 width: 40,
                                 height: 40,
                                 color: Colors.transparent,
-                                child: const Icon(
+                                child: Icon(
                                   Icons.close,
                                   color: FlatColors.border,
                                 ),

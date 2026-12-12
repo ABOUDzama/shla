@@ -195,7 +195,7 @@ class _RankingChallengeGameOnlineState
   @override
   Widget build(BuildContext context) {
     return BaseGameScaffold(
-      title: 'تحدي الترتيب 🔢',
+      title: 'تحدي الترتيب',
       backgroundColor: FunkyColors.coral,
       roomCode: widget.roomCode,
       playerName: widget.playerName,
@@ -257,7 +257,7 @@ class _RankingChallengeGameOnlineState
                 onPressed: _hostStartRound,
                 icon: const Icon(Icons.play_arrow_rounded, size: 28),
                 label: Text(
-                  'ابدأ التحدي 🚀',
+                  'ابدأ التحدي',
                   style: flatCairo(fontWeight: FontWeight.bold, fontSize: 16),
                 ),
               ),
@@ -341,7 +341,7 @@ class _RankingChallengeGameOnlineState
                   _guess[i],
                   style: flatCairo(color: FlatColors.ink, fontSize: 16),
                 ),
-                trailing: const Icon(
+                trailing: Icon(
                   Icons.drag_indicator,
                   color: FlatColors.ink,
                 ),

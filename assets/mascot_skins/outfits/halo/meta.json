@@ -1,0 +1,31 @@
+{
+  "name": "halo",
+  "route": "anchored: tool/anchor_place.py + tool/outfit_anchors.json",
+  "anchor": "crown",
+  "anchor_xy": [
+    182,
+    113
+  ],
+  "ref": "bottom",
+  "dx": 3,
+  "dy": -56,
+  "width": 76,
+  "height": null,
+  "placed": {
+    "width": 76,
+    "height": 34,
+    "left": 147,
+    "top": 23
+  },
+  "bbox": [
+    147,
+    23,
+    223,
+    57
+  ],
+  "behind": false,
+  "frame_canvas": [
+    384,
+    384
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "eye": [
+    196.2,
+    74.1
+  ],
+  "pupils": [
+    [
+      179.9,
+      68.9
+    ],
+    [
+      212.6,
+      79.3
+    ]
+  ],
+  "roll": 17.7,
+  "eye_gap": 32.7,
+  "eye_rule": "warm-dark",
+  "skull_top": [
+    200.0,
+    28.0
+  ],
+  "head_top_y": 28,
+  "eye_line_y": 74.1,
+  "neck_y": 110,
+  "throat_y": 86.7,
+  "chest": [
+    177.7,
+    225.0
+  ],
+  "waist_y": 226,
+  "body_width": 154,
+  "body_left": 99,
+  "body_right": 252,
+  "body_bottom": 360,
+  "head_width": 71,
+  "canvas": [
+    384,
+    384
+  ],
+  "_status": "provisional: eye, neck_y, waist_y and head_width transfer within 5 px of the chick table (tool/bird_anchors.py --check); skull_top, throat_y, chest and body_width are off by 27-57 px on the chick itself, so do not place a garment on this bird with them yet"
+}

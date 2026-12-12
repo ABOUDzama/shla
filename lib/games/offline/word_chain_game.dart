@@ -320,7 +320,7 @@ class _WordChainGameState extends State<WordChainGame> {
         });
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
+            SnackBar(
               content: Text('تم توليد كلمات جديدة بالذكاء الاصطناعي! ✨'),
               backgroundColor: FlatColors.mintDark,
             ),
@@ -461,11 +461,11 @@ class _WordChainGameState extends State<WordChainGame> {
   Widget build(BuildContext context) {
     if (_showIntro) {
       return OfflineGameScaffold(
-        title: '⏱️ سلسلة الكلمات',
+        title: '⏱ سلسلة الكلمات',
         backgroundColor: FunkyColors.lime,
         showAi: false,
         body: GameIntroWidget(
-          title: '⏱️ سلسلة الكلمات',
+          title: '⏱ سلسلة الكلمات',
           icon: '🔗',
           description:
               'لعبة سرعة بديهة! اشرح الكلمة اللي قدامك لزميلك من غير ما تقول الكلمة نفسها، وخمّن أكبر عدد من الكلمات قبل ما الوقت يخلص!',
@@ -476,7 +476,7 @@ class _WordChainGameState extends State<WordChainGame> {
 
     if (isLoadingData || categoryWords.isEmpty) {
       return OfflineGameScaffold(
-        title: '⏱️ سلسلة الكلمات',
+        title: '⏱ سلسلة الكلمات',
         backgroundColor: FunkyColors.lime,
         showAi: false,
         body: const PremiumLoadingIndicator(message: 'جاري ربط الكلمات...'),
@@ -485,7 +485,7 @@ class _WordChainGameState extends State<WordChainGame> {
 
     if (!_setupDone) {
       return OfflineGameScaffold(
-        title: '⏱️ سلسلة الكلمات',
+        title: '⏱ سلسلة الكلمات',
         backgroundColor: FunkyColors.lime, // Dark Teal
         showAi: false,
         actions: const [],
@@ -654,7 +654,7 @@ class _WordChainGameState extends State<WordChainGame> {
       final tied = sorted.where((p) => p['score'] as int == topScore).toList();
       final isDraw = tied.length > 1;
       return OfflineGameScaffold(
-        title: '⏱️ سلسلة الكلمات',
+        title: '⏱ سلسلة الكلمات',
         backgroundColor: FunkyColors.lime,
         showAi: false,
         body: Center(
@@ -734,7 +734,7 @@ class _WordChainGameState extends State<WordChainGame> {
 
     // Game Screen
     return OfflineGameScaffold(
-      title: '⏱️ سلسلة الكلمات',
+      title: '⏱ سلسلة الكلمات',
       backgroundColor: FunkyColors.lime,
       showAi: false,
       onAiRefresh: _generateAiContent,

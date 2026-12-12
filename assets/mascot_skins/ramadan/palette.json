@@ -1,0 +1,52 @@
+{
+ "label": "رمضان",
+ "colors": {
+  "body": [
+   16,
+   172,
+   108
+  ],
+  "belly": [
+   34,
+   198,
+   126
+  ],
+  "beak": [
+   232,
+   170,
+   40
+  ],
+  "crest_red": [
+   176,
+   26,
+   40
+  ],
+  "crest_green": [
+   222,
+   176,
+   48
+  ],
+  "crest_pink": [
+   196,
+   48,
+   72
+  ]
+ },
+ "pattern": {
+  "kind": "ornament",
+  "scale": 1.0
+ },
+ "embroidery": {
+  "strength": 0.11,
+  "pitch": 5.5,
+  "angle": 38.0
+ },
+ "rim": {
+  "color": [
+   255,
+   236,
+   176
+  ],
+  "strength": 0.55
+ }
+}

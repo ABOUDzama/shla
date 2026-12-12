@@ -286,7 +286,7 @@ class _CheckersGameState extends State<CheckersGame> {
               child: FilledButton(
                 onPressed: _restart,
                 child: Text(
-                  'العبوا تاني 🔁',
+                  'العبوا تاني',
                   style: _t(16, color: Colors.white),
                 ),
               ),
@@ -297,6 +297,14 @@ class _CheckersGameState extends State<CheckersGame> {
     );
   }
 }
+
+/// Board colours and painting shared with the Bluetooth room.
+const Color kCheckersP1 = Color(0xFFE5484D);
+const Color kCheckersP2 = Color(0xFF2B2140);
+const Color kCheckersLight = Color(0xFFF6E7CE);
+const Color kCheckersDark = Color(0xFF8B6A4F);
+
+typedef CheckersBoardPainter = _CheckersPainter;
 
 class _CheckersPainter extends CustomPainter {
   _CheckersPainter({

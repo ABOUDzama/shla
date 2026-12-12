@@ -1,0 +1,31 @@
+{
+  "name": "propbeanie",
+  "route": "anchored: tool/anchor_place.py + tool/outfit_anchors.json",
+  "anchor": "crown",
+  "anchor_xy": [
+    182,
+    113
+  ],
+  "ref": "bottom",
+  "dx": 3,
+  "dy": 6,
+  "width": 150,
+  "height": 90,
+  "placed": {
+    "width": 150,
+    "height": 90,
+    "left": 110,
+    "top": 29
+  },
+  "bbox": [
+    110,
+    29,
+    260,
+    119
+  ],
+  "behind": false,
+  "frame_canvas": [
+    384,
+    384
+  ]
+}

@@ -189,7 +189,7 @@ class _WordStoryOnlineState extends State<WordStoryOnline> {
     return BaseGameScaffold(
       isHost: widget.isHost,
       gameName: _game,
-      title: '📖 كلمة بكلمة (أونلاين)',
+      title: 'كلمة بكلمة (أونلاين)',
       backgroundColor: FunkyColors.sky,
       roomCode: widget.roomCode,
       myId: SocketService().socket.id,

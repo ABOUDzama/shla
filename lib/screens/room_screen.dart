@@ -944,7 +944,7 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
                                     child: Row(
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
-                                        const SizedBox(
+                                        SizedBox(
                                           width: 10,
                                           height: 10,
                                           child: CircularProgressIndicator(
@@ -978,7 +978,7 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
                                     child: Row(
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
-                                        const Icon(
+                                        Icon(
                                           Icons.check_circle,
                                           color: FlatColors.ink,
                                           size: 14,
@@ -1567,7 +1567,7 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
                   shape: BoxShape.circle,
                   border: Border.all(color: FlatColors.border, width: 2),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.arrow_back_ios_new_rounded,
                   color: FlatColors.ink,
                   size: 18,
@@ -1612,7 +1612,7 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
                             width: 2,
                           ),
                         ),
-                        child: const Icon(
+                        child: Icon(
                           Icons.forum_rounded,
                           color: FlatColors.playerBlue,
                           size: 18,
@@ -1766,7 +1766,7 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.copy_rounded,
                     color: FlatColors.ink,
                     size: 16,
@@ -1824,7 +1824,7 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
             enableSpeakingIndicator: true,
             isHost: isHost,
           ),
-          const SizedBox(width: 12),
+          SizedBox(width: 12),
           // Info
           Expanded(
             child: Column(
@@ -1844,7 +1844,7 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
                       ),
                     ),
                     if (isMe) ...[
-                      const SizedBox(width: 6),
+                      SizedBox(width: 6),
                       Flexible(
                         child: Text(
                           '(أنت)',
@@ -1865,14 +1865,14 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: flatCairo(
-                      color: const Color(0xFF9C6E00),
+                      color: Color(0xFF9C6E00),
                       fontSize: 12,
                     ),
                   ),
               ],
             ),
           ),
-          const Icon(Icons.circle, color: FlatColors.mintDark, size: 12),
+          Icon(Icons.circle, color: FlatColors.mintDark, size: 12),
         ],
       ),
     );

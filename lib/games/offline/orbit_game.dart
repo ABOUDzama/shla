@@ -390,7 +390,7 @@ class _OrbitGameScreenState extends State<OrbitGameScreen>
             ),
             const SizedBox(height: 20),
             _bigChoice(
-              'العب تاني 🔁',
+              'العب تاني',
               () => setState(() => _phase = _OrbitPhase.pickPlayers),
             ),
           ],
@@ -459,7 +459,7 @@ class _OrbitGameScreenState extends State<OrbitGameScreen>
             ),
           const SizedBox(height: 16),
           _bigChoice(
-            'العبوا تاني 🔁',
+            'العبوا تاني',
             () => setState(() => _phase = _OrbitPhase.pickPlayers),
           ),
         ],

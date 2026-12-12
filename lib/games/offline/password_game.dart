@@ -122,11 +122,11 @@ class _PasswordGameState extends State<PasswordGame> {
   Widget build(BuildContext context) {
     if (_showIntro) {
       return OfflineGameScaffold(
-        title: '🔑 كلمة السر',
+        title: 'كلمة السر',
         backgroundColor: FunkyColors.amber,
         showAi: false,
         body: GameIntroWidget(
-          title: '🔑 كلمة السر',
+          title: 'كلمة السر',
           icon: '🔑',
           description:
               'واحد من الشلة بس اللي يشوف كلمة السر! يقول تلميح من كلمة واحدة والباقي يخمنوا. اللي يخمن صح ياخد نقطتين وصاحب الكلمة نقطة.',
@@ -149,7 +149,7 @@ class _PasswordGameState extends State<PasswordGame> {
       final top = sorted.first['score'] as int;
       final winners = sorted.where((p) => p['score'] == top).toList();
       return OfflineGameScaffold(
-        title: '🔑 كلمة السر',
+        title: 'كلمة السر',
         backgroundColor: FunkyColors.amber,
         showAi: false,
         body: Center(
@@ -204,7 +204,7 @@ class _PasswordGameState extends State<PasswordGame> {
 
     final clueGiver = _players[_clueGiverIndex];
     return OfflineGameScaffold(
-      title: '🔑 كلمة السر',
+      title: 'كلمة السر',
       backgroundColor: FunkyColors.amber,
       showAi: false,
       body: Padding(

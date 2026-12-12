@@ -95,7 +95,7 @@ class _PictionaryGameState extends State<PictionaryGame> {
         });
         if (!_started && mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
+            SnackBar(
               content: Text('تم توليد مفردات جديدة بالذكاء الاصطناعي! ✨'),
               backgroundColor: FlatColors.mintDark,
             ),
@@ -356,10 +356,10 @@ class _PictionaryGameState extends State<PictionaryGame> {
   Widget build(BuildContext context) {
     if (_showIntro) {
       return OfflineGameScaffold(
-        title: '🎨 ارسم وخمّن',
+        title: 'ارسم وخمّن',
         backgroundColor: FunkyColors.sky,
         body: GameIntroWidget(
-          title: '🎨 ارسم وخمّن',
+          title: 'ارسم وخمّن',
           icon: '🎨',
           description:
               'واحد يرسم والكل يخمّن! اللعبة اللي هتكشف مواهبك المدفونة في الرسم (أو الكارثية!)... مين هيقدر يوصّل المعلومة بالرسم؟',
@@ -370,7 +370,7 @@ class _PictionaryGameState extends State<PictionaryGame> {
 
     if (isLoadingData || wordCategories.isEmpty) {
       return OfflineGameScaffold(
-        title: '🎨 ارسم وخمّن',
+        title: 'ارسم وخمّن',
         backgroundColor: FunkyColors.sky,
         body: const PremiumLoadingIndicator(message: 'جاري تجهيز الألوان...'),
       );
@@ -378,7 +378,7 @@ class _PictionaryGameState extends State<PictionaryGame> {
 
     if (!_started) {
       return OfflineGameScaffold(
-        title: '🎨 ارسم وخمّن',
+        title: 'ارسم وخمّن',
         backgroundColor: FlatColors.bg,
         body: Center(
           child: SingleChildScrollView(
@@ -455,7 +455,7 @@ class _PictionaryGameState extends State<PictionaryGame> {
     // ─── DRAWING PHASE ───────────────────────────────────────
     if (_drawing && _currentWord != null) {
       return OfflineGameScaffold(
-        title: '🎨 ارسم وخمّن',
+        title: 'ارسم وخمّن',
         backgroundColor: FlatColors.bg,
         onAiRefresh: _generateAiContent,
         body: SafeArea(
@@ -587,7 +587,7 @@ class _PictionaryGameState extends State<PictionaryGame> {
                           borderRadius: BorderRadius.circular(10),
                           border: Border.all(color: FlatColors.mafia, width: 2),
                         ),
-                        child: const Icon(
+                        child: Icon(
                           Icons.delete_outline,
                           color: FlatColors.mafia,
                           size: 22,
@@ -604,7 +604,7 @@ class _PictionaryGameState extends State<PictionaryGame> {
                 ),
                 child: Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.line_weight,
                       color: FlatColors.ink,
                       size: 18,
@@ -653,7 +653,7 @@ class _PictionaryGameState extends State<PictionaryGame> {
     // ─── GUESSING PHASE ──────────────────────────────────────
     if (_guessing) {
       return OfflineGameScaffold(
-        title: '🎨 ارسم وخمّن',
+        title: 'ارسم وخمّن',
         backgroundColor: FlatColors.bg,
         body: Column(
           children: [
@@ -712,14 +712,14 @@ class _PictionaryGameState extends State<PictionaryGame> {
                   fillColor: Colors.white,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(16),
-                    borderSide: const BorderSide(
+                    borderSide: BorderSide(
                       color: FlatColors.border,
                       width: 2,
                     ),
                   ),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(16),
-                    borderSide: const BorderSide(
+                    borderSide: BorderSide(
                       color: FlatColors.border,
                       width: 2,
                     ),
@@ -762,9 +762,9 @@ class _PictionaryGameState extends State<PictionaryGame> {
     if (_showResult) {
       final isCorrect = _guessCorrect == true;
       final drawerName = _drawerName;
-      const Color bgColor = FlatColors.bg; // flat: cream everywhere
+      final Color bgColor = FlatColors.bg; // flat: cream everywhere
       return OfflineGameScaffold(
-        title: '🎨 ارسم وخمّن',
+        title: 'ارسم وخمّن',
         backgroundColor: bgColor,
         body: SafeArea(
           child: SingleChildScrollView(
@@ -984,7 +984,7 @@ class _PictionaryGameState extends State<PictionaryGame> {
     }
 
     return OfflineGameScaffold(
-      title: '🎨 ارسم وخمّن',
+      title: 'ارسم وخمّن',
       backgroundColor: FlatColors.bg,
       body: Center(
         child: FunkyButton(

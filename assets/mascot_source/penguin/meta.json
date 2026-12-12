@@ -1,0 +1,22 @@
+{
+ "id": "penguin",
+ "source": "b12_penguin-c01af3e3.png",
+ "source_size": [
+  1254,
+  1254
+ ],
+ "ink_bbox": [
+  47,
+  20,
+  1211,
+  1218
+ ],
+ "stored": [
+  720,
+  720
+ ],
+ "ink_height": 720,
+ "rig_target_height": 360,
+ "scale_from_source": 0.601,
+ "padded": true
+}

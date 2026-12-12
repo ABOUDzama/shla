@@ -226,7 +226,7 @@ class _PasswordOnlineState extends State<PasswordOnline> {
     return BaseGameScaffold(
       isHost: widget.isHost,
       gameName: _game,
-      title: '🔑 كلمة السر (أونلاين)',
+      title: 'كلمة السر (أونلاين)',
       backgroundColor: FunkyColors.mint,
       roomCode: widget.roomCode,
       myId: SocketService().socket.id,

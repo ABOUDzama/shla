@@ -224,7 +224,7 @@ class _LudoOnlineState extends State<LudoOnline> {
     return BaseGameScaffold(
       isHost: widget.isHost,
       gameName: _game,
-      title: '🎲 لودو (أونلاين)',
+      title: 'لودو (أونلاين)',
       backgroundColor: FunkyColors.amber,
       roomCode: widget.roomCode,
       myId: SocketService().socket.id,

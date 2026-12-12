@@ -9,6 +9,7 @@ import '../../data/ranking_challenge_data.dart';
 import '../../theme/funky_theme.dart';
 import '../../theme/flat_theme.dart';
 import '../../services/pool_deck.dart';
+import '../../services/raw_data_manager.dart';
 
 /// تحدي الترتيب: a secret ranking appears shuffled, every player arranges it
 /// privately, then scores are given by closeness to the correct order.
@@ -83,13 +84,26 @@ class _RankingChallengeGameState extends State<RankingChallengeGame> {
     AudioService.playSuccess();
   }
 
+  /// الباك المختار لو فيه ديكات كاملة (موضوع + عناصر)، وإلا الديكات الأصلية.
+  late final List<Map<String, dynamic>> _decks = () {
+    final pack = RawDataManager.chosenPackItems('ranking_challenge');
+    if (pack == null || pack.isEmpty) return rankingChallengeDecks;
+    final out = pack
+        .where((e) =>
+            (e['topic'] ?? '').toString().isNotEmpty &&
+            e['items'] is List &&
+            (e['items'] as List).length >= 2)
+        .toList();
+    return out.isEmpty ? rankingChallengeDecks : out;
+  }();
+
   void _pickDeck() {
     final idx = PoolDeck(
       key: 'ranking_challenge.decks',
-      size: rankingChallengeDecks.length,
+      size: _decks.length,
       random: _rng,
     ).next();
-    _deck = rankingChallengeDecks[idx];
+    _deck = _decks[idx];
     _shuffled = List<String>.from(_deck['items'])..shuffle(_rng);
     // Avoid accidentally showing the correct order.
     while (_isSameOrder(_shuffled, _truth)) {
@@ -145,7 +159,7 @@ class _RankingChallengeGameState extends State<RankingChallengeGame> {
   @override
   Widget build(BuildContext context) {
     return OfflineGameScaffold(
-      title: 'تحدي الترتيب 🔢',
+      title: 'تحدي الترتيب',
       backgroundColor: FunkyColors.coral,
       body: switch (_phase) {
         _Phase.setup => _buildSetup(),
@@ -222,7 +236,7 @@ class _RankingChallengeGameState extends State<RankingChallengeGame> {
                     style: flatCairo(color: FlatColors.ink),
                   ),
                   backgroundColor: Colors.white,
-                  deleteIcon: const Icon(
+                  deleteIcon: Icon(
                     Icons.close,
                     size: 18,
                     color: FlatColors.ink,
@@ -270,7 +284,7 @@ class _RankingChallengeGameState extends State<RankingChallengeGame> {
               label: Text(
                 _players.length < 2
                     ? 'ضيف ${_players.isEmpty ? "لاعبين" : "لاعب"} كمان'
-                    : 'يلا بينا! 🚀',
+                    : 'يلا بينا!',
                 style: flatCairo(fontWeight: FontWeight.bold, fontSize: 17),
               ),
             ),
@@ -407,7 +421,7 @@ class _RankingChallengeGameState extends State<RankingChallengeGame> {
                     _currentGuess[i],
                     style: flatCairo(color: FlatColors.ink, fontSize: 16),
                   ),
-                  trailing: const Icon(
+                  trailing: Icon(
                     Icons.drag_indicator,
                     color: FlatColors.ink,
                   ),
@@ -703,7 +717,7 @@ class _RankingChallengeGameState extends State<RankingChallengeGame> {
                     onPressed: _startGame,
                     icon: const Icon(Icons.replay),
                     label: Text(
-                      'العبوا تاني 🔁',
+                      'العبوا تاني',
                       style: flatCairo(fontWeight: FontWeight.bold),
                     ),
                   ),
@@ -712,7 +726,7 @@ class _RankingChallengeGameState extends State<RankingChallengeGame> {
                 Expanded(
                   child: OutlinedButton.icon(
                     onPressed: () => Navigator.pop(context),
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.home_outlined,
                       color: FlatColors.ink,
                     ),

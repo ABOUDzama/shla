@@ -10,6 +10,7 @@ import '../../data/heads_up_data.dart';
 import '../../theme/funky_theme.dart';
 import '../../theme/flat_theme.dart';
 import '../../services/pool_deck.dart';
+import '../../services/raw_data_manager.dart';
 
 /// خمّنها — exact clone of the forehead guessing game (Heads Up! /
 /// Lammah «خمن الكلمة» / GamesUP «خمّنها»):
@@ -59,10 +60,23 @@ class _HeadsUpGameState extends State<HeadsUpGame> {
   StreamSubscription? _accelSub;
   DateTime _lastTilt = DateTime.fromMillisecondsSinceEpoch(0);
 
+  /// الباك المختار لو فيه تصنيفات كاملة (اسم + كلمات)، وإلا التصنيفات الأصلية.
+  late final List<Map<String, dynamic>> _cats = () {
+    final pack = RawDataManager.chosenPackItems('heads_up');
+    if (pack == null || pack.isEmpty) return headsUpCategories;
+    final out = pack
+        .where((e) =>
+            (e['name'] ?? '').toString().isNotEmpty &&
+            e['words'] is List &&
+            (e['words'] as List).isNotEmpty)
+        .toList();
+    return out.isEmpty ? headsUpCategories : out;
+  }();
+
   void _buildDeck() {
     _deckWords = [];
     for (final i in _selectedCategories) {
-      final words = headsUpCategories[i]['words'] as List;
+      final words = _cats[i]['words'] as List;
       _deckWords.addAll(words.map((w) => w.toString()));
     }
     _deckKey =
@@ -206,10 +220,10 @@ class _HeadsUpGameState extends State<HeadsUpGame> {
   Widget build(BuildContext context) {
     if (_showIntro) {
       return OfflineGameScaffold(
-        title: '🤔 خمّنها',
+        title: 'خمّنها',
         backgroundColor: FunkyColors.sky,
         body: GameIntroWidget(
-          title: '🤔 خمّنها',
+          title: 'خمّنها',
           icon: '🤔',
           description:
               'حط الموبايل على جبهتك وشاشتك وشها لأصحابك!\n\nهما يوصفوا الكلمة من غير ما يقولوها، وانت تخمّن بصوت عالي.\n\n✅ عرفتها؟ ميّل الموبايل لتحت (أو دوس صح).\n⏭️ واقفة؟ ميّل لفوق (أو دوس تخطي) — والكلمة هترجعلك تاني.\n\nكل كلمة صح = نقطة، وأكتر واحد يجمع في الوقت يكسب!',
@@ -230,7 +244,7 @@ class _HeadsUpGameState extends State<HeadsUpGame> {
 
   Widget _buildSetup() {
     return OfflineGameScaffold(
-      title: '🤔 خمّنها',
+      title: 'خمّنها',
       backgroundColor: FunkyColors.sky,
       body: SafeArea(
         child: SingleChildScrollView(
@@ -251,8 +265,8 @@ class _HeadsUpGameState extends State<HeadsUpGame> {
               Wrap(
                 spacing: 10,
                 runSpacing: 10,
-                children: List.generate(headsUpCategories.length, (i) {
-                  final cat = headsUpCategories[i];
+                children: List.generate(_cats.length, (i) {
+                  final cat = _cats[i];
                   final sel = _selectedCategories.contains(i);
                   return GestureDetector(
                     onTap: () {
@@ -436,7 +450,7 @@ class _HeadsUpGameState extends State<HeadsUpGame> {
         ? _players[_currentGuesser]['name'] as String
         : '';
     return OfflineGameScaffold(
-      title: '🤔 خمّنها',
+      title: 'خمّنها',
       backgroundColor: FunkyColors.sky,
       body: Center(
         child: Padding(
@@ -517,7 +531,7 @@ class _HeadsUpGameState extends State<HeadsUpGame> {
 
   Widget _buildCountdown() {
     return OfflineGameScaffold(
-      title: '🤔 خمّنها',
+      title: 'خمّنها',
       backgroundColor: FunkyColors.sky,
       body: Center(
         child:
@@ -538,7 +552,7 @@ class _HeadsUpGameState extends State<HeadsUpGame> {
   Widget _buildGuessing() {
     final progress = _secondsLeft / _turnSeconds;
     return OfflineGameScaffold(
-      title: '🤔 خمّنها',
+      title: 'خمّنها',
       backgroundColor: FunkyColors.sky,
       body: SafeArea(
         child: Column(
@@ -676,7 +690,7 @@ class _HeadsUpGameState extends State<HeadsUpGame> {
         : '';
     final isLast = _currentGuesser + 1 >= _players.length && _round >= _rounds;
     return OfflineGameScaffold(
-      title: '🤔 خمّنها',
+      title: 'خمّنها',
       backgroundColor: FunkyColors.sky,
       body: SafeArea(
         child: Padding(
@@ -778,7 +792,7 @@ class _HeadsUpGameState extends State<HeadsUpGame> {
         if ((p['score'] as int) == bestScore) p['name'] as String,
     ].join(' و ');
     return OfflineGameScaffold(
-      title: '🤔 خمّنها',
+      title: 'خمّنها',
       backgroundColor: FunkyColors.sky,
       body: SafeArea(
         child: Padding(

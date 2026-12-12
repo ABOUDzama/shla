@@ -3,6 +3,8 @@ import '../theme/flat_theme.dart';
 import '../services/settings_service.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../mascot/floating_mascot.dart';
+
 /// Shared game scaffold in the approved flat home language (user-approved
 /// X/O trial 2026-11-25): cream background, white round chrome buttons,
 /// ink Cairo title. No neon strips, no gradients, no glow.
@@ -50,7 +52,8 @@ class OfflineGameScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return HidesFloatingMascot(
+      child: Scaffold(
       backgroundColor: backgroundColor,
       floatingActionButton: floatingActionButton,
       body: SafeArea(
@@ -97,6 +100,7 @@ class OfflineGameScaffold extends StatelessWidget {
             Expanded(child: body),
           ],
         ),
+      ),
       ),
     );
   }

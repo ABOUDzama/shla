@@ -9,6 +9,7 @@ import '../../data/psych_data.dart';
 import '../../theme/funky_theme.dart';
 import '../../theme/flat_theme.dart';
 import '../../services/pool_deck.dart';
+import '../../services/raw_data_manager.dart';
 
 /// أقنعهم — exact clone of Psych! / Fibbage adapted for one phone:
 /// 1. A trivia question is shown. Every player secretly writes a fake
@@ -72,7 +73,7 @@ class _PsychGameState extends State<PsychGame> {
   String? _entryError;
 
   Map<String, String> get _question =>
-      psychQuestions[_questionOrder[(_round - 1) % _questionOrder.length]];
+      _questions[_questionOrder[(_round - 1) % _questionOrder.length]];
 
   int get _multiplier =>
       _round == _rounds ? 3 : (_round == _rounds - 1 ? 2 : 1);
@@ -86,6 +87,19 @@ class _PsychGameState extends State<PsychGame> {
       .replaceAll('ة', 'ه')
       .toLowerCase();
 
+  /// الباك اللي المستخدم اختاره للعبة دي لو موجود، وإلا الأسئلة الأصلية.
+  late final List<Map<String, String>> _questions = () {
+    final pack = RawDataManager.chosenPackItems('psych');
+    if (pack == null || pack.isEmpty) return psychQuestions;
+    final out = pack
+        .map((e) => <String, String>{
+              'q': (e['q'] ?? e['question'] ?? e['text'] ?? '').toString(),
+            })
+        .where((e) => e['q']!.isNotEmpty)
+        .toList();
+    return out.isEmpty ? psychQuestions : out;
+  }();
+
   void _start(List<String> names) {
     setState(() {
       _players = names.map((n) => {'name': n, 'score': 0}).toList();
@@ -95,9 +109,9 @@ class _PsychGameState extends State<PsychGame> {
         ..addAll(
           PoolDeck(
             key: 'psych.questions',
-            size: psychQuestions.length,
+            size: _questions.length,
             random: _rng,
-          ).takeOrder(psychQuestions.length),
+          ).takeOrder(_questions.length),
         );
       _round = 1;
       _resetRound();
@@ -229,10 +243,10 @@ class _PsychGameState extends State<PsychGame> {
   Widget build(BuildContext context) {
     if (_showIntro) {
       return OfflineGameScaffold(
-        title: '🤥 أقنعهم',
+        title: 'أقنعهم',
         backgroundColor: FunkyColors.violet,
         body: GameIntroWidget(
-          title: '🤥 أقنعهم',
+          title: 'أقنعهم',
           icon: '🤥',
           description:
               'سؤال معلومة غريبة، والإجابة الصح موجودة.. بس مخلوطة بإجاباتكم الكدب!\n\n✍️ كل واحد يكتب إجابة مزيفة في سرية (الموبايل بيلف عليكم).\n✅ بعدين الكل يصوّت على اللي شايفها الإجابة الصح.\n\n⭐ لو لقيت الصح = نقطتين. لو حد صدّق كدبتك = نقطة عن كل واحد.\nوالجولة الأخيرة نقاطها ×3!',
@@ -253,7 +267,7 @@ class _PsychGameState extends State<PsychGame> {
     switch (_phase) {
       case _Phase.liePass:
         return _buildPassScreen(
-          title: '✍️ مرحلة الكدب',
+          title: 'مرحلة الكدب',
           message: 'عدّي الموبايل لـ ${_players[_passIndex]['name']}',
           sub: 'هيكتب إجابته المزيفة في سرية.. محدش يبص! 🙈',
           button: 'تمام، أنا ${_players[_passIndex]['name']}',
@@ -266,7 +280,7 @@ class _PsychGameState extends State<PsychGame> {
         return _buildLieInput();
       case _Phase.votePass:
         return _buildPassScreen(
-          title: '✅ مرحلة التصويت',
+          title: 'مرحلة التصويت',
           message: 'عدّي الموبايل لـ ${_players[_passIndex]['name']}',
           sub: 'هيختار اللي شايفه الإجابة الصح.. في سرية!',
           button: 'تمام، أنا ${_players[_passIndex]['name']}',
@@ -339,7 +353,7 @@ class _PsychGameState extends State<PsychGame> {
     required VoidCallback onTap,
   }) {
     return OfflineGameScaffold(
-      title: '🤥 أقنعهم',
+      title: 'أقنعهم',
       backgroundColor: FunkyColors.violet,
       body: Center(
         child: Padding(
@@ -422,7 +436,7 @@ class _PsychGameState extends State<PsychGame> {
   Widget _buildLieInput() {
     final name = _players[_passIndex]['name'] as String;
     return OfflineGameScaffold(
-      title: '🤥 أقنعهم',
+      title: 'أقنعهم',
       backgroundColor: FunkyColors.violet,
       body: SafeArea(
         child: SingleChildScrollView(
@@ -447,14 +461,14 @@ class _PsychGameState extends State<PsychGame> {
                   fillColor: Colors.white,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(20),
-                    borderSide: const BorderSide(
+                    borderSide: BorderSide(
                       color: FlatColors.ink,
                       width: 2,
                     ),
                   ),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(20),
-                    borderSide: const BorderSide(
+                    borderSide: BorderSide(
                       color: FlatColors.ink,
                       width: 2,
                     ),
@@ -502,7 +516,7 @@ class _PsychGameState extends State<PsychGame> {
   Widget _buildVotePick() {
     final voter = _players[_passIndex]['name'] as String;
     return OfflineGameScaffold(
-      title: '🤥 أقنعهم',
+      title: 'أقنعهم',
       backgroundColor: FunkyColors.violet,
       body: SafeArea(
         child: Padding(
@@ -531,7 +545,7 @@ class _PsychGameState extends State<PsychGame> {
                           padding: const EdgeInsets.all(16),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(18),
-                            side: const BorderSide(
+                            side: BorderSide(
                               color: FlatColors.ink,
                               width: 2,
                             ),
@@ -567,7 +581,7 @@ class _PsychGameState extends State<PsychGame> {
         .map((e) => e.key)
         .toList();
     return OfflineGameScaffold(
-      title: '🤥 أقنعهم',
+      title: 'أقنعهم',
       backgroundColor: FunkyColors.violet,
       body: SafeArea(
         child: Padding(
@@ -672,7 +686,7 @@ class _PsychGameState extends State<PsychGame> {
     final sorted = List<Map<String, dynamic>>.from(_players)
       ..sort((a, b) => (b['score'] as int).compareTo(a['score'] as int));
     return OfflineGameScaffold(
-      title: '🤥 أقنعهم',
+      title: 'أقنعهم',
       backgroundColor: FunkyColors.violet,
       body: SafeArea(
         child: Padding(
@@ -728,7 +742,7 @@ class _PsychGameState extends State<PsychGame> {
         if ((p['score'] as int) == bestScore) p['name'] as String,
     ].join(' و ');
     return OfflineGameScaffold(
-      title: '🤥 أقنعهم',
+      title: 'أقنعهم',
       backgroundColor: FunkyColors.violet,
       body: SafeArea(
         child: Padding(

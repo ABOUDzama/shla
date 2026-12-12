@@ -486,7 +486,7 @@ class _UnoGameState extends State<UnoGame> {
               child: FilledButton(
                 onPressed: _restart,
                 child: Text(
-                  'العبوا تاني 🔁',
+                  'العبوا تاني',
                   style: _t(16, color: Colors.white),
                 ),
               ),

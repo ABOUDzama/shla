@@ -50,7 +50,7 @@ class ShlaBottomNav extends StatelessWidget {
     final inset = MediaQuery.of(context).viewPadding.bottom;
     const raisedLip = Color(0xFFE2D2B8);
     return Container(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: FlatColors.bg,
         border: Border(top: BorderSide(color: FlatColors.border, width: 2)),
       ),
@@ -62,9 +62,9 @@ class ShlaBottomNav extends StatelessWidget {
               child: _Chunk(
                 destination: d,
                 active: d.index == current,
-                fill: d.index == current ? accent : Colors.white,
+                fill: d.index == current ? accent : FlatColors.tileWhite,
                 lip: d.index == current ? _lip(accent) : raisedLip,
-                fg: d.index == current ? Colors.white : FlatColors.ink,
+                fg: d.index == current ? FlatDecor.textOn(accent) : FlatColors.ink,
                 onTap: () => onSelect(d.index),
               ),
             ),

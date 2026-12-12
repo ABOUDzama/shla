@@ -270,7 +270,7 @@ class _WhoSaidOnlineState extends State<WhoSaidOnline> {
     return BaseGameScaffold(
       isHost: widget.isHost,
       gameName: _game,
-      title: '🗣️ مين قالها؟ (أونلاين)',
+      title: 'مين قالها؟ (أونلاين)',
       backgroundColor: FunkyColors.amber,
       roomCode: widget.roomCode,
       myId: SocketService().socket.id,

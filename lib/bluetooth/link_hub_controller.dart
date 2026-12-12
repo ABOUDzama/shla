@@ -45,8 +45,21 @@ class LinkHubController<E extends LinkEngine> extends ChangeNotifier
     for (final g in hub.guests) g.name,
   ];
 
+  /// Fewest phones the game can start with (host included). A room that is
+  /// not full can start once this many are in, but only when the seats are
+  /// 0, 1, 2... with no gap, so every seat number the engine uses is a phone.
+  int minPlayers = 4;
+
+  bool get canStart {
+    final seats = hub.guests.map((g) => g.seat).toList()..sort();
+    for (var i = 0; i < seats.length; i++) {
+      if (seats[i] != i + 1) return false;
+    }
+    return hub.guests.length + 1 >= minPlayers && hub.vacant.isEmpty;
+  }
+
   Future<void> start() async {
-    if (!hub.full) return;
+    if (!canStart) return;
     engine.begin(rng, seatNames);
     started = true;
     hub.locked = true;

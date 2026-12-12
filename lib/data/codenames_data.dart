@@ -149,7 +149,6 @@ const List<String> codenamesWords = [
   'فراخ',
   'بيض',
   'زبدة',
-  'عسل',
   'سكر',
   'ملح',
   'فلفل',

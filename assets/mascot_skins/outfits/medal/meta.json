@@ -1,0 +1,31 @@
+{
+  "name": "medal",
+  "route": "anchored: tool/anchor_place.py + tool/outfit_anchors.json",
+  "anchor": "throat",
+  "anchor_xy": [
+    190,
+    175
+  ],
+  "ref": "top",
+  "dx": -2,
+  "dy": 2,
+  "width": 66,
+  "height": null,
+  "placed": {
+    "width": 66,
+    "height": 85,
+    "left": 155,
+    "top": 177
+  },
+  "bbox": [
+    155,
+    177,
+    221,
+    262
+  ],
+  "behind": false,
+  "frame_canvas": [
+    384,
+    384
+  ]
+}

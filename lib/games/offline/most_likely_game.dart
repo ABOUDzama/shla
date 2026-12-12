@@ -10,6 +10,7 @@ import '../../theme/funky_theme.dart';
 import '../../theme/flat_theme.dart';
 import '../../data/most_likely_data.dart';
 import '../../services/pool_deck.dart';
+import '../../services/raw_data_manager.dart';
 
 /// مين فينا؟ — سؤال مضحك، الشلة تشاور على شخص، والمختار ياخد نقطة.
 class MostLikelyGame extends StatefulWidget {
@@ -29,13 +30,24 @@ class _MostLikelyGameState extends State<MostLikelyGame> {
 
   static const int totalRounds = 12;
 
+  /// الباك اللي المستخدم اختاره للعبة دي لو موجود، وإلا الأسئلة الأصلية.
+  late final List<String> _prompts = () {
+    final pack = RawDataManager.chosenPackItems('most_likely');
+    if (pack == null || pack.isEmpty) return mostLikelyPrompts;
+    final out = pack
+        .map((e) => (e['question'] ?? e['text'] ?? e['prompt'] ?? '').toString())
+        .where((e) => e.isNotEmpty)
+        .toList();
+    return out.isEmpty ? mostLikelyPrompts : out;
+  }();
+
   void _start(List<String> names) {
     setState(() {
       _players = names.map((n) => {'name': n, 'score': 0}).toList();
       _order = PoolDeck(
         key: 'most_likely.prompts',
-        size: mostLikelyPrompts.length,
-      ).takeOrder(mostLikelyPrompts.length);
+        size: _prompts.length,
+      ).takeOrder(_prompts.length);
       _round = 0;
       _counted = false;
       _started = true;
@@ -56,10 +68,10 @@ class _MostLikelyGameState extends State<MostLikelyGame> {
   Widget build(BuildContext context) {
     if (_showIntro) {
       return OfflineGameScaffold(
-        title: '👉 مين فينا؟',
+        title: 'مين فينا؟',
         backgroundColor: FunkyColors.lime,
         body: GameIntroWidget(
-          title: '👉 مين فينا؟',
+          title: 'مين فينا؟',
           icon: '👉',
           description:
               'سؤال يطلع، الكل يعد 3-2-1 ويشاور على شخص في الشلة! اللي عليه أصوات أكتر ياخد النقطة... واللي نقطه أكتر في الآخر هو "المتهم الأول" في الشلة 😂',
@@ -87,7 +99,7 @@ class _MostLikelyGameState extends State<MostLikelyGame> {
           if ((p['score'] as int) == bestScore) p['name'] as String,
       ].join(' و ');
       return OfflineGameScaffold(
-        title: '👉 مين فينا؟',
+        title: 'مين فينا؟',
         backgroundColor: FunkyColors.lime,
         body: Center(
           child: Padding(
@@ -132,7 +144,7 @@ class _MostLikelyGameState extends State<MostLikelyGame> {
                 ),
                 const SizedBox(height: 24),
                 FunkyButton(
-                  label: 'العب تاني 🔄',
+                  label: 'العب تاني',
                   accent: FlatColors.tilePastels[2],
                   onPressed: () => setState(() {
                     _started = false;
@@ -146,10 +158,10 @@ class _MostLikelyGameState extends State<MostLikelyGame> {
       );
     }
 
-    final prompt = mostLikelyPrompts[_order[_round % _order.length]];
+    final prompt = _prompts[_order[_round % _order.length]];
 
     return OfflineGameScaffold(
-      title: '👉 مين فينا؟',
+      title: 'مين فينا؟',
       backgroundColor: FunkyColors.lime,
       body: SafeArea(
         child: Padding(

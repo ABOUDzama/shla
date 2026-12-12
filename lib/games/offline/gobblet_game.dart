@@ -571,11 +571,11 @@ class _GobbletGameState extends State<GobbletGame> {
   Widget build(BuildContext context) {
     if (_showIntro) {
       return OfflineGameScaffold(
-        title: '👾 جوبلت',
+        title: 'جوبلت',
         backgroundColor: FunkyColors.pink,
         showAi: false,
         body: GameIntroWidget(
-          title: '👾 جوبلت',
+          title: 'جوبلت',
           icon: '🔵',
           description:
               'اللعبة الاستراتيجية الممتعة! حاول تعمل صف من تلات قطع، بس خلي بالك.. القطع الكبيرة ممكن تاكل القطع الصغيرة!\n\nمين هيعرف يسيطر على البورد؟',
@@ -585,7 +585,7 @@ class _GobbletGameState extends State<GobbletGame> {
     }
 
     return OfflineGameScaffold(
-      title: '👾 جوبلت',
+      title: 'جوبلت',
       backgroundColor: FlatColors.bg,
       showAi: false,
       body: SafeArea(

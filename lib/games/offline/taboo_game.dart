@@ -12,6 +12,7 @@ import '../../theme/funky_theme.dart';
 import '../../theme/flat_theme.dart';
 import '../../data/taboo_data.dart';
 import '../../services/pool_deck.dart';
+import '../../services/raw_data_manager.dart';
 
 /// كلمات ممنوعة — وصّف الكلمة من غير ما تقول الكلمات الممنوعة.
 class TabooGame extends StatefulWidget {
@@ -25,6 +26,23 @@ class _TabooGameState extends State<TabooGame> {
   bool _showIntro = true;
   bool _started = false;
   List<Map<String, dynamic>> _players = [];
+  /// الباك المختار لو فيه كروت كاملة (كلمة + ممنوعات)، وإلا الكروت الأصلية.
+  late final List<TabooCard> _cards = () {
+    final pack = RawDataManager.chosenPackItems('taboo');
+    if (pack == null || pack.isEmpty) return tabooCards;
+    final out = pack
+        .where((e) =>
+            (e['word'] ?? '').toString().isNotEmpty &&
+            e['forbidden'] is List &&
+            (e['forbidden'] as List).isNotEmpty)
+        .map((e) => TabooCard(
+              e['word'].toString(),
+              List<String>.from((e['forbidden'] as List).map((w) => w.toString())),
+            ))
+        .toList();
+    return out.isEmpty ? tabooCards : out;
+  }();
+
   List<int> _order = [];
   int _cardIndex = 0;
   int _describerTurn = 0;
@@ -44,8 +62,8 @@ class _TabooGameState extends State<TabooGame> {
       _players = names.map((n) => {'name': n, 'score': 0}).toList();
       _order = PoolDeck(
         key: 'taboo.cards',
-        size: tabooCards.length,
-      ).takeOrder(tabooCards.length);
+        size: _cards.length,
+      ).takeOrder(_cards.length);
       _cardIndex = 0;
       _describerTurn = 0;
       _turnsPlayed = 0;
@@ -111,16 +129,16 @@ class _TabooGameState extends State<TabooGame> {
     super.dispose();
   }
 
-  TabooCard get _card => tabooCards[_order[_cardIndex % _order.length]];
+  TabooCard get _card => _cards[_order[_cardIndex % _order.length]];
 
   @override
   Widget build(BuildContext context) {
     if (_showIntro) {
       return OfflineGameScaffold(
-        title: '🚫 كلمات ممنوعة',
+        title: 'كلمات ممنوعة',
         backgroundColor: FunkyColors.coral,
         body: GameIntroWidget(
-          title: '🚫 كلمات ممنوعة',
+          title: 'كلمات ممنوعة',
           icon: '🙊',
           description:
               'وصّف الكلمة اللي فوق لصحابك من غير ما تقول أي كلمة من الكلمات الممنوعة تحتها! كل كلمة صح = نقطة. عندك 60 ثانية في الدور!',
@@ -148,7 +166,7 @@ class _TabooGameState extends State<TabooGame> {
           if ((p['score'] as int) == bestScore) p['name'] as String,
       ].join(' و ');
       return OfflineGameScaffold(
-        title: '🚫 كلمات ممنوعة',
+        title: 'كلمات ممنوعة',
         backgroundColor: FunkyColors.coral,
         body: Center(
           child: Padding(
@@ -180,7 +198,7 @@ class _TabooGameState extends State<TabooGame> {
                 ),
                 const SizedBox(height: 24),
                 FunkyButton(
-                  label: 'العب تاني 🔄',
+                  label: 'العب تاني',
                   accent: FunkyColors.coral,
                   onPressed: () => setState(() {
                     _started = false;
@@ -198,7 +216,7 @@ class _TabooGameState extends State<TabooGame> {
     final describer = _players[_describerTurn]['name'];
 
     return OfflineGameScaffold(
-      title: '🚫 كلمات ممنوعة',
+      title: 'كلمات ممنوعة',
       backgroundColor: FunkyColors.coral,
       body: SafeArea(
         child: Padding(

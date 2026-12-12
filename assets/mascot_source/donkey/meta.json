@@ -1,0 +1,22 @@
+{
+ "id": "donkey",
+ "source": "new_03_donkey-851d1719.png",
+ "source_size": [
+  1254,
+  1254
+ ],
+ "ink_bbox": [
+  241,
+  3,
+  1052,
+  1229
+ ],
+ "stored": [
+  720,
+  720
+ ],
+ "ink_height": 720,
+ "rig_target_height": 360,
+ "scale_from_source": 0.5873,
+ "padded": true
+}

@@ -9,6 +9,7 @@ import '../../data/fake_artist_data.dart';
 import '../../theme/funky_theme.dart';
 import '../../theme/flat_theme.dart';
 import '../../services/pool_deck.dart';
+import '../../services/raw_data_manager.dart';
 
 /// الرسام المزيف — exact clone of "A Fake Artist Goes to New York"
 /// (Oink Games): a Question Master picks a title in an announced
@@ -59,7 +60,20 @@ class _FakeArtistGameState extends State<FakeArtistGame> {
   int _qmIndex = 0;
   int _fakeIndex = 1;
 
-  Map<String, dynamic> _category = fakeArtistCategories.first;
+  /// الباك المختار لو فيه تصنيفات كاملة، وإلا التصنيفات الأصلية.
+  late final List<Map<String, dynamic>> _cats = () {
+    final pack = RawDataManager.chosenPackItems('fake_artist');
+    if (pack == null || pack.isEmpty) return fakeArtistCategories;
+    final out = pack
+        .where((e) =>
+            (e['name'] ?? '').toString().isNotEmpty &&
+            e['words'] is List &&
+            (e['words'] as List).isNotEmpty)
+        .toList();
+    return out.isEmpty ? fakeArtistCategories : out;
+  }();
+
+  late Map<String, dynamic> _category = _cats.first;
 
   /// Categories already used this session, so a pack never repeats until
   /// every pack has had a turn.
@@ -112,9 +126,9 @@ class _FakeArtistGameState extends State<FakeArtistGame> {
     ];
     _fakeIndex = artistIdxs[_rng.nextInt(artistIdxs.length)];
     _category =
-        fakeArtistCategories[PoolDeck(
+        _cats[PoolDeck(
           key: 'fake_artist.categories',
-          size: fakeArtistCategories.length,
+          size: _cats.length,
           random: _rng,
         ).next()];
     final titles = (_category['titles'] as List).cast<String>().toList()
@@ -250,10 +264,10 @@ class _FakeArtistGameState extends State<FakeArtistGame> {
     switch (_phase) {
       case _FPhase.intro:
         return OfflineGameScaffold(
-          title: '🎨 الرسام المزيف',
+          title: 'الرسام المزيف',
           backgroundColor: FunkyColors.pink,
           body: GameIntroWidget(
-            title: 'الرسام المزيف 🎨',
+            title: 'الرسام المزيف',
             icon: '🎨',
             description:
                 'اللعبة الأصلية A Fake Artist Goes to New York!\n\n'
@@ -299,7 +313,7 @@ class _FakeArtistGameState extends State<FakeArtistGame> {
   }
 
   Widget _scaffold(Widget body) => OfflineGameScaffold(
-    title: '🎨 الرسام المزيف',
+    title: 'الرسام المزيف',
     backgroundColor: FunkyColors.pink,
     body: body,
   );
@@ -504,7 +518,7 @@ class _FakeArtistGameState extends State<FakeArtistGame> {
                 _bigButton(
                   _dealIndex < _artists.length - 1
                       ? 'فهمت، عدّيها ⏭️'
-                      : 'يلا نرسم! 🎨',
+                      : 'يلا نرسم!',
                   () {
                     AudioService.playClick();
                     if (_dealIndex < _artists.length - 1) {
@@ -917,7 +931,7 @@ class _FakeArtistGameState extends State<FakeArtistGame> {
               const SizedBox(height: 14),
               _scoreBoard(),
               const SizedBox(height: 24),
-              _bigButton('العبوا تاني 🔄', () {
+              _bigButton('العبوا تاني', () {
                 AudioService.playClick();
                 setState(() => _phase = _FPhase.intro);
               }),
@@ -991,7 +1005,7 @@ class _FakeArtistGameState extends State<FakeArtistGame> {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(30),
             side: color == Colors.white
-                ? const BorderSide(color: FlatColors.ink, width: 2)
+                ? BorderSide(color: FlatColors.ink, width: 2)
                 : BorderSide.none,
           ),
           elevation: 0,

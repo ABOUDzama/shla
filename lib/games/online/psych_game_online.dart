@@ -554,7 +554,7 @@ class PsychGameOnlineState extends State<PsychGameOnline> {
     return BaseGameScaffold(
       isHost: widget.isHost,
       gameName: 'psych',
-      title: '🤥 أقنعهم (أونلاين)',
+      title: 'أقنعهم (أونلاين)',
       backgroundColor: FunkyColors.violet,
       roomCode: widget.roomCode,
       myId: SocketService().socket.id,
@@ -721,11 +721,11 @@ class PsychGameOnlineState extends State<PsychGameOnline> {
                 fillColor: Colors.white,
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(18),
-                  borderSide: const BorderSide(color: FlatColors.ink, width: 2),
+                  borderSide: BorderSide(color: FlatColors.ink, width: 2),
                 ),
                 enabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(18),
-                  borderSide: const BorderSide(color: FlatColors.ink, width: 2),
+                  borderSide: BorderSide(color: FlatColors.ink, width: 2),
                 ),
               ),
               onSubmitted: (_) => _sendLie(),
@@ -822,7 +822,7 @@ class PsychGameOnlineState extends State<PsychGameOnline> {
                     padding: const EdgeInsets.all(14),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(18),
-                      side: const BorderSide(color: FlatColors.ink, width: 2),
+                      side: BorderSide(color: FlatColors.ink, width: 2),
                     ),
                     elevation: 0,
                   ),

@@ -3,18 +3,17 @@ import '../../screens/global_player_selection_screen.dart';
 
 import 'dart:async';
 import 'package:flutter_animate/flutter_animate.dart';
-import 'package:google_fonts/google_fonts.dart';
-import 'package:connectivity_plus/connectivity_plus.dart';
 import '../../widgets/offline_game_scaffold.dart';
 import '../../services/raw_data_manager.dart';
-import '../../services/ai_service.dart';
 import '../../widgets/game_intro_widget.dart';
 import '../../services/audio_service.dart';
-import '../../services/ai_cache_service.dart';
 import '../../services/settings_service.dart';
 import '../../services/played_history_service.dart';
 import '../../theme/funky_theme.dart';
 import '../../theme/flat_theme.dart';
+import '../../data/arabic_count.dart';
+import '../../data/quiz_data.dart';
+import '../../data/quiz_packs.dart';
 
 class QuizGame extends StatefulWidget {
   const QuizGame({super.key});
@@ -29,7 +28,9 @@ class _QuizGameState extends State<QuizGame> {
   List<Map<String, String>> gameQuestions = [];
   int currentQuestionIndex = 0;
   bool showAnswer = false;
-  List<String> selectedCategories = [];
+  // الباكات المختارة. الافتراضي الباك المختلط.
+  List<String> selectedPackIds = [];
+  final List<QuizPack> _packs = allQuizPacks();
   bool gameStarted = false;
   bool _offlineNoticeShown = false;
   bool _showIntro = true;
@@ -51,251 +52,28 @@ class _QuizGameState extends State<QuizGame> {
     super.dispose();
   }
 
-  final Map<String, List<Map<String, String>>> _fallbackQuestions = {
-    'ثقافة عامة': [
-      {
-        'question': 'ما هو أطول نهر في العالم؟',
-        'answer': 'نهر النيل',
-        'icon': '🌊',
-      },
-      {
-        'question': 'ما هو أصل كلمة "أطلس" التي تطلق على كتاب الخرائط؟',
-        'answer': 'يوناني',
-        'icon': '🗺️',
-      },
-      {
-        'question': 'ما هي أكبر دولة في العالم من حيث المساحة؟',
-        'answer': 'روسيا',
-        'icon': '🗺️',
-      },
-      {'question': 'ما هي عملة اليابان؟', 'answer': 'الين', 'icon': '💰'},
-      {'question': 'كم عدد أيام السنة الكبيسة؟', 'answer': '366', 'icon': '📅'},
-      {
-        'question': 'ما هو أكبر حيوان في العالم؟',
-        'answer': 'الحوت الأزرق',
-        'icon': '🐋',
-      },
-      {
-        'question': 'ما هي اللغة الرسمية للبرازيل؟',
-        'answer': 'البرتغالية',
-        'icon': '🇧🇷',
-      },
-      {
-        'question': 'كم عدد كواكب المجموعة الشمسية؟',
-        'answer': '8',
-        'icon': '🪐',
-      },
-    ],
-    'تاريخ': [
-      {
-        'question': 'من هو أول رئيس لجمهورية مصر بعد ثورة 1952؟',
-        'answer': 'محمد نجيب',
-        'icon': '🇪🇬',
-      },
-      {
-        'question': 'من هو أول إنسان مشى على سطح القمر؟',
-        'answer': 'نيل أرمسترونج',
-        'icon': '🌙',
-      },
-      {
-        'question': 'من هو أول رئيس للولايات المتحدة الأمريكية؟',
-        'answer': 'جورج واشنطن',
-        'icon': '🇺🇸',
-      },
-      {
-        'question': 'في أي سنة بدأت الحرب العالمية الأولى؟',
-        'answer': '1914',
-        'icon': '📜',
-      },
-      {
-        'question': 'في أي سنة انتهت الحرب العالمية الثانية؟',
-        'answer': '1945',
-        'icon': '📜',
-      },
-      {
-        'question':
-            'من هو الرحالة الأوروبي الشهير الذي وصل إلى أمريكا عام 1492؟',
-        'answer': 'كريستوفر كولومبوس',
-        'icon': '⛵',
-      },
-      {
-        'question': 'من هو القائد الذي حرر القدس من الصليبيين؟',
-        'answer': 'صلاح الدين الأيوبي',
-        'icon': '🛡️',
-      },
-      {
-        'question': 'من هو مؤسس مدينة القاهرة؟',
-        'answer': 'جوهر الصقلي',
-        'icon': '🏙️',
-      },
-    ],
-    'جغرافيا': [
-      {
-        'question': 'ما هي أكبر صحراء حارة في العالم؟',
-        'answer': 'الصحراء الكبرى',
-        'icon': '🏜️',
-      },
-      {'question': 'ما هي عاصمة اليابان؟', 'answer': 'طوكيو', 'icon': '🗺'},
-      {
-        'question': 'ما هي أكبر دولة أفريقية من حيث المساحة؟',
-        'answer': 'الجزائر',
-        'icon': '🌍',
-      },
-      {
-        'question': 'ما هو أعلى جبل في العالم؟',
-        'answer': 'إيفرست',
-        'icon': '🏔️',
-      },
-      {
-        'question': 'في أي قارة يقع نهر الأمازون؟',
-        'answer': 'أمريكا الجنوبية',
-        'icon': '🌎',
-      },
-      {
-        'question': 'ما هي أكبر جزيرة في العالم؟',
-        'answer': 'جرينلاند',
-        'icon': '🏝️',
-      },
-      {
-        'question': 'تربط قناة السويس البحر المتوسط بأي بحر؟',
-        'answer': 'البحر الأحمر',
-        'icon': '🚢',
-      },
-      {'question': 'ما هي عاصمة أستراليا؟', 'answer': 'كانبرا', 'icon': '🇦🇺'},
-    ],
-    'رياضة': [
-      {
-        'question': 'كم عدد لاعبي فريق كرة القدم داخل الملعب؟',
-        'answer': '11',
-        'icon': '⚽',
-      },
-      {
-        'question': 'في أي دولة أقيم كأس العالم 2022؟',
-        'answer': 'قطر',
-        'icon': '🏆',
-      },
-      {
-        'question': 'من فاز بكأس العالم 2022؟',
-        'answer': 'الأرجنتين',
-        'icon': '🥇',
-      },
-      {
-        'question': 'كم عدد أشواط مباراة كرة القدم؟',
-        'answer': '2',
-        'icon': '⏱️',
-      },
-      {
-        'question': 'من هو المحترف المصري الشهير في نادي ليفربول؟',
-        'answer': 'محمد صلاح',
-        'icon': '👑',
-      },
-      {
-        'question': '"السلام دانك" حركة مشهورة في أي رياضة؟',
-        'answer': 'كرة السلة',
-        'icon': '🏀',
-      },
-      {
-        'question': 'في أي رياضة تُمنح الكرة الذهبية؟',
-        'answer': 'كرة القدم',
-        'icon': '⚽',
-      },
-      {
-        'question': 'كم دقيقة مدة الشوط الواحد في كرة القدم؟',
-        'answer': '45',
-        'icon': '⏱️',
-      },
-    ],
-    'علوم': [
-      {
-        'question': 'ما هو الرمز الكيميائي للماء؟',
-        'answer': 'H2O',
-        'icon': '💦',
-      },
-      {
-        'question': 'ما هو أكبر كوكب في المجموعة الشمسية؟',
-        'answer': 'المشتري',
-        'icon': '🪐',
-      },
-      {
-        'question': 'ما هو الغاز الذي نتنفسه لنعيش؟',
-        'answer': 'الأكسجين',
-        'icon': '💨️',
-      },
-      {
-        'question': 'كم عدد عظام جسم الإنسان البالغ؟',
-        'answer': '206',
-        'icon': '🦴',
-      },
-      {
-        'question': 'ما هو الكوكب الملقب بالكوكب الأحمر؟',
-        'answer': 'المريخ',
-        'icon': '🔴',
-      },
-      {
-        'question': 'ما هو أقرب نجم إلى الأرض؟',
-        'answer': 'الشمس',
-        'icon': '☀️',
-      },
-      {
-        'question': 'ما هي وحدة قياس القوة في الفيزياء؟',
-        'answer': 'النيوتن',
-        'icon': '🍎',
-      },
-      {
-        'question': 'ما هو الحيوان الأسرع في العالم البرّي؟',
-        'answer': 'الفهد',
-        'icon': '🐆',
-      },
-    ],
-    'فن ومشاهير': [
-      {
-        'question': 'من الذي غنّى أغنية "الأطلال"؟',
-        'answer': 'أم كلثوم',
-        'icon': '🎤',
-      },
-      {
-        'question': 'من هو صاحب شخصية "اللمبي"؟',
-        'answer': 'محمد سعد',
-        'icon': '🎭',
-      },
-      {
-        'question': 'من هو مخرج فيلم "الرسالة"؟',
-        'answer': 'مصطفى العقاد',
-        'icon': '🎬',
-      },
-      {
-        'question': 'من هو الفنان الملقب بـ "الهضبة"؟',
-        'answer': 'عمرو دياب',
-        'icon': '🎵',
-      },
-      {
-        'question': 'من بطل فيلم "صعيدي في الجامعة الأمريكية"؟',
-        'answer': 'محمد هنيدي',
-        'icon': '🎬',
-      },
-      {
-        'question': 'من هو رسام لوحة الموناليزا؟',
-        'answer': 'ليوناردو دافينشي',
-        'icon': '🖼️',
-      },
-      {
-        'question': 'من هو بطل مسلسل "الكبير أوي"؟',
-        'answer': 'أحمد مكي',
-        'icon': '📺',
-      },
-      {
-        'question': 'من الذي مثّل شخصية "جعفر العمدة"؟',
-        'answer': 'محمد رمضان',
-        'icon': '📺',
-      },
-    ],
-  };
+  // البنك كامل في lib/data/quiz_data.dart — ٥٤٨ سؤال في ١١ تصنيف، أوفلاين بالكامل.
+  Map<String, List<Map<String, String>>> get _fallbackQuestions =>
+      quizQuestionBank;
 
   @override
   void initState() {
     super.initState();
     _loadGameData();
+    _loadSavedPacks();
   }
+
+  Future<void> _loadSavedPacks() async {
+    final saved = SettingsService.getSelectedQuizPacks();
+    final valid = saved.where((id) => _packs.any((p) => p.id == id)).toList();
+    if (!mounted) return;
+    setState(() {
+      selectedPackIds = valid.isEmpty ? [kMixedPackId] : valid;
+    });
+  }
+
+  Future<void> _persistPacks() =>
+      SettingsService.setSelectedQuizPacks(selectedPackIds);
 
   Future<void> _loadGameData() async {
     final rawData = await RawDataManager.loadLocalGameData('quiz_game') ?? {};
@@ -335,7 +113,7 @@ class _QuizGameState extends State<QuizGame> {
   }
 
   void _openPlayerSelection() {
-    if (selectedCategories.isEmpty) return;
+    if (selectedPackIds.isEmpty) return;
     Navigator.push(
       context,
       MaterialPageRoute(
@@ -362,28 +140,10 @@ class _QuizGameState extends State<QuizGame> {
     });
 
     try {
-      final connectivityResult = await Connectivity().checkConnectivity();
-      final isOnline =
-          !(connectivityResult.contains(ConnectivityResult.none) &&
-              connectivityResult.length == 1);
-
       gameQuestions = [];
 
-      // Always load the offline library which includes both JSON and previously cached AI questions
+      // الباكات أوفلاين بالكامل — مفيش أي طلب شبكة في اللعبة دي.
       await _loadOfflineQuestions();
-
-      if (isOnline && SettingsService.isAiEnabled) {
-        for (var cat in selectedCategories) {
-          final newQuestions = await AIService.fetchAiQuestions(cat, count: 10);
-          for (var item in newQuestions) {
-            gameQuestions.add({
-              'question': item['question']?.toString() ?? '',
-              'answer': item['answer']?.toString() ?? '',
-              'icon': '✨',
-            });
-          }
-        }
-      }
 
       // Deduplicate questions by question text to ensure a clean library pool
       final uniqueQ = <String, Map<String, String>>{};
@@ -462,19 +222,92 @@ class _QuizGameState extends State<QuizGame> {
   }
 
   Future<void> _loadOfflineQuestions() async {
-    for (var cat in selectedCategories) {
-      // 1. Load from default JSON
-      if (questions.containsKey(cat)) {
-        gameQuestions.addAll(questions[cat]!);
-      }
-      // 2. Load from internal DB cache
-      try {
-        final cached = await AICacheService.loadQuizQuestions(cat);
-        if (cached.isNotEmpty) {
-          gameQuestions.addAll(cached);
-        }
-      } catch (_) {}
+    final ids = selectedPackIds.isEmpty ? [kMixedPackId] : selectedPackIds;
+    // الباك المختلط بيسحب من الكل، فلو مختار مش محتاج غيره.
+    final chosen = ids.contains(kMixedPackId)
+        ? _packs.where((p) => p.id == kMixedPackId)
+        : _packs.where((p) => ids.contains(p.id));
+    for (final pack in chosen) {
+      gameQuestions.addAll(pack.questions);
     }
+  }
+
+  Widget _buildPackCard(QuizPack pack) {
+    final isSelected = selectedPackIds.contains(pack.id);
+    return GestureDetector(
+      onTap: () {
+        setState(() {
+          if (pack.id == kMixedPackId) {
+            selectedPackIds = [kMixedPackId];
+          } else {
+            selectedPackIds.remove(kMixedPackId);
+            if (isSelected) {
+              selectedPackIds.remove(pack.id);
+            } else {
+              selectedPackIds.add(pack.id);
+            }
+          }
+        });
+        _persistPacks();
+      },
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        width: 156,
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+        decoration: BoxDecoration(
+          color: isSelected
+              ? FlatColors.tilePastels[1].withValues(alpha: 0.14)
+              : Colors.white,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: isSelected ? FlatColors.tilePastels[1] : FlatColors.border,
+            width: 2,
+          ),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Text(
+                  pack.icon,
+                  style: const TextStyle(
+                    fontSize: 26,
+                    fontFamilyFallback: FunkyText.emojiFallback,
+                  ),
+                ),
+                const Spacer(),
+                if (isSelected)
+                  Icon(
+                    Icons.check_circle,
+                    size: 18,
+                    color: FlatColors.tilePastels[1],
+                  ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Text(
+              pack.name,
+              style: flatCairo(
+                fontSize: 15,
+                fontWeight: FontWeight.w900,
+                color: FlatColors.ink,
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+            const SizedBox(height: 4),
+            Text(
+              '${pack.level} · ${arabicQuestions(pack.count)}',
+              style: flatCairo(
+                fontSize: 12,
+                color: FlatColors.ink.withValues(alpha: 0.7),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   void _changeScore(String playerName, int delta) {
@@ -513,7 +346,7 @@ class _QuizGameState extends State<QuizGame> {
         title: 'تحدي المعرفة',
         backgroundColor: FunkyColors.amber,
         showAi: false,
-        body: const Center(
+        body: Center(
           child: CircularProgressIndicator(color: FlatColors.ink),
         ),
       );
@@ -556,64 +389,26 @@ class _QuizGameState extends State<QuizGame> {
                   ),
                   textAlign: TextAlign.center,
                 ),
-                const SizedBox(height: 50),
+                Text(
+                  'اختار الباكات',
+                  style: flatCairo(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w900,
+                    color: FlatColors.ink.withValues(alpha: 0.8),
+                  ),
+                ),
+                const SizedBox(height: 20),
                 Wrap(
                   spacing: 12,
-                  runSpacing: 16,
+                  runSpacing: 12,
                   alignment: WrapAlignment.center,
-                  children: questions.keys.map((cat) {
-                    final isSelected = selectedCategories.contains(cat);
-                    return GestureDetector(
-                      onTap: () {
-                        setState(() {
-                          if (isSelected) {
-                            selectedCategories.remove(cat);
-                          } else {
-                            selectedCategories.add(cat);
-                          }
-                        });
-                      },
-                      child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 200),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 24,
-                          vertical: 12,
-                        ),
-                        decoration: BoxDecoration(
-                          color: isSelected
-                              ? FlatColors.tilePastels[1].withValues(
-                                  alpha: 0.18,
-                                )
-                              : Colors.white,
-                          borderRadius: BorderRadius.circular(30),
-                          border: Border.all(
-                            color: isSelected
-                                ? FlatColors.tilePastels[1]
-                                : FlatColors.border,
-                            width: 2,
-                          ),
-                        ),
-                        child: Text(
-                          cat,
-                          style: flatCairo(
-                            color: isSelected
-                                ? FlatColors.tilePastels[1]
-                                : FlatColors.ink,
-                            fontWeight: isSelected
-                                ? FontWeight.bold
-                                : FontWeight.normal,
-                            fontSize: 18,
-                          ),
-                        ),
-                      ),
-                    );
-                  }).toList(),
+                  children: _packs.map(_buildPackCard).toList(),
                 ),
                 const SizedBox(height: 60),
                 AnimatedOpacity(
-                  opacity: selectedCategories.isNotEmpty ? 1.0 : 0.0,
+                  opacity: selectedPackIds.isNotEmpty ? 1.0 : 0.0,
                   duration: const Duration(milliseconds: 300),
-                  child: selectedCategories.isNotEmpty
+                  child: selectedPackIds.isNotEmpty
                       ? SizedBox(
                           width: double.infinity,
                           child: ElevatedButton(
@@ -758,7 +553,7 @@ class _QuizGameState extends State<QuizGame> {
       showAi: false,
       actions: [
         IconButton(
-          icon: const Icon(Icons.refresh_rounded, color: FlatColors.ink),
+          icon: Icon(Icons.refresh_rounded, color: FlatColors.ink),
           onPressed: () {
             _questionTimer?.cancel();
             setState(() {
@@ -951,7 +746,7 @@ class _QuizGameState extends State<QuizGame> {
                           ),
                         ],
                       ),
-                      const Padding(
+                      Padding(
                         padding: EdgeInsets.symmetric(vertical: 12.0),
                         child: Divider(color: FlatColors.border, height: 1),
                       ),
@@ -990,7 +785,7 @@ class _QuizGameState extends State<QuizGame> {
                                     color: FlatColors.tilePastels[2],
                                   ),
                                   padding: const EdgeInsets.all(6),
-                                  child: const Icon(
+                                  child: Icon(
                                     Icons.add,
                                     color: FlatColors.ink,
                                     size: 22,
@@ -1001,7 +796,7 @@ class _QuizGameState extends State<QuizGame> {
                               GestureDetector(
                                 onTap: () => _changeScore(pName, -1),
                                 child: Container(
-                                  decoration: const BoxDecoration(
+                                  decoration: BoxDecoration(
                                     shape: BoxShape.circle,
                                     color: FlatColors.mafia,
                                   ),

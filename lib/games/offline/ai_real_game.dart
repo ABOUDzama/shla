@@ -9,6 +9,8 @@ import '../../data/ai_real_data.dart';
 import '../../theme/funky_theme.dart';
 import '../../theme/flat_theme.dart';
 import '../../services/pool_deck.dart';
+import '../../data/image_packs.dart';
+import '../../services/raw_data_manager.dart';
 
 /// حقيقي ولا AI — the "real photograph or AI-generated?" voting game.
 /// Same exact mechanics as the reference real-or-fake photo game: a photo
@@ -40,7 +42,9 @@ class _AiRealGameState extends State<AiRealGame> {
   int _voter = 0;
 
   Map<String, dynamic> get _item => _items[_round];
-  bool get _isReal => !(_item['isAI'] as bool);
+  bool get _isReal => _item['isReal'] is bool
+      ? _item['isReal'] as bool
+      : !(_item['isAI'] as bool);
 
   // ---------------------------------------------------------------- flow
 
@@ -49,13 +53,26 @@ class _AiRealGameState extends State<AiRealGame> {
     _scores
       ..clear()
       ..addAll({for (var i = 0; i < _players.length; i++) i: 0});
+    final source = _itemSource();
     _items = PoolDeck(
       key: 'ai_real.items',
-      size: aiRealItems.length,
+      size: source.length,
       random: _rng,
-    ).takeOrder(_roundsPerMatch).map((i) => aiRealItems[i]).toList();
+    ).takeOrder(_roundsPerMatch).map((i) => source[i]).toList();
     _round = 0;
     _setupRound();
+  }
+
+  /// الباك المختار لو فيه صور كاملة (asset + isReal)، وإلا العناصر الأصلية.
+  List<Map<String, dynamic>> _itemSource() {
+    final pack = RawDataManager.chosenPackItems('ai_real');
+    if (pack == null || pack.isEmpty) return aiRealItems;
+    final out = pack
+        .where((e) =>
+            (e['asset'] ?? e['image'] ?? '').toString().isNotEmpty &&
+            e['isReal'] is bool)
+        .toList();
+    return out.isEmpty ? aiRealItems : out;
   }
 
   void _setupRound() {
@@ -109,10 +126,10 @@ class _AiRealGameState extends State<AiRealGame> {
     switch (_phase) {
       case _BPhase.intro:
         return OfflineGameScaffold(
-          title: '📷 حقيقي ولا AI',
+          title: 'حقيقي ولا AI',
           backgroundColor: FunkyColors.violet,
           body: GameIntroWidget(
-            title: 'حقيقي ولا AI 📷',
+            title: 'حقيقي ولا AI',
             icon: '📷',
             description:
                 'لعبة العيون الحادة.. نسخة الذكاء الاصطناعي!\n\n'
@@ -148,7 +165,7 @@ class _AiRealGameState extends State<AiRealGame> {
   }
 
   Widget _scaffold(Widget body) => OfflineGameScaffold(
-    title: '📷 حقيقي ولا AI',
+    title: 'حقيقي ولا AI',
     backgroundColor: FunkyColors.violet,
     body: body,
   );
@@ -163,7 +180,7 @@ class _AiRealGameState extends State<AiRealGame> {
         border: Border.all(color: FlatColors.ink, width: 2.5),
       ),
       clipBehavior: Clip.antiAlias,
-      child: Image.asset(
+      child: ImagePacks.image(
         _item['asset'] as String,
         fit: BoxFit.cover,
         errorBuilder: (ctx, err, st) =>
@@ -203,7 +220,7 @@ class _AiRealGameState extends State<AiRealGame> {
               textDirection: TextDirection.rtl,
             ),
             const SizedBox(height: 14),
-            _bigButton('شوفناها.. يلا نصوّت! 🤫', () {
+            _bigButton('شوفناها.. يلا نصوّت!', () {
               AudioService.playClick();
               setState(() => _phase = _BPhase.votePass);
             }),
@@ -389,7 +406,7 @@ class _AiRealGameState extends State<AiRealGame> {
               const SizedBox(height: 14),
               _scoreBoard(),
               const SizedBox(height: 24),
-              _bigButton('العبوا تاني 🔄', () {
+              _bigButton('العبوا تاني', () {
                 AudioService.playClick();
                 setState(() => _phase = _BPhase.intro);
               }),
@@ -505,7 +522,7 @@ class _AiRealGameState extends State<AiRealGame> {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(30),
             side: color == Colors.white
-                ? const BorderSide(color: FlatColors.ink, width: 2)
+                ? BorderSide(color: FlatColors.ink, width: 2)
                 : BorderSide.none,
           ),
           elevation: 0,

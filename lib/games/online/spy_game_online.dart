@@ -338,7 +338,7 @@ class SpyGameOnlineState extends State<SpyGameOnline> {
     return BaseGameScaffold(
       isHost: widget.isHost,
       gameName: 'spy',
-      title: '🕵️ الجاسوس (أونلاين)',
+      title: 'الجاسوس (أونلاين)',
       backgroundColor: FunkyColors.violet,
       roomCode: widget.roomCode,
       myId: SocketService().socket.id,

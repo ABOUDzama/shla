@@ -105,7 +105,7 @@ class _ShelltyScreenState extends State<ShelltyScreen> {
                       backgroundColor: FlatColors.tileWhite,
                       backgroundImage: AvatarService.providerFor(avatar),
                       child: AvatarService.providerFor(avatar) == null
-                          ? const Icon(
+                          ? Icon(
                               Icons.add_a_photo_outlined,
                               color: FlatColors.ink,
                             )
@@ -243,7 +243,7 @@ class _ShelltyScreenState extends State<ShelltyScreen> {
           Align(
             alignment: Alignment.centerLeft,
             child: IconButton(
-              icon: const Icon(
+              icon: Icon(
                 Icons.arrow_forward_rounded,
                 color: FlatColors.ink,
               ),
@@ -273,7 +273,7 @@ class _ShelltyScreenState extends State<ShelltyScreen> {
                   backgroundColor: FlatColors.bg,
                   backgroundImage: AvatarService.providerFor(_newAvatar),
                   child: AvatarService.providerFor(_newAvatar) == null
-                      ? const Icon(
+                      ? Icon(
                           Icons.add_a_photo_outlined,
                           color: FlatColors.ink,
                           size: 22,

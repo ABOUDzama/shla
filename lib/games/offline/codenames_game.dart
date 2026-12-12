@@ -5,6 +5,7 @@ import '../../screens/global_player_selection_screen.dart';
 import '../../widgets/offline_game_scaffold.dart';
 import '../../widgets/game_intro_widget.dart';
 import '../../services/audio_service.dart';
+import '../../services/raw_data_manager.dart';
 import '../../data/codenames_data.dart';
 import '../../theme/funky_theme.dart';
 import '../../theme/flat_theme.dart';
@@ -94,7 +95,15 @@ class _CodenamesGameState extends State<CodenamesGame> {
   }
 
   void _setupBoard() {
-    final pool = codenamesWords.toSet().toList()..shuffle(_rng);
+    final chosen = RawDataManager.chosenPackItems('codenames');
+    final words = chosen == null || chosen.isEmpty
+        ? codenamesWords
+        : chosen
+            .map((e) => (e['word'] ?? e['text'] ?? '').toString())
+            .where((e) => e.isNotEmpty)
+            .toList();
+    final pool = (words.isEmpty ? codenamesWords : words).toSet().toList()
+      ..shuffle(_rng);
     _words = pool.take(25).toList();
     final kinds = <_CardKind>[
       ...List.filled(9, _CardKind.red),
@@ -181,10 +190,10 @@ class _CodenamesGameState extends State<CodenamesGame> {
     switch (_phase) {
       case _CPhase.intro:
         return OfflineGameScaffold(
-          title: '🕵️ كود نيمز',
+          title: 'كود نيمز',
           backgroundColor: FunkyColors.sky,
           body: GameIntroWidget(
-            title: 'كود نيمز 🕵️',
+            title: 'كود نيمز',
             icon: '🕵️',
             description:
                 'اللعبة الأصلية Codenames!\n\n'
@@ -226,7 +235,7 @@ class _CodenamesGameState extends State<CodenamesGame> {
   }
 
   Widget _scaffold(Widget body) => OfflineGameScaffold(
-    title: '🕵️ كود نيمز',
+    title: 'كود نيمز',
     backgroundColor: FunkyColors.sky,
     body: body,
   );
@@ -541,7 +550,7 @@ class _CodenamesGameState extends State<CodenamesGame> {
             Expanded(child: _board(forSpymaster: true)),
             const SizedBox(height: 10),
             _bigButton(
-              _peekSpy == 0 ? 'حفظته! عدّيها للقائد التاني ⏭️' : 'يلا نبدأ! 🚀',
+              _peekSpy == 0 ? 'حفظته! عدّيها للقائد التاني ⏭' : 'يلا نبدأ!',
               () {
                 AudioService.playClick();
                 if (_peekSpy == 0) {
@@ -788,7 +797,7 @@ class _CodenamesGameState extends State<CodenamesGame> {
               const SizedBox(height: 14),
               Expanded(child: _board(forSpymaster: true)),
               const SizedBox(height: 14),
-              _bigButton('العبوا تاني 🔄', () {
+              _bigButton('العبوا تاني', () {
                 AudioService.playClick();
                 setState(() => _phase = _CPhase.intro);
               }),

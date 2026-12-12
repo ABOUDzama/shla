@@ -326,7 +326,7 @@ class _BalanceGameState extends State<BalanceGame> {
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 18),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(24),
-            side: const BorderSide(color: FlatColors.border, width: 2),
+            side: BorderSide(color: FlatColors.border, width: 2),
           ),
           elevation: 0,
         ),
@@ -539,11 +539,11 @@ class _BalanceGameState extends State<BalanceGame> {
   Widget build(BuildContext context) {
     if (_showIntro) {
       return OfflineGameScaffold(
-        title: '⚖️ تحدي التوازن',
+        title: 'تحدي التوازن',
         backgroundColor: FlatColors.bg,
         showAi: false,
         body: GameIntroWidget(
-          title: '⚖️ تحدي التوازن',
+          title: 'تحدي التوازن',
           icon: '⚖️',
           description:
               'حافظ على الكرة في النص! حط الموبايل على إيدك وحاول متخليش الكرة توصل للحافة أو تخبط في العوائق!',
@@ -571,7 +571,7 @@ class _BalanceGameState extends State<BalanceGame> {
 
     if (!_modePicked) {
       return OfflineGameScaffold(
-        title: '⚖️ تحدي التوازن',
+        title: 'تحدي التوازن',
         backgroundColor: FlatColors.bg,
         showAi: false,
         body: Center(
@@ -627,7 +627,7 @@ class _BalanceGameState extends State<BalanceGame> {
     final (fullW, fullH) = _dims();
 
     return OfflineGameScaffold(
-      title: '⚖️ تحدي التوازن',
+      title: 'تحدي التوازن',
       backgroundColor: FlatColors.bg,
       showAi: false,
       body: Stack(
@@ -692,8 +692,8 @@ class _BalanceGameState extends State<BalanceGame> {
                     icon: const Icon(Icons.play_arrow_rounded, size: 30),
                     label: Text(
                       _mode == 'party'
-                          ? 'ابدأ دور $_currentPlayer 🚀'
-                          : 'ابدأ اللعبة 🚀',
+                          ? 'ابدأ دور $_currentPlayer'
+                          : 'ابدأ اللعبة',
                       style:
                           flatCairo(
                             fontSize: 24,
@@ -898,7 +898,7 @@ class _BalanceGameState extends State<BalanceGame> {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.timer_rounded,
                             color: FlatColors.mintDark,
                           ),

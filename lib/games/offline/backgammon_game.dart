@@ -416,7 +416,7 @@ class _BackgammonGameState extends State<BackgammonGame> {
               child: FilledButton(
                 onPressed: _restart,
                 child: Text(
-                  'العبوا تاني 🔁',
+                  'العبوا تاني',
                   style: _t(16, color: Colors.white),
                 ),
               ),

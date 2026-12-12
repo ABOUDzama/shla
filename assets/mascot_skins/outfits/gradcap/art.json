@@ -1,0 +1,21 @@
+{
+  "name": "gradcap",
+  "source": "/downloads/art_gradcap.png",
+  "route": "tile_art.py: standalone product shot",
+  "backdrop": [
+    0.9843,
+    0.0118,
+    0.9843
+  ],
+  "canvas": [
+    512,
+    512
+  ],
+  "fill": 0.9,
+  "art_bbox": [
+    25,
+    80,
+    486,
+    432
+  ]
+}

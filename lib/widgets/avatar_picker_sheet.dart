@@ -107,7 +107,7 @@ class _AvatarPickerSheet extends StatelessWidget {
                   Expanded(
                     child: OutlinedButton.icon(
                       onPressed: () => _pickPhoto(context, ImageSource.gallery),
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.photo_library_outlined,
                         color: FlatColors.ink,
                       ),
@@ -124,7 +124,7 @@ class _AvatarPickerSheet extends StatelessWidget {
                   Expanded(
                     child: OutlinedButton.icon(
                       onPressed: () => _pickPhoto(context, ImageSource.camera),
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.camera_alt_outlined,
                         color: FlatColors.ink,
                       ),

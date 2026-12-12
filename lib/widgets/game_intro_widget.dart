@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../theme/flat_theme.dart';
+import '../data/game_art.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 
 /// Shared game intro in the flat home language: pastel icon tile, ink type,
@@ -30,7 +31,22 @@ class GameIntroWidget extends StatelessWidget {
     this.showBotsChip = false,
   });
 
-  Widget _chip(String emoji, String label) {
+  /// The game's own cover art, matched from the title it already receives.
+  /// Returns '' when the game has no cover so the caller can fall back.
+  String _coverFor(String rawTitle) {
+    final t = rawTitle
+        .replaceAll(RegExp(r'[^\u0600-\u06FF\s]', unicode: true), '')
+        .trim();
+    if (t.isEmpty) return '';
+    final direct = kGameArt[t];
+    if (direct != null) return direct;
+    for (final entry in kGameArt.entries) {
+      if (t.contains(entry.key) || entry.key.contains(t)) return entry.value;
+    }
+    return '';
+  }
+
+  Widget _chip(IconData icon, String label) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
@@ -41,13 +57,7 @@ class GameIntroWidget extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(
-            emoji,
-            style: const TextStyle(
-              fontSize: 13,
-              fontFamilyFallback: ['Noto Color Emoji'],
-            ),
-          ),
+          Icon(icon, size: 15, color: FlatColors.ink.withValues(alpha: 0.6)),
           const SizedBox(width: 6),
           Text(
             label,
@@ -61,110 +71,174 @@ class GameIntroWidget extends StatelessWidget {
     );
   }
 
+  Widget _iconTile(Color accent) => Container(
+    width: 150,
+    height: 150,
+    decoration: FlatDecor.tile(accent, radius: 38),
+    child: Center(
+      child: Text(
+        icon,
+        style: const TextStyle(
+          fontSize: 56,
+          fontFamilyFallback: ['Noto Color Emoji'],
+        ),
+      ),
+    ),
+  ).animate().scale(duration: 500.ms, curve: Curves.elasticOut);
+
   @override
   Widget build(BuildContext context) {
     final accent = backgroundColor ?? FlatColors.tilePastels[3];
-    return Center(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 110,
-              height: 110,
-              decoration: FlatDecor.tile(accent, radius: 28),
-              child: Center(
-                child: Text(
-                  icon,
-                  style: const TextStyle(
-                    fontSize: 56,
-                    fontFamilyFallback: ['Noto Color Emoji'],
-                  ),
-                ),
-              ),
-            ).animate().scale(duration: 500.ms, curve: Curves.elasticOut),
-            const SizedBox(height: 16),
-            Text(
-              title,
-              textAlign: TextAlign.center,
-              textDirection: TextDirection.rtl,
-              style: FlatDecor.title(size: 28),
-            ).animate().fadeIn(delay: 150.ms),
-            const SizedBox(height: 12),
-            Wrap(
-              alignment: WrapAlignment.center,
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                if (playersLabel != null) _chip('👥', playersLabel!),
-                if (showBotsChip) _chip('🤖', 'بوتات تكمّل'),
-                _chip('📱', 'موبايل واحد'),
-              ],
-            ).animate().fadeIn(delay: 220.ms),
-            const SizedBox(height: 16),
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(18),
-              decoration: FlatDecor.card(radius: 24),
+    final cover = _coverFor(title);
+    // Deliberate vertical composition: the hero block sits above centre with
+    // the action near the bottom, instead of a small block floating in a large
+    // empty field. Scrolls only when the screen is genuinely too short.
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // Cover art is the hero and it takes the room the screen actually has,
+        // so there is no dead band between the chips and the card: the hero
+        // grows to fill it. Full bleed to the screen edges, rounded at the
+        // bottom only, exactly as the top half of the intro.
+        final heroHeight = (constraints.maxHeight - 430).clamp(
+          240.0,
+          constraints.maxHeight * 0.66,
+        );
+        return SingleChildScrollView(
+          padding: EdgeInsets.zero,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              minHeight: (constraints.maxHeight - 50).clamp(0.0, 4000.0),
+            ),
+            child: IntrinsicHeight(
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 4,
+                  // The game's own cover art is the hero: the inside of a game
+                  // should look like the outside, and a blank field with one
+                  // button reads as unfinished on a tall phone.
+                  if (cover.isNotEmpty)
+                    SizedBox(
+                      height: heroHeight,
+                      width: double.infinity,
+                      child: ClipRRect(
+                        borderRadius: const BorderRadius.vertical(
+                          bottom: Radius.circular(30),
                         ),
-                        decoration: FlatDecor.tag(),
-                        child: Text(
-                          'إزاي تلعب؟',
-                          style: FlatDecor.title(size: 13),
-                          textDirection: TextDirection.rtl,
+                        child: Image.asset(
+                          cover,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, __, ___) => _iconTile(accent),
                         ),
                       ),
-                    ],
-                  ),
-                  const SizedBox(height: 10),
-                  Text(
-                    description,
-                    style: FlatDecor.body(size: 15).copyWith(
-                      height: 1.6,
-                      color: FlatColors.ink.withValues(alpha: 0.75),
+                    ).animate().fadeIn(duration: 320.ms)
+                  else
+                    _iconTile(accent),
+                  const SizedBox(height: 16),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 24),
+                    child: Text(
+                      title,
+                      textAlign: TextAlign.center,
+                      textDirection: TextDirection.rtl,
+                      style: FlatDecor.title(size: 30),
                     ),
-                    textDirection: TextDirection.rtl,
-                  ),
+                  ).animate().fadeIn(delay: 150.ms),
+                  const SizedBox(height: 12),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 24),
+                    child: Wrap(
+                      alignment: WrapAlignment.center,
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        if (playersLabel != null)
+                          _chip(Icons.groups_rounded, playersLabel!),
+                        if (showBotsChip)
+                          _chip(Icons.smart_toy_rounded, 'بوتات تكمّل'),
+                        _chip(Icons.phone_android_rounded, 'موبايل واحد'),
+                      ],
+                    ),
+                  ).animate().fadeIn(delay: 220.ms),
+                  const Spacer(flex: 1),
+                  Container(
+                    width: double.infinity,
+                    margin: const EdgeInsets.symmetric(horizontal: 24),
+                    padding: const EdgeInsets.all(18),
+                    decoration: FlatDecor.card(radius: 24),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 4,
+                              ),
+                              decoration: FlatDecor.tag(),
+                              child: Text(
+                                'إزاي تلعب؟',
+                                style: FlatDecor.title(size: 13),
+                                textDirection: TextDirection.rtl,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 10),
+                        Text(
+                          description,
+                          style: FlatDecor.body(size: 15).copyWith(
+                            height: 1.6,
+                            color: FlatColors.ink.withValues(alpha: 0.75),
+                          ),
+                          textDirection: TextDirection.rtl,
+                        ),
+                      ],
+                    ),
+                  ).animate().fadeIn(delay: 300.ms),
+                  const SizedBox(height: 22),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 24),
+                    child: SizedBox(
+                      width: double.infinity,
+                      child: GestureDetector(
+                        onTap: onStart,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(vertical: 16),
+                          decoration: FlatDecor.button(
+                            FlatColors.ink,
+                            radius: 18,
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Text(
+                                'ابدأ اللعبة',
+                                textDirection: TextDirection.rtl,
+                                style: FlatDecor.title(
+                                  size: 19,
+                                  color: FlatDecor.textOn(FlatColors.ink),
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Icon(
+                                Icons.play_arrow_rounded,
+                                size: 24,
+                                color: FlatDecor.textOn(FlatColors.ink),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ).animate().fadeIn(delay: 400.ms),
+                  const SizedBox(height: 26),
                 ],
               ),
-            ).animate().fadeIn(delay: 300.ms),
-            const SizedBox(height: 22),
-            SizedBox(
-              width: double.infinity,
-              child: GestureDetector(
-                onTap: onStart,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  decoration: FlatDecor.button(FlatColors.ink, radius: 18),
-                  child: Center(
-                    child: Text(
-                      'ابدأ اللعبة 🚀',
-                      textDirection: TextDirection.rtl,
-                      style:
-                          FlatDecor.title(
-                            size: 19,
-                            color: FlatDecor.textOn(FlatColors.ink),
-                          ).copyWith(
-                            fontFamilyFallback: const ['Noto Color Emoji'],
-                          ),
-                    ),
-                  ),
-                ),
-              ),
-            ).animate().fadeIn(delay: 400.ms),
-          ],
-        ),
-      ),
+            ),
+          ),
+        );
+      },
     );
   }
 }

@@ -1,0 +1,66 @@
+{
+  "id": "pigeon",
+  "source": "pigeon_hi_keyed.png",
+  "box": [
+    0,
+    0,
+    1211,
+    1138
+  ],
+  "size": [
+    1211,
+    1138
+  ],
+  "stub": 0,
+  "fill": 150,
+  "wingL": {
+    "edge_top": [
+      434,
+      501
+    ],
+    "edge_bottom": [
+      367,
+      761
+    ],
+    "pivot": [
+      420,
+      513
+    ],
+    "disc": 70
+  },
+  "wingR": {
+    "edge_top": [
+      815,
+      531
+    ],
+    "edge_bottom": [
+      835,
+      780
+    ],
+    "pivot": [
+      812,
+      543
+    ],
+    "disc": 70
+  },
+  "neck": {
+    "cut_y": 302,
+    "pivot": [
+      596,
+      328
+    ],
+    "disc": 141,
+    "beak_box": [
+      559,
+      228,
+      664,
+      284
+    ]
+  },
+  "silhouette": [
+    0,
+    0,
+    1211,
+    1138
+  ]
+}

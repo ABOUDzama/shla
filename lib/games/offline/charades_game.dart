@@ -547,10 +547,10 @@ class _CharadesGameState extends State<CharadesGame> {
   Widget build(BuildContext context) {
     if (isLoadingData || categoryWords.isEmpty) {
       return OfflineGameScaffold(
-        title: '🎭 تمثيل صامت',
+        title: 'تمثيل صامت',
         backgroundColor: FunkyColors.violet,
         showAi: false,
-        body: const Center(
+        body: Center(
           child: CircularProgressIndicator(color: FlatColors.ink),
         ),
       );
@@ -558,11 +558,11 @@ class _CharadesGameState extends State<CharadesGame> {
 
     if (_showIntro) {
       return OfflineGameScaffold(
-        title: '🎭 تمثيل صامت',
+        title: 'تمثيل صامت',
         backgroundColor: FunkyColors.violet,
         showAi: false,
         body: GameIntroWidget(
-          title: '🎭 تمثيل صامت',
+          title: 'تمثيل صامت',
           icon: '🤫',
           description:
               'اللعبة اللي بتبين مواهب التمثيل اللي جواك! مثّل الكلمة لفريقك من غير ما تنطق ولا حرف.. أسرع فريق يجمع نقط هو الكسبان!',
@@ -573,7 +573,7 @@ class _CharadesGameState extends State<CharadesGame> {
 
     if (!_started) {
       return OfflineGameScaffold(
-        title: '🎭 تمثيل صامت',
+        title: 'تمثيل صامت',
         backgroundColor: FunkyColors.violet,
         showAi: false,
         body: Center(
@@ -746,7 +746,7 @@ class _CharadesGameState extends State<CharadesGame> {
           .map(_playerName)
           .join(' و ');
       return OfflineGameScaffold(
-        title: '🎭 تمثيل صامت',
+        title: 'تمثيل صامت',
         backgroundColor: FunkyColors.violet,
         showAi: false,
         body: Center(
@@ -838,7 +838,7 @@ class _CharadesGameState extends State<CharadesGame> {
     }
 
     return OfflineGameScaffold(
-      title: '🎭 تمثيل صامت',
+      title: 'تمثيل صامت',
       backgroundColor: FunkyColors.violet,
       showAi: false,
       body: SafeArea(

@@ -1,0 +1,31 @@
+{
+  "name": "jersey",
+  "route": "anchored: tool/anchor_place.py + tool/outfit_anchors.json",
+  "anchor": "throat",
+  "anchor_xy": [
+    190,
+    151
+  ],
+  "ref": "top",
+  "dx": 0,
+  "dy": -3,
+  "width": 195,
+  "height": null,
+  "placed": {
+    "width": 244,
+    "height": 200,
+    "left": 68,
+    "top": 148
+  },
+  "bbox": [
+    68,
+    148,
+    312,
+    348
+  ],
+  "behind": false,
+  "frame_canvas": [
+    384,
+    384
+  ]
+}

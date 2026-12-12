@@ -1,0 +1,31 @@
+{
+  "name": "cape",
+  "route": "anchored: tool/anchor_place.py + tool/outfit_anchors.json",
+  "anchor": "throat",
+  "anchor_xy": [
+    190,
+    151
+  ],
+  "ref": "top",
+  "dx": -4,
+  "dy": -17,
+  "width": 230,
+  "height": null,
+  "placed": {
+    "width": 230,
+    "height": 182,
+    "left": 71,
+    "top": 134
+  },
+  "bbox": [
+    71,
+    134,
+    301,
+    316
+  ],
+  "behind": true,
+  "frame_canvas": [
+    384,
+    384
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "name": "headphones",
+  "source": "/downloads/art_headphones2.png",
+  "route": "tile_art.py: standalone product shot",
+  "backdrop": [
+    0.1647,
+    0.6784,
+    0.2667
+  ],
+  "canvas": [
+    512,
+    512
+  ],
+  "fill": 0.9,
+  "art_bbox": [
+    25,
+    98,
+    486,
+    413
+  ]
+}

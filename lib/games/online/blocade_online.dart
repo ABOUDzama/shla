@@ -360,7 +360,7 @@ class _BlocadeOnlineState extends State<BlocadeOnline> {
     return BaseGameScaffold(
       isHost: widget.isHost,
       gameName: _game,
-      title: '🧱 بلوكيد (أونلاين)',
+      title: 'بلوكيد (أونلاين)',
       backgroundColor: FunkyColors.violet,
       roomCode: widget.roomCode,
       myId: SocketService().socket.id,

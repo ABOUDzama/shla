@@ -504,7 +504,7 @@ class _CupBanner extends StatelessWidget {
                     ],
                   ),
                 ),
-                const Icon(
+                Icon(
                   Icons.arrow_forward_ios_rounded,
                   size: 16,
                   color: FlatColors.ink,

@@ -359,7 +359,7 @@ class _LobbyScreenState extends State<LobbyScreen>
                               width: 2,
                             ),
                           ),
-                          child: const Icon(
+                          child: Icon(
                             Icons.arrow_back_ios_new_rounded,
                             color: FlatColors.ink,
                             size: 18,
@@ -527,7 +527,7 @@ class _LobbyScreenState extends State<LobbyScreen>
                                     width: 2,
                                   ),
                                 ),
-                                child: const Icon(
+                                child: Icon(
                                   Icons.edit_rounded,
                                   color: FlatColors.ink,
                                   size: 18,
@@ -558,7 +558,7 @@ class _LobbyScreenState extends State<LobbyScreen>
 
                       Row(
                         children: [
-                          const Expanded(
+                          Expanded(
                             child: Divider(color: FlatColors.border),
                           ),
                           Padding(
@@ -571,7 +571,7 @@ class _LobbyScreenState extends State<LobbyScreen>
                               ),
                             ),
                           ),
-                          const Expanded(
+                          Expanded(
                             child: Divider(color: FlatColors.border),
                           ),
                         ],
@@ -663,7 +663,7 @@ class _LobbyScreenState extends State<LobbyScreen>
       decoration: FlatDecor.card(radius: 20),
       child: Row(
         children: [
-          const Icon(Icons.history_rounded, color: FlatColors.mintDark),
+          Icon(Icons.history_rounded, color: FlatColors.mintDark),
           const SizedBox(width: 12),
           Expanded(
             child: Column(

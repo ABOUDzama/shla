@@ -488,7 +488,7 @@ class _CrocGameScreenState extends State<CrocGameScreen> {
             ),
             const SizedBox(height: 20),
             _bigChoice(
-              'العب تاني 🔁',
+              'العب تاني',
               () => setState(() {
                 _phase = _CrocPhase.pickPlayers;
               }),
@@ -512,7 +512,7 @@ class _CrocGameScreenState extends State<CrocGameScreen> {
             ),
             const SizedBox(height: 20),
             _bigChoice(
-              'العبوا تاني 🔁',
+              'العبوا تاني',
               () => setState(() {
                 _phase = _CrocPhase.pickPlayers;
               }),
@@ -541,7 +541,7 @@ class _CrocGameScreenState extends State<CrocGameScreen> {
             ),
             const SizedBox(height: 20),
             _bigChoice(
-              'العبوا تاني 🔁',
+              'العبوا تاني',
               () => setState(() {
                 _phase = _CrocPhase.pickPlayers;
               }),
@@ -564,7 +564,7 @@ class _CrocGameScreenState extends State<CrocGameScreen> {
           ),
           const SizedBox(height: 20),
           _bigChoice(
-            'العبوا تاني 🔁',
+            'العبوا تاني',
             () => setState(() {
               _phase = _CrocPhase.pickPlayers;
             }),

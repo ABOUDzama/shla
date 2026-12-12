@@ -9,6 +9,7 @@ import '../../data/justone_data.dart';
 import '../../theme/funky_theme.dart';
 import '../../theme/flat_theme.dart';
 import '../../services/pool_deck.dart';
+import '../../services/raw_data_manager.dart';
 
 /// كلمة واحدة — exact clone of Just One (Spiel des Jahres 2019), adapted
 /// for one phone:
@@ -103,15 +104,26 @@ class _JustOneGameState extends State<JustOneGame> {
       if (i != _guesserIndex) _players[i],
   ];
 
+  /// الباك اللي المستخدم اختاره للعبة دي لو موجود، وإلا الكلمات الأصلية.
+  late final List<String> _words = () {
+    final pack = RawDataManager.chosenPackItems('just_one');
+    if (pack == null || pack.isEmpty) return justOneWords;
+    final out = pack
+        .map((e) => (e['word'] ?? e['text'] ?? e['question'] ?? '').toString())
+        .where((e) => e.isNotEmpty)
+        .toList();
+    return out.isEmpty ? justOneWords : out;
+  }();
+
   void _start(List<String> names) {
     setState(() {
       _players = names;
       _started = true;
       _deck = PoolDeck(
         key: 'justone.words',
-        size: justOneWords.length,
+        size: _words.length,
         random: _rng,
-      ).takeOrder(13).map((i) => justOneWords[i]).toList();
+      ).takeOrder(13).map((i) => _words[i]).toList();
       _guesserIndex = 0;
       _won = 0;
       _personalWins.clear();
@@ -254,10 +266,10 @@ class _JustOneGameState extends State<JustOneGame> {
   Widget build(BuildContext context) {
     if (_showIntro) {
       return OfflineGameScaffold(
-        title: '1️⃣ كلمة واحدة',
+        title: '1⃣ كلمة واحدة',
         backgroundColor: FunkyColors.amber,
         body: GameIntroWidget(
-          title: '1️⃣ كلمة واحدة',
+          title: '1⃣ كلمة واحدة',
           icon: '1️⃣',
           description:
               'لعبة تعاونية: كلكم فريق واحد ضد 13 كلمة سرية!\n\n🙈 واحد يغمّض، والباقي يشوفوا الكلمة ويكتبوا تلميح من كلمة واحدة بس.. في سرية!\n⚠️ أي تلميحين متشابهين بيتلغوا الاتنين!\n👀 المغمّض يفتح، يشوف التلميحات الباقية، وعنده تخمين واحد بس.\n\n✅ صح = كارت كسبتوه. ❌ غلط = الكارت واللي بعده ضاعوا. تخطي = الكارت بس.',
@@ -327,7 +339,7 @@ class _JustOneGameState extends State<JustOneGame> {
 
   Widget _buildReveal() {
     return OfflineGameScaffold(
-      title: '1️⃣ كلمة واحدة',
+      title: '1⃣ كلمة واحدة',
       backgroundColor: FunkyColors.amber,
       body: Center(
         child: Padding(
@@ -380,7 +392,7 @@ class _JustOneGameState extends State<JustOneGame> {
                       backgroundColor: FlatColors.bg,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(24),
-                        side: const BorderSide(color: FlatColors.ink, width: 3),
+                        side: BorderSide(color: FlatColors.ink, width: 3),
                       ),
                       title: Text(
                         'الكلمة السرية 🤫',
@@ -460,7 +472,7 @@ class _JustOneGameState extends State<JustOneGame> {
         ? ' (تلميح رقم ${_clueSlot + 1} من 2)'
         : '';
     return OfflineGameScaffold(
-      title: '1️⃣ كلمة واحدة',
+      title: '1⃣ كلمة واحدة',
       backgroundColor: FunkyColors.amber,
       body: Center(
         child: Padding(
@@ -538,7 +550,7 @@ class _JustOneGameState extends State<JustOneGame> {
     final name = _clueGivers[_cluePassIndex];
     final slotText = _cluesPerWriter == 2 ? ' (${_clueSlot + 1}/2)' : '';
     return OfflineGameScaffold(
-      title: '1️⃣ كلمة واحدة',
+      title: '1⃣ كلمة واحدة',
       backgroundColor: FunkyColors.amber,
       body: SafeArea(
         child: SingleChildScrollView(
@@ -602,14 +614,14 @@ class _JustOneGameState extends State<JustOneGame> {
                   fillColor: Colors.white,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(20),
-                    borderSide: const BorderSide(
+                    borderSide: BorderSide(
                       color: FlatColors.ink,
                       width: 2,
                     ),
                   ),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(20),
-                    borderSide: const BorderSide(
+                    borderSide: BorderSide(
                       color: FlatColors.ink,
                       width: 2,
                     ),
@@ -656,7 +668,7 @@ class _JustOneGameState extends State<JustOneGame> {
 
   Widget _buildCompare() {
     return OfflineGameScaffold(
-      title: '1️⃣ كلمة واحدة',
+      title: '1⃣ كلمة واحدة',
       backgroundColor: FunkyColors.amber,
       body: SafeArea(
         child: Padding(
@@ -803,7 +815,7 @@ class _JustOneGameState extends State<JustOneGame> {
 
   Widget _buildGuess() {
     return OfflineGameScaffold(
-      title: '1️⃣ كلمة واحدة',
+      title: '1⃣ كلمة واحدة',
       backgroundColor: FunkyColors.amber,
       body: SafeArea(
         child: Padding(
@@ -867,14 +879,14 @@ class _JustOneGameState extends State<JustOneGame> {
                   fillColor: Colors.white,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(20),
-                    borderSide: const BorderSide(
+                    borderSide: BorderSide(
                       color: FlatColors.ink,
                       width: 2,
                     ),
                   ),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(20),
-                    borderSide: const BorderSide(
+                    borderSide: BorderSide(
                       color: FlatColors.ink,
                       width: 2,
                     ),
@@ -903,7 +915,7 @@ class _JustOneGameState extends State<JustOneGame> {
                       onPressed: () => _answer(skipped: true),
                       style: OutlinedButton.styleFrom(
                         foregroundColor: FlatColors.ink,
-                        side: const BorderSide(color: FlatColors.ink, width: 2),
+                        side: BorderSide(color: FlatColors.ink, width: 2),
                         padding: const EdgeInsets.symmetric(vertical: 16),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(20),
@@ -957,7 +969,7 @@ class _JustOneGameState extends State<JustOneGame> {
       _ => ('⏭️', 'اتخطّت.. كانت "$_mystery"', 'الكارت ده بس اللي راح'),
     };
     return OfflineGameScaffold(
-      title: '1️⃣ كلمة واحدة',
+      title: '1⃣ كلمة واحدة',
       backgroundColor: FunkyColors.amber,
       body: Center(
         child: Padding(
@@ -1033,7 +1045,7 @@ class _JustOneGameState extends State<JustOneGame> {
 
   Widget _buildGameOver() {
     return OfflineGameScaffold(
-      title: '1️⃣ كلمة واحدة',
+      title: '1⃣ كلمة واحدة',
       backgroundColor: FunkyColors.amber,
       body: SafeArea(
         child: Padding(

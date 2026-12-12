@@ -24,20 +24,13 @@ class StreakWidgetProvider : HomeWidgetProvider() {
     val done = widgetData.getBoolean("today_done", false)
     val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
 
-    val scene = when {
-      hour in 5..16 -> R.drawable.widget_morning
-      hour in 17..21 -> R.drawable.widget_evening
+    val scene = when (StreakWidgetModel.sceneForHour(hour)) {
+      "morning" -> R.drawable.widget_morning
+      "evening" -> R.drawable.widget_evening
       else -> R.drawable.widget_night
     }
-    val title = when {
-      done && (hour >= 22 || hour < 5) -> "تصبح على خير.. بكرة نكمّل"
-      done -> "اليوم خلص ✅ شوفت بكرة؟"
-      hour in 5..16 -> "صباح الفل! ابدأ يومك بجولة"
-      hour in 17..21 -> "السلسلة هتقع! جولة واحدة تنقذها"
-      else -> "لسه فاضل وقت.. جولة قبل النوم؟"
-    }
-    val flame = if (streak > 0) "   🔥 $streak" else ""
-    val chip = if (done) "اليوم خلص ✅$flame" else "اليوم $count/$goal جولات$flame"
+    val title = StreakWidgetModel.titleFor(hour, done)
+    val chip = StreakWidgetModel.chipFor(count, goal, done, streak)
 
     for (widgetId in appWidgetIds) {
       val views = RemoteViews(context.packageName, R.layout.widget_streak)

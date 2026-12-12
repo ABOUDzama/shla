@@ -1,0 +1,22 @@
+{
+ "id": "parrot",
+ "source": "b14_parrot-c39d1dd2.png",
+ "source_size": [
+  1254,
+  1254
+ ],
+ "ink_bbox": [
+  30,
+  35,
+  1221,
+  1203
+ ],
+ "stored": [
+  734,
+  734
+ ],
+ "ink_height": 720,
+ "rig_target_height": 360,
+ "scale_from_source": 0.6164,
+ "padded": false
+}

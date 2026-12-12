@@ -92,7 +92,7 @@ class _GlobalPlayerSelectionScreenState
                   : DecorationImage(image: provider, fit: BoxFit.cover),
             ),
           ),
-          const SizedBox(width: 14),
+          SizedBox(width: 14),
           Expanded(
             child: Text(
               '$me (أنت)',
@@ -105,7 +105,7 @@ class _GlobalPlayerSelectionScreenState
               ),
             ),
           ),
-          const Icon(Icons.check_circle, color: FlatColors.mintDark, size: 24),
+          Icon(Icons.check_circle, color: FlatColors.mintDark, size: 24),
         ],
       ),
     );
@@ -233,7 +233,7 @@ class _GlobalPlayerSelectionScreenState
                             width: 2,
                           ),
                         ),
-                        child: const Icon(
+                        child: Icon(
                           Icons.arrow_back_ios_new,
                           color: FlatColors.ink,
                           size: 18,
@@ -352,7 +352,7 @@ class _GlobalPlayerSelectionScreenState
                                     fit: BoxFit.cover,
                                   ),
                                 )
-                              : const Icon(
+                              : Icon(
                                   Icons.camera_alt_outlined,
                                   color: FlatColors.ink,
                                   size: 22,
@@ -391,7 +391,7 @@ class _GlobalPlayerSelectionScreenState
                               width: 2,
                             ),
                           ),
-                          child: const Icon(
+                          child: Icon(
                             Icons.add_rounded,
                             color: FlatColors.ink,
                             size: 26,
@@ -506,13 +506,13 @@ class _GlobalPlayerSelectionScreenState
                                       ),
                                     ),
                                     trailing: isSelected
-                                        ? const Icon(
+                                        ? Icon(
                                             Icons.check_circle,
                                             color: FlatColors.mintDark,
                                             size: 24,
                                           )
                                         : IconButton(
-                                            icon: const Icon(
+                                            icon: Icon(
                                               Icons.close,
                                               color: FlatColors.ink,
                                               size: 18,

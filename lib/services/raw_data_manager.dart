@@ -4,9 +4,27 @@ import 'online_data_service.dart';
 import 'ai_cache_service.dart';
 import 'played_history_service.dart';
 import 'supabase_service.dart';
+import '../data/pack_registry.dart';
+import 'settings_service.dart';
 
 class RawDataManager {
   static final Map<String, dynamic> _cache = {};
+
+  /// عناصر الباك اللي المستخدم اختاره للعبة دي، أو null لو مفيش اختيار.
+  static List<Map<String, dynamic>>? chosenPackItems(String gameKey) {
+    // أسماء الألعاب مش واحدة: سجل الباكات بيستخدم 'who_am_i' واللعبة بتسأل
+    // بـ 'who_am_i_game'. فبنجرّب الشكلين قبل ما نقول مفيش اختيار.
+    final bare = gameKey.endsWith('_game')
+        ? gameKey.substring(0, gameKey.length - '_game'.length)
+        : gameKey;
+    for (final key in <String>[gameKey, bare, '${bare}_game']) {
+      final id = SettingsService.selectedPackFor(key);
+      if (id == null) continue;
+      final pack = contentPackById(id);
+      if (pack != null) return pack.items;
+    }
+    return null;
+  }
 
   /// Helper to fetch game data
   /// It first checks if there is updated data from OnlineDataService.
@@ -15,6 +33,11 @@ class RawDataManager {
     String gameKey,
     Map<String, dynamic> defaultData,
   ) async {
+    final chosen = chosenPackItems(gameKey);
+    if (chosen != null && chosen.isNotEmpty) {
+      return <String, dynamic>{'items': chosen};
+    }
+
     Map<String, dynamic> finalMap = {};
 
     // 1. Try Online

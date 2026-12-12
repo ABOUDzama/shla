@@ -556,7 +556,7 @@ class _FirstLetterGameState extends State<FirstLetterGame> {
         });
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
+            SnackBar(
               content: Text('تم توليد تصنيفات جديدة بالذكاء الاصطناعي! ✨'),
               backgroundColor: FlatColors.mintDark,
             ),
@@ -648,10 +648,10 @@ class _FirstLetterGameState extends State<FirstLetterGame> {
   Widget build(BuildContext context) {
     if (_showIntro) {
       return OfflineGameScaffold(
-        title: '🔤 أول حرف',
+        title: 'أول حرف',
         backgroundColor: FunkyColors.orange,
         body: GameIntroWidget(
-          title: '🔤 أول حرف',
+          title: 'أول حرف',
           icon: '🅰️',
           description:
               'سرعة البديهة هي الحل! أول ما الحرف يظهر، قول بسرعة الحاجة المطلوبة.\n\nركز مع التايمر عشان ميفوتكش الوقت!',
@@ -662,7 +662,7 @@ class _FirstLetterGameState extends State<FirstLetterGame> {
 
     if (!_setupDone) {
       return OfflineGameScaffold(
-        title: '🔤 أول حرف',
+        title: 'أول حرف',
         backgroundColor: FunkyColors.orange,
         actions: [],
         body: Center(
@@ -765,7 +765,7 @@ class _FirstLetterGameState extends State<FirstLetterGame> {
           if ((p['score'] as int) == bestScore) p['name'] as String,
       ].join(' و ');
       return OfflineGameScaffold(
-        title: '🔤 أول حرف',
+        title: 'أول حرف',
         backgroundColor: FunkyColors.orange,
         body: Center(
           child: SingleChildScrollView(
@@ -856,7 +856,7 @@ class _FirstLetterGameState extends State<FirstLetterGame> {
     }
 
     return OfflineGameScaffold(
-      title: '🔤 أول حرف',
+      title: 'أول حرف',
       backgroundColor: FunkyColors.orange,
       onAiRefresh: _generateAiContent,
       body: SafeArea(
@@ -962,7 +962,7 @@ class _FirstLetterGameState extends State<FirstLetterGame> {
                                   elevation: 0,
                                 ),
                                 child: Text(
-                                  'يلا جاهز؟ 🏁',
+                                  'يلا جاهز؟',
                                   style: flatCairo(
                                     fontSize: 24,
                                     fontWeight: FontWeight.bold,

@@ -1,0 +1,43 @@
+{
+ "theme": "winter",
+ "label": "شتا",
+ "colors": {
+  "body": [
+   74,
+   168,
+   202
+  ],
+  "belly": [
+   236,
+   248,
+   255
+  ],
+  "beak": [
+   172,
+   196,
+   214
+  ],
+  "crest_red": [
+   120,
+   196,
+   232
+  ],
+  "crest_green": [
+   226,
+   242,
+   252
+  ],
+  "crest_pink": [
+   150,
+   210,
+   240
+  ]
+ },
+ "pattern": {
+  "kind": "snowflake",
+  "scale": 0.4
+ },
+ "files": 59,
+ "seconds": 7.8,
+ "source": "assets/mascot, assets/mascot_rig (masters untouched)"
+}

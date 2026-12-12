@@ -121,11 +121,11 @@ class _SpyGameState extends State<SpyGame> {
   Widget build(BuildContext context) {
     if (_showIntro) {
       return OfflineGameScaffold(
-        title: '🕵️ الجاسوس',
+        title: 'الجاسوس',
         backgroundColor: FunkyColors.violet,
         showAi: false,
         body: GameIntroWidget(
-          title: '🕵️ الجاسوس',
+          title: 'الجاسوس',
           icon: '🕵️',
           description:
               'الكل يشوف نفس المكان في سرية.. إلا جاسوس واحد ميعرفش! سألوا بعض أسئلة وخمنوا مين الجاسوس قبل ما يعرف المكان.',
@@ -148,7 +148,7 @@ class _SpyGameState extends State<SpyGame> {
       final top = sorted.first['score'] as int;
       final winners = sorted.where((p) => p['score'] == top).toList();
       return OfflineGameScaffold(
-        title: '🕵️ الجاسوس',
+        title: 'الجاسوس',
         backgroundColor: FunkyColors.violet,
         showAi: false,
         body: Center(
@@ -206,7 +206,7 @@ class _SpyGameState extends State<SpyGame> {
       final player = _players[_dealIndex];
       final isSpy = _dealIndex == _spyIndex;
       return OfflineGameScaffold(
-        title: '🕵️ الجاسوس',
+        title: 'الجاسوس',
         backgroundColor: FunkyColors.violet,
         showAi: false,
         body: Padding(
@@ -334,7 +334,7 @@ class _SpyGameState extends State<SpyGame> {
 
     // Discussion + vote phase.
     return OfflineGameScaffold(
-      title: '🕵️ الجاسوس',
+      title: 'الجاسوس',
       backgroundColor: FunkyColors.violet,
       showAi: false,
       body: Padding(

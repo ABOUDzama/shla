@@ -297,7 +297,7 @@ class _SoccerGameState extends State<SoccerGame> {
         const SizedBox(height: 16),
         FilledButton(
           onPressed: () => setState(() => _phase = _SoccerPhase.pickPlayers),
-          child: Text('العبوا تاني ⚽', style: _t(18, color: Colors.white)),
+          child: Text('العبوا تاني', style: _t(18, color: Colors.white)),
         ),
       ],
     );

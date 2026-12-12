@@ -253,7 +253,7 @@ class _MultiTouchScreenOnlineState extends State<MultiTouchScreenOnline> {
                             ),
                           ),
                           child: Text(
-                            'ابدأ الغرفة 🚀',
+                            'ابدأ الغرفة',
                             style: flatCairo(fontWeight: FontWeight.bold),
                           ),
                         ),

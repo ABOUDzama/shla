@@ -126,11 +126,11 @@ class _WordStoryGameState extends State<WordStoryGame> {
   Widget build(BuildContext context) {
     if (_showIntro) {
       return OfflineGameScaffold(
-        title: '📖 قصة كلمة بكلمة',
+        title: 'قصة كلمة بكلمة',
         backgroundColor: FunkyColors.mint,
         showAi: false,
         body: GameIntroWidget(
-          title: '📖 قصة كلمة بكلمة',
+          title: 'قصة كلمة بكلمة',
           icon: '📖',
           description:
               'لعبة القعدات الأصلية: القصة بتبدأ، وكل واحد فيكم يضيف كلمة واحدة بس في دوره. هيطلع منكم إيه؟ أغرب قصة بتتكتب لما محدش يعرف اللي جاي!',
@@ -152,7 +152,7 @@ class _WordStoryGameState extends State<WordStoryGame> {
     }
 
     return OfflineGameScaffold(
-      title: '📖 قصة كلمة بكلمة',
+      title: 'قصة كلمة بكلمة',
       backgroundColor: FunkyColors.mint,
       showAi: false,
       body: Padding(
@@ -245,7 +245,7 @@ class _WordStoryGameState extends State<WordStoryGame> {
   Widget _buildEnd() {
     final story = '$_opener ${_words.join(' ')}';
     return OfflineGameScaffold(
-      title: '📖 قصة كلمة بكلمة',
+      title: 'قصة كلمة بكلمة',
       backgroundColor: FunkyColors.mint,
       showAi: false,
       body: Padding(

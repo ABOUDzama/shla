@@ -470,7 +470,7 @@ class HeadsUpGameOnlineState extends State<HeadsUpGameOnline> {
     return BaseGameScaffold(
       isHost: widget.isHost,
       gameName: 'heads_up',
-      title: '🤔 خمّنها (أونلاين)',
+      title: 'خمّنها (أونلاين)',
       backgroundColor: FunkyColors.sky,
       roomCode: widget.roomCode,
       myId: SocketService().socket.id,

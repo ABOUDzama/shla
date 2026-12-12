@@ -292,7 +292,7 @@ class _FiveSecondsGameOnlineState extends State<FiveSecondsGameOnline>
                       borderRadius: BorderRadius.circular(35),
                     ),
                     child: Text(
-                      'ابدأ السؤال 🚀',
+                      'ابدأ السؤال',
                       style: flatCairo(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
@@ -416,7 +416,7 @@ class _FiveSecondsGameOnlineState extends State<FiveSecondsGameOnline>
                 ),
               ),
               if (showAnswer) ...[
-                const Padding(
+                Padding(
                   padding: EdgeInsets.symmetric(vertical: 20),
                   child: Divider(color: FlatColors.border),
                 ),
@@ -455,7 +455,7 @@ class _FiveSecondsGameOnlineState extends State<FiveSecondsGameOnline>
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    'السؤال التالي ➡️',
+                    'السؤال التالي',
                     style: flatCairo(
                       fontWeight: FontWeight.bold,
                       fontSize: 18,

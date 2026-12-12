@@ -69,7 +69,7 @@ class _WhoAmIGameState extends State<WhoAmIGame> {
         });
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
+            SnackBar(
               content: Text('تم توليد شخصيات جديدة بالذكاء الاصطناعي! ✨'),
               backgroundColor: FlatColors.mintDark,
             ),
@@ -210,11 +210,11 @@ class _WhoAmIGameState extends State<WhoAmIGame> {
   Widget build(BuildContext context) {
     if (_showIntro) {
       return OfflineGameScaffold(
-        title: '🎭 مين أنا؟',
+        title: 'مين أنا؟',
         backgroundColor: FunkyColors.sky,
         onAiRefresh: _generateAiContent,
         body: GameIntroWidget(
-          title: '🎭 مين أنا؟',
+          title: 'مين أنا؟',
           icon: '👤',
           description:
               'البس التاج وخلي أصحابك يوصفولك أنت مين! ممثل؟ لاعب كورة؟ ولا حيوان؟ لازم تخمن قبل ما الوقت يخلص!',
@@ -225,7 +225,7 @@ class _WhoAmIGameState extends State<WhoAmIGame> {
 
     if (isLoadingData || characters.isEmpty) {
       return OfflineGameScaffold(
-        title: '🎭 مين أنا؟',
+        title: 'مين أنا؟',
         backgroundColor: FunkyColors.violet,
         body: const Center(
           child: CircularProgressIndicator(color: Colors.white),
@@ -235,7 +235,7 @@ class _WhoAmIGameState extends State<WhoAmIGame> {
 
     if (!_gameStarted) {
       return OfflineGameScaffold(
-        title: '🎭 مين أنا؟',
+        title: 'مين أنا؟',
         backgroundColor: FlatColors.bg,
         onAiRefresh: _generateAiContent,
         actions: const [],
@@ -318,7 +318,7 @@ class _WhoAmIGameState extends State<WhoAmIGame> {
           if ((p['score'] as int) == bestScore) p['name'] as String,
       ].join(' و ');
       return OfflineGameScaffold(
-        title: '🎭 مين أنا؟',
+        title: 'مين أنا؟',
         backgroundColor: FlatColors.bg,
         body: Center(
           child: SingleChildScrollView(
@@ -412,7 +412,7 @@ class _WhoAmIGameState extends State<WhoAmIGame> {
     final hints = card['hints'] as List<String>;
 
     return OfflineGameScaffold(
-      title: '🎭 مين أنا؟',
+      title: 'مين أنا؟',
       backgroundColor: FlatColors.bg,
       onAiRefresh: _generateAiContent,
       body: SafeArea(
@@ -667,7 +667,7 @@ class _WhoAmIGameState extends State<WhoAmIGame> {
                                   elevation: 0,
                                   backgroundColor: Colors.white,
                                   foregroundColor: FlatColors.ink,
-                                  side: const BorderSide(
+                                  side: BorderSide(
                                     color: FlatColors.border,
                                     width: 2,
                                   ),

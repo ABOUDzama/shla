@@ -229,10 +229,10 @@ class _ThreeRoundsGameState extends State<ThreeRoundsGame> {
     switch (_phase) {
       case _TPhase.intro:
         return OfflineGameScaffold(
-          title: '⏱️ ثلاث جولات',
+          title: '⏱ ثلاث جولات',
           backgroundColor: FunkyColors.violet,
           body: GameIntroWidget(
-            title: 'ثلاث جولات 🎭',
+            title: 'ثلاث جولات',
             icon: '⏱️',
             description:
                 'لعبة Time\'s Up الأصلية!\n\n'
@@ -274,7 +274,7 @@ class _ThreeRoundsGameState extends State<ThreeRoundsGame> {
   }
 
   Widget _scaffold(Widget body) => OfflineGameScaffold(
-    title: '⏱️ ثلاث جولات',
+    title: '⏱ ثلاث جولات',
     backgroundColor: FunkyColors.violet,
     body: body,
   );
@@ -354,7 +354,7 @@ class _ThreeRoundsGameState extends State<ThreeRoundsGame> {
               ),
             ),
             const SizedBox(height: 16),
-            _bigButton('يلا نبدأ الجولة 1! 🚀', () {
+            _bigButton('يلا نبدأ الجولة 1!', () {
               AudioService.playClick();
               setState(() => _phase = _TPhase.roundIntro);
             }),
@@ -422,7 +422,7 @@ class _ThreeRoundsGameState extends State<ThreeRoundsGame> {
                 ),
               ),
               const SizedBox(height: 24),
-              _bigButton('فهمنا! يلا 💪', () {
+              _bigButton('فهمنا! يلا', () {
                 AudioService.playClick();
                 setState(() => _phase = _TPhase.turnReady);
                 _pendingSeconds = null;
@@ -480,7 +480,7 @@ class _ThreeRoundsGameState extends State<ThreeRoundsGame> {
               ),
               const SizedBox(height: 24),
               _bigButton(
-                'ابدأ الـ ${_pendingSeconds ?? ThreeRoundsGame.turnSeconds} ثانية! ⏱️',
+                'ابدأ الـ ${_pendingSeconds ?? ThreeRoundsGame.turnSeconds} ثانية! ⏱',
                 () => _startTurn(seconds: _pendingSeconds),
               ),
             ],
@@ -791,7 +791,7 @@ class _ThreeRoundsGameState extends State<ThreeRoundsGame> {
               const SizedBox(height: 16),
               _scoreStrip(big: true),
               const SizedBox(height: 24),
-              _bigButton('العبوا تاني 🔄', () {
+              _bigButton('العبوا تاني', () {
                 AudioService.playClick();
                 _timer?.cancel();
                 setState(() => _phase = _TPhase.intro);
@@ -857,7 +857,7 @@ class _ThreeRoundsGameState extends State<ThreeRoundsGame> {
         padding: const EdgeInsets.symmetric(vertical: 18),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20),
-          side: const BorderSide(color: FlatColors.ink, width: 2),
+          side: BorderSide(color: FlatColors.ink, width: 2),
         ),
         elevation: 0,
       ),

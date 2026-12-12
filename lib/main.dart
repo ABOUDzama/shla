@@ -1,17 +1,29 @@
 import 'package:flutter/material.dart';
+import 'mascot/floating_mascot.dart';
+import 'mascot/drifting_mascot.dart';
+import 'mascot/farfoush_rig.dart';
+import 'mascot/mascot_skin.dart';
+import 'mascot/mascot_controller.dart';
 import 'screens/home_screen.dart';
 import 'screens/welcome_screen.dart';
+import 'widgets/mascot_fx.dart';
+import 'data/user_packs.dart';
 import 'services/settings_service.dart';
+import 'services/unlock_service.dart';
 import 'theme/funky_theme.dart';
+import 'theme/app_themes.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'dart:async';
 
-import 'services/online_data_service.dart';
-import 'services/supabase_service.dart';
+import 'services/audio_service.dart';
+import 'services/outfit_service.dart';
+import 'services/online_data_service.dart';import 'services/supabase_service.dart';
+import 'services/ugc_service.dart';
 import 'services/pool_deck.dart';
 import 'services/game_registry.dart';
 import 'services/home_widgets.dart';
+import 'services/widget_launch.dart';
 import 'package:home_widget/home_widget.dart';
 import 'dart:math';
 
@@ -26,8 +38,24 @@ void main() async {
   GoogleFonts.config.allowRuntimeFetching =
       false; // Cairo bundled in assets/fonts
   await SettingsService.init();
+  await UgcService.init();
+  await UnlockService.init();
+  await ThemeService.init();
+  // Mascot skin: the stored theme id is the only thing that picks a
+  // folder. No id, or an id whose art is missing, keeps the default
+  // blue bird.
+  FarfoushRig.skin = await MascotSkin.load();
+  await OutfitService.ensureLoaded();
+  await OutfitService.dropUnsupported(FarfoushRig.skin);
+  await UserPacks.load();
   await PoolDeck.init();
   await SupabaseService.initialize();
+  FxSprites.load(); // particles are sprites; draw the fallback only until they land
+
+  // فرفوش بيتفاعل مع كل إجابة صح أو غلط في الألعاب من هنا، بدل ما كل لعبة
+  // تنادي عليه لوحدها.
+  AudioService.onAnswer = (correct) =>
+      MascotController.instance.onAnswer(correct: correct);
 
   // Sync user profile on startup (registers device even if name is empty)
   SupabaseService.syncProfile(
@@ -56,9 +84,10 @@ class MyApp extends StatefulWidget {
   State<MyApp> createState() => _MyAppState();
 }
 
-class _MyAppState extends State<MyApp> {
+class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   late StreamSubscription<List<ConnectivityResult>> _subscription;
   StreamSubscription<Uri?>? _widgetSub;
+  final WidgetLaunchQueue _widgetLaunches = WidgetLaunchQueue();
   bool? _isOffline;
 
   @override
@@ -67,37 +96,60 @@ class _MyAppState extends State<MyApp> {
     _subscription = Connectivity().onConnectivityChanged.listen(
       _updateConnectionStatus,
     );
-    // Home-screen widget taps arrive as shla:// URIs (see HomeWidgets).
-    HomeWidget.initiallyLaunchedFromHomeWidget().then(_handleWidgetUri);
-    _widgetSub = HomeWidget.widgetClicked.listen(_handleWidgetUri);
+    // Home-screen widget taps arrive as shla:// URIs (see HomeWidgets). A cold
+    // start delivers the URI before the navigator exists, so it is queued and
+    // flushed after the first frame instead of being dropped.
+    _widgetLaunches.bind(_openFromWidget);
+    HomeWidget.initiallyLaunchedFromHomeWidget().then(_widgetLaunches.push);
+    _widgetSub = HomeWidget.widgetClicked.listen(_widgetLaunches.push);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _widgetLaunches.markReady();
+    });
+    // Widgets only ever refreshed on a cold start and after a finished round,
+    // which left them stale for a whole session. Refresh whenever the app comes
+    // back to the foreground, which also covers a widget placed while the app
+    // was in the background.
+    WidgetsBinding.instance.addObserver(this);
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _subscription.cancel();
     _widgetSub?.cancel();
     super.dispose();
   }
 
-  void _handleWidgetUri(Uri? uri) {
-    if (uri == null) return;
-    if (uri.host == 'random') {
-      // نرد الشلة: open a random game.
-      final g = GameRegistry.games[Random().nextInt(GameRegistry.games.length)];
-      navigatorKey.currentState?.push(
-        MaterialPageRoute(builder: (_) => g.screen),
-      );
-    } else if (uri.host == 'play') {
-      // العب دلوقتي: the featured game of the day.
-      final i = int.tryParse(uri.queryParameters['game'] ?? '');
-      if (i != null && i >= 0 && i < GameRegistry.games.length) {
-        final g = GameRegistry.games[i];
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      unawaited(HomeWidgets.sync());
+    }
+  }
+
+  /// Runs a widget tap. resolveWidgetLaunch decides what it means; this only
+  /// performs the navigation, so the decision itself stays testable in Dart.
+  void _openFromWidget(Uri uri) {
+    final target = resolveWidgetLaunch(
+      uri,
+      gameCount: GameRegistry.games.length,
+    );
+    switch (target.kind) {
+      case WidgetLaunchKind.random:
+        final g =
+            GameRegistry.games[Random().nextInt(GameRegistry.games.length)];
         navigatorKey.currentState?.push(
           MaterialPageRoute(builder: (_) => g.screen),
         );
-      }
+      case WidgetLaunchKind.game:
+        final g = GameRegistry.games[target.gameIndex!];
+        navigatorKey.currentState?.push(
+          MaterialPageRoute(builder: (_) => g.screen),
+        );
+      case WidgetLaunchKind.appOnly:
+      case WidgetLaunchKind.none:
+        break;
     }
-    // Other hosts (streak/board/cup) just open the app.
   }
 
   void _updateConnectionStatus(List<ConnectivityResult> result) {
@@ -157,6 +209,13 @@ class _MyAppState extends State<MyApp> {
 
   @override
   Widget build(BuildContext context) {
+    return ValueListenableBuilder<ShlaTheme>(
+      valueListenable: ThemeService.current,
+      builder: (context, shlaTheme, _) => _app(shlaTheme),
+    );
+  }
+
+  Widget _app(ShlaTheme shlaTheme) {
     return MaterialApp(
       scaffoldMessengerKey: scaffoldMessengerKey,
       navigatorKey: navigatorKey,
@@ -169,13 +228,18 @@ class _MyAppState extends State<MyApp> {
         style: DefaultTextStyle.of(
           context,
         ).style.copyWith(fontFamilyFallback: const ['Noto Color Emoji']),
-        child: child!,
+        child: DriftingMascotLayer(
+          // 66 = ارتفاع البار، +18 فراغ، + الأمان السفلي، عشان فرفوش
+          // ميقفش تحت البار ولا ينزل في السيف إيريا.
+          bottomReserve: 66 + 18 + MediaQuery.of(context).viewPadding.bottom,
+          child: child!,
+        ),
       ),
 
       theme: ThemeData(
         useMaterial3: true,
         // Funky party theme base: deep space purple + vivid accents
-        scaffoldBackgroundColor: FunkyColors.bgDeep,
+        scaffoldBackgroundColor: shlaTheme.p.bg,
         colorScheme: ColorScheme.fromSeed(
           seedColor: FunkyColors.violet,
           brightness: Brightness.dark,

@@ -221,11 +221,11 @@ class _WouldRatherGameState extends State<WouldRatherGame> {
   Widget build(BuildContext context) {
     if (_showIntro) {
       return OfflineGameScaffold(
-        title: '🤔 لو خيروك',
+        title: 'لو خيروك',
         backgroundColor: FunkyColors.amber,
         showAi: false,
         body: GameIntroWidget(
-          title: '🤔 لو خيروك',
+          title: 'لو خيروك',
           icon: '🤔',
           description:
               'سؤال واحد واختيارين.. كل واحد يصوّت في السر بالتناوب، وبعدها نشوف مين مع مين ويبقى الخناق مفتوح! لعبة جلسات قديمة معروفة، بصياغة مصرية على ذوقنا.',
@@ -248,7 +248,7 @@ class _WouldRatherGameState extends State<WouldRatherGame> {
     }
 
     return OfflineGameScaffold(
-      title: '🤔 لو خيروك',
+      title: 'لو خيروك',
       backgroundColor: FunkyColors.amber,
       showAi: false,
       body: Padding(
@@ -298,7 +298,7 @@ class _WouldRatherGameState extends State<WouldRatherGame> {
           ),
         ),
         FunkyButton(
-          label: 'ابدأ التصويت ⚖️',
+          label: 'ابدأ التصويت',
           accent: FlatColors.tilePastels[4],
           icon: Icons.how_to_vote_rounded,
           onPressed: () => setState(() {
@@ -503,7 +503,7 @@ class _WouldRatherGameState extends State<WouldRatherGame> {
     final topNames = _names.where((n) => (_points[n] ?? 0) == best).toList();
     final topSeats = topNames.map((n) => _names.indexOf(n)).toList();
     return OfflineGameScaffold(
-      title: '🤔 لو خيروك',
+      title: 'لو خيروك',
       backgroundColor: FunkyColors.amber,
       showAi: false,
       body: Padding(

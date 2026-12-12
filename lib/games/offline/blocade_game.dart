@@ -505,7 +505,7 @@ class _BlocadeGameScreenState extends State<BlocadeGameScreen> {
             ),
             const SizedBox(height: 20),
             _choice(
-              'العبوا تاني 🔁',
+              'العبوا تاني',
               () => setState(() => _phase = _Phase.pick),
             ),
           ],
@@ -546,7 +546,7 @@ class _BlocadeGameScreenState extends State<BlocadeGameScreen> {
             ),
           ],
           const SizedBox(height: 20),
-          _choice('العبوا تاني 🔁', () => setState(() => _phase = _Phase.pick)),
+          _choice('العبوا تاني', () => setState(() => _phase = _Phase.pick)),
         ],
       ),
     );

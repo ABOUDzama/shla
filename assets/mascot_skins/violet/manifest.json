@@ -1,0 +1,42 @@
+{
+ "theme": "violet",
+ "label": "ليل",
+ "colors": {
+  "body": [
+   108,
+   70,
+   196
+  ],
+  "belly": [
+   246,
+   226,
+   255
+  ],
+  "beak": [
+   238,
+   176,
+   52
+  ],
+  "crest_red": [
+   212,
+   60,
+   176
+  ],
+  "crest_green": [
+   236,
+   194,
+   255
+  ],
+  "crest_pink": [
+   86,
+   40,
+   150
+  ]
+ },
+ "pattern": {
+  "kind": "none"
+ },
+ "files": 59,
+ "seconds": 7.3,
+ "source": "assets/mascot, assets/mascot_rig (masters untouched)"
+}

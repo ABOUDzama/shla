@@ -200,7 +200,7 @@ class _TabooGameOnlineState extends State<TabooGameOnline> {
   @override
   Widget build(BuildContext context) {
     return BaseGameScaffold(
-      title: '🚫 كلمات ممنوعة',
+      title: 'كلمات ممنوعة',
       backgroundColor: FunkyColors.coral,
       roomCode: widget.roomCode,
       playerName: widget.playerName,
@@ -238,7 +238,7 @@ class _TabooGameOnlineState extends State<TabooGameOnline> {
             const SizedBox(height: 24),
             if (widget.isHost)
               FunkyButton(
-                label: 'ابدأ اللعب 🎬',
+                label: 'ابدأ اللعب',
                 accent: FunkyColors.coral,
                 onPressed: _hostStart,
               ),

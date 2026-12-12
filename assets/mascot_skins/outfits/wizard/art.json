@@ -1,0 +1,21 @@
+{
+  "name": "wizard",
+  "source": "/downloads/art_wizard.png",
+  "route": "tile_art.py: standalone product shot",
+  "backdrop": [
+    0.0039,
+    0.9176,
+    0.5137
+  ],
+  "canvas": [
+    512,
+    512
+  ],
+  "fill": 0.9,
+  "art_bbox": [
+    25,
+    36,
+    486,
+    476
+  ]
+}

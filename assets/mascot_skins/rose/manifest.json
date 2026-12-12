@@ -1,0 +1,42 @@
+{
+ "theme": "rose",
+ "label": "ورد",
+ "colors": {
+  "body": [
+   222,
+   58,
+   138
+  ],
+  "belly": [
+   255,
+   232,
+   242
+  ],
+  "beak": [
+   232,
+   168,
+   60
+  ],
+  "crest_red": [
+   200,
+   32,
+   96
+  ],
+  "crest_green": [
+   255,
+   196,
+   220
+  ],
+  "crest_pink": [
+   140,
+   20,
+   80
+  ]
+ },
+ "pattern": {
+  "kind": "none"
+ },
+ "files": 59,
+ "seconds": 7.0,
+ "source": "assets/mascot, assets/mascot_rig (masters untouched)"
+}

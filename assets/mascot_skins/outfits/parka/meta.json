@@ -1,0 +1,22 @@
+{
+  "name": "parka",
+  "anchor": "collar",
+  "anchor_xy": [
+    189,
+    189
+  ],
+  "ref": "top",
+  "placed": {
+    "width": 203,
+    "height": 140,
+    "left": 91,
+    "top": 189
+  },
+  "bbox": [
+    91,
+    189,
+    294,
+    329
+  ],
+  "source": "wear_08_parka-48c1487b.png"
+}

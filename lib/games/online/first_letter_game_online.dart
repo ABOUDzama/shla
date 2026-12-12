@@ -224,7 +224,7 @@ class _FirstLetterGameOnlineState extends State<FirstLetterGameOnline>
     return BaseGameScaffold(
       isHost: widget.isHost,
       gameName: 'first_letter',
-      title: '🔤 أول حرف (أونلاين)',
+      title: 'أول حرف (أونلاين)',
       backgroundColor: FunkyColors.orange,
       roomCode: widget.roomCode,
       myId: SocketService().socket.id,
@@ -380,7 +380,7 @@ class _FirstLetterGameOnlineState extends State<FirstLetterGameOnline>
     String label,
     Color color,
     VoidCallback onTap, {
-    Color textColor = FlatColors.ink,
+    Color? textColor,
     Color? borderColor,
     bool glow = false,
   }) {
@@ -444,8 +444,8 @@ class _FirstLetterGameOnlineState extends State<FirstLetterGameOnline>
                     const SizedBox(width: 10),
                     Text(
                       _currentLetter == null
-                          ? 'ابدأ كرت جديد 🚀'
-                          : 'الجولة التالية ➡️',
+                          ? 'ابدأ كرت جديد'
+                          : 'الجولة التالية',
                       maxLines: 1,
                       style: flatCairo(
                         fontWeight: FontWeight.bold,

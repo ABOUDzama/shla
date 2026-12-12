@@ -554,7 +554,7 @@ class _FakeArtistOnlineState extends State<FakeArtistOnline> {
     return BaseGameScaffold(
       isHost: widget.isHost,
       gameName: _game,
-      title: '🖌️ الرسام المزيف (أونلاين)',
+      title: 'الرسام المزيف (أونلاين)',
       backgroundColor: FunkyColors.amber,
       roomCode: widget.roomCode,
       myId: SocketService().socket.id,

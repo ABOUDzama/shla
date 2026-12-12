@@ -147,7 +147,7 @@ class _CupScreenState extends State<CupScreen> {
                   },
                   style: OutlinedButton.styleFrom(
                     foregroundColor: FlatColors.ink,
-                    side: const BorderSide(color: FlatColors.border, width: 2),
+                    side: BorderSide(color: FlatColors.border, width: 2),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(14),
                     ),
@@ -243,7 +243,7 @@ class _CupScreenState extends State<CupScreen> {
                     if (!widget.embedded)
                       IconButton(
                         onPressed: () => Navigator.pop(context),
-                        icon: const Icon(
+                        icon: Icon(
                           Icons.arrow_back_ios_new_rounded,
                           color: FlatColors.ink,
                         ),

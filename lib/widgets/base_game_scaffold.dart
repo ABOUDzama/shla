@@ -12,6 +12,8 @@ import 'package:shella/services/audio_service.dart';
 import 'package:shella/services/haptic_service.dart';
 import 'package:shella/widgets/game_result_overlay.dart';
 import 'package:shella/theme/funky_theme.dart';
+import '../theme/app_themes.dart';
+import '../theme/theme_world.dart';
 import '../theme/flat_theme.dart';
 
 class BaseGameScaffold extends StatefulWidget {
@@ -221,13 +223,13 @@ class _BaseGameScaffoldState extends State<BaseGameScaffold> {
       extendBodyBehindAppBar: !widget.light,
       backgroundColor: widget.light ? FlatColors.bg : null,
       appBar: AppBar(
-        backgroundColor: widget.light ? Colors.white : Colors.transparent,
+        backgroundColor: Colors.transparent,
         elevation: 0,
         scrolledUnderElevation: 0,
         flexibleSpace: widget.light
             ? Container(
-                decoration: const BoxDecoration(
-                  color: Colors.white,
+                decoration: BoxDecoration(
+                  color: FlatColors.tileWhite.withValues(alpha: 0.93),
                   border: Border(
                     bottom: BorderSide(color: FlatColors.border, width: 2),
                   ),
@@ -359,12 +361,16 @@ class _BaseGameScaffoldState extends State<BaseGameScaffold> {
           const SizedBox(width: 8),
         ],
       ),
-      body: Stack(
+      body: SizedBox.expand(
+        child: Stack(
         children: [
           // Funky party background with accent glows
           Positioned.fill(
             child: widget.light
-                ? const ColoredBox(color: FlatColors.bg)
+                ? WorldBackground(
+                    theme: ThemeService.current.value,
+                    child: const SizedBox.shrink(),
+                  )
                 : FunkyBackground(accent: widget.backgroundColor),
           ),
 
@@ -400,6 +406,7 @@ class _BaseGameScaffoldState extends State<BaseGameScaffold> {
               onDismiss: widget.onDismissResult ?? () {},
             ),
         ],
+        ),
       ),
 
       floatingActionButton: widget.floatingActionButton,

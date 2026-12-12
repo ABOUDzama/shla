@@ -435,7 +435,7 @@ class _QuizGameOnlineState extends State<QuizGameOnline> {
                     ],
                   ),
                   child: Text(
-                    'ابدأ التحدي 🚀',
+                    'ابدأ التحدي',
                     style: flatCairo(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
@@ -596,7 +596,7 @@ class _QuizGameOnlineState extends State<QuizGameOnline> {
               ),
             ],
           ),
-          const Padding(
+          Padding(
             padding: EdgeInsets.symmetric(vertical: 20),
             child: Divider(color: FlatColors.border, height: 1),
           ),
@@ -684,7 +684,7 @@ class _QuizGameOnlineState extends State<QuizGameOnline> {
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
       decoration: BoxDecoration(
         color: Colors.white,
-        border: const Border(top: BorderSide(color: FlatColors.border)),
+        border: Border(top: BorderSide(color: FlatColors.border)),
       ),
       child: Row(
         children: [
@@ -730,7 +730,7 @@ class _QuizGameOnlineState extends State<QuizGameOnline> {
                 ),
                 child: Center(
                   child: Text(
-                    'السؤال التالي ➡️',
+                    'السؤال التالي',
                     style: flatCairo(
                       fontWeight: FontWeight.bold,
                       color: FlatColors.ink,

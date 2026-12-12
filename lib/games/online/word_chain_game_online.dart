@@ -249,7 +249,7 @@ class _WordChainGameOnlineState extends State<WordChainGameOnline>
     return BaseGameScaffold(
       isHost: widget.isHost,
       gameName: 'word_chain',
-      title: '⏱️ سلسلة الكلمات (أونلاين)',
+      title: '⏱ سلسلة الكلمات (أونلاين)',
       backgroundColor: FunkyColors.lime,
       roomCode: widget.roomCode,
       myId: SocketService().socket.id,
@@ -376,7 +376,7 @@ class _WordChainGameOnlineState extends State<WordChainGameOnline>
                       borderRadius: BorderRadius.circular(35),
                     ),
                     child: Text(
-                      'ابدأ الجولة 🚀',
+                      'ابدأ الجولة',
                       style: flatCairo(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
@@ -407,7 +407,7 @@ class _WordChainGameOnlineState extends State<WordChainGameOnline>
                   border: Border.all(color: FlatColors.border),
                 ),
                 child: Text(
-                  'اللاعب التالي ➡️',
+                  'اللاعب التالي',
                   style: flatCairo(
                     color: FlatColors.ink,
                     fontWeight: FontWeight.bold,
@@ -501,7 +501,7 @@ class _WordChainGameOnlineState extends State<WordChainGameOnline>
                     color: FlatColors.ink,
                   ),
                 ).animate().scale(duration: 400.ms, curve: Curves.easeOutBack),
-                const Padding(
+                Padding(
                   padding: EdgeInsets.symmetric(vertical: 25),
                   child: Divider(color: FlatColors.border, height: 1),
                 ),
@@ -527,7 +527,7 @@ class _WordChainGameOnlineState extends State<WordChainGameOnline>
                     color: Colors.white,
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.psychology_alt_rounded,
                     size: 80,
                     color: FlatColors.border,
@@ -644,7 +644,7 @@ class _WordChainGameOnlineState extends State<WordChainGameOnline>
     String label,
     Color color,
     VoidCallback? onTap, {
-    Color textColor = FlatColors.ink,
+    Color? textColor,
     Color? borderColor,
     bool glow = false,
   }) {

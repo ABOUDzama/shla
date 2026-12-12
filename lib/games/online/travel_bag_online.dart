@@ -224,7 +224,7 @@ class _TravelBagOnlineState extends State<TravelBagOnline> {
     return BaseGameScaffold(
       isHost: widget.isHost,
       gameName: _game,
-      title: '🧳 شنطة السفر (أونلاين)',
+      title: 'شنطة السفر (أونلاين)',
       backgroundColor: FunkyColors.orange,
       roomCode: widget.roomCode,
       myId: SocketService().socket.id,

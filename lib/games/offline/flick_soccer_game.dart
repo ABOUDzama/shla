@@ -56,11 +56,11 @@ class _FlickSoccerGameState extends State<FlickSoccerGame> {
   TextStyle _t(
     double size, {
     FontWeight w = FontWeight.w800,
-    Color color = FlatColors.ink,
+    Color? color,
   }) => flatCairo(
     fontSize: size,
     fontWeight: w,
-    color: color,
+    color: color ?? FlatColors.ink,
   ).copyWith(fontFamilyFallback: _emojiFallback);
 
   @visibleForTesting
@@ -360,7 +360,7 @@ class _FlickSoccerGameState extends State<FlickSoccerGame> {
         const SizedBox(height: 16),
         FilledButton(
           onPressed: () => setState(() => _phase = _Phase.pickPlayers),
-          child: Text('العبوا تاني ⚽', style: _t(18, color: Colors.white)),
+          child: Text('العبوا تاني', style: _t(18, color: Colors.white)),
         ),
       ],
     );

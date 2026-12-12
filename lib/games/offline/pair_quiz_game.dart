@@ -9,6 +9,7 @@ import '../../data/pair_quiz_data.dart';
 import '../../theme/funky_theme.dart';
 import '../../theme/flat_theme.dart';
 import '../../services/pool_deck.dart';
+import '../../services/raw_data_manager.dart';
 
 /// مين يعرف مين؟ — clone of the classic "Who Knows Me Best?" party game:
 /// each player in turn becomes the SUBJECT. The subject answers a
@@ -70,17 +71,36 @@ class _PairQuizGameState extends State<PairQuizGame> {
       ..addAll({for (var i = 0; i < _players.length; i++) i: 0});
     _pairMatches.clear();
     _subjectOrder = List.generate(_players.length, (i) => i)..shuffle(_rng);
+    final source = _questionSource();
     _questions =
         PoolDeck(
               key: 'pair_quiz.questions',
-              size: pairQuizQuestions.length,
+              size: source.length,
               random: _rng,
             )
-            .takeOrder(pairQuizQuestions.length)
-            .map((i) => pairQuizQuestions[i])
+            .takeOrder(source.length)
+            .map((i) => source[i])
             .toList();
     _subjectRound = 0;
     _setupSubject();
+  }
+
+  /// الباك المختار لو فيه أسئلة كاملة (سؤال + اختيارات)، وإلا الأسئلة الأصلية.
+  List<Map<String, dynamic>> _questionSource() {
+    final pack = RawDataManager.chosenPackItems('pair_quiz');
+    if (pack == null || pack.isEmpty) return pairQuizQuestions;
+    final out = pack
+        .where((e) =>
+            (e['q'] ?? e['question'] ?? '').toString().isNotEmpty &&
+            e['options'] is List &&
+            (e['options'] as List).length >= 2)
+        .map((e) => <String, dynamic>{
+              'q': (e['q'] ?? e['question']).toString(),
+              'options': List<String>.from(
+                  (e['options'] as List).map((o) => o.toString())),
+            })
+        .toList();
+    return out.isEmpty ? pairQuizQuestions : out;
   }
 
   void _setupSubject() {
@@ -127,10 +147,10 @@ class _PairQuizGameState extends State<PairQuizGame> {
     switch (_phase) {
       case _PPhase.intro:
         return OfflineGameScaffold(
-          title: '🤝 مين يعرف مين؟',
+          title: 'مين يعرف مين؟',
           backgroundColor: FunkyColors.amber,
           body: GameIntroWidget(
-            title: 'مين يعرف مين؟ 🤝',
+            title: 'مين يعرف مين؟',
             icon: '🤝',
             description:
                 'لعبة "من يعرفني أكثر؟" الأصلية!\n\n'
@@ -170,7 +190,7 @@ class _PairQuizGameState extends State<PairQuizGame> {
   }
 
   Widget _scaffold(Widget body) => OfflineGameScaffold(
-    title: '🤝 مين يعرف مين؟',
+    title: 'مين يعرف مين؟',
     backgroundColor: FunkyColors.amber,
     body: body,
   );
@@ -413,7 +433,7 @@ class _PairQuizGameState extends State<PairQuizGame> {
               const SizedBox(height: 14),
               _scoreBoard(),
               const SizedBox(height: 24),
-              _bigButton('يلا نكمل! 🎯', () {
+              _bigButton('يلا نكمل!', () {
                 AudioService.playClick();
                 _nextSubject();
               }),
@@ -475,7 +495,7 @@ class _PairQuizGameState extends State<PairQuizGame> {
               const SizedBox(height: 14),
               _scoreBoard(),
               const SizedBox(height: 24),
-              _bigButton('العبوا تاني 🔄', () {
+              _bigButton('العبوا تاني', () {
                 AudioService.playClick();
                 setState(() => _phase = _PPhase.intro);
               }),
@@ -631,7 +651,7 @@ class _PairQuizGameState extends State<PairQuizGame> {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(30),
             side: color == Colors.white
-                ? const BorderSide(color: FlatColors.ink, width: 2)
+                ? BorderSide(color: FlatColors.ink, width: 2)
                 : BorderSide.none,
           ),
           elevation: 0,

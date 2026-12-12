@@ -1,0 +1,31 @@
+{
+  "name": "hoodie",
+  "route": "anchored: tool/anchor_place.py + tool/outfit_anchors.json",
+  "anchor": "throat",
+  "anchor_xy": [
+    190,
+    151
+  ],
+  "ref": "top",
+  "dx": 0,
+  "dy": -3,
+  "width": 200,
+  "height": null,
+  "placed": {
+    "width": 250,
+    "height": 206,
+    "left": 65,
+    "top": 148
+  },
+  "bbox": [
+    65,
+    148,
+    315,
+    354
+  ],
+  "behind": false,
+  "frame_canvas": [
+    384,
+    384
+  ]
+}

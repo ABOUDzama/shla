@@ -423,7 +423,7 @@ class _FlappyGameScreenState extends State<FlappyGameScreen>
             ),
             const SizedBox(height: 20),
             _bigChoice(
-              'العب تاني 🔁',
+              'العب تاني',
               () => setState(() => _phase = _FlappyPhase.pickPlayers),
             ),
           ],
@@ -492,7 +492,7 @@ class _FlappyGameScreenState extends State<FlappyGameScreen>
             ),
           const SizedBox(height: 16),
           _bigChoice(
-            'العبوا تاني 🔁',
+            'العبوا تاني',
             () => setState(() => _phase = _FlappyPhase.pickPlayers),
           ),
         ],

@@ -216,7 +216,7 @@ class _OddOneOutState extends State<OddOneOut> {
         });
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
+            SnackBar(
               content: Text('تم توليد أسئلة ذكية وجديدة! 🎯'),
               backgroundColor: FlatColors.mintDark,
             ),
@@ -297,11 +297,11 @@ class _OddOneOutState extends State<OddOneOut> {
   Widget build(BuildContext context) {
     if (_showIntro) {
       return OfflineGameScaffold(
-        title: '🎯 طلع الغريب',
+        title: 'طلع الغريب',
         backgroundColor: FunkyColors.coral,
         showAi: false,
         body: GameIntroWidget(
-          title: '🎯 طلع الغريب',
+          title: 'طلع الغريب',
           icon: '🔎',
           description:
               'هيظهرلك مجموعة حاجات، فيهم واحدة بس مختلفة ومكانها مش معاهم! تقدر تكتشفها في أقل من 10 ثواني؟\n\nاللعبة اللي بتمتحن ذكاءك وسرعة بديهتك!',
@@ -312,10 +312,10 @@ class _OddOneOutState extends State<OddOneOut> {
 
     if (isLoadingData || questions.isEmpty) {
       return OfflineGameScaffold(
-        title: '🎯 طلع الغريب',
+        title: 'طلع الغريب',
         backgroundColor: FunkyColors.amber,
         showAi: false,
-        body: const Center(
+        body: Center(
           child: CircularProgressIndicator(color: FlatColors.ink),
         ),
       );
@@ -325,7 +325,7 @@ class _OddOneOutState extends State<OddOneOut> {
     final String oddOne = q['oddOne'] as String;
 
     return OfflineGameScaffold(
-      title: '🎯 طلع الغريب',
+      title: 'طلع الغريب',
       backgroundColor: FunkyColors.amber,
       onAiRefresh: _generateAiContent,
       body: SafeArea(

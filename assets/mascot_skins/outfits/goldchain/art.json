@@ -1,0 +1,21 @@
+{
+  "name": "goldchain",
+  "source": "/downloads/art_goldchain.png",
+  "route": "tile_art.py: standalone product shot",
+  "backdrop": [
+    0.0078,
+    0.8588,
+    0.9412
+  ],
+  "canvas": [
+    512,
+    512
+  ],
+  "fill": 0.9,
+  "art_bbox": [
+    74,
+    25,
+    438,
+    486
+  ]
+}

@@ -2,9 +2,10 @@
 /// voting game. Half the items are REAL licensed photographs, half are
 /// AI-generated images.
 ///
-/// Real photos: Lorem Picsum (picsum.photos), which serves real Unsplash
-/// photographs under the Unsplash license (free for commercial use, no
-/// attribution required; authors credited in 'credit' anyway).
+/// Real photos: Openverse (api.openverse.org), filtered to CC0 and Public
+/// Domain Mark only, so every real photo is free for commercial use and
+/// redistribution. The licence, its URL and the source page are recorded
+/// per image in 'license', 'license_url' and 'source'.
 /// AI images: generated in-house after the nightly image-quota reset from
 /// the 'prompt' briefs below (photorealistic, subtle tells, no text).
 const List<Map<String, dynamic>> aiRealItems = [
@@ -17,7 +18,7 @@ const List<Map<String, dynamic>> aiRealItems = [
   },
   {
     'id': 'ai_01',
-    'asset': 'assets/aireal/ai_01.png',
+    'asset': 'assets/aireal/ai_01.jpg',
     'isAI': true,
     'explain':
         'AI! الصورة متولدة.. الضل بيقع في اتجاهين مختلفين والحواف حوالين الكوباية مموهة.',
@@ -33,7 +34,7 @@ const List<Map<String, dynamic>> aiRealItems = [
   },
   {
     'id': 'ai_02',
-    'asset': 'assets/aireal/ai_02.png',
+    'asset': 'assets/aireal/ai_02.jpg',
     'isAI': true,
     'explain':
         'AI! بص على إيد البنت.. الصوابع مدموجة ومش طبيعية، علامة توليد كلاسيكية.',
@@ -50,7 +51,7 @@ const List<Map<String, dynamic>> aiRealItems = [
   },
   {
     'id': 'ai_03',
-    'asset': 'assets/aireal/ai_03.png',
+    'asset': 'assets/aireal/ai_03.jpg',
     'isAI': true,
     'explain':
         'AI! عدّ عجلات التوك توك.. والكتابة على الاستيكر حروفها مبهدلة مش عربي صح.',
@@ -66,7 +67,7 @@ const List<Map<String, dynamic>> aiRealItems = [
   },
   {
     'id': 'ai_04',
-    'asset': 'assets/aireal/ai_04.png',
+    'asset': 'assets/aireal/ai_04.jpg',
     'isAI': true,
     'explain':
         'AI! النجوم في السما متكررة بنفس الشكل، والقمر انعكاسه في البحر مش تحته.',
@@ -82,7 +83,7 @@ const List<Map<String, dynamic>> aiRealItems = [
   },
   {
     'id': 'ai_05',
-    'asset': 'assets/aireal/ai_05.png',
+    'asset': 'assets/aireal/ai_05.jpg',
     'isAI': true,
     'explain':
         'AI! القط عنده زايلتين لو بصيت كويس، وفره بينعكس غلط في المراية.',
@@ -98,7 +99,7 @@ const List<Map<String, dynamic>> aiRealItems = [
   },
   {
     'id': 'ai_06',
-    'asset': 'assets/aireal/ai_06.png',
+    'asset': 'assets/aireal/ai_06.jpg',
     'isAI': true,
     'explain': 'AI! الفواكه كلها لمعة واحدة زي البلاستيك، والسكينة من غير ظل.',
     'prompt':
@@ -238,5 +239,199 @@ const List<Map<String, dynamic>> aiRealItems = [
     'explain':
         'حقيقية! صورة فوتوغرافية حقيقية (كتاب مفتوح) بعدسة Alejandro Escamilla.',
     'credit': 'Alejandro Escamilla / Unsplash via Picsum #24',
+  },
+  {
+    'id': 'real_b01',
+    'asset': 'assets/aireal/real_b01.jpg',
+    'isAI': false,
+    'explain': 'حقيقية! صورة سوق فاكهة في الشارع، ومفيش فيها أي حاجة متلعبة.',
+    'credit': 'Fons Heijnsbroek / wikimedia - CC0 1.0 - https://commons.wikimedia.org/w/index.php?curid=138179746',
+    'license': 'CC0',
+    'license_url': 'https://creativecommons.org/publicdomain/zero/1.0/deed.en/',
+    'source': 'https://commons.wikimedia.org/w/index.php?curid=138179746',
+  },
+  {
+    'id': 'real_b02',
+    'asset': 'assets/aireal/real_b02.jpg',
+    'isAI': false,
+    'explain': 'حقيقية! صورة ترابيزة كافيه وفنجانين قهوة، ومفيش فيها أي حاجة متلعبة.',
+    'credit': 'Vicky Gu / stocksnap - CC0 1.0 - https://stocksnap.io/photo/coffee-cappuccino-9QUVG8OY1I',
+    'license': 'CC0',
+    'license_url': 'https://creativecommons.org/publicdomain/zero/1.0/',
+    'source': 'https://stocksnap.io/photo/coffee-cappuccino-9QUVG8OY1I',
+  },
+  {
+    'id': 'real_b03',
+    'asset': 'assets/aireal/real_b03.jpg',
+    'isAI': false,
+    'explain': 'حقيقية! صورة دكات على البحر، ومفيش فيها أي حاجة متلعبة.',
+    'credit': 'Charld99 / wikimedia - CC0 1.0 - https://commons.wikimedia.org/w/index.php?curid=147073811',
+    'license': 'CC0',
+    'license_url': 'https://creativecommons.org/publicdomain/zero/1.0/deed.en/',
+    'source': 'https://commons.wikimedia.org/w/index.php?curid=147073811',
+  },
+  {
+    'id': 'real_b04',
+    'asset': 'assets/aireal/real_b04.jpg',
+    'isAI': false,
+    'explain': 'حقيقية! صورة طبق شوربة خضار، ومفيش فيها أي حاجة متلعبة.',
+    'credit': 'Ajith R N / wordpress - CC0 1.0 - https://wordpress.org/photos/photo/7016637de7/',
+    'license': 'CC0',
+    'license_url': 'https://creativecommons.org/publicdomain/zero/1.0/',
+    'source': 'https://wordpress.org/photos/photo/7016637de7/',
+  },
+  {
+    'id': 'real_b05',
+    'asset': 'assets/aireal/real_b05.jpg',
+    'isAI': false,
+    'explain': 'حقيقية! صورة دكة في حديقة، ومفيش فيها أي حاجة متلعبة.',
+    'credit': 'Alex Bl%u0103jan / stocksnap - CC0 1.0 - https://stocksnap.io/photo/woman-girl-ICRIA1E6DE',
+    'license': 'CC0',
+    'license_url': 'https://creativecommons.org/publicdomain/zero/1.0/',
+    'source': 'https://stocksnap.io/photo/woman-girl-ICRIA1E6DE',
+  },
+  {
+    'id': 'real_b06',
+    'asset': 'assets/aireal/real_b06.jpg',
+    'isAI': false,
+    'explain': 'حقيقية! صورة هدوم منشورة على بلكونة، ومفيش فيها أي حاجة متلعبة.',
+    'credit': 'Bob Richards / stocksnap - CC0 1.0 - https://stocksnap.io/photo/wall-facade-2SINLH6BNW',
+    'license': 'CC0',
+    'license_url': 'https://creativecommons.org/publicdomain/zero/1.0/',
+    'source': 'https://stocksnap.io/photo/wall-facade-2SINLH6BNW',
+  },
+  {
+    'id': 'real_b07',
+    'asset': 'assets/aireal/real_b07.jpg',
+    'isAI': false,
+    'explain': 'حقيقية! صورة لابتوب على مكتب، ومفيش فيها أي حاجة متلعبة.',
+    'credit': 'Negative Space / stocksnap - CC0 1.0 - https://stocksnap.io/photo/macbook-laptop-UNB7V2H5L4',
+    'license': 'CC0',
+    'license_url': 'https://creativecommons.org/publicdomain/zero/1.0/',
+    'source': 'https://stocksnap.io/photo/macbook-laptop-UNB7V2H5L4',
+  },
+  {
+    'id': 'real_b09',
+    'asset': 'assets/aireal/real_b09.jpg',
+    'isAI': false,
+    'explain': 'حقيقية! صورة عيش طازة في فرن، ومفيش فيها أي حاجة متلعبة.',
+    'credit': 'مصور / rawpixel - CC0 1.0 - https://www.rawpixel.com/image/3282923/free-photo-image-artisanal-bread-baguettes',
+    'license': 'CC0',
+    'license_url': 'https://creativecommons.org/publicdomain/zero/1.0/',
+    'source': 'https://www.rawpixel.com/image/3282923/free-photo-image-artisanal-bread-baguettes',
+  },
+  {
+    'id': 'real_b10',
+    'asset': 'assets/aireal/real_b10.jpg',
+    'isAI': false,
+    'explain': 'حقيقية! صورة بحر وشمسية من فوق، ومفيش فيها أي حاجة متلعبة.',
+    'credit': 'Alexandre Perotto / stocksnap - CC0 1.0 - https://stocksnap.io/photo/beach-sand-ES9MSURD76',
+    'license': 'CC0',
+    'license_url': 'https://creativecommons.org/publicdomain/zero/1.0/',
+    'source': 'https://stocksnap.io/photo/beach-sand-ES9MSURD76',
+  },
+  {
+    'id': 'real_b11',
+    'asset': 'assets/aireal/real_b11.jpg',
+    'isAI': false,
+    'explain': 'حقيقية! صورة عمارة ببلكونات، ومفيش فيها أي حاجة متلعبة.',
+    'credit': 'Jace Grandinetti / stocksnap - CC0 1.0 - https://stocksnap.io/photo/architecture-buildings-BF3EL3WIRN',
+    'license': 'CC0',
+    'license_url': 'https://creativecommons.org/publicdomain/zero/1.0/',
+    'source': 'https://stocksnap.io/photo/architecture-buildings-BF3EL3WIRN',
+  },
+  {
+    'id': 'real_b12',
+    'asset': 'assets/aireal/real_b12.jpg',
+    'isAI': false,
+    'explain': 'حقيقية! صورة بائع لمون في الشارع، ومفيش فيها أي حاجة متلعبة.',
+    'credit': 'Jakub Kapusnak / rawpixel - CC0 1.0 - https://www.rawpixel.com/image/447975/free-photo-image-street-seller-market-vendor-food-vendors',
+    'license': 'CC0',
+    'license_url': 'https://creativecommons.org/publicdomain/zero/1.0/',
+    'source': 'https://www.rawpixel.com/image/447975/free-photo-image-street-seller-market-vendor-food-vendors',
+  },
+  {
+    'id': 'ai_b01',
+    'asset': 'assets/aireal/ai_b01.jpg',
+    'isAI': true,
+    'explain': 'AI! الكوباية حوافها مزدوجة والنعناع مرسوم مش حقيقي، والكرسي اللي على اليمين كتلة سودة من غير تفاصيل.',
+    'prompt': 'photorealistic photo of a glass of mint tea on a balcony table at sunset',
+  },
+  {
+    'id': 'ai_b02',
+    'asset': 'assets/aireal/ai_b02.jpg',
+    'isAI': true,
+    'explain': 'AI! الماسورة ورا القطة داخلة في الحيطة بشكل غلط، والرصيف على اليمين مالوش نهاية.',
+    'prompt': 'photorealistic photo of a ginger cat sitting on a low wall',
+  },
+  {
+    'id': 'ai_b03',
+    'asset': 'assets/aireal/ai_b03.jpg',
+    'isAI': true,
+    'explain': 'AI! شريحة البرتقانة الشمال ملتحمة في حرف الطبق، والطبق نفسه مايل على الترابيزة.',
+    'prompt': 'photorealistic photo of a bowl of oranges and bananas on a kitchen table',
+  },
+  {
+    'id': 'ai_b04',
+    'asset': 'assets/aireal/ai_b04.jpg',
+    'isAI': true,
+    'explain': 'AI! المقود مش متوصل بالعجلة الأمامية صح، والفرامل مش موجودة، والعجلة الخلفية مش مربوطة بالشاسيه.',
+    'prompt': 'photorealistic photo of an old bicycle leaning against a painted shop wall',
+  },
+  {
+    'id': 'ai_b05',
+    'asset': 'assets/aireal/ai_b05.jpg',
+    'isAI': true,
+    'explain': 'AI! الكوباية مفيهاش إيد خالص، وحرف الطبق تحتها مش متماثل.',
+    'prompt': 'photorealistic photo of a white coffee cup on a wooden desk next to a notebook',
+  },
+  {
+    'id': 'ai_b06',
+    'asset': 'assets/aireal/ai_b06.jpg',
+    'isAI': true,
+    'explain': 'AI! سنان الشوكة ملتحمة في بعض ومش مظبوطة، والطبق حرفه متكسر.',
+    'prompt': 'photorealistic photo of a plate of koshari with a fork',
+  },
+  {
+    'id': 'ai_b07',
+    'asset': 'assets/aireal/ai_b07.jpg',
+    'isAI': true,
+    'explain': 'AI! البنطلون اللي على اليمين معلق في الهوا من غير مشبك، والمشابك مش ماسكة الحبل.',
+    'prompt': 'photorealistic photo of laundry on a balcony clothesline',
+  },
+  {
+    'id': 'ai_b08',
+    'asset': 'assets/aireal/ai_b08.jpg',
+    'isAI': true,
+    'explain': 'AI! ضهر الدكة ملتحم في جذع الشجرة، ومفيش ضل للدكة على الأرض.',
+    'prompt': 'photorealistic photo of an empty park bench under a tree',
+  },
+  {
+    'id': 'ai_b09',
+    'asset': 'assets/aireal/ai_b09.jpg',
+    'isAI': true,
+    'explain': 'AI! فيه رغيف طاير في الهوا فوق الصينية، ومفيش حاجة شايلاه.',
+    'prompt': 'photorealistic photo of a bakery tray of bread loaves',
+  },
+  {
+    'id': 'ai_b10',
+    'asset': 'assets/aireal/ai_b10.jpg',
+    'isAI': true,
+    'explain': 'AI! حرف شنطة البلاستيك داخل في خشب الدكة، وانعكاس الزجاج مش مطابق للشارع اللي برة.',
+    'prompt': 'photorealistic photo of a bus shelter bench with a plastic bag left on it',
+  },
+  {
+    'id': 'ai_b11',
+    'asset': 'assets/aireal/ai_b11.jpg',
+    'isAI': true,
+    'explain': 'AI! سور السلم بيتلحم في الحيطة، ودرجات السلم مش متساوية في الارتفاع.',
+    'prompt': 'photorealistic photo of stairs in an old building with a metal railing',
+  },
+  {
+    'id': 'ai_b12',
+    'asset': 'assets/aireal/ai_b12.jpg',
+    'isAI': true,
+    'explain': 'AI! عربية الأكل ليها عجلة واحدة، والبخار بيعدي من جسم العربية.',
+    'prompt': 'photorealistic photo of a street food cart with steam at night',
   },
 ];

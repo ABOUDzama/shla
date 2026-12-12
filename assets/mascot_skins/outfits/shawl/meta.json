@@ -1,0 +1,22 @@
+{
+  "name": "shawl",
+  "anchor": "collar",
+  "anchor_xy": [
+    189,
+    189
+  ],
+  "ref": "top",
+  "placed": {
+    "width": 205,
+    "height": 118,
+    "left": 91,
+    "top": 189
+  },
+  "bbox": [
+    91,
+    189,
+    296,
+    307
+  ],
+  "source": "wear_13_shawl-9d737b4c.png"
+}

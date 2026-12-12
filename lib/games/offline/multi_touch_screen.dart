@@ -87,11 +87,11 @@ class _MultiTouchScreenState extends State<MultiTouchScreen>
   Widget build(BuildContext context) {
     if (_showIntro) {
       return OfflineGameScaffold(
-        title: '👆 تحدي اللمس',
+        title: 'تحدي اللمس',
         backgroundColor: FunkyColors.mint,
         showAi: false,
         body: GameIntroWidget(
-          title: '👆 تحدي اللمس',
+          title: 'تحدي اللمس',
           icon: '🖐️',
           description:
               'مش عارفين تختاروا مين يبدأ؟ كل واحد يحط صباعه على الشاشة والتطبيق هيختار واحد عشوائي في ثواني!\n\nأسرع طريقة لفض الاشتباك!',
@@ -101,7 +101,7 @@ class _MultiTouchScreenState extends State<MultiTouchScreen>
     }
 
     return OfflineGameScaffold(
-      title: '👆 تحدي اللمس',
+      title: 'تحدي اللمس',
       backgroundColor: FlatColors.bg,
       showAi: false,
       actions: const [],
@@ -329,7 +329,7 @@ class _MultiTouchScreenState extends State<MultiTouchScreen>
                               onPressed: reset,
                               icon: const Icon(Icons.play_arrow, size: 24),
                               label: Text(
-                                'العب تاني 🎲',
+                                'العب تاني',
                                 style: flatCairo(
                                   fontSize: 20,
                                   fontWeight: FontWeight.w900,
@@ -338,7 +338,7 @@ class _MultiTouchScreenState extends State<MultiTouchScreen>
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: Colors.white,
                                 foregroundColor: FlatColors.ink,
-                                side: const BorderSide(
+                                side: BorderSide(
                                   color: FlatColors.border,
                                   width: 2,
                                 ),

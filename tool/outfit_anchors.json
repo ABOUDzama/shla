@@ -1,0 +1,827 @@
+{
+ "_comment": "Rig landmarks measured off assets/mascot_rig/frames/base.png (384x384) by silhouette scan, and one placement rule per outfit. A rule names the landmark the piece hangs from, which edge of its own art touches it, and the art width on the 384 canvas. tool/anchor_place.py does the arithmetic so nothing is eyeballed per item.",
+ "anchors": {
+  "skull_top": [
+   183,
+   66
+  ],
+  "crown": [
+   183,
+   104
+  ],
+  "eye": [
+   193,
+   121
+  ],
+  "neck": [
+   188,
+   190
+  ],
+  "throat": [
+   190,
+   175
+  ],
+  "chest": [
+   187,
+   240
+  ],
+  "waist": [
+   187,
+   268
+  ],
+  "collar": [
+   189,
+   189
+  ]
+ },
+ "measured": {
+  "head_width": 135,
+  "head_top_y": 66,
+  "eye_line_y": 121,
+  "pupils": [
+   [
+    161,
+    115
+   ],
+   [
+    225,
+    127
+   ]
+  ],
+  "neck_y": 190,
+  "body_width": 179,
+  "beak_tip": [
+   205,
+   195
+  ],
+  "breast_top_y": 168
+ },
+ "items": {
+  "cap": {
+   "anchor": "skull_top",
+   "ref": "top",
+   "dx": 8.5,
+   "dy": 2,
+   "width": 157,
+   "coversCrest": true,
+   "shadow": true,
+   "off": [
+    0,
+    9
+   ],
+   "scale": 0.94
+  },
+  "earmuffs": {
+   "anchor": "skull_top",
+   "ref": "top",
+   "dx": 6,
+   "dy": -13,
+   "width": 182,
+   "coversCrest": true,
+   "shadow": true
+  },
+  "partyhat": {
+   "anchor": "crown",
+   "ref": "bottom",
+   "dx": -11,
+   "dy": 14,
+   "width": 68,
+   "coversCrest": true,
+   "shadow": true
+  },
+  "glasses": {
+   "anchor": "eye",
+   "ref": "centre",
+   "dx": -2.5,
+   "dy": 1,
+   "width": 135,
+   "scale": 0.9
+  },
+  "sunglasses": {
+   "anchor": "eye",
+   "ref": "centre",
+   "dx": 1.5,
+   "dy": -5.5,
+   "width": 129
+  },
+  "halo": {
+   "anchor": "crown",
+   "ref": "bottom",
+   "dx": 3,
+   "dy": -56,
+   "width": 76,
+   "floats": true,
+   "shadow": true
+  },
+  "bandana": {
+   "anchor": "crown",
+   "ref": "bottom",
+   "dx": 3,
+   "dy": 12,
+   "width": 100,
+   "coversCrest": true,
+   "shadow": true
+  },
+  "goggles": {
+   "anchor": "eye",
+   "ref": "centre",
+   "dx": 0,
+   "dy": 0,
+   "width": 112
+  },
+  "vr": {
+   "anchor": "eye",
+   "ref": "centre",
+   "dx": -7,
+   "dy": 0,
+   "width": 120
+  },
+  "eyepatch": {
+   "anchor": "eye",
+   "ref": "centre",
+   "dx": -32,
+   "dy": -6,
+   "width": 92
+  },
+  "sunglasses2": {
+   "anchor": "eye",
+   "ref": "centre",
+   "dx": 0,
+   "dy": 0,
+   "width": 110
+  },
+  "scarf": {
+   "anchor": "neck",
+   "ref": "top",
+   "dx": 0,
+   "dy": -24,
+   "width": 110,
+   "shadow": true,
+   "off": [
+    0,
+    -4
+   ],
+   "scale": 0.82
+  },
+  "trailscarf": {
+   "anchor": "neck",
+   "ref": "top",
+   "dx": -63,
+   "dy": -23,
+   "width": 226,
+   "shadow": true
+  },
+  "wingscarf": {
+   "anchor": "collar",
+   "ref": "centre",
+   "dx": -3.5,
+   "dy": 5,
+   "width": 349,
+   "shadow": true,
+   "note": "collar, not eye and not neck: a scarf hangs from the top of the torso. Eye-anchored it moved on blink and sleepy frames; neck-anchored it still dropped 20 px on fr_sleepy because the throat follows the drooping head."
+  },
+  "bowtie": {
+   "anchor": "neck",
+   "ref": "centre",
+   "dx": 0,
+   "dy": 0.5,
+   "width": 70,
+   "shadow": true
+  },
+  "bowtie2": {
+   "anchor": "neck",
+   "ref": "centre",
+   "dx": -2,
+   "dy": 0.5,
+   "width": 60,
+   "shadow": true
+  },
+  "medal": {
+   "anchor": "throat",
+   "ref": "top",
+   "dx": -2,
+   "dy": 2,
+   "width": 66,
+   "rule": "neck_item",
+   "shadow": true
+  },
+  "apron": {
+   "anchor": "throat",
+   "ref": "top",
+   "dx": 0,
+   "dy": 0,
+   "width": 128,
+   "slot": "body"
+  },
+  "cape": {
+   "anchor": "throat",
+   "ref": "top",
+   "dx": -4,
+   "dy": -17,
+   "width": 230,
+   "behind": true
+  },
+  "sash": {
+   "anchor": "throat",
+   "ref": "top",
+   "dx": 4.5,
+   "dy": 0,
+   "width": 125,
+   "slot": "body"
+  },
+  "crown": {
+   "anchor": "crown",
+   "ref": "bottom",
+   "dx": 3,
+   "dy": -6,
+   "width": 80,
+   "shadow": true
+  },
+  "wizard": {
+   "anchor": "crown",
+   "ref": "bottom",
+   "dx": 3,
+   "dy": 12,
+   "width": 112,
+   "coversCrest": true,
+   "shadow": true
+  },
+  "tophat": {
+   "anchor": "crown",
+   "ref": "bottom",
+   "dx": 3,
+   "dy": 0,
+   "width": 78,
+   "coversCrest": true,
+   "shadow": true
+  },
+  "gradcap": {
+   "anchor": "crown",
+   "ref": "bottom",
+   "dx": 3,
+   "dy": 4,
+   "width": 98,
+   "coversCrest": true,
+   "shadow": true
+  },
+  "headphones": {
+   "anchor": "skull_top",
+   "ref": "top",
+   "dx": 3,
+   "dy": -12,
+   "width": 220,
+   "src": "/downloads/art_headphones2.png",
+   "note": "redrawn art: band over the crown, pads outside the head at eye level",
+   "shadow": true
+  },
+  "goldchain": {
+   "anchor": "throat",
+   "ref": "top",
+   "dx": -2,
+   "dy": 2,
+   "width": 74,
+   "rule": "neck_item",
+   "shadow": true
+  },
+  "moustache": {
+   "anchor": "neck",
+   "ref": "centre",
+   "dx": -2,
+   "dy": -6,
+   "width": 62
+  },
+  "necktie": {
+   "anchor": "throat",
+   "ref": "top",
+   "dx": -2,
+   "dy": 2,
+   "width": 50,
+   "rule": "neck_item",
+   "max_height": 108,
+   "shadow": true
+  },
+  "hoodie": {
+   "anchor": "throat",
+   "ref": "top",
+   "dx": 0,
+   "dy": -3,
+   "width": 200,
+   "src": "/downloads/art_hoodie.png",
+   "slot": "body",
+   "scale": 0.88
+  },
+  "tuxedo": {
+   "anchor": "throat",
+   "ref": "top",
+   "dx": 0,
+   "dy": -3,
+   "width": 200,
+   "src": "/downloads/art_tuxedo.png",
+   "slot": "body"
+  },
+  "jersey": {
+   "anchor": "throat",
+   "ref": "top",
+   "dx": 0,
+   "dy": -3,
+   "width": 195,
+   "src": "/downloads/art_jersey.png",
+   "slot": "body"
+  },
+  "labcoat": {
+   "anchor": "collar",
+   "ref": "top",
+   "dx": 0,
+   "dy": 0,
+   "width": 205,
+   "src": "/downloads/art_labcoat.png",
+   "slot": "body",
+   "max_height": 173,
+   "torso_roll": true
+  },
+  "backpack": {
+   "anchor": "throat",
+   "ref": "top",
+   "dx": 0,
+   "dy": -5,
+   "width": 235,
+   "behind": true,
+   "src": "/downloads/art_backpack.png"
+  },
+  "angelwings": {
+   "anchor": "throat",
+   "ref": "top",
+   "dx": 0,
+   "dy": -60,
+   "width": 280,
+   "behind": true,
+   "src": "/downloads/art_angelwings.png"
+  },
+  "propbeanie": {
+   "anchor": "crown",
+   "ref": "bottom",
+   "dx": 3,
+   "dy": 6,
+   "width": 150,
+   "height": 90,
+   "src": "/downloads/art_propbeanie.png",
+   "note": "shallower, wider dome so the propeller sits on the crown and the eyes stay clear",
+   "coversCrest": true,
+   "shadow": true
+  },
+  "duckring": {
+   "anchor": "chest",
+   "ref": "centre",
+   "dx": 0,
+   "dy": 0,
+   "width": 210,
+   "src": "/downloads/art_duckring.png",
+   "slot": "body"
+  },
+  "pharaoh": {
+   "anchor": "eye",
+   "ref": "centre",
+   "dx": -6.0,
+   "dy": -32.0,
+   "width": 190,
+   "category": "head_covering",
+   "note": "nemes crown reused from the paid form (theme_pharaoh.crown_cut); brow band lands above the eye line, so the crest passes through the crown's own opening instead of being suppressed",
+   "shadow": true
+  },
+  "sunglasses3": {
+   "anchor": "eye",
+   "ref": "centre",
+   "dx": 1.5,
+   "dy": -5.5,
+   "width": 129,
+   "note": "colour variant of sunglasses (نضارة دهبي); same art, dyed, so it inherits its fit"
+  },
+  "scarf2": {
+   "anchor": "collar",
+   "ref": "top",
+   "dx": 0,
+   "dy": -24,
+   "width": 110,
+   "shadow": true,
+   "off": [
+    0,
+    -4
+   ],
+   "scale": 0.82,
+   "note": "colour variant of scarf (سكارف أخضر); same art, dyed, so it inherits its fit"
+  },
+  "crown2": {
+   "anchor": "crown",
+   "ref": "bottom",
+   "dx": 3,
+   "dy": -6,
+   "width": 80,
+   "shadow": true,
+   "note": "colour variant of crown (تاج فضي); same art, dyed, so it inherits its fit"
+  },
+  "belt": {
+   "anchor": "waist",
+   "ref": "top",
+   "dx": -3,
+   "dy": -30,
+   "width": 180,
+   "slot": "body"
+  },
+  "longcoat": {
+   "anchor": "collar",
+   "ref": "top",
+   "dx": 0,
+   "dy": 0,
+   "width": 179,
+   "height": 156,
+   "slot": "body",
+   "torso_roll": true,
+   "base_only": true,
+   "scale_by_body": {
+    "base": 1.0
+   }
+  },
+  "poncho": {
+   "anchor": "collar",
+   "ref": "top",
+   "dx": 0,
+   "dy": 0,
+   "width": 203,
+   "height": 118,
+   "slot": "body",
+   "torso_roll": true,
+   "base_only": true,
+   "scale_by_body": {
+    "base": 1.0
+   }
+  },
+  "bomber": {
+   "anchor": "collar",
+   "ref": "top",
+   "dx": 0,
+   "dy": 0,
+   "width": 185,
+   "height": 126,
+   "slot": "body",
+   "torso_roll": true,
+   "base_only": true,
+   "scale_by_body": {
+    "base": 1.0
+   }
+  },
+  "trench": {
+   "anchor": "collar",
+   "ref": "top",
+   "dx": 0,
+   "dy": 0,
+   "width": 196,
+   "height": 146,
+   "slot": "body",
+   "torso_roll": true,
+   "base_only": true,
+   "scale_by_body": {
+    "base": 1.0
+   }
+  },
+  "parka": {
+   "anchor": "collar",
+   "ref": "top",
+   "dx": 0,
+   "dy": 0,
+   "width": 203,
+   "height": 140,
+   "slot": "body",
+   "torso_roll": true,
+   "base_only": true,
+   "scale_by_body": {
+    "base": 1.0
+   }
+  },
+  "raincoat": {
+   "anchor": "collar",
+   "ref": "top",
+   "dx": 0,
+   "dy": 0,
+   "width": 192,
+   "height": 138,
+   "slot": "body",
+   "torso_roll": true,
+   "base_only": true,
+   "scale_by_body": {
+    "base": 1.0
+   }
+  },
+  "puffer": {
+   "anchor": "collar",
+   "ref": "top",
+   "dx": 0,
+   "dy": 0,
+   "width": 196,
+   "height": 134,
+   "slot": "body",
+   "torso_roll": true,
+   "base_only": true,
+   "scale_by_body": {
+    "base": 1.0
+   }
+  },
+  "duffel": {
+   "anchor": "collar",
+   "ref": "top",
+   "dx": 0,
+   "dy": 0,
+   "width": 190,
+   "height": 142,
+   "slot": "body",
+   "torso_roll": true,
+   "base_only": true,
+   "scale_by_body": {
+    "base": 1.0
+   }
+  },
+  "abaya": {
+   "anchor": "collar",
+   "ref": "top",
+   "dx": 0,
+   "dy": 0,
+   "slot": "body",
+   "torso_roll": true,
+   "base_only": true,
+   "scale_by_body": {
+    "base": 1.0
+   },
+   "width": 190,
+   "height": 152
+  },
+  "overalls": {
+   "anchor": "collar",
+   "ref": "top",
+   "dx": 0,
+   "dy": 0,
+   "slot": "body",
+   "torso_roll": true,
+   "base_only": true,
+   "scale_by_body": {
+    "base": 1.0
+   },
+   "width": 160,
+   "height": 145
+  },
+  "shawl": {
+   "anchor": "collar",
+   "ref": "top",
+   "dx": 0,
+   "dy": 0,
+   "width": 205,
+   "height": 118,
+   "slot": "neck"
+  },
+  "bathrobe": {
+   "anchor": "collar",
+   "ref": "top",
+   "dx": 0,
+   "dy": 0,
+   "slot": "body",
+   "torso_roll": true,
+   "base_only": true,
+   "scale_by_body": {
+    "base": 1.0
+   },
+   "width": 190,
+   "height": 152
+  },
+  "gown": {
+   "anchor": "collar",
+   "ref": "top",
+   "dx": 0,
+   "dy": 0,
+   "slot": "body",
+   "torso_roll": true,
+   "base_only": true,
+   "scale_by_body": {
+    "base": 1.0
+   },
+   "width": 190,
+   "height": 152
+  },
+  "galabeya": {
+   "anchor": "collar",
+   "ref": "top",
+   "dx": 0,
+   "dy": 0,
+   "slot": "body",
+   "torso_roll": true,
+   "base_only": true,
+   "scale_by_body": {
+    "base": 1.0
+   },
+   "width": 190,
+   "height": 152
+  },
+  "wizardrobe": {
+   "anchor": "collar",
+   "ref": "top",
+   "dx": 0,
+   "dy": 0,
+   "slot": "body",
+   "torso_roll": true,
+   "base_only": true,
+   "scale_by_body": {
+    "base": 1.0
+   },
+   "width": 190,
+   "height": 152
+  },
+  "kimono": {
+   "anchor": "collar",
+   "ref": "top",
+   "dx": 0,
+   "dy": 0,
+   "slot": "body",
+   "torso_roll": true,
+   "base_only": true,
+   "scale_by_body": {
+    "base": 1.0
+   },
+   "width": 190,
+   "height": 152
+  },
+  "haori": {
+   "anchor": "collar",
+   "ref": "top",
+   "dx": 0,
+   "dy": 0,
+   "slot": "body",
+   "torso_roll": true,
+   "base_only": true,
+   "scale_by_body": {
+    "base": 1.0
+   },
+   "width": 190,
+   "height": 152
+  },
+  "lonetunic": {
+   "anchor": "collar",
+   "ref": "top",
+   "dx": 0,
+   "dy": 0,
+   "slot": "body",
+   "torso_roll": true,
+   "base_only": true,
+   "scale_by_body": {
+    "base": 1.0
+   },
+   "width": 190,
+   "height": 152
+  },
+  "cardigan": {
+   "anchor": "collar",
+   "ref": "top",
+   "dx": 0,
+   "dy": 0,
+   "slot": "body",
+   "torso_roll": true,
+   "base_only": true,
+   "scale_by_body": {
+    "base": 1.0
+   },
+   "width": 190,
+   "height": 152
+  },
+  "quilt": {
+   "anchor": "collar",
+   "ref": "top",
+   "dx": 0,
+   "dy": 0,
+   "slot": "body",
+   "torso_roll": true,
+   "base_only": true,
+   "scale_by_body": {
+    "base": 1.0
+   },
+   "width": 190,
+   "height": 152
+  }
+ },
+ "forms": {
+  "_comment": "Per-body deltas, in px on the 384 canvas, added to the base 'anchors' above. Each new body is measured against assets/mascot_rig/frames/base.png after being scaled to the same silhouette height. A delta is not enough on its own: every body also declares which item categories it cannot carry at all, because a rule that hangs an item on the narrowest row between head and body needs a neck to exist. Round bodies (شتا, and every duck or owl that follows) have no neck, so neck and throat items are unsupported on them. Head-covering items suppress a form's crest while worn; see RIG_NOTES.md.",
+  "winter": {
+   "label": "شتا",
+   "source": "/downloads/winter_char_keyed_v4.png, keyed art scaled to base silhouette height, feet on the base baseline",
+   "method": "dark-pixel centroid per eye for the eye line (same estimator on base.png, which reads 11 px high against the pupils, so the absolute here is bias-corrected by that 11 px); distance transform of the upper silhouette for the skull apex; row width profile for the body",
+   "measured": {
+    "skull_apex_y": 74,
+    "eye_line_y": 155.6,
+    "eye_mid_x": 187.5,
+    "head_radius": 64,
+    "body_widest_row_y": 261,
+    "body_widest_px": 284,
+    "head_body_junction_y": 151,
+    "head_body_junction_px": 171
+   },
+   "delta": {
+    "skull_top": [
+     0,
+     9
+    ],
+    "crown": [
+     -1,
+     9
+    ],
+    "eye": [
+     -5.5,
+     34.6
+    ],
+    "neck": [
+     0,
+     -34
+    ],
+    "throat": [
+     0,
+     -24
+    ],
+    "chest": [
+     0,
+     21
+    ]
+   },
+   "caveats": [
+    "No neck: the narrowest row between head and body is 171 px wide, against 78 px on the base. neck and throat here mean the head/body junction, not a neck. Neck-worn items must be sized for a 171 px junction or they will hang in the air.",
+    "Body is 1.59x the base width (284 px widest against 179). Any item whose rule sets width for the base body is too narrow on this one.",
+    "Head is the same size (radius 64 against 65) but sits 9 px lower, and the eyes sit 25 px lower inside the head than the base's do. Face-level items must use the eye delta, not a uniform shift."
+   ],
+   "unsupported": {
+    "categories": [
+     "neck",
+     "throat"
+    ],
+    "items": [
+     "goldchain",
+     "necktie",
+     "medal",
+     "wingscarf"
+    ],
+    "reason": "No neck: the narrowest row between head and body is 171 px against the base's 78, so a closed loop placed at the junction either rings the beak or frames the snowflake, and its pendant has no neck-to-chest drop to hang from. Tried at 1.0, 1.15, 1.25 and 1.55 scale: 1.0 rings the beak, 1.15-1.25 frames the snowflake with the pendant at the bottom of the belly, 1.55 covers the snowflake, which is the mark that identifies the form at 48 px. Skipped on this body."
+   },
+   "width_scale": {
+    "body": 1.25
+   },
+   "width_scale_note": "Body-slot garments only, horizontal only. A garment drawn for a 179 px body is too narrow for a 284 px one, and widening fabric reads as clothes that fit a rounder bird; it does not read as broken, because a garment has no anatomy to distort. Vertical is untouched. Per-item exceptions stay at 1.0."
+  },
+  "ramadan": {
+   "label": "رمضان",
+   "source": "built from the base rig by tool/form_frames.py with the drawn horn crest and the outlined belly crescent",
+   "method": "measured on the generated frames against the matching base frame, three frames sampled",
+   "measured": {
+    "apex_delta_px": [
+     2,
+     3
+    ],
+    "eye_line_delta_px": [
+     -1.2,
+     -1.9
+    ]
+   },
+   "delta": {
+    "skull_top": [
+     0,
+     3
+    ],
+    "crown": [
+     0,
+     3
+    ],
+    "eye": [
+     0,
+     -2
+    ],
+    "neck": [
+     0,
+     0
+    ],
+    "throat": [
+     0,
+     0
+    ],
+    "chest": [
+     0,
+     0
+    ]
+   },
+   "caveats": [
+    "Keeps the base body, so his deltas are inside three pixels, which is the check that the frame pass adds ornaments without moving the body.",
+    "The crest is 70 px tall at most and is capped at 12 degrees of head roll so it does not lean on the sleepy frame."
+   ]
+  }
+ },
+ "rules": {
+  "neck_item": {
+   "anchor": "throat",
+   "ref": "top",
+   "dy": 2,
+   "width_frac_of_body": 0.41,
+   "note": "Every item worn at the neck hangs from the throat, not from the neck row and not from the chest: on this bird the chest is only about 50 px below the throat, so a loop anchored any lower rings the belly instead of sitting across the shoulders, and a pendant anchored at the chest hangs under the loop with nothing behind it. Width comes from the body's widest row, not from a fixed number, so the same rule holds on a wider body. Per item: the width may be nudged, the anchor may not. No neck item may hang lower than 108 px below the throat; past that it is shrunk uniformly, not squashed.",
+   "max_height": 108
+  }
+ }
+}

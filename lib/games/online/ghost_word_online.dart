@@ -288,7 +288,7 @@ class _GhostWordOnlineState extends State<GhostWordOnline> {
     return BaseGameScaffold(
       isHost: widget.isHost,
       gameName: _game,
-      title: '👻 كلمة عالحبل (أونلاين)',
+      title: 'كلمة عالحبل (أونلاين)',
       backgroundColor: FunkyColors.mint,
       roomCode: widget.roomCode,
       myId: SocketService().socket.id,

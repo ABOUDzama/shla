@@ -346,7 +346,7 @@ class _LoveLetterOnlineState extends State<LoveLetterOnline> {
     return BaseGameScaffold(
       isHost: widget.isHost,
       gameName: _game,
-      title: '💌 رسالة حب (أونلاين)',
+      title: 'رسالة حب (أونلاين)',
       backgroundColor: FunkyColors.pink,
       roomCode: widget.roomCode,
       myId: SocketService().socket.id,

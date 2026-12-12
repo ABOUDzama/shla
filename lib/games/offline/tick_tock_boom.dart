@@ -83,7 +83,7 @@ class _TickTockBoomState extends State<TickTockBoom>
         });
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
+            SnackBar(
               content: Text('تم توليد تصنيفات جديدة بالذكاء الاصطناعي! ✨'),
               backgroundColor: FlatColors.mintDark,
             ),
@@ -584,16 +584,16 @@ class _TickTockBoomState extends State<TickTockBoom>
   Widget build(BuildContext context) {
     if (isLoadingData) {
       return OfflineGameScaffold(
-        title: '💣 قنبلة الحروف',
+        title: 'قنبلة الحروف',
         backgroundColor: FunkyColors.coral,
-        body: const Center(
+        body: Center(
           child: CircularProgressIndicator(color: FlatColors.ink),
         ),
       );
     }
 
     return OfflineGameScaffold(
-      title: '💣 قنبلة الحروف',
+      title: 'قنبلة الحروف',
       backgroundColor: hasExploded ? Colors.black : FunkyColors.coral,
       showAi: false,
       body: SafeArea(
@@ -811,7 +811,7 @@ class _TickTockBoomState extends State<TickTockBoom>
                         elevation: 0,
                       ),
                       child: Text(
-                        'العب تاني 🔄',
+                        'العب تاني',
                         style: flatCairo(fontWeight: FontWeight.bold),
                       ),
                     ),

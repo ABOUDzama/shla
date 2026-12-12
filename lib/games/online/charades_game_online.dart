@@ -303,7 +303,7 @@ class _CharadesGameOnlineState extends State<CharadesGameOnline> {
             _currentCategory?.split(' ').first ?? '🎭',
             style: const TextStyle(fontSize: 40),
           ),
-          const Padding(
+          Padding(
             padding: EdgeInsets.symmetric(vertical: 25),
             child: Divider(color: FlatColors.border, height: 1),
           ),
@@ -445,7 +445,7 @@ class _CharadesGameOnlineState extends State<CharadesGameOnline> {
               borderRadius: BorderRadius.circular(35),
             ),
             child: Text(
-              'ابدأ الغرفة 🚀',
+              'ابدأ الغرفة',
               style: flatCairo(
                 fontSize: 18,
                 fontWeight: FontWeight.bold,

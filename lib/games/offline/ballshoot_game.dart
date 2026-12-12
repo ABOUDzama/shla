@@ -418,7 +418,7 @@ class _BallShootGameScreenState extends State<BallShootGameScreen>
             ),
             const SizedBox(height: 20),
             _bigChoice(
-              'العب تاني 🔁',
+              'العب تاني',
               () => setState(() => _phase = _ShootPhase.pickPlayers),
             ),
           ],
@@ -487,7 +487,7 @@ class _BallShootGameScreenState extends State<BallShootGameScreen>
             ),
           const SizedBox(height: 16),
           _bigChoice(
-            'العبوا تاني 🔁',
+            'العبوا تاني',
             () => setState(() => _phase = _ShootPhase.pickPlayers),
           ),
         ],

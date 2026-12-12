@@ -1,0 +1,31 @@
+{
+ "name": "wingscarf",
+ "route": "swung from the trailscarf art: rotate -22 deg about the neck, teal dye",
+ "anchor": "collar",
+ "anchor_xy": [
+  193,
+  119
+ ],
+ "ref": "centre",
+ "dx": -3.5,
+ "dy": 5,
+ "width": 349,
+ "height": null,
+ "placed": {
+  "width": 235,
+  "height": 168,
+  "left": 0,
+  "top": 149
+ },
+ "bbox": [
+  0,
+  149,
+  234,
+  316
+ ],
+ "behind": false,
+ "frame_canvas": [
+  384,
+  384
+ ]
+}

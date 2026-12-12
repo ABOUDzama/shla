@@ -1,0 +1,22 @@
+{
+ "id": "crocodile",
+ "source": "new_06_crocodile-3023ab2b.png",
+ "source_size": [
+  1254,
+  1254
+ ],
+ "ink_bbox": [
+  171,
+  39,
+  1101,
+  1204
+ ],
+ "stored": [
+  720,
+  720
+ ],
+ "ink_height": 720,
+ "rig_target_height": 360,
+ "scale_from_source": 0.618,
+ "padded": true
+}

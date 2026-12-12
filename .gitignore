@@ -12,3 +12,5 @@ android/key.properties
 *.jks
 .vault/
 test/failures/
+__pycache__/
+*.pyc

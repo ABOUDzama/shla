@@ -279,7 +279,7 @@ class _SnakeArenaGameState extends State<SnakeArenaGame> {
         const SizedBox(height: 16),
         FilledButton(
           onPressed: () => setState(() => _phase = _SnakePhase.pickPlayers),
-          child: Text('العبوا تاني 🐍', style: _t(18, color: Colors.white)),
+          child: Text('العبوا تاني', style: _t(18, color: Colors.white)),
         ),
       ],
     );

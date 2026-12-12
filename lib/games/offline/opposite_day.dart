@@ -529,11 +529,11 @@ class _OppositeDayState extends State<OppositeDay> {
   Widget build(BuildContext context) {
     if (_showIntro) {
       return OfflineGameScaffold(
-        title: '🙃 عكس العكاس',
+        title: 'عكس العكاس',
         backgroundColor: FunkyColors.lime,
         showAi: false,
         body: GameIntroWidget(
-          title: '🙃 عكس العكاس',
+          title: 'عكس العكاس',
           icon: '🙃',
           description:
               'اللعبة اللي بتشقلب الدماغ! هيظهرلك سؤال بسيط، ومطلوب منك تجاوب إجابة غلط تماماً وبسرعة في 5 ثواني!\n\nركز مع التايمر عشان ميفوتكش الوقت!',
@@ -544,10 +544,10 @@ class _OppositeDayState extends State<OppositeDay> {
 
     if (isLoadingData || questions.isEmpty) {
       return OfflineGameScaffold(
-        title: '🙃 عكس العكاس',
+        title: 'عكس العكاس',
         backgroundColor: FunkyColors.lime,
         showAi: false,
-        body: const Center(
+        body: Center(
           child: CircularProgressIndicator(color: FlatColors.ink),
         ),
       );
@@ -555,7 +555,7 @@ class _OppositeDayState extends State<OppositeDay> {
 
     if (!_setupDone) {
       return OfflineGameScaffold(
-        title: '🙃 عكس العكاس',
+        title: 'عكس العكاس',
         backgroundColor: FunkyColors.lime,
         showAi: false,
         actions: [],
@@ -663,7 +663,7 @@ class _OppositeDayState extends State<OppositeDay> {
           if ((p['score'] as int) == bestScore) p['name'] as String,
       ].join(' و ');
       return OfflineGameScaffold(
-        title: '🙃 عكس العكاس',
+        title: 'عكس العكاس',
         backgroundColor: FunkyColors.lime,
         showAi: false,
         body: Center(
@@ -757,7 +757,7 @@ class _OppositeDayState extends State<OppositeDay> {
     final currentQuestion = questions[currentIndex];
 
     return OfflineGameScaffold(
-      title: '🙃 عكس العكاس',
+      title: 'عكس العكاس',
       backgroundColor: FunkyColors.lime,
       showAi: false,
       onAiRefresh: _generateAiContent,
@@ -862,7 +862,7 @@ class _OppositeDayState extends State<OppositeDay> {
                                   elevation: 0,
                                 ),
                                 child: Text(
-                                  'يلا جاهز؟ 🏁',
+                                  'يلا جاهز؟',
                                   style: flatCairo(
                                     fontSize: 24,
                                     fontWeight: FontWeight.bold,

@@ -1,0 +1,21 @@
+{
+  "name": "backpack",
+  "source": "/downloads/art_backpack.png",
+  "route": "tile_art.py: standalone product shot",
+  "backdrop": [
+    0.2118,
+    0.6314,
+    0.2431
+  ],
+  "canvas": [
+    512,
+    512
+  ],
+  "fill": 0.9,
+  "art_bbox": [
+    25,
+    26,
+    486,
+    485
+  ]
+}

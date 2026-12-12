@@ -1,0 +1,31 @@
+{
+  "name": "tophat",
+  "route": "anchored: tool/anchor_place.py + tool/outfit_anchors.json",
+  "anchor": "crown",
+  "anchor_xy": [
+    182,
+    113
+  ],
+  "ref": "bottom",
+  "dx": 3,
+  "dy": 0,
+  "width": 78,
+  "height": null,
+  "placed": {
+    "width": 78,
+    "height": 64,
+    "left": 146,
+    "top": 49
+  },
+  "bbox": [
+    146,
+    49,
+    224,
+    113
+  ],
+  "behind": false,
+  "frame_canvas": [
+    384,
+    384
+  ]
+}

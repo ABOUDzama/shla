@@ -192,7 +192,7 @@ class _HangmanGameState extends State<HangmanGame> {
                     onPressed: () => _pickWord(w),
                     style: OutlinedButton.styleFrom(
                       backgroundColor: Colors.white,
-                      side: const BorderSide(
+                      side: BorderSide(
                         color: FlatColors.border,
                         width: 2,
                       ),
@@ -369,10 +369,10 @@ class _HangmanGameState extends State<HangmanGame> {
           padding: EdgeInsets.zero,
           backgroundColor: used
               ? (right
-                    ? const Color(0xFF2FB36B).withValues(alpha: 0.18)
+                    ? Color(0xFF2FB36B).withValues(alpha: 0.18)
                     : FlatColors.ink.withValues(alpha: 0.08))
               : Colors.white,
-          side: const BorderSide(color: FlatColors.border, width: 2),
+          side: BorderSide(color: FlatColors.border, width: 2),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
           ),
@@ -463,7 +463,7 @@ class _HangmanGameState extends State<HangmanGame> {
                   _stage = _Stage.set;
                 }),
                 child: Text(
-                  'العبوا تاني 🔁',
+                  'العبوا تاني',
                   style: _t(16, color: Colors.white),
                 ),
               ),

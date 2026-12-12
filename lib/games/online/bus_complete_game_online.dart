@@ -239,7 +239,7 @@ class _BusCompleteGameOnlineState extends State<BusCompleteGameOnline> {
   @override
   Widget build(BuildContext context) {
     return BaseGameScaffold(
-      title: 'أتوبيس كومبليت 🚌',
+      title: 'أتوبيس كومبليت',
       backgroundColor: FunkyColors.coral,
       roomCode: widget.roomCode,
       playerName: widget.playerName,
@@ -297,7 +297,7 @@ class _BusCompleteGameOnlineState extends State<BusCompleteGameOnline> {
                 onPressed: _hostStartRound,
                 icon: const Icon(Icons.play_arrow_rounded, size: 28),
                 label: Text(
-                  'ابدأ الجولة 1 🚀',
+                  'ابدأ الجولة 1',
                   style: flatCairo(fontWeight: FontWeight.bold, fontSize: 16),
                 ),
               ),

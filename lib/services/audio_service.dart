@@ -92,8 +92,19 @@ class AudioService {
   }
 
   static Future<void> playTick() => _play('tick.wav', volume: 0.5);
-  static Future<void> playSuccess() => _play('success.wav');
-  static Future<void> playFailure() => _play('failure.wav', volume: 0.8);
+  /// بيرد على أي إجابة في الألعاب، عشان فرفوش يتفاعل مع الصح والغلط من
+  /// مكان واحد بدل ما نضيف النداء في كل لعبة.
+  static void Function(bool correct)? onAnswer;
+
+  static Future<void> playSuccess() {
+    onAnswer?.call(true);
+    return _play('success.wav');
+  }
+
+  static Future<void> playFailure() {
+    onAnswer?.call(false);
+    return _play('failure.wav', volume: 0.8);
+  }
   static Future<void> playExplosion() => _play('explosion.wav');
   static Future<void> playWinVoice() => _play('win.wav');
   static Future<void> playLoseVoice() => _play('lose.wav');

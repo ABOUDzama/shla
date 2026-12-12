@@ -16,12 +16,19 @@ class TicTacToeGame extends StatefulWidget {
   final String? roomCode;
   final String? opponentName;
 
+  /// Test hook: skip the intro and pre-play an opening so a screenshot shows
+  /// a real mid-game board. Never set in the app itself.
+  final bool debugSkipIntro;
+  final List<int>? debugOpening;
+
   const TicTacToeGame({
     super.key,
     this.online = false,
     this.isHost = true,
     this.roomCode,
     this.opponentName,
+    this.debugSkipIntro = false,
+    this.debugOpening,
   });
 
   @override
@@ -42,11 +49,27 @@ class _TicTacToeGameState extends State<TicTacToeGame> {
   @override
   void initState() {
     super.initState();
+    if (widget.debugSkipIntro) {
+      _showIntro = false;
+      _playDebugOpening();
+    }
     if (widget.online) {
       _showIntro = false;
       SocketService().socket.on('game_move', _onGameMove);
       SocketService().socket.on('reset_game', _onResetGame);
     }
+  }
+
+  /// Test hook only: alternate X/O over the given cells.
+  void _playDebugOpening() {
+    final opening = widget.debugOpening;
+    if (opening == null) return;
+    for (final index in opening) {
+      if (index < 0 || index > 8 || board[index].isNotEmpty) continue;
+      board[index] = isXTurn ? 'X' : 'O';
+      isXTurn = !isXTurn;
+    }
+    _checkWinner();
   }
 
   @override
@@ -164,6 +187,38 @@ class _TicTacToeGameState extends State<TicTacToeGame> {
     }
   }
 
+  Widget _playerPill(String label, Color color, bool active) {
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 10),
+      decoration: BoxDecoration(
+        color: active ? color.withValues(alpha: 0.14) : Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: active ? color : FlatColors.border,
+          width: active ? 2.5 : 2,
+        ),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Container(
+            width: 16,
+            height: 16,
+            decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+          ),
+          const SizedBox(width: 8),
+          Text(
+            label,
+            style: FlatDecor.title(
+              size: 17,
+              color: active ? color : FlatColors.ink.withValues(alpha: 0.65),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _chromeButton({required IconData icon, required VoidCallback onTap}) {
     return GestureDetector(
       onTap: onTap,
@@ -184,11 +239,11 @@ class _TicTacToeGameState extends State<TicTacToeGame> {
   Widget build(BuildContext context) {
     if (_showIntro) {
       return OfflineGameScaffold(
-        title: '🎯 إكس أو',
+        title: 'إكس أو',
         backgroundColor: FunkyColors.mint,
         showAi: false,
         body: GameIntroWidget(
-          title: '🎯 إكس أو',
+          title: 'إكس أو',
           icon: '✏️',
           description:
               'اللعبة الكلاسيكية اللي ما بتخلصش! إكس ولا أو؟ فكر في حركتك صح وحاول تعمل خط قبل خصمك!',
@@ -198,6 +253,8 @@ class _TicTacToeGameState extends State<TicTacToeGame> {
     }
 
     // Interior in the approved flat/cream home language (trial: X/O only).
+    // Marks scale with the cell so the board reads at arm's length.
+    final markSize = ((MediaQuery.of(context).size.width - 36) / 3) * 0.66;
     return Scaffold(
       backgroundColor: FlatColors.bg,
       body: SafeArea(
@@ -241,9 +298,9 @@ class _TicTacToeGameState extends State<TicTacToeGame> {
                     ),
                   Text(
                     winner != null
-                        ? 'الفائز: $winner ✨'
+                        ? 'الفائز: $winner'
                         : isDraw
-                        ? 'تعادل! 🤝'
+                        ? 'تعادل!'
                         : widget.online
                         ? ((widget.isHost && isXTurn) ||
                                   (!widget.isHost && !isXTurn)
@@ -260,87 +317,139 @@ class _TicTacToeGameState extends State<TicTacToeGame> {
                 ],
               ),
             ).animate().fadeIn().slideY(begin: -0.2, end: 0),
-            const SizedBox(height: 24),
-            // Board on a flat white card
-            Expanded(
-              child: Center(
-                child: Container(
-                  margin: const EdgeInsets.symmetric(horizontal: 24),
-                  padding: const EdgeInsets.all(18),
-                  decoration: FlatDecor.card(radius: 28),
-                  child: AspectRatio(
-                    aspectRatio: 1,
-                    child: Stack(
-                      children: [
-                        const CustomPaint(
-                          size: Size.infinite,
-                          painter: FlatGridPainter(),
-                        ),
-                        GridView.builder(
-                          physics: const NeverScrollableScrollPhysics(),
-                          gridDelegate:
-                              const SliverGridDelegateWithFixedCrossAxisCount(
-                                crossAxisCount: 3,
-                              ),
-                          itemCount: 9,
-                          itemBuilder: (context, index) {
-                            final value = board[index];
-                            return GestureDetector(
-                              onTap: () => _handleTap(index),
-                              child: Container(
-                                color: Colors.transparent,
-                                child: Center(
-                                  child: value == ''
-                                      ? null
-                                      : Text(
-                                          value,
-                                          style: flatCairo(
-                                            fontSize: 64,
-                                            fontWeight: FontWeight.w900,
-                                            height: 1,
-                                            color: value == 'X'
-                                                ? _xColor
-                                                : _oColor,
-                                          ),
-                                        ).animate().fadeIn().scale(
-                                          begin: const Offset(0.5, 0.5),
-                                        ),
-                                ),
-                              ),
-                            );
-                          },
-                        ),
-                        if (winningLine != null)
-                          CustomPaint(
-                            size: Size.infinite,
-                            painter: FlatWinLinePainter(winningLine!),
-                          ).animate().fadeIn(duration: 400.ms),
-                      ],
+            const SizedBox(height: 14),
+            // Players strip: fills the vertical room a square board leaves on a
+            // tall phone, and shows whose turn it is without reading a sentence.
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: _playerPill(
+                      'X',
+                      _xColor,
+                      isXTurn && winner == null && !isDraw,
                     ),
                   ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: _playerPill(
+                      'O',
+                      _oColor,
+                      !isXTurn && winner == null && !isDraw,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 12),
+            // Board on a flat white card, held to the top of the room it has so
+            // no dead cream band sits above it; the action below anchors the
+            // space that is left.
+            Expanded(
+              child: Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      margin: const EdgeInsets.symmetric(horizontal: 8),
+                      padding: const EdgeInsets.all(10),
+                      decoration: FlatDecor.card(radius: 28),
+                      child: AspectRatio(
+                        aspectRatio: 1,
+                        child: Stack(
+                          children: [
+                            const CustomPaint(
+                              size: Size.infinite,
+                              painter: FlatGridPainter(),
+                            ),
+                            GridView.builder(
+                              physics: const NeverScrollableScrollPhysics(),
+                              gridDelegate:
+                                  const SliverGridDelegateWithFixedCrossAxisCount(
+                                    crossAxisCount: 3,
+                                  ),
+                              itemCount: 9,
+                              itemBuilder: (context, index) {
+                                final value = board[index];
+                                return GestureDetector(
+                                  onTap: () => _handleTap(index),
+                                  child: Container(
+                                    color: Colors.transparent,
+                                    child: Center(
+                                      child: value == ''
+                                          ? null
+                                          : Text(
+                                              value,
+                                              style: flatCairo(
+                                                fontSize: markSize,
+                                                fontWeight: FontWeight.w900,
+                                                height: 1,
+                                                color: value == 'X'
+                                                    ? _xColor
+                                                    : _oColor,
+                                              ),
+                                            ).animate().fadeIn().scale(
+                                              begin: const Offset(0.5, 0.5),
+                                            ),
+                                    ),
+                                  ),
+                                );
+                              },
+                            ),
+                            if (winningLine != null)
+                              CustomPaint(
+                                size: Size.infinite,
+                                painter: FlatWinLinePainter(winningLine!),
+                              ).animate().fadeIn(duration: 400.ms),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 24, top: 8),
+                      child: GestureDetector(
+                        onTap: _resetGame,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 36,
+                            vertical: 14,
+                          ),
+                          decoration: (winner != null || isDraw)
+                              ? FlatDecor.button(_xColor, radius: 18)
+                              : FlatDecor.card(radius: 18),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.refresh_rounded,
+                                size: 20,
+                                color: (winner != null || isDraw)
+                                    ? Colors.white
+                                    : FlatColors.ink.withValues(alpha: 0.7),
+                              ),
+                              const SizedBox(width: 8),
+                              Text(
+                                (winner != null || isDraw)
+                                    ? 'العبوا تاني'
+                                    : 'لعبة جديدة',
+                                style: FlatDecor.title(
+                                  size: 18,
+                                  color: (winner != null || isDraw)
+                                      ? Colors.white
+                                      : FlatColors.ink.withValues(alpha: 0.7),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ).animate().fadeIn().scale(),
+                    ),
+                  ],
                 ),
               ),
             ),
-            if (winner != null || isDraw)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 26, top: 8),
-                child: GestureDetector(
-                  onTap: _resetGame,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 36,
-                      vertical: 14,
-                    ),
-                    decoration: FlatDecor.button(_xColor, radius: 18),
-                    child: Text(
-                      'العبوا تاني 🎯',
-                      style: FlatDecor.title(size: 18, color: Colors.white),
-                    ),
-                  ),
-                ).animate().fadeIn().scale(),
-              )
-            else
-              const SizedBox(height: 26),
           ],
         ),
       ),

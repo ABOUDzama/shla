@@ -271,7 +271,7 @@ class _TruthOrLieGameOnlineState extends State<TruthOrLieGameOnline>
                       ),
                     )
                   : Text(
-                      'ابدأ الجولة 🚀',
+                      'ابدأ الجولة',
                       style: flatCairo(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
@@ -359,8 +359,8 @@ class _TruthOrLieGameOnlineState extends State<TruthOrLieGameOnline>
                 ),
               ),
               if (showResult) ...[
-                const SizedBox(height: 30),
-                const Divider(color: FlatColors.border),
+                SizedBox(height: 30),
+                Divider(color: FlatColors.border),
                 const SizedBox(height: 30),
                 Container(
                   padding: const EdgeInsets.symmetric(
@@ -431,7 +431,7 @@ class _TruthOrLieGameOnlineState extends State<TruthOrLieGameOnline>
                   ),
                   const SizedBox(width: 10),
                   Text(
-                    showResult ? 'الجولة التالية ➡️' : 'اكشف الحقيقة 🔥',
+                    showResult ? 'الجولة التالية' : 'اكشف الحقيقة',
                     style: flatCairo(
                       fontWeight: FontWeight.bold,
                       fontSize: 18,

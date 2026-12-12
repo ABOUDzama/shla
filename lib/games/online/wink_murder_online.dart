@@ -371,7 +371,7 @@ class _WinkMurderOnlineState extends State<WinkMurderOnline> {
     return BaseGameScaffold(
       isHost: widget.isHost,
       gameName: _game,
-      title: '😉 الغمّاز (أونلاين)',
+      title: 'الغمّاز (أونلاين)',
       backgroundColor: FunkyColors.violet,
       roomCode: widget.roomCode,
       myId: SocketService().socket.id,

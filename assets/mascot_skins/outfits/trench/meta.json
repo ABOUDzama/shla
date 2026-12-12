@@ -1,0 +1,22 @@
+{
+  "name": "trench",
+  "anchor": "collar",
+  "anchor_xy": [
+    189,
+    189
+  ],
+  "ref": "top",
+  "placed": {
+    "width": 196,
+    "height": 146,
+    "left": 90,
+    "top": 189
+  },
+  "bbox": [
+    90,
+    189,
+    286,
+    335
+  ],
+  "source": "wear_18_trench-413cabc3.png"
+}

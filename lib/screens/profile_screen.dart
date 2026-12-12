@@ -6,7 +6,12 @@ import '../widgets/avatar_picker_sheet.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import '../services/settings_service.dart';
 import '../services/haptic_service.dart';
+import '../services/unlock_service.dart';
+import '../data/cosmetics.dart';
+import 'store_screen.dart';
 import '../services/socket_service.dart' as ss;
+import '../theme/app_themes.dart';
+import '../theme/theme_world.dart';
 import '../theme/flat_theme.dart';
 
 class ProfileScreen extends StatefulWidget {
@@ -26,6 +31,36 @@ class _ProfileScreenState extends State<ProfileScreen> {
     super.initState();
     _nameController.text = SettingsService.userName;
     _avatarBase64 = SettingsService.userAvatar;
+  }
+
+  Future<void> _openStore() async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const StoreScreen()),
+    );
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _pickFrame(AvatarFrame f) async {
+    if (!UnlockService.unlocked.value) {
+      await _openStore();
+      return;
+    }
+    final same = UnlockService.frame.value == f.id;
+    await UnlockService.setFrame(same ? null : f.id);
+    if (mounted) setState(() {});
+    HapticService.lightImpact();
+  }
+
+  Future<void> _pickTitle(String t) async {
+    if (!UnlockService.unlocked.value) {
+      await _openStore();
+      return;
+    }
+    final same = UnlockService.title.value == t;
+    await UnlockService.setTitle(same ? null : t);
+    if (mounted) setState(() {});
+    HapticService.lightImpact();
   }
 
   Future<void> _pickAvatar() async {
@@ -70,11 +105,152 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
   }
 
+  /// الشكليات: الإطار واللقب. الاتنين بيتفتحوا مع الفتحة الواحدة، ولو
+  /// مقفولين بيتفتح المتجر بدل ما نختار.
+  Widget _cosmeticsCard() {
+    final unlocked = UnlockService.unlocked.value;
+    final selectedFrame = UnlockService.frame.value;
+    final selectedTitle = UnlockService.title.value;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
+      decoration: FlatDecor.card(radius: 22),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Text('الشكليات', style: FlatDecor.title(size: 16)),
+              const Spacer(),
+              if (!unlocked)
+                GestureDetector(
+                  onTap: _openStore,
+                  child: Row(
+                    children: [
+                      Icon(Icons.lock_outline_rounded,
+                          size: 14, color: FlatColors.ink),
+                      const SizedBox(width: 4),
+                      Text(
+                        'في المتجر',
+                        style: flatCairo(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w900,
+                          color: FlatColors.ink,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Text(
+            'الإطار',
+            style: flatCairo(
+              fontSize: 12,
+              fontWeight: FontWeight.w900,
+              color: FlatColors.ink.withValues(alpha: 0.55),
+            ),
+          ),
+          const SizedBox(height: 8),
+          SizedBox(
+            height: 58,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              itemCount: kAvatarFrames.length,
+              separatorBuilder: (_, __) => const SizedBox(width: 10),
+              itemBuilder: (context, i) {
+                final f = kAvatarFrames[i];
+                final selected = selectedFrame == f.id;
+                return GestureDetector(
+                  onTap: () => _pickFrame(f),
+                  child: Opacity(
+                    opacity: unlocked ? 1 : 0.55,
+                    child: Container(
+                      padding: const EdgeInsets.all(2),
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: selected ? FlatColors.ink : Colors.transparent,
+                          width: 2.5,
+                        ),
+                      ),
+                      child: FrameRing(
+                        frame: f,
+                        size: 48,
+                        child: Container(color: FlatColors.bg),
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+          const SizedBox(height: 14),
+          Text(
+            'اللقب',
+            style: flatCairo(
+              fontSize: 12,
+              fontWeight: FontWeight.w900,
+              color: FlatColors.ink.withValues(alpha: 0.55),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: [
+              for (final t in kProfileTitles)
+                GestureDetector(
+                  onTap: () => _pickTitle(t),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 10, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: selectedTitle == t
+                          ? FlatColors.tilePastels[4].withValues(alpha: 0.35)
+                          : Colors.white,
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(
+                        color: selectedTitle == t
+                            ? FlatColors.ink
+                            : FlatColors.ink.withValues(alpha: 0.12),
+                        width: 2,
+                      ),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (!unlocked) ...[
+                          Icon(Icons.lock,
+                              size: 10, color: FlatColors.ink),
+                          const SizedBox(width: 4),
+                        ],
+                        Text(
+                          t,
+                          style: flatCairo(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w900,
+                            color: FlatColors.ink,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: FlatColors.bg,
-      body: SafeArea(
+      backgroundColor: Colors.transparent,
+      body: WorldBackground(
+        theme: ThemeService.current.value,
+        child: SafeArea(
         child: SingleChildScrollView(
           physics: const BouncingScrollPhysics(),
           padding: const EdgeInsets.symmetric(horizontal: 24),
@@ -94,7 +270,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         color: Colors.white,
                         border: Border.all(color: FlatColors.border, width: 2),
                       ),
-                      child: const Directionality(
+                      child: Directionality(
                         textDirection: TextDirection.rtl,
                         child: Icon(
                           Icons.arrow_back_rounded,
@@ -132,7 +308,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               shape: BoxShape.circle,
                               color: Colors.white,
                               border: Border.all(
-                                color: FlatColors.ink,
+                                color: frameById(UnlockService.frame.value)
+                                        ?.stops[2] ??
+                                    FlatColors.ink,
                                 width: 3,
                               ),
                             ),
@@ -149,7 +327,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                     )
                                   : Container(
                                       color: FlatColors.border,
-                                      child: const Icon(
+                                      child: Icon(
                                         Icons.person_rounded,
                                         size: 80,
                                         color: FlatColors.ink,
@@ -206,7 +384,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     hintStyle: FlatDecor.body(
                       size: 15,
                     ).copyWith(color: FlatColors.ink.withValues(alpha: 0.4)),
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.badge_rounded,
                       color: FlatColors.ink,
                     ),
@@ -214,7 +392,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
               ).animate().fadeIn(delay: 200.ms).slideX(begin: 0.1, end: 0),
 
-              const SizedBox(height: 40),
+              const SizedBox(height: 24),
+              _cosmeticsCard(),
+              const SizedBox(height: 32),
 
               // Save button
               SizedBox(
@@ -226,7 +406,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     decoration: FlatDecor.button(FlatColors.ink, radius: 18),
                     child: Center(
                       child: Text(
-                        'حفظ التغييرات ✅',
+                        'حفظ التغييرات',
                         textDirection: TextDirection.rtl,
                         style: FlatDecor.title(size: 19, color: Colors.white),
                       ),
@@ -237,6 +417,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               const SizedBox(height: 24),
             ],
           ),
+        ),
         ),
       ),
     );

@@ -380,7 +380,7 @@ class _TapRaceGameState extends State<TapRaceGame> {
             child: FilledButton(
               onPressed: _startRace,
               child: Text(
-                'ابدأ السباق! 👆',
+                'ابدأ السباق!',
                 style: _t(20, color: Colors.white),
               ),
             ),

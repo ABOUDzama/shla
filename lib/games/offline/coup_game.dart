@@ -120,11 +120,11 @@ class _CoupGameState extends State<CoupGame> {
   Widget build(BuildContext context) {
     if (_showIntro) {
       return OfflineGameScaffold(
-        title: '🃏 كوب',
+        title: 'كوب',
         backgroundColor: FunkyColors.violet,
         showAi: false,
         body: GameIntroWidget(
-          title: '🃏 كوب',
+          title: 'كوب',
           icon: '🃏',
           description:
               'كل واحد معاه كارتين تأثير مخفيين و2 عملة. في دورك اعمل حركة واحدة: دخل، معونة، ضريبة (دوق)، اغتيال (قاتل)، سرقة (كابتن)، تبديل (سفير)، أو انقلاب بـ7 عملات. أي حد يقدر يتحداك إنك بتدّعي كارت مش معاك، وأي حد يقدر يحجب حركتك بكارت. اللي يتكشف بيدّعي غلط أو يخسر تأثيره بيقلب كارته، واللي يخسر الاتنين يخرج. آخر واحد فاضل يكسب. على قواعد اللعبة الأصلية بالحرف، والموبايل بيتنقل بين اللاعبين عشان كل واحد يشوف كروته في السر.',
@@ -195,7 +195,7 @@ class _CoupGameState extends State<CoupGame> {
   Widget _buildPass(String key) {
     final who = _whoToPass();
     return OfflineGameScaffold(
-      title: '🃏 كوب',
+      title: 'كوب',
       backgroundColor: FunkyColors.violet,
       showAi: false,
       body: Padding(
@@ -276,7 +276,7 @@ class _CoupGameState extends State<CoupGame> {
   Widget _buildAction() {
     final me = _engine.actor!;
     return OfflineGameScaffold(
-      title: '🃏 كوب',
+      title: 'كوب',
       backgroundColor: FunkyColors.violet,
       showAi: false,
       body: SingleChildScrollView(
@@ -427,7 +427,7 @@ class _CoupGameState extends State<CoupGame> {
   Widget _buildChallengeAction() {
     final who = _engine.beingAsked ?? '';
     return OfflineGameScaffold(
-      title: '🃏 كوب',
+      title: 'كوب',
       backgroundColor: FunkyColors.amber,
       showAi: false,
       body: Padding(
@@ -492,7 +492,7 @@ class _CoupGameState extends State<CoupGame> {
         ? [CoupRole.contessa]
         : [CoupRole.captain, CoupRole.ambassador];
     return OfflineGameScaffold(
-      title: '🃏 كوب',
+      title: 'كوب',
       backgroundColor: FunkyColors.amber,
       showAi: false,
       body: Padding(
@@ -559,7 +559,7 @@ class _CoupGameState extends State<CoupGame> {
   Widget _buildChallengeBlock() {
     final who = _engine.beingAsked ?? '';
     return OfflineGameScaffold(
-      title: '🃏 كوب',
+      title: 'كوب',
       backgroundColor: FunkyColors.amber,
       showAi: false,
       body: Padding(
@@ -615,7 +615,7 @@ class _CoupGameState extends State<CoupGame> {
     final owner = _engine.byName(_engine.influenceOwner);
     if (owner == null) return const SizedBox.shrink();
     return OfflineGameScaffold(
-      title: '🃏 كوب',
+      title: 'كوب',
       backgroundColor: FunkyColors.coral,
       showAi: false,
       body: Padding(
@@ -684,7 +684,7 @@ class _CoupGameState extends State<CoupGame> {
     final me = _engine.actor!;
     final pool = [...me.hand, ..._engine.exchangeDrawn];
     return OfflineGameScaffold(
-      title: '🃏 كوب',
+      title: 'كوب',
       backgroundColor: FunkyColors.mint,
       showAi: false,
       body: Padding(
@@ -752,7 +752,7 @@ class _CoupGameState extends State<CoupGame> {
 
   Widget _buildGameOver() {
     return OfflineGameScaffold(
-      title: '🃏 كوب',
+      title: 'كوب',
       backgroundColor: FunkyColors.amber,
       showAi: false,
       body: Padding(

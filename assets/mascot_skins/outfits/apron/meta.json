@@ -1,0 +1,31 @@
+{
+  "name": "apron",
+  "route": "anchored: tool/anchor_place.py + tool/outfit_anchors.json",
+  "anchor": "throat",
+  "anchor_xy": [
+    190,
+    151
+  ],
+  "ref": "top",
+  "dx": 0,
+  "dy": 0,
+  "width": 128,
+  "height": null,
+  "placed": {
+    "width": 160,
+    "height": 159,
+    "left": 110,
+    "top": 151
+  },
+  "bbox": [
+    110,
+    151,
+    270,
+    310
+  ],
+  "behind": false,
+  "frame_canvas": [
+    384,
+    384
+  ]
+}

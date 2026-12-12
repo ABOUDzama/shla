@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../services/settings_service.dart';
+import '../services/unlock_service.dart';
 import '../theme/flat_theme.dart';
 
 /// Settings screen in the approved flat language (XO trial direction,
@@ -15,6 +16,7 @@ class SettingsScreen extends StatefulWidget {
 class _SettingsScreenState extends State<SettingsScreen> {
   bool _soundEnabled = SettingsService.isSoundEnabled;
   bool _vibrationEnabled = SettingsService.isVibrationEnabled;
+  bool _unlocked = UnlockService.unlocked.value;
 
   @override
   Widget build(BuildContext context) {
@@ -38,7 +40,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         color: Colors.white,
                         border: Border.all(color: FlatColors.border, width: 2),
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Icons.arrow_back_ios_new_rounded,
                         color: FlatColors.ink,
                         size: 18,
@@ -83,6 +85,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     onChanged: (value) async {
                       await SettingsService.setVibrationEnabled(value);
                       setState(() => _vibrationEnabled = value);
+                    },
+                  ),
+                  const SizedBox(height: 14),
+                  _buildSettingTile(
+                    title: 'النسخة الكاملة',
+                    subtitle: 'فتح الباكات الإضافية والشكليات (تفعيل يدوي لحد ما الدفع يتفتح)',
+                    icon: Icons.lock_open_rounded,
+                    accent: FlatColors.tilePastels[2],
+                    value: _unlocked,
+                    onChanged: (value) async {
+                      await UnlockService.setUnlocked(value);
+                      setState(() => _unlocked = value);
                     },
                   ),
                   const SizedBox(height: 14),

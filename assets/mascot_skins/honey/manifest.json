@@ -1,0 +1,42 @@
+{
+ "theme": "honey",
+ "label": "عسلي",
+ "colors": {
+  "body": [
+   198,
+   130,
+   28
+  ],
+  "belly": [
+   255,
+   246,
+   214
+  ],
+  "beak": [
+   122,
+   66,
+   18
+  ],
+  "crest_red": [
+   232,
+   96,
+   24
+  ],
+  "crest_green": [
+   250,
+   196,
+   72
+  ],
+  "crest_pink": [
+   150,
+   84,
+   20
+  ]
+ },
+ "pattern": {
+  "kind": "none"
+ },
+ "files": 59,
+ "seconds": 6.9,
+ "source": "assets/mascot, assets/mascot_rig (masters untouched)"
+}

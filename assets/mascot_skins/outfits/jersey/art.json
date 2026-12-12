@@ -1,0 +1,21 @@
+{
+  "name": "jersey",
+  "source": "/downloads/art_jersey.png",
+  "route": "tile_art.py: standalone product shot",
+  "backdrop": [
+    0.1569,
+    0.5961,
+    0.1961
+  ],
+  "canvas": [
+    512,
+    512
+  ],
+  "fill": 0.9,
+  "art_bbox": [
+    25,
+    67,
+    486,
+    445
+  ]
+}

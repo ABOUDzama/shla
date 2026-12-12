@@ -1,0 +1,21 @@
+{
+  "name": "earmuffs",
+  "source": "/downloads/art_earmuffs.png",
+  "route": "tile_art.py: standalone product shot",
+  "backdrop": [
+    0.0235,
+    0.8902,
+    0.9686
+  ],
+  "canvas": [
+    512,
+    512
+  ],
+  "fill": 0.9,
+  "art_bbox": [
+    25,
+    55,
+    486,
+    457
+  ]
+}

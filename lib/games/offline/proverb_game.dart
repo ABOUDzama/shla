@@ -55,6 +55,22 @@ class ProverbGame extends StatefulWidget {
     (start: 'عين الحب...', end: 'عميا'),
     (start: 'الكتاب بيبان...', end: 'من عنوانه'),
     (start: 'الصاحب...', end: 'ساتر'),
+    (start: 'اللي فات...', end: 'مات'),
+    (start: 'كل تأخيرة...', end: 'وفيها خيرة'),
+    (start: 'الحاجة أم...', end: 'الاختراع'),
+    (start: 'من جد...', end: 'وجد'),
+    (start: 'اللي يخاف من العفريت...', end: 'يطلعله'),
+    (start: 'اضرب الحديد...', end: 'وهو سخن'),
+    (start: 'القرش الأبيض...', end: 'لليوم الأسود'),
+    (start: 'الحلو...', end: 'ما يكملش'),
+    (start: 'غاب القط...', end: 'العب يا فار'),
+    (start: 'اللي يشوف بلاوي الناس...', end: 'تهون عليه بلواه'),
+    (start: 'قليل البخت...', end: 'يلاقي العضم في الكرشة'),
+    (start: 'الصبر...', end: 'مفتاح الفرج'),
+    (start: 'العين بصيرة...', end: 'والإيد قصيرة'),
+    (start: 'من طلب العلا...', end: 'سهر الليالي'),
+    (start: 'اللي على البر...', end: 'عوام'),
+    (start: 'اللي بيسأل...', end: 'ما يتوهش'),
   ];
 
   @override
@@ -128,11 +144,11 @@ class _ProverbGameState extends State<ProverbGame> {
   Widget build(BuildContext context) {
     if (_showIntro) {
       return OfflineGameScaffold(
-        title: '📜 أكمل المثل',
+        title: 'أكمل المثل',
         backgroundColor: FunkyColors.pink,
         showAi: false,
         body: GameIntroWidget(
-          title: '📜 أكمل المثل',
+          title: 'أكمل المثل',
           icon: '📜',
           description:
               'النص الأولاني من مثل شعبي قدامك و4 نهايات.. اختار الصح! غلطت؟ المثل يروح للي بعدك ويسرق النقطة.',
@@ -155,7 +171,7 @@ class _ProverbGameState extends State<ProverbGame> {
       final top = sorted.first['score'] as int;
       final winners = sorted.where((p) => p['score'] == top).toList();
       return OfflineGameScaffold(
-        title: '📜 أكمل المثل',
+        title: 'أكمل المثل',
         backgroundColor: FunkyColors.pink,
         showAi: false,
         body: Center(
@@ -216,7 +232,7 @@ class _ProverbGameState extends State<ProverbGame> {
     final roundOver = _lastWasCorrect == true || _attemptsLeft <= 0;
 
     return OfflineGameScaffold(
-      title: '📜 أكمل المثل',
+      title: 'أكمل المثل',
       backgroundColor: FunkyColors.pink,
       showAi: false,
       body: Padding(

@@ -1,0 +1,21 @@
+{
+  "name": "sash",
+  "source": "/downloads/art_sash4.png",
+  "route": "tile_art.py: standalone product shot",
+  "backdrop": [
+    0.0039,
+    0.9059,
+    0.5216
+  ],
+  "canvas": [
+    512,
+    512
+  ],
+  "fill": 0.9,
+  "art_bbox": [
+    25,
+    32,
+    486,
+    479
+  ]
+}

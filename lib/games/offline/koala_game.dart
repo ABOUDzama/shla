@@ -385,7 +385,7 @@ class _KoalaGameScreenState extends State<KoalaGameScreen>
             ),
             const SizedBox(height: 20),
             _bigChoice(
-              'العب تاني 🔁',
+              'العب تاني',
               () => setState(() => _phase = _KoalaPhase.pickPlayers),
             ),
           ],
@@ -454,7 +454,7 @@ class _KoalaGameScreenState extends State<KoalaGameScreen>
             ),
           const SizedBox(height: 16),
           _bigChoice(
-            'العبوا تاني 🔁',
+            'العبوا تاني',
             () => setState(() => _phase = _KoalaPhase.pickPlayers),
           ),
         ],

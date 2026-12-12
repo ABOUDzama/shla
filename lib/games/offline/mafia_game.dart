@@ -366,11 +366,11 @@ class _MafiaGameState extends State<MafiaGame> {
   Widget build(BuildContext context) {
     if (_showIntro) {
       return OfflineGameScaffold(
-        title: '🔫 مافيا',
+        title: 'مافيا',
         backgroundColor: FunkyColors.coral,
         showAi: false,
         body: GameIntroWidget(
-          title: '🔫 مافيا',
+          title: 'مافيا',
           icon: '🔫',
           description:
               'الليل بيجمع والمافيا بتختار ضحية في السر، والدكتور بيحمي والمحقق بيكشف. بالنهار كلكم تتناقشوا وتصوّتوا تشيلوا واحد. المدنيين يكسبوا لو خلصوا على المافيا، والمافيا تكسب لو بقوا زيهم عددًا. مبني على قواعد المافيا الكلاسيكية، بس التصويت عندنا سري بالتناوب على الموبايل والتعادل بيتحسم عشوائيًا، والدكتور والمحقق بيدخلوا من ٦ لاعبين.',
@@ -396,7 +396,7 @@ class _MafiaGameState extends State<MafiaGame> {
     if (_dealIndex < _names.length) return _buildDeal();
 
     return OfflineGameScaffold(
-      title: '🔫 مافيا',
+      title: 'مافيا',
       backgroundColor: FunkyColors.coral,
       showAi: false,
       body: Padding(
@@ -659,7 +659,7 @@ class _MafiaGameState extends State<MafiaGame> {
                 )
               else
                 _flatButton(
-                  label: isLast ? 'ابدأ الليل 🌙' : 'اللاعب اللي بعده',
+                  label: isLast ? 'ابدأ الليل' : 'اللاعب اللي بعده',
                   color: _flatInk,
                   onPressed: () {
                     if (!isLast) {
@@ -945,7 +945,7 @@ class _MafiaGameState extends State<MafiaGame> {
           ],
           const SizedBox(height: 12),
           FunkyButton(
-            label: 'ابدأ التصويت ⚖️',
+            label: 'ابدأ التصويت',
             accent: FunkyColors.amber,
             icon: Icons.how_to_vote_rounded,
             onPressed: _startVotePhase,
@@ -1036,7 +1036,7 @@ class _MafiaGameState extends State<MafiaGame> {
   Widget _buildEliminated() {
     final role = _roles[_eliminatedName]!;
     return OfflineGameScaffold(
-      title: '🔫 مافيا',
+      title: 'مافيا',
       backgroundColor: FunkyColors.amber,
       showAi: false,
       body: Padding(
@@ -1095,7 +1095,7 @@ class _MafiaGameState extends State<MafiaGame> {
     final sorted = _scores.keys.toList()
       ..sort((a, b) => _scores[b]!.compareTo(_scores[a]!));
     return OfflineGameScaffold(
-      title: '🔫 مافيا',
+      title: 'مافيا',
       backgroundColor: FunkyColors.mint,
       showAi: false,
       body: Padding(

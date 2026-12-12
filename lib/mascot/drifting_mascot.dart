@@ -1,0 +1,303 @@
+import 'dart:async';
+import 'dart:math' as math;
+
+import 'package:flutter/material.dart';
+
+import 'farfoush_rig.dart';
+import 'floating_mascot.dart';
+import 'mascot_controller.dart';
+import 'mascot_perches.dart';
+
+/// فرفوش الطاير فوق التطبيق كله.
+///
+/// الدورة اللي هو بيعملها: يطير مسافة قصيرة، يقف على حافة كارت (أقدامه على
+/// الخط)، يعمل حركات شوية (وقوف، تعبير، غمزة)، وبعدها يطير لكارت تاني —
+/// مش نفس الكارت مرتين ورا بعض.
+///
+/// كل الحركة ميسّاة، مفيش حركة خطية. ومش بياخد أي لمسة: أي كارت تحته بيفتح
+/// عادي، لأنه IgnorePointer.
+class DriftingMascotLayer extends StatefulWidget {
+  final Widget child;
+
+  /// ارتفاع فرفوش بالبكسل المنطقي.
+  final double size;
+
+  /// ممنوع يقف فوق الخط ده (هيدر الشاشة).
+  final double topReserve;
+
+  /// ممنوع ينزل تحت الخط ده (البار السفلي والسيف إيريا).
+  final double bottomReserve;
+
+  const DriftingMascotLayer({
+    super.key,
+    required this.child,
+    this.size = 88,
+    this.topReserve = 112,
+    this.bottomReserve = 118,
+  });
+
+  @override
+  State<DriftingMascotLayer> createState() => _DriftingMascotLayerState();
+}
+
+class _DriftingMascotLayerState extends State<DriftingMascotLayer>
+    with TickerProviderStateMixin {
+  final math.Random _rnd = math.Random(20261211);
+
+  /// حركة الطيران من مكان لمكان.
+  late final AnimationController _leg;
+
+  /// عوم خفيف وهو واقف.
+  late final AnimationController _bob;
+
+  Timer? _step;
+
+  Offset? _pos;
+  Offset _from = Offset.zero;
+  Offset _to = Offset.zero;
+  bool _flying = false;
+  bool _mirror = false;
+  /// طاير في مكانه (في الهوا مش على حافة كارت) وهو بيعمل حركات.
+  bool _hovering = false;
+
+  /// التعبير اللي بيعمله وهو واقف. idle = الوقوف العادي.
+  String _expr = 'idle';
+
+  /// رد فعل جاي من الماسكوت كونترولر (إجابة صح، خسارة، ملل). بيغلب دورة
+  /// الحركة لحد ما وقته يخلص وبعدها بيرجع للعادي.
+  Timer? _reactionTimer;
+  bool _reacting = false;
+
+  /// حالة الكونترولر ← تعبير من الفريمات المعتمدة.
+  static const Map<MascotState, String> _reactionExpr = <MascotState, String>{
+    MascotState.happy: 'laugh',
+    MascotState.excited: 'party',
+    MascotState.sad: 'sad',
+    MascotState.sleepy: 'sleepy',
+    MascotState.thinking: 'think',
+    MascotState.bounce: 'hi',
+    MascotState.sag: 'sad',
+    MascotState.pop: 'wow',
+    MascotState.tilt: 'ok',
+    MascotState.lean: 'cool',
+  };
+
+  int _lastPerch = -1;
+
+  static const List<String> _performSet = <String>[
+    'hi',
+    'ok',
+    'laugh',
+    'think',
+    'wow',
+    'cool',
+  ];
+
+  static const double _edge = 6;
+
+  @override
+  void initState() {
+    super.initState();
+    _leg = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1100),
+    )..addListener(() {
+      final t = Curves.easeInOutCubic.transform(_leg.value);
+      setState(() => _pos = Offset.lerp(_from, _to, t));
+    });
+    _leg.addStatusListener((status) {
+      if (status != AnimationStatus.completed) return;
+      setState(() => _flying = false);
+      _perform();
+    });
+    _bob = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 3200),
+    )..repeat(reverse: true);
+    MascotController.instance.addListener(_onMascotState);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _flyToNextPerch();
+    });
+  }
+
+  /// رد الفعل بيوصل من أي شاشة (إجابة، نتيجة ماتش، ملل) وبيتترجم لتعبير.
+  void _onMascotState() {
+    if (!mounted) return;
+    final state = MascotController.instance.state;
+    final expr = _reactionExpr[state];
+    _reactionTimer?.cancel();
+    if (expr == null) {
+      if (_reacting) {
+        setState(() {
+          _reacting = false;
+          _expr = 'idle';
+        });
+      }
+      return;
+    }
+    setState(() {
+      _reacting = true;
+      _expr = expr;
+    });
+    _reactionTimer = Timer(state.hold, () {
+      if (!mounted) return;
+      setState(() {
+        _reacting = false;
+        _expr = 'idle';
+      });
+    });
+  }
+
+  @override
+  void dispose() {
+    MascotController.instance.removeListener(_onMascotState);
+    _reactionTimer?.cancel();
+    _step?.cancel();
+    _leg.dispose();
+    _bob.dispose();
+    super.dispose();
+  }
+
+  Size get _screen {
+    final box = context.findRenderObject() as RenderBox?;
+    return box?.size ?? const Size(430, 932);
+  }
+
+  /// نقطة الوقوف على حافة كارت: أقدامه على خط الكارت العلوي، والكارت
+  /// نفسه هو اللي بيحدد المكان.
+  /// المكان الجاي: نقطة عشوائية في المنطقة الآمنة، لكن مترجّحة ناحية حواف
+  /// الكروت لأن الوقوف على حافة كارت أحلى شكل. لو النقطة اللي وقعت مش على
+  /// حافة كارت، بيقف في الهوا ويعمل حركاته هناك.
+  Offset? _nextTarget() {
+    // قياس جديد للحظتها، مش رقم من أول تحميل.
+    MascotPerches.remeasure?.call();
+    final s = _screen;
+    final maxX = math.max(_edge, s.width - widget.size - _edge);
+    // الطول الكامل للسبريت لازم يفضل فوق البار، مش نقطة البداية بس.
+    final maxY = math.max(
+      widget.topReserve,
+      s.height - widget.bottomReserve - widget.size,
+    );
+    final pts = MascotPerches.points.value;
+    final edgeBias = _rnd.nextDouble() < 0.7 && pts.isNotEmpty;
+    if (edgeBias) {
+      final usable = <int>[];
+      for (var i = 0; i < pts.length; i++) {
+        if (i != _lastPerch) usable.add(i);
+      }
+      if (usable.isEmpty) {
+        usable.addAll(List<int>.generate(pts.length, (i) => i));
+      }
+      final i = usable[_rnd.nextInt(usable.length)];
+      _lastPerch = i;
+      final p = pts[i];
+      _hovering = false;
+      final x = (p.dx - widget.size / 2).clamp(_edge, maxX);
+      final y = (p.dy - widget.size + 5).clamp(widget.topReserve, maxY);
+      return Offset(x.toDouble(), y.toDouble());
+    }
+    // نقطة عشوائية في عمود المحتوى كله بين الهيدر والبار. صورة الشلة وصف
+    // الباكات مسموحين: هو عايزه عايم فوق كل حاجة، واللي بيتجنبه بس الحاجات
+    // اللي فيها زرار.
+    _hovering = true;
+    final x = _edge + _rnd.nextDouble() * (maxX - _edge);
+    final y = widget.topReserve + _rnd.nextDouble() * (maxY - widget.topReserve);
+    return Offset(x, y);
+  }
+
+  void _flyToNextPerch() {
+    _step?.cancel();
+    final target = _nextTarget();
+    if (target == null) {
+      // مفيش كروت متاحة (شاشة تانية مثلًا): يفضل عايم في الهامش.
+      _step = Timer(const Duration(milliseconds: 900), () {
+        if (mounted) _flyToNextPerch();
+      });
+      return;
+    }
+    _from = _pos ?? target;
+    _to = target;
+    _mirror = _to.dx < _from.dx;
+    final dist = (_to - _from).distance;
+    _leg.duration = Duration(
+      milliseconds: (700 + dist * 1.1).clamp(700, 1600).round(),
+    );
+    setState(() {
+      _flying = true;
+      _expr = 'idle';
+    });
+    _leg.forward(from: 0);
+  }
+
+  /// وهو واقف: تعبير، وقفة، تعبير تاني، وبعدها طلعة جديدة.
+  void _perform() {
+    _step?.cancel();
+    if (_reacting) {
+      // في رد فعل شغال: نسيب التعبير بتاعه، وبعد ما يخلص نكمل الدورة.
+      _step = Timer(const Duration(milliseconds: 900), () {
+        if (mounted) _perform();
+      });
+      return;
+    }
+    final first = _performSet[_rnd.nextInt(_performSet.length)];
+    var second = _performSet[_rnd.nextInt(_performSet.length)];
+    if (second == first) second = _performSet[(1 + _rnd.nextInt(4)) % _performSet.length];
+    setState(() => _expr = first);
+    _step = Timer(const Duration(milliseconds: 1100), () {
+      if (!mounted) return;
+      setState(() => _expr = 'idle');
+      _step = Timer(const Duration(milliseconds: 800), () {
+        if (!mounted) return;
+        setState(() => _expr = second);
+        _step = Timer(const Duration(milliseconds: 1000), () {
+          if (!mounted) return;
+          setState(() => _expr = 'idle');
+          _step = Timer(const Duration(milliseconds: 900), () {
+            if (!mounted) return;
+            _flyToNextPerch();
+          });
+        });
+      });
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, c) {
+        if (_pos == null && c.maxWidth > 0) {
+          // أول ظهور: في الهامش، وبعد أول فريم بيطير لأول كارت.
+          _pos = Offset(c.maxWidth * 0.06, widget.topReserve + 40);
+        }
+        final pos = _pos;
+        return Stack(
+          children: [
+            Positioned.fill(child: widget.child),
+            if (pos != null)
+              ValueListenableBuilder<bool>(
+                valueListenable: floatingMascotHidden,
+                builder: (context, hidden, _) {
+                  if (hidden) return const SizedBox.shrink();
+                  return Positioned(
+                    left: pos.dx,
+                    top: pos.dy + (_flying ? 0 : _bob.value * 4),
+                    child: IgnorePointer(
+                      child: Transform.scale(
+                        scaleX: _mirror ? -1 : 1,
+                        child: FarfoushRig(
+                          size: widget.size,
+                          flying: _flying || _hovering,
+                          expression: _expr,
+                          blink: !_flying,
+                        ),
+                      ),
+                    ),
+                  );
+                },
+              ),
+          ],
+        );
+      },
+    );
+  }
+}

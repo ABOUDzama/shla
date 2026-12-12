@@ -4,6 +4,7 @@ import 'package:intl/intl.dart' as intl;
 import 'dart:convert';
 import 'dart:async';
 import '../theme/flat_theme.dart';
+import '../services/ugc_service.dart';
 
 class ChatWidget extends StatefulWidget {
   final String roomCode;
@@ -38,6 +39,9 @@ class _ChatWidgetState extends State<ChatWidget> {
       }
     });
     _scrollToBottom();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && !UgcService.hasSeenGuidelines) _showGuidelines();
+    });
 
     // Periodically refresh UI to catch connection status changes
     _statusTimer = Timer.periodic(const Duration(seconds: 2), (t) {
@@ -82,7 +86,7 @@ class _ChatWidgetState extends State<ChatWidget> {
   Widget build(BuildContext context) {
     return Container(
       height: MediaQuery.of(context).size.height * 0.75,
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: FlatColors.bg,
         borderRadius: BorderRadius.only(
           topLeft: Radius.circular(35),
@@ -112,13 +116,13 @@ class _ChatWidgetState extends State<ChatWidget> {
                     color: FlatColors.tilePastels[1],
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.auto_awesome,
                     color: FlatColors.ink,
                     size: 20,
                   ),
                 ),
-                const SizedBox(width: 15),
+                SizedBox(width: 15),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -143,7 +147,7 @@ class _ChatWidgetState extends State<ChatWidget> {
                                   : FlatColors.playerRed,
                             ),
                           ),
-                          const SizedBox(width: 6),
+                          SizedBox(width: 6),
                           Flexible(
                             child: Text(
                               SocketService().isConnected
@@ -164,7 +168,7 @@ class _ChatWidgetState extends State<ChatWidget> {
                 ),
                 if (!SocketService().isConnected)
                   IconButton(
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.sync_problem_rounded,
                       color: Color(0xFF9C6E00),
                     ),
@@ -182,14 +186,14 @@ class _ChatWidgetState extends State<ChatWidget> {
                   onPressed: () => Navigator.pop(context),
                   style: IconButton.styleFrom(
                     backgroundColor: Colors.white,
-                    padding: const EdgeInsets.all(8),
+                    padding: EdgeInsets.all(8),
                   ),
                 ),
               ],
             ),
           ),
 
-          const Divider(color: FlatColors.border, height: 1, thickness: 2),
+          Divider(color: FlatColors.border, height: 1, thickness: 2),
 
           // Messages List with Premium Styling
           Expanded(
@@ -256,7 +260,13 @@ class _ChatWidgetState extends State<ChatWidget> {
                               .toLowerCase();
                       final isMe =
                           sender == widget.playerName.trim().toLowerCase();
-                      return _buildMessageBubble(msg, isMe);
+                      if (!isMe && UgcService.isBlocked(sender)) {
+                        return const SizedBox.shrink();
+                      }
+                      return GestureDetector(
+                        onLongPress: () => _showMessageActions(msg),
+                        child: _buildMessageBubble(msg, isMe),
+                      );
                     },
                   ),
           ),
@@ -269,7 +279,7 @@ class _ChatWidgetState extends State<ChatWidget> {
               top: 15,
               bottom: MediaQuery.of(context).viewInsets.bottom + 20,
             ),
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               color: Colors.white,
               border: Border(
                 top: BorderSide(color: FlatColors.border, width: 2),
@@ -313,13 +323,170 @@ class _ChatWidgetState extends State<ChatWidget> {
     );
   }
 
+  String _senderOf(Map<String, dynamic> msg) {
+    final raw =
+        (msg['playerName']?.toString() ??
+                msg['name']?.toString() ??
+                msg['sender']?.toString() ??
+                (msg['user'] is Map ? msg['user']['name']?.toString() : null) ??
+                '')
+            .trim();
+    return raw.isEmpty ? 'لاعب' : raw;
+  }
+
+  void _toast(String text) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(text, style: flatCairo(fontSize: 15))));
+  }
+
+  Future<void> _showGuidelines() async {
+    await showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: AlertDialog(
+          backgroundColor: Colors.white,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(22),
+            side: BorderSide(color: FlatColors.border, width: 2),
+          ),
+          title: Text(
+            'قواعد الشات',
+            style: flatCairo(fontWeight: FontWeight.w900, fontSize: 20),
+          ),
+          content: Text(
+            'اتكلم باحترام. ممنوع السب، التنمّر، أو أي كلام مسيء. '
+            'لو حد ضايقك، اضغط مطوّل على رسالته وبلّغ عنه أو احظره.',
+            style: flatCairo(fontSize: 15, height: 1.6),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () async {
+                await UgcService.markGuidelinesSeen();
+                if (ctx.mounted) Navigator.of(ctx).pop();
+              },
+              child: Text(
+                'تمام',
+                style: flatCairo(
+                  fontWeight: FontWeight.w900,
+                  color: FlatColors.playerBlue,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _showMessageActions(Map<String, dynamic> msg) async {
+    final sender = _senderOf(msg);
+    final mine = sender.trim().toLowerCase() ==
+        widget.playerName.trim().toLowerCase();
+    final messageId =
+        (msg['id'] ?? msg['messageId'] ?? msg['timestamp'] ?? '').toString();
+    final text = (msg['message'] ?? msg['text'] ?? msg['body'] ?? '').toString();
+
+    await showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (ctx) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const SizedBox(height: 10),
+              Container(
+                width: 44,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: FlatColors.border,
+                  borderRadius: BorderRadius.circular(4),
+                ),
+              ),
+              const SizedBox(height: 12),
+              if (!mine)
+                ListTile(
+                  leading: Icon(
+                    Icons.flag_outlined,
+                    color: FlatColors.playerRed,
+                  ),
+                  title: Text(
+                    'بلّغ عن الرسالة',
+                    style: flatCairo(fontWeight: FontWeight.w800),
+                  ),
+                  onTap: () async {
+                    await UgcService.reportMessage(
+                      roomCode: widget.roomCode,
+                      sender: sender,
+                      messageId: messageId,
+                      text: text,
+                    );
+                    if (ctx.mounted) Navigator.of(ctx).pop();
+                    _toast('اتسجل البلاغ، شكرًا لك');
+                  },
+                ),
+              if (!mine)
+                ListTile(
+                  leading: Icon(
+                    Icons.person_off_outlined,
+                    color: FlatColors.ink,
+                  ),
+                  title: Text(
+                    'احظر $sender',
+                    style: flatCairo(fontWeight: FontWeight.w800),
+                  ),
+                  subtitle: Text(
+                    'رسايله مش هتظهرلك تاني',
+                    style: flatCairo(fontSize: 12, color: FlatColors.ink),
+                  ),
+                  onTap: () async {
+                    await UgcService.reportPlayer(
+                      roomCode: widget.roomCode,
+                      player: sender,
+                    );
+                    await UgcService.block(sender);
+                    if (ctx.mounted) Navigator.of(ctx).pop();
+                    if (mounted) setState(() {});
+                    _toast('اتحظر $sender');
+                  },
+                ),
+              ListTile(
+                leading: Icon(
+                  Icons.shield_outlined,
+                  color: FlatColors.ink,
+                ),
+                title: Text(
+                  'قواعد الشات',
+                  style: flatCairo(fontWeight: FontWeight.w800),
+                ),
+                onTap: () {
+                  Navigator.of(ctx).pop();
+                  _showGuidelines();
+                },
+              ),
+              const SizedBox(height: 8),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _buildSendButton() {
     return GestureDetector(
       onTap: _sendMessage,
       child: Container(
         height: 52,
         width: 52,
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           color: FlatColors.playerBlue,
           shape: BoxShape.circle,
         ),

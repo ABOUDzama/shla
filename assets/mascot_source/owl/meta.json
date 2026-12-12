@@ -1,0 +1,22 @@
+{
+ "id": "owl",
+ "source": "b09_owl-5d6579b0.png",
+ "source_size": [
+  1254,
+  1254
+ ],
+ "ink_bbox": [
+  18,
+  22,
+  1237,
+  1208
+ ],
+ "stored": [
+  740,
+  740
+ ],
+ "ink_height": 720,
+ "rig_target_height": 360,
+ "scale_from_source": 0.6071,
+ "padded": false
+}

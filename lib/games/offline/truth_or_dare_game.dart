@@ -506,7 +506,7 @@ class _TruthOrDareGameState extends State<TruthOrDareGame> {
   Widget build(BuildContext context) {
     if (isLoadingData || truths.isEmpty || dares.isEmpty) {
       return OfflineGameScaffold(
-        title: '🎲 صراحة ولا جرأة',
+        title: 'صراحة ولا جرأة',
         backgroundColor: FunkyColors.magenta,
         body: const PremiumLoadingIndicator(message: 'جاري تحضير التحديات...'),
       );
@@ -514,11 +514,11 @@ class _TruthOrDareGameState extends State<TruthOrDareGame> {
 
     if (_showIntro) {
       return OfflineGameScaffold(
-        title: '🎲 صراحة ولا جرأة',
+        title: 'صراحة ولا جرأة',
         backgroundColor: FunkyColors.violet,
         showAi: false,
         body: GameIntroWidget(
-          title: '🎲 صراحة ولا جرأة',
+          title: 'صراحة ولا جرأة',
           icon: '🔥',
           description:
               'اللعبة الأشهر في العالم! اختار حقيقة عشان نكشف أسرارك، أو جرأة عشان تنفذ تحديات مجنونة.\n\nمستعد تواجه الحقيقة؟',
@@ -529,7 +529,7 @@ class _TruthOrDareGameState extends State<TruthOrDareGame> {
 
     if (!_started) {
       return OfflineGameScaffold(
-        title: '🎲 صراحة ولا جرأة',
+        title: 'صراحة ولا جرأة',
         backgroundColor: FunkyColors.magenta,
         showAi: false,
         body: Center(
@@ -621,7 +621,7 @@ class _TruthOrDareGameState extends State<TruthOrDareGame> {
     }
 
     return OfflineGameScaffold(
-      title: '🎲 صراحة ولا جرأة',
+      title: 'صراحة ولا جرأة',
       backgroundColor: FunkyColors.violet,
       showAi: false,
       body: SafeArea(
@@ -763,7 +763,7 @@ class _TruthOrDareGameState extends State<TruthOrDareGame> {
                           ),
                           style: OutlinedButton.styleFrom(
                             foregroundColor: FlatColors.ink,
-                            side: const BorderSide(
+                            side: BorderSide(
                               color: FlatColors.border,
                               width: 2,
                             ),

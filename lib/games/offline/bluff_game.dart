@@ -8,7 +8,9 @@ import '../../services/audio_service.dart';
 import '../../data/bluff_data.dart';
 import '../../theme/funky_theme.dart';
 import '../../theme/flat_theme.dart';
+import '../../data/image_packs.dart';
 import '../../services/pool_deck.dart';
+import '../../services/raw_data_manager.dart';
 
 /// حقيقي ولا خدعة — the classic "real or fake?" photo voting game.
 /// A photo is shown to the whole group; half the photos are real, half hide
@@ -49,13 +51,26 @@ class _BluffGameState extends State<BluffGame> {
     _scores
       ..clear()
       ..addAll({for (var i = 0; i < _players.length; i++) i: 0});
+    final source = _itemSource();
     _items = PoolDeck(
       key: 'bluff.items',
-      size: bluffItems.length,
+      size: source.length,
       random: _rng,
-    ).takeOrder(_roundsPerMatch).map((i) => bluffItems[i]).toList();
+    ).takeOrder(_roundsPerMatch).map((i) => source[i]).toList();
     _round = 0;
     _setupRound();
+  }
+
+  /// الباك المختار لو فيه صور كاملة (asset + isReal)، وإلا العناصر الأصلية.
+  List<Map<String, dynamic>> _itemSource() {
+    final pack = RawDataManager.chosenPackItems('bluff');
+    if (pack == null || pack.isEmpty) return bluffItems;
+    final out = pack
+        .where((e) =>
+            (e['asset'] ?? e['image'] ?? '').toString().isNotEmpty &&
+            e['isReal'] is bool)
+        .toList();
+    return out.isEmpty ? bluffItems : out;
   }
 
   void _setupRound() {
@@ -109,10 +124,10 @@ class _BluffGameState extends State<BluffGame> {
     switch (_phase) {
       case _BPhase.intro:
         return OfflineGameScaffold(
-          title: '🔍 حقيقي ولا خدعة',
+          title: 'حقيقي ولا خدعة',
           backgroundColor: FunkyColors.cyan,
           body: GameIntroWidget(
-            title: 'حقيقي ولا خدعة 🔍',
+            title: 'حقيقي ولا خدعة',
             icon: '🔍',
             description:
                 'لعبة العيون الحادة!\n\n'
@@ -148,7 +163,7 @@ class _BluffGameState extends State<BluffGame> {
   }
 
   Widget _scaffold(Widget body) => OfflineGameScaffold(
-    title: '🔍 حقيقي ولا خدعة',
+    title: 'حقيقي ولا خدعة',
     backgroundColor: FunkyColors.cyan,
     body: body,
   );
@@ -163,7 +178,7 @@ class _BluffGameState extends State<BluffGame> {
         border: Border.all(color: FlatColors.ink, width: 2.5),
       ),
       clipBehavior: Clip.antiAlias,
-      child: Image.asset(
+      child: ImagePacks.image(
         _item['asset'] as String,
         fit: BoxFit.cover,
         errorBuilder: (ctx, err, st) =>
@@ -203,7 +218,7 @@ class _BluffGameState extends State<BluffGame> {
               textDirection: TextDirection.rtl,
             ),
             const SizedBox(height: 14),
-            _bigButton('شوفناها.. يلا نصوّت! 🤫', () {
+            _bigButton('شوفناها.. يلا نصوّت!', () {
               AudioService.playClick();
               setState(() => _phase = _BPhase.votePass);
             }),
@@ -389,7 +404,7 @@ class _BluffGameState extends State<BluffGame> {
               const SizedBox(height: 14),
               _scoreBoard(),
               const SizedBox(height: 24),
-              _bigButton('العبوا تاني 🔄', () {
+              _bigButton('العبوا تاني', () {
                 AudioService.playClick();
                 setState(() => _phase = _BPhase.intro);
               }),
@@ -505,7 +520,7 @@ class _BluffGameState extends State<BluffGame> {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(30),
             side: color == Colors.white
-                ? const BorderSide(color: FlatColors.ink, width: 2)
+                ? BorderSide(color: FlatColors.ink, width: 2)
                 : BorderSide.none,
           ),
           elevation: 0,

@@ -1,0 +1,640 @@
+import 'package:flutter/material.dart';
+
+import '../data/arabic_count.dart';
+import '../data/pack_model.dart';
+import '../data/pack_registry.dart';
+import 'package:image_picker/image_picker.dart';
+
+import '../data/image_packs.dart';
+import 'image_tag_dialog.dart';
+import '../data/user_packs.dart';
+import '../data/premium_packs.dart';
+import '../services/game_registry.dart';
+import '../services/unlock_service.dart';
+import '../services/pack_opener.dart';
+import '../services/settings_service.dart';
+import '../theme/flat_theme.dart';
+import '../theme/funky_theme.dart';
+import 'store_screen.dart';
+
+/// صفحة الباكات: كل محتوى التطبيق مجمّع باللعبة، بفلتر صعوبة وبحث.
+class PacksScreen extends StatefulWidget {
+  /// لو جاي من كارت لعبة، بيعرض باكات اللعبة دي بس.
+  final String? initialGameTitle;
+
+  const PacksScreen({super.key, this.initialGameTitle});
+
+  @override
+  State<PacksScreen> createState() => _PacksScreenState();
+}
+
+class _PacksScreenState extends State<PacksScreen> {
+  Map<String, List<ContentPack>> _byGame = contentPacksByGame();
+  final TextEditingController _search = TextEditingController();
+  String _level = 'الكل';
+  String? _lastPackId;
+
+  @override
+  void initState() {
+    super.initState();
+    _lastPackId = SettingsService.getLastPackId();
+    _search.addListener(() => setState(() {}));
+    final only = widget.initialGameTitle;
+    if (only != null) {
+      _byGame = {
+        for (final e in _byGame.entries)
+          if (e.value.any((p) => p.gameTitle == only)) e.key: e.value,
+      };
+    }
+  }
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  bool _matches(ContentPack p) {
+    if (_level != 'الكل' && p.level != _level) return false;
+    final q = _search.text.trim();
+    if (q.isEmpty) return true;
+    return p.name.contains(q) || p.gameTitle.contains(q);
+  }
+
+  Future<void> _openPack(ContentPack pack) async {
+    setState(() => _lastPackId = pack.id);
+    await openContentPack(context, pack);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final groups = <MapEntry<String, List<ContentPack>>>[];
+    var total = 0;
+    for (final e in _byGame.entries) {
+      final visible = e.value.where(_matches).toList();
+      if (visible.isEmpty) continue;
+      groups.add(MapEntry(e.key, visible));
+      total += visible.length;
+    }
+
+    return Scaffold(
+      backgroundColor: FlatColors.bg,
+      body: SafeArea(
+        child: Column(
+          children: [
+            _header(total),
+            _filters(),
+            const SizedBox(height: 6),
+            Expanded(
+              child: groups.isEmpty
+                  ? Center(
+                      child: Text(
+                        'مفيش باك بالاسم ده',
+                        style: flatCairo(
+                          fontSize: 15,
+                          color: FlatColors.ink.withValues(alpha: 0.6),
+                        ),
+                      ),
+                    )
+                  : CustomScrollView(
+                      physics: const BouncingScrollPhysics(),
+                      slivers: [
+                        for (final g in groups) ...[
+                          if (groups.length > 1)
+                            SliverPersistentHeader(
+                              pinned: true,
+                              delegate: _SectionHeader(
+                                title: g.value.first.gameTitle,
+                                count: g.value.length,
+                              ),
+                            ),
+                          SliverPadding(
+                            padding: const EdgeInsets.fromLTRB(14, 2, 14, 10),
+                            sliver: SliverGrid(
+                              gridDelegate:
+                                  const SliverGridDelegateWithFixedCrossAxisCount(
+                                    crossAxisCount: 3,
+                                    mainAxisSpacing: 7,
+                                    crossAxisSpacing: 7,
+                                    childAspectRatio: 1.12,
+                                  ),
+                              delegate: SliverChildBuilderDelegate(
+                                (context, i) => _packCard(g.value[i]),
+                                childCount: g.value.length,
+                              ),
+                            ),
+                          ),
+                        ],
+                        const SliverToBoxAdapter(child: SizedBox(height: 24)),
+                      ],
+                    ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _header(int total) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(8, 8, 14, 4),
+      child: Row(
+        children: [
+          IconButton(
+            icon: Icon(Icons.arrow_back, color: FlatColors.ink),
+            onPressed: () => Navigator.pop(context),
+          ),
+          Expanded(
+            child: Row(
+              children: [
+                Flexible(
+                  child: Text(
+                    'الباكات',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: FlatDecor.title(size: 22),
+                  ),
+                ),
+                const SizedBox(width: 6),
+                Flexible(
+                  child: Text(
+                    arabicPacks(total),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: flatCairo(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w900,
+                      color: FlatColors.ink.withValues(alpha: 0.6),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          // باك من عند المستخدم
+          GestureDetector(
+            onTap: _addPack,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+              decoration: BoxDecoration(
+                color: FlatColors.tileWhite,
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(color: FlatColors.ink.withValues(alpha: 0.12)),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.add, size: 16, color: FlatColors.ink),
+                  const SizedBox(width: 4),
+                  Text('باك من عندك', style: flatCairo(fontSize: 12, fontWeight: FontWeight.w900, color: FlatColors.ink)),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// الألعاب اللي الباك بتاعها سطور بسيطة، والمفتاح اللي العنصر بيتحفظ بيه.
+  static const List<Map<String, String>> _lineGames = [
+    {'id': 'just_one', 'title': 'كلمة واحدة', 'key': 'word', 'icon': '🗣️'},
+    {'id': 'most_likely', 'title': 'مين فينا؟', 'key': 'question', 'icon': '👥'},
+    {'id': 'psych', 'title': 'الملاحظة النفسية', 'key': 'question', 'icon': '🧠'},
+    {'id': 'codenames', 'title': 'كود نيمز', 'key': 'word', 'icon': '🕵️'},
+    {'id': 'five_seconds', 'title': '٥ ثواني', 'key': 'question', 'icon': '⏱️'},
+  ];
+
+  /// المؤشر: زوج على كل سطر.
+  static const Map<String, String> _pairGame = {
+    'id': 'wavelength',
+    'title': 'المؤشر',
+    'icon': '🎯',
+  };
+
+  /// باكات صور: بنختار صور من الجهاز وبتتنسخ جوه مخزن التطبيق.
+  static const List<Map<String, String>> _imageGames = [
+    {'id': 'bluff', 'title': 'حقيقي ولا خدعة', 'icon': '🖼️'},
+    {'id': 'ai_real', 'title': 'حقيقي ولا AI', 'icon': '🤖'},
+  ];
+
+  /// عناصر مركّبة: الأول | الباقي بفواصل.
+  static const List<Map<String, String>> _fieldGames = [
+    {'id': 'taboo', 'title': 'كلمات ممنوعة', 'icon': '🚫'},
+    {'id': 'emoji_guess', 'title': 'إيموجي إيه؟', 'icon': '😀'},
+    {'id': 'pair_quiz', 'title': 'مين يعرف مين؟', 'icon': '🫂'},
+    {'id': 'ranking_challenge', 'title': 'تحدي الترتيب', 'icon': '📊'},
+    {'id': 'who_am_i', 'title': 'مين أنا؟', 'icon': '🕵️'},
+    {'id': 'truth_or_lie', 'title': 'صح ولا كدب', 'icon': '🤔'},
+  ];
+
+  /// تصنيف + كلمات.
+  static const List<Map<String, String>> _categoryGames = [
+    {'id': 'heads_up', 'title': 'خمّنها', 'icon': '🙌'},
+    {'id': 'fake_artist', 'title': 'الرسام المزيف', 'icon': '🎨'},
+  ];
+
+  /// كل لعبة ليها محرر باك، بيتقرأ من الاختبار عشان أي لعبة جديدة متعديش
+  /// من غير محرر من غير ما حد ياخد باله.
+  static List<String> editorGameIds() => <String>[
+        'quiz_game',
+        for (final g in _lineGames) g['id']!,
+        _pairGame['id']!,
+        for (final g in _imageGames) g['id']!,
+        for (final g in _fieldGames) g['id']!,
+        for (final g in _categoryGames) g['id']!,
+      ];
+
+  Future<void> _addPack() async {
+    final name = TextEditingController();
+    final body = TextEditingController();
+    String gameId = 'quiz_game';
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: FlatColors.tileWhite,
+        title: Text('باك من عندك', style: flatCairo(fontSize: 16, fontWeight: FontWeight.w900, color: FlatColors.ink)),
+        content: StatefulBuilder(
+          builder: (context, setDialogState) => Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            DropdownButton<String>(
+              value: gameId,
+              isExpanded: true,
+              items: [
+                DropdownMenuItem(value: 'quiz_game', child: Text('لعبة الأسئلة (سؤال | إجابة)', style: flatCairo(fontSize: 13, color: FlatColors.ink))),
+                for (final g in _lineGames)
+                  DropdownMenuItem(value: g['id'], child: Text('${g['icon']} ${g['title']} (سطر لكل عنصر)', style: flatCairo(fontSize: 13, color: FlatColors.ink))),
+                DropdownMenuItem(value: _pairGame['id'], child: Text('${_pairGame['icon']} ${_pairGame['title']} (زوج | زوج)', style: flatCairo(fontSize: 13, color: FlatColors.ink))),
+                for (final g in _categoryGames)
+                  DropdownMenuItem(value: g['id'], child: Text('${g['icon']} ${g['title']} (تصنيف | كلمة، كلمة)', style: flatCairo(fontSize: 13, color: FlatColors.ink))),
+                for (final g in _imageGames)
+                  DropdownMenuItem(value: g['id'], child: Text('${g['icon']} ${g['title']} (صور من الجهاز)', style: flatCairo(fontSize: 13, color: FlatColors.ink))),
+                for (final g in _fieldGames)
+                  DropdownMenuItem(value: g['id'], child: Text('${g['icon']} ${g['title']} (الأول | الباقي بفواصل)', style: flatCairo(fontSize: 13, color: FlatColors.ink))),
+              ],
+              onChanged: (v) => setDialogState(() => gameId = v ?? 'quiz_game'),
+            ),
+            TextField(
+              controller: name,
+              style: flatCairo(fontSize: 14, color: FlatColors.ink),
+              decoration: InputDecoration(
+                hintText: 'اسم الباك',
+                hintStyle: flatCairo(fontSize: 13, color: FlatColors.ink.withValues(alpha: 0.45)),
+              ),
+            ),
+            const SizedBox(height: 8),
+            TextField(
+              controller: body,
+              maxLines: 6,
+              style: flatCairo(fontSize: 14, color: FlatColors.ink),
+              decoration: InputDecoration(
+                hintText: gameId == 'quiz_game'
+                    ? 'كل سطر: السؤال | الإجابة'
+                    : gameId == _pairGame['id']
+                        ? 'كل سطر: حاجة | عكسها'
+                        : gameId == 'truth_or_lie'
+                        ? 'كل سطر: الجملة | صح أو غلط'
+                        : _categoryGames.any((g) => g['id'] == gameId)
+                            ? 'كل سطر: التصنيف | كلمة، كلمة، كلمة'
+                            : _fieldGames.any((g) => g['id'] == gameId)
+                                ? 'كل سطر: الأول | الباقي بفواصل'
+                                : 'كل سطر عنصر واحد',
+                hintStyle: flatCairo(fontSize: 13, color: FlatColors.ink.withValues(alpha: 0.45)),
+              ),
+            ),
+          ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text('إلغاء', style: flatCairo(fontSize: 13, color: FlatColors.ink.withValues(alpha: 0.6))),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text('احفظ', style: flatCairo(fontSize: 13, fontWeight: FontWeight.w900, color: FlatColors.ink)),
+          ),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    try {
+      if (gameId == 'quiz_game') {
+        await UserPacks.addQuizPack(name: name.text, rawLines: body.text);
+      } else if (gameId == _pairGame['id']) {
+        await UserPacks.addPairPack(name: name.text, rawLines: body.text);
+      } else if (_imageGames.any((g) => g['id'] == gameId)) {
+        final g = _imageGames.firstWhere((e) => e['id'] == gameId);
+        final picked = await ImagePicker().pickMultiImage();
+        if (picked.isEmpty) return;
+        if (!mounted) return;
+        // لكل صورة تصنيفها: حقيقية ولا مولّدة، بدل ما نعتبر صوره كلها حقيقية.
+        final tagged = await showDialog<List<PickedImage>>(
+          context: context,
+          builder: (context) =>
+              ImageTagDialog(paths: picked.map((f) => f.path).toList()),
+        );
+        if (tagged == null || tagged.isEmpty) return;
+        await ImagePacks.addImagePack(
+          gameId: g['id']!,
+          gameTitle: g['title']!,
+          name: name.text,
+          images: tagged,
+          icon: g['icon']!,
+        );
+      } else if (_fieldGames.any((g) => g['id'] == gameId)) {
+        final g = _fieldGames.firstWhere((e) => e['id'] == gameId);
+        await UserPacks.addFieldsPack(
+          gameId: g['id']!,
+          gameTitle: g['title']!,
+          name: name.text,
+          rawLines: body.text,
+          icon: g['icon']!,
+        );
+      } else if (_categoryGames.any((g) => g['id'] == gameId)) {
+        final g = _categoryGames.firstWhere((e) => e['id'] == gameId);
+        await UserPacks.addCategoryPack(
+          gameId: g['id']!,
+          gameTitle: g['title']!,
+          name: name.text,
+          rawLines: body.text,
+          icon: g['icon']!,
+        );
+      } else {
+        final g = _lineGames.firstWhere((e) => e['id'] == gameId);
+        await UserPacks.addLinePack(
+          gameId: g['id']!,
+          gameTitle: g['title']!,
+          itemKey: g['key']!,
+          name: name.text,
+          rawLines: body.text,
+          icon: g['icon']!,
+        );
+      }
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('اكتب سؤال وإجابة على الأقل، بالشكل: سؤال | إجابة')),
+      );
+      return;
+    }
+    if (!mounted) return;
+    setState(() => _byGame = contentPacksByGame());
+  }
+
+  Widget _filters() {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(14, 0, 14, 0),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              for (final l in ['الكل', 'سهل', 'صعب'])
+                Padding(
+                  padding: const EdgeInsets.only(left: 8),
+                  child: GestureDetector(
+                    onTap: () => setState(() => _level = l),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 7,
+                      ),
+                      decoration: BoxDecoration(
+                        color: _level == l
+                            ? FlatColors.ink
+                            : FlatColors.tileWhite,
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(
+                          color: _level == l
+                              ? FlatColors.ink
+                              : FlatColors.border,
+                          width: 2,
+                        ),
+                      ),
+                      child: Text(
+                        l,
+                        style: flatCairo(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w900,
+                          color: _level == l
+                              ? FlatDecor.textOn(FlatColors.ink)
+                              : FlatColors.ink,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Container(
+            height: 42,
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            decoration: FlatDecor.card(radius: 14),
+            child: Row(
+              children: [
+                Icon(Icons.search, size: 18, color: FlatColors.ink),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: TextField(
+                    controller: _search,
+                    style: flatCairo(fontSize: 13, color: FlatColors.ink),
+                    decoration: InputDecoration(
+                      isDense: true,
+                      border: InputBorder.none,
+                      hintText: 'دوّر على باك',
+                      hintStyle: flatCairo(
+                        fontSize: 13,
+                        color: FlatColors.ink.withValues(alpha: 0.45),
+                      ),
+                    ),
+                  ),
+                ),
+                if (_search.text.isNotEmpty)
+                  GestureDetector(
+                    onTap: () => setState(_search.clear),
+                    child: Icon(
+                      Icons.close,
+                      size: 16,
+                      color: FlatColors.ink,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  static Color levelColor(String level) {
+    switch (level) {
+      case 'سهل':
+        return const Color(0xFF2E9E5B);
+      case 'صعب':
+        return const Color(0xFFD1495B);
+      default:
+        return const Color(0xFF6B5B95);
+    }
+  }
+
+  Widget _packCard(ContentPack pack) {
+    final isLast = pack.id == _lastPackId;
+    final color = levelColor(pack.level);
+    final locked = isPremiumPack(pack.id) && !UnlockService.unlocked.value;
+    return GestureDetector(
+      onTap: () => _openPack(pack),
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(9, 8, 9, 8),
+        decoration: BoxDecoration(
+          color: locked
+              ? FlatColors.ink.withValues(alpha: 0.055)
+              : FlatColors.tileWhite,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: isLast
+                ? FlatColors.ink
+                : locked
+                ? FlatColors.ink.withValues(alpha: 0.28)
+                : FlatColors.border,
+            width: isLast ? 2.5 : 2,
+          ),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Opacity(
+                  opacity: locked ? 0.45 : 1,
+                  child: Text(
+                    pack.icon,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontFamilyFallback: FunkyText.emojiFallback,
+                    ),
+                  ),
+                ),
+                const Spacer(),
+                if (locked)
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 6,
+                      vertical: 2,
+                    ),
+                    decoration: BoxDecoration(
+                      color: FlatColors.ink.withValues(alpha: 0.08),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.lock_rounded,
+                            size: 10, color: FlatColors.ink),
+                        const SizedBox(width: 3),
+                        Text(
+                          'كاملة',
+                          style: flatCairo(
+                            fontSize: 9,
+                            fontWeight: FontWeight.w900,
+                            color: FlatColors.ink,
+                          ),
+                        ),
+                      ],
+                    ),
+                  )
+                else
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 6,
+                    vertical: 2,
+                  ),
+                  decoration: BoxDecoration(
+                    color: color.withValues(alpha: 0.15),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Text(
+                    pack.level,
+                    style: flatCairo(
+                      fontSize: 9,
+                      fontWeight: FontWeight.w900,
+                      color: color,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            Text(
+              pack.name,
+              style: flatCairo(
+                fontSize: 12.5,
+                fontWeight: FontWeight.w900,
+                color: FlatColors.ink.withValues(alpha: locked ? 0.5 : 1),
+                height: 1.25,
+              ),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
+            const Spacer(),
+            Text(
+              arabicItems(pack.count),
+              style: flatCairo(
+                fontSize: 10,
+                color: FlatColors.ink.withValues(alpha: 0.6),
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SectionHeader extends SliverPersistentHeaderDelegate {
+  final String title;
+  final int count;
+
+  const _SectionHeader({required this.title, required this.count});
+
+  @override
+  double get minExtent => 34;
+
+  @override
+  double get maxExtent => 34;
+
+  @override
+  Widget build(BuildContext context, double shrink, bool overlaps) {
+    return Container(
+      height: 34,
+      color: FlatColors.bg,
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
+      alignment: Alignment.centerRight,
+      child: Row(
+        children: [
+          Text(title, style: FlatDecor.title(size: 15)),
+          const SizedBox(width: 6),
+          Text(
+            arabicPacks(count),
+            style: flatCairo(
+              fontSize: 11,
+              color: FlatColors.ink.withValues(alpha: 0.5),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  @override
+  bool shouldRebuild(_SectionHeader old) =>
+      old.title != title || old.count != count;
+}
+
+/// IDs لكل لعبة ليها محرر باك. الاختبار بيقارنها بلعبات الباكات عشان أي لعبة
+/// جديدة متعديش من غير محرر.
+List<String> packEditorGameIds() => _PacksScreenState.editorGameIds();

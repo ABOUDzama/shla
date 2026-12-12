@@ -1,0 +1,21 @@
+{
+  "name": "necktie",
+  "source": "/downloads/art_necktie.png",
+  "route": "tile_art.py: standalone product shot",
+  "backdrop": [
+    0.0039,
+    0.8667,
+    0.9451
+  ],
+  "canvas": [
+    512,
+    512
+  ],
+  "fill": 0.9,
+  "art_bbox": [
+    176,
+    25,
+    335,
+    486
+  ]
+}

@@ -484,7 +484,7 @@ class _ReverseQuizOnlineState extends State<ReverseQuizOnline> {
                               Text(
                                 _gameActive
                                     ? 'السؤال التالي'
-                                    : 'ابدأ المسابقة 🚀',
+                                    : 'ابدأ المسابقة',
                                 style: flatCairo(
                                   fontWeight: FontWeight.bold,
                                   color: Colors.cyan[900],

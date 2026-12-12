@@ -1,0 +1,22 @@
+{
+ "id": "toucan",
+ "source": "b17_toucan-f7e35414.png",
+ "source_size": [
+  1254,
+  1254
+ ],
+ "ink_bbox": [
+  60,
+  42,
+  1199,
+  1218
+ ],
+ "stored": [
+  720,
+  720
+ ],
+ "ink_height": 720,
+ "rig_target_height": 360,
+ "scale_from_source": 0.6122,
+ "padded": true
+}

@@ -1,0 +1,22 @@
+{
+  "name": "raincoat",
+  "anchor": "collar",
+  "anchor_xy": [
+    189,
+    189
+  ],
+  "ref": "top",
+  "placed": {
+    "width": 192,
+    "height": 138,
+    "left": 93,
+    "top": 189
+  },
+  "bbox": [
+    93,
+    189,
+    285,
+    327
+  ],
+  "source": "wear_06_raincoat-21fc2aa0.png"
+}

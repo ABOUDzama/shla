@@ -271,7 +271,7 @@ class _TickTockBoomOnlineState extends State<TickTockBoomOnline>
                       borderRadius: BorderRadius.circular(35),
                     ),
                     child: Text(
-                      'ابدأ الغرفة 🚀',
+                      'ابدأ الغرفة',
                       style: flatCairo(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,

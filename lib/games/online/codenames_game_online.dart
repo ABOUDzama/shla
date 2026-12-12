@@ -439,7 +439,7 @@ class CodenamesGameOnlineState extends State<CodenamesGameOnline> {
     return BaseGameScaffold(
       isHost: widget.isHost,
       gameName: 'codenames',
-      title: '🕵️ كود نيمز (أونلاين)',
+      title: 'كود نيمز (أونلاين)',
       backgroundColor: FunkyColors.sky,
       roomCode: widget.roomCode,
       myId: SocketService().socket.id,
@@ -579,7 +579,7 @@ class CodenamesGameOnlineState extends State<CodenamesGameOnline> {
           if (_host)
             _bigButton(
               enough
-                  ? 'ابدأ اللعبة 🚀'
+                  ? 'ابدأ اللعبة'
                   : 'محتاجين ${widget.minPlayers} لاعبين على الأقل (${_roster.length})',
               enough ? _start : null,
               key: const ValueKey('cn_start'),
@@ -765,7 +765,7 @@ class CodenamesGameOnlineState extends State<CodenamesGameOnline> {
             const SizedBox(height: 10),
             if (_host)
               _bigButton(
-                'العبوا تاني 🔄',
+                'العبوا تاني',
                 _rematch,
                 key: const ValueKey('cn_again'),
               )

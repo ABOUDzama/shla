@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import 'app_themes.dart';
+
 /// Flat/cartoon design direction (PREVIEW, not yet wired app-wide).
 /// Grounded in observed App Store screenshots:
 /// - WePlay home: light cream bg, flat pastel rounded game tiles with a
@@ -11,38 +13,39 @@ import 'package:google_fonts/google_fonts.dart';
 /// Applied so far only to the Mafia deal screen (direction preview under
 /// user review). On approval these tokens promote the whole app.
 class FlatColors {
-  static const Color bg = Color(0xFFFFF6E9); // warm cream
-  static const Color ink = Color(0xFF2B2140); // near-black violet
-  static const Color border = Color(0xFFEFE3D0); // cream border
-  static const Color tileWhite = Color(0xFFFFFFFF);
+  static ShlaPalette get _p => ThemeService.palette;
+
+  static Color get bg => _p.bg;
+  static Color get bg2 => _p.bg2;
+  static Color get ink => _p.ink;
+  static Color get border => _p.border;
+  static Color get tileWhite => _p.surface;
+  static Color get accent => _p.accent;
+  static Color get onTile => _p.onTile;
+  static Color get heroA => _p.heroA;
+  static Color get heroB => _p.heroB;
+  static bool get isDark => _p.isDark;
 
   // Flat pastel tile colors for game cards (WePlay-style rotation).
-  static const List<Color> tilePastels = [
-    Color(0xFF9B7EDE), // violet
-    Color(0xFF4D8DFF), // sky
-    Color(0xFF35C99E), // mint
-    Color(0xFFFF8A5C), // coral
-    Color(0xFFFFC233), // amber
-    Color(0xFFFF6FA5), // pink
-  ];
+  static List<Color> get tilePastels => _p.tilePastels;
 
   /// Darker mint for success text on light backgrounds (5.4:1 on white;
   /// the pastel mint itself is only 2.1:1).
-  static const Color mintDark = Color(0xFF17795A);
+  static Color get mintDark => _p.mintDark;
 
   /// Text-safe player red/blue for labels on white/cream (5.3:1 / 5.8:1);
   /// the mafia/detective fills are only ~3:1, fine for fills and borders,
   /// not for normal-size text.
-  static const Color playerRed = Color(0xFFC63730);
-  static const Color playerBlue = Color(0xFF2B5CD6);
+  static Color get playerRed => _p.playerRed;
+  static Color get playerBlue => _p.playerBlue;
 
   // Role/phase solids.
-  static const Color mafia = Color(0xFFFF5A5A);
-  static const Color doctor = Color(0xFF35C99E);
-  static const Color detective = Color(0xFF4D8DFF);
-  static const Color villager = Color(0xFF9B7EDE);
-  static const Color night = Color(0xFF3B3561);
-  static const Color day = Color(0xFFFFB84D);
+  static Color get mafia => _p.mafia;
+  static Color get doctor => _p.doctor;
+  static Color get detective => _p.detective;
+  static Color get villager => _p.villager;
+  static Color get night => _p.night;
+  static Color get day => _p.day;
 }
 
 class FlatDecor {
@@ -88,22 +91,21 @@ class FlatDecor {
       return (hi + 0.05) / (lo + 0.05);
     }
 
-    return cr(FlatColors.ink, bg) >= cr(Colors.white, bg)
-        ? FlatColors.ink
-        : Colors.white;
+    final ink = FlatColors.onTile;
+    return cr(ink, bg) >= cr(Colors.white, bg) ? ink : Colors.white;
   }
 
-  static TextStyle title({double size = 22, Color color = FlatColors.ink}) =>
+  static TextStyle title({double size = 22, Color? color}) =>
       GoogleFonts.cairo(
         fontSize: size,
         fontWeight: FontWeight.w900,
-        color: color,
+        color: color ?? FlatColors.ink,
       ).copyWith(fontFamilyFallback: const ['Noto Color Emoji']);
 
-  static TextStyle body({double size = 14, Color color = FlatColors.ink}) =>
+  static TextStyle body({double size = 14, Color? color}) =>
       GoogleFonts.cairo(
         fontSize: size,
-        color: color,
+        color: color ?? FlatColors.ink,
       ).copyWith(fontFamilyFallback: const ['Noto Color Emoji']);
 }
 

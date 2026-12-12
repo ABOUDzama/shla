@@ -238,11 +238,11 @@ class _TruthOrLieGameState extends State<TruthOrLieGame> {
   Widget build(BuildContext context) {
     if (_showIntro) {
       return OfflineGameScaffold(
-        title: '🤔 حقيقة أو هبد',
+        title: 'حقيقة أو هبد',
         backgroundColor: FunkyColors.cyan,
         showAi: false,
         body: GameIntroWidget(
-          title: '🤔 حقيقة أو هبد',
+          title: 'حقيقة أو هبد',
           icon: '🤥',
           description:
               'يا ترى المعلومة دي حقيقة بجد؟ ولا مجرد هبد؟ شغل دماغك وكشف الكدب من الحقيقة!',
@@ -253,10 +253,10 @@ class _TruthOrLieGameState extends State<TruthOrLieGame> {
 
     if (_currentData.isEmpty || _shuffledIndices.isEmpty) {
       return OfflineGameScaffold(
-        title: '🤔 حقيقة أو هبد',
+        title: 'حقيقة أو هبد',
         backgroundColor: FunkyColors.cyan,
         showAi: false,
-        body: const Center(
+        body: Center(
           child: CircularProgressIndicator(color: FlatColors.ink),
         ),
       );
@@ -264,7 +264,7 @@ class _TruthOrLieGameState extends State<TruthOrLieGame> {
 
     if (!_setupDone) {
       return OfflineGameScaffold(
-        title: '🤔 حقيقة أو هبد',
+        title: 'حقيقة أو هبد',
         backgroundColor: FunkyColors.cyan,
         showAi: false,
         body: Center(
@@ -354,7 +354,7 @@ class _TruthOrLieGameState extends State<TruthOrLieGame> {
           if ((p['score'] as int) == bestScore) p['name'] as String,
       ].join(' و ');
       return OfflineGameScaffold(
-        title: '🤔 حقيقة أو هبد',
+        title: 'حقيقة أو هبد',
         backgroundColor: FunkyColors.cyan,
         showAi: false,
         body: Center(
@@ -449,7 +449,7 @@ class _TruthOrLieGameState extends State<TruthOrLieGame> {
     final currentFact = _currentData[actualIndex];
 
     return OfflineGameScaffold(
-      title: '🤔 حقيقة أو هبد',
+      title: 'حقيقة أو هبد',
       backgroundColor: FunkyColors.cyan,
       showAi: false,
       body: Center(

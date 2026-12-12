@@ -328,7 +328,7 @@ class _ReactorQuizOnlineState extends State<ReactorQuizOnline> {
     return BaseGameScaffold(
       isHost: widget.isHost,
       gameName: _game,
-      title: '⚡ صح ولا غلط؟ (أونلاين)',
+      title: 'صح ولا غلط؟ (أونلاين)',
       backgroundColor: FunkyColors.lime,
       roomCode: widget.roomCode,
       myId: SocketService().socket.id,

@@ -242,10 +242,10 @@ class _GhostWordGameState extends State<GhostWordGame> {
   Widget build(BuildContext context) {
     if (_showIntro) {
       return OfflineGameScaffold(
-        title: '👻 كلمة عالحبل',
+        title: 'كلمة عالحبل',
         backgroundColor: FunkyColors.violet,
         body: GameIntroWidget(
-          title: '👻 كلمة عالحبل',
+          title: 'كلمة عالحبل',
           icon: '👻',
           description:
               'لعبة الحروف الشهيرة!\n\n🔤 كل واحد يضيف حرف واحد على الكلمة اللي بتتكون.. بس خليها دايمًا بداية كلمة حقيقية!\n\n📖 اللي يكمّل كلمة (3 حروف أو أكتر) يخسر الجولة.\n⚡ شاكك إن اللي قبلك بيهيّص؟ تحدّاه! لو ماعندوش كلمة يخسر، ولو عنده إنت اللي تخسر.\n\n👻 الخسران بيجمع حروف "الشبح".. اللي يكملها يطير، وآخر واحد واقف يكسب!',
@@ -314,7 +314,7 @@ class _GhostWordGameState extends State<GhostWordGame> {
   Widget _buildPlay() {
     final name = _players[_current]['name'] as String;
     return OfflineGameScaffold(
-      title: '👻 كلمة عالحبل',
+      title: 'كلمة عالحبل',
       backgroundColor: FunkyColors.violet,
       body: SafeArea(
         child: Padding(
@@ -362,7 +362,7 @@ class _GhostWordGameState extends State<GhostWordGame> {
                           : null,
                       style: OutlinedButton.styleFrom(
                         foregroundColor: FlatColors.mafia,
-                        side: const BorderSide(
+                        side: BorderSide(
                           color: FlatColors.mafia,
                           width: 2,
                         ),
@@ -386,7 +386,7 @@ class _GhostWordGameState extends State<GhostWordGame> {
                       onPressed: _fragment.isNotEmpty ? _openChallenge : null,
                       style: OutlinedButton.styleFrom(
                         foregroundColor: FlatColors.detective,
-                        side: const BorderSide(
+                        side: BorderSide(
                           color: FlatColors.detective,
                           width: 2,
                         ),
@@ -457,7 +457,7 @@ class _GhostWordGameState extends State<GhostWordGame> {
   Widget _buildChallengeAnswer() {
     final challenged = _players[_lastLetterPlayer]['name'] as String;
     return OfflineGameScaffold(
-      title: '👻 كلمة عالحبل',
+      title: 'كلمة عالحبل',
       backgroundColor: FunkyColors.violet,
       body: SafeArea(
         child: SingleChildScrollView(
@@ -510,14 +510,14 @@ class _GhostWordGameState extends State<GhostWordGame> {
                   fillColor: Colors.white,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(20),
-                    borderSide: const BorderSide(
+                    borderSide: BorderSide(
                       color: FlatColors.ink,
                       width: 2,
                     ),
                   ),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(20),
-                    borderSide: const BorderSide(
+                    borderSide: BorderSide(
                       color: FlatColors.ink,
                       width: 2,
                     ),
@@ -566,7 +566,7 @@ class _GhostWordGameState extends State<GhostWordGame> {
     final word = _wordController.text.trim();
     final challenged = _players[_lastLetterPlayer]['name'] as String;
     return OfflineGameScaffold(
-      title: '👻 كلمة عالحبل',
+      title: 'كلمة عالحبل',
       backgroundColor: FunkyColors.violet,
       body: SafeArea(
         child: Padding(
@@ -668,7 +668,7 @@ class _GhostWordGameState extends State<GhostWordGame> {
         .join();
     final out = p['out'] == true;
     return OfflineGameScaffold(
-      title: '👻 كلمة عالحبل',
+      title: 'كلمة عالحبل',
       backgroundColor: FunkyColors.violet,
       body: Center(
         child: Padding(
@@ -758,7 +758,7 @@ class _GhostWordGameState extends State<GhostWordGame> {
   Widget _buildGameOver() {
     final winner = _alive.isNotEmpty ? _alive.first : null;
     return OfflineGameScaffold(
-      title: '👻 كلمة عالحبل',
+      title: 'كلمة عالحبل',
       backgroundColor: FunkyColors.violet,
       body: Center(
         child: Padding(

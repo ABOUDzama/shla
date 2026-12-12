@@ -602,7 +602,7 @@ class UndercoverGameOnlineState extends State<UndercoverGameOnline> {
     return BaseGameScaffold(
       isHost: widget.isHost,
       gameName: 'undercover',
-      title: '🥷 أندر كافر (أونلاين)',
+      title: 'أندر كافر (أونلاين)',
       backgroundColor: FunkyColors.violet,
       roomCode: widget.roomCode,
       myId: SocketService().socket.id,

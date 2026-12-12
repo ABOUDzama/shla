@@ -1,0 +1,22 @@
+{
+ "id": "chameleon",
+ "source": "new_07_chameleon-3f67f01d.png",
+ "source_size": [
+  1205,
+  1305
+ ],
+ "ink_bbox": [
+  164,
+  26,
+  1092,
+  1253
+ ],
+ "stored": [
+  720,
+  720
+ ],
+ "ink_height": 720,
+ "rig_target_height": 360,
+ "scale_from_source": 0.5868,
+ "padded": true
+}

@@ -129,11 +129,11 @@ class _LoveLetterGameState extends State<LoveLetterGame> {
   Widget build(BuildContext context) {
     if (_showIntro) {
       return OfflineGameScaffold(
-        title: '💌 رسالة حب',
+        title: 'رسالة حب',
         backgroundColor: FunkyColors.pink,
         showAi: false,
         body: GameIntroWidget(
-          title: '💌 رسالة حب',
+          title: 'رسالة حب',
           icon: '💌',
           description:
               '16 كارت و2 لـ4 لاعبين. في دورك اسحب كارت وارمي واحد من الاتنين، وكل كارت ليه قوة: الحرس بيخمّن، الكاهن بيبص، البارون بيقارن، الوصيفة بتحميك، الأمير بيرمّي، الملك بيبدّل، الكونتيسة بتتحبس، والأميرة لو رميتها بتخرج. آخر واحد صاحي أو صاحب أعلى كارت لما الكروت تخلص بياخد قلب 💗. اللي يجمع عدد القلوب المطلوب (7 في 2 لاعبين، 5 في 3، 4 في 4) يكسب. على قواعد اللعبة الأصلية بالحرف، والموبايل بيتنقل بين اللاعبين عشان كل واحد يشوف كارته في السر.',
@@ -155,7 +155,7 @@ class _LoveLetterGameState extends State<LoveLetterGame> {
     if (_engine.roundOver) return _buildRoundEnd();
 
     return OfflineGameScaffold(
-      title: '💌 رسالة حب',
+      title: 'رسالة حب',
       backgroundColor: FunkyColors.pink,
       showAi: false,
       body: _stage == _Stage.pass
@@ -545,7 +545,7 @@ class _LoveLetterGameState extends State<LoveLetterGame> {
 
   Widget _buildRoundEnd() {
     return OfflineGameScaffold(
-      title: '💌 رسالة حب',
+      title: 'رسالة حب',
       backgroundColor: FunkyColors.mint,
       showAi: false,
       body: Padding(
@@ -597,7 +597,7 @@ class _LoveLetterGameState extends State<LoveLetterGame> {
 
   Widget _buildMatchEnd() {
     return OfflineGameScaffold(
-      title: '💌 رسالة حب',
+      title: 'رسالة حب',
       backgroundColor: FunkyColors.amber,
       showAi: false,
       body: Padding(

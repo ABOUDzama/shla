@@ -335,7 +335,7 @@ class _PairQuizOnlineState extends State<PairQuizOnline> {
     return BaseGameScaffold(
       isHost: widget.isHost,
       gameName: _game,
-      title: '🤝 مين يعرف مين؟ (أونلاين)',
+      title: 'مين يعرف مين؟ (أونلاين)',
       backgroundColor: FunkyColors.amber,
       roomCode: widget.roomCode,
       myId: SocketService().socket.id,

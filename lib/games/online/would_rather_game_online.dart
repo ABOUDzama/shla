@@ -376,7 +376,7 @@ class WouldRatherGameOnlineState extends State<WouldRatherGameOnline> {
     return BaseGameScaffold(
       isHost: widget.isHost,
       gameName: 'would_rather',
-      title: '🤔 لو خيروك (أونلاين)',
+      title: 'لو خيروك (أونلاين)',
       backgroundColor: FunkyColors.amber,
       roomCode: widget.roomCode,
       myId: SocketService().socket.id,

@@ -198,7 +198,7 @@ class _EmojiGuessGameOnlineState extends State<EmojiGuessGameOnline> {
   @override
   Widget build(BuildContext context) {
     return BaseGameScaffold(
-      title: '🧩 إيموجي إيه؟',
+      title: 'إيموجي إيه؟',
       backgroundColor: FunkyColors.amber,
       roomCode: widget.roomCode,
       playerName: widget.playerName,
@@ -237,7 +237,7 @@ class _EmojiGuessGameOnlineState extends State<EmojiGuessGameOnline> {
             const SizedBox(height: 24),
             if (widget.isHost)
               FunkyButton(
-                label: 'ابدأ أول كارت 🎬',
+                label: 'ابدأ أول كارت',
                 accent: FunkyColors.amber,
                 onPressed: _hostStartRound,
               ),
@@ -289,7 +289,7 @@ class _EmojiGuessGameOnlineState extends State<EmojiGuessGameOnline> {
                   Text(
                         _emojis,
                         textAlign: TextAlign.center,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 58,
                           height: 1.3,
                           color: FlatColors.ink,

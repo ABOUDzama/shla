@@ -137,7 +137,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                             ),
                     ),
                     child: _avatar == null
-                        ? const Icon(
+                        ? Icon(
                             Icons.person,
                             size: 44,
                             color: FlatColors.ink,
@@ -226,7 +226,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
       appBar: widget.edit
           ? AppBar(
               backgroundColor: FlatColors.bg,
-              iconTheme: const IconThemeData(color: FlatColors.ink),
+              iconTheme: IconThemeData(color: FlatColors.ink),
               title: Text('بروفايلي', style: FlatDecor.title(size: 20)),
             )
           : null,

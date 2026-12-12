@@ -878,7 +878,7 @@ class _LudoGameScreenState extends State<LudoGameScreen> {
             ),
             const SizedBox(height: 20),
             _bigChoice(
-              'العبوا تاني 🔁',
+              'العبوا تاني',
               () => setState(() {
                 _phase = _LudoPhase.pickPlayers;
                 _showIntro = false;
@@ -904,7 +904,7 @@ class _LudoGameScreenState extends State<LudoGameScreen> {
             ),
             const SizedBox(height: 20),
             _bigChoice(
-              'العبوا تاني 🔁',
+              'العبوا تاني',
               () => setState(() {
                 _phase = _LudoPhase.pickPlayers;
                 _showIntro = false;
@@ -944,7 +944,7 @@ class _LudoGameScreenState extends State<LudoGameScreen> {
           ),
           const SizedBox(height: 20),
           _bigChoice(
-            'العبوا تاني 🔁',
+            'العبوا تاني',
             () => setState(() {
               _phase = _LudoPhase.pickPlayers;
             }),

@@ -450,7 +450,7 @@ class _ThreeRoundsOnlineState extends State<ThreeRoundsOnline> {
     return BaseGameScaffold(
       isHost: widget.isHost,
       gameName: _game,
-      title: '⏱️ ثلاث جولات (أونلاين)',
+      title: '⏱ ثلاث جولات (أونلاين)',
       backgroundColor: FunkyColors.cyan,
       roomCode: widget.roomCode,
       myId: SocketService().socket.id,

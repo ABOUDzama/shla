@@ -1,0 +1,21 @@
+{
+  "name": "propbeanie",
+  "source": "/downloads/art_propbeanie.png",
+  "route": "tile_art.py: standalone product shot",
+  "backdrop": [
+    0.0824,
+    0.651,
+    0.2078
+  ],
+  "canvas": [
+    512,
+    512
+  ],
+  "fill": 0.9,
+  "art_bbox": [
+    36,
+    25,
+    476,
+    486
+  ]
+}

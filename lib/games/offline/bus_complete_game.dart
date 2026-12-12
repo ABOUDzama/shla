@@ -266,7 +266,7 @@ class _BusCompleteGameState extends State<BusCompleteGame> {
   @override
   Widget build(BuildContext context) {
     return OfflineGameScaffold(
-      title: 'أتوبيس كومبليت 🚌',
+      title: 'أتوبيس كومبليت',
       backgroundColor: FunkyColors.amber,
       body: switch (_phase) {
         _Phase.setup => _buildSetup(),
@@ -486,7 +486,7 @@ class _BusCompleteGameState extends State<BusCompleteGame> {
                 _startTurn();
               },
               child: Text(
-                'أنا ${_players[_currentPlayer]}، يلا! ⏱️',
+                'أنا ${_players[_currentPlayer]}، يلا! ⏱',
                 style: flatCairo(fontWeight: FontWeight.bold),
               ),
             ),
