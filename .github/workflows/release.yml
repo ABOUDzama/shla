@@ -1,0 +1,81 @@
+# Build artifacts on CI. Nothing here publishes anything.
+#
+# Inert on purpose: both jobs are gated on `if: false`, so pushing the repo does
+# not start a build. Flip that to `true` when the owner says ارفع.
+#
+# Why CI at all: neither of our machines can finish an Android build. Both have
+# 2 GB of RAM and one core, and the Gradle daemon is killed partway through
+# assembleDebug and bundleRelease. A GitHub runner has 7 GB, so the same two
+# commands that die here finish there in a few minutes.
+#
+# What it produces, as run artifacts only:
+#   shla-apk-arm64   build/app/outputs/flutter-apk/app-release.apk  (debug-signed)
+#   shla-aab         build/app/outputs/bundle/release/app-release.aab (debug-signed)
+#
+# The bundle is debug-signed, because android/app/build.gradle.kts still points
+# the release build at the debug keystore. A debug-signed bundle cannot be
+# uploaded to Play. Before it can, add the upload keystore as repository secrets
+# (UPLOAD_KEYSTORE_B64, UPLOAD_STORE_PASSWORD, UPLOAD_KEY_ALIAS,
+# UPLOAD_KEY_PASSWORD), restore it in the aab job, and set the release signing
+# config to read android/key.properties. The step for that is written below and
+# disabled, so it cannot fail a build that has no secrets yet.
+name: build
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+jobs:
+  apk:
+    if: true           # the owner said go (2026-12-12)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - name: arm64 release APK
+        run: flutter build apk --release --target-platform android-arm64
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shla-apk-arm64
+          path: build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
+
+  aab:
+    if: true           # the owner said go (2026-12-12)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      # Disabled until the keystore secrets exist. Enable together with the
+      # release signing config in android/app/build.gradle.kts.
+      # - name: restore upload keystore
+      #   run: |
+      #     echo "${{ secrets.UPLOAD_KEYSTORE_B64 }}" | base64 -d > android/upload.jks
+      #     printf 'storeFile=upload.jks\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' \
+      #       "${{ secrets.UPLOAD_STORE_PASSWORD }}" \
+      #       "${{ secrets.UPLOAD_KEY_ALIAS }}" \
+      #       "${{ secrets.UPLOAD_KEY_PASSWORD }}" > android/key.properties
+      - run: flutter pub get
+      - name: arm64 release bundle
+        run: flutter build appbundle --release --target-platform android-arm64
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shla-aab
+          path: build/app/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
