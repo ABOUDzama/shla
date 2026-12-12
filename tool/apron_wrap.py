@@ -15,7 +15,7 @@ from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "assets/mascot_skins/outfits/apron")
-FRAME = os.path.join(ROOT, "assets/mascot_rig/frames/base.png")
+FRAME = os.path.join(ROOT, "assets/mascot_rig/frames/base.webp")
 MAX_EXT = 22      # px at 384: how far the wrap reaches round the side
 EDGE_DARK = 0.58  # how much darker the fabric goes at the body's edge
 

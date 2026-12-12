@@ -7,17 +7,17 @@ import 'package:flutter/material.dart';
 /// either `asset:<path>` for one of these or a base64 photo string.
 class AvatarService {
   static const List<String> builtInAvatars = [
-    'assets/avatars/avatar_girl.png',
-    'assets/avatars/avatar_boy_green.png',
-    'assets/avatars/avatar_boy_blue.png',
-    'assets/avatars/card_blue.png',
-    'assets/avatars/card_purple.png',
-    'assets/avatars/card_green.png',
-    'assets/avatars/card_hijab.png',
-    'assets/avatars/card_headband.png',
-    'assets/avatars/card_glasses.png',
-    'assets/avatars/card_red.png',
-    'assets/avatars/card_yellow.png',
+    'assets/avatars/avatar_girl.webp',
+    'assets/avatars/avatar_boy_green.webp',
+    'assets/avatars/avatar_boy_blue.webp',
+    'assets/avatars/card_blue.webp',
+    'assets/avatars/card_purple.webp',
+    'assets/avatars/card_green.webp',
+    'assets/avatars/card_hijab.webp',
+    'assets/avatars/card_headband.webp',
+    'assets/avatars/card_glasses.webp',
+    'assets/avatars/card_red.webp',
+    'assets/avatars/card_yellow.webp',
   ];
 
   /// Avatars offered in the picker: the first three legacy ones stay in
@@ -26,11 +26,11 @@ class AvatarService {
   /// They have no rig, so they cannot be worn forms yet; as portraits they work
   /// today, which is why they are avatars and not characters.
   static const List<String> shlaBirdAvatars = [
-    'assets/avatars/avatar_shla_blue.png',
-    'assets/avatars/avatar_shla_pigeon.png',
-    'assets/avatars/avatar_shla_crane.png',
-    'assets/avatars/avatar_shla_hen.png',
-    'assets/avatars/avatar_shla_plume.png',
+    'assets/avatars/avatar_shla_blue.webp',
+    'assets/avatars/avatar_shla_pigeon.webp',
+    'assets/avatars/avatar_shla_crane.webp',
+    'assets/avatars/avatar_shla_hen.webp',
+    'assets/avatars/avatar_shla_plume.webp',
   ];
 
   static List<String> get pickerAvatars =>

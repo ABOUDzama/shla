@@ -15,7 +15,7 @@ from scipy import ndimage
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "assets/mascot_skins/outfits/hoodie")
-FRAME = os.path.join(ROOT, "assets/mascot_rig/frames/base.png")
+FRAME = os.path.join(ROOT, "assets/mascot_rig/frames/base.webp")
 GROW = 6
 
 

@@ -245,7 +245,7 @@ class _StoreScreenState extends State<StoreScreen> {
         width: d,
         height: d,
         child: avatar == null
-            ? Image.asset('assets/avatars/card_blue.png', fit: BoxFit.cover)
+            ? Image.asset('assets/avatars/card_blue.webp', fit: BoxFit.cover)
             : Image.memory(base64Decode(avatar), fit: BoxFit.cover),
       ),
     );
@@ -1310,6 +1310,6 @@ class MascotForm {
   final String label;
   const MascotForm(this.id, this.label);
   String get idle => id.isEmpty
-      ? 'assets/mascot_rig/frames/fr_idle1.png'
-      : 'assets/mascot_skins/$id/rig/frames/fr_idle1.png';
+      ? 'assets/mascot_rig/frames/fr_idle1.webp'
+      : 'assets/mascot_skins/$id/rig/frames/fr_idle1.webp';
 }

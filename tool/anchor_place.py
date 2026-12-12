@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Place every outfit against a measured rig anchor instead of an eyeballed offset.
 
-The landmarks are measured once off assets/mascot_rig/frames/base.png and live in
+The landmarks are measured once off assets/mascot_rig/frames/base.webp and live in
 tool/outfit_anchors.json with one rule per outfit: which landmark it hangs from,
 which edge of its own art touches that landmark, and its width on the 384 canvas.
 The arithmetic happens here, so a new piece cannot drift from the ones that

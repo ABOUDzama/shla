@@ -20,7 +20,7 @@ from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BIRDS = os.path.join(ROOT, "assets/mascot_birds")
-RIG_BASE = os.path.join(ROOT, "assets/mascot_rig/frames/base.png")
+RIG_BASE = os.path.join(ROOT, "assets/mascot_rig/frames/base.webp")
 CANVAS = 384
 ORDER = ["body", "wingL", "wingR", "head"]
 

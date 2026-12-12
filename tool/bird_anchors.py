@@ -211,7 +211,7 @@ def check():
     rule that does not is a number too. Any field off by more than 6 px is not
     trusted on another bird until its rule is fixed.
     """
-    a = np.array(Image.open(os.path.join(ROOT, "assets/mascot_rig/frames/base.png"))
+    a = np.array(Image.open(os.path.join(ROOT, "assets/mascot_rig/frames/base.webp"))
                  .convert("RGBA"))
     m = measure(a)
     if m is None:

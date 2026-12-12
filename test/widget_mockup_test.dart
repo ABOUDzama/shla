@@ -109,7 +109,7 @@ Widget _square({required Widget child, Color? color, String? img}) => SizedBox(
     );
 
 Widget _playNow() => _square(
-      img: 'assets/covers/air_hockey.png',
+      img: 'assets/covers/air_hockey.webp',
       child: Stack(children: [
         Container(
           decoration: BoxDecoration(
@@ -162,9 +162,9 @@ Widget _board() {
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Text('لوحة الشلة 🏆', style: _t(13, w: FontWeight.w900), textDirection: TextDirection.rtl),
         const SizedBox(height: 4),
-        row('🥇', 'assets/avatars/card_blue.png', 'أحمد', 14),
-        row('🥈', 'assets/avatars/card_hijab.png', 'سلمى', 11),
-        row('🥉', 'assets/avatars/card_glasses.png', 'عمر', 9),
+        row('🥇', 'assets/avatars/card_blue.webp', 'أحمد', 14),
+        row('🥈', 'assets/avatars/card_hijab.webp', 'سلمى', 11),
+        row('🥉', 'assets/avatars/card_glasses.webp', 'عمر', 9),
       ]),
     ),
   );

@@ -84,7 +84,7 @@ void main() {
       (tester) async {
     SharedPreferences.setMockInitialValues({
       'current_user_name': 'عابد',
-      'current_user_avatar': 'asset:assets/avatars/card_blue.png',
+      'current_user_avatar': 'asset:assets/avatars/card_blue.webp',
     });
     await SettingsService.init();
     installFakeSocket();

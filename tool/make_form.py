@@ -1,6 +1,6 @@
 """Build the neutral head form used behind garment-only wardrobe tiles.
 
-Shape = the mascot's own head from assets/mascot_rig/frames/base.png: the skull
+Shape = the mascot's own head from assets/mascot_rig/frames/base.webp: the skull
 apex comes from the silhouette's own curve (top of the largest inscribed circle
 of the upper body), the crest feathers above it are removed by hue, and the bust
 is cut a fraction below the apex with rounded bottom corners. Flattened to one
@@ -12,7 +12,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 from scipy import ndimage
 
-FRAME = 'assets/mascot_rig/frames/base.png'
+FRAME = 'assets/mascot_rig/frames/base.webp'
 
 
 def hsv(a):
@@ -116,7 +116,7 @@ def build(tone=(180, 173, 161), bust=0.42, corner=16, out=None, debug=None, ss=4
 
 
 if __name__ == '__main__':
-    out = sys.argv[1] if len(sys.argv) > 1 else 'assets/mascot_skins/form_head.png'
+    out = sys.argv[1] if len(sys.argv) > 1 else 'assets/mascot_skins/form_head.webp'
     tone = tuple(int(v) for v in sys.argv[2].split(',')) if len(sys.argv) > 2 else (180, 173, 161)
     dbg = sys.argv[3] if len(sys.argv) > 3 else None
     build(tone=tone, out=out, debug=dbg)

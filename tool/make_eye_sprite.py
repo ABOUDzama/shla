@@ -16,7 +16,7 @@ from PIL import Image
 from scipy import ndimage
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-BASE = os.path.join(ROOT, "assets/mascot_rig/frames/base.png")
+BASE = os.path.join(ROOT, "assets/mascot_rig/frames/base.webp")
 OUT = os.path.join(ROOT, "tool/assets")
 
 

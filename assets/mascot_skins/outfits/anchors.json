@@ -1,5 +1,5 @@
 {
- "_comment": "Rig landmarks measured off assets/mascot_rig/frames/base.png (384x384) by silhouette scan, and one placement rule per outfit. A rule names the landmark the piece hangs from, which edge of its own art touches it, and the art width on the 384 canvas. tool/anchor_place.py does the arithmetic so nothing is eyeballed per item.",
+ "_comment": "Rig landmarks measured off assets/mascot_rig/frames/base.webp (384x384) by silhouette scan, and one placement rule per outfit. A rule names the landmark the piece hangs from, which edge of its own art touches it, and the art width on the 384 canvas. tool/anchor_place.py does the arithmetic so nothing is eyeballed per item.",
  "anchors": {
   "skull_top": [
    183,
@@ -704,7 +704,7 @@
   }
  },
  "forms": {
-  "_comment": "Per-body deltas, in px on the 384 canvas, added to the base 'anchors' above. Each new body is measured against assets/mascot_rig/frames/base.png after being scaled to the same silhouette height. A delta is not enough on its own: every body also declares which item categories it cannot carry at all, because a rule that hangs an item on the narrowest row between head and body needs a neck to exist. Round bodies (شتا, and every duck or owl that follows) have no neck, so neck and throat items are unsupported on them. Head-covering items suppress a form's crest while worn; see RIG_NOTES.md.",
+  "_comment": "Per-body deltas, in px on the 384 canvas, added to the base 'anchors' above. Each new body is measured against assets/mascot_rig/frames/base.webp after being scaled to the same silhouette height. A delta is not enough on its own: every body also declares which item categories it cannot carry at all, because a rule that hangs an item on the narrowest row between head and body needs a neck to exist. Round bodies (شتا, and every duck or owl that follows) have no neck, so neck and throat items are unsupported on them. Head-covering items suppress a form's crest while worn; see RIG_NOTES.md.",
   "winter": {
    "label": "شتا",
    "source": "/downloads/winter_char_keyed_v4.png, keyed art scaled to base silhouette height, feet on the base baseline",

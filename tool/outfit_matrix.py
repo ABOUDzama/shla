@@ -73,7 +73,7 @@ def main():
     # better scarf for hanging lower than the bar it replaced (the redrawn
     # wingscarf went from 3 flags to 22 on the median, and it is the better art).
     REF = {}
-    _base = np.array(Image.open(os.path.join(ROOT, "assets/mascot_rig/frames/base.png"))
+    _base = np.array(Image.open(os.path.join(ROOT, "assets/mascot_rig/frames/base.webp"))
                      .convert("RGBA"))
     _bbody = ndimage.binary_dilation(_base[..., 3] > 40, iterations=6)
     for oid in items:

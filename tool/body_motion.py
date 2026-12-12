@@ -23,7 +23,7 @@ from PIL import Image
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "assets/mascot_source")
 OUT = os.path.join(ROOT, "assets/mascot_skins")
-BASE = os.path.join(ROOT, "assets/mascot_rig/frames/base.png")
+BASE = os.path.join(ROOT, "assets/mascot_rig/frames/base.webp")
 CANVAS = 384
 
 # name: (rotate about the body in degrees, dy px, squash on the vertical)

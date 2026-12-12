@@ -143,7 +143,7 @@ def draw():
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--dry-run", action="store_true")
-    ap.add_argument("--out", default=os.path.join(ROOT, "assets/mascot_skins/outfits/belt/layer.png"))
+    ap.add_argument("--out", default=os.path.join(ROOT, "assets/mascot_skins/outfits/belt/layer.webp"))
     a = ap.parse_args()
     img = draw().resize((CANVAS, CANVAS), Image.LANCZOS)
     bb = img.getbbox()

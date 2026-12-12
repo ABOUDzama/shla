@@ -18,7 +18,7 @@ import theme_pharaoh as P
 import theme_skin as T
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-BASE = os.path.join(ROOT, "assets/mascot_rig/frames/base.png")
+BASE = os.path.join(ROOT, "assets/mascot_rig/frames/base.webp")
 OUTDIR = os.path.join(ROOT, "assets/mascot_skins/outfits/pharaoh")
 CANVAS = 384
 EYE = (193, 121)          # measured landmark on the 384 canvas

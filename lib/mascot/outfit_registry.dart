@@ -32,16 +32,16 @@ class Outfit {
       this.behind = false,
       this.coversCrest = false});
 
-  String get layer => 'assets/mascot_skins/outfits/$id/layer.png';
+  String get layer => 'assets/mascot_skins/outfits/$id/layer.webp';
 
   /// اللبس لوحده كامل، صورة منتج على أرضية شفافة، للتايل في الخزانة.
   /// (مش طبقة مقصوصة: مفيش فتحة راس ولا حاجة وراها.)
-  String get icon => 'assets/mascot_skins/outfits/$id/icon.png';
+  String get icon => 'assets/mascot_skins/outfits/$id/icon.webp';
 
   /// اللبس مقصوص على جسم معين، لأن كل جسم بيحط العلامات في مكان مختلف.
   /// فاضي معناها الجسم الأصلي. اللي ملوش ملف بيرجع للقاعدة.
   String layerFor(String form) =>
-      form.isEmpty ? layer : 'assets/mascot_skins/outfits/$id/layer_$form.png';
+      form.isEmpty ? layer : 'assets/mascot_skins/outfits/$id/layer_$form.webp';
 
   /// الأجسام اللي اللبس مش بيتلبس عليها خالص: الطوق بيلف حوالين رقبة،
   /// وشتا ملهاش رقبة، فالتايل بتاعه بيتشال وهي متختارة بدل ما يتحط غلط.
@@ -58,7 +58,7 @@ class Outfit {
 }
 
 /// الفريم اللي بيتحط عليه اللبس في المعاينة والتايلات (ثابت، مش متحرك).
-const String kOutfitBaseFrame = 'assets/mascot_rig/frames/base.png';
+const String kOutfitBaseFrame = 'assets/mascot_rig/frames/base.webp';
 
 const List<Outfit> kOutfits = <Outfit>[
   // حاجات الراس

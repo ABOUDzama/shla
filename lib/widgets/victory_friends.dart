@@ -79,10 +79,10 @@ class _VictoryFriendsState extends State<VictoryFriends> {
   }
 
   static const _friends = [
-    'assets/avatars/card_blue.png',
-    'assets/avatars/card_purple.png',
-    'assets/avatars/card_yellow.png',
-    'assets/avatars/card_hijab.png',
+    'assets/avatars/card_blue.webp',
+    'assets/avatars/card_purple.webp',
+    'assets/avatars/card_yellow.webp',
+    'assets/avatars/card_hijab.webp',
   ];
 
   Widget _avatar(int i) {

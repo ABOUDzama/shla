@@ -27,7 +27,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import form_frames as F
 
 ROOT = F.ROOT
-BASE_FRAME = os.path.join(ROOT, "assets/mascot_rig/frames/base.png")
+BASE_FRAME = os.path.join(ROOT, "assets/mascot_rig/frames/base.webp")
 
 with open(os.path.join(ROOT, "tool/outfit_anchors.json"), encoding="utf-8") as f:
     ANCHORS = json.load(f)["anchors"]

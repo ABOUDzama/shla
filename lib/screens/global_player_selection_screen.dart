@@ -266,10 +266,10 @@ class _GlobalPlayerSelectionScreenState
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
                       for (final f in [
-                        'assets/avatars/card_purple.png',
-                        'assets/avatars/card_blue.png',
-                        'assets/avatars/card_yellow.png',
-                        'assets/avatars/card_green.png',
+                        'assets/avatars/card_purple.webp',
+                        'assets/avatars/card_blue.webp',
+                        'assets/avatars/card_yellow.webp',
+                        'assets/avatars/card_green.webp',
                       ])
                         Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 3),

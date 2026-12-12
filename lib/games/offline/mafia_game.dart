@@ -622,7 +622,7 @@ class _MafiaGameState extends State<MafiaGame> {
                                   child: ClipRRect(
                                     borderRadius: BorderRadius.circular(18),
                                     child: Image.asset(
-                                      'assets/tiles/mafia.png',
+                                      'assets/tiles/mafia.webp',
                                       fit: BoxFit.cover,
                                     ),
                                   ),

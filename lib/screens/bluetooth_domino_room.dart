@@ -63,7 +63,7 @@ final List<GroupGameSpec> kGroupGames = [
   GroupGameSpec(
     id: 'domino',
     title: 'دومينو',
-    cover: 'assets/tiles/domino.png',
+    cover: 'assets/tiles/domino.webp',
     minPlayers: 4,
     maxPlayers: 4,
     teams: true,
@@ -73,7 +73,7 @@ final List<GroupGameSpec> kGroupGames = [
   GroupGameSpec(
     id: 'bus_complete',
     title: 'أتوبيس كومبليت',
-    cover: 'assets/tiles/bus.png',
+    cover: 'assets/tiles/bus.webp',
     minPlayers: 2,
     maxPlayers: 4,
     make: (h) => _mk(h, BusCompleteEngine()),
@@ -82,7 +82,7 @@ final List<GroupGameSpec> kGroupGames = [
   GroupGameSpec(
     id: 'ranking',
     title: 'تحدي الترتيب',
-    cover: 'assets/tiles/ranking.png',
+    cover: 'assets/tiles/ranking.webp',
     minPlayers: 2,
     maxPlayers: 4,
     make: (h) => _mk(h, RankingEngine()),
@@ -91,7 +91,7 @@ final List<GroupGameSpec> kGroupGames = [
   GroupGameSpec(
     id: 'would_rather',
     title: 'لو خيروك',
-    cover: 'assets/tiles/would_rather.png',
+    cover: 'assets/tiles/would_rather.webp',
     minPlayers: 2,
     maxPlayers: 4,
     make: (h) => _mk(h, WouldRatherEngine()),
@@ -100,7 +100,7 @@ final List<GroupGameSpec> kGroupGames = [
   GroupGameSpec(
     id: 'most_likely',
     title: 'مين فينا؟',
-    cover: 'assets/tiles/most_likely.png',
+    cover: 'assets/tiles/most_likely.webp',
     minPlayers: 2,
     maxPlayers: 4,
     make: (h) => _mk(h, MostLikelyEngine()),
@@ -109,7 +109,7 @@ final List<GroupGameSpec> kGroupGames = [
   GroupGameSpec(
     id: 'word_story',
     title: 'كلمة بكلمة',
-    cover: 'assets/tiles/story.png',
+    cover: 'assets/tiles/story.webp',
     minPlayers: 2,
     maxPlayers: 4,
     make: (h) => _mk(h, WordStoryEngine()),
@@ -118,7 +118,7 @@ final List<GroupGameSpec> kGroupGames = [
   GroupGameSpec(
     id: 'word_chain',
     title: 'سلسلة الكلمات',
-    cover: 'assets/tiles/word_chain.png',
+    cover: 'assets/tiles/word_chain.webp',
     minPlayers: 2,
     maxPlayers: 4,
     make: (h) => _mk(h, WordChainEngine()),
@@ -127,7 +127,7 @@ final List<GroupGameSpec> kGroupGames = [
   GroupGameSpec(
     id: 'first_letter',
     title: 'أول حرف',
-    cover: 'assets/tiles/first_letter.png',
+    cover: 'assets/tiles/first_letter.webp',
     minPlayers: 2,
     maxPlayers: 4,
     make: (h) => _mk(h, FirstLetterEngine()),
@@ -136,7 +136,7 @@ final List<GroupGameSpec> kGroupGames = [
   GroupGameSpec(
     id: 'bluff',
     title: 'الخدعة',
-    cover: 'assets/tiles/truth_lie.png',
+    cover: 'assets/tiles/truth_lie.webp',
     minPlayers: 2,
     maxPlayers: 4,
     make: (h) => _mk(h, BluffEngine()),
@@ -145,7 +145,7 @@ final List<GroupGameSpec> kGroupGames = [
   GroupGameSpec(
     id: 'spy',
     title: 'الجاسوس',
-    cover: 'assets/tiles/spy.png',
+    cover: 'assets/tiles/spy.webp',
     minPlayers: 3,
     maxPlayers: 4,
     make: (h) => _mk(h, SpyEngine()),
@@ -154,7 +154,7 @@ final List<GroupGameSpec> kGroupGames = [
   GroupGameSpec(
     id: 'travel_bag',
     title: 'شنطة السفر',
-    cover: 'assets/tiles/travel_bag.png',
+    cover: 'assets/tiles/travel_bag.webp',
     minPlayers: 2,
     maxPlayers: 4,
     make: (h) => _mk(h, TravelBagEngine()),
@@ -163,7 +163,7 @@ final List<GroupGameSpec> kGroupGames = [
   GroupGameSpec(
     id: 'truth_or_lie',
     title: 'حقيقة أو هبد',
-    cover: 'assets/tiles/truth_cap.png',
+    cover: 'assets/tiles/truth_cap.webp',
     minPlayers: 2,
     maxPlayers: 4,
     make: (h) => _mk(h, TruthOrLieEngine()),
@@ -173,7 +173,7 @@ final List<GroupGameSpec> kGroupGames = [
   GroupGameSpec(
     id: 'auction',
     title: 'المزاد',
-    cover: 'assets/tiles/cup.png',
+    cover: 'assets/tiles/cup.webp',
     minPlayers: 2,
     maxPlayers: 4,
     make: (h) => _mk(h, AuctionEngine()),
@@ -182,7 +182,7 @@ final List<GroupGameSpec> kGroupGames = [
   GroupGameSpec(
     id: 'secret_number',
     title: 'الرقم السري',
-    cover: 'assets/tiles/questions.png',
+    cover: 'assets/tiles/questions.webp',
     minPlayers: 2,
     maxPlayers: 4,
     make: (h) => _mk(h, SecretNumberEngine()),

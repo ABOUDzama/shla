@@ -259,11 +259,11 @@ class _DressedMascotState extends State<DressedMascot> {
         children: <Widget>[
           for (final o in behind) layer(o),
           Image.asset(
-            '${FarfoushRig.framesFor(skin, crestHidden: crestHidden)}/${widget.frame}.png',
+            '${FarfoushRig.framesFor(skin, crestHidden: crestHidden)}/${widget.frame}.webp',
             fit: BoxFit.contain,
             filterQuality: FilterQuality.high,
             errorBuilder: (_, _, _) => Image.asset(
-              '${FarfoushRig.defaultRoot}/frames/${widget.frame}.png',
+              '${FarfoushRig.defaultRoot}/frames/${widget.frame}.webp',
               fit: BoxFit.contain,
               filterQuality: FilterQuality.high,
             ),

@@ -234,12 +234,12 @@ class _FarfoushRigState extends State<FarfoushRig>
     // المسار اللي بيرسم الهدوم، عشان اللعبة والمعاينة يتصرفوا زي بعض.
     final hideCrest = widget.crestHidden || worn.any((o) => o.coversCrest);
     final frame = Image.asset(
-      '${FarfoushRig.framesFor(skin0, crestHidden: hideCrest)}/$_frame.png',
+      '${FarfoushRig.framesFor(skin0, crestHidden: hideCrest)}/$_frame.webp',
       fit: BoxFit.contain,
       filterQuality: FilterQuality.high,
       gaplessPlayback: true,
       errorBuilder: (_, __, ___) => Image.asset(
-        '${FarfoushRig.defaultRoot}/frames/$_frame.png',
+        '${FarfoushRig.defaultRoot}/frames/$_frame.webp',
         fit: BoxFit.contain,
         filterQuality: FilterQuality.high,
         gaplessPlayback: true,

@@ -310,7 +310,7 @@ class _SiblingPreviewState extends State<_SiblingPreview> {
 
   String _beat(int i) => 'beat${i.toString().padLeft(2, '0')}';
   AssetImage _asset(String pose) =>
-      AssetImage('assets/sibling_previews/${widget.bird}_$pose.png');
+      AssetImage('assets/sibling_previews/${widget.bird}_$pose.webp');
 
   @override
   void didChangeDependencies() {

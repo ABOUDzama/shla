@@ -14,7 +14,7 @@ from PIL import Image, ImageDraw, ImageFont
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 OUT = os.path.join(ROOT, "assets/mascot_skins/outfits")
-BASE = os.path.join(ROOT, "assets/mascot_rig/frames/base.png")
+BASE = os.path.join(ROOT, "assets/mascot_rig/frames/base.webp")
 
 AR = "/usr/share/fonts/truetype/noto/NotoSansArabic-Regular.ttf"
 ARB = "/usr/share/fonts/truetype/noto/NotoSansArabic-Bold.ttf"

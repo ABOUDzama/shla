@@ -76,10 +76,10 @@ void main() {
         await precacheImage(AssetImage(path), ctx);
       }
       for (final a in const [
-        'assets/avatars/card_blue.png',
-        'assets/avatars/card_purple.png',
-        'assets/avatars/card_yellow.png',
-        'assets/avatars/card_hijab.png',
+        'assets/avatars/card_blue.webp',
+        'assets/avatars/card_purple.webp',
+        'assets/avatars/card_yellow.webp',
+        'assets/avatars/card_hijab.webp',
       ]) {
         await precacheImage(AssetImage(a), ctx);
       }

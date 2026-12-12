@@ -51,7 +51,7 @@ class HomeWidgets {
     return map;
   }
 
-  /// Drawable key for a stored avatar value: 'assets/avatars/card_blue.png'
+  /// Drawable key for a stored avatar value: 'assets/avatars/card_blue.webp'
   /// → 'card_blue'. Base64 (custom photo) avatars return '' (widget shows
   /// a medal only).
   static String _avatarKey(String? avatar) {
