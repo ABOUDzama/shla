@@ -50,13 +50,13 @@ def main():
     problems = []
     for oid in ids:
         d = os.path.join(OUT, oid)
-        if not os.path.isfile(os.path.join(d, "layer.png")):
-            problems.append(f"{oid}: in the registry, no layer.png")
-        if not os.path.isfile(os.path.join(d, "icon.png")):
-            problems.append(f"{oid}: in the registry, no icon.png")
+        if not os.path.isfile(os.path.join(d, "layer.webp")):
+            problems.append(f"{oid}: in the registry, no layer.webp")
+        if not os.path.isfile(os.path.join(d, "icon.webp")):
+            problems.append(f"{oid}: in the registry, no icon.webp")
         if oid not in rules:
             problems.append(f"{oid}: in the registry, no rule in the anchor table")
-        for asset in ("icon.png", "layer.png"):
+        for asset in ("icon.webp", "layer.webp"):
             line = f"    - assets/mascot_skins/outfits/{oid}/{asset}"
             if line not in pub:
                 problems.append(f"{oid}: {asset} not listed in pubspec.yaml")
