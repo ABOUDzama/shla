@@ -77,6 +77,25 @@ flutter:
     - assets/mascot/farfoush_lines.json
     - assets/mascot_rig/
     - assets/mascot_rig/frames/landmarks.json
+    - assets/mascot_skins/pharaoh/rig/frames/landmarks.json
+    - assets/mascot_skins/toucan/rig/frames/landmarks.json
+    - assets/mascot_skins/rooster/rig/frames/landmarks.json
+    - assets/mascot_skins/penguin/rig/frames/landmarks.json
+    - assets/mascot_skins/pelican/rig/frames/landmarks.json
+    - assets/mascot_skins/peacock/rig/frames/landmarks.json
+    - assets/mascot_skins/parrot/rig/frames/landmarks.json
+    - assets/mascot_skins/owl/rig/frames/landmarks.json
+    - assets/mascot_skins/jerboa/rig/frames/landmarks.json
+    - assets/mascot_skins/hummingbird/rig/frames/landmarks.json
+    - assets/mascot_skins/hoopoe/rig/frames/landmarks.json
+    - assets/mascot_skins/hedgehog/rig/frames/landmarks.json
+    - assets/mascot_skins/goat/rig/frames/landmarks.json
+    - assets/mascot_skins/flamingo/rig/frames/landmarks.json
+    - assets/mascot_skins/fennec/rig/frames/landmarks.json
+    - assets/mascot_skins/duck/rig/frames/landmarks.json
+    - assets/mascot_skins/donkey/rig/frames/landmarks.json
+    - assets/mascot_skins/crocodile/rig/frames/landmarks.json
+    - assets/mascot_skins/chameleon/rig/frames/landmarks.json
     - assets/mascot_skins/outfits/anchors.json
     - assets/mascot_skins/ramadan/rig/frames/landmarks.json
     - assets/mascot_skins/winter/rig/frames/landmarks.json

@@ -16,28 +16,35 @@ import 'outfit_registry.dart';
 /// بتتزح بمقدار الفرق بينها وبين نفس النقطة على فريم الأساس. الفرق صفر على
 /// فريم الأساس (نفس الخبزة بالظبط)، وبيتبع الجسم على الباقي.
 class Landmarks {
-  static const Map<String, String> _files = <String, String>{
-    '': 'assets/mascot_rig/frames/landmarks.json',
-    'ramadan': 'assets/mascot_skins/ramadan/rig/frames/landmarks.json',
-    'winter': 'assets/mascot_skins/winter/rig/frames/landmarks.json',
-    'ember': 'assets/mascot_skins/ember/rig/frames/landmarks.json',
-    'violet': 'assets/mascot_skins/violet/rig/frames/landmarks.json',
-    'honey': 'assets/mascot_skins/honey/rig/frames/landmarks.json',
-    'rose': 'assets/mascot_skins/rose/rig/frames/landmarks.json',
-  };
+  /// Where a skin's own body measurements live.
+  ///
+  /// This used to be a fixed list of seven ids, so every character added after
+  /// it wore clothes placed on the blue chick's chest and head: a cap landed
+  /// across a goat's eyes. The path is derived from the id now, and the table
+  /// itself is measured from the character's own frames by
+  /// `tool/skin_landmarks.py`.
+  static String _file(String skin) => skin.isEmpty
+      ? 'assets/mascot_rig/frames/landmarks.json'
+      : 'assets/mascot_skins/$skin/rig/frames/landmarks.json';
 
   static final Map<String, Map<String, dynamic>> _cache =
       <String, Map<String, dynamic>>{};
   static Map<String, dynamic>? _rules;
 
-  static String _key(String skin) => _files.containsKey(skin) ? skin : '';
+  static String _key(String skin) => skin;
 
   static Future<void> preload(String skin) async {
     // the base rig is always needed: every delta is measured against it
-    for (final k in <String>{'', _key(skin)}) {
+    for (final k in <String>{'', skin}) {
       if (!_cache.containsKey(k)) {
-        _cache[k] = jsonDecode(await rootBundle.loadString(_files[k]!))
-            as Map<String, dynamic>;
+        try {
+          _cache[k] = jsonDecode(await rootBundle.loadString(_file(k)))
+              as Map<String, dynamic>;
+        } catch (_) {
+          // A skin with no table of its own keeps the default body rather than
+          // throwing the screen away.
+          _cache[k] = <String, dynamic>{};
+        }
       }
     }
     _rules ??= jsonDecode(await rootBundle
