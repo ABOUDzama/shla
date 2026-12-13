@@ -218,7 +218,7 @@ class _FlappyGameScreenState extends State<FlappyGameScreen>
           playersLabel: '١-٤ لاعبين',
           showBotsChip: true,
           description:
-              'كل واحد ياخد رحلة طيران لوحده! دوس عشان الفرخة ترفع وتعدي من فتحات المواسير. اللي يعدي أكتر مواسير يكسب. بالتناوب على نفس الموبايل 🐦',
+              'كل واحد ياخد رحلة طيران لوحده! دوس عشان الفرخة ترفع وتعدي من فتحات المواسير. اللي يعدي أكتر مواسير يكسب 🐦',
           onStart: () => setState(() => _showIntro = false),
         ),
       );

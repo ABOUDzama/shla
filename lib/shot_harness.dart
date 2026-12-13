@@ -21,6 +21,7 @@ import 'screens/splash_screen.dart';
 import 'screens/packs_screen.dart';
 import 'widgets/base_game_scaffold.dart';
 import 'games/offline/xo_game.dart';
+import 'games/offline/touch_ball_game.dart';
 import 'games/offline/seega_game.dart';
 import 'screens/profile_screen.dart';
 import 'screens/settings_screen.dart';
@@ -248,14 +249,19 @@ Future<void> main() async {
         'settings' => const SettingsScreen(),
         // A real game intro page in whatever theme ?theme= forced, for the
         // "same screen in two themes" capture.
-        'intro' => OfflineGameScaffold(
-          title: 'إكس أو',
+        // صفحة الإنترو الحقيقية لإكس أو (نفس اللي الموبايل بيفتحها)، مش ديمو.
+        'intro' => const TicTacToeGame(),
+        // لعبة نصها خطوتين حقيقيتين، عشان النقاط المرقّمة تبان على محتوى حقيقي.
+        // نفس ودجت الإنترو بنص لعبة «كورة اللمسة» الحقيقي (خطوتين)، عشان
+        // النقاط المرقّمة تبان على محتوى حقيقي مش على نص ديمو.
+        'intro-steps' => OfflineGameScaffold(
+          title: 'كورة اللمسة',
           backgroundColor: FlatColors.bg,
           body: GameIntroWidget(
-            title: 'إكس أو',
-            description: 'ثلاثة في صف واحد تفوز. العبوا على نفس الموبايل.',
-            icon: 'xo',
-            playersLabel: '٢ لاعبين',
+            title: 'كورة اللمسة',
+            icon: '⚽',
+            description:
+                '١-٤ لاعبين، وتقدر تضيف بوتات. كورة ملونة بتلف على الشاشة وبتصغّر.. اللون بيحدد صاحبها، وهو بس اللي يلمسها قبل ما تطير! لو حد تاني لمسها يتخصم منه نقطة. أول واحد يوصل ٥ نقط يكسب ⚽',
             onStart: () {},
           ),
         ),
