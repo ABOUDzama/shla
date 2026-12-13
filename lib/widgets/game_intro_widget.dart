@@ -6,6 +6,10 @@ import '../theme/flat_theme.dart';
 import '../data/game_art.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 
+/// Harness only: لما يبقى true الإنترو بيدوس «ابدأ» لوحده بعد أول فريم،
+/// عشان أداة تصوير «جوه اللعبة» توصل للملعب من غير ما تعرف مكان الزرار.
+bool kIntroAutoStart = false;
+
 /// Shared game intro in the flat home language: pastel icon tile, ink type,
 /// info chips (players, bots, one phone) and one solid start button.
 /// Plain content widget: callers embed it inside a scaffold
@@ -207,6 +211,137 @@ class GameIntroWidget extends StatelessWidget {
     );
   }
 
+  /// المسرح: الغلاف الداخلي هو الخلفية، وبلوك الشرح متدمج فيه من تحت
+  /// (لوح واحد طالع فوق الصورة)، فمفيش صندوق منفصل تحت الصورة.
+  Widget _stagePanel(Color accent) {
+    final steps = _steps(description);
+    return Transform.translate(
+      offset: const Offset(0, -58),
+      child: Container(
+        width: double.infinity,
+        margin: const EdgeInsets.symmetric(horizontal: 14),
+        padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
+        decoration: BoxDecoration(
+          color: FlatColors.tileWhite,
+          borderRadius: BorderRadius.circular(Ds.rXl),
+          border: Border.all(color: FlatColors.border, width: 2),
+          boxShadow: Ds.raised,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              textDirection: TextDirection.rtl,
+              children: [
+                Container(
+                  width: 34,
+                  height: 34,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: accent.withValues(alpha: 0.28),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Icon(
+                    Icons.sports_esports_rounded,
+                    size: 18,
+                    color: FlatColors.ink,
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    title,
+                    textDirection: TextDirection.rtl,
+                    style: FlatDecor.title(size: 24).copyWith(height: 1.1),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            Wrap(
+              textDirection: TextDirection.rtl,
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                if (playersLabel != null)
+                  _chip(Icons.groups_rounded, playersLabel!),
+                if (showBotsChip) _chip(Icons.smart_toy_rounded, 'بوتات تكمّل'),
+                _chip(Icons.phone_android_rounded, 'موبايل واحد'),
+              ],
+            ),
+            const SizedBox(height: 14),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.only(bottom: 10),
+              decoration: BoxDecoration(
+                border: Border(
+                  bottom: BorderSide(
+                    color: FlatColors.ink.withValues(alpha: 0.10),
+                  ),
+                ),
+              ),
+              child: Text(
+                'إزاي تلعب؟',
+                style: FlatDecor.title(size: 15).copyWith(
+                  color: FlatColors.ink.withValues(alpha: 0.6),
+                ),
+                textDirection: TextDirection.rtl,
+              ),
+            ),
+            const SizedBox(height: 12),
+            if (steps.length == 1)
+              Text(
+                steps.first,
+                style: FlatDecor.body(size: 15).copyWith(
+                  height: 1.5,
+                  color: FlatColors.ink.withValues(alpha: 0.82),
+                ),
+                textDirection: TextDirection.rtl,
+              )
+            else
+              for (final entry in steps.asMap().entries)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Row(
+                    textDirection: TextDirection.rtl,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Container(
+                        width: 19,
+                        height: 19,
+                        margin: const EdgeInsets.only(top: 1),
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: accent.withValues(alpha: 0.35),
+                          shape: BoxShape.circle,
+                        ),
+                        child: Text(
+                          '${entry.key + 1}',
+                          style: FlatDecor.title(size: 10),
+                        ),
+                      ),
+                      const SizedBox(width: 9),
+                      Expanded(
+                        child: Text(
+                          entry.value,
+                          style: FlatDecor.body(size: 14.5).copyWith(
+                            height: 1.45,
+                            color: FlatColors.ink.withValues(alpha: 0.82),
+                          ),
+                          textDirection: TextDirection.rtl,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+            const SizedBox(height: 10),
+            _startButton(),
+          ],
+        ),
+      ),
+    );
+  }
+
   /// خطوات أفقية: تقسم على نهاية جملة أو علامة تعجب/سؤال، وبحد أقصى ٣.
   List<String> _hSteps(String text) {
     final parts = text
@@ -303,6 +438,9 @@ class GameIntroWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (kIntroAutoStart) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => onStart());
+    }
     final accent = backgroundColor ?? FlatColors.tilePastels[3];
     final cover = _coverFor(title);
     // Deliberate vertical composition: the hero block sits above centre with
@@ -354,6 +492,7 @@ class GameIntroWidget extends StatelessWidget {
                   else
                     _iconTile(accent),
                   const SizedBox(height: 16),
+                  if (variant != 'stage')
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 24),
                     child: Text(
@@ -366,7 +505,9 @@ class GameIntroWidget extends StatelessWidget {
                       ),
                     ),
                   ).animate().fadeIn(delay: 150.ms),
+                  if (variant != 'stage')
                   const SizedBox(height: 12),
+                  if (variant != 'stage')
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 24),
                     child: Wrap(
@@ -389,6 +530,8 @@ class GameIntroWidget extends StatelessWidget {
                           ? _tintedPanel(accent)
                           : variant == 'steps'
                           ? _stepsPanel(accent)
+                          : variant == 'stage'
+                          ? _stagePanel(accent)
                           : Container(
                     width: double.infinity,
                     margin: const EdgeInsets.symmetric(horizontal: 24),

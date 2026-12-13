@@ -34,6 +34,7 @@ import 'screens/arcade_section_screen.dart';
 import 'screens/leaderboard_screen.dart';
 import 'screens/shellty_screen.dart';
 import 'services/pool_deck.dart';
+import 'services/game_registry.dart';
 import 'services/settings_service.dart';
 import 'services/unlock_service.dart';
 import 'theme/app_themes.dart';
@@ -254,7 +255,22 @@ Future<void> main() async {
         'intro' => const TicTacToeGame(),
         // لعبة نصها خطوتين حقيقيتين، عشان النقاط المرقّمة تبان على محتوى حقيقي.
         'intro-steps' => const TouchBallGame(),
+        // ملعب حقيقي بالترتيب في GameRegistry.games: للقطة «جوه اللعبة».
+        'game' => _gameAt(int.tryParse(Uri.base.queryParameters['g'] ?? '') ?? 0),
         // تلات بدائل لبلوك الشرح في نفس شاشة إنترو إكس أو، للاختيار بينهم.
+        'intro-stage' => OfflineGameScaffold(
+          title: 'إكس أو',
+          backgroundColor: FunkyColors.mint,
+          body: GameIntroWidget(
+            title: 'إكس أو',
+            icon: '✏️',
+            variant: 'stage',
+            playersLabel: '٢ لاعبين',
+            description:
+                'اللعبة الكلاسيكية اللي ما بتخلصش! إكس ولا أو؟ فكر في حركتك صح وحاول تعمل خط قبل خصمك!',
+            onStart: () {},
+          ),
+        ),
         'intro-plain' => OfflineGameScaffold(
           title: 'إكس أو',
           backgroundColor: FunkyColors.mint,
@@ -477,4 +493,12 @@ class _SiblingPreviewState extends State<_SiblingPreview> {
           ),
         ),
       );
+}
+
+/// آخر عنصر في الملف: ملعب اللعبة رقم i من الريجستري، للتصوير.
+Widget _gameAt(int i) {
+  final games = GameRegistry.games;
+  if (i < 0 || i >= games.length) return const HomeScreen();
+  kIntroAutoStart = true;
+  return games[i].screen;
 }

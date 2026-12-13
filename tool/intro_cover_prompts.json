@@ -1,0 +1,502 @@
+{
+ "إكس أو": {
+  "slug": "إكس_أو",
+  "color": "mint",
+  "prompt": "Inner cover illustration for the how-to-play page of the Arabic party game 'إكس أو'. Scene: an X and an O as two sculpted pieces closing in on an empty 3x3 grid, three of one mark about to line up. This is a SECOND, different cover: it must not repeat the outer cover and must not be a screenshot. No children, no group of friends, no hands, no phone, no app interface, no text, no letters, no logos. The game's own pieces are the single hero, flat vector with soft shading, one clear angle, centered, calm empty space in the bottom third for a caption panel, palette built on mint green with cream and ink. Portrait 4:5."
+ },
+ "السيجة": {
+  "slug": "السيجة",
+  "color": "orange",
+  "prompt": "Inner cover illustration for the how-to-play page of the Arabic party game 'السيجة'. Scene: three rows of carved stones, a line of three locking into place. This is a SECOND, different cover: it must not repeat the outer cover and must not be a screenshot. No children, no group of friends, no hands, no phone, no app interface, no text, no letters, no logos. The game's own pieces are the single hero, flat vector with soft shading, one clear angle, centered, calm empty space in the bottom third for a caption panel, palette built on warm orange with cream and ink. Portrait 4:5."
+ },
+ "جوبلت": {
+  "slug": "جوبلت",
+  "color": "pink",
+  "prompt": "Inner cover illustration for the how-to-play page of the Arabic party game 'جوبلت'. Scene: stacked goblet pieces of three sizes nesting into each other on a small board. This is a SECOND, different cover: it must not repeat the outer cover and must not be a screenshot. No children, no group of friends, no hands, no phone, no app interface, no text, no letters, no logos. The game's own pieces are the single hero, flat vector with soft shading, one clear angle, centered, calm empty space in the bottom third for a caption panel, palette built on rose pink with cream and ink. Portrait 4:5."
+ },
+ "لعبة الأسئلة": {
+  "slug": "لعبة_الأسئلة",
+  "color": "amber",
+  "prompt": "Inner cover illustration for the how-to-play page of the Arabic party game 'لعبة الأسئلة'. Scene: the game's own pieces arranged to show one move (أسئلة في مختلف المجالات مع تسجيل النقاط). This is a SECOND, different cover: it must not repeat the outer cover and must not be a screenshot. No children, no group of friends, no hands, no phone, no app interface, no text, no letters, no logos. The game's own pieces are the single hero, flat vector with soft shading, one clear angle, centered, calm empty space in the bottom third for a caption panel, palette built on amber yellow with cream and ink. Portrait 4:5."
+ },
+ "قنبلة الحروف": {
+  "slug": "قنبلة_الحروف",
+  "color": "coral",
+  "prompt": "Inner cover illustration for the how-to-play page of the Arabic party game 'قنبلة الحروف'. Scene: a ticking letter bomb with a lit fuse, letters scattering out of it. This is a SECOND, different cover: it must not repeat the outer cover and must not be a screenshot. No children, no group of friends, no hands, no phone, no app interface, no text, no letters, no logos. The game's own pieces are the single hero, flat vector with soft shading, one clear angle, centered, calm empty space in the bottom third for a caption panel, palette built on coral red with cream and ink. Portrait 4:5."
+ },
+ "تحدي اللمس": {
+  "slug": "تحدي_اللمس",
+  "color": "mint",
+  "prompt": "Inner cover illustration for the how-to-play page of the Arabic party game 'تحدي اللمس'. Scene: the game's own pieces arranged to show one move (كل واحد يحط صباعه والتطبيق يختار واحد). This is a SECOND, different cover: it must not repeat the outer cover and must not be a screenshot. No children, no group of friends, no hands, no phone, no app interface, no text, no letters, no logos. The game's own pieces are the single hero, flat vector with soft shading, one clear angle, centered, calm empty space in the bottom third for a caption panel, palette built on mint green with cream and ink. Portrait 4:5."
+ },
+ "تحدي التوازن": {
+  "slug": "تحدي_التوازن",
+  "color": "cyan",
+  "prompt": "Inner cover illustration for the how-to-play page of the Arabic party game 'تحدي التوازن'. Scene: the game's own pieces arranged to show one move (حافظ على توازن الكرة أطول فترة ممكنة). This is a SECOND, different cover: it must not repeat the outer cover and must not be a screenshot. No children, no group of friends, no hands, no phone, no app interface, no text, no letters, no logos. The game's own pieces are the single hero, flat vector with soft shading, one clear angle, centered, calm empty space in the bottom third for a caption panel, palette built on pastel with cream and ink. Portrait 4:5."
+ },
+ "تحدي الـ ٥ ثواني": {
+  "slug": "تحدي_الـ_ثواني",
+  "color": "magenta",
+  "prompt": "Inner cover illustration for the how-to-play page of the Arabic party game 'تحدي الـ ٥ ثواني'. Scene: the game's own pieces arranged to show one move (جاوب على السؤال في 5 ثواني بس). This is a SECOND, different cover: it must not repeat the outer cover and must not be a screenshot. No children, no group of friends, no hands, no phone, no app interface, no text, no letters, no logos. The game's own pieces are the single hero, flat vector with soft shading, one clear angle, centered, calm empty space in the bottom third for a caption panel, palette built on pastel with cream and ink. Portrait 4:5."
+ },
+ "الأسئلة المعكوسة": {
+  "slug": "الأسئلة_المعكوسة",
+  "color": "mint",
+  "prompt": "Inner cover illustration for the how-to-play page of the Arabic party game 'الأسئلة المعكوسة'. Scene: the game's own pieces arranged to show one move (الإجابة موجودة، خمن السؤال!). This is a SECOND, different cover: it must not repeat the outer cover and must not be a screenshot. No children, no group of friends, no hands, no phone, no app interface, no text, no letters, no logos. The game's own pieces are the single hero, flat vector with soft shading, one clear angle, centered, calm empty space in the bottom third for a caption panel, palette built on mint green with cream and ink. Portrait 4:5."
+ },
+ "طلع الغريب": {
+  "slug": "طلع_الغريب",
+  "color": "coral",
+  "prompt": "Inner cover illustration for the how-to-play page of the Arabic party game 'طلع الغريب'. Scene: the game's own pieces arranged to show one move (مين الدخيل من الأربعة؟). This is a SECOND, different cover: it must not repeat the outer cover and must not be a screenshot. No children, no group of friends, no hands, no phone, no app interface, no text, no letters, no logos. The game's own pieces are the single hero, flat vector with soft shading, one clear angle, centered, calm empty space in the bottom third for a caption panel, palette built on coral red with cream and ink. Portrait 4:5."
+ },
+ "أول حرف": {
+  "slug": "أول_حرف",
+  "color": "orange",
+  "prompt": "Inner cover illustration for the how-to-play page of the Arabic party game 'أول حرف'. Scene: the game's own pieces arranged to show one move (قول كلمة بتبدأ بالحرف ده!). This is a SECOND, different cover: it must not repeat the outer cover and must not be a screenshot. No children, no group of friends, no hands, no phone, no app interface, no text, no letters, no logos. The game's own pieces are the single hero, flat vector with soft shading, one clear angle, centered, calm empty space in the bottom third for a caption panel, palette built on warm orange with cream and ink. Portrait 4:5."
+ },
+ "عكس العكاس": {
+  "slug": "عكس_العكاس",
+  "color": "lime",
+  "prompt": "Inner cover illustration for the how-to-play page of the Arabic party game 'عكس العكاس'. Scene: the game's own pieces arranged to show one move (أجب بإجابة غلط بسرعة!). This is a SECOND, different cover: it must not repeat the outer cover and must not be a screenshot. No children, no group of friends, no hands, no phone, no app interface, no text, no letters, no logos. The game's own pieces are the single hero, flat vector with soft shading, one clear angle, centered, calm empty space in the bottom third for a caption panel, palette built on lime green with cream and ink. Portrait 4:5."
+ },
+ "مين أنا؟": {
+  "slug": "مين_أنا",
+  "color": "sky",
+  "prompt": "Inner cover illustration for the how-to-play page of the Arabic party game 'مين أنا؟'. Scene: the game's own pieces arranged to show one move (خمّن الشخصية من التلميحات!). This is a SECOND, different cover: it must not repeat the outer cover and must not be a screenshot. No children, no group of friends, no hands, no phone, no app interface, no text, no letters, no logos. The game's own pieces are the single hero, flat vector with soft shading, one clear angle, centered, calm empty space in the bottom third for a caption panel, palette built on sky blue with cream and ink. Portrait 4:5."
+ },
+ "سلسلة الكلمات": {
+  "slug": "سلسلة_الكلمات",
+  "color": "lime",
+  "prompt": "Inner cover illustration for the how-to-play page of the Arabic party game 'سلسلة الكلمات'. Scene: the game's own pieces arranged to show one move (قول كلمة بتبدأ بآخر حرف من كلمة زميلك!). This is a SECOND, different cover: it must not repeat the outer cover and must not be a screenshot. No children, no group of friends, no hands, no phone, no app interface, no text, no letters, no logos. The game's own pieces are the single hero, flat vector with soft shading, one clear angle, centered, calm empty space in the bottom third for a caption panel, palette built on lime green with cream and ink. Portrait 4:5."
+ },
+ "صراحة ولا جرأة": {
+  "slug": "صراحة_ولا_جرأة",
+  "color": "magenta",
+  "prompt": "Inner cover illustration for the how-to-play page of the Arabic party game 'صراحة ولا جرأة'. Scene: the game's own pieces arranged to show one move (اللعبة الكلاسيكية للتحدي والصراحة). This is a SECOND, different cover: it must not repeat the outer cover and must not be a screenshot. No children, no group of friends, no hands, no phone, no app interface, no text, no letters, no logos. The game's own pieces are the single hero, flat vector with soft shading, one clear angle, centered, calm empty space in the bottom third for a caption panel, palette built on pastel with cream and ink. Portrait 4:5."
+ },
+ "كوب": {
+  "slug": "كوب",
+  "color": "violet",
+  "prompt": "Inner cover illustration for the how-to-play page of the Arabic party game 'كوب'. Scene: the game's own pieces arranged to show one move (كارتين مخفيين و2 عملة: ادّعي كارت، حدّي غيرك، احجب، واقتل.. آخر واحد فاضل يكسب 🃏). This is a SECOND, different cover: it must not repeat the outer cover and must not be a screenshot. No children, no group of friends, no hands, no phone, no app interface, no text, no letters, no logos. The game's own pieces are the single hero, flat vector with soft shading, one clear angle, centered, calm empty space in the bottom third for a caption panel, palette built on pastel with cream and ink. Portrait 4:5."
+ },
+ "رسالة حب": {
+  "slug": "رسالة_حب",
+  "color": "pink",
+  "prompt": "Inner cover illustration for the how-to-play page of the Arabic party game 'رسالة حب'. Scene: the game's own pieces arranged to show one move (اسحب كارت وارمي واحد، وخمّن واقنع وخبّي كارته.. آخر واحد صاحي ياخد القلب 💗). This is a SECOND, different cover: it must not repeat the outer cover and must not be a screenshot. No children, no group of friends, no hands, no phone, no app interface, no text, no letters, no logos. The game's own pieces are the single hero, flat vector with soft shading, one clear angle, centered, calm empty space in the bottom third for a caption panel, palette built on rose pink with cream and ink. Portrait 4:5."
+ },
+ "ارسم وخمّن": {
+  "slug": "ارسم_وخم_ن",
+  "color": "sky",
+  "prompt": "Inner cover illustration for the how-to-play page of the Arabic party game 'ارسم وخمّن'. Scene: the game's own pieces arranged to show one move (ارسم بصباعك والثاني يخمّن!). This is a SECOND, different cover: it must not repeat the outer cover and must not be a screenshot. No children, no group of friends, no hands, no phone, no app interface, no text, no letters, no logos. The game's own pieces are the single hero, flat vector with soft shading, one clear angle, centered, calm empty space in the bottom third for a caption panel, palette built on sky blue with cream and ink. Portrait 4:5."
+ },
+ "تمثيل صامت": {
+  "slug": "تمثيل_صامت",
+  "color": "violet",
+  "prompt": "Inner cover illustration for the how-to-play page of the Arabic party game 'تمثيل صامت'. Scene: a mime mask and a card face-down beside it. This is a SECOND, different cover: it must not repeat the outer cover and must not be a screenshot. No children, no group of friends, no hands, no phone, no app interface, no text, no letters, no logos. The game's own pieces are the single hero, flat vector with soft shading, one clear angle, centered, calm empty space in the bottom third for a caption panel, palette built on pastel with cream and ink. Portrait 4:5."
+ },
+ "حقيقة أو هبد": {
+  "slug": "حقيقة_أو_هبد",
+  "color": "cyan",
+  "prompt": "Inner cover illustration for the how-to-play page of the Arabic party game 'حقيقة أو هبد'. Scene: the game's own pieces arranged to show one move (حقائق مدهشة بتظهر شوية شوية.. حقيقة ولا هبد؟). This is a SECOND, different cover: it must not repeat the outer cover and must not be a screenshot. No children, no group of friends, no hands, no phone, no app interface, no text, no letters, no logos. The game's own pieces are the single hero, flat vector with soft shading, one clear angle, centered, calm empty space in the bottom third for a caption panel, palette built on pastel with cream and ink. Portrait 4:5."
+ },
+ "تحدي الترتيب": {
+  "slug": "تحدي_الترتيب",
+  "color": "coral",
+  "prompt": "Inner cover illustration for the how-to-play page of the Arabic party game 'تحدي الترتيب'. Scene: the game's own pieces arranged to show one move (اكتب موضوع والـ AI يرتبهم سريًا، خمّن ترتيبهم!). This is a SECOND, different cover: it must not repeat the outer cover and must not be a screenshot. No children, no group of friends, no hands, no phone, no app interface, no text, no letters, no logos. The game's own pieces are the single hero, flat vector with soft shading, one clear angle, centered, calm empty space in the bottom third for a caption panel, palette built on coral red with cream and ink. Portrait 4:5."
+ },
+ "أتوبيس كومبليت": {
+  "slug": "أتوبيس_كومبليت",
+  "color": "amber",
+  "prompt": "Inner cover illustration for the how-to-play page of the Arabic party game 'أتوبيس كومبليت'. Scene: the game's own pieces arranged to show one move (لعبة الأتوبيس الشهيرة: ولد، بنت، جماد...). This is a SECOND, different cover: it must not repeat the outer cover and must not be a screenshot. No children, no group of friends, no hands, no phone, no app interface, no text, no letters, no logos. The game's own pieces are the single hero, flat vector with soft shading, one clear angle, centered, calm empty space in the bottom third for a caption panel, palette built on amber yellow with cream and ink. Portrait 4:5."
+ },
+ "مين فينا؟": {
+  "slug": "مين_فينا",
+  "color": "lime",
+  "prompt": "Inner cover illustration for the how-to-play page of the Arabic party game 'مين فينا؟'. Scene: the game's own pieces arranged to show one move (مين أكتر واحد في الشلة ممكن يعمل كده؟ صوّتوا!). This is a SECOND, different cover: it must not repeat the outer cover and must not be a screenshot. No children, no group of friends, no hands, no phone, no app interface, no text, no letters, no logos. The game's own pieces are the single hero, flat vector with soft shading, one clear angle, centered, calm empty space in the bottom third for a caption panel, palette built on lime green with cream and ink. Portrait 4:5."
+ },
+ "كلمات ممنوعة": {
+  "slug": "كلمات_ممنوعة",
+  "color": "coral",
+  "prompt": "Inner cover illustration for the how-to-play page of the Arabic party game 'كلمات ممنوعة'. Scene: the game's own pieces arranged to show one move (وصّف الكلمة من غير ما تقول الممنوع!). This is a SECOND, different cover: it must not repeat the outer cover and must not be a screenshot. No children, no group of friends, no hands, no phone, no app interface, no text, no letters, no logos. The game's own pieces are the single hero, flat vector with soft shading, one clear angle, centered, calm empty space in the bottom third for a caption panel, palette built on coral red with cream and ink. Portrait 4:5."
+ },
+ "ذاكرة الشلة": {
+  "slug": "ذاكرة_الشلة",
+  "color": "sky",
+  "prompt": "Inner cover illustration for the how-to-play page of the Arabic party game 'ذاكرة الشلة'. Scene: the game's own pieces arranged to show one move (افتح كارتين متشابهين واجمع أكتر أزواج!). This is a SECOND, different cover: it must not repeat the outer cover and must not be a screenshot. No children, no group of friends, no hands, no phone, no app interface, no text, no letters, no logos. The game's own pieces are the single hero, flat vector with soft shading, one clear angle, centered, calm empty space in the bottom third for a caption panel, palette built on sky blue with cream and ink. Portrait 4:5."
+ },
+ "كود نيمز": {
+  "slug": "كود_نيمز",
+  "color": "sky",
+  "prompt": "Inner cover illustration for the how-to-play page of the Arabic party game 'كود نيمز'. Scene: a grid of word cards with two coloured key marks, one card marked as the assassin. This is a SECOND, different cover: it must not repeat the outer cover and must not be a screenshot. No children, no group of friends, no hands, no phone, no app interface, no text, no letters, no logos. The game's own pieces are the single hero, flat vector with soft shading, one clear angle, centered, calm empty space in the bottom third for a caption panel, palette built on sky blue with cream and ink. Portrait 4:5."
+ },
+ "حقيقي ولا خدعة": {
+  "slug": "حقيقي_ولا_خدعة",
+  "color": "cyan",
+  "prompt": "Inner cover illustration for the how-to-play page of the Arabic party game 'حقيقي ولا خدعة'. Scene: the game's own pieces arranged to show one move (صورة قدام الشلة.. حقيقية ولا متلعبة؟ صوّتوا في سرية!). This is a SECOND, different cover: it must not repeat the outer cover and must not be a screenshot. No children, no group of friends, no hands, no phone, no app interface, no text, no letters, no logos. The game's own pieces are the single hero, flat vector with soft shading, one clear angle, centered, calm empty space in the bottom third for a caption panel, palette built on pastel with cream and ink. Portrait 4:5."
+ },
+ "حقيقي ولا AI": {
+  "slug": "حقيقي_ولا_AI",
+  "color": "violet",
+  "prompt": "Inner cover illustration for the how-to-play page of the Arabic party game 'حقيقي ولا AI'. Scene: the game's own pieces arranged to show one move (الصورة دي حقيقية ولا متولدة بالذكاء الاصطناعي؟ صوّتوا!). This is a SECOND, different cover: it must not repeat the outer cover and must not be a screenshot. No children, no group of friends, no hands, no phone, no app interface, no text, no letters, no logos. The game's own pieces are the single hero, flat vector with soft shading, one clear angle, centered, calm empty space in the bottom third for a caption panel, palette built on pastel with cream and ink. Portrait 4:5."
+ },
+ "مين يعرف مين؟": {
+  "slug": "مين_يعرف_مين",
+  "color": "amber",
+  "prompt": "Inner cover illustration for the how-to-play page of the Arabic party game 'مين يعرف مين؟'. Scene: the game's own pieces arranged to show one move (جاوب عن نفسك في سرية.. وشوف مين عارفك صح!). This is a SECOND, different cover: it must not repeat the outer cover and must not be a screenshot. No children, no group of friends, no hands, no phone, no app interface, no text, no letters, no logos. The game's own pieces are the single hero, flat vector with soft shading, one clear angle, centered, calm empty space in the bottom third for a caption panel, palette built on amber yellow with cream and ink. Portrait 4:5."
+ },
+ "الرسام المزيف": {
+  "slug": "الرسام_المزيف",
+  "color": "pink",
+  "prompt": "Inner cover illustration for the how-to-play page of the Arabic party game 'الرسام المزيف'. Scene: the game's own pieces arranged to show one move (واحد بيرسم من غير ما يعرف بيرسم إيه.. امسكه!). This is a SECOND, different cover: it must not repeat the outer cover and must not be a screenshot. No children, no group of friends, no hands, no phone, no app interface, no text, no letters, no logos. The game's own pieces are the single hero, flat vector with soft shading, one clear angle, centered, calm empty space in the bottom third for a caption panel, palette built on rose pink with cream and ink. Portrait 4:5."
+ },
+ "ثلاث جولات": {
+  "slug": "ثلاث_جولات",
+  "color": "violet",
+  "prompt": "Inner cover illustration for the how-to-play page of the Arabic party game 'ثلاث جولات'. Scene: the game's own pieces arranged to show one move (نفس الأسماء 3 جولات: وصف، كلمة واحدة، تمثيل!). This is a SECOND, different cover: it must not repeat the outer cover and must not be a screenshot. No children, no group of friends, no hands, no phone, no app interface, no text, no letters, no logos. The game's own pieces are the single hero, flat vector with soft shading, one clear angle, centered, calm empty space in the bottom third for a caption panel, palette built on pastel with cream and ink. Portrait 4:5."
+ },
+ "الغمّاز": {
+  "slug": "الغم_از",
+  "color": "coral",
+  "prompt": "Inner cover illustration for the how-to-play page of the Arabic party game 'الغمّاز'. Scene: the game's own pieces arranged to show one move (بيقتل بالغمزة.. والمحقق معاه 3 اتهامات يمسكه!). This is a SECOND, different cover: it must not repeat the outer cover and must not be a screenshot. No children, no group of friends, no hands, no phone, no app interface, no text, no letters, no logos. The game's own pieces are the single hero, flat vector with soft shading, one clear angle, centered, calm empty space in the bottom third for a caption panel, palette built on coral red with cream and ink. Portrait 4:5."
+ },
+ "كلمة عالحبل": {
+  "slug": "كلمة_عالحبل",
+  "color": "violet",
+  "prompt": "Inner cover illustration for the how-to-play page of the Arabic party game 'كلمة عالحبل'. Scene: the game's own pieces arranged to show one move (ضيف حرف وماتكملش الكلمة.. ولا تحدي اللي قبلك!). This is a SECOND, different cover: it must not repeat the outer cover and must not be a screenshot. No children, no group of friends, no hands, no phone, no app interface, no text, no letters, no logos. The game's own pieces are the single hero, flat vector with soft shading, one clear angle, centered, calm empty space in the bottom third for a caption panel, palette built on pastel with cream and ink. Portrait 4:5."
+ },
+ "شنطة السفر": {
+  "slug": "شنطة_السفر",
+  "color": "orange",
+  "prompt": "Inner cover illustration for the how-to-play page of the Arabic party game 'شنطة السفر'. Scene: the game's own pieces arranged to show one move (قول الشنطة كلها من الذاكرة وضيف غرض.. اللي ينسى يخسر!). This is a SECOND, different cover: it must not repeat the outer cover and must not be a screenshot. No children, no group of friends, no hands, no phone, no app interface, no text, no letters, no logos. The game's own pieces are the single hero, flat vector with soft shading, one clear angle, centered, calm empty space in the bottom third for a caption panel, palette built on warm orange with cream and ink. Portrait 4:5."
+ },
+ "المؤشر": {
+  "slug": "المؤشر",
+  "color": "cyan",
+  "prompt": "Inner cover illustration for the how-to-play page of the Arabic party game 'المؤشر'. Scene: the game's own pieces arranged to show one move (تلميح واحد.. وفريقك يقرا أفكارك على المؤشر!). This is a SECOND, different cover: it must not repeat the outer cover and must not be a screenshot. No children, no group of friends, no hands, no phone, no app interface, no text, no letters, no logos. The game's own pieces are the single hero, flat vector with soft shading, one clear angle, centered, calm empty space in the bottom third for a caption panel, palette built on pastel with cream and ink. Portrait 4:5."
+ },
+ "كلمة واحدة": {
+  "slug": "كلمة_واحدة",
+  "color": "amber",
+  "prompt": "Inner cover illustration for the how-to-play page of the Arabic party game 'كلمة واحدة'. Scene: the game's own pieces arranged to show one move (تلميحات بكلمة.. والمتشابه يتلغي! تعاونية ضد 13 كلمة). This is a SECOND, different cover: it must not repeat the outer cover and must not be a screenshot. No children, no group of friends, no hands, no phone, no app interface, no text, no letters, no logos. The game's own pieces are the single hero, flat vector with soft shading, one clear angle, centered, calm empty space in the bottom third for a caption panel, palette built on amber yellow with cream and ink. Portrait 4:5."
+ },
+ "أقنعهم": {
+  "slug": "أقنعهم",
+  "color": "violet",
+  "prompt": "Inner cover illustration for the how-to-play page of the Arabic party game 'أقنعهم'. Scene: the game's own pieces arranged to show one move (اكتب إجابة مزيفة مقنعة واضحك على الشلة!). This is a SECOND, different cover: it must not repeat the outer cover and must not be a screenshot. No children, no group of friends, no hands, no phone, no app interface, no text, no letters, no logos. The game's own pieces are the single hero, flat vector with soft shading, one clear angle, centered, calm empty space in the bottom third for a caption panel, palette built on pastel with cream and ink. Portrait 4:5."
+ },
+ "خمّنها": {
+  "slug": "خم_نها",
+  "color": "sky",
+  "prompt": "Inner cover illustration for the how-to-play page of the Arabic party game 'خمّنها'. Scene: the game's own pieces arranged to show one move (الموبايل على جبهتك والشلة توصفلك.. خمّن قبل الوقت!). This is a SECOND, different cover: it must not repeat the outer cover and must not be a screenshot. No children, no group of friends, no hands, no phone, no app interface, no text, no letters, no logos. The game's own pieces are the single hero, flat vector with soft shading, one clear angle, centered, calm empty space in the bottom third for a caption panel, palette built on sky blue with cream and ink. Portrait 4:5."
+ },
+ "مين قالها؟": {
+  "slug": "مين_قالها",
+  "color": "mint",
+  "prompt": "Inner cover illustration for the how-to-play page of the Arabic party game 'مين قالها؟'. Scene: the game's own pieces arranged to show one move (إجابة سرية والشلة تخمن صاحبها!). This is a SECOND, different cover: it must not repeat the outer cover and must not be a screenshot. No children, no group of friends, no hands, no phone, no app interface, no text, no letters, no logos. The game's own pieces are the single hero, flat vector with soft shading, one clear angle, centered, calm empty space in the bottom third for a caption panel, palette built on mint green with cream and ink. Portrait 4:5."
+ },
+ "أكمل المثل": {
+  "slug": "أكمل_المثل",
+  "color": "pink",
+  "prompt": "Inner cover illustration for the how-to-play page of the Arabic party game 'أكمل المثل'. Scene: the game's own pieces arranged to show one move (كمّل المثل الشعبي صح قبل ما حد يسرقها منك!). This is a SECOND, different cover: it must not repeat the outer cover and must not be a screenshot. No children, no group of friends, no hands, no phone, no app interface, no text, no letters, no logos. The game's own pieces are the single hero, flat vector with soft shading, one clear angle, centered, calm empty space in the bottom third for a caption panel, palette built on rose pink with cream and ink. Portrait 4:5."
+ },
+ "أندر كافر": {
+  "slug": "أندر_كافر",
+  "color": "violet",
+  "prompt": "Inner cover illustration for the how-to-play page of the Arabic party game 'أندر كافر'. Scene: the game's own pieces arranged to show one move (المدنيين معاهم كلمة والمتسللين شبهها.. اوصف واكشفهم!). This is a SECOND, different cover: it must not repeat the outer cover and must not be a screenshot. No children, no group of friends, no hands, no phone, no app interface, no text, no letters, no logos. The game's own pieces are the single hero, flat vector with soft shading, one clear angle, centered, calm empty space in the bottom third for a caption panel, palette built on pastel with cream and ink. Portrait 4:5."
+ },
+ "مافيا": {
+  "slug": "مافيا",
+  "color": "pink",
+  "prompt": "Inner cover illustration for the how-to-play page of the Arabic party game 'مافيا'. Scene: a table of face-down role cards at night, one card lit by a single beam. This is a SECOND, different cover: it must not repeat the outer cover and must not be a screenshot. No children, no group of friends, no hands, no phone, no app interface, no text, no letters, no logos. The game's own pieces are the single hero, flat vector with soft shading, one clear angle, centered, calm empty space in the bottom third for a caption panel, palette built on rose pink with cream and ink. Portrait 4:5."
+ },
+ "لو خيروك": {
+  "slug": "لو_خيروك",
+  "color": "amber",
+  "prompt": "Inner cover illustration for the how-to-play page of the Arabic party game 'لو خيروك'. Scene: the game's own pieces arranged to show one move (اختيارين صعبين.. صوّت في السر وشوف مين مع مين!). This is a SECOND, different cover: it must not repeat the outer cover and must not be a screenshot. No children, no group of friends, no hands, no phone, no app interface, no text, no letters, no logos. The game's own pieces are the single hero, flat vector with soft shading, one clear angle, centered, calm empty space in the bottom third for a caption panel, palette built on amber yellow with cream and ink. Portrait 4:5."
+ },
+ "أنا عمري ما": {
+  "slug": "أنا_عمري_ما",
+  "color": "pink",
+  "prompt": "Inner cover illustration for the how-to-play page of the Arabic party game 'أنا عمري ما'. Scene: the game's own pieces arranged to show one move (لعبة الاعترافات: اقرا الجملة ومين عملها يعترف!). This is a SECOND, different cover: it must not repeat the outer cover and must not be a screenshot. No children, no group of friends, no hands, no phone, no app interface, no text, no letters, no logos. The game's own pieces are the single hero, flat vector with soft shading, one clear angle, centered, calm empty space in the bottom third for a caption panel, palette built on rose pink with cream and ink. Portrait 4:5."
+ },
+ "كلمة بكلمة": {
+  "slug": "كلمة_بكلمة",
+  "color": "mint",
+  "prompt": "Inner cover illustration for the how-to-play page of the Arabic party game 'كلمة بكلمة'. Scene: the game's own pieces arranged to show one move (كل واحد يضيف كلمة.. ونشوف القصة هتوصل لفين!). This is a SECOND, different cover: it must not repeat the outer cover and must not be a screenshot. No children, no group of friends, no hands, no phone, no app interface, no text, no letters, no logos. The game's own pieces are the single hero, flat vector with soft shading, one clear angle, centered, calm empty space in the bottom third for a caption panel, palette built on mint green with cream and ink. Portrait 4:5."
+ },
+ "الجاسوس": {
+  "slug": "الجاسوس",
+  "color": "violet",
+  "prompt": "Inner cover illustration for the how-to-play page of the Arabic party game 'الجاسوس'. Scene: the game's own pieces arranged to show one move (واحد فيكم ميعرفش المكان.. اكشفوه قبل ما يعرفه!). This is a SECOND, different cover: it must not repeat the outer cover and must not be a screenshot. No children, no group of friends, no hands, no phone, no app interface, no text, no letters, no logos. The game's own pieces are the single hero, flat vector with soft shading, one clear angle, centered, calm empty space in the bottom third for a caption panel, palette built on pastel with cream and ink. Portrait 4:5."
+ },
+ "كلمة السر": {
+  "slug": "كلمة_السر",
+  "color": "amber",
+  "prompt": "Inner cover illustration for the how-to-play page of the Arabic party game 'كلمة السر'. Scene: the game's own pieces arranged to show one move (تلميح بكلمة واحدة والباقي يخمنوا كلمة السر). This is a SECOND, different cover: it must not repeat the outer cover and must not be a screenshot. No children, no group of friends, no hands, no phone, no app interface, no text, no letters, no logos. The game's own pieces are the single hero, flat vector with soft shading, one clear angle, centered, calm empty space in the bottom third for a caption panel, palette built on amber yellow with cream and ink. Portrait 4:5."
+ },
+ "إيموجي إيه؟": {
+  "slug": "إيموجي_إيه",
+  "color": "amber",
+  "prompt": "Inner cover illustration for the how-to-play page of the Arabic party game 'إيموجي إيه؟'. Scene: the game's own pieces arranged to show one move (خمّن الكلمة أو الموقف من الإيموجي بس!). This is a SECOND, different cover: it must not repeat the outer cover and must not be a screenshot. No children, no group of friends, no hands, no phone, no app interface, no text, no letters, no logos. The game's own pieces are the single hero, flat vector with soft shading, one clear angle, centered, calm empty space in the bottom third for a caption panel, palette built on amber yellow with cream and ink. Portrait 4:5."
+ },
+ "أسرع رد فعل": {
+  "slug": "أسرع_رد_فعل",
+  "color": "lime",
+  "prompt": "Inner cover illustration for the how-to-play page of the Arabic party game 'أسرع رد فعل'. Scene: the game's own pieces arranged to show one move (الشاشة تقلب خضرا واللي يدوس الأول يكسب! دوس بدري = خصم نقطة). This is a SECOND, different cover: it must not repeat the outer cover and must not be a screenshot. No children, no group of friends, no hands, no phone, no app interface, no text, no letters, no logos. The game's own pieces are the single hero, flat vector with soft shading, one clear angle, centered, calm empty space in the bottom third for a caption panel, palette built on lime green with cream and ink. Portrait 4:5."
+ },
+ "حية الشلة": {
+  "slug": "حية_الشلة",
+  "color": "mint",
+  "prompt": "Inner cover illustration for the how-to-play page of the Arabic party game 'حية الشلة'. Scene: the game's own pieces arranged to show one move (لفّ حيتك بزرار واحد، كل التفاح وكبّر، ومتخبطش في حد!). This is a SECOND, different cover: it must not repeat the outer cover and must not be a screenshot. No children, no group of friends, no hands, no phone, no app interface, no text, no letters, no logos. The game's own pieces are the single hero, flat vector with soft shading, one clear angle, centered, calm empty space in the bottom third for a caption panel, palette built on mint green with cream and ink. Portrait 4:5."
+ },
+ "اضرب الخلد": {
+  "slug": "اضرب_الخلد",
+  "color": "lime",
+  "prompt": "Inner cover illustration for the how-to-play page of the Arabic party game 'اضرب الخلد'. Scene: the game's own pieces arranged to show one move (الخلد بيطلع وينزل بسرعة.. اضربه في مربعك قبل ما يهرب واجمع أكتر نقط!). This is a SECOND, different cover: it must not repeat the outer cover and must not be a screenshot. No children, no group of friends, no hands, no phone, no app interface, no text, no letters, no logos. The game's own pieces are the single hero, flat vector with soft shading, one clear angle, centered, calm empty space in the bottom third for a caption panel, palette built on lime green with cream and ink. Portrait 4:5."
+ },
+ "جري الفراخ": {
+  "slug": "جري_الفراخ",
+  "color": "amber",
+  "prompt": "Inner cover illustration for the how-to-play page of the Arabic party game 'جري الفراخ'. Scene: the game's own pieces arranged to show one move (اقلب الجاذبية بدوسة واحدة وانط فوق الحفر! آخر فرخة واقفة تكسب). This is a SECOND, different cover: it must not repeat the outer cover and must not be a screenshot. No children, no group of friends, no hands, no phone, no app interface, no text, no letters, no logos. The game's own pieces are the single hero, flat vector with soft shading, one clear angle, centered, calm empty space in the bottom third for a caption panel, palette built on amber yellow with cream and ink. Portrait 4:5."
+ },
+ "ميكرو ريسرز": {
+  "slug": "ميكرو_ريسرز",
+  "color": "orange",
+  "prompt": "Inner cover illustration for the how-to-play page of the Arabic party game 'ميكرو ريسرز'. Scene: the game's own pieces arranged to show one move (سباق ميني بزرار واحد! بدّل بين ٣ حارات واهرب من الصناديق والزيت ولمّ البطاريات لحد خط النهاية). This is a SECOND, different cover: it must not repeat the outer cover and must not be a screenshot. No children, no group of friends, no hands, no phone, no app interface, no text, no letters, no logos. The game's own pieces are the single hero, flat vector with soft shading, one clear angle, centered, calm empty space in the bottom third for a caption panel, palette built on warm orange with cream and ink. Portrait 4:5."
+ },
+ "فليك الشلة": {
+  "slug": "فليك_الشلة",
+  "color": "mint",
+  "prompt": "Inner cover illustration for the how-to-play page of the Arabic party game 'فليك الشلة'. Scene: the game's own pieces arranged to show one move (كورة بالأزارير! اسحب قرصك ورا وسيبه يتفلّك على الكورة، وأول واحد يسجّل ٣ جوون يكسب). This is a SECOND, different cover: it must not repeat the outer cover and must not be a screenshot. No children, no group of friends, no hands, no phone, no app interface, no text, no letters, no logos. The game's own pieces are the single hero, flat vector with soft shading, one clear angle, centered, calm empty space in the bottom third for a caption panel, palette built on mint green with cream and ink. Portrait 4:5."
+ },
+ "جري الجون": {
+  "slug": "جري_الجون",
+  "color": "lime",
+  "prompt": "Inner cover illustration for the how-to-play page of the Arabic party game 'جري الجون'. Scene: the game's own pieces arranged to show one move (زرار واحد: سيبه يلفّ ودوسّه يجري! خبط الكورة في جون الخصم وأول واحد يوصل ٣ يكسب). This is a SECOND, different cover: it must not repeat the outer cover and must not be a screenshot. No children, no group of friends, no hands, no phone, no app interface, no text, no letters, no logos. The game's own pieces are the single hero, flat vector with soft shading, one clear angle, centered, calm empty space in the bottom third for a caption panel, palette built on lime green with cream and ink. Portrait 4:5."
+ },
+ "أطعم الحمامة": {
+  "slug": "أطعم_الحمامة",
+  "color": "sky",
+  "prompt": "Inner cover illustration for the how-to-play page of the Arabic party game 'أطعم الحمامة'. Scene: the game's own pieces arranged to show one move (مقلاع في ركنك وحمامة جعانة! دوس في الوقت الصح وأطعمها فتافيت العيش). This is a SECOND, different cover: it must not repeat the outer cover and must not be a screenshot. No children, no group of friends, no hands, no phone, no app interface, no text, no letters, no logos. The game's own pieces are the single hero, flat vector with soft shading, one clear angle, centered, calm empty space in the bottom third for a caption panel, palette built on sky blue with cream and ink. Portrait 4:5."
+ },
+ "تحدّي الإيقاع": {
+  "slug": "تحد_ي_الإيقاع",
+  "color": "violet",
+  "prompt": "Inner cover illustration for the how-to-play page of the Arabic party game 'تحدّي الإيقاع'. Scene: the game's own pieces arranged to show one move (اسمع الإيقاع وقلّده تصفيق 👏 أو دوس 👆.. أدق توقيت يكسب). This is a SECOND, different cover: it must not repeat the outer cover and must not be a screenshot. No children, no group of friends, no hands, no phone, no app interface, no text, no letters, no logos. The game's own pieces are the single hero, flat vector with soft shading, one clear angle, centered, calm empty space in the bottom third for a caption panel, palette built on pastel with cream and ink. Portrait 4:5."
+ },
+ "هوكي الشلة": {
+  "slug": "هوكي_الشلة",
+  "color": "sky",
+  "prompt": "Inner cover illustration for the how-to-play page of the Arabic party game 'هوكي الشلة'. Scene: the game's own pieces arranged to show one move (اسحب المضرب واضرب القرص في جون الخصم! لاعبين وش في وش أو ضد بوت.. أول واحد يسجّل ٥ يكسب). This is a SECOND, different cover: it must not repeat the outer cover and must not be a screenshot. No children, no group of friends, no hands, no phone, no app interface, no text, no letters, no logos. The game's own pieces are the single hero, flat vector with soft shading, one clear angle, centered, calm empty space in the bottom third for a caption panel, palette built on sky blue with cream and ink. Portrait 4:5."
+ },
+ "لودو الشلة": {
+  "slug": "لودو_الشلة",
+  "color": "lime",
+  "prompt": "Inner cover illustration for the how-to-play page of the Arabic party game 'لودو الشلة'. Scene: the game's own pieces arranged to show one move (لودو كلاسيك: طلّع أحجارك بـ٦، كُل اللي يقابلك، وأول واحد يدخل الأربعة البيت يكسب!). This is a SECOND, different cover: it must not repeat the outer cover and must not be a screenshot. No children, no group of friends, no hands, no phone, no app interface, no text, no letters, no logos. The game's own pieces are the single hero, flat vector with soft shading, one clear angle, centered, calm empty space in the bottom third for a caption panel, palette built on lime green with cream and ink. Portrait 4:5."
+ },
+ "تمساح الشلة": {
+  "slug": "تمساح_الشلة",
+  "color": "mint",
+  "prompt": "Inner cover illustration for the how-to-play page of the Arabic party game 'تمساح الشلة'. Scene: the game's own pieces arranged to show one move (دوس على ضرسة من ضروس التمساح.. واحدة فيهم موجوعة! اللي يقضمه يطلع خاسر وآخر واحد عايش يكسب 🐊). This is a SECOND, different cover: it must not repeat the outer cover and must not be a screenshot. No children, no group of friends, no hands, no phone, no app interface, no text, no letters, no logos. The game's own pieces are the single hero, flat vector with soft shading, one clear angle, centered, calm empty space in the bottom third for a caption panel, palette built on mint green with cream and ink. Portrait 4:5."
+ },
+ "بلوكيد": {
+  "slug": "بلوكيد",
+  "color": "sky",
+  "prompt": "Inner cover illustration for the how-to-play page of the Arabic party game 'بلوكيد'. Scene: the game's own pieces arranged to show one move (وصّل بيدقك للضلع التاني قبل الكل.. تحرك خطوة أو حط حيطة تقفل على اللي قدامك 🧱). This is a SECOND, different cover: it must not repeat the outer cover and must not be a screenshot. No children, no group of friends, no hands, no phone, no app interface, no text, no letters, no logos. The game's own pieces are the single hero, flat vector with soft shading, one clear angle, centered, calm empty space in the bottom third for a caption panel, palette built on sky blue with cream and ink. Portrait 4:5."
+ },
+ "فلابي الشلة": {
+  "slug": "فلابي_الشلة",
+  "color": "sky",
+  "prompt": "Inner cover illustration for the how-to-play page of the Arabic party game 'فلابي الشلة'. Scene: the game's own pieces arranged to show one move (دوس عشان الفرخة ترفع وتعدي من فتحات المواسير.. كل واحد رحلة واللي يعدي أكتر يكسب 🐦). This is a SECOND, different cover: it must not repeat the outer cover and must not be a screenshot. No children, no group of friends, no hands, no phone, no app interface, no text, no letters, no logos. The game's own pieces are the single hero, flat vector with soft shading, one clear angle, centered, calm empty space in the bottom third for a caption panel, palette built on sky blue with cream and ink. Portrait 4:5."
+ },
+ "جولف الشلة": {
+  "slug": "جولف_الشلة",
+  "color": "mint",
+  "prompt": "Inner cover illustration for the how-to-play page of the Arabic party game 'جولف الشلة'. Scene: the game's own pieces arranged to show one move (٣ حفر ميني جولف بالتناوب.. اسحب من الكورة وصوّب، وأقل ضربات يكسب ⛳). This is a SECOND, different cover: it must not repeat the outer cover and must not be a screenshot. No children, no group of friends, no hands, no phone, no app interface, no text, no letters, no logos. The game's own pieces are the single hero, flat vector with soft shading, one clear angle, centered, calm empty space in the bottom third for a caption panel, palette built on mint green with cream and ink. Portrait 4:5."
+ },
+ "تصويب الشلة": {
+  "slug": "تصويب_الشلة",
+  "color": "coral",
+  "prompt": "Inner cover illustration for the how-to-play page of the Arabic party game 'تصويب الشلة'. Scene: the game's own pieces arranged to show one move (بلالين بتطير وانت تفرقعها! ١٢ بالونة لكل واحد بالتناوب.. اللي يفرقع أكتر يكسب 🎈). This is a SECOND, different cover: it must not repeat the outer cover and must not be a screenshot. No children, no group of friends, no hands, no phone, no app interface, no text, no letters, no logos. The game's own pieces are the single hero, flat vector with soft shading, one clear angle, centered, calm empty space in the bottom third for a caption panel, palette built on coral red with cream and ink. Portrait 4:5."
+ },
+ "حرب البطاريق": {
+  "slug": "حرب_البطاريق",
+  "color": "cyan",
+  "prompt": "Inner cover illustration for the how-to-play page of the Arabic party game 'حرب البطاريق'. Scene: the game's own pieces arranged to show one move (مبارزة كرات تلج فوق جبل الجليد! اسحب من البطريق وصوّب.. أول واحد يصيب التاني يكسب 🐧). This is a SECOND, different cover: it must not repeat the outer cover and must not be a screenshot. No children, no group of friends, no hands, no phone, no app interface, no text, no letters, no logos. The game's own pieces are the single hero, flat vector with soft shading, one clear angle, centered, calm empty space in the bottom third for a caption panel, palette built on pastel with cream and ink. Portrait 4:5."
+ },
+ "وحش المدار": {
+  "slug": "وحش_المدار",
+  "color": "violet",
+  "prompt": "Inner cover illustration for the how-to-play page of the Arabic party game 'وحش المدار'. Scene: the game's own pieces arranged to show one move (الوحش بيلف حوالين كوكبه والنيازك نازلة! دوس تنط بين المدارين.. اللي يعيش أطول يكسب 👾). This is a SECOND, different cover: it must not repeat the outer cover and must not be a screenshot. No children, no group of friends, no hands, no phone, no app interface, no text, no letters, no logos. The game's own pieces are the single hero, flat vector with soft shading, one clear angle, centered, calm empty space in the bottom third for a caption panel, palette built on pastel with cream and ink. Portrait 4:5."
+ },
+ "كوالا الفضاء": {
+  "slug": "كوالا_الفضاء",
+  "color": "violet",
+  "prompt": "Inner cover illustration for the how-to-play page of the Arabic party game 'كوالا الفضاء'. Scene: the game's own pieces arranged to show one move (الكوالا في سفينته والنيازك نازلة! السفينة بتلف لوحدها وانت تضرب ليزر.. اللي يدمّر أكتر يكسب 🐨). This is a SECOND, different cover: it must not repeat the outer cover and must not be a screenshot. No children, no group of friends, no hands, no phone, no app interface, no text, no letters, no logos. The game's own pieces are the single hero, flat vector with soft shading, one clear angle, centered, calm empty space in the bottom third for a caption panel, palette built on pastel with cream and ink. Portrait 4:5."
+ },
+ "برج التكديس": {
+  "slug": "برج_التكديس",
+  "color": "coral",
+  "prompt": "Inner cover illustration for the how-to-play page of the Arabic party game 'برج التكديس'. Scene: the game's own pieces arranged to show one move (طوبة بتتحرك يمين وشمال.. دوس في الوقت الصح وسقّطها! الجزء اللي يطلع برّه بيتقطع، واللي يوقّع الطوبة بيطلع برّه). This is a SECOND, different cover: it must not repeat the outer cover and must not be a screenshot. No children, no group of friends, no hands, no phone, no app interface, no text, no letters, no logos. The game's own pieces are the single hero, flat vector with soft shading, one clear angle, centered, calm empty space in the bottom third for a caption panel, palette built on coral red with cream and ink. Portrait 4:5."
+ },
+ "طابِق اللون": {
+  "slug": "طاب_ق_اللون",
+  "color": "pink",
+  "prompt": "Inner cover illustration for the how-to-play page of the Arabic party game 'طابِق اللون'. Scene: the game's own pieces arranged to show one move (كلمة «أحمر» مكتوبة بالأزرق! دوس على لون الحبر مش معنى الكلمة.. ٤٥ ثانية و٣ قلوب). This is a SECOND, different cover: it must not repeat the outer cover and must not be a screenshot. No children, no group of friends, no hands, no phone, no app interface, no text, no letters, no logos. The game's own pieces are the single hero, flat vector with soft shading, one clear angle, centered, calm empty space in the bottom third for a caption panel, palette built on rose pink with cream and ink. Portrait 4:5."
+ },
+ "شريط التوقيت": {
+  "slug": "شريط_التوقيت",
+  "color": "amber",
+  "prompt": "Inner cover illustration for the how-to-play page of the Arabic party game 'شريط التوقيت'. Scene: the game's own pieces arranged to show one move (إبرة بتجري على الشريط.. أوقفها في المنطقة الذهبية! ٥ محاولات لكل لاعب وأعلى مجموع يكسب). This is a SECOND, different cover: it must not repeat the outer cover and must not be a screenshot. No children, no group of friends, no hands, no phone, no app interface, no text, no letters, no logos. The game's own pieces are the single hero, flat vector with soft shading, one clear angle, centered, calm empty space in the bottom third for a caption panel, palette built on amber yellow with cream and ink. Portrait 4:5."
+ },
+ "كرِّر النمط": {
+  "slug": "كر_ر_النمط",
+  "color": "violet",
+  "prompt": "Inner cover illustration for the how-to-play page of the Arabic party game 'كرِّر النمط'. Scene: the game's own pieces arranged to show one move (الشبكة بتنوّر مربعات ورا بعض.. احفظ الترتيب وكرّره! غلطة واحدة بتنهي جولتك). This is a SECOND, different cover: it must not repeat the outer cover and must not be a screenshot. No children, no group of friends, no hands, no phone, no app interface, no text, no letters, no logos. The game's own pieces are the single hero, flat vector with soft shading, one clear angle, centered, calm empty space in the bottom third for a caption panel, palette built on pastel with cream and ink. Portrait 4:5."
+ },
+ "سباق النقر": {
+  "slug": "سباق_النقر",
+  "color": "orange",
+  "prompt": "Inner cover illustration for the how-to-play page of the Arabic party game 'سباق النقر'. Scene: the game's own pieces arranged to show one move (دوس على ركنك بأسرع ما تقدر لمدة ١٠ ثواني! أكتر نقرات يكسب السباق، وأول واحد يكسب سباقين ياخد الماتش). This is a SECOND, different cover: it must not repeat the outer cover and must not be a screenshot. No children, no group of friends, no hands, no phone, no app interface, no text, no letters, no logos. The game's own pieces are the single hero, flat vector with soft shading, one clear angle, centered, calm empty space in the bottom third for a caption panel, palette built on warm orange with cream and ink. Portrait 4:5."
+ },
+ "لا تفجّر البالون": {
+  "slug": "لا_تفج_ر_البالون",
+  "color": "sky",
+  "prompt": "Inner cover illustration for the how-to-play page of the Arabic party game 'لا تفجّر البالون'. Scene: the game's own pieces arranged to show one move (بالونة بتكبر وبتكبر.. أقفِل على أعلى رقم قبل ما تفرقع! اللي يفرقعها ياخد صفر). This is a SECOND, different cover: it must not repeat the outer cover and must not be a screenshot. No children, no group of friends, no hands, no phone, no app interface, no text, no letters, no logos. The game's own pieces are the single hero, flat vector with soft shading, one clear angle, centered, calm empty space in the bottom third for a caption panel, palette built on sky blue with cream and ink. Portrait 4:5."
+ },
+ "صيد السمك": {
+  "slug": "صيد_السمك",
+  "color": "sky",
+  "prompt": "Inner cover illustration for the how-to-play page of the Arabic party game 'صيد السمك'. Scene: the game's own pieces arranged to show one move (سمكة بتطلع في النص فجأة.. أول واحد يدوس على ركنه بعد السمكة الحلوة يصطادها! السمكة السودا سامة والدوس بدري بيخسر نقطة). This is a SECOND, different cover: it must not repeat the outer cover and must not be a screenshot. No children, no group of friends, no hands, no phone, no app interface, no text, no letters, no logos. The game's own pieces are the single hero, flat vector with soft shading, one clear angle, centered, calm empty space in the bottom third for a caption panel, palette built on sky blue with cream and ink. Portrait 4:5."
+ },
+ "اقبض على لونك": {
+  "slug": "اقبض_على_لونك",
+  "color": "coral",
+  "prompt": "Inner cover illustration for the how-to-play page of the Arabic party game 'اقبض على لونك'. Scene: the game's own pieces arranged to show one move (دواير ملونة بتعدّي في النص.. دوس على دايرة لونك بس! دايرة لون غيرك النقطة بتروح له، والقنبلة السودا بتخسر نقطة). This is a SECOND, different cover: it must not repeat the outer cover and must not be a screenshot. No children, no group of friends, no hands, no phone, no app interface, no text, no letters, no logos. The game's own pieces are the single hero, flat vector with soft shading, one clear angle, centered, calm empty space in the bottom third for a caption panel, palette built on coral red with cream and ink. Portrait 4:5."
+ },
+ "لوّن أرضك": {
+  "slug": "لو_ن_أرضك",
+  "color": "mint",
+  "prompt": "Inner cover illustration for the how-to-play page of the Arabic party game 'لوّن أرضك'. Scene: the game's own pieces arranged to show one move (اسحب صباعك ولوّن الأرض بلونك، وكل لون خصمك بتسرقه! بعد ٤٥ ثانية اللي ملوّن أكبر مساحة يكسب). This is a SECOND, different cover: it must not repeat the outer cover and must not be a screenshot. No children, no group of friends, no hands, no phone, no app interface, no text, no letters, no logos. The game's own pieces are the single hero, flat vector with soft shading, one clear angle, centered, calm empty space in the bottom third for a caption panel, palette built on mint green with cream and ink. Portrait 4:5."
+ },
+ "اجمع الفلوس": {
+  "slug": "اجمع_الفلوس",
+  "color": "amber",
+  "prompt": "Inner cover illustration for the how-to-play page of the Arabic party game 'اجمع الفلوس'. Scene: the game's own pieces arranged to show one move (فلوس بتعوم في النص.. اسحب العملة (١) أو الورقة (٣) لخزنتك قبل ما تختفي! أول واحد يوصل ١٥ جنيه يكسب). This is a SECOND, different cover: it must not repeat the outer cover and must not be a screenshot. No children, no group of friends, no hands, no phone, no app interface, no text, no letters, no logos. The game's own pieces are the single hero, flat vector with soft shading, one clear angle, centered, calm empty space in the bottom third for a caption panel, palette built on amber yellow with cream and ink. Portrait 4:5."
+ },
+ "صح ولا غلط؟": {
+  "slug": "صح_ولا_غلط",
+  "color": "violet",
+  "prompt": "Inner cover illustration for the how-to-play page of the Arabic party game 'صح ولا غلط؟'. Scene: the game's own pieces arranged to show one move (مسألة حساب بتطلع في النص.. لو صح دوس على ركنك بسرعة قبل غيرك! ولو غلط ودوست بتخسر نقطة. ١٠ أسئلة وأول واحد يوصل ٧ يكسب). This is a SECOND, different cover: it must not repeat the outer cover and must not be a screenshot. No children, no group of friends, no hands, no phone, no app interface, no text, no letters, no logos. The game's own pieces are the single hero, flat vector with soft shading, one clear angle, centered, calm empty space in the bottom third for a caption panel, palette built on pastel with cream and ink. Portrait 4:5."
+ },
+ "ارمِ السكين": {
+  "slug": "ارم_السكين",
+  "color": "cyan",
+  "prompt": "Inner cover illustration for the how-to-play page of the Arabic party game 'ارمِ السكين'. Scene: the game's own pieces arranged to show one move (عجلة بتلف ومؤشر بيدور.. دوس في اللحظة اللي يبقى فيها في الأخضر! المنطقة بتصغّر والسكاكين القديمة والحمرا بيخسّروك). This is a SECOND, different cover: it must not repeat the outer cover and must not be a screenshot. No children, no group of friends, no hands, no phone, no app interface, no text, no letters, no logos. The game's own pieces are the single hero, flat vector with soft shading, one clear angle, centered, calm empty space in the bottom third for a caption panel, palette built on pastel with cream and ink. Portrait 4:5."
+ },
+ "مرّر القنبلة": {
+  "slug": "مر_ر_القنبلة",
+  "color": "coral",
+  "prompt": "Inner cover illustration for the how-to-play page of the Arabic party game 'مرّر القنبلة'. Scene: the game's own pieces arranged to show one move (القنبلة بتلف في النص وفتيلها بيخلص! مرّرها للي بعدك في اللحظة الصح، ولو وقعت منك كل اللي غيرك بياخد نقطة. أول واحد يوصل ٣ نقط يكسب). This is a SECOND, different cover: it must not repeat the outer cover and must not be a screenshot. No children, no group of friends, no hands, no phone, no app interface, no text, no letters, no logos. The game's own pieces are the single hero, flat vector with soft shading, one clear angle, centered, calm empty space in the bottom third for a caption panel, palette built on coral red with cream and ink. Portrait 4:5."
+ },
+ "لصوص العضم": {
+  "slug": "لصوص_العضم",
+  "color": "amber",
+  "prompt": "Inner cover illustration for the how-to-play page of the Arabic party game 'لصوص العضم'. Scene: the game's own pieces arranged to show one move (عضمة في نص الحلبة وكل كلب عايزها! اسحب كلبك يخطفها واهرب، ولمسة واحدة بتسرقها منك. اللي يمسكها ٢٠ ثانية يكسب). This is a SECOND, different cover: it must not repeat the outer cover and must not be a screenshot. No children, no group of friends, no hands, no phone, no app interface, no text, no letters, no logos. The game's own pieces are the single hero, flat vector with soft shading, one clear angle, centered, calm empty space in the bottom third for a caption panel, palette built on amber yellow with cream and ink. Portrait 4:5."
+ },
+ "شوط وما توقعهاش": {
+  "slug": "شوط_وما_توقعهاش",
+  "color": "mint",
+  "prompt": "Inner cover illustration for the how-to-play page of the Arabic party game 'شوط وما توقعهاش'. Scene: the game's own pieces arranged to show one move (كورة بتقع بالجاذبية في ركنك.. دوس تشوطها لفوق قبل ما تلمس الأرض! كل وقوع بيخسّرك قلب، وآخر واحد واقف يكسب). This is a SECOND, different cover: it must not repeat the outer cover and must not be a screenshot. No children, no group of friends, no hands, no phone, no app interface, no text, no letters, no logos. The game's own pieces are the single hero, flat vector with soft shading, one clear angle, centered, calm empty space in the bottom third for a caption panel, palette built on mint green with cream and ink. Portrait 4:5."
+ },
+ "العدّاء المقلوب": {
+  "slug": "العد_اء_المقلوب",
+  "color": "orange",
+  "prompt": "Inner cover illustration for the how-to-play page of the Arabic party game 'العدّاء المقلوب'. Scene: the game's own pieces arranged to show one move (دوس على حارتك عشان تقلب الجاذبية بين السقف والأرض وتعدّي من الطوب! آخر واحد واقف بيكسب الجولة، وأول واحد يكسب جولتين ياخد الماتش). This is a SECOND, different cover: it must not repeat the outer cover and must not be a screenshot. No children, no group of friends, no hands, no phone, no app interface, no text, no letters, no logos. The game's own pieces are the single hero, flat vector with soft shading, one clear angle, centered, calm empty space in the bottom third for a caption panel, palette built on warm orange with cream and ink. Portrait 4:5."
+ },
+ "تنس القنابل": {
+  "slug": "تنس_القنابل",
+  "color": "coral",
+  "prompt": "Inner cover illustration for the how-to-play page of the Arabic party game 'تنس القنابل'. Scene: the game's own pieces arranged to show one move (قنبلة بتتنطط في الملعب وبتسرّع مع كل ضربة! شوطها بعيد عن ربعك قبل ما فتيلها يخلص، ولو انفجرت عندك بتخسر قلب. آخر واحد عنده قلوب يكسب). This is a SECOND, different cover: it must not repeat the outer cover and must not be a screenshot. No children, no group of friends, no hands, no phone, no app interface, no text, no letters, no logos. The game's own pieces are the single hero, flat vector with soft shading, one clear angle, centered, calm empty space in the bottom third for a caption panel, palette built on coral red with cream and ink. Portrait 4:5."
+ },
+ "حلبة الإقصاء": {
+  "slug": "حلبة_الإقصاء",
+  "color": "violet",
+  "prompt": "Inner cover illustration for the how-to-play page of the Arabic party game 'حلبة الإقصاء'. Scene: the game's own pieces arranged to show one move (حلبة دائرية وكل لاعب كورة! اسحب كورتك ورا وسيبها تتفلّك في اللي قدامك عشان تطرده برّه. آخر كورة واقفة بتكسب الجولة، وأول واحد يكسب جولتين ياخد الماتش). This is a SECOND, different cover: it must not repeat the outer cover and must not be a screenshot. No children, no group of friends, no hands, no phone, no app interface, no text, no letters, no logos. The game's own pieces are the single hero, flat vector with soft shading, one clear angle, centered, calm empty space in the bottom third for a caption panel, palette built on pastel with cream and ink. Portrait 4:5."
+ },
+ "الأرض بتختفي": {
+  "slug": "الأرض_بتختفي",
+  "color": "sky",
+  "prompt": "Inner cover illustration for the how-to-play page of the Arabic party game 'الأرض بتختفي'. Scene: the game's own pieces arranged to show one move (شبكة طوب وكل طوبة بتدوس عليها بتتكسر وتقع بعد ثانية! اسحب عشان تتحرك خطوة، وآخر واحد واقف يكسب). This is a SECOND, different cover: it must not repeat the outer cover and must not be a screenshot. No children, no group of friends, no hands, no phone, no app interface, no text, no letters, no logos. The game's own pieces are the single hero, flat vector with soft shading, one clear angle, centered, calm empty space in the bottom third for a caption panel, palette built on sky blue with cream and ink. Portrait 4:5."
+ },
+ "حرب كرات التلج": {
+  "slug": "حرب_كرات_التلج",
+  "color": "cyan",
+  "prompt": "Inner cover illustration for the how-to-play page of the Arabic party game 'حرب كرات التلج'. Scene: the game's own pieces arranged to show one move (كل لاعب في الحلبة بيرمي تلج على اللي قدامه! اسحب عشان تتحرك ودوس زرّك عشان ترمي على أقرب خصم. أكتر إصابات في ٦٠ ثانية يكسب). This is a SECOND, different cover: it must not repeat the outer cover and must not be a screenshot. No children, no group of friends, no hands, no phone, no app interface, no text, no letters, no logos. The game's own pieces are the single hero, flat vector with soft shading, one clear angle, centered, calm empty space in the bottom third for a caption panel, palette built on pastel with cream and ink. Portrait 4:5."
+ },
+ "المسارين": {
+  "slug": "المسارين",
+  "color": "lime",
+  "prompt": "Inner cover illustration for the how-to-play page of the Arabic party game 'المسارين'. Scene: the game's own pieces arranged to show one move (حارتك مقسومة مسارين: عملات وعوائق بتعدّي! دوس فوق أو تحت عشان تبدّل المسار، لمّ العملات واهرب من العوائق. أكتر عملات في ٤٥ ثانية يكسب). This is a SECOND, different cover: it must not repeat the outer cover and must not be a screenshot. No children, no group of friends, no hands, no phone, no app interface, no text, no letters, no logos. The game's own pieces are the single hero, flat vector with soft shading, one clear angle, centered, calm empty space in the bottom third for a caption panel, palette built on lime green with cream and ink. Portrait 4:5."
+ },
+ "اهرب من الحمم": {
+  "slug": "اهرب_من_الحمم",
+  "color": "coral",
+  "prompt": "Inner cover illustration for the how-to-play page of the Arabic party game 'اهرب من الحمم'. Scene: the game's own pieces arranged to show one move (حارة عمودية والطوب نازل والحمم طالعة! دوس عشان تنط للطوبة اللي فوقك قبل ما الحمم تلحقك. آخر واحد عايش يكسب). This is a SECOND, different cover: it must not repeat the outer cover and must not be a screenshot. No children, no group of friends, no hands, no phone, no app interface, no text, no letters, no logos. The game's own pieces are the single hero, flat vector with soft shading, one clear angle, centered, calm empty space in the bottom third for a caption panel, palette built on coral red with cream and ink. Portrait 4:5."
+ },
+ "حرب الدبابات": {
+  "slug": "حرب_الدبابات",
+  "color": "coral",
+  "prompt": "Inner cover illustration for the how-to-play page of the Arabic party game 'حرب الدبابات'. Scene: the game's own pieces arranged to show one move (دبابتك بتلف لوحدها! دوس زرّك عشان تمشي وتضرب في الوقت الصح، وأول واحد يجيب ٥ إصابات يكسب). This is a SECOND, different cover: it must not repeat the outer cover and must not be a screenshot. No children, no group of friends, no hands, no phone, no app interface, no text, no letters, no logos. The game's own pieces are the single hero, flat vector with soft shading, one clear angle, centered, calm empty space in the bottom third for a caption panel, palette built on coral red with cream and ink. Portrait 4:5."
+ },
+ "الارتداد": {
+  "slug": "الارتداد",
+  "color": "sky",
+  "prompt": "Inner cover illustration for the how-to-play page of the Arabic party game 'الارتداد'. Scene: the game's own pieces arranged to show one move (كورة بتتنطط في الملعب! اسحب مضربك على ضلعك عشان تردّها، ولو عدّت منك الناحية اللي قصادك بتسجّل. أول واحد يكسب ٥ جولات ياخد الماتش). This is a SECOND, different cover: it must not repeat the outer cover and must not be a screenshot. No children, no group of friends, no hands, no phone, no app interface, no text, no letters, no logos. The game's own pieces are the single hero, flat vector with soft shading, one clear angle, centered, calm empty space in the bottom third for a caption panel, palette built on sky blue with cream and ink. Portrait 4:5."
+ },
+ "تصويب السلة": {
+  "slug": "تصويب_السلة",
+  "color": "orange",
+  "prompt": "Inner cover illustration for the how-to-play page of the Arabic party game 'تصويب السلة'. Scene: the game's own pieces arranged to show one move (اسحب الكورة لفوق ناحية السلة وسيبها تطير بقوس! كل لاعب ليه دور، وأكتر سلّات قبل ما الوقت يخلص يكسب). This is a SECOND, different cover: it must not repeat the outer cover and must not be a screenshot. No children, no group of friends, no hands, no phone, no app interface, no text, no letters, no logos. The game's own pieces are the single hero, flat vector with soft shading, one clear angle, centered, calm empty space in the bottom third for a caption panel, palette built on warm orange with cream and ink. Portrait 4:5."
+ },
+ "الكلمة المخفية": {
+  "slug": "الكلمة_المخفية",
+  "color": "amber",
+  "prompt": "Inner cover illustration for the how-to-play page of the Arabic party game 'الكلمة المخفية'. Scene: the game's own pieces arranged to show one move (واحد يختار كلمة سرية والتاني يخمّن حرف حرف. ٦ غلطات والكلمة بتتقفل!). This is a SECOND, different cover: it must not repeat the outer cover and must not be a screenshot. No children, no group of friends, no hands, no phone, no app interface, no text, no letters, no logos. The game's own pieces are the single hero, flat vector with soft shading, one clear angle, centered, calm empty space in the bottom third for a caption panel, palette built on amber yellow with cream and ink. Portrait 4:5."
+ },
+ "أونو": {
+  "slug": "أونو",
+  "color": "pink",
+  "prompt": "Inner cover illustration for the how-to-play page of the Arabic party game 'أونو'. Scene: a fan of coloured number cards with a wild card on top. This is a SECOND, different cover: it must not repeat the outer cover and must not be a screenshot. No children, no group of friends, no hands, no phone, no app interface, no text, no letters, no logos. The game's own pieces are the single hero, flat vector with soft shading, one clear angle, centered, calm empty space in the bottom third for a caption panel, palette built on rose pink with cream and ink. Portrait 4:5."
+ },
+ "تليفون الرسم": {
+  "slug": "تليفون_الرسم",
+  "color": "sky",
+  "prompt": "Inner cover illustration for the how-to-play page of the Arabic party game 'تليفون الرسم'. Scene: the game's own pieces arranged to show one move (سلسلة على موبايل واحد: رسم، تخمين، رسم، وفي الآخر فك السلسلة.). This is a SECOND, different cover: it must not repeat the outer cover and must not be a screenshot. No children, no group of friends, no hands, no phone, no app interface, no text, no letters, no logos. The game's own pieces are the single hero, flat vector with soft shading, one clear angle, centered, calm empty space in the bottom third for a caption panel, palette built on sky blue with cream and ink. Portrait 4:5."
+ },
+ "دومينو": {
+  "slug": "دومينو",
+  "color": "mint",
+  "prompt": "Inner cover illustration for the how-to-play page of the Arabic party game 'دومينو'. Scene: domino tiles chaining end to end in an S curve. This is a SECOND, different cover: it must not repeat the outer cover and must not be a screenshot. No children, no group of friends, no hands, no phone, no app interface, no text, no letters, no logos. The game's own pieces are the single hero, flat vector with soft shading, one clear angle, centered, calm empty space in the bottom third for a caption panel, palette built on mint green with cream and ink. Portrait 4:5."
+ },
+ "الطاولة": {
+  "slug": "الطاولة",
+  "color": "amber",
+  "prompt": "Inner cover illustration for the how-to-play page of the Arabic party game 'الطاولة'. Scene: the game's own pieces arranged to show one move (طاولة: ١٥ قطعة، زهر، ضرب القطع للبار، والخروج من البيت.). This is a SECOND, different cover: it must not repeat the outer cover and must not be a screenshot. No children, no group of friends, no hands, no phone, no app interface, no text, no letters, no logos. The game's own pieces are the single hero, flat vector with soft shading, one clear angle, centered, calm empty space in the bottom third for a caption panel, palette built on amber yellow with cream and ink. Portrait 4:5."
+ },
+ "الضامة": {
+  "slug": "الضامة",
+  "color": "violet",
+  "prompt": "Inner cover illustration for the how-to-play page of the Arabic party game 'الضامة'. Scene: checker pieces mid-jump over an opponent piece. This is a SECOND, different cover: it must not repeat the outer cover and must not be a screenshot. No children, no group of friends, no hands, no phone, no app interface, no text, no letters, no logos. The game's own pieces are the single hero, flat vector with soft shading, one clear angle, centered, calm empty space in the bottom third for a caption panel, palette built on pastel with cream and ink. Portrait 4:5."
+ },
+ "أربعة في صف": {
+  "slug": "أربعة_في_صف",
+  "color": "coral",
+  "prompt": "Inner cover illustration for the how-to-play page of the Arabic party game 'أربعة في صف'. Scene: a vertical board with discs dropping into a column. This is a SECOND, different cover: it must not repeat the outer cover and must not be a screenshot. No children, no group of friends, no hands, no phone, no app interface, no text, no letters, no logos. The game's own pieces are the single hero, flat vector with soft shading, one clear angle, centered, calm empty space in the bottom third for a caption panel, palette built on coral red with cream and ink. Portrait 4:5."
+ },
+ "كورة اللمسة": {
+  "slug": "كورة_اللمسة",
+  "color": "orange",
+  "prompt": "Inner cover illustration for the how-to-play page of the Arabic party game 'كورة اللمسة'. Scene: a glowing ball with coloured trails, each trail owned by a different player corner. This is a SECOND, different cover: it must not repeat the outer cover and must not be a screenshot. No children, no group of friends, no hands, no phone, no app interface, no text, no letters, no logos. The game's own pieces are the single hero, flat vector with soft shading, one clear angle, centered, calm empty space in the bottom third for a caption panel, palette built on warm orange with cream and ink. Portrait 4:5."
+ }
+}
