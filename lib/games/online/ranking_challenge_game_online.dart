@@ -457,7 +457,7 @@ class _RankingChallengeGameOnlineState
                 ),
                 label: Text(
                   _round >= _totalRounds
-                      ? 'النتيجة النهائية 🏆'
+                      ? 'النتيجة النهائية'
                       : 'التحدي الجاي ▶️',
                   style: flatCairo(fontWeight: FontWeight.bold),
                 ),

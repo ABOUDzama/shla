@@ -360,7 +360,7 @@ class _AiRealGameState extends State<AiRealGame> {
             _bigButton(
               _round < _items.length - 1
                   ? 'الصورة اللي بعدها ⏭️'
-                  : 'النتيجة النهائية! 🏆',
+                  : 'النتيجة النهائية!',
               () {
                 AudioService.playClick();
                 _next();

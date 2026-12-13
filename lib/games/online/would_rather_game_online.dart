@@ -725,7 +725,7 @@ class WouldRatherGameOnlineState extends State<WouldRatherGameOnline> {
         if (_host)
           _btn(
             (s['round'] as int) + 1 >= (s['rounds'] as int)
-                ? 'النتيجة النهائية 🏁'
+                ? 'النتيجة النهائية'
                 : 'السؤال اللي بعده ⏭',
             _nextRound,
             key: const ValueKey('wr_next'),

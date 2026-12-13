@@ -1184,8 +1184,8 @@ class WavelengthGameOnlineState extends State<WavelengthGameOnline> {
           if (_host)
             _btn(
               someoneWon && !tied
-                  ? 'النتيجة النهائية 🏆'
-                  : (catchUp ? 'دور اللحاق 🔁' : 'الدور الجاي ⏭️'),
+                  ? 'النتيجة النهائية'
+                  : (catchUp ? 'دور اللحاق 🔁' : 'الدور الجاي'),
               _nextRound,
               key: const ValueKey('wv_next'),
               color: FlatColors.tilePastels[4],

@@ -700,7 +700,7 @@ class _ThreeRoundsGameState extends State<ThreeRoundsGame> {
               const SizedBox(height: 24),
               _bigButton(
                 _round >= 3
-                    ? 'النتيجة النهائية! 🏆'
+                    ? 'النتيجة النهائية!'
                     : 'الجولة ${_round + 1} ⏭️',
                 () {
                   AudioService.playClick();

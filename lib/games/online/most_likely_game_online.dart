@@ -418,7 +418,7 @@ class _MostLikelyGameOnlineState extends State<MostLikelyGameOnline> {
             if (widget.isHost)
               FunkyButton(
                 label: _round >= _totalRounds
-                    ? 'النتيجة النهائية 🏆'
+                    ? 'النتيجة النهائية'
                     : 'السؤال اللي بعده ⏭️',
                 accent: FunkyColors.lime,
                 onPressed: _hostNext,

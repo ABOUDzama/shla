@@ -1136,8 +1136,8 @@ class JustOneGameOnlineState extends State<JustOneGameOnline> {
             if (_host)
               _btn(
                 (s['deckLeft'] as int) <= 0
-                    ? 'النتيجة النهائية 🏁'
-                    : 'الدور الجاي ⏭️',
+                    ? 'النتيجة النهائية'
+                    : 'الدور الجاي',
                 _nextTurn,
                 key: const ValueKey('jo_next'),
               )

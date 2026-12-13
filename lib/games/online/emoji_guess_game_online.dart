@@ -421,7 +421,7 @@ class _EmojiGuessGameOnlineState extends State<EmojiGuessGameOnline> {
             if (widget.isHost)
               FunkyButton(
                 label: _round >= _totalRounds
-                    ? 'النتيجة النهائية 🏆'
+                    ? 'النتيجة النهائية'
                     : 'الكارت اللي بعده ⏭️',
                 accent: FunkyColors.amber,
                 onPressed: _hostNext,

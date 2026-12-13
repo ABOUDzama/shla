@@ -772,7 +772,7 @@ class _HeadsUpGameState extends State<HeadsUpGame> {
                   elevation: 0,
                 ),
                 child: Text(
-                  isLast ? 'النتيجة النهائية 🏆' : 'الدور الجاي ⏭️',
+                  isLast ? 'النتيجة النهائية' : 'الدور الجاي',
                   style: flatCairo(fontSize: 20, fontWeight: FontWeight.w900),
                 ),
               ),

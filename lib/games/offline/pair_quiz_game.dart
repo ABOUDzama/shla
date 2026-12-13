@@ -392,7 +392,7 @@ class _PairQuizGameState extends State<PairQuizGame> {
             _bigButton(
               _subjectRound < _players.length - 1
                   ? 'المحور اللي بعده ⏭️'
-                  : 'النتيجة النهائية! 🏆',
+                  : 'النتيجة النهائية!',
               () {
                 AudioService.playClick();
                 if (_subjectRound < _players.length - 1) {

@@ -694,8 +694,8 @@ class _BusCompleteGameState extends State<BusCompleteGame> {
               ),
               label: Text(
                 _round >= _totalRounds
-                    ? 'النتيجة النهائية 🏆'
-                    : 'الجولة الجاية ▶️',
+                    ? 'النتيجة النهائية'
+                    : 'الجولة الجاية',
                 style: flatCairo(fontWeight: FontWeight.bold, fontSize: 16),
               ),
             ),

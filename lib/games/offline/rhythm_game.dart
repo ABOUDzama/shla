@@ -554,8 +554,8 @@ class _RhythmGameState extends State<RhythmGame> {
           const SizedBox(height: 20),
           _bigChoice(
             _level >= widget.maxLevels
-                ? 'النتيجة النهائية 🏁'
-                : 'المستوى اللي بعده ⬆',
+                ? 'النتيجة النهائية'
+                : 'المستوى اللي بعده',
             _nextLevel,
           ),
         ],

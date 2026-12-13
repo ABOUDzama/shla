@@ -1032,7 +1032,7 @@ class _JustOneGameState extends State<JustOneGame> {
                   elevation: 0,
                 ),
                 child: Text(
-                  _deck.isEmpty ? 'النتيجة النهائية 🏁' : 'الدور الجاي ⏭️',
+                  _deck.isEmpty ? 'النتيجة النهائية' : 'الدور الجاي',
                   style: flatCairo(fontSize: 20, fontWeight: FontWeight.w900),
                 ),
               ),

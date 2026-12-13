@@ -987,7 +987,7 @@ class PsychGameOnlineState extends State<PsychGameOnline> {
               _btn(
                 (s['round'] as int) + 1 == (s['rounds'] as int)
                     ? 'الجولة الأخيرة ×3 🔥'
-                    : 'الجولة الجاية ⏭️',
+                    : 'الجولة الجاية',
                 _nextRound,
                 key: const ValueKey('ps_next_round'),
               )

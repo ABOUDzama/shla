@@ -945,7 +945,7 @@ class HeadsUpGameOnlineState extends State<HeadsUpGameOnline> {
         const SizedBox(height: 12),
         if (_host)
           _btn(
-            isLast ? 'النتيجة النهائية 🏆' : 'الدور الجاي ⏭️',
+            isLast ? 'النتيجة النهائية' : 'الدور الجاي',
             _nextTurn,
             key: const ValueKey('hu_next'),
           )

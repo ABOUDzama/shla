@@ -745,7 +745,7 @@ class _WinkMurderGameState extends State<WinkMurderGame> {
                   elevation: 0,
                 ),
                 child: Text(
-                  isLast ? 'خلاص! 🏁' : 'الجولة الجاية ⏭️',
+                  isLast ? 'خلاص! 🏁' : 'الجولة الجاية',
                   style: flatCairo(fontSize: 20, fontWeight: FontWeight.w900),
                 ),
               ),

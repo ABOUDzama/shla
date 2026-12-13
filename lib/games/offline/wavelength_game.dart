@@ -769,8 +769,8 @@ class _WavelengthGameState extends State<WavelengthGame> {
                 ),
                 child: Text(
                   _someoneWon && _scoreA != _scoreB
-                      ? 'النتيجة النهائية 🏆'
-                      : (_catchUp ? 'دور اللحاق 🔁' : 'الدور الجاي ⏭️'),
+                      ? 'النتيجة النهائية'
+                      : (_catchUp ? 'دور اللحاق 🔁' : 'الدور الجاي'),
                   style: flatCairo(fontSize: 20, fontWeight: FontWeight.w900),
                 ),
               ),

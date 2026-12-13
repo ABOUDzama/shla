@@ -743,8 +743,8 @@ class _GhostWordGameState extends State<GhostWordGame> {
                 ),
                 child: Text(
                   _alive.length <= 1
-                      ? 'النتيجة النهائية 🏆'
-                      : 'الجولة الجاية ⏭️',
+                      ? 'النتيجة النهائية'
+                      : 'الجولة الجاية',
                   style: flatCairo(fontSize: 20, fontWeight: FontWeight.w900),
                 ),
               ),

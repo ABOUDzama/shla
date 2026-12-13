@@ -478,8 +478,8 @@ class _BusCompleteGameOnlineState extends State<BusCompleteGameOnline> {
                 ),
                 label: Text(
                   _round >= _totalRounds
-                      ? 'النتيجة النهائية 🏆'
-                      : 'الجولة الجاية ▶️',
+                      ? 'النتيجة النهائية'
+                      : 'الجولة الجاية',
                   style: flatCairo(fontWeight: FontWeight.bold),
                 ),
               ),

@@ -722,7 +722,7 @@ class _PsychGameState extends State<PsychGame> {
                 child: Text(
                   _round + 1 == _rounds
                       ? 'الجولة الأخيرة ×3 🔥'
-                      : 'الجولة الجاية ⏭️',
+                      : 'الجولة الجاية',
                   style: flatCairo(fontSize: 20, fontWeight: FontWeight.w900),
                 ),
               ),
