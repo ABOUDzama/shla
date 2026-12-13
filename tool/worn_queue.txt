@@ -1,4 +1,3 @@
-chameleon sunglasses
 chameleon glasses
 chameleon headphones
 chameleon hoodie
@@ -7,7 +6,6 @@ chameleon bowtie
 chameleon overalls
 chameleon galabeya
 chameleon wizardrobe
-crocodile sunglasses
 crocodile glasses
 crocodile headphones
 crocodile hoodie
@@ -25,7 +23,6 @@ donkey bowtie
 donkey overalls
 donkey galabeya
 donkey wizardrobe
-duck sunglasses
 duck glasses
 duck headphones
 duck hoodie
@@ -34,7 +31,6 @@ duck bowtie
 duck overalls
 duck galabeya
 duck wizardrobe
-ember sunglasses
 ember glasses
 ember headphones
 ember hoodie
@@ -43,7 +39,6 @@ ember bowtie
 ember overalls
 ember galabeya
 ember wizardrobe
-fennec sunglasses
 fennec glasses
 fennec headphones
 fennec hoodie
@@ -52,7 +47,6 @@ fennec bowtie
 fennec overalls
 fennec galabeya
 fennec wizardrobe
-flamingo sunglasses
 flamingo glasses
 flamingo headphones
 flamingo hoodie
@@ -61,7 +55,6 @@ flamingo bowtie
 flamingo overalls
 flamingo galabeya
 flamingo wizardrobe
-goat sunglasses
 goat glasses
 goat headphones
 goat hoodie
@@ -151,7 +144,6 @@ pelican bowtie
 pelican overalls
 pelican galabeya
 pelican wizardrobe
-penguin sunglasses
 penguin glasses
 penguin headphones
 penguin hoodie
@@ -214,9 +206,6 @@ violet bowtie
 violet overalls
 violet galabeya
 violet wizardrobe
-winter apron
-winter cap
-winter scarf
 winter sunglasses
 winter glasses
 winter headphones

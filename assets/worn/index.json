@@ -2,12 +2,14 @@
  "chameleon": [
   "apron",
   "cap",
-  "scarf"
+  "scarf",
+  "sunglasses"
  ],
  "crocodile": [
   "apron",
   "cap",
-  "scarf"
+  "scarf",
+  "sunglasses"
  ],
  "donkey": [
   "apron",
@@ -17,27 +19,32 @@
  "duck": [
   "apron",
   "cap",
-  "scarf"
+  "scarf",
+  "sunglasses"
  ],
  "ember": [
   "apron",
   "cap",
-  "scarf"
+  "scarf",
+  "sunglasses"
  ],
  "fennec": [
   "apron",
   "cap",
-  "scarf"
+  "scarf",
+  "sunglasses"
  ],
  "flamingo": [
   "apron",
   "cap",
-  "scarf"
+  "scarf",
+  "sunglasses"
  ],
  "goat": [
   "apron",
   "cap",
-  "scarf"
+  "scarf",
+  "sunglasses"
  ],
  "hedgehog": [
   "apron",
@@ -87,7 +94,8 @@
  "penguin": [
   "apron",
   "cap",
-  "scarf"
+  "scarf",
+  "sunglasses"
  ],
  "pharaoh": [
   "apron",
@@ -114,6 +122,11 @@
   "scarf"
  ],
  "violet": [
+  "apron",
+  "cap",
+  "scarf"
+ ],
+ "winter": [
   "apron",
   "cap",
   "scarf"
