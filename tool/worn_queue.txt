@@ -169,9 +169,6 @@ pharaoh bowtie
 pharaoh overalls
 pharaoh galabeya
 pharaoh wizardrobe
-ramadan apron
-ramadan cap
-ramadan scarf
 ramadan sunglasses
 ramadan glasses
 ramadan headphones
@@ -181,9 +178,6 @@ ramadan bowtie
 ramadan overalls
 ramadan galabeya
 ramadan wizardrobe
-rooster apron
-rooster cap
-rooster scarf
 rooster sunglasses
 rooster glasses
 rooster headphones
@@ -193,9 +187,6 @@ rooster bowtie
 rooster overalls
 rooster galabeya
 rooster wizardrobe
-rose apron
-rose cap
-rose scarf
 rose sunglasses
 rose glasses
 rose headphones
@@ -205,9 +196,6 @@ rose bowtie
 rose overalls
 rose galabeya
 rose wizardrobe
-toucan apron
-toucan cap
-toucan scarf
 toucan sunglasses
 toucan glasses
 toucan headphones
@@ -217,9 +205,6 @@ toucan bowtie
 toucan overalls
 toucan galabeya
 toucan wizardrobe
-violet apron
-violet cap
-violet scarf
 violet sunglasses
 violet glasses
 violet headphones
