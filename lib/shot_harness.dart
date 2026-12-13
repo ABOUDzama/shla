@@ -204,6 +204,15 @@ Future<void> main() async {
         // The real home page with the drifting mascot layer over it, which is
         // what the phone shows: the plain 'home' case has no mascot at all, so
         // a scroll recording of it could never show the flying bird.
+        // One character's motion frames, big: for a bird that is the wing beat,
+        // for anything else it is the ground action (dig / graze) that replaced
+        // it. Recording this is how a motion claim gets evidence in motion.
+        'fly-cycle' => Scaffold(
+          backgroundColor: const Color(0xFFFAF6EE),
+          body: Center(
+            child: FarfoushRig(size: 300, flying: true),
+          ),
+        ),
         'home-mascot' => Builder(
           builder: (context) => DriftingMascotLayer(
             bottomReserve: 66 + 18 + MediaQuery.of(context).viewPadding.bottom,
