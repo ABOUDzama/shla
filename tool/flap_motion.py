@@ -21,7 +21,7 @@ low, body pitched forward and bobbing, which reads as digging or grazing.
 from __future__ import annotations
 import argparse, glob, json, os
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SKINS = os.path.join(ROOT, "assets", "mascot_skins")
@@ -111,6 +111,47 @@ def swing(a, amount, band, waist, amount_right=None):
     return out
 
 
+SOIL = (120, 84, 52)
+SOIL_DARK = (86, 58, 34)
+
+
+def dig_ground(a, depth, seed):
+    """A hole under the feet and dirt thrown out of it.
+
+    depth runs 0 (nothing yet) to 1 (deepest dig) with the beat. The hole is a
+    flattened ellipse sunk under the feet; the dirt is a fan of grains whose
+    spread and height follow the same depth, so the spray peaks as the paws come
+    down and the grains fall back as the body rises.
+    """
+    if depth <= 0.02:
+        return a
+    al = a[..., 3] > 60
+    ys, xs = np.where(al)
+    if len(ys) == 0:
+        return a
+    y1 = int(ys.max())
+    cx = int((xs.min() + xs.max()) / 2)
+    half = int((xs.max() - xs.min()) * 0.34)
+    im = Image.fromarray(a).convert("RGBA")
+    dr = ImageDraw.Draw(im)
+    hole_w = max(10, int(half * (0.8 + 0.9 * depth)))
+    hole_h = max(6, int(14 + 16 * depth))
+    top = y1 - int(hole_h * 0.55)
+    dr.ellipse([cx - hole_w, top, cx + hole_w, top + hole_h], fill=SOIL_DARK + (255,))
+    dr.ellipse([cx - int(hole_w * 0.7), top + 2, cx + int(hole_w * 0.7), top + int(hole_h * 0.7)],
+               fill=SOIL + (255,))
+    rnd = np.random.default_rng(seed)
+    n = int(7 + 16 * depth)
+    for i in range(n):
+        side = -1 if i % 2 else 1
+        t = float(rnd.uniform(0.15, 1.0))
+        px = cx + side * int(hole_w * (0.3 + 1.5 * t) * rnd.uniform(0.6, 1.15))
+        py = top - int((10 + 46 * depth) * t * rnd.uniform(0.55, 1.05))
+        r = int(2 + 4 * rnd.uniform(0.4, 1.0))
+        dr.ellipse([px - r, py - r, px + r, py + r], fill=SOIL + (255,))
+    return np.array(im)
+
+
 def bob(a, dy, pitch, waist):
     """Whole-body lift and a small pitch, feet included: a bird in the air."""
     out = a
@@ -134,6 +175,18 @@ def build(skin):
     if not os.path.exists(base_p):
         return None
     a = np.array(Image.open(base_p).convert("RGBA"))
+    if skin not in BIRDS:
+        # Leave ground room: a dig drops the body far lower than a wing beat, and
+        # at full size its feet would fall off the bottom of the frame. Shrinking
+        # to 88% around the bottom centre keeps the whole character inside while
+        # the hole gets a strip of floor to sit in.
+        im = Image.fromarray(a).convert("RGBA")
+        w = int(im.width * 0.88)
+        h = int(im.height * 0.88)
+        small = im.resize((w, h), Image.LANCZOS)
+        canvas = Image.new("RGBA", im.size, (0, 0, 0, 0))
+        canvas.paste(small, ((im.width - w) // 2, im.height - h), small)
+        a = np.array(canvas)
     band = torso_band(a)
     waist = int(round(0.72 * a.shape[0]))
     lm_p = os.path.join(d, "landmarks.json")
@@ -141,7 +194,7 @@ def build(skin):
         lm = json.load(open(lm_p, encoding="utf-8"))
         base_lm = lm.get("base") or {}
         if "waist" in base_lm:
-            waist = int(round(base_lm["waist"][1]))
+            waist = int(round(base_lm["waist"][1] * (0.88 if skin not in BIRDS else 1.0)))
     bird = skin in BIRDS
     curve = BEAT if bird else GROUND_BEAT
     amp = 40.0 if bird else 30.0
@@ -153,8 +206,12 @@ def build(skin):
             frame = bob(frame, int(round(-9 * k)), 1.5 * k, waist)
         else:
             paw = GROUND_PAW[name]
-            frame = swing(a, amp * k, band[:2], waist, amount_right=amp * paw)
-            frame = bob(frame, int(round(-13 * k)), 7.0 * k, waist)
+            # a dig, not a sway: the paws travel further, the body drops much
+            # closer to the ground, and it leans into the hole
+            frame = swing(a, amp * 1.35 * k, band[:2], waist, amount_right=amp * 1.35 * paw)
+            frame = bob(frame, int(round(-26 * k)), 12.0 * k, waist)
+            depth = max(0.0, min(1.0, (-k + 0.55) / 1.5))
+            frame = dig_ground(frame, depth, hash((skin, name)) & 0xFFFF)
         Image.fromarray(frame).save(os.path.join(d, name + ".webp"), "WEBP",
                                     quality=90, method=4, alpha_quality=100)
         written += 1
