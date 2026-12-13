@@ -245,7 +245,10 @@ Future<void> main() async {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                       children: <Widget>[
-                        for (final outfit in <String>['apron', 'cap', 'scarf'])
+                        for (final outfit in (Uri.base.queryParameters['garments'] ??
+                                'apron,cap,scarf')
+                            .split(',')
+                            .where((e) => e.isNotEmpty))
                           Column(
                             mainAxisSize: MainAxisSize.min,
                             children: <Widget>[
