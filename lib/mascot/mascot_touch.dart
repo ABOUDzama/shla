@@ -41,6 +41,11 @@ class MascotTouchState extends State<MascotTouch>
   late final AnimationController _dizzy;
   /// ارتجاف المقاومة وهو ماسك (بيحاول يفلت من الإيد).
   late final AnimationController _flail;
+  /// رجوعه لمكانه بعد الإفلات. كونترولر ثابت: إنشاء واحد جوّه الإفلات وتدميره
+  /// في نفس اللحظة كان بيرمي assertion في الـlistener.
+  late final AnimationController _return;
+  Animation<double>? _returnAnim;
+  Offset _returnFrom = Offset.zero;
 
   bool _held = false;
   Offset _drag = Offset.zero;
@@ -67,6 +72,14 @@ class MascotTouchState extends State<MascotTouch>
       vsync: this,
       duration: const Duration(milliseconds: 900),
     );
+    _return = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 520),
+    )..addListener(() {
+        final a = _returnAnim;
+        if (a == null) return;
+        setState(() => _drag = Offset.lerp(_returnFrom, Offset.zero, a.value)!);
+      });
   }
 
   @override
@@ -74,6 +87,7 @@ class MascotTouchState extends State<MascotTouch>
     _punch.dispose();
     _dizzy.dispose();
     _flail.dispose();
+    _return.dispose();
     super.dispose();
   }
 
@@ -132,76 +146,84 @@ class MascotTouchState extends State<MascotTouch>
     });
     _flail.stop();
     widget.onHoldChanged?.call(false);
-    // يرتد لمكانه بدل ما يفضل مرمي في نص الشاشة.
-    final from = _drag;
-    final anim = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 520),
-    );
-    final curved = CurvedAnimation(parent: anim, curve: Curves.elasticOut);
-    curved.addListener(() {
-      if (!mounted) return;
-      setState(() => _drag = Offset.lerp(from, Offset.zero, curved.value)!);
-    });
-    anim.addStatusListener((st) {
-      if (st == AnimationStatus.completed) {
-        anim.dispose();
-        if (mounted) setState(() => _drag = Offset.zero);
-      }
-    });
-    anim.forward();
+    // يرجع لمكانه على المسرح بحركة مرنة بدل ما يفضل مرمي في نص الشاشة.
+    _returnFrom = _drag;
+    _returnAnim = CurvedAnimation(parent: _return, curve: Curves.elasticOut);
+    _return.forward(from: 0);
   }
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: _tap,
-      onPanStart: (d) => _grab(d.globalPosition),
-      onPanUpdate: (d) => _move(d.delta),
-      onPanEnd: (_) => _release(),
-      onPanCancel: _release,
-      onLongPressStart: (d) => _grab(d.globalPosition),
-      onLongPressMoveUpdate: (d) => _move(d.offsetFromOrigin - _drag),
-      onLongPressEnd: (_) => _release(),
-      onLongPressCancel: _release,
-      child: AnimatedBuilder(
-        animation: Listenable.merge([_punch, _dizzy, _flail]),
-        builder: (context, child) {
-          final punch = math.sin(_punch.value * math.pi);
-          final dt = _dizzy.value;
-          final wobble = math.sin(dt * math.pi * 6) * 0.30 * (1 - dt);
-          final fl = _held ? math.sin(_flail.value * math.pi * 2 * 6) : 0.0;
-          final fl2 = _held ? math.cos(_flail.value * math.pi * 2 * 5) : 0.0;
-          return Transform.translate(
-            offset: _drag + Offset(fl * 2.2, -6 * punch + fl2 * 1.6),
-            child: Transform.rotate(
-              angle: wobble + _tilt * math.pi / 180,
-              child: Transform.scale(
-                scaleX: (1 + punch * 0.16) * (_held ? 1.06 : 1),
-                scaleY: (1 - punch * 0.12) * (_held ? 0.94 : 1),
-                child: child,
+    return SizedBox(
+      width: widget.size,
+      height: widget.size,
+      child: Stack(
+        clipBehavior: Clip.none,
+        alignment: Alignment.center,
+        children: [
+          // الرسمة نفسها ما بتاخدش لمس، عشان أي حاجة تحتها (سكرول أو كارت)
+          // تفضل شغالة في نفس اللحظة.
+          IgnorePointer(
+            child: AnimatedBuilder(
+              animation: Listenable.merge([_punch, _dizzy, _flail]),
+              builder: (context, child) {
+                final punch = math.sin(_punch.value * math.pi);
+                final dt = _dizzy.value;
+                final wobble = math.sin(dt * math.pi * 6) * 0.30 * (1 - dt);
+                final fl = _held
+                    ? math.sin(_flail.value * math.pi * 2 * 6)
+                    : 0.0;
+                final fl2 = _held
+                    ? math.cos(_flail.value * math.pi * 2 * 5)
+                    : 0.0;
+                return Transform.translate(
+                  offset: _drag + Offset(fl * 2.2, -6 * punch + fl2 * 1.6),
+                  child: Transform.rotate(
+                    angle: wobble + _tilt * math.pi / 180,
+                    child: Transform.scale(
+                      scaleX: (1 + punch * 0.16) * (_held ? 1.06 : 1),
+                      scaleY: (1 - punch * 0.12) * (_held ? 0.94 : 1),
+                      child: child,
+                    ),
+                  ),
+                );
+              },
+              child: Stack(
+                clipBehavior: Clip.none,
+                alignment: Alignment.center,
+                children: [
+                  widget.child,
+                  if (_fx != null)
+                    Positioned.fill(
+                      child: IgnorePointer(
+                        child: MascotFxOverlay(
+                          key: ValueKey<int>(_fxGen),
+                          fx: _fx!,
+                          mascotHeight: widget.size,
+                        ),
+                      ),
+                    ),
+                ],
               ),
             ),
-          );
-        },
-        child: Stack(
-          clipBehavior: Clip.none,
-          alignment: Alignment.center,
-          children: [
-            widget.child,
-            if (_fx != null)
-              Positioned.fill(
-                child: IgnorePointer(
-                  child: MascotFxOverlay(
-                    key: ValueKey<int>(_fxGen),
-                    fx: _fx!,
-                    mascotHeight: widget.size,
-                  ),
-                ),
-              ),
-          ],
-        ),
+          ),
+          // منطقة اللمس على جسم الطير بس، وطفلها مش بياخد hit فالسحب بيعدي.
+          Positioned(
+            left: widget.size * 0.16,
+            top: widget.size * 0.10,
+            width: widget.size * 0.68,
+            height: widget.size * 0.76,
+            child: GestureDetector(
+              behavior: HitTestBehavior.translucent,
+              onTap: _tap,
+              onLongPressStart: (d) => _grab(d.globalPosition),
+              onLongPressMoveUpdate: (d) => _move(d.offsetFromOrigin - _drag),
+              onLongPressEnd: (_) => _release(),
+              onLongPressCancel: _release,
+              child: const SizedBox.expand(),
+            ),
+          ),
+        ],
       ),
     );
   }

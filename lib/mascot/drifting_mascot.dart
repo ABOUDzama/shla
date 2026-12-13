@@ -365,8 +365,11 @@ class _DriftingMascotLayerState extends State<DriftingMascotLayer>
   void _dragTo(Offset global) {
     if (!_held) return;
     setState(() {
-      _tilt = ((global.dx - (_holdPos?.dx ?? global.dx)) * 0.6).clamp(-18.0, 18.0);
+      final prev = _holdPos ?? global;
+      _tilt = ((global.dx - prev.dx) * 3.0 + _tilt * 0.6).clamp(-18.0, 18.0);
       _holdPos = global;
+      // مكانه الحقيقي بيتحرك مع الإصبع، عشان الإفلات مايعملش نقلة.
+      _pos = Offset(global.dx - widget.size / 2, global.dy - widget.size / 2);
     });
   }
 
@@ -421,69 +424,94 @@ class _DriftingMascotLayerState extends State<DriftingMascotLayer>
                   return Positioned(
                     left: left,
                     top: top,
-                    child: GestureDetector(
-                      behavior: HitTestBehavior.opaque,
-                      onTap: _tapMascot,
-                      // سحب سريع يمسك من غير ما يستنى زمن الـlong press.
-                      onPanStart: (d) => _grab(d.globalPosition),
-                      onPanUpdate: (d) => _dragTo(d.globalPosition),
-                      onPanEnd: (_) => _release(),
-                      onPanCancel: _release,
-                      onLongPressStart: (d) => _grab(d.globalPosition),
-                      onLongPressMoveUpdate: (d) => _dragTo(d.globalPosition),
-                      onLongPressEnd: (_) => _release(),
-                      onLongPressCancel: _release,
-                      child: AnimatedBuilder(
-                        animation: Listenable.merge([_punch, _dizzy, _flail]),
-                        builder: (context, child) {
-                          final pt = _punch.value;
-                          final punch = math.sin(pt * math.pi);
-                          final dt = _dizzy.value;
-                          final wobble = math.sin(dt * math.pi * 6) * 0.30 * (1 - dt);
-                          final scaleX = (1 + punch * 0.16) * (_held ? 1.06 : 1);
-                          final scaleY = (1 - punch * 0.12) * (_held ? 0.94 : 1);
-                          // مقاومة: اهتزاز صغير عكس اتجاه السحب وهو ماسك.
-                          final fl = _held ? math.sin(_flail.value * math.pi * 2 * 6) : 0.0;
-                          final fl2 = _held ? math.cos(_flail.value * math.pi * 2 * 5) : 0.0;
-                          return Transform.translate(
-                            offset: Offset(
-                              _lungeX * punch + fl * 2.2,
-                              _lungeY * punch + fl2 * 1.6,
-                            ),
-                            child: Transform.rotate(
-                              angle: wobble + (_tilt * math.pi / 180),
-                              child: Transform.scale(
-                                scaleX: (_mirror ? -1 : 1) * scaleX,
-                                scaleY: scaleY,
-                                child: child,
-                              ),
-                            ),
-                          );
-                        },
-                        child: Stack(
-                          clipBehavior: Clip.none,
-                          alignment: Alignment.center,
-                          children: [
-                            FarfoushRig(
-                              size: widget.size,
-                              flying: _flying || _hovering || _held,
-                              expression: _expr,
-                              blink: !_flying && !_held,
-                              // في الإيد بيرفرف أسرع: طير بيعافر مش جناح ثابت.
-                              flapSpeed: _held ? 2.6 : 1.0,
-                            ),
-                            if (_fx != null)
-                              Positioned.fill(
-                                child: IgnorePointer(
-                                  child: MascotFxOverlay(
-                                    key: ValueKey<int>(_fxGen),
-                                    fx: _fx!,
-                                    mascotHeight: widget.size,
+                    child: SizedBox(
+                      width: widget.size,
+                      height: widget.size,
+                      child: Stack(
+                        clipBehavior: Clip.none,
+                        alignment: Alignment.center,
+                        children: [
+                          // الرسمة نفسها ما بتاخدش لمس: أي دوسة عليها لازم
+                          // توصل للي تحتها كمان (سكرول أو كارت).
+                          IgnorePointer(
+                            child: AnimatedBuilder(
+                              animation:
+                                  Listenable.merge([_punch, _dizzy, _flail]),
+                              builder: (context, child) {
+                                final punch =
+                                    math.sin(_punch.value * math.pi);
+                                final dt = _dizzy.value;
+                                final wobble =
+                                    math.sin(dt * math.pi * 6) * 0.30 * (1 - dt);
+                                final scaleX =
+                                    (1 + punch * 0.16) * (_held ? 1.06 : 1);
+                                final scaleY =
+                                    (1 - punch * 0.12) * (_held ? 0.94 : 1);
+                                final fl = _held
+                                    ? math.sin(_flail.value * math.pi * 2 * 6)
+                                    : 0.0;
+                                final fl2 = _held
+                                    ? math.cos(_flail.value * math.pi * 2 * 5)
+                                    : 0.0;
+                                return Transform.translate(
+                                  offset: Offset(
+                                    _lungeX * punch + fl * 2.2,
+                                    _lungeY * punch + fl2 * 1.6,
                                   ),
-                                ),
+                                  child: Transform.rotate(
+                                    angle: wobble + (_tilt * math.pi / 180),
+                                    child: Transform.scale(
+                                      scaleX: (_mirror ? -1 : 1) * scaleX,
+                                      scaleY: scaleY,
+                                      child: child,
+                                    ),
+                                  ),
+                                );
+                              },
+                              child: Stack(
+                                clipBehavior: Clip.none,
+                                alignment: Alignment.center,
+                                children: [
+                                  FarfoushRig(
+                                    size: widget.size,
+                                    flying: _flying || _hovering || _held,
+                                    expression: _expr,
+                                    blink: !_flying && !_held,
+                                    flapSpeed: _held ? 2.6 : 1.0,
+                                  ),
+                                  if (_fx != null)
+                                    Positioned.fill(
+                                      child: IgnorePointer(
+                                        child: MascotFxOverlay(
+                                          key: ValueKey<int>(_fxGen),
+                                          fx: _fx!,
+                                          mascotHeight: widget.size,
+                                        ),
+                                      ),
+                                    ),
+                                ],
                               ),
-                          ],
-                        ),
+                            ),
+                          ),
+                          // منطقة اللمس: جسم الطير بس، وطفلها مش بياخد hit
+                          // (SizedBox فاضي) فالسحب بيوصل للسكرول تحتها.
+                          Positioned(
+                            left: widget.size * 0.16,
+                            top: widget.size * 0.10,
+                            width: widget.size * 0.68,
+                            height: widget.size * 0.76,
+                            child: GestureDetector(
+                              behavior: HitTestBehavior.translucent,
+                              onTap: _tapMascot,
+                              onLongPressStart: (d) => _grab(d.globalPosition),
+                              onLongPressMoveUpdate: (d) =>
+                                  _dragTo(d.globalPosition),
+                              onLongPressEnd: (_) => _release(),
+                              onLongPressCancel: _release,
+                              child: const SizedBox.expand(),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   );
