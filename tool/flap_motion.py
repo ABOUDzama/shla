@@ -38,6 +38,23 @@ GROUND = {
     "fennec", "pharaoh",
 }
 
+# What a ground character actually does. Pawing at the soil suits a jerboa or a
+# hedgehog; a goat and a donkey put their heads down and graze; a crocodile and a
+# chameleon stay flat and crawl. Each family gets its own beat, drop, lean and
+# whether it digs a hole at all.
+FAMILY = {
+    "jerboa": "dig", "hedgehog": "dig", "fennec": "dig", "pharaoh": "dig",
+    "goat": "graze", "donkey": "graze",
+    "crocodile": "crawl", "chameleon": "crawl",
+}
+# family: drop px at the deepest point, forward lean degrees, paw travel px,
+#         digs a hole, throws dirt, side sway degrees
+FAMILY_MOTION = {
+    "dig":   dict(drop=36, lean=13.0, paw=62.0, hole=True,  dirt=True,  sway=0.0),
+    "graze": dict(drop=22, lean=27.0, paw=16.0, hole=False, dirt=False, sway=3.0),
+    "crawl": dict(drop=26, lean=4.0,  paw=30.0, hole=False, dirt=False, sway=9.0),
+}
+
 # A beat: fraction of full travel, per flight frame name, in play order.
 BEAT = {
     "fl_up": -1.00, "fl_up45": -0.72, "fl_mid": -0.18, "fl_dn45": 0.52,
@@ -115,7 +132,7 @@ SOIL = (120, 84, 52)
 SOIL_DARK = (86, 58, 34)
 
 
-def dig_ground(a, depth, seed):
+def dig_ground(a, depth, seed, ground_y=None):
     """A hole under the feet and dirt thrown out of it.
 
     depth runs 0 (nothing yet) to 1 (deepest dig) with the beat. The hole is a
@@ -129,7 +146,7 @@ def dig_ground(a, depth, seed):
     ys, xs = np.where(al)
     if len(ys) == 0:
         return a
-    y1 = int(ys.max())
+    y1 = int(ys.max()) if ground_y is None else int(ground_y)
     cx = int((xs.min() + xs.max()) / 2)
     half = int((xs.max() - xs.min()) * 0.34)
     im = Image.fromarray(a).convert("RGBA")
@@ -196,6 +213,13 @@ def build(skin):
         if "waist" in base_lm:
             waist = int(round(base_lm["waist"][1] * (0.88 if skin not in BIRDS else 1.0)))
     bird = skin in BIRDS
+    fam = FAMILY.get(skin, "dig")
+    fm = FAMILY_MOTION[fam]
+    # The floor is fixed for the whole beat: the hole is dug at the spot where the
+    # character stands, so when the body drops it visibly closes on the ground
+    # instead of carrying the hole down with it.
+    _al = a[..., 3] > 60
+    ground_y = int(np.where(_al)[0].max())
     curve = BEAT if bird else GROUND_BEAT
     amp = 40.0 if bird else 30.0
     written = 0
@@ -208,10 +232,18 @@ def build(skin):
             paw = GROUND_PAW[name]
             # a dig, not a sway: the paws travel further, the body drops much
             # closer to the ground, and it leans into the hole
-            frame = swing(a, amp * 1.35 * k, band[:2], waist, amount_right=amp * 1.35 * paw)
-            frame = bob(frame, int(round(-26 * k)), 12.0 * k, waist)
-            depth = max(0.0, min(1.0, (-k + 0.55) / 1.5))
-            frame = dig_ground(frame, depth, hash((skin, name)) & 0xFFFF)
+            frame = swing(a, fm["paw"] * k, band[:2], waist,
+                          amount_right=fm["paw"] * paw)
+            if fm["sway"]:
+                im = Image.fromarray(frame)
+                frame = np.array(im.rotate(fm["sway"] * k,
+                                           resample=Image.BICUBIC,
+                                           center=(CANVAS / 2, waist)))
+            frame = bob(frame, int(round(-fm["drop"] * k)), fm["lean"] * k, waist)
+            if fm["hole"]:
+                depth = max(0.0, min(1.0, (-k + 0.55) / 1.5))
+                frame = dig_ground(frame, depth, hash((skin, name)) & 0xFFFF,
+                                   ground_y=ground_y)
         Image.fromarray(frame).save(os.path.join(d, name + ".webp"), "WEBP",
                                     quality=90, method=4, alpha_quality=100)
         written += 1
