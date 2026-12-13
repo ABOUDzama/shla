@@ -10,6 +10,7 @@ import '../mascot/mascot_skin.dart';
 import '../mascot/dressed_mascot.dart';
 import '../mascot/outfit_registry.dart';
 import '../services/settings_service.dart';
+import '../services/avatar_service.dart';
 import '../services/outfit_service.dart';
 import '../services/unlock_service.dart';
 import '../theme/app_themes.dart';
@@ -239,14 +240,21 @@ class _StoreScreenState extends State<StoreScreen> {
   }
 
   Widget _avatarPhoto(double d) {
-    final avatar = SettingsService.userAvatar;
+    // A profile can hold `asset:<path>` (a built-in portrait) or a base64
+    // photo. Decoding it as base64 here threw on every built-in avatar and took
+    // the whole store down with a grey screen, so the resolver decides and the
+    // default portrait covers anything that does not load.
+    final provider = AvatarService.providerFor(SettingsService.userAvatar);
     return ClipOval(
       child: SizedBox(
         width: d,
         height: d,
-        child: avatar == null
-            ? Image.asset('assets/avatars/card_blue.webp', fit: BoxFit.cover)
-            : Image.memory(base64Decode(avatar), fit: BoxFit.cover),
+        child: Image(
+          image: provider ?? const AssetImage('assets/avatars/card_blue.webp'),
+          fit: BoxFit.cover,
+          errorBuilder: (_, __, ___) =>
+              Image.asset('assets/avatars/card_blue.webp', fit: BoxFit.cover),
+        ),
       ),
     );
   }

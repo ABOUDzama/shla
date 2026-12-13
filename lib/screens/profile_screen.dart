@@ -324,6 +324,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                         _avatarBase64,
                                       )!,
                                       fit: BoxFit.cover,
+                                      errorBuilder: (_, __, ___) => Container(
+                                        color: FlatColors.border,
+                                        child: Icon(
+                                          Icons.person_rounded,
+                                          size: 80,
+                                          color: FlatColors.ink,
+                                        ),
+                                      ),
                                     )
                                   : Container(
                                       color: FlatColors.border,
@@ -365,6 +373,61 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 style: FlatDecor.body(
                   size: 14,
                 ).copyWith(fontWeight: FontWeight.w800),
+              ),
+
+              const SizedBox(height: 14),
+              Text(
+                'أو اختار شخصية من الشلة',
+                textDirection: TextDirection.rtl,
+                style: FlatDecor.body(size: 13).copyWith(
+                  fontWeight: FontWeight.w700,
+                  color: FlatColors.ink.withValues(alpha: 0.6),
+                ),
+              ),
+              const SizedBox(height: 8),
+              SizedBox(
+                height: 64,
+                child: ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  itemCount: AvatarService.skinAvatars.length,
+                  separatorBuilder: (_, __) => const SizedBox(width: 8),
+                  itemBuilder: (context, i) {
+                    final path = AvatarService.skinAvatars[i];
+                    final value = '${AvatarService.assetPrefix}$path';
+                    final selected = _avatarBase64 == value;
+                    return GestureDetector(
+                      onTap: () {
+                        HapticService.lightImpact();
+                        setState(() => _avatarBase64 = value);
+                      },
+                      child: Container(
+                        width: 64,
+                        height: 64,
+                        padding: const EdgeInsets.all(3),
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: Colors.white,
+                          border: Border.all(
+                            color: selected
+                                ? FlatColors.ink
+                                : FlatColors.border,
+                            width: selected ? 2.5 : 1.5,
+                          ),
+                        ),
+                        child: ClipOval(
+                          child: Image.asset(
+                            path,
+                            fit: BoxFit.cover,
+                            errorBuilder: (_, __, ___) => Icon(
+                              Icons.person_rounded,
+                              color: FlatColors.ink,
+                            ),
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                ),
               ),
 
               const SizedBox(height: 40),

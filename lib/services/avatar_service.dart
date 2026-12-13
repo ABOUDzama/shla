@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 
+import '../mascot/mascot_skin.dart';
+
 /// Built-in avatar artwork for الشلة: original 2D character portraits derived
 /// from Shla's own cover art (friend cutouts, alpha-cleaned, head-cropped onto
 /// pastel circles). Stored as asset paths; a profile's `avatar` field holds
@@ -38,6 +40,19 @@ class AvatarService {
 
   static const String assetPrefix = 'asset:';
 
+  /// A saved profile can hold a path from before the artwork moved to WebP.
+  /// Rewriting the extension on the way in keeps an old `asset:...png` value
+  /// resolvable instead of throwing on a file that no longer exists.
+  static String normalizeAsset(String path) =>
+      path.endsWith('.png') ? '${path.substring(0, path.length - 4)}.webp' : path;
+
+  /// The game's own characters, offered as profile pictures. One source: the
+  /// skins the rig can draw, so a character added to the game shows up here
+  /// without a second list to keep in step.
+  static List<String> get skinAvatars => MascotSkin.available
+      .map((s) => 'assets/mascot_skins/$s/rig/frames/fr_idle1.webp')
+      .toList();
+
   static bool isBuiltIn(String avatar) => avatar.startsWith(assetPrefix);
 
   /// Resolves a stored avatar value to an [ImageProvider], or null when the
@@ -45,7 +60,7 @@ class AvatarService {
   static ImageProvider? providerFor(String? avatar) {
     if (avatar == null || avatar.isEmpty) return null;
     if (isBuiltIn(avatar)) {
-      return AssetImage(avatar.substring(assetPrefix.length));
+      return AssetImage(normalizeAsset(avatar.substring(assetPrefix.length)));
     }
     try {
       return MemoryImage(base64Decode(avatar));
