@@ -91,6 +91,9 @@ class _DriftingMascotLayerState extends State<DriftingMascotLayer>
 
   int _lastPerch = -1;
 
+  /// عدّاد محاولات اختيار مكان: يمنع أي لفّ لا نهائي لو كل الحواف ممنوعة.
+  int _targetTries = 0;
+
   // ---- لمس فرفوش: ضرب، دوخة، مسك وإفلات -------------------------------------
   // كان IgnorePointer خالص: أي لمسة بتعدي عليه لكارت تحته. بقى كائن حي:
   // دوسة = ضربة، تلات دوسات ورا بعض = دوخة، مسك وسحب = يتبع الإصبع، إفلات = ينزل
@@ -164,7 +167,9 @@ class _DriftingMascotLayerState extends State<DriftingMascotLayer>
     });
     MascotController.instance.addListener(_onMascotState);
     if (widget.fixedPos == null) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
+      // مهلة صغيرة: الصفحة اللي تحته بتنشر مناطق «ممنوع الوقوف عليها» في
+      // أول فريم، ولو الطير اختار مكانه قبلها بيقف فوق كلام.
+      _step = Timer(const Duration(milliseconds: 350), () {
         if (mounted) _flyToNextPerch();
       });
     }
@@ -244,15 +249,34 @@ class _DriftingMascotLayerState extends State<DriftingMascotLayer>
       _hovering = false;
       final x = (p.dx - widget.size / 2).clamp(_edge, maxX);
       final y = (p.dy - widget.size + 5).clamp(widget.topReserve, maxY);
+      final rect = Offset(x, y) & Size(widget.size, widget.size);
+      if (_targetTries < 6 &&
+          MascotPerches.avoid.value.any((r) => r.overlaps(rect))) {
+        // الحافة دي فوق كلام: يجرّب حافة تانية، وبعد ٦ محاولات يعوّم.
+        _targetTries++;
+        final next = _nextTarget();
+        _targetTries = 0;
+        return next;
+      }
       return Offset(x.toDouble(), y.toDouble());
     }
     // نقطة عشوائية في عمود المحتوى كله بين الهيدر والبار. صورة الشلة وصف
     // الباكات مسموحين: هو عايزه عايم فوق كل حاجة، واللي بيتجنبه بس الحاجات
     // اللي فيها زرار.
     _hovering = true;
-    final x = _edge + _rnd.nextDouble() * (maxX - _edge);
-    final y = widget.topReserve + _rnd.nextDouble() * (maxY - widget.topReserve);
-    return Offset(x, y);
+    // نقطة عايمة، لكن مش فوق كارت فيه كلام: أي نقطة جسم الطير فيها يقطع
+    // منطقة ممنوعة بتترمي، وبنجرّب كذا نقطة قبل ما نستسلم.
+    final avoid = MascotPerches.avoid.value;
+    Offset? fallback;
+    for (var i = 0; i < 14; i++) {
+      final x = _edge + _rnd.nextDouble() * (maxX - _edge);
+      final y = widget.topReserve +
+          _rnd.nextDouble() * (maxY - widget.topReserve);
+      final rect = Offset(x, y) & Size(widget.size, widget.size);
+      fallback ??= Offset(x, y);
+      if (!avoid.any((r) => r.overlaps(rect))) return Offset(x, y);
+    }
+    return fallback;
   }
 
   void _flyToNextPerch() {

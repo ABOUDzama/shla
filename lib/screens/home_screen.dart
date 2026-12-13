@@ -18,6 +18,7 @@ import '../services/game_registry.dart';
 import '../models/game_model.dart';
 import '../theme/app_themes.dart';
 import '../data/game_art.dart';
+import '../theme/design_system.dart';
 import '../theme/flat_theme.dart';
 import '../theme/theme_world.dart';
 import '../services/unlock_service.dart';
@@ -49,6 +50,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   /// كل شوية بدل ما نقيس مرة واحدة على تخطيط ناقص.
   Timer? _perchTimer;
   final GlobalKey _crewKey = GlobalKey();
+  /// كارت «مش عارفين تلعبوا إيه؟»: فرفوش كان بيقف عليه ويغطي الكلام.
+  final GlobalKey _ctaKey = GlobalKey();
   final GlobalKey _packsKey = GlobalKey();
   final List<GlobalKey> _perchKeys = List<GlobalKey>.generate(
     6,
@@ -277,27 +280,26 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                         ),
                         children: [
                           _buildHeader(),
-                          const SizedBox(height: 6),
+                          const SizedBox(height: Ds.s3),
                           KeyedSubtree(
                             key: _crewKey,
                             child: _buildWelcomeFriends(),
                           ),
-                          const SizedBox(height: 10),
-                          _buildRandomCta(games),
-                          const SizedBox(height: 14),
+                          const SizedBox(height: Ds.s4),
+                          KeyedSubtree(
+                            key: _ctaKey,
+                            child: _buildRandomCta(games),
+                          ),
+                          const SizedBox(height: Ds.s3),
                           KeyedSubtree(
                             key: _packsKey,
                             child: _buildPacksEntry(),
                           ),
-                          const SizedBox(height: 18),
+                          const SizedBox(height: Ds.section),
                           Align(
                             alignment: Alignment.centerRight,
-                            child: Text(
-                              'كل الألعاب',
-                              style: FlatDecor.title(size: 18),
-                            ),
+                            child: Ds.sectionHeader('كل الألعاب'),
                           ),
-                          const SizedBox(height: 12),
                           GridView.count(
                             crossAxisCount: 2,
                             shrinkWrap: true,
@@ -362,42 +364,38 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     return GestureDetector(
       onTap: () => _handleNavigation(const PacksScreen()),
       child: Container(
-        height: 54,
-        padding: const EdgeInsets.symmetric(horizontal: 14),
-        decoration: ShlaSurfaces.card(radius: 18),
+        height: 62,
+        padding: const EdgeInsets.symmetric(horizontal: Ds.s4),
+        decoration: Ds.card(radius: Ds.rMd),
         child: Row(
           children: [
             Container(
-              width: 32,
-              height: 32,
+              width: 38,
+              height: 38,
               decoration: BoxDecoration(
-                color: FlatColors.tilePastels[0].withValues(alpha: 0.28),
-                borderRadius: BorderRadius.circular(10),
+                color: FlatColors.tilePastels[0].withValues(alpha: 0.30),
+                borderRadius: BorderRadius.circular(Ds.rSm),
               ),
               child: Center(
                 child: Icon(
                   Icons.inventory_2_rounded,
-                  size: 17,
+                  size: 19,
                   color: FlatColors.ink,
                 ),
               ),
             ),
-            const SizedBox(width: 10),
-            Text(
-              'الباكات',
-              style: flatCairo(
-                fontSize: 15,
-                fontWeight: FontWeight.w900,
-                color: FlatColors.ink,
+            const SizedBox(width: Ds.s3),
+            Text('الباكات', style: Ds.cardTitle()),
+            const SizedBox(width: Ds.s2),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+              decoration: BoxDecoration(
+                color: FlatColors.bg,
+                borderRadius: BorderRadius.circular(Ds.rPill),
               ),
-            ),
-            const SizedBox(width: 8),
-            Text(
-              '${_GamePackLine._ar(packCount)} باك',
-              style: flatCairo(
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
-                color: FlatColors.ink.withValues(alpha: 0.55),
+              child: Text(
+                '${_GamePackLine._ar(packCount)} باك',
+                style: Ds.label(color: FlatColors.ink.withValues(alpha: 0.65)),
               ),
             ),
             const Spacer(),
@@ -500,7 +498,17 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       MascotPerches.points.value = pts;
     }
     final avoid = <Rect>[];
-    for (final k in [_crewKey, _packsKey]) {
+    // اسم كل لعبة تحت الكارت: الطير كان بيقف عليه ويغطيه. بنمنع الشريط
+    // السفلي بتاع كل تايل، مش الكارت كله، عشان يفضل يقدر يقف على الحواف.
+    for (final k in _perchKeys) {
+      final box = k.currentContext?.findRenderObject() as RenderBox?;
+      if (box == null || !box.hasSize) continue;
+      final tl = box.localToGlobal(Offset.zero);
+      avoid.add(
+        Rect.fromLTWH(tl.dx, tl.dy + box.size.height - 48, box.size.width, 48),
+      );
+    }
+    for (final k in [_crewKey, _packsKey, _ctaKey]) {
       final box = k.currentContext?.findRenderObject() as RenderBox?;
       if (box == null || !box.hasSize) continue;
       final tl = box.localToGlobal(Offset.zero);
@@ -617,35 +625,80 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     return GestureDetector(
       onTap: () => _handleNavigation(games[_rand.nextInt(games.length)].screen),
       child: Container(
-        decoration: FlatDecor.button(FlatColors.day, radius: 20),
-        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.centerRight,
+            end: Alignment.centerLeft,
+            colors: [
+              FlatColors.day,
+              Color.lerp(FlatColors.day, Colors.black, 0.22)!,
+            ],
+          ),
+          borderRadius: BorderRadius.circular(Ds.rLg),
+          boxShadow: Ds.raised,
+        ),
+        padding: const EdgeInsets.fromLTRB(Ds.s5, Ds.s4, Ds.s4, Ds.s4),
         child: Row(
           children: [
-            const Text('🎲', style: TextStyle(fontSize: 34))
-                .animate(onPlay: (c) => c.repeat())
-                .rotate(duration: 2.seconds, begin: -0.08, end: 0.08),
-            const SizedBox(width: 12),
+            // أيقونة مرسومة بدل الإيموجي: الشاشة الرئيسية مش مكان إيموجي.
+            Container(
+              width: 46,
+              height: 46,
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.20),
+                borderRadius: BorderRadius.circular(Ds.rSm),
+              ),
+              child: const Icon(
+                Icons.casino_rounded,
+                color: Colors.white,
+                size: 26,
+              ),
+            ),
+            const SizedBox(width: Ds.s3),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     'مش عارفين تلعبوا إيه؟',
-                    style: FlatDecor.title(size: 16, color: Colors.white),
+                    style: flatCairo(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w900,
+                      color: Colors.white,
+                    ),
                   ),
+                  const SizedBox(height: 2),
                   Text(
                     'دوس وهنختارلكوا لعبة عشوائية',
-                    style: FlatDecor.body(size: 12, color: Colors.white),
+                    style: flatCairo(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.white.withValues(alpha: 0.88),
+                    ),
                   ),
                 ],
               ),
             ),
-            const Icon(Icons.arrow_back_rounded, color: Colors.white, size: 24),
+            const SizedBox(width: Ds.s2),
+            Container(
+              width: 34,
+              height: 34,
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.22),
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(
+                Icons.arrow_back_rounded,
+                color: Colors.white,
+                size: 20,
+              ),
+            ),
           ],
         ),
       ),
     );
   }
+
 
   /// The bottom navigation: one colour card per destination, built from a list
   /// so the bar holds however many sections the app has (six today, seven when
