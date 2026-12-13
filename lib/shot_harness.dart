@@ -557,13 +557,27 @@ bool kAutoTapStart = false;
 bool kAutoTapDebug = false;
 
 const List<String> _kTapTargets = <String>[
+  // الأخص الأول: الكلمات العامة زي «ابدأ» بتلاقي زر مقفول قبل ما توصل للشرط
+  // اللي بيفتحه، فبتفضل تدوس على زر مش شغال.
+  'فواكه', // سلسلة الكلمات: الزر مقفول لحد ما تختار فئة
+  'رياضة', // تمثيل صامت: نفس الحكاية
+  'تحدي الـ ٦٠ ثانية', // تحدي التوازن: طريقة اللعب
+  'دور لكل لاعب',
+  '3 لاعبين', // تليفون الرسم بيرقم باللاتيني
+  '4 لاعبين',
+  '٢ لاعبين', // دومينو
+  '٣ لاعبين',
+  '٤ لاعبين',
+  'لاعبان',
   'العب واحد',
   'لاعب واحد',
-  'اختار شلتك وابدأ',
-  'ابدأ',
-  'يلا',
   'اه', // «نضيف بوتات؟ اه 🤖» — بتبدأ الماتش فوراً
   'أه',
+  'ابدأ اللعبة',
+  'ابدأ دور',
+  'يلا',
+  'اختار شلتك وابدأ',
+  'ابدأ',
 ];
 
 class _AutoTapHost extends StatefulWidget {
@@ -588,7 +602,7 @@ class _AutoTapHostState extends State<_AutoTapHost> {
     _handle = SemanticsBinding.instance.ensureSemantics();
     _timer = Timer.periodic(const Duration(milliseconds: 800), (_) {
       _ticks++;
-      final tapped = _tapFirstTarget();
+      final tapped = _elementTap() ? 'elem' : _tapFirstTarget();
       if (mounted) setState(() {});
       // الدوس بيقف بعد ٣ تكات متتالية من غير أي زر مستهدف (يعني الشاشة وصلت
       // للعب)، مش بعد أول تكة فاضية: بين الدوس وبناء الشاشة الجديدة فريم أو
@@ -662,6 +676,56 @@ class _AutoTapHostState extends State<_AutoTapHost> {
   }
 
   int _pointer = 9000;
+  int _tapTry = 0;
+
+  /// دوس حقيقي على أول Text فيه الكلمة المستهدفة، عن طريق شجرة العناصر نفسها
+  /// (مش شجرة الـsemantics). ده اللي بيغطي الشاشات اللي أزرارها مالهاش
+  /// semantics tap: شرايط الفئات في «سلسلة الكلمات» و«تمثيل صامت»، وأزرار
+  /// عدد اللاعبين في «تليفون الرسم».
+  Offset? _findTextCenter(String target) {
+    Offset? hit;
+    void walk(Element e) {
+      if (hit != null) return;
+      final w = e.widget;
+      if (w is Text) {
+        final t = (w.data ?? w.textSpan?.toPlainText() ?? '');
+        if (t.contains(target)) {
+          final ro = e.renderObject;
+          if (ro is RenderBox && ro.attached && ro.hasSize) {
+            hit = ro.localToGlobal(ro.size.center(Offset.zero));
+            return;
+          }
+        }
+      }
+      e.visitChildren(walk);
+    }
+
+    final ctx = context;
+    if (ctx is Element) walk(ctx);
+    return hit;
+  }
+
+  bool _elementTap() {
+    for (final t in _kTapTargets) {
+      final c = _findTextCenter(t);
+      if (c == null) continue;
+      final views = WidgetsBinding.instance.platformDispatcher.views;
+      final dpr = views.isEmpty ? 1.0 : views.first.devicePixelRatio;
+      // مرة بنبعت بإحداثيات فيزيائية ومرة منطقية، لحد ما واحدة تنفع.
+      final p = (_tapTry++ % 2 == 0) ? c * dpr : c;
+      final b = GestureBinding.instance;
+      final id = _pointer++;
+      b.handlePointerEvent(
+          PointerDownEvent(pointer: id, position: p, kind: PointerDeviceKind.touch));
+      Timer(const Duration(milliseconds: 60), () {
+        b.handlePointerEvent(
+            PointerUpEvent(pointer: id, position: p, kind: PointerDeviceKind.touch));
+      });
+      _log = '$_log[$t]';
+      return true;
+    }
+    return false;
+  }
 
   void _tapAt(Offset logical) {
     final views = WidgetsBinding.instance.platformDispatcher.views;
