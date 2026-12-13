@@ -677,6 +677,7 @@ class _AutoTapHostState extends State<_AutoTapHost> {
 
   int _pointer = 9000;
   int _tapTry = 0;
+  final Set<String> _tapped = <String>{};
 
   /// دوس حقيقي على أول Text فيه الكلمة المستهدفة، عن طريق شجرة العناصر نفسها
   /// (مش شجرة الـsemantics). ده اللي بيغطي الشاشات اللي أزرارها مالهاش
@@ -707,6 +708,9 @@ class _AutoTapHostState extends State<_AutoTapHost> {
 
   bool _elementTap() {
     for (final t in _kTapTargets) {
+      // كل هدف بيتداس مرة واحدة بس: الشرايط بتقلب اختيار، فالدوس المتكرر
+      // بيرجّع الشاشة لحالتها الأولى في اللقطة.
+      if (_tapped.contains(t)) continue;
       final c = _findTextCenter(t);
       if (c == null) continue;
       final views = WidgetsBinding.instance.platformDispatcher.views;
@@ -721,6 +725,7 @@ class _AutoTapHostState extends State<_AutoTapHost> {
         b.handlePointerEvent(
             PointerUpEvent(pointer: id, position: p, kind: PointerDeviceKind.touch));
       });
+      _tapped.add(t);
       _log = '$_log[$t]';
       return true;
     }
