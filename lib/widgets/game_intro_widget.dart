@@ -1,9 +1,12 @@
+import 'dart:ui' show ImageFilter;
+
 import 'package:flutter/material.dart';
 
 import '../theme/design_system.dart';
 import '../services/audio_service.dart';
 import '../theme/flat_theme.dart';
 import '../data/game_art.dart';
+import '../data/intro_shots.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 
 /// Harness only: لما يبقى true الإنترو بيدوس «ابدأ» لوحده بعد أول فريم،
@@ -208,6 +211,167 @@ class GameIntroWidget extends StatelessWidget {
           _startButton(),
         ],
       ),
+    );
+  }
+
+  /// الخلفية = لقطة حقيقية من جوه اللعبة، معمول لها بلور قوي وتغميق خفيف،
+  /// والمحتوى فوقها على لوح شفاف (frosted) مش صندوق أبيض.
+  Widget _shotStage(BuildContext context, Color accent) {
+    final shot = kIntroShots[title];
+    final steps = _steps(description);
+    final white = Colors.white;
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        if (shot != null)
+          ImageFiltered(
+            imageFilter: ImageFilter.blur(
+              sigmaX: 16,
+              sigmaY: 16,
+              tileMode: TileMode.clamp,
+            ),
+            child: Image.asset(
+              shot,
+              fit: BoxFit.cover,
+              errorBuilder: (_, __, ___) => Container(color: accent),
+            ),
+          )
+        else
+          Container(color: accent),
+        // تغميق خفيف عشان النص يبان على أي لقطة.
+        Container(color: Colors.black.withValues(alpha: 0.26)),
+        SafeArea(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(Ds.rXl),
+                child: BackdropFilter(
+                  filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+                  child: Container(
+                    width: double.infinity,
+                    margin: const EdgeInsets.fromLTRB(14, 0, 14, 14),
+                    padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
+                    decoration: BoxDecoration(
+                      color: white.withValues(alpha: 0.16),
+                      borderRadius: BorderRadius.circular(Ds.rXl),
+                      border: Border.all(
+                        color: white.withValues(alpha: 0.38),
+                        width: 1.5,
+                      ),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          textDirection: TextDirection.rtl,
+                          children: [
+                            Container(
+                              width: 34,
+                              height: 34,
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                color: white.withValues(alpha: 0.22),
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: Icon(
+                                Icons.sports_esports_rounded,
+                                size: 18,
+                                color: white,
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Text(
+                                title,
+                                textDirection: TextDirection.rtl,
+                                style: FlatDecor.title(
+                                  size: 26,
+                                  color: white,
+                                ).copyWith(height: 1.1),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 12),
+                        Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.only(bottom: 8),
+                          decoration: BoxDecoration(
+                            border: Border(
+                              bottom: BorderSide(
+                                color: white.withValues(alpha: 0.25),
+                              ),
+                            ),
+                          ),
+                          child: Text(
+                            'إزاي تلعب؟',
+                            style: FlatDecor.title(size: 15).copyWith(
+                              color: white.withValues(alpha: 0.85),
+                            ),
+                            textDirection: TextDirection.rtl,
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        if (steps.length == 1)
+                          Text(
+                            steps.first,
+                            style: FlatDecor.body(size: 15.5).copyWith(
+                              height: 1.5,
+                              color: white.withValues(alpha: 0.95),
+                            ),
+                            textDirection: TextDirection.rtl,
+                          )
+                        else
+                          for (final entry in steps.asMap().entries)
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 8),
+                              child: Row(
+                                textDirection: TextDirection.rtl,
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Container(
+                                    width: 20,
+                                    height: 20,
+                                    margin: const EdgeInsets.only(top: 1),
+                                    alignment: Alignment.center,
+                                    decoration: BoxDecoration(
+                                      color: white.withValues(alpha: 0.24),
+                                      shape: BoxShape.circle,
+                                    ),
+                                    child: Text(
+                                      '${entry.key + 1}',
+                                      style: FlatDecor.title(
+                                        size: 10,
+                                        color: white,
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 9),
+                                  Expanded(
+                                    child: Text(
+                                      entry.value,
+                                      style: FlatDecor.body(size: 15).copyWith(
+                                        height: 1.45,
+                                        color: white.withValues(alpha: 0.95),
+                                      ),
+                                      textDirection: TextDirection.rtl,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                        const SizedBox(height: 8),
+                        _startButton(),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 
@@ -442,6 +606,7 @@ class GameIntroWidget extends StatelessWidget {
       WidgetsBinding.instance.addPostFrameCallback((_) => onStart());
     }
     final accent = backgroundColor ?? FlatColors.tilePastels[3];
+    if (variant == 'shot') return _shotStage(context, accent);
     final cover = _coverFor(title);
     // Deliberate vertical composition: the hero block sits above centre with
     // the action near the bottom, instead of a small block floating in a large

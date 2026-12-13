@@ -258,6 +258,42 @@ Future<void> main() async {
         // ملعب حقيقي بالترتيب في GameRegistry.games: للقطة «جوه اللعبة».
         'game' => _gameAt(int.tryParse(Uri.base.queryParameters['g'] ?? '') ?? 0),
         // تلات بدائل لبلوك الشرح في نفس شاشة إنترو إكس أو، للاختيار بينهم.
+        'intro-shot-goblet' => OfflineGameScaffold(
+          title: 'جوبلت',
+          backgroundColor: FlatColors.bg,
+          body: GameIntroWidget(
+            title: 'جوبلت',
+            icon: '🎯',
+            variant: 'shot',
+            playersLabel: '٢ لاعبين',
+            description: 'تيك تاك تو بس الأحجام بتفرق! الكبير ياكل الصغير. حاول تصطف ٣ من قطعك قبل خصمك.',
+            onStart: () {},
+          ),
+        ),
+        'intro-shot-checkers' => OfflineGameScaffold(
+          title: 'الضامة',
+          backgroundColor: FlatColors.bg,
+          body: GameIntroWidget(
+            title: 'الضامة',
+            icon: '🎯',
+            variant: 'shot',
+            playersLabel: '٢ لاعبين',
+            description: '٨×٨ و١٢ قطعة لكل واحد؛ القطعة بتمشي قطرية لقدام والأكل بالقفز، والأكل إجباري. اللي يوصل آخر صف بيترقّى لبنت.',
+            onStart: () {},
+          ),
+        ),
+        'intro-shot-quiz' => OfflineGameScaffold(
+          title: 'تحدي المعرفة',
+          backgroundColor: FlatColors.bg,
+          body: GameIntroWidget(
+            title: 'تحدي المعرفة',
+            icon: '🎯',
+            variant: 'shot',
+            playersLabel: '٢-٤ لاعبين',
+            description: 'اختاروا باقة أسئلة، وكل إجابة صح = نقطة. أعلى نقاط يكسب.',
+            onStart: () {},
+          ),
+        ),
         'intro-stage' => OfflineGameScaffold(
           title: 'إكس أو',
           backgroundColor: FunkyColors.mint,
