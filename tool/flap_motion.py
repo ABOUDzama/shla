@@ -42,15 +42,17 @@ GROUND = {
 # hedgehog; a goat and a donkey put their heads down and graze; a crocodile and a
 # chameleon stay flat and crawl. Each family gets its own beat, drop, lean and
 # whether it digs a hole at all.
+# Digging is the default: the user asked for a hole, flying dirt and a real paw
+# strike on every ground character. The two that lie flat and crawl keep that.
 FAMILY = {
     "jerboa": "dig", "hedgehog": "dig", "fennec": "dig", "pharaoh": "dig",
-    "goat": "graze", "donkey": "graze",
+    "goat": "dig", "donkey": "dig",
     "crocodile": "crawl", "chameleon": "crawl",
 }
 # family: drop px at the deepest point, forward lean degrees, paw travel px,
 #         digs a hole, throws dirt, side sway degrees
 FAMILY_MOTION = {
-    "dig":   dict(drop=36, lean=13.0, paw=62.0, hole=True,  dirt=True,  sway=0.0),
+    "dig":   dict(drop=36, lean=13.0, paw=58.0, hole=True,  dirt=True,  sway=0.0),
     "graze": dict(drop=22, lean=27.0, paw=16.0, hole=False, dirt=False, sway=3.0),
     "crawl": dict(drop=26, lean=4.0,  paw=30.0, hole=False, dirt=False, sway=9.0),
 }
@@ -68,6 +70,13 @@ GROUND_BEAT = {
     "fl_up": 0.55, "fl_up45": 0.20, "fl_mid": -0.25, "fl_dn45": -0.70,
     "fl_down": -0.95, "fl_dnback": -0.60, "fl_recback": -0.10, "fl_reclow": 0.35,
     "fl_rec45": 0.60, "fl_rechi": 0.30, "fl_bank": -0.05, "fl_glide": -0.45,
+}
+# The striking limb. One paw lifts high and comes down hard while the other
+# stays planted, so the beat reads as a stroke and not as two arms swaying.
+GROUND_STRIKE = {
+    "fl_up": 1.00, "fl_up45": 0.62, "fl_mid": 0.05, "fl_dn45": -0.95,
+    "fl_down": -1.20, "fl_dnback": -0.45, "fl_recback": 0.25, "fl_reclow": 0.75,
+    "fl_rec45": 0.95, "fl_rechi": 0.55, "fl_bank": 0.00, "fl_glide": -0.65,
 }
 # How far the two sides differ on each frame: a pawing alternation.
 GROUND_PAW = {
@@ -229,7 +238,7 @@ def build(skin):
             # a beat also lifts and drops the whole bird a little
             frame = bob(frame, int(round(-9 * k)), 1.5 * k, waist)
         else:
-            paw = GROUND_PAW[name]
+            paw = GROUND_STRIKE[name] if fm["hole"] else GROUND_PAW[name]
             # a dig, not a sway: the paws travel further, the body drops much
             # closer to the ground, and it leans into the hole
             frame = swing(a, fm["paw"] * k, band[:2], waist,

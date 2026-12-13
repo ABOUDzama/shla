@@ -103,6 +103,15 @@ class _FarfoushRigState extends State<FarfoushRig>
   /// A flap is quicker than a standing beat: the wings have to read as beating
   /// air, not as a slow sway.
   static const Duration _flightHold = Duration(milliseconds: 100);
+
+  /// The characters that walk the ground. Their action beat is slower than a
+  /// wing beat: a paw has to lift, come down and push the soil before the next
+  /// one starts, otherwise the dig reads as a twitch.
+  static const Set<String> _ground = <String>{
+    'goat', 'donkey', 'crocodile', 'chameleon', 'jerboa', 'hedgehog',
+    'fennec', 'pharaoh',
+  };
+  static const Duration _groundHold = Duration(milliseconds: 175);
   static const Duration _blinkHold = Duration(milliseconds: 90);
 
   late final AnimationController _pop;
@@ -140,7 +149,8 @@ class _FarfoushRigState extends State<FarfoushRig>
   }
 
   void _tick() {
-    _loop = Timer(widget.flying ? _flightHold : _hold, () {
+    final bool slow = widget.flying && _ground.contains(FarfoushRig.skin);
+    _loop = Timer(widget.flying ? (slow ? _groundHold : _flightHold) : _hold, () {
       if (_disposed || !mounted) return;
       setState(() => _i = (_i + 1) % _frames.length);
       _tick();
