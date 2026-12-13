@@ -54,7 +54,10 @@ class _Connect4GameState extends State<Connect4Game> {
   void _drop(int col) {
     if (_game.isOver) return;
     final row = _game.drop(col);
-    if (row < 0) return;
+    if (row < 0) {
+      AudioService.playFailure();
+      return;
+    }
     AudioService.playClick();
     if (_game.winner != null) AudioService.playWinVoice();
     setState(() {});

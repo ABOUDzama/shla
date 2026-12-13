@@ -107,7 +107,10 @@ class _DominoGameState extends State<DominoGame> {
 
   void _play(DominoTile tile, DominoSide side) {
     final before = _game.winner;
-    if (!_game.play(tile, side)) return;
+    if (!_game.play(tile, side)) {
+      AudioService.playFailure();
+      return;
+    }
     AudioService.playClick();
     if (_game.winner != null && before == null) AudioService.playWinVoice();
     setState(() {

@@ -84,8 +84,14 @@ class _HangmanGameState extends State<HangmanGame> {
   void _guessLetter(String letter) {
     final engine = _engine;
     if (engine == null || engine.isOver) return;
+    final wrongBefore = engine.wrongCount;
     if (!engine.guess(letter)) return;
-    AudioService.playClick();
+    // A hit and a miss must not sound the same.
+    if (engine.wrongCount > wrongBefore) {
+      AudioService.playFailure();
+    } else {
+      AudioService.playSuccess();
+    }
     if (engine.isWon || engine.isLost) {
       // Winning the word and running out of lives are opposite outcomes; both
       // used to play the victory cue.

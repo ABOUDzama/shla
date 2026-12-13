@@ -9,6 +9,7 @@ import '../../widgets/offline_game_scaffold.dart';
 import '../../widgets/victory_friends.dart';
 import '../../services/player_names.dart';
 import '../../services/results_service.dart';
+import '../../services/arcade_juice.dart';
 import 'soccer_logic.dart';
 
 /// كورة الشلة: top-down 2v2 soccer. Players auto-run; each steers with two
@@ -92,6 +93,7 @@ class _SoccerGameState extends State<SoccerGame> {
     });
     _ticker = Timer.periodic(const Duration(milliseconds: 33), (_) {
       if (!mounted || _phase != _SoccerPhase.playing) return;
+      final before = List<int>.from(_match.scores);
       setState(() {
         _match.step(0.033, _turn);
         if (_match.over) {
@@ -99,6 +101,23 @@ class _SoccerGameState extends State<SoccerGame> {
           _phase = _SoccerPhase.over;
         }
       });
+      // كورة الشلة was the one game with no sound at all: a goal for your own
+      // team, a goal against, and the final whistle were all silent.
+      if (_match.scores[0] != before[0] || _match.scores[1] != before[1]) {
+        if (_match.scores[0] > before[0]) {
+          ArcadeJuice.score();
+        } else {
+          ArcadeJuice.hit();
+        }
+      }
+      if (_match.over) {
+        final w = _match.winner;
+        if (_practice || (w != null && _teamName(w) != 'البوتات')) {
+          ArcadeJuice.win();
+        } else if (w != null) {
+          ArcadeJuice.lose();
+        }
+      }
     });
   }
 
@@ -136,7 +155,10 @@ class _SoccerGameState extends State<SoccerGame> {
     child: SizedBox(
       width: 220,
       child: FilledButton(
-        onPressed: onTap,
+        onPressed: () {
+          ArcadeJuice.tap();
+          onTap();
+        },
         child: Text(label, style: _t(18, color: Colors.white)),
       ),
     ),

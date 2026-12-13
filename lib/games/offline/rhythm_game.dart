@@ -278,7 +278,10 @@ class _RhythmGameState extends State<RhythmGame> {
       child: SizedBox(
         width: 240,
         child: FilledButton(
-          onPressed: onTap,
+          onPressed: () {
+            ArcadeJuice.tap();
+            onTap();
+          },
           child: Text(label, style: _t(18).copyWith(color: Colors.white)),
         ),
       ),

@@ -77,7 +77,10 @@ class _UnoGameState extends State<UnoGame> {
 
   void _play(UnoCard card, {UnoColor? chosenColor}) {
     final before = _game.winner;
-    if (!_game.play(card, chosenColor: chosenColor)) return;
+    if (!_game.play(card, chosenColor: chosenColor)) {
+      AudioService.playFailure();
+      return;
+    }
     AudioService.playClick();
     if (_game.winner != null && before == null) AudioService.playWinVoice();
     setState(() {

@@ -105,7 +105,10 @@ class _TicTacToeGameState extends State<TicTacToeGame> {
   }
 
   void _handleTap(int index) {
-    if (board[index] != '' || winner != null) return;
+    if (board[index] != '' || winner != null) {
+      if (board[index] != '') AudioService.playFailure();
+      return;
+    }
 
     if (widget.online) {
       bool myTurn = (widget.isHost && isXTurn) || (!widget.isHost && !isXTurn);

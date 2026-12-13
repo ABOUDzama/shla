@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../widgets/bottom_nav.dart';
 import '../theme/flat_theme.dart';
+import '../services/audio_service.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../models/game_model.dart';
@@ -257,10 +258,13 @@ class _ArcadeSectionScreenState extends State<ArcadeSectionScreen> {
                   counts:
                       ArcadeSectionScreen.playerCounts[games[i].title] ??
                       const [2, 3, 4],
-                  onTap: () => Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (_) => games[i].screen),
-                  ),
+                  onTap: () {
+                    AudioService.playClick();
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (_) => games[i].screen),
+                    );
+                  },
                 ),
                 childCount: games.length,
               ),
@@ -303,7 +307,10 @@ class _ArcadeCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: onTap,
+      onTap: () {
+        AudioService.playClick();
+        onTap();
+      },
       child: Container(
         decoration: BoxDecoration(
           color: Colors.white,
