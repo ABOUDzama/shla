@@ -895,6 +895,8 @@ class _BusCompleteGameState extends State<BusCompleteGame> {
                       style: flatCairo(color: Colors.white70),
                     ),
                     style: OutlinedButton.styleFrom(
+            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
                       side: const BorderSide(color: Colors.white24),
                       padding: const EdgeInsets.symmetric(vertical: 14),
                       shape: RoundedRectangleBorder(

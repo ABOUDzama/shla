@@ -409,6 +409,8 @@ class _PsychGameState extends State<PsychGame> {
               ElevatedButton(
                 onPressed: onTap,
                 style: ElevatedButton.styleFrom(
+            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
                   backgroundColor: FlatColors.mintDark,
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(
@@ -493,6 +495,8 @@ class _PsychGameState extends State<PsychGame> {
               ElevatedButton(
                 onPressed: _submitLie,
                 style: ElevatedButton.styleFrom(
+            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
                   backgroundColor: FlatColors.mintDark,
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(vertical: 18),
@@ -657,6 +661,8 @@ class _PsychGameState extends State<PsychGame> {
               ElevatedButton(
                 onPressed: _nextReveal,
                 style: ElevatedButton.styleFrom(
+            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
                   backgroundColor: FlatColors.mintDark,
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(
@@ -708,6 +714,8 @@ class _PsychGameState extends State<PsychGame> {
               ElevatedButton(
                 onPressed: _nextRound,
                 style: ElevatedButton.styleFrom(
+            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
                   backgroundColor: FlatColors.mintDark,
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(
@@ -780,6 +788,8 @@ class _PsychGameState extends State<PsychGame> {
                   style: flatCairo(fontSize: 20, fontWeight: FontWeight.w900),
                 ),
                 style: ElevatedButton.styleFrom(
+            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
                   backgroundColor: FlatColors.mintDark,
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(

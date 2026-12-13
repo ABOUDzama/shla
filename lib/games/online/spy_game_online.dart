@@ -313,6 +313,8 @@ class SpyGameOnlineState extends State<SpyGameOnline> {
         key: key,
         onPressed: onTap,
         style: ElevatedButton.styleFrom(
+            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
           backgroundColor: color ?? FlatColors.tilePastels[2],
           foregroundColor: FlatColors.ink,
           padding: const EdgeInsets.symmetric(vertical: 14),

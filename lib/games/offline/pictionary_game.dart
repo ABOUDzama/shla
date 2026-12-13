@@ -633,6 +633,8 @@ class _PictionaryGameState extends State<PictionaryGame> {
                     style: flatCairo(fontWeight: FontWeight.w900, fontSize: 15),
                   ),
                   style: ElevatedButton.styleFrom(
+            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
                     elevation: 0,
                     backgroundColor: FlatColors.mintDark,
                     foregroundColor: Colors.white,
@@ -743,6 +745,8 @@ class _PictionaryGameState extends State<PictionaryGame> {
                   style: flatCairo(fontSize: 18, fontWeight: FontWeight.w900),
                 ),
                 style: ElevatedButton.styleFrom(
+            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
                   elevation: 0,
                   backgroundColor: FlatColors.day,
                   foregroundColor: FlatColors.ink,
@@ -869,6 +873,8 @@ class _PictionaryGameState extends State<PictionaryGame> {
                               ),
                             ),
                             style: ElevatedButton.styleFrom(
+            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
                               elevation: 0,
                               backgroundColor: FlatColors.mintDark,
                               foregroundColor: Colors.white,
@@ -893,6 +899,8 @@ class _PictionaryGameState extends State<PictionaryGame> {
                               ),
                             ),
                             style: ElevatedButton.styleFrom(
+            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
                               elevation: 0,
                               backgroundColor: FlatColors.mafia,
                               foregroundColor: Colors.white,

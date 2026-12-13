@@ -426,6 +426,8 @@ class _HeadsUpGameState extends State<HeadsUpGame> {
                   style: flatCairo(fontSize: 22, fontWeight: FontWeight.w900),
                 ),
                 style: ElevatedButton.styleFrom(
+            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
                   backgroundColor: FlatColors.mintDark,
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(
@@ -506,6 +508,8 @@ class _HeadsUpGameState extends State<HeadsUpGame> {
               ElevatedButton(
                 onPressed: _startTurn,
                 style: ElevatedButton.styleFrom(
+            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
                   backgroundColor: FlatColors.mintDark,
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(
@@ -631,6 +635,8 @@ class _HeadsUpGameState extends State<HeadsUpGame> {
                         ),
                       ),
                       style: ElevatedButton.styleFrom(
+            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
                         backgroundColor: FlatColors.day,
                         foregroundColor: Colors.white,
                         padding: const EdgeInsets.symmetric(vertical: 20),
@@ -654,6 +660,8 @@ class _HeadsUpGameState extends State<HeadsUpGame> {
                         ),
                       ),
                       style: ElevatedButton.styleFrom(
+            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
                         backgroundColor: FlatColors.mintDark,
                         foregroundColor: Colors.white,
                         padding: const EdgeInsets.symmetric(vertical: 20),
@@ -760,6 +768,8 @@ class _HeadsUpGameState extends State<HeadsUpGame> {
               ElevatedButton(
                 onPressed: _nextTurn,
                 style: ElevatedButton.styleFrom(
+            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
                   backgroundColor: FlatColors.mintDark,
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(
@@ -884,6 +894,8 @@ class _HeadsUpGameState extends State<HeadsUpGame> {
                   style: flatCairo(fontSize: 20, fontWeight: FontWeight.w900),
                 ),
                 style: ElevatedButton.styleFrom(
+            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
                   backgroundColor: FlatColors.mintDark,
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(

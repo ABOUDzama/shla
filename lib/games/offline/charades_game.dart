@@ -819,6 +819,8 @@ class _CharadesGameState extends State<CharadesGame> {
                     style: flatCairo(fontSize: 18, fontWeight: FontWeight.bold),
                   ),
                   style: ElevatedButton.styleFrom(
+            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
                     backgroundColor: FlatColors.tilePastels[1],
                     foregroundColor: FlatColors.ink,
                     elevation: 0,
@@ -942,6 +944,8 @@ class _CharadesGameState extends State<CharadesGame> {
                           ),
                         ),
                         style: ElevatedButton.styleFrom(
+            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
                           elevation: 0,
                           backgroundColor: FlatColors.tilePastels[1],
                           foregroundColor: FlatColors.ink,
@@ -1174,6 +1178,8 @@ class _CharadesGameState extends State<CharadesGame> {
                             ),
                           ),
                           style: ElevatedButton.styleFrom(
+            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
                             elevation: 0,
                             backgroundColor: FlatColors.tilePastels[1],
                             foregroundColor: FlatColors.ink,
@@ -1198,6 +1204,8 @@ class _CharadesGameState extends State<CharadesGame> {
                             ),
                           ),
                           style: ElevatedButton.styleFrom(
+            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
                             elevation: 0,
                             backgroundColor: FlatColors.tilePastels[1],
                             foregroundColor: FlatColors.ink,

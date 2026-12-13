@@ -320,6 +320,8 @@ class _FiveSecondsGameState extends State<FiveSecondsGame> {
                     style: flatCairo(fontSize: 22, fontWeight: FontWeight.w900),
                   ),
                   style: ElevatedButton.styleFrom(
+            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
                     backgroundColor: Colors.white,
                     foregroundColor: Colors.pink,
                     padding: const EdgeInsets.symmetric(
@@ -405,6 +407,8 @@ class _FiveSecondsGameState extends State<FiveSecondsGame> {
                     style: flatCairo(fontSize: 18, fontWeight: FontWeight.bold),
                   ),
                   style: ElevatedButton.styleFrom(
+            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
                     backgroundColor: Colors.white,
                     foregroundColor: Colors.pink,
                     elevation: 0,
@@ -663,6 +667,8 @@ class _FiveSecondsGameState extends State<FiveSecondsGame> {
       return ElevatedButton(
         onPressed: startTimer,
         style: ElevatedButton.styleFrom(
+            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
           backgroundColor: Colors.white,
           foregroundColor: Colors.pink,
           padding: const EdgeInsets.symmetric(vertical: 22, horizontal: 60),
@@ -707,6 +713,8 @@ class _FiveSecondsGameState extends State<FiveSecondsGame> {
               style: flatCairo(fontSize: 24, fontWeight: FontWeight.w900),
             ),
             style: ElevatedButton.styleFrom(
+            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
               backgroundColor: FlatColors.mintDark,
               foregroundColor: Colors.white,
               padding: const EdgeInsets.symmetric(vertical: 20),
@@ -734,6 +742,8 @@ class _FiveSecondsGameState extends State<FiveSecondsGame> {
                 style: flatCairo(fontSize: 22, fontWeight: FontWeight.w900),
               ),
               style: ElevatedButton.styleFrom(
+            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
                 backgroundColor: Colors.white,
                 foregroundColor: Colors.pink[800],
                 padding: const EdgeInsets.symmetric(vertical: 20),

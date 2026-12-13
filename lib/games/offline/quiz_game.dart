@@ -414,6 +414,8 @@ class _QuizGameState extends State<QuizGame> {
                           child: ElevatedButton(
                             onPressed: _openPlayerSelection,
                             style: ElevatedButton.styleFrom(
+            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
                               backgroundColor: FlatColors.tilePastels[3],
                               foregroundColor: Colors.white,
                               elevation: 0,
@@ -525,6 +527,8 @@ class _QuizGameState extends State<QuizGame> {
                     style: flatCairo(fontSize: 18, fontWeight: FontWeight.bold),
                   ),
                   style: ElevatedButton.styleFrom(
+            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
                     backgroundColor: FlatColors.tilePastels[3],
                     foregroundColor: Colors.white,
                     elevation: 0,
@@ -825,6 +829,8 @@ class _QuizGameState extends State<QuizGame> {
                       child: ElevatedButton(
                         onPressed: _nextQuestion,
                         style: ElevatedButton.styleFrom(
+            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
                           backgroundColor: FlatColors.tilePastels[3],
                           foregroundColor: Colors.white,
                           elevation: 0,

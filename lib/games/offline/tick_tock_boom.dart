@@ -616,6 +616,8 @@ class _TickTockBoomState extends State<TickTockBoom>
                 ElevatedButton.icon(
                   onPressed: startGame,
                   style: ElevatedButton.styleFrom(
+            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
                     backgroundColor: Colors.white,
                     foregroundColor: FlatColors.ink,
                     padding: const EdgeInsets.symmetric(
@@ -782,6 +784,8 @@ class _TickTockBoomState extends State<TickTockBoom>
                     ElevatedButton(
                       onPressed: resetGame,
                       style: ElevatedButton.styleFrom(
+            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
                         elevation: 0,
                         backgroundColor: Colors.white.withValues(alpha: 0.15),
                         foregroundColor: Colors.white,
@@ -799,6 +803,8 @@ class _TickTockBoomState extends State<TickTockBoom>
                     ElevatedButton(
                       onPressed: startGame,
                       style: ElevatedButton.styleFrom(
+            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
                         backgroundColor: FlatColors.day,
                         foregroundColor: FlatColors.ink,
                         padding: const EdgeInsets.symmetric(

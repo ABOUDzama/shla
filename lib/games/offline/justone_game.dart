@@ -421,6 +421,8 @@ class _JustOneGameState extends State<JustOneGame> {
                             setState(() => _phase = _JPhase.cluePass);
                           },
                           style: ElevatedButton.styleFrom(
+            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
                             backgroundColor: FlatColors.mintDark,
                             foregroundColor: Colors.white,
                             shape: RoundedRectangleBorder(
@@ -441,6 +443,8 @@ class _JustOneGameState extends State<JustOneGame> {
                   );
                 },
                 style: ElevatedButton.styleFrom(
+            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
                   backgroundColor: FlatColors.mintDark,
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(
@@ -522,6 +526,8 @@ class _JustOneGameState extends State<JustOneGame> {
                   setState(() => _phase = _JPhase.clueInput);
                 },
                 style: ElevatedButton.styleFrom(
+            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
                   backgroundColor: FlatColors.mintDark,
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(
@@ -646,6 +652,8 @@ class _JustOneGameState extends State<JustOneGame> {
               ElevatedButton(
                 onPressed: _submitClue,
                 style: ElevatedButton.styleFrom(
+            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
                   backgroundColor: FlatColors.mintDark,
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(vertical: 18),
@@ -740,6 +748,8 @@ class _JustOneGameState extends State<JustOneGame> {
                   }
                 },
                 style: ElevatedButton.styleFrom(
+            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
                   backgroundColor: FlatColors.mintDark,
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(
@@ -914,6 +924,8 @@ class _JustOneGameState extends State<JustOneGame> {
                     child: OutlinedButton(
                       onPressed: () => _answer(skipped: true),
                       style: OutlinedButton.styleFrom(
+            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
                         foregroundColor: FlatColors.ink,
                         side: BorderSide(color: FlatColors.ink, width: 2),
                         padding: const EdgeInsets.symmetric(vertical: 16),
@@ -936,6 +948,8 @@ class _JustOneGameState extends State<JustOneGame> {
                     child: ElevatedButton(
                       onPressed: () => _answer(skipped: false),
                       style: ElevatedButton.styleFrom(
+            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
                         backgroundColor: FlatColors.mintDark,
                         foregroundColor: Colors.white,
                         padding: const EdgeInsets.symmetric(vertical: 16),
@@ -1020,6 +1034,8 @@ class _JustOneGameState extends State<JustOneGame> {
               ElevatedButton(
                 onPressed: _nextTurn,
                 style: ElevatedButton.styleFrom(
+            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
                   backgroundColor: FlatColors.mintDark,
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(
@@ -1141,6 +1157,8 @@ class _JustOneGameState extends State<JustOneGame> {
                   style: flatCairo(fontSize: 20, fontWeight: FontWeight.w900),
                 ),
                 style: ElevatedButton.styleFrom(
+            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
                   backgroundColor: FlatColors.mintDark,
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(

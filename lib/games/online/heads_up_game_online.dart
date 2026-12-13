@@ -444,6 +444,8 @@ class HeadsUpGameOnlineState extends State<HeadsUpGameOnline> {
         key: key,
         onPressed: onTap,
         style: ElevatedButton.styleFrom(
+            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
           backgroundColor: color ?? FlatColors.mintDark,
           foregroundColor: Colors.white,
           padding: const EdgeInsets.symmetric(vertical: 14),
@@ -833,6 +835,8 @@ class HeadsUpGameOnlineState extends State<HeadsUpGameOnline> {
                   icon: const Icon(Icons.skip_next, size: 28),
                   label: Text('تخطي', style: _t(20)),
                   style: ElevatedButton.styleFrom(
+            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
                     backgroundColor: FlatColors.day,
                     foregroundColor: Colors.white,
                     padding: const EdgeInsets.symmetric(vertical: 18),
@@ -851,6 +855,8 @@ class HeadsUpGameOnlineState extends State<HeadsUpGameOnline> {
                   icon: const Icon(Icons.check_circle, size: 28),
                   label: Text('صح!', style: _t(20)),
                   style: ElevatedButton.styleFrom(
+            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
                     backgroundColor: FlatColors.mintDark,
                     foregroundColor: Colors.white,
                     padding: const EdgeInsets.symmetric(vertical: 18),

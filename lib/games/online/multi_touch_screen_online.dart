@@ -241,6 +241,8 @@ class _MultiTouchScreenOnlineState extends State<MultiTouchScreenOnline> {
                         child: ElevatedButton(
                           onPressed: _emitStart,
                           style: ElevatedButton.styleFrom(
+            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
                             elevation: 0,
                             backgroundColor: Colors.greenAccent,
                             foregroundColor: Colors.black,

@@ -717,6 +717,8 @@ class _ReverseQuizState extends State<ReverseQuiz> {
                         ),
                       ),
                       style: ElevatedButton.styleFrom(
+            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
                         elevation: 0,
                         backgroundColor: Colors.white,
                         foregroundColor: FlatColors.ink,
@@ -824,6 +826,8 @@ class _ReverseQuizState extends State<ReverseQuiz> {
                     style: flatCairo(fontSize: 18, fontWeight: FontWeight.bold),
                   ),
                   style: ElevatedButton.styleFrom(
+            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
                     backgroundColor: Colors.white,
                     foregroundColor: FlatColors.ink,
                     elevation: 0,
@@ -950,6 +954,8 @@ class _ReverseQuizState extends State<ReverseQuiz> {
                           ElevatedButton(
                                 onPressed: generateNew,
                                 style: ElevatedButton.styleFrom(
+            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
                                   backgroundColor: Colors.white,
                                   foregroundColor: FlatColors.ink,
                                   padding: const EdgeInsets.symmetric(
@@ -1040,6 +1046,8 @@ class _ReverseQuizState extends State<ReverseQuiz> {
                                 style: flatCairo(fontWeight: FontWeight.bold),
                               ),
                               style: OutlinedButton.styleFrom(
+            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
                                 foregroundColor: FlatColors.ink,
                                 side: BorderSide(color: FlatColors.ink),
                                 padding: const EdgeInsets.symmetric(
@@ -1063,6 +1071,8 @@ class _ReverseQuizState extends State<ReverseQuiz> {
                                 ),
                               ),
                               style: ElevatedButton.styleFrom(
+            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
                                 elevation: 0,
                                 backgroundColor: Colors.white,
                                 foregroundColor: FlatColors.ink,
@@ -1093,6 +1103,8 @@ class _ReverseQuizState extends State<ReverseQuiz> {
                                     ),
                                   ),
                                   style: ElevatedButton.styleFrom(
+            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
                                     elevation: 0,
                                     backgroundColor: Colors.white,
                                     foregroundColor: FlatColors.mintDark,
@@ -1117,6 +1129,8 @@ class _ReverseQuizState extends State<ReverseQuiz> {
                                     ),
                                   ),
                                   style: ElevatedButton.styleFrom(
+            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
                                     elevation: 0,
                                     backgroundColor: Colors.black26,
                                     foregroundColor: Colors.white,
@@ -1148,6 +1162,8 @@ class _ReverseQuizState extends State<ReverseQuiz> {
                             ElevatedButton(
                               onPressed: _nextPlayer,
                               style: ElevatedButton.styleFrom(
+            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
                                 elevation: 0,
                                 backgroundColor: Colors.white,
                                 foregroundColor: FlatColors.ink,

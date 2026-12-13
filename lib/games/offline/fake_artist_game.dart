@@ -994,6 +994,8 @@ class _FakeArtistGameState extends State<FakeArtistGame> {
       child: ElevatedButton(
         onPressed: onTap,
         style: ElevatedButton.styleFrom(
+            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
           backgroundColor: color ?? FlatColors.mintDark,
           foregroundColor: textColor ?? Colors.white,
           padding: const EdgeInsets.symmetric(vertical: 15),

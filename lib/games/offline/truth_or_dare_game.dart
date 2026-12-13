@@ -594,6 +594,8 @@ class _TruthOrDareGameState extends State<TruthOrDareGame> {
                         ),
                       ),
                       style: ElevatedButton.styleFrom(
+            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
                         backgroundColor: Colors.amberAccent,
                         foregroundColor: Colors.black87,
                         padding: const EdgeInsets.symmetric(
@@ -762,6 +764,8 @@ class _TruthOrDareGameState extends State<TruthOrDareGame> {
                             style: flatCairo(fontWeight: FontWeight.bold),
                           ),
                           style: OutlinedButton.styleFrom(
+            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
                             foregroundColor: FlatColors.ink,
                             side: BorderSide(
                               color: FlatColors.border,
@@ -791,6 +795,8 @@ class _TruthOrDareGameState extends State<TruthOrDareGame> {
                             ),
                           ),
                           style: ElevatedButton.styleFrom(
+            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
                             elevation: 0,
                             backgroundColor: Colors.white,
                             foregroundColor: FlatColors.ink,

@@ -733,6 +733,8 @@ class _FirstLetterGameState extends State<FirstLetterGame> {
                         ),
                       ),
                       style: ElevatedButton.styleFrom(
+            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
                         elevation: 0,
                         backgroundColor: Colors.white,
                         foregroundColor: FlatColors.ink,
@@ -838,6 +840,8 @@ class _FirstLetterGameState extends State<FirstLetterGame> {
                     style: flatCairo(fontSize: 18, fontWeight: FontWeight.bold),
                   ),
                   style: ElevatedButton.styleFrom(
+            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
                     backgroundColor: Colors.white,
                     foregroundColor: FlatColors.ink,
                     elevation: 0,
@@ -952,6 +956,8 @@ class _FirstLetterGameState extends State<FirstLetterGame> {
                           ElevatedButton(
                                 onPressed: generateNew,
                                 style: ElevatedButton.styleFrom(
+            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
                                   backgroundColor: Colors.white,
                                   foregroundColor: FlatColors.ink,
                                   padding: const EdgeInsets.symmetric(
@@ -1073,6 +1079,8 @@ class _FirstLetterGameState extends State<FirstLetterGame> {
                                   ),
                                 ),
                                 style: ElevatedButton.styleFrom(
+            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
                                   elevation: 0,
                                   backgroundColor: Colors.white,
                                   foregroundColor: Colors.green.shade700,
@@ -1097,6 +1105,8 @@ class _FirstLetterGameState extends State<FirstLetterGame> {
                                   ),
                                 ),
                                 style: ElevatedButton.styleFrom(
+            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
                                   elevation: 0,
                                   backgroundColor: Colors.white,
                                   foregroundColor: FlatColors.ink,
@@ -1146,6 +1156,8 @@ class _FirstLetterGameState extends State<FirstLetterGame> {
                           ElevatedButton(
                             onPressed: _nextPlayer,
                             style: ElevatedButton.styleFrom(
+            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
                               elevation: 0,
                               backgroundColor: Colors.white,
                               foregroundColor: FlatColors.ink,

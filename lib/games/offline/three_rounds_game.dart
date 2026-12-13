@@ -826,6 +826,8 @@ class _ThreeRoundsGameState extends State<ThreeRoundsGame> {
       child: ElevatedButton(
         onPressed: onTap,
         style: ElevatedButton.styleFrom(
+            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
           backgroundColor: color ?? FlatColors.mintDark,
           foregroundColor: Colors.white,
           padding: const EdgeInsets.symmetric(vertical: 16),
@@ -847,6 +849,8 @@ class _ThreeRoundsGameState extends State<ThreeRoundsGame> {
     return ElevatedButton(
       onPressed: onTap,
       style: ElevatedButton.styleFrom(
+            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
         backgroundColor: color,
         foregroundColor: Colors.white,
         padding: const EdgeInsets.symmetric(vertical: 18),

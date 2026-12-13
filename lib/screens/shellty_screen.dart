@@ -139,6 +139,8 @@ class _ShelltyScreenState extends State<ShelltyScreen> {
                       Expanded(
                         child: FilledButton(
                           style: FilledButton.styleFrom(
+            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
                             backgroundColor: FlatColors.mafia,
                           ),
                           onPressed: () {
@@ -159,6 +161,8 @@ class _ShelltyScreenState extends State<ShelltyScreen> {
                         flex: 2,
                         child: FilledButton(
                           style: FilledButton.styleFrom(
+            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
                             backgroundColor: FlatColors.ink,
                           ),
                           onPressed: () => Navigator.pop(sheetContext, true),
@@ -297,7 +301,9 @@ class _ShelltyScreenState extends State<ShelltyScreen> {
                 ),
               ),
               FilledButton(
-                style: FilledButton.styleFrom(backgroundColor: FlatColors.ink),
+                style: FilledButton.styleFrom(
+            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),backgroundColor: FlatColors.ink),
                 onPressed: _addFriend,
                 child: Text(
                   'ضيف',

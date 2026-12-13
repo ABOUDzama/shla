@@ -336,6 +336,8 @@ class _MultiTouchScreenState extends State<MultiTouchScreen>
                                 ),
                               ),
                               style: ElevatedButton.styleFrom(
+            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
                                 backgroundColor: Colors.white,
                                 foregroundColor: FlatColors.ink,
                                 side: BorderSide(

@@ -286,6 +286,8 @@ class _WinkMurderGameState extends State<WinkMurderGame> {
                   setState(() => _phase = _KPhase.roleShow);
                 },
                 style: ElevatedButton.styleFrom(
+            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
                   backgroundColor: FlatColors.mintDark,
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(
@@ -372,6 +374,8 @@ class _WinkMurderGameState extends State<WinkMurderGame> {
                   });
                 },
                 style: ElevatedButton.styleFrom(
+            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
                   backgroundColor: FlatColors.mintDark,
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(
@@ -510,6 +514,8 @@ class _WinkMurderGameState extends State<WinkMurderGame> {
                   style: flatCairo(fontSize: 20, fontWeight: FontWeight.w900),
                 ),
                 style: ElevatedButton.styleFrom(
+            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
                   backgroundColor: FlatColors.mafia,
                   foregroundColor: Colors.white,
                   minimumSize: const Size.fromHeight(56),
@@ -733,6 +739,8 @@ class _WinkMurderGameState extends State<WinkMurderGame> {
               ElevatedButton(
                 onPressed: _nextRound,
                 style: ElevatedButton.styleFrom(
+            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
                   backgroundColor: FlatColors.mintDark,
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(

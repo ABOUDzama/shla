@@ -735,6 +735,8 @@ class _RankingChallengeGameState extends State<RankingChallengeGame> {
                       style: flatCairo(color: FlatColors.ink),
                     ),
                     style: OutlinedButton.styleFrom(
+            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
                       side: BorderSide(
                         color: FlatColors.ink.withValues(alpha: 0.3),
                       ),

@@ -326,6 +326,8 @@ class _TruthOrLieGameState extends State<TruthOrLieGame> {
                     style: flatCairo(fontSize: 22, fontWeight: FontWeight.w900),
                   ),
                   style: ElevatedButton.styleFrom(
+            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
                     backgroundColor: Colors.white,
                     foregroundColor: FlatColors.ink,
                     padding: const EdgeInsets.symmetric(
@@ -426,6 +428,8 @@ class _TruthOrLieGameState extends State<TruthOrLieGame> {
                     style: flatCairo(fontSize: 18, fontWeight: FontWeight.bold),
                   ),
                   style: ElevatedButton.styleFrom(
+            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
                     backgroundColor: FlatColors.tilePastels[2],
                     foregroundColor: FlatColors.ink,
                     elevation: 0,
@@ -634,6 +638,8 @@ class _TruthOrLieGameState extends State<TruthOrLieGame> {
                       icon: const Icon(Icons.arrow_forward_rounded),
                       label: const Text('اللي بعده'),
                       style: ElevatedButton.styleFrom(
+            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
                         elevation: 0,
                         backgroundColor: FlatColors.tilePastels[0],
                         foregroundColor: FlatColors.ink,
@@ -673,6 +679,8 @@ class _ActionButton extends StatelessWidget {
       child: ElevatedButton(
         onPressed: onPressed,
         style: ElevatedButton.styleFrom(
+            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
           backgroundColor: color,
           foregroundColor: FlatDecor.textOn(color),
           padding: const EdgeInsets.symmetric(vertical: 16),

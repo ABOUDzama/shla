@@ -617,6 +617,8 @@ class WavelengthGameOnlineState extends State<WavelengthGameOnline> {
         key: key,
         onPressed: onTap,
         style: ElevatedButton.styleFrom(
+            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
           backgroundColor: color ?? FlatColors.tilePastels[2],
           foregroundColor: FlatColors.ink,
           padding: const EdgeInsets.symmetric(vertical: 14),
@@ -1092,6 +1094,8 @@ class WavelengthGameOnlineState extends State<WavelengthGameOnline> {
                   icon: const Icon(Icons.arrow_forward, size: 28),
                   label: Text('يمين', style: _t(22)),
                   style: ElevatedButton.styleFrom(
+            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
                     backgroundColor: FlatColors.detective,
                     foregroundColor: Colors.white,
                     padding: const EdgeInsets.symmetric(vertical: 18),
@@ -1110,6 +1114,8 @@ class WavelengthGameOnlineState extends State<WavelengthGameOnline> {
                   icon: const Icon(Icons.arrow_back, size: 28),
                   label: Text('شمال', style: _t(22)),
                   style: ElevatedButton.styleFrom(
+            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
                     backgroundColor: FlatColors.mafia,
                     foregroundColor: Colors.white,
                     padding: const EdgeInsets.symmetric(vertical: 18),

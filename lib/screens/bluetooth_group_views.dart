@@ -30,7 +30,9 @@ Widget _btn(Key k, String label, VoidCallback? onTap, {Color? color}) =>
       key: k,
       style: color == null
           ? null
-          : FilledButton.styleFrom(backgroundColor: color),
+          : FilledButton.styleFrom(
+            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),backgroundColor: color),
       onPressed: onTap,
       child: Text(label, style: _title(16, color: Colors.white)),
     );
@@ -467,6 +469,8 @@ class WouldRatherLinkView extends StatelessWidget {
         child: OutlinedButton(
           key: Key('grp_opt_$i'),
           style: OutlinedButton.styleFrom(
+            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
             backgroundColor: chosen ? color.withValues(alpha: 0.18) : Colors.white,
             side: BorderSide(color: color, width: 2),
             padding: const EdgeInsets.all(16),
@@ -586,6 +590,8 @@ class MostLikelyLinkView extends StatelessWidget {
               child: OutlinedButton(
                 key: Key('grp_pick_$i'),
                 style: OutlinedButton.styleFrom(
+            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
                   backgroundColor: myVote == i
                       ? const Color(0xFF2BB8D9).withValues(alpha: 0.18)
                       : Colors.white,
@@ -1029,6 +1035,8 @@ class _BluffLinkViewState extends State<BluffLinkView> {
               child: OutlinedButton(
                 key: Key('bl_opt_$i'),
                 style: OutlinedButton.styleFrom(
+            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
                   backgroundColor: e.myPick == i
                       ? const Color(0xFF2BB8D9).withValues(alpha: 0.18)
                       : Colors.white,
@@ -1205,6 +1213,8 @@ class _SpyLinkViewState extends State<SpyLinkView> {
                 child: OutlinedButton(
                   key: Key('sp_vote_$i'),
                   style: OutlinedButton.styleFrom(
+            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
                     backgroundColor: e.myPick == i
                         ? const Color(0xFF2BB8D9).withValues(alpha: 0.18)
                         : Colors.white,
@@ -1541,6 +1551,8 @@ class AuctionLinkView extends StatelessWidget {
                 OutlinedButton(
                   key: Key('au_bid_$b'),
                   style: OutlinedButton.styleFrom(
+            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
                     backgroundColor: myBid == b
                         ? const Color(0xFF2BB8D9).withValues(alpha: 0.18)
                         : Colors.white,

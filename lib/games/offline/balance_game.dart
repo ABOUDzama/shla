@@ -321,6 +321,8 @@ class _BalanceGameState extends State<BalanceGame> {
       child: ElevatedButton(
         onPressed: onTap,
         style: ElevatedButton.styleFrom(
+            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
           backgroundColor: Colors.white,
           foregroundColor: FlatColors.ink,
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 18),
@@ -390,6 +392,8 @@ class _BalanceGameState extends State<BalanceGame> {
             ElevatedButton.icon(
               onPressed: _leaveToMenu,
               style: ElevatedButton.styleFrom(
+            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
                 elevation: 0,
                 backgroundColor: FlatColors.tileWhite,
                 foregroundColor: FlatColors.ink,
@@ -408,6 +412,8 @@ class _BalanceGameState extends State<BalanceGame> {
             ElevatedButton.icon(
               onPressed: startGame,
               style: ElevatedButton.styleFrom(
+            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
                 elevation: 0,
                 backgroundColor: FlatColors.tilePastels[2],
                 foregroundColor: FlatColors.ink,
@@ -491,6 +497,8 @@ class _BalanceGameState extends State<BalanceGame> {
             ElevatedButton.icon(
               onPressed: _leaveToMenu,
               style: ElevatedButton.styleFrom(
+            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
                 elevation: 0,
                 backgroundColor: FlatColors.tileWhite,
                 foregroundColor: FlatColors.ink,
@@ -515,6 +523,8 @@ class _BalanceGameState extends State<BalanceGame> {
                 startGame();
               },
               style: ElevatedButton.styleFrom(
+            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
                 elevation: 0,
                 backgroundColor: FlatColors.tilePastels[2],
                 foregroundColor: FlatColors.ink,
@@ -678,6 +688,8 @@ class _BalanceGameState extends State<BalanceGame> {
                   ElevatedButton.icon(
                     onPressed: startGame,
                     style: ElevatedButton.styleFrom(
+            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
                       backgroundColor: FlatColors.tilePastels[2],
                       foregroundColor: FlatColors.ink,
                       padding: const EdgeInsets.symmetric(
@@ -825,6 +837,8 @@ class _BalanceGameState extends State<BalanceGame> {
                       ElevatedButton.icon(
                         onPressed: _leaveToMenu,
                         style: ElevatedButton.styleFrom(
+            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
                           elevation: 0,
                           backgroundColor: FlatColors.tileWhite,
                           foregroundColor: FlatColors.ink,
@@ -850,6 +864,8 @@ class _BalanceGameState extends State<BalanceGame> {
                               }
                             : startGame,
                         style: ElevatedButton.styleFrom(
+            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
                           elevation: 0,
                           backgroundColor: FlatColors.tilePastels[2],
                           foregroundColor: FlatColors.ink,

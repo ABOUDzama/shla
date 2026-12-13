@@ -356,6 +356,8 @@ class _GobbletGameState extends State<GobbletGame> {
               }
             },
             style: ElevatedButton.styleFrom(
+            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
               elevation: 0,
               backgroundColor: FlatColors.mintDark,
               foregroundColor: Colors.white,

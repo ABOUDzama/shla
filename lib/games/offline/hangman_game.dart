@@ -203,6 +203,8 @@ class _HangmanGameState extends State<HangmanGame> {
                   child: OutlinedButton(
                     onPressed: () => _pickWord(w),
                     style: OutlinedButton.styleFrom(
+            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
                       backgroundColor: Colors.white,
                       side: BorderSide(
                         color: FlatColors.border,
@@ -378,6 +380,8 @@ class _HangmanGameState extends State<HangmanGame> {
       child: OutlinedButton(
         onPressed: used ? null : () => _guessLetter(letter),
         style: OutlinedButton.styleFrom(
+            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
           padding: EdgeInsets.zero,
           backgroundColor: used
               ? (right

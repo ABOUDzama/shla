@@ -350,6 +350,8 @@ class WouldRatherGameOnlineState extends State<WouldRatherGameOnline> {
         key: key,
         onPressed: onTap,
         style: ElevatedButton.styleFrom(
+            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
           backgroundColor: color ?? FlatColors.mintDark,
           foregroundColor: Colors.white,
           padding: const EdgeInsets.symmetric(vertical: 14),
@@ -477,6 +479,8 @@ class WouldRatherGameOnlineState extends State<WouldRatherGameOnline> {
         key: key,
         onPressed: () => _sendPick(pick),
         style: ElevatedButton.styleFrom(
+            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
           backgroundColor: selected ? color : Colors.white,
           foregroundColor: selected ? Colors.white : FlatColors.ink,
           padding: const EdgeInsets.all(18),

@@ -629,6 +629,8 @@ class _OppositeDayState extends State<OppositeDay> {
                         ),
                       ),
                       style: ElevatedButton.styleFrom(
+            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
                         elevation: 0,
                         backgroundColor: Colors.white,
                         foregroundColor: FunkyColors.card,
@@ -735,6 +737,8 @@ class _OppositeDayState extends State<OppositeDay> {
                     style: flatCairo(fontSize: 18, fontWeight: FontWeight.bold),
                   ),
                   style: ElevatedButton.styleFrom(
+            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
                     backgroundColor: Colors.white,
                     foregroundColor: FunkyColors.card,
                     elevation: 0,
@@ -850,6 +854,8 @@ class _OppositeDayState extends State<OppositeDay> {
                           ElevatedButton(
                                 onPressed: generateNew,
                                 style: ElevatedButton.styleFrom(
+            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
                                   backgroundColor: Colors.white,
                                   foregroundColor: FunkyColors.card,
                                   padding: const EdgeInsets.symmetric(
@@ -980,6 +986,8 @@ class _OppositeDayState extends State<OppositeDay> {
                                   ),
                                 ),
                                 style: ElevatedButton.styleFrom(
+            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
                                   elevation: 0,
                                   backgroundColor: Colors.white,
                                   foregroundColor: Colors.green.shade700,
@@ -1004,6 +1012,8 @@ class _OppositeDayState extends State<OppositeDay> {
                                   ),
                                 ),
                                 style: ElevatedButton.styleFrom(
+            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
                                   elevation: 0,
                                   backgroundColor: FlatColors.mafia,
                                   foregroundColor: Colors.white,
@@ -1071,6 +1081,8 @@ class _OppositeDayState extends State<OppositeDay> {
                           ElevatedButton(
                             onPressed: _nextPlayer,
                             style: ElevatedButton.styleFrom(
+            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
                               elevation: 0,
                               backgroundColor: Colors.white,
                               foregroundColor: FunkyColors.card,

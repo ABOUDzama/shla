@@ -567,6 +567,8 @@ class _OddOneOutState extends State<OddOneOut> {
                                 ),
                               ),
                               style: ElevatedButton.styleFrom(
+            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
                                 elevation: 0,
                                 backgroundColor: Colors.white,
                                 foregroundColor: FlatColors.ink,
@@ -636,6 +638,8 @@ class _OddOneOutState extends State<OddOneOut> {
                         icon: const Icon(Icons.play_arrow),
                         label: Text('حاول تاني'),
                         style: ElevatedButton.styleFrom(
+            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
                           elevation: 0,
                           backgroundColor: FlatColors.tilePastels[4],
                           foregroundColor: FlatColors.ink,

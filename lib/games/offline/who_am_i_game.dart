@@ -396,6 +396,8 @@ class _WhoAmIGameState extends State<WhoAmIGame> {
                     style: flatCairo(fontSize: 18, fontWeight: FontWeight.bold),
                   ),
                   style: ElevatedButton.styleFrom(
+            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
                     backgroundColor: FlatColors.day,
                     foregroundColor: FlatColors.ink,
                     elevation: 0,
@@ -649,6 +651,8 @@ class _WhoAmIGameState extends State<WhoAmIGame> {
                                   style: flatCairo(fontWeight: FontWeight.bold),
                                 ),
                                 style: ElevatedButton.styleFrom(
+            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
                                   elevation: 0,
                                   backgroundColor: FlatColors.day,
                                   foregroundColor: FlatColors.ink,
@@ -671,6 +675,8 @@ class _WhoAmIGameState extends State<WhoAmIGame> {
                                   style: flatCairo(fontWeight: FontWeight.bold),
                                 ),
                                 style: ElevatedButton.styleFrom(
+            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
                                   elevation: 0,
                                   backgroundColor: Colors.white,
                                   foregroundColor: FlatColors.ink,
@@ -717,6 +723,8 @@ class _WhoAmIGameState extends State<WhoAmIGame> {
                                     ),
                                   ),
                                   style: ElevatedButton.styleFrom(
+            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
                                     elevation: 0,
                                     backgroundColor: FlatColors.mintDark,
                                     foregroundColor: Colors.white,
@@ -744,6 +752,8 @@ class _WhoAmIGameState extends State<WhoAmIGame> {
                                     ),
                                   ),
                                   style: ElevatedButton.styleFrom(
+            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
                                     elevation: 0,
                                     backgroundColor: FlatColors.mafia,
                                     foregroundColor: Colors.white,
@@ -770,6 +780,8 @@ class _WhoAmIGameState extends State<WhoAmIGame> {
                               ),
                             ),
                             style: ElevatedButton.styleFrom(
+            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
                               elevation: 0,
                               backgroundColor: FlatColors.day,
                               foregroundColor: FlatColors.ink,

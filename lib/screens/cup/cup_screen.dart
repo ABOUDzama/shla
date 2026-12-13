@@ -122,6 +122,8 @@ class _CupScreenState extends State<CupScreen> {
                     _playRound();
                   },
                   style: ElevatedButton.styleFrom(
+            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
                     backgroundColor: FlatColors.tilePastels[2],
                     foregroundColor: Colors.white,
                     elevation: 0,
@@ -146,6 +148,8 @@ class _CupScreenState extends State<CupScreen> {
                     if (mounted) setState(() {});
                   },
                   style: OutlinedButton.styleFrom(
+            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
                     foregroundColor: FlatColors.ink,
                     side: BorderSide(color: FlatColors.border, width: 2),
                     shape: RoundedRectangleBorder(
@@ -342,6 +346,8 @@ class _CupScreenState extends State<CupScreen> {
             child: ElevatedButton(
               onPressed: _playRound,
               style: ElevatedButton.styleFrom(
+            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
                 backgroundColor: FlatColors.tilePastels[3],
                 foregroundColor: Colors.white,
                 elevation: 0,
@@ -425,6 +431,8 @@ class _CupScreenState extends State<CupScreen> {
             child: ElevatedButton(
               onPressed: _endCup,
               style: ElevatedButton.styleFrom(
+            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
                 backgroundColor: FlatColors.tilePastels[4],
                 foregroundColor: FlatColors.ink,
                 elevation: 0,

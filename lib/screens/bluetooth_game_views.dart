@@ -25,7 +25,9 @@ Widget _btn(Key k, String label, VoidCallback? onTap, {Color? color}) =>
       key: k,
       style: color == null
           ? null
-          : FilledButton.styleFrom(backgroundColor: color),
+          : FilledButton.styleFrom(
+            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),backgroundColor: color),
       onPressed: onTap,
       child: Text(label, style: _title(16, color: Colors.white)),
     );
