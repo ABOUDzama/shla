@@ -70,9 +70,6 @@ goat bowtie
 goat overalls
 goat galabeya
 goat wizardrobe
-hedgehog apron
-hedgehog cap
-hedgehog scarf
 hedgehog sunglasses
 hedgehog glasses
 hedgehog headphones
@@ -82,9 +79,6 @@ hedgehog bowtie
 hedgehog overalls
 hedgehog galabeya
 hedgehog wizardrobe
-honey apron
-honey cap
-honey scarf
 honey sunglasses
 honey glasses
 honey headphones
@@ -94,9 +88,6 @@ honey bowtie
 honey overalls
 honey galabeya
 honey wizardrobe
-hoopoe apron
-hoopoe cap
-hoopoe scarf
 hoopoe sunglasses
 hoopoe glasses
 hoopoe headphones
@@ -106,9 +97,6 @@ hoopoe bowtie
 hoopoe overalls
 hoopoe galabeya
 hoopoe wizardrobe
-hummingbird apron
-hummingbird cap
-hummingbird scarf
 hummingbird sunglasses
 hummingbird glasses
 hummingbird headphones
@@ -118,9 +106,6 @@ hummingbird bowtie
 hummingbird overalls
 hummingbird galabeya
 hummingbird wizardrobe
-jerboa apron
-jerboa cap
-jerboa scarf
 jerboa sunglasses
 jerboa glasses
 jerboa headphones

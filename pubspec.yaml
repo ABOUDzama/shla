@@ -68,6 +68,11 @@ flutter:
     - assets/games/
     - assets/tiles/
     - assets/worn/
+    - assets/worn/jerboa/
+    - assets/worn/hummingbird/
+    - assets/worn/hoopoe/
+    - assets/worn/honey/
+    - assets/worn/hedgehog/
     - assets/worn/flamingo/
     - assets/worn/fennec/
     - assets/worn/ember/
