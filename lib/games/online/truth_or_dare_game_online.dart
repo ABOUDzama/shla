@@ -209,7 +209,7 @@ class _TruthOrDareGameOnlineState extends State<TruthOrDareGameOnline>
         Container(
           padding: const EdgeInsets.all(40),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: FlatColors.tileWhite,
             shape: BoxShape.circle,
             border: Border.all(color: FlatColors.border),
           ),
@@ -258,7 +258,7 @@ class _TruthOrDareGameOnlineState extends State<TruthOrDareGameOnline>
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 15),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: FlatColors.tileWhite,
               borderRadius: BorderRadius.circular(20),
             ),
             child: Text(
@@ -286,7 +286,7 @@ class _TruthOrDareGameOnlineState extends State<TruthOrDareGameOnline>
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 25, vertical: 12),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: FlatColors.tileWhite,
             borderRadius: BorderRadius.circular(20),
             border: Border.all(color: FlatColors.border),
           ),
@@ -329,7 +329,7 @@ class _TruthOrDareGameOnlineState extends State<TruthOrDareGameOnline>
             Container(
               padding: const EdgeInsets.all(40),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: FlatColors.tileWhite,
                 shape: BoxShape.circle,
               ),
               child: Icon(
@@ -356,7 +356,7 @@ class _TruthOrDareGameOnlineState extends State<TruthOrDareGameOnline>
                   vertical: 18,
                 ),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: FlatColors.tileWhite,
                   borderRadius: BorderRadius.circular(30),
                   border: Border.all(color: FlatColors.border),
                 ),
@@ -430,7 +430,7 @@ class _TruthOrDareGameOnlineState extends State<TruthOrDareGameOnline>
       constraints: const BoxConstraints(maxWidth: 450),
       padding: const EdgeInsets.all(40),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: FlatColors.tileWhite,
         borderRadius: BorderRadius.circular(40),
         border: Border.all(color: color.withValues(alpha: 0.4), width: 1.5),
       ),

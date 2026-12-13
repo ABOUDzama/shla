@@ -676,7 +676,7 @@ class _QuizGameState extends State<QuizGame> {
                           width: double.infinity,
                           padding: const EdgeInsets.all(20),
                           decoration: BoxDecoration(
-                            color: Colors.white,
+                            color: FlatColors.tileWhite,
                             borderRadius: BorderRadius.circular(20),
                             border: Border.all(
                               color: FlatColors.tilePastels[2],

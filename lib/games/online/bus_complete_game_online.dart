@@ -509,7 +509,7 @@ class _BusCompleteGameOnlineState extends State<BusCompleteGameOnline> {
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: FlatColors.tileWhite,
         borderRadius: BorderRadius.circular(14),
       ),
       child: Column(

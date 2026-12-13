@@ -227,7 +227,7 @@ class _TravelBagGameState extends State<TravelBagGame> {
               Container(
                 padding: const EdgeInsets.all(24),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: FlatColors.tileWhite,
                   borderRadius: BorderRadius.circular(24),
                   border: Border.all(color: FlatColors.ink, width: 3),
                 ),
@@ -437,7 +437,7 @@ class _TravelBagGameState extends State<TravelBagGame> {
                             vertical: 8,
                           ),
                           decoration: BoxDecoration(
-                            color: Colors.white,
+                            color: FlatColors.tileWhite,
                             borderRadius: BorderRadius.circular(14),
                             border: Border.all(color: FlatColors.ink, width: 2),
                           ),

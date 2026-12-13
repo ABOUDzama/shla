@@ -558,7 +558,7 @@ class _EmojiPickerState extends State<_EmojiPicker> {
             padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
             margin: const EdgeInsets.only(bottom: 12),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: FlatColors.tileWhite,
               borderRadius: BorderRadius.circular(30),
               border: Border.all(color: const Color(0xFFEFE3D0), width: 1.5),
             ),

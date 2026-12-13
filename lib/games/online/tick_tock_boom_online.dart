@@ -233,7 +233,7 @@ class _TickTockBoomOnlineState extends State<TickTockBoomOnline>
         Container(
           padding: const EdgeInsets.all(30),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: FlatColors.tileWhite,
             shape: BoxShape.circle,
             border: Border.all(color: FlatColors.border),
           ),
@@ -284,7 +284,7 @@ class _TickTockBoomOnlineState extends State<TickTockBoomOnline>
           Container(
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: FlatColors.tileWhite,
               borderRadius: BorderRadius.circular(20),
               border: Border.all(color: FlatColors.border),
             ),
@@ -360,7 +360,7 @@ class _TickTockBoomOnlineState extends State<TickTockBoomOnline>
               width: 240,
               height: 240,
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: FlatColors.tileWhite,
                 shape: BoxShape.circle,
                 border: Border.all(
                   color: isMyTurn
@@ -490,7 +490,7 @@ class _TickTockBoomOnlineState extends State<TickTockBoomOnline>
           Container(
             padding: const EdgeInsets.all(25),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: FlatColors.tileWhite,
               borderRadius: BorderRadius.circular(30),
               border: Border.all(color: FlatColors.border),
             ),
@@ -543,7 +543,7 @@ class _TickTockBoomOnlineState extends State<TickTockBoomOnline>
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 15),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: FlatColors.tileWhite,
                 borderRadius: BorderRadius.circular(25),
                 border: Border.all(color: FlatColors.border),
               ),

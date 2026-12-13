@@ -376,7 +376,7 @@ class _SeegaGameState extends State<SeegaGame> {
                                         ? FlatColors.mafia
                                         : FlatColors.detective,
                                     border: Border.all(
-                                      color: Colors.white,
+                                      color: FlatColors.tileWhite,
                                       width: 3,
                                     ),
                                   ),

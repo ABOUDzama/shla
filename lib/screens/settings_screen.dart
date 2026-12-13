@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import '../services/settings_service.dart';
+import '../services/audio_service.dart';
+import '../theme/app_themes.dart';
+import '../widgets/theme_live_preview.dart';
 import '../services/unlock_service.dart';
 import '../theme/flat_theme.dart';
 
@@ -17,6 +20,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
   bool _soundEnabled = SettingsService.isSoundEnabled;
   bool _vibrationEnabled = SettingsService.isVibrationEnabled;
   bool _unlocked = UnlockService.unlocked.value;
+
+  /// الثيم اللي المعاينة الكبيرة بتعرضه. بيساوي الثيم المختار، وبيتغيّر لحظة ما
+  /// تدوس على شريحة، فالمعاينة بتتقلب قبل ما تسيب الشاشة.
+  late ShlaTheme _preview = ThemeService.current.value;
 
   @override
   Widget build(BuildContext context) {
@@ -37,7 +44,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       height: 42,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: Colors.white,
+                        color: FlatColors.tileWhite,
                         border: Border.all(color: FlatColors.border, width: 2),
                       ),
                       child: Icon(
@@ -99,7 +106,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       setState(() => _unlocked = value);
                     },
                   ),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: 18),
+                  _buildThemesSection(),
+                  const SizedBox(height: 18),
                   Container(
                     padding: const EdgeInsets.all(16),
                     decoration: FlatDecor.card(radius: 20),
@@ -159,6 +168,102 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  /// عرض تاني للثيمات (غير صف الموبايلات الصغيرة في المتجر): معاينة واحدة
+  /// كبيرة بالعرض الكامل للثيم المختار، وتحتها شريط شرائح مضغوط بيتنقّل بين
+  /// الـ٢٤ ثيم من غير سكرول طويل. الضغط بيغيّر المعاينة والثيم مع بعض.
+  Widget _buildThemesSection() {
+    final selectedId = ThemeService.current.value.id;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
+      decoration: FlatDecor.card(radius: 22),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: FlatColors.tilePastels[3],
+                ),
+                child: const Icon(
+                  Icons.palette_rounded,
+                  color: Colors.white,
+                  size: 22,
+                ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('ثيمات التطبيق', style: FlatDecor.title(size: 16)),
+                    Text(
+                      'معاينة حية: الثيم بيتغيّر في مكانه',
+                      style: FlatDecor.body(
+                        size: 12.5,
+                        color: FlatColors.ink.withValues(alpha: 0.75),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
+                decoration: FlatDecor.tag(),
+                child: Text(
+                  _preview.name,
+                  style: FlatDecor.body(
+                    size: 12,
+                    color: FlatColors.ink.withValues(alpha: 0.75),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          ThemeLivePreview(theme: _preview),
+          const SizedBox(height: 12),
+          SizedBox(
+            height: 76,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              physics: const BouncingScrollPhysics(),
+              itemCount: kThemes.length,
+              separatorBuilder: (_, __) => const SizedBox(width: 6),
+              itemBuilder: (context, i) {
+                final t = kThemes[i];
+                final locked = t.id != kThemeCream.id && !_unlocked;
+                return ThemeSwatchChip(
+                  theme: t,
+                  selected: t.id == selectedId,
+                  locked: locked,
+                  onTap: () async {
+                    if (locked) return;
+                    AudioService.playClick();
+                    final ok = await ThemeService.setTheme(
+                      t.id,
+                      unlocked: _unlocked,
+                    );
+                    if (!mounted) return;
+                    setState(() {
+                      if (ok) _preview = ThemeService.current.value;
+                    });
+                  },
+                );
+              },
+            ),
+          ),
+        ],
       ),
     );
   }

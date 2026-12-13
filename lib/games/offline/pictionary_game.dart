@@ -583,7 +583,7 @@ class _PictionaryGameState extends State<PictionaryGame> {
                       child: Container(
                         padding: const EdgeInsets.all(8),
                         decoration: BoxDecoration(
-                          color: Colors.white,
+                          color: FlatColors.tileWhite,
                           borderRadius: BorderRadius.circular(10),
                           border: Border.all(color: FlatColors.mafia, width: 2),
                         ),

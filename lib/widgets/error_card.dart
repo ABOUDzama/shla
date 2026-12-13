@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../theme/flat_theme.dart';
 
 /// What a broken screen shows instead of a grey box.
 ///
@@ -50,7 +51,7 @@ class ErrorCard extends StatelessWidget {
                   width: double.infinity,
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: FlatColors.tileWhite,
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(color: const Color(0xFFE0D8C8)),
                   ),

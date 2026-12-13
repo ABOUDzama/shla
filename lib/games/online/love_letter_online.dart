@@ -435,7 +435,7 @@ class _LoveLetterOnlineState extends State<LoveLetterOnline> {
               width: double.infinity,
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: FlatColors.tileWhite,
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(color: FunkyColors.violet),
               ),
@@ -459,7 +459,7 @@ class _LoveLetterOnlineState extends State<LoveLetterOnline> {
                     vertical: 6,
                   ),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: FlatColors.tileWhite,
                     borderRadius: BorderRadius.circular(30),
                     border: Border.all(
                       color: p['out'] == true

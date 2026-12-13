@@ -280,7 +280,7 @@ class _BlocadeGameScreenState extends State<BlocadeGameScreen> {
                 margin: const EdgeInsets.symmetric(horizontal: 4),
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: FlatColors.tileWhite,
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(
                     color: i == seat

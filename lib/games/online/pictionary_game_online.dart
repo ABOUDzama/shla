@@ -465,7 +465,7 @@ class _PictionaryGameOnlineState extends State<PictionaryGameOnline> {
       margin: const EdgeInsets.all(15),
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: FlatColors.tileWhite,
         borderRadius: BorderRadius.circular(30),
         border: Border.all(color: FlatColors.border),
       ),
@@ -594,7 +594,7 @@ class _PictionaryGameOnlineState extends State<PictionaryGameOnline> {
         return Container(
           margin: const EdgeInsets.symmetric(horizontal: 15),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: FlatColors.tileWhite,
             borderRadius: BorderRadius.circular(20),
             boxShadow: [
               BoxShadow(
@@ -640,7 +640,7 @@ class _PictionaryGameOnlineState extends State<PictionaryGameOnline> {
       padding: const EdgeInsets.all(20),
       margin: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: FlatColors.tileWhite,
         borderRadius: BorderRadius.circular(30),
         border: Border.all(color: FlatColors.border),
       ),

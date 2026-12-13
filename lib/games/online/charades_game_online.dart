@@ -216,7 +216,7 @@ class _CharadesGameOnlineState extends State<CharadesGameOnline> {
                       vertical: 15,
                     ),
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: FlatColors.tileWhite,
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Text(
@@ -268,7 +268,7 @@ class _CharadesGameOnlineState extends State<CharadesGameOnline> {
       constraints: const BoxConstraints(maxWidth: 350, minHeight: 280),
       padding: const EdgeInsets.all(35),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: FlatColors.tileWhite,
         borderRadius: BorderRadius.circular(45),
         border: Border.all(color: FlatColors.border, width: 1.5),
         boxShadow: [
@@ -286,7 +286,7 @@ class _CharadesGameOnlineState extends State<CharadesGameOnline> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 6),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: FlatColors.tileWhite,
               borderRadius: BorderRadius.circular(12),
             ),
             child: Text(
@@ -414,7 +414,7 @@ class _CharadesGameOnlineState extends State<CharadesGameOnline> {
           Container(
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: FlatColors.tileWhite,
               borderRadius: BorderRadius.circular(25),
               border: Border.all(color: FlatColors.border),
             ),

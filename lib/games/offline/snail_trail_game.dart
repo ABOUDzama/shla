@@ -336,7 +336,7 @@ class _SnailTrailGameState extends State<SnailTrailGame> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: FlatColors.tileWhite,
         borderRadius: BorderRadius.circular(999),
         border: Border.all(color: _playerColors[player], width: 2),
       ),
@@ -380,7 +380,7 @@ class _SnailTrailGameState extends State<SnailTrailGame> {
                     onPointerCancel: _onPointerUp,
                     child: Container(
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: FlatColors.tileWhite,
                         borderRadius: BorderRadius.circular(20),
                         border: Border.all(color: FlatColors.border, width: 2),
                       ),

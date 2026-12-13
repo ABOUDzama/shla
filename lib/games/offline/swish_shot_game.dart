@@ -455,7 +455,7 @@ class _SwishShotGameState extends State<SwishShotGame> {
                           width: 104,
                           height: 62,
                           decoration: BoxDecoration(
-                            color: Colors.white,
+                            color: FlatColors.tileWhite,
                             borderRadius: BorderRadius.circular(8),
                             border: Border.all(color: FlatColors.ink, width: 2),
                           ),

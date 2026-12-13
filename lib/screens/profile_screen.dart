@@ -267,7 +267,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       height: 42,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: Colors.white,
+                        color: FlatColors.tileWhite,
                         border: Border.all(color: FlatColors.border, width: 2),
                       ),
                       child: Directionality(
@@ -306,7 +306,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             height: 140,
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              color: Colors.white,
+                              color: FlatColors.tileWhite,
                               border: Border.all(
                                 color: frameById(UnlockService.frame.value)
                                         ?.stops[2] ??
@@ -406,7 +406,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         padding: const EdgeInsets.all(3),
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          color: Colors.white,
+                          color: FlatColors.tileWhite,
                           border: Border.all(
                             color: selected
                                 ? FlatColors.ink

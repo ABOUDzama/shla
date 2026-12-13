@@ -383,7 +383,7 @@ class _LavaEscapeGameState extends State<LavaEscapeGame> {
                         child: Container(
                           height: 10,
                           decoration: BoxDecoration(
-                            color: Colors.white,
+                            color: FlatColors.tileWhite,
                             borderRadius: BorderRadius.circular(5),
                             border: Border.all(
                               color: FlatColors.ink,

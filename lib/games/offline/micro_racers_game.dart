@@ -183,7 +183,7 @@ class _MicroRacersGameState extends State<MicroRacersGame> {
               : null,
           child: Container(
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: FlatColors.tileWhite,
               borderRadius: BorderRadius.circular(14),
               border: Border.all(color: color.withValues(alpha: 0.7), width: 2),
             ),

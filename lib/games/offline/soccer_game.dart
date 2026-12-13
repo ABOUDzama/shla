@@ -396,7 +396,7 @@ class _SoccerGameState extends State<SoccerGame> {
                                     vertical: 8,
                                   ),
                                   decoration: BoxDecoration(
-                                    color: Colors.white,
+                                    color: FlatColors.tileWhite,
                                     borderRadius: BorderRadius.circular(20),
                                     border: Border.all(
                                       color: FlatColors.ink,

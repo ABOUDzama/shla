@@ -245,7 +245,7 @@ class LudoBoard extends StatelessWidget {
           height: cell * 4,
           child: Container(
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: FlatColors.tileWhite,
               borderRadius: BorderRadius.circular(cell * 0.45),
             ),
           ),

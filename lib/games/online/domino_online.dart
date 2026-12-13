@@ -697,7 +697,7 @@ class _DominoOnlineState extends State<DominoOnline> {
   Widget _endChip(String value) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
     decoration: BoxDecoration(
-      color: Colors.white,
+      color: FlatColors.tileWhite,
       borderRadius: BorderRadius.circular(8),
       border: Border.all(color: const Color(0xFF35C99E), width: 1.6),
     ),

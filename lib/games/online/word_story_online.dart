@@ -266,7 +266,7 @@ class _WordStoryOnlineState extends State<WordStoryOnline> {
             constraints: const BoxConstraints(minHeight: 110),
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: FlatColors.tileWhite,
               borderRadius: BorderRadius.circular(18),
               border: Border.all(color: FlatColors.border),
             ),
@@ -351,7 +351,7 @@ class _WordStoryOnlineState extends State<WordStoryOnline> {
           width: double.infinity,
           padding: const EdgeInsets.all(18),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: FlatColors.tileWhite,
             borderRadius: BorderRadius.circular(18),
             border: Border.all(color: FlatColors.border),
           ),

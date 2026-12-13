@@ -245,7 +245,7 @@ class _OppositeDayOnlineState extends State<OppositeDayOnline>
               child: Container(
                 padding: const EdgeInsets.all(40),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: FlatColors.tileWhite,
                   shape: BoxShape.circle,
                   border: Border.all(color: FlatColors.border),
                 ),
@@ -339,7 +339,7 @@ class _OppositeDayOnlineState extends State<OppositeDayOnline>
                   vertical: 15,
                 ),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: FlatColors.tileWhite,
                   borderRadius: BorderRadius.circular(30),
                   border: Border.all(color: FlatColors.border),
                 ),
@@ -375,7 +375,7 @@ class _OppositeDayOnlineState extends State<OppositeDayOnline>
               height: 140,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: Colors.white,
+                color: FlatColors.tileWhite,
                 border: Border.all(
                   color: _secondsLeft <= 2
                       ? Colors.redAccent.withValues(alpha: 0.5)
@@ -418,7 +418,7 @@ class _OppositeDayOnlineState extends State<OppositeDayOnline>
           constraints: const BoxConstraints(maxWidth: 500),
           padding: const EdgeInsets.all(40),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: FlatColors.tileWhite,
             borderRadius: BorderRadius.circular(40),
             border: Border.all(color: FlatColors.border, width: 1.5),
           ),
@@ -427,7 +427,7 @@ class _OppositeDayOnlineState extends State<OppositeDayOnline>
               Container(
                 padding: const EdgeInsets.all(15),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: FlatColors.tileWhite,
                   shape: BoxShape.circle,
                 ),
                 child: Icon(
@@ -492,7 +492,7 @@ class _OppositeDayOnlineState extends State<OppositeDayOnline>
                         vertical: 15,
                       ),
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: FlatColors.tileWhite,
                         borderRadius: BorderRadius.circular(30),
                         border: Border.all(color: FlatColors.border),
                       ),

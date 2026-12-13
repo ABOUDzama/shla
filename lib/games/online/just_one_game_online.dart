@@ -710,7 +710,7 @@ class JustOneGameOnlineState extends State<JustOneGameOnline> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: FlatColors.tileWhite,
               borderRadius: BorderRadius.circular(14),
               border: Border.all(color: FlatColors.ink, width: 2),
             ),
@@ -880,7 +880,7 @@ class JustOneGameOnlineState extends State<JustOneGameOnline> {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: FlatColors.tileWhite,
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(color: color, width: 2),
               ),

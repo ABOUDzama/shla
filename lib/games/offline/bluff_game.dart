@@ -173,7 +173,7 @@ class _BluffGameState extends State<BluffGame> {
       height: height,
       width: double.infinity,
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: FlatColors.tileWhite,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: FlatColors.ink, width: 2.5),
       ),
@@ -466,7 +466,7 @@ class _BluffGameState extends State<BluffGame> {
       width: double.infinity,
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: FlatColors.tileWhite,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: FlatColors.ink, width: 2),
       ),

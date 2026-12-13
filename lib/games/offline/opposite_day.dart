@@ -882,7 +882,7 @@ class _OppositeDayState extends State<OppositeDay> {
                             ),
                             margin: const EdgeInsets.symmetric(horizontal: 20),
                             decoration: BoxDecoration(
-                              color: Colors.white,
+                              color: FlatColors.tileWhite,
                               borderRadius: BorderRadius.circular(20),
                               border: Border.all(
                                 color: Colors.grey.shade300,
@@ -930,8 +930,8 @@ class _OppositeDayState extends State<OppositeDay> {
                               Container(
                                     width: 110,
                                     height: 110,
-                                    decoration: const BoxDecoration(
-                                      color: Colors.white,
+                                    decoration: BoxDecoration(
+                                      color: FlatColors.tileWhite,
                                       shape: BoxShape.circle,
                                     ),
                                     child: Center(
@@ -1046,7 +1046,7 @@ class _OppositeDayState extends State<OppositeDay> {
                                           vertical: 8,
                                         ),
                                         decoration: BoxDecoration(
-                                          color: Colors.white,
+                                          color: FlatColors.tileWhite,
                                           borderRadius: BorderRadius.circular(
                                             20,
                                           ),

@@ -324,7 +324,7 @@ class _FusePassGameState extends State<FusePassGame> {
   Widget _scoreChip(int i) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
     decoration: BoxDecoration(
-      color: Colors.white,
+      color: FlatColors.tileWhite,
       borderRadius: BorderRadius.circular(999),
       border: Border.all(color: _playerColors[i], width: 2),
     ),

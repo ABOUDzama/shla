@@ -354,7 +354,7 @@ class _WhoSaidOnlineState extends State<WhoSaidOnline> {
         Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: FlatColors.tileWhite,
             borderRadius: BorderRadius.circular(16),
             border: Border.all(color: FlatColors.border),
           ),

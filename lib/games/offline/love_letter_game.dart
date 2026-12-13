@@ -178,7 +178,7 @@ class _LoveLetterGameState extends State<LoveLetterGame> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: FlatColors.tileWhite,
               borderRadius: BorderRadius.circular(30),
               border: Border.all(color: FlatColors.border),
             ),
@@ -376,7 +376,7 @@ class _LoveLetterGameState extends State<LoveLetterGame> {
                             vertical: 8,
                           ),
                           decoration: BoxDecoration(
-                            color: Colors.white,
+                            color: FlatColors.tileWhite,
                             borderRadius: BorderRadius.circular(12),
                             border: Border.all(color: FlatColors.border),
                           ),
@@ -422,7 +422,7 @@ class _LoveLetterGameState extends State<LoveLetterGame> {
         child: Container(
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: FlatColors.tileWhite,
             borderRadius: BorderRadius.circular(18),
             border: Border.all(color: _colorOf(c), width: 2),
           ),
@@ -500,7 +500,7 @@ class _LoveLetterGameState extends State<LoveLetterGame> {
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: FlatColors.tileWhite,
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(color: _colorOf(peek)),
               ),

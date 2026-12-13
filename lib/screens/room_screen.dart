@@ -1563,7 +1563,7 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
                 width: 40,
                 height: 40,
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: FlatColors.tileWhite,
                   shape: BoxShape.circle,
                   border: Border.all(color: FlatColors.border, width: 2),
                 ),
@@ -1605,7 +1605,7 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
                         width: 40,
                         height: 40,
                         decoration: BoxDecoration(
-                          color: Colors.white,
+                          color: FlatColors.tileWhite,
                           shape: BoxShape.circle,
                           border: Border.all(
                             color: FlatColors.border,
@@ -1681,7 +1681,7 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
                   ),
                   constraints: const BoxConstraints(maxWidth: 160),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: FlatColors.tileWhite,
                     border: Border.all(color: FlatColors.border, width: 2),
                     borderRadius: const BorderRadius.only(
                       topLeft: Radius.circular(16),
@@ -1807,7 +1807,7 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: FlatColors.tileWhite,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(
           color: isMe ? FlatColors.tilePastels[5] : FlatColors.border,
@@ -2057,7 +2057,7 @@ class _EmojiPickerState extends State<_EmojiPicker> {
             padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
             margin: const EdgeInsets.only(bottom: 12),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: FlatColors.tileWhite,
               borderRadius: BorderRadius.circular(30),
               border: Border.all(color: FlatColors.border, width: 2),
             ),

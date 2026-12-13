@@ -251,7 +251,7 @@ class _FirstLetterGameOnlineState extends State<FirstLetterGameOnline>
                         vertical: 15,
                       ),
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: FlatColors.tileWhite,
                         borderRadius: BorderRadius.circular(20),
                         border: Border.all(color: FlatColors.border, width: 2),
                       ),
@@ -275,7 +275,7 @@ class _FirstLetterGameOnlineState extends State<FirstLetterGameOnline>
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: FlatColors.tileWhite,
         shape: BoxShape.circle,
         border: Border.all(
           color: _secondsLeft <= 3 ? FlatColors.playerRed : FlatColors.border,
@@ -299,7 +299,7 @@ class _FirstLetterGameOnlineState extends State<FirstLetterGameOnline>
       constraints: const BoxConstraints(maxWidth: 400),
       padding: const EdgeInsets.symmetric(vertical: 30, horizontal: 30),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: FlatColors.tileWhite,
         borderRadius: BorderRadius.circular(45),
         border: Border.all(color: FlatColors.border, width: 2),
       ),

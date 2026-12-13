@@ -1187,7 +1187,7 @@ class _ReverseQuizState extends State<ReverseQuiz> {
       width: 320,
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: FlatColors.tileWhite,
         borderRadius: BorderRadius.circular(24),
       ),
       child: Column(

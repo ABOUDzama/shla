@@ -258,7 +258,7 @@ class _MostLikelyGameOnlineState extends State<MostLikelyGameOnline> {
                   width: double.infinity,
                   padding: const EdgeInsets.all(22),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: FlatColors.tileWhite,
                     borderRadius: BorderRadius.circular(22),
                     border: Border.all(color: FlatColors.border, width: 1.5),
                   ),
@@ -290,7 +290,7 @@ class _MostLikelyGameOnlineState extends State<MostLikelyGameOnline> {
                     onTap: _voted ? null : () => _vote(name),
                     child: Container(
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: FlatColors.tileWhite,
                         borderRadius: BorderRadius.circular(22),
                         border: Border.all(
                           color: FlatColors.border,
@@ -384,7 +384,7 @@ class _MostLikelyGameOnlineState extends State<MostLikelyGameOnline> {
                           vertical: 10,
                         ),
                         decoration: BoxDecoration(
-                          color: Colors.white,
+                          color: FlatColors.tileWhite,
                           borderRadius: BorderRadius.circular(22),
                           border: Border.all(
                             color: FlatColors.border,

@@ -377,7 +377,7 @@ class _CrabSnapGameState extends State<CrabSnapGame> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: FlatColors.tileWhite,
         borderRadius: BorderRadius.circular(999),
         border: Border.all(color: _playerColors[player], width: 2),
       ),

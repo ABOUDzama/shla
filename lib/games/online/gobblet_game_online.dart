@@ -452,7 +452,7 @@ class _GobbletGameOnlineState extends State<GobbletGameOnline> {
       margin: const EdgeInsets.symmetric(horizontal: 24),
       padding: const EdgeInsets.all(15),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: FlatColors.tileWhite,
         borderRadius: BorderRadius.circular(40),
         border: Border.all(color: FlatColors.border, width: 2),
       ),
@@ -485,7 +485,7 @@ class _GobbletGameOnlineState extends State<GobbletGameOnline> {
       child: Container(
         margin: const EdgeInsets.all(6),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: FlatColors.tileWhite,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
             color: isSelected ? Colors.amberAccent : FlatColors.border,

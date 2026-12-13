@@ -229,7 +229,7 @@ class _SeegaGameOnlineState extends State<SeegaGameOnline> {
                   Container(
                     padding: const EdgeInsets.all(25),
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: FlatColors.tileWhite,
                       borderRadius: BorderRadius.circular(30),
                       border: Border.all(color: FlatColors.border),
                     ),
@@ -300,7 +300,7 @@ class _SeegaGameOnlineState extends State<SeegaGameOnline> {
                     constraints: const BoxConstraints(maxWidth: 450),
                     padding: const EdgeInsets.all(20),
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: FlatColors.tileWhite,
                       borderRadius: BorderRadius.circular(40),
                       border: Border.all(color: FlatColors.border, width: 2),
                     ),

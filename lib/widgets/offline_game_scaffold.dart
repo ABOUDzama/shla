@@ -39,7 +39,7 @@ class OfflineGameScaffold extends StatelessWidget {
         height: 44,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          color: Colors.white,
+          color: FlatColors.tileWhite,
           border: Border.all(color: FlatColors.border, width: 2),
         ),
         child: Directionality(

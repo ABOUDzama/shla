@@ -32,7 +32,7 @@ class ScoreboardScreen extends StatelessWidget {
                           height: 42,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
-                            color: Colors.white,
+                            color: FlatColors.tileWhite,
                             border: Border.all(
                               color: FlatColors.border,
                               width: 2,
@@ -65,7 +65,7 @@ class ScoreboardScreen extends StatelessWidget {
                             height: 42,
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              color: Colors.white,
+                              color: FlatColors.tileWhite,
                               border: Border.all(
                                 color: FlatColors.border,
                                 width: 2,
@@ -171,7 +171,7 @@ class ScoreboardScreen extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: 14),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: FlatColors.tileWhite,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
           color: isFirst ? amber : FlatColors.border,

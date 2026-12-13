@@ -269,7 +269,7 @@ class LudoLinkView extends StatelessWidget {
                     width: 64,
                     height: 64,
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: FlatColors.tileWhite,
                       borderRadius: BorderRadius.circular(14),
                       border: Border.all(
                         color: _ludoColors[e.lastRollSeat],
@@ -390,7 +390,7 @@ class LudoLinkView extends StatelessWidget {
           height: cell * 4,
           child: Container(
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: FlatColors.tileWhite,
               borderRadius: BorderRadius.circular(cell * 0.45),
             ),
           ),

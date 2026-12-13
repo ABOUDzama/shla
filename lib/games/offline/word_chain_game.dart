@@ -854,7 +854,7 @@ class _WordChainGameState extends State<WordChainGame> {
                     vertical: 12,
                   ),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: FlatColors.tileWhite,
                     borderRadius: BorderRadius.circular(20),
                     border: Border.all(color: _timerColor(), width: 2),
                   ),
@@ -906,7 +906,7 @@ class _WordChainGameState extends State<WordChainGame> {
                               width: double.infinity,
                               padding: const EdgeInsets.all(32),
                               decoration: BoxDecoration(
-                                color: Colors.white,
+                                color: FlatColors.tileWhite,
                                 borderRadius: BorderRadius.circular(30),
                               ),
                               child: Text(
@@ -995,7 +995,7 @@ class _WordChainGameState extends State<WordChainGame> {
                       Container(
                         padding: const EdgeInsets.all(20),
                         decoration: BoxDecoration(
-                          color: Colors.white,
+                          color: FlatColors.tileWhite,
                           borderRadius: BorderRadius.circular(20),
                         ),
                         child: Column(

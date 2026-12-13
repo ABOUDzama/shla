@@ -207,7 +207,7 @@ class _ChatWidgetState extends State<ChatWidget> {
                           Container(
                             padding: const EdgeInsets.all(30),
                             decoration: BoxDecoration(
-                              color: Colors.white,
+                              color: FlatColors.tileWhite,
                               shape: BoxShape.circle,
                               border: Border.all(
                                 color: FlatColors.border,
@@ -280,7 +280,7 @@ class _ChatWidgetState extends State<ChatWidget> {
               bottom: MediaQuery.of(context).viewInsets.bottom + 20,
             ),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: FlatColors.tileWhite,
               border: Border(
                 top: BorderSide(color: FlatColors.border, width: 2),
               ),

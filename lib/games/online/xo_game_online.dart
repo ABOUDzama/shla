@@ -202,7 +202,7 @@ class _TicTacToeGameOnlineState extends State<TicTacToeGameOnline> {
                       vertical: 15,
                     ),
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: FlatColors.tileWhite,
                       borderRadius: BorderRadius.circular(20),
                       border: Border.all(color: FlatColors.border, width: 2),
                     ),
@@ -242,7 +242,7 @@ class _TicTacToeGameOnlineState extends State<TicTacToeGameOnline> {
                     constraints: const BoxConstraints(maxWidth: 400),
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: FlatColors.tileWhite,
                       borderRadius: BorderRadius.circular(30),
                       border: Border.all(color: FlatColors.border, width: 2),
                     ),
@@ -335,7 +335,7 @@ class _TicTacToeGameOnlineState extends State<TicTacToeGameOnline> {
                           vertical: 15,
                         ),
                         decoration: BoxDecoration(
-                          color: Colors.white,
+                          color: FlatColors.tileWhite,
                           borderRadius: BorderRadius.circular(25),
                           border: Border.all(
                             color: FlatColors.border,

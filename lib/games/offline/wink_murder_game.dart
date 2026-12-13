@@ -206,7 +206,7 @@ class _WinkMurderGameState extends State<WinkMurderGame> {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: FlatColors.tileWhite,
               borderRadius: BorderRadius.circular(14),
               border: Border.all(color: FlatColors.ink, width: 2),
             ),
@@ -248,7 +248,7 @@ class _WinkMurderGameState extends State<WinkMurderGame> {
               Container(
                 padding: const EdgeInsets.all(28),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: FlatColors.tileWhite,
                   borderRadius: BorderRadius.circular(28),
                   border: Border.all(color: FlatColors.ink, width: 3),
                 ),
@@ -324,7 +324,7 @@ class _WinkMurderGameState extends State<WinkMurderGame> {
                 width: double.infinity,
                 padding: const EdgeInsets.all(28),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: FlatColors.tileWhite,
                   borderRadius: BorderRadius.circular(28),
                   border: Border.all(color: FlatColors.ink, width: 3),
                 ),
@@ -683,7 +683,7 @@ class _WinkMurderGameState extends State<WinkMurderGame> {
               Expanded(
                 child: Container(
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: FlatColors.tileWhite,
                     borderRadius: BorderRadius.circular(20),
                     border: Border.all(color: FlatColors.ink, width: 2),
                   ),

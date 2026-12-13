@@ -247,7 +247,7 @@ class _OddOneOutOnlineState extends State<OddOneOutOnline> {
         Container(
               padding: const EdgeInsets.all(35),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: FlatColors.tileWhite,
                 shape: BoxShape.circle,
                 border: Border.all(color: FlatColors.border),
               ),
@@ -300,7 +300,7 @@ class _OddOneOutOnlineState extends State<OddOneOutOnline> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 15),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: FlatColors.tileWhite,
               borderRadius: BorderRadius.circular(20),
             ),
             child: Text(
@@ -365,7 +365,7 @@ class _OddOneOutOnlineState extends State<OddOneOutOnline> {
           constraints: const BoxConstraints(maxWidth: 400),
           padding: const EdgeInsets.all(30),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: FlatColors.tileWhite,
             borderRadius: BorderRadius.circular(40),
             border: Border.all(color: FlatColors.border),
           ),
@@ -382,7 +382,7 @@ class _OddOneOutOnlineState extends State<OddOneOutOnline> {
           Container(
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: FlatColors.tileWhite,
               borderRadius: BorderRadius.circular(20),
               border: Border.all(color: FlatColors.border),
             ),
@@ -458,7 +458,7 @@ class _OddOneOutOnlineState extends State<OddOneOutOnline> {
                 width: 100,
                 height: 100,
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: FlatColors.tileWhite,
                   borderRadius: BorderRadius.circular(25),
                   border: Border.all(color: FlatColors.border),
                 ),

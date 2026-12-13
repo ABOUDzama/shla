@@ -512,7 +512,7 @@ class _TruthOrLieGameState extends State<TruthOrLieGame> {
                 width: 120,
                 height: 120,
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: FlatColors.tileWhite,
                   shape: BoxShape.circle,
                   border: Border.all(color: FlatColors.border, width: 2),
                 ),

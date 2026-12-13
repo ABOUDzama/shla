@@ -230,7 +230,7 @@ class _FiveSecondsGameOnlineState extends State<FiveSecondsGameOnline>
         Container(
               padding: const EdgeInsets.all(35),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: FlatColors.tileWhite,
                 shape: BoxShape.circle,
                 border: Border.all(color: FlatColors.border),
               ),
@@ -355,7 +355,7 @@ class _FiveSecondsGameOnlineState extends State<FiveSecondsGameOnline>
           height: 160,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: Colors.white,
+            color: FlatColors.tileWhite,
             border: Border.all(
               color: timeLeft <= 2 ? Colors.redAccent : Colors.pinkAccent,
               width: 10,
@@ -392,7 +392,7 @@ class _FiveSecondsGameOnlineState extends State<FiveSecondsGameOnline>
           width: double.infinity,
           padding: const EdgeInsets.all(35),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: FlatColors.tileWhite,
             borderRadius: BorderRadius.circular(40),
             border: Border.all(color: FlatColors.border, width: 1.5),
             boxShadow: [
@@ -447,7 +447,7 @@ class _FiveSecondsGameOnlineState extends State<FiveSecondsGameOnline>
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 50, vertical: 20),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: FlatColors.tileWhite,
                 borderRadius: BorderRadius.circular(30),
                 border: Border.all(color: FlatColors.border),
               ),

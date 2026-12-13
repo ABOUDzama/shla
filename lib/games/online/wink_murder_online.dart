@@ -451,7 +451,7 @@ class _WinkMurderOnlineState extends State<WinkMurderOnline> {
           width: double.infinity,
           padding: const EdgeInsets.all(22),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: FlatColors.tileWhite,
             borderRadius: BorderRadius.circular(20),
             border: Border.all(color: FlatColors.border),
           ),
@@ -561,7 +561,7 @@ class _WinkMurderOnlineState extends State<WinkMurderOnline> {
                         padding: const EdgeInsets.symmetric(vertical: 12),
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
-                          color: Colors.white,
+                          color: FlatColors.tileWhite,
                           borderRadius: BorderRadius.circular(16),
                           border: Border.all(color: FlatColors.border),
                         ),

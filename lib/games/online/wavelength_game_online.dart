@@ -1014,7 +1014,7 @@ class WavelengthGameOnlineState extends State<WavelengthGameOnline> {
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: FlatColors.tileWhite,
             borderRadius: BorderRadius.circular(16),
             border: Border.all(color: FlatColors.ink, width: 2),
           ),

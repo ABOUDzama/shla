@@ -402,7 +402,7 @@ class _ReactorQuizOnlineState extends State<ReactorQuizOnline> {
           width: double.infinity,
           padding: const EdgeInsets.symmetric(vertical: 30, horizontal: 16),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: FlatColors.tileWhite,
             borderRadius: BorderRadius.circular(20),
             border: Border.all(color: FlatColors.border),
           ),

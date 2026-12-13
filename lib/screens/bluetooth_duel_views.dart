@@ -80,7 +80,7 @@ class GobbletLinkView extends StatelessWidget {
                           : null,
                       child: Container(
                         decoration: BoxDecoration(
-                          color: Colors.white,
+                          color: FlatColors.tileWhite,
                           borderRadius: BorderRadius.circular(14),
                           border: Border.all(
                             color: FlatColors.border,
@@ -224,7 +224,7 @@ class SeegaLinkView extends StatelessWidget {
                                     color: e.board[i] == 1 ? _red : _blue,
                                     shape: BoxShape.circle,
                                     border: Border.all(
-                                      color: Colors.white,
+                                      color: FlatColors.tileWhite,
                                       width: 3,
                                     ),
                                   ),

@@ -39,7 +39,7 @@ Widget _card(Widget child, {Color? border}) => Container(
   margin: const EdgeInsets.symmetric(vertical: 4),
   padding: const EdgeInsets.all(12),
   decoration: BoxDecoration(
-    color: Colors.white,
+    color: FlatColors.tileWhite,
     borderRadius: BorderRadius.circular(14),
     border: Border.all(color: border ?? FlatColors.border, width: 2),
   ),

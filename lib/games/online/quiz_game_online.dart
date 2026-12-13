@@ -346,7 +346,7 @@ class _QuizGameOnlineState extends State<QuizGameOnline> {
             Container(
               padding: const EdgeInsets.all(30),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: FlatColors.tileWhite,
                 shape: BoxShape.circle,
                 border: Border.all(color: FlatColors.border),
               ),
@@ -482,7 +482,7 @@ class _QuizGameOnlineState extends State<QuizGameOnline> {
       constraints: const BoxConstraints(maxWidth: 600),
       padding: const EdgeInsets.all(40),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: FlatColors.tileWhite,
         borderRadius: BorderRadius.circular(40),
         border: Border.all(color: FlatColors.border, width: 1.5),
       ),
@@ -572,7 +572,7 @@ class _QuizGameOnlineState extends State<QuizGameOnline> {
       constraints: const BoxConstraints(maxWidth: 600),
       padding: const EdgeInsets.all(30),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: FlatColors.tileWhite,
         borderRadius: BorderRadius.circular(35),
         border: Border.all(color: FlatColors.border),
       ),
@@ -683,7 +683,7 @@ class _QuizGameOnlineState extends State<QuizGameOnline> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: FlatColors.tileWhite,
         border: Border(top: BorderSide(color: FlatColors.border)),
       ),
       child: Row(

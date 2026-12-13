@@ -25,6 +25,8 @@ import 'screens/profile_screen.dart';
 import 'screens/settings_screen.dart';
 import 'screens/store_screen.dart';
 import 'widgets/victory_friends.dart';
+import 'widgets/offline_game_scaffold.dart';
+import 'widgets/game_intro_widget.dart';
 import 'screens/arcade_section_screen.dart';
 import 'services/pool_deck.dart';
 import 'services/settings_service.dart';
@@ -229,6 +231,19 @@ Future<void> main() async {
         'result' => _playDemo(result: true),
         'profile' => const ProfileScreen(),
         'settings' => const SettingsScreen(),
+        // A real game intro page in whatever theme ?theme= forced, for the
+        // "same screen in two themes" capture.
+        'intro' => OfflineGameScaffold(
+          title: 'إكس أو',
+          backgroundColor: FlatColors.bg,
+          body: GameIntroWidget(
+            title: 'إكس أو',
+            description: 'ثلاثة في صف واحد تفوز. العبوا على نفس الموبايل.',
+            icon: 'xo',
+            playersLabel: '٢ لاعبين',
+            onStart: () {},
+          ),
+        ),
         'store_before' =>
           StoreScreen(initialAfter: false, debugScroll: scrollParam),
         'arcade' => const ArcadeSectionScreen(),

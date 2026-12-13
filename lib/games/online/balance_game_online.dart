@@ -422,7 +422,7 @@ class _BalanceGameOnlineState extends State<BalanceGameOnline>
       margin: const EdgeInsets.symmetric(horizontal: 20),
       padding: const EdgeInsets.all(15),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: FlatColors.tileWhite,
         borderRadius: BorderRadius.circular(25),
         border: Border.all(color: FlatColors.border),
       ),
@@ -493,7 +493,7 @@ class _BalanceGameOnlineState extends State<BalanceGameOnline>
         width: size,
         height: size,
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: FlatColors.tileWhite,
           shape: BoxShape.circle,
           border: Border.all(
             color: const Color(0xFF0891B2).withValues(alpha: 0.3),
@@ -572,8 +572,8 @@ class _BalanceGameOnlineState extends State<BalanceGameOnline>
                     child: Container(
                       width: 10,
                       height: 10,
-                      decoration: const BoxDecoration(
-                        color: Colors.white,
+                      decoration: BoxDecoration(
+                        color: FlatColors.tileWhite,
                         shape: BoxShape.circle,
                       ),
                     ),
@@ -602,7 +602,7 @@ class _BalanceGameOnlineState extends State<BalanceGameOnline>
                           padding: const EdgeInsets.all(5),
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
-                            color: Colors.white,
+                            color: FlatColors.tileWhite,
                             border: Border.all(color: FlatColors.border),
                             boxShadow: [
                               BoxShadow(

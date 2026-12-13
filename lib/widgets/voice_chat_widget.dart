@@ -109,7 +109,7 @@ class _VoiceChatWidgetState extends State<VoiceChatWidget> {
                 height: 40,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: FlatColors.tileWhite,
                   shape: BoxShape.circle,
                   border: Border.all(color: FlatColors.border, width: 2),
                 ),

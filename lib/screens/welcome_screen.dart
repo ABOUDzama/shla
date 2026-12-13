@@ -127,7 +127,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                     height: 96,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: Colors.white,
+                      color: FlatColors.tileWhite,
                       border: Border.all(color: FlatColors.ink, width: 3),
                       image: _avatar == null
                           ? null

@@ -653,7 +653,7 @@ class _TickTockBoomState extends State<TickTockBoom>
                         width: 180,
                         height: 180,
                         decoration: BoxDecoration(
-                          color: Colors.white,
+                          color: FlatColors.tileWhite,
                           shape: BoxShape.circle,
                         ),
                         child: Center(

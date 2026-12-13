@@ -328,7 +328,7 @@ class _StoreScreenState extends State<StoreScreen> {
     return Container(
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: FlatColors.tileWhite,
         borderRadius: BorderRadius.circular(19),
         border: Border.all(color: FlatColors.border, width: 2),
       ),
@@ -1009,7 +1009,7 @@ class _StoreScreenState extends State<StoreScreen> {
         width: double.infinity,
         padding: const EdgeInsets.symmetric(vertical: 13),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: FlatColors.tileWhite,
           borderRadius: BorderRadius.circular(18),
           border: Border.all(color: FlatColors.border, width: 2),
         ),

@@ -205,7 +205,7 @@ class _TruthOrLieGameOnlineState extends State<TruthOrLieGameOnline>
         Container(
           padding: const EdgeInsets.all(40),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: FlatColors.tileWhite,
             shape: BoxShape.circle,
             border: Border.all(color: FlatColors.border, width: 2),
           ),
@@ -262,11 +262,11 @@ class _TruthOrLieGameOnlineState extends State<TruthOrLieGameOnline>
                 borderRadius: BorderRadius.circular(35),
               ),
               child: _isGeneratingAi
-                  ? const SizedBox(
+                  ? SizedBox(
                       width: 20,
                       height: 20,
                       child: CircularProgressIndicator(
-                        color: Colors.white,
+                        color: FlatColors.tileWhite,
                         strokeWidth: 2,
                       ),
                     )
@@ -306,7 +306,7 @@ class _TruthOrLieGameOnlineState extends State<TruthOrLieGameOnline>
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 25, vertical: 12),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: FlatColors.tileWhite,
             borderRadius: BorderRadius.circular(20),
             border: Border.all(color: FlatColors.border, width: 2),
           ),
@@ -329,7 +329,7 @@ class _TruthOrLieGameOnlineState extends State<TruthOrLieGameOnline>
           constraints: const BoxConstraints(maxWidth: 500),
           padding: const EdgeInsets.all(40),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: FlatColors.tileWhite,
             borderRadius: BorderRadius.circular(40),
             border: Border.all(color: FlatColors.border, width: 2),
           ),

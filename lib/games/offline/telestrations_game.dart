@@ -291,7 +291,7 @@ class _TelestrationsGameState extends State<TelestrationsGame> {
     return Container(
       height: height,
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: FlatColors.tileWhite,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: FlatColors.border, width: 2),
       ),

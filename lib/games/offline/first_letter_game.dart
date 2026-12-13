@@ -984,7 +984,7 @@ class _FirstLetterGameState extends State<FirstLetterGame> {
                               vertical: 12,
                             ),
                             decoration: BoxDecoration(
-                              color: Colors.white,
+                              color: FlatColors.tileWhite,
                               borderRadius: BorderRadius.circular(20),
                               border: Border.all(
                                 color: FlatColors.ink.withValues(alpha: 0.15),
@@ -1023,8 +1023,8 @@ class _FirstLetterGameState extends State<FirstLetterGame> {
                               Container(
                                     width: 190,
                                     height: 190,
-                                    decoration: const BoxDecoration(
-                                      color: Colors.white,
+                                    decoration: BoxDecoration(
+                                      color: FlatColors.tileWhite,
                                       shape: BoxShape.circle,
                                     ),
                                     child: Center(

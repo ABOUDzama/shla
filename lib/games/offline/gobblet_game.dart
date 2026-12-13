@@ -426,7 +426,7 @@ class _GobbletGameState extends State<GobbletGame> {
                     width: sizePx * 0.12,
                     height: sizePx * 0.15,
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: FlatColors.tileWhite,
                       borderRadius: BorderRadius.only(
                         bottomLeft: Radius.circular(sizePx * 0.05),
                         bottomRight: Radius.circular(sizePx * 0.05),
@@ -446,8 +446,8 @@ class _GobbletGameState extends State<GobbletGame> {
     return Container(
       width: sizePx * 0.25,
       height: sizePx * 0.25,
-      decoration: const BoxDecoration(
-        color: Colors.white,
+      decoration: BoxDecoration(
+        color: FlatColors.tileWhite,
         shape: BoxShape.circle,
       ),
       child: Center(

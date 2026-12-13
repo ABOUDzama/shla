@@ -308,7 +308,7 @@ class _TravelBagOnlineState extends State<TravelBagOnline> {
                   vertical: 8,
                 ),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: FlatColors.tileWhite,
                   borderRadius: BorderRadius.circular(14),
                   border: Border.all(color: FlatColors.border),
                 ),

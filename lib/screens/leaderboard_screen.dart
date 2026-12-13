@@ -54,7 +54,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
       height: size,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: Colors.white,
+        color: FlatColors.tileWhite,
         border: Border.all(color: FlatColors.ink, width: 2.5),
         image: provider == null
             ? null

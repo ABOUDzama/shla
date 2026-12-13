@@ -686,7 +686,7 @@ class _MafiaGameState extends State<MafiaGame> {
         width: 40,
         height: 40,
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: FlatColors.tileWhite,
           shape: BoxShape.circle,
           border: Border.all(color: _flatBorder, width: 2),
         ),

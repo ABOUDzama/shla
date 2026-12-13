@@ -639,7 +639,7 @@ class PsychGameOnlineState extends State<PsychGameOnline> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: FlatColors.tileWhite,
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(color: FlatColors.ink, width: 2),
               ),

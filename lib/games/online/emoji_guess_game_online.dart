@@ -265,7 +265,7 @@ class _EmojiGuessGameOnlineState extends State<EmojiGuessGameOnline> {
               width: double.infinity,
               padding: const EdgeInsets.all(22),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: FlatColors.tileWhite,
                 borderRadius: BorderRadius.circular(26),
                 border: Border.all(color: FlatColors.border, width: 1.5),
               ),
@@ -353,7 +353,7 @@ class _EmojiGuessGameOnlineState extends State<EmojiGuessGameOnline> {
                                   vertical: 8,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: Colors.white,
+                                  color: FlatColors.tileWhite,
                                   borderRadius: BorderRadius.circular(14),
                                   border: Border.all(
                                     color: FlatColors.border,

@@ -354,7 +354,7 @@ class _GhostWordOnlineState extends State<GhostWordOnline> {
           width: double.infinity,
           padding: const EdgeInsets.symmetric(vertical: 22, horizontal: 16),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: FlatColors.tileWhite,
             borderRadius: BorderRadius.circular(20),
             border: Border.all(color: FlatColors.border),
           ),
@@ -404,7 +404,7 @@ class _GhostWordOnlineState extends State<GhostWordOnline> {
                   vertical: 5,
                 ),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: FlatColors.tileWhite,
                   borderRadius: BorderRadius.circular(30),
                   border: Border.all(
                     color: _out.contains(e.key)
@@ -436,7 +436,7 @@ class _GhostWordOnlineState extends State<GhostWordOnline> {
                         height: 46,
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
-                          color: Colors.white,
+                          color: FlatColors.tileWhite,
                           borderRadius: BorderRadius.circular(14),
                           border: Border.all(color: FlatColors.border),
                         ),

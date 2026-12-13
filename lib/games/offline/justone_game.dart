@@ -351,7 +351,7 @@ class _JustOneGameState extends State<JustOneGame> {
               Container(
                 padding: const EdgeInsets.all(28),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: FlatColors.tileWhite,
                   borderRadius: BorderRadius.circular(28),
                   border: Border.all(color: FlatColors.ink, width: 3),
                 ),
@@ -484,7 +484,7 @@ class _JustOneGameState extends State<JustOneGame> {
               Container(
                 padding: const EdgeInsets.all(28),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: FlatColors.tileWhite,
                   borderRadius: BorderRadius.circular(28),
                   border: Border.all(color: FlatColors.ink, width: 3),
                 ),
@@ -573,7 +573,7 @@ class _JustOneGameState extends State<JustOneGame> {
               Container(
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: FlatColors.tileWhite,
                   borderRadius: BorderRadius.circular(18),
                   border: Border.all(color: FlatColors.ink, width: 2),
                 ),
@@ -706,7 +706,7 @@ class _JustOneGameState extends State<JustOneGame> {
                         margin: const EdgeInsets.only(top: 20),
                         padding: const EdgeInsets.all(20),
                         decoration: BoxDecoration(
-                          color: Colors.white,
+                          color: FlatColors.tileWhite,
                           borderRadius: BorderRadius.circular(20),
                           border: Border.all(color: FlatColors.mafia, width: 2),
                         ),
@@ -846,7 +846,7 @@ class _JustOneGameState extends State<JustOneGame> {
                           vertical: 10,
                         ),
                         decoration: BoxDecoration(
-                          color: Colors.white,
+                          color: FlatColors.tileWhite,
                           borderRadius: BorderRadius.circular(16),
                           border: Border.all(color: FlatColors.ink, width: 2),
                         ),
@@ -981,7 +981,7 @@ class _JustOneGameState extends State<JustOneGame> {
               Container(
                 padding: const EdgeInsets.all(28),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: FlatColors.tileWhite,
                   borderRadius: BorderRadius.circular(28),
                   border: Border.all(color: FlatColors.ink, width: 3),
                 ),
@@ -1074,7 +1074,7 @@ class _JustOneGameState extends State<JustOneGame> {
               Expanded(
                 child: Container(
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: FlatColors.tileWhite,
                     borderRadius: BorderRadius.circular(20),
                     border: Border.all(color: FlatColors.ink, width: 2),
                   ),

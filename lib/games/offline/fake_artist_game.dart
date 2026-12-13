@@ -339,7 +339,7 @@ class _FakeArtistGameState extends State<FakeArtistGame> {
               width: double.infinity,
               padding: const EdgeInsets.all(18),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: FlatColors.tileWhite,
                 borderRadius: BorderRadius.circular(20),
                 border: Border.all(color: FlatColors.ink, width: 2.5),
               ),
@@ -579,7 +579,7 @@ class _FakeArtistGameState extends State<FakeArtistGame> {
                 builder: (ctx, cons) {
                   return Container(
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: FlatColors.tileWhite,
                       borderRadius: BorderRadius.circular(20),
                       border: Border.all(color: FlatColors.ink, width: 2.5),
                     ),
@@ -689,7 +689,7 @@ class _FakeArtistGameState extends State<FakeArtistGame> {
               height: 150,
               child: Container(
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: FlatColors.tileWhite,
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(color: FlatColors.ink, width: 2),
                 ),
@@ -712,7 +712,7 @@ class _FakeArtistGameState extends State<FakeArtistGame> {
                         child: _bigButton(
                           _players[sIdx],
                           () => _castVote(sIdx),
-                          color: Colors.white,
+                          color: FlatColors.tileWhite,
                           textColor: FlatColors.ink,
                         ),
                       ),
@@ -753,7 +753,7 @@ class _FakeArtistGameState extends State<FakeArtistGame> {
               Container(
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: FlatColors.tileWhite,
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(color: FlatColors.ink, width: 2),
                 ),
@@ -807,7 +807,7 @@ class _FakeArtistGameState extends State<FakeArtistGame> {
                 height: 180,
                 child: Container(
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: FlatColors.tileWhite,
                     borderRadius: BorderRadius.circular(16),
                     border: Border.all(color: FlatColors.ink, width: 2),
                   ),
@@ -951,7 +951,7 @@ class _FakeArtistGameState extends State<FakeArtistGame> {
       width: double.infinity,
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: FlatColors.tileWhite,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: FlatColors.ink, width: 2),
       ),

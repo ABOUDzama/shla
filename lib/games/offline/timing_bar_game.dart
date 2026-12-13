@@ -288,7 +288,7 @@ class _TimingBarGameState extends State<TimingBarGame> {
                   vertical: 4,
                 ),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: FlatColors.tileWhite,
                   borderRadius: BorderRadius.circular(999),
                   border: Border.all(
                     color: _playerColors[i],
@@ -324,7 +324,7 @@ class _TimingBarGameState extends State<TimingBarGame> {
             return Container(
               height: 56,
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: FlatColors.tileWhite,
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(color: FlatColors.ink, width: 2),
               ),

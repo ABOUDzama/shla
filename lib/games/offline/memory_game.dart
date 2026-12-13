@@ -304,7 +304,7 @@ class _MemoryGameState extends State<MemoryGame> {
                                             radius: 14,
                                           )
                                         : BoxDecoration(
-                                            color: Colors.white,
+                                            color: FlatColors.tileWhite,
                                             borderRadius: BorderRadius.circular(
                                               14,
                                             ),

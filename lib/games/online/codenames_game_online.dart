@@ -707,7 +707,7 @@ class CodenamesGameOnlineState extends State<CodenamesGameOnline> {
   Widget _strip(Map<String, dynamic> s) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
     decoration: BoxDecoration(
-      color: Colors.white,
+      color: FlatColors.tileWhite,
       borderRadius: BorderRadius.circular(14),
       border: Border.all(color: FlatColors.ink, width: 2),
     ),

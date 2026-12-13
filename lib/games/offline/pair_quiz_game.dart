@@ -513,7 +513,7 @@ class _PairQuizGameState extends State<PairQuizGame> {
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: FlatColors.tileWhite,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: FlatColors.ink, width: 2.5),
       ),
@@ -597,7 +597,7 @@ class _PairQuizGameState extends State<PairQuizGame> {
       width: double.infinity,
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: FlatColors.tileWhite,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: FlatColors.ink, width: 2),
       ),

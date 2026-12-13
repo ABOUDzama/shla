@@ -187,7 +187,7 @@ class _MultiTouchScreenOnlineState extends State<MultiTouchScreenOnline> {
                               vertical: 12,
                             ),
                             decoration: BoxDecoration(
-                              color: Colors.white,
+                              color: FlatColors.tileWhite,
                               borderRadius: BorderRadius.circular(20),
                               border: Border.all(color: FlatColors.border),
                             ),

@@ -563,7 +563,7 @@ class _TankFightGameState extends State<TankFightGame> {
                                       width: 12,
                                       height: 12,
                                       decoration: BoxDecoration(
-                                        color: Colors.white,
+                                        color: FlatColors.tileWhite,
                                         shape: BoxShape.circle,
                                         border: Border.all(
                                           color: FlatColors.ink,

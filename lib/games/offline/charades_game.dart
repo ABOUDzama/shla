@@ -1019,7 +1019,7 @@ class _CharadesGameState extends State<CharadesGame> {
                               width: double.infinity,
                               padding: const EdgeInsets.all(32),
                               decoration: BoxDecoration(
-                                color: Colors.white,
+                                color: FlatColors.tileWhite,
                                 borderRadius: BorderRadius.circular(28),
                               ),
                               child: Text(

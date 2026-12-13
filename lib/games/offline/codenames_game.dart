@@ -427,7 +427,7 @@ class _CodenamesGameState extends State<CodenamesGame> {
                               ),
                               padding: const EdgeInsets.all(8),
                               decoration: BoxDecoration(
-                                color: Colors.white,
+                                color: FlatColors.tileWhite,
                                 borderRadius: BorderRadius.circular(14),
                                 border: Border.all(
                                   color: _teamColors[t],
@@ -637,7 +637,7 @@ class _CodenamesGameState extends State<CodenamesGame> {
         width: 52,
         height: 52,
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: FlatColors.tileWhite,
           shape: BoxShape.circle,
           border: Border.all(color: _teamColors[_currentTeam], width: 3),
         ),
@@ -843,7 +843,7 @@ class _CodenamesGameState extends State<CodenamesGame> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: FlatColors.tileWhite,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: FlatColors.ink, width: 2),
       ),

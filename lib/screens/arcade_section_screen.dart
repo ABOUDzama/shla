@@ -313,7 +313,7 @@ class _ArcadeCard extends StatelessWidget {
       },
       child: Container(
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: FlatColors.tileWhite,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(color: FlatColors.border, width: 2),
         ),
@@ -369,7 +369,7 @@ class _ArcadeCard extends StatelessWidget {
                           vertical: 2,
                         ),
                         decoration: BoxDecoration(
-                          color: Colors.white,
+                          color: FlatColors.tileWhite,
                           borderRadius: BorderRadius.circular(999),
                           border: Border.all(color: FlatColors.border),
                         ),

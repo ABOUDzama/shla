@@ -326,7 +326,7 @@ class _PsychGameState extends State<PsychGame> {
           width: double.infinity,
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: FlatColors.tileWhite,
             borderRadius: BorderRadius.circular(20),
             border: Border.all(color: FlatColors.ink, width: 2),
           ),
@@ -374,7 +374,7 @@ class _PsychGameState extends State<PsychGame> {
               Container(
                 padding: const EdgeInsets.all(28),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: FlatColors.tileWhite,
                   borderRadius: BorderRadius.circular(28),
                   border: Border.all(color: FlatColors.ink, width: 3),
                 ),
@@ -802,7 +802,7 @@ class _PsychGameState extends State<PsychGame> {
   Widget _scoreboard(List<Map<String, dynamic>> sorted) {
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: FlatColors.tileWhite,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: FlatColors.ink, width: 2),
       ),

@@ -286,7 +286,7 @@ class _BluetoothGroupRoomState extends State<BluetoothGroupRoom> {
               margin: const EdgeInsets.only(bottom: 8),
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: FlatColors.tileWhite,
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(color: FlatColors.border, width: 2),
               ),
@@ -489,7 +489,7 @@ class BluetoothGroupPicker extends StatelessWidget {
                                       vertical: 3,
                                     ),
                                     decoration: BoxDecoration(
-                                      color: Colors.white,
+                                      color: FlatColors.tileWhite,
                                       borderRadius: BorderRadius.circular(20),
                                     ),
                                     child: FittedBox(

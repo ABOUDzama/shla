@@ -307,7 +307,7 @@ class _ThreeRoundsGameState extends State<ThreeRoundsGame> {
                       ),
                       padding: const EdgeInsets.all(14),
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: FlatColors.tileWhite,
                         borderRadius: BorderRadius.circular(20),
                         border: Border.all(color: _teamColors[t], width: 3),
                       ),
@@ -391,7 +391,7 @@ class _ThreeRoundsGameState extends State<ThreeRoundsGame> {
               Container(
                 padding: const EdgeInsets.all(24),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: FlatColors.tileWhite,
                   borderRadius: BorderRadius.circular(24),
                   border: Border.all(color: FlatColors.ink, width: 2.5),
                 ),
@@ -515,7 +515,7 @@ class _ThreeRoundsGameState extends State<ThreeRoundsGame> {
                 Container(
                   height: 34,
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: FlatColors.tileWhite,
                     borderRadius: BorderRadius.circular(17),
                     border: Border.all(color: FlatColors.ink, width: 2),
                   ),
@@ -552,7 +552,7 @@ class _ThreeRoundsGameState extends State<ThreeRoundsGame> {
                   width: double.infinity,
                   padding: const EdgeInsets.all(28),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: FlatColors.tileWhite,
                     borderRadius: BorderRadius.circular(28),
                     border: Border.all(
                       color: _teamColors[_currentTeam],
@@ -809,7 +809,7 @@ class _ThreeRoundsGameState extends State<ThreeRoundsGame> {
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 18, vertical: big ? 14 : 8),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: FlatColors.tileWhite,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: FlatColors.ink, width: 2),
       ),

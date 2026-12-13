@@ -244,7 +244,7 @@ class _ReverseQuizOnlineState extends State<ReverseQuizOnline> {
                   ),
                   margin: const EdgeInsets.symmetric(horizontal: 30),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: FlatColors.tileWhite,
                     borderRadius: BorderRadius.circular(25),
                     border: Border.all(color: FlatColors.border),
                   ),
@@ -502,7 +502,7 @@ class _ReverseQuizOnlineState extends State<ReverseQuizOnline> {
                           vertical: 15,
                         ),
                         decoration: BoxDecoration(
-                          color: Colors.white,
+                          color: FlatColors.tileWhite,
                           borderRadius: BorderRadius.circular(20),
                         ),
                         child: Text(

@@ -51,7 +51,7 @@ class GameIntroWidget extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: FlatColors.tileWhite,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: FlatColors.border, width: 2),
       ),

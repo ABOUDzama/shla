@@ -562,7 +562,7 @@ class _ThreeRoundsOnlineState extends State<ThreeRoundsOnline> {
               width: double.infinity,
               padding: const EdgeInsets.symmetric(vertical: 26, horizontal: 16),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: FlatColors.tileWhite,
                 borderRadius: BorderRadius.circular(20),
                 border: Border.all(color: FunkyColors.cyan),
               ),
@@ -581,7 +581,7 @@ class _ThreeRoundsOnlineState extends State<ThreeRoundsOnline> {
               width: double.infinity,
               padding: const EdgeInsets.all(18),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: FlatColors.tileWhite,
                 borderRadius: BorderRadius.circular(20),
                 border: Border.all(color: FlatColors.border),
               ),

@@ -340,7 +340,7 @@ class _WavelengthGameState extends State<WavelengthGame> {
               Container(
                 padding: const EdgeInsets.all(28),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: FlatColors.tileWhite,
                   borderRadius: BorderRadius.circular(28),
                   border: Border.all(color: FlatColors.ink, width: 3),
                 ),
@@ -562,7 +562,7 @@ class _WavelengthGameState extends State<WavelengthGame> {
                   vertical: 8,
                 ),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: FlatColors.tileWhite,
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(color: FlatColors.ink, width: 2),
                 ),
@@ -820,7 +820,7 @@ class _WavelengthGameState extends State<WavelengthGame> {
                   width: double.infinity,
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: FlatColors.tileWhite,
                     borderRadius: BorderRadius.circular(20),
                     border: Border.all(color: FlatColors.ink, width: 2),
                   ),

@@ -294,7 +294,7 @@ class _TabooGameOnlineState extends State<TabooGameOnline> {
                   width: double.infinity,
                   padding: const EdgeInsets.all(20),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: FlatColors.tileWhite,
                     borderRadius: BorderRadius.circular(22),
                     border: Border.all(color: FlatColors.border, width: 1.5),
                   ),

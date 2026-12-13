@@ -366,7 +366,7 @@ class _WhoAmIGameOnlineState extends State<WhoAmIGameOnline> {
             Container(
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: FlatColors.tileWhite,
                 borderRadius: BorderRadius.circular(30),
                 border: Border.all(color: FlatColors.border),
               ),
@@ -480,7 +480,7 @@ class _WhoAmIGameOnlineState extends State<WhoAmIGameOnline> {
           Container(
             padding: const EdgeInsets.all(15),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: FlatColors.tileWhite,
               borderRadius: BorderRadius.circular(25),
               border: Border.all(color: FlatColors.border),
             ),
@@ -514,7 +514,7 @@ class _WhoAmIGameOnlineState extends State<WhoAmIGameOnline> {
                 width: double.infinity,
                 padding: const EdgeInsets.all(30),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: FlatColors.tileWhite,
                   borderRadius: BorderRadius.circular(35),
                   border: Border.all(color: FlatColors.border),
                   boxShadow: [
@@ -529,7 +529,7 @@ class _WhoAmIGameOnlineState extends State<WhoAmIGameOnline> {
                     Container(
                       padding: const EdgeInsets.all(20),
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: FlatColors.tileWhite,
                         shape: BoxShape.circle,
                         border: Border.all(color: FlatColors.border),
                       ),

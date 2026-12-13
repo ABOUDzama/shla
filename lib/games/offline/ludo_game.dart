@@ -377,7 +377,7 @@ class _LudoGameScreenState extends State<LudoGameScreen> {
                     height: boardSide,
                     child: Container(
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: FlatColors.tileWhite,
                         borderRadius: BorderRadius.circular(22),
                         border: Border.all(color: FlatColors.border, width: 2),
                         boxShadow: [
@@ -690,7 +690,7 @@ class _LudoGameScreenState extends State<LudoGameScreen> {
           height: cell * 4,
           child: Container(
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: FlatColors.tileWhite,
               borderRadius: BorderRadius.circular(cell * 0.45),
             ),
           ),

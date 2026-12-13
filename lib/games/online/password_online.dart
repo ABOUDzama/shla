@@ -300,7 +300,7 @@ class _PasswordOnlineState extends State<PasswordOnline> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: FlatColors.tileWhite,
               borderRadius: BorderRadius.circular(16),
               border: Border.all(color: FunkyColors.mint, width: 2),
             ),

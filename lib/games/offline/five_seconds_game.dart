@@ -541,7 +541,7 @@ class _FiveSecondsGameState extends State<FiveSecondsGame> {
           width: 110,
           height: 110,
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: FlatColors.tileWhite,
             shape: BoxShape.circle,
             border: Border.all(color: FlatColors.border, width: 2),
           ),
@@ -566,7 +566,7 @@ class _FiveSecondsGameState extends State<FiveSecondsGame> {
       margin: const EdgeInsets.symmetric(horizontal: 24),
       padding: const EdgeInsets.all(30),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: FlatColors.tileWhite,
         borderRadius: BorderRadius.circular(32),
       ),
       child: Column(

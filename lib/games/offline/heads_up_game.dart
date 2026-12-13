@@ -471,7 +471,7 @@ class _HeadsUpGameState extends State<HeadsUpGame> {
               Container(
                 padding: const EdgeInsets.all(28),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: FlatColors.tileWhite,
                   borderRadius: BorderRadius.circular(28),
                   border: Border.all(color: FlatColors.ink, width: 3),
                 ),
@@ -720,7 +720,7 @@ class _HeadsUpGameState extends State<HeadsUpGame> {
               Expanded(
                 child: Container(
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: FlatColors.tileWhite,
                     borderRadius: BorderRadius.circular(20),
                     border: Border.all(color: FlatColors.ink, width: 2),
                   ),
@@ -820,7 +820,7 @@ class _HeadsUpGameState extends State<HeadsUpGame> {
               Expanded(
                 child: Container(
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: FlatColors.tileWhite,
                     borderRadius: BorderRadius.circular(20),
                     border: Border.all(color: FlatColors.ink, width: 2),
                   ),

@@ -353,7 +353,7 @@ class _LobbyScreenState extends State<LobbyScreen>
                           height: 42,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
-                            color: Colors.white,
+                            color: FlatColors.tileWhite,
                             border: Border.all(
                               color: FlatColors.border,
                               width: 2,
@@ -394,7 +394,7 @@ class _LobbyScreenState extends State<LobbyScreen>
                       vertical: 10,
                     ),
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: FlatColors.tileWhite,
                       borderRadius: BorderRadius.circular(16),
                       border: Border.all(color: FlatColors.border, width: 2),
                     ),
@@ -521,7 +521,7 @@ class _LobbyScreenState extends State<LobbyScreen>
                                 height: 40,
                                 decoration: BoxDecoration(
                                   shape: BoxShape.circle,
-                                  color: Colors.white,
+                                  color: FlatColors.tileWhite,
                                   border: Border.all(
                                     color: FlatColors.border,
                                     width: 2,

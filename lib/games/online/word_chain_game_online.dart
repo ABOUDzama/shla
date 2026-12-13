@@ -283,7 +283,7 @@ class _WordChainGameOnlineState extends State<WordChainGameOnline>
         Container(
               padding: const EdgeInsets.all(30),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: FlatColors.tileWhite,
                 shape: BoxShape.circle,
                 border: Border.all(color: FlatColors.border),
               ),
@@ -342,7 +342,7 @@ class _WordChainGameOnlineState extends State<WordChainGameOnline>
         Container(
           padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: FlatColors.tileWhite,
             borderRadius: BorderRadius.circular(30),
             border: Border.all(color: FlatColors.border),
           ),
@@ -402,7 +402,7 @@ class _WordChainGameOnlineState extends State<WordChainGameOnline>
                   vertical: 15,
                 ),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: FlatColors.tileWhite,
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(color: FlatColors.border),
                 ),
@@ -455,7 +455,7 @@ class _WordChainGameOnlineState extends State<WordChainGameOnline>
         Container(
           padding: const EdgeInsets.all(15),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: FlatColors.tileWhite,
             borderRadius: BorderRadius.circular(20),
             border: Border.all(color: FlatColors.border),
           ),
@@ -475,7 +475,7 @@ class _WordChainGameOnlineState extends State<WordChainGameOnline>
           width: double.infinity,
           padding: const EdgeInsets.all(35),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: FlatColors.tileWhite,
             borderRadius: BorderRadius.circular(40),
             border: Border.all(color: FlatColors.border, width: 1.5),
             boxShadow: [
@@ -524,7 +524,7 @@ class _WordChainGameOnlineState extends State<WordChainGameOnline>
                 Container(
                   padding: const EdgeInsets.all(25),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: FlatColors.tileWhite,
                     shape: BoxShape.circle,
                   ),
                   child: Icon(
@@ -577,7 +577,7 @@ class _WordChainGameOnlineState extends State<WordChainGameOnline>
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 15),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: FlatColors.tileWhite,
                 borderRadius: BorderRadius.circular(20),
                 border: Border.all(color: FlatColors.border),
               ),

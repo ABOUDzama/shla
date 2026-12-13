@@ -175,7 +175,7 @@ class _CoupGameState extends State<CoupGame> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: FlatColors.tileWhite,
               borderRadius: BorderRadius.circular(30),
               border: Border.all(color: FlatColors.border),
             ),
@@ -241,7 +241,7 @@ class _CoupGameState extends State<CoupGame> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: FlatColors.tileWhite,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: _roleColor(r), width: 2),
       ),
@@ -344,7 +344,7 @@ class _CoupGameState extends State<CoupGame> {
                           vertical: 10,
                         ),
                         decoration: BoxDecoration(
-                          color: Colors.white,
+                          color: FlatColors.tileWhite,
                           borderRadius: BorderRadius.circular(30),
                           border: Border.all(color: FlatColors.border),
                         ),
@@ -647,7 +647,7 @@ class _CoupGameState extends State<CoupGame> {
                     width: double.infinity,
                     padding: const EdgeInsets.all(18),
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: FlatColors.tileWhite,
                       borderRadius: BorderRadius.circular(16),
                       border: Border.all(color: FlatColors.border),
                     ),

@@ -337,7 +337,7 @@ class _GhostWordGameState extends State<GhostWordGame> {
                 width: double.infinity,
                 padding: const EdgeInsets.symmetric(vertical: 18),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: FlatColors.tileWhite,
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(color: FlatColors.ink, width: 3),
                 ),
@@ -479,7 +479,7 @@ class _GhostWordGameState extends State<GhostWordGame> {
               Container(
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: FlatColors.tileWhite,
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(color: FlatColors.ink, width: 3),
                 ),
@@ -577,7 +577,7 @@ class _GhostWordGameState extends State<GhostWordGame> {
               Container(
                 padding: const EdgeInsets.all(24),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: FlatColors.tileWhite,
                   borderRadius: BorderRadius.circular(24),
                   border: Border.all(color: FlatColors.ink, width: 3),
                 ),
@@ -679,7 +679,7 @@ class _GhostWordGameState extends State<GhostWordGame> {
               Container(
                 padding: const EdgeInsets.all(24),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: FlatColors.tileWhite,
                   borderRadius: BorderRadius.circular(24),
                   border: Border.all(color: FlatColors.ink, width: 3),
                 ),

@@ -369,7 +369,7 @@ class _PatternMemoryGameState extends State<PatternMemoryGame> {
                   vertical: 4,
                 ),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: FlatColors.tileWhite,
                   borderRadius: BorderRadius.circular(999),
                   border: Border.all(
                     color: _playerColors[i],

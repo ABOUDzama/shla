@@ -320,7 +320,7 @@ class _BluetoothScreenState extends State<BluetoothScreen>
             width: 92,
             height: 92,
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: FlatColors.tileWhite,
               shape: BoxShape.circle,
               border: Border.all(color: FlatColors.border, width: 2),
             ),
@@ -823,7 +823,7 @@ class _BluetoothScreenState extends State<BluetoothScreen>
                         vertical: 3,
                       ),
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: FlatColors.tileWhite,
                         borderRadius: BorderRadius.circular(20),
                       ),
                       child: FittedBox(
@@ -868,7 +868,7 @@ class _BluetoothScreenState extends State<BluetoothScreen>
         width: 92,
         height: 92,
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: FlatColors.tileWhite,
           shape: BoxShape.circle,
           border: Border.all(color: FlatColors.border, width: 2),
         ),

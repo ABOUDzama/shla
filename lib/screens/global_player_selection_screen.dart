@@ -69,7 +69,7 @@ class _GlobalPlayerSelectionScreenState
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: FlatColors.tileWhite,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(
           color: FlatColors.ink.withValues(alpha: 0.5),
@@ -227,7 +227,7 @@ class _GlobalPlayerSelectionScreenState
                         height: 42,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          color: Colors.white,
+                          color: FlatColors.tileWhite,
                           border: Border.all(
                             color: FlatColors.border,
                             width: 2,
@@ -335,7 +335,7 @@ class _GlobalPlayerSelectionScreenState
                           height: 52,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
-                            color: Colors.white,
+                            color: FlatColors.tileWhite,
                             border: Border.all(
                               color: FlatColors.border,
                               width: 2,
@@ -438,7 +438,7 @@ class _GlobalPlayerSelectionScreenState
                           return Container(
                                 margin: const EdgeInsets.only(bottom: 12),
                                 decoration: BoxDecoration(
-                                  color: Colors.white,
+                                  color: FlatColors.tileWhite,
                                   borderRadius: BorderRadius.circular(18),
                                   border: Border.all(
                                     color: isSelected

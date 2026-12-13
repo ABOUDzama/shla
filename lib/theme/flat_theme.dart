@@ -75,7 +75,7 @@ class FlatDecor {
 
   /// Small flat tag ("جديد", progress): white fill, cream border.
   static BoxDecoration tag() => BoxDecoration(
-    color: Colors.white,
+    color: FlatColors.tileWhite,
     borderRadius: BorderRadius.circular(20),
     border: Border.all(color: FlatColors.border, width: 2),
   );
