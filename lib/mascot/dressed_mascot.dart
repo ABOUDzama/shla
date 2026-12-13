@@ -15,6 +15,37 @@ import 'outfit_registry.dart';
 /// `landmarks.json`: نقطة المرساة بتاعت الخانة بتتقاس على الفريم ده، والطبقة
 /// بتتزح بمقدار الفرق بينها وبين نفس النقطة على فريم الأساس. الفرق صفر على
 /// فريم الأساس (نفس الخبزة بالظبط)، وبيتبع الجسم على الباقي.
+/// A character already drawn wearing one garment.
+///
+/// Pasting a flat garment drawing onto a body never read as worn: the edges do
+/// not follow the silhouette and nothing casts on the body underneath. So each
+/// (character, garment) pair can ship as one generated picture of that character
+/// actually wearing it, and the app draws that picture instead of composing
+/// layers. The index lists the pairs that exist; anything else keeps the layer
+/// composite, so a missing picture can never blank a mascot.
+class WornArt {
+  static Map<String, Set<String>>? _index;
+
+  static Future<void> preload() async {
+    if (_index != null) return;
+    try {
+      final raw = jsonDecode(
+              await rootBundle.loadString('assets/worn/index.json'))
+          as Map<String, dynamic>;
+      _index = raw.map((k, v) => MapEntry(
+          k, (v as List).map((e) => e.toString()).toSet()));
+    } catch (_) {
+      _index = <String, Set<String>>{};
+    }
+  }
+
+  static String path(String skin, String outfit) =>
+      'assets/worn/$skin/$outfit.webp';
+
+  static bool has(String skin, String outfit) =>
+      skin.isNotEmpty && (_index?[skin]?.contains(outfit) ?? false);
+}
+
 class Landmarks {
   /// Where a skin's own body measurements live.
   ///
@@ -219,6 +250,7 @@ class _DressedMascotState extends State<DressedMascot> {
 
   Future<void> _load() async {
     await Landmarks.preload(widget.skin ?? FarfoushRig.skin);
+    await WornArt.preload();
     if (mounted) setState(() => _loaded = true);
   }
 
@@ -234,6 +266,24 @@ class _DressedMascotState extends State<DressedMascot> {
     final behind = items.where((o) => o.behind).toList();
     final front = items.where((o) => !o.behind).toList();
     final crestHidden = items.any((o) => o.coversCrest);
+
+    // One garment, drawn on the character: the generated picture is the whole
+    // answer, so no layer is composited at all.
+    if (items.length == 1 && WornArt.has(skin, items.first.id)) {
+      return SizedBox(
+        width: widget.size,
+        height: widget.size,
+        child: Image.asset(
+          WornArt.path(skin, items.first.id),
+          fit: BoxFit.contain,
+          filterQuality: FilterQuality.high,
+          errorBuilder: (_, _, _) => Image.asset(
+            '${FarfoushRig.framesFor(skin)}/${widget.frame}.webp',
+            fit: BoxFit.contain,
+          ),
+        ),
+      );
+    }
 
     Widget layer(Outfit o) => _loaded
         ? Positioned.fill(

@@ -230,6 +230,39 @@ Future<void> main() async {
             ),
           ),
         ),
+        // Nine (character, garment) pairs at once: one screenshot that shows the
+        // generated worn art across three characters and three garments.
+        'worn-set' => Scaffold(
+          backgroundColor: const Color(0xFFFAF6EE),
+          body: SafeArea(
+            child: SingleChildScrollView(
+              child: Column(
+                children: <Widget>[
+                  for (final skin in <String>['penguin', 'goat', 'duck'])
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                      children: <Widget>[
+                        for (final outfit in <String>['apron', 'cap', 'scarf'])
+                          Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: <Widget>[
+                              DressedMascot(
+                                size: 112,
+                                frame: 'fr_idle1',
+                                skin: skin,
+                                outfits: <String>[outfit],
+                              ),
+                              Text('$skin · $outfit',
+                                  style: const TextStyle(fontSize: 9)),
+                            ],
+                          ),
+                      ],
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ),
         'worn' => _WornGrid(
             skin: skinParam,
             frame: Uri.base.queryParameters['frame'] ?? 'fr_idle1',
