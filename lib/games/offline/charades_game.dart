@@ -14,7 +14,10 @@ import '../../theme/flat_theme.dart';
 import '../../services/pool_deck.dart';
 
 class CharadesGame extends StatefulWidget {
-  const CharadesGame({super.key});
+  const CharadesGame({super.key, this.debugCategories});
+
+  /// فئات جاهزة للاختبارات بس (بتتخطى تحميل البيانات). متستخدمة في الإنتاج.
+  final Map<String, List<String>>? debugCategories;
   @override
   State<CharadesGame> createState() => _CharadesGameState();
 }
@@ -391,6 +394,12 @@ class _CharadesGameState extends State<CharadesGame> {
   @override
   void initState() {
     super.initState();
+    final debug = widget.debugCategories;
+    if (debug != null && debug.isNotEmpty) {
+      categoryWords = debug;
+      isLoadingData = false;
+      return;
+    }
     _loadGameData();
   }
 
