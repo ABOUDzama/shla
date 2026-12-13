@@ -14,10 +14,13 @@ import '../../theme/flat_theme.dart';
 import '../../services/pool_deck.dart';
 
 class CharadesGame extends StatefulWidget {
-  const CharadesGame({super.key, this.debugCategories});
+  const CharadesGame({super.key, this.debugCategories, this.debugSkipIntro = false});
 
   /// فئات جاهزة للاختبارات بس (بتتخطى تحميل البيانات). متستخدمة في الإنتاج.
   final Map<String, List<String>>? debugCategories;
+
+  /// تعدّي شاشة الإنترو في الاختبارات بس.
+  final bool debugSkipIntro;
   @override
   State<CharadesGame> createState() => _CharadesGameState();
 }
@@ -394,6 +397,7 @@ class _CharadesGameState extends State<CharadesGame> {
   @override
   void initState() {
     super.initState();
+    if (widget.debugSkipIntro) _showIntro = false;
     final debug = widget.debugCategories;
     if (debug != null && debug.isNotEmpty) {
       categoryWords = debug;
@@ -716,19 +720,7 @@ class _CharadesGameState extends State<CharadesGame> {
                           fontWeight: FontWeight.w900,
                         ),
                       ),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: FlatColors.tilePastels[1],
-                        foregroundColor: FlatColors.ink,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 40,
-                          vertical: 20,
-                        ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(30),
-                        ),
-                        elevation: 0,
-                        shadowColor: Colors.transparent,
-                      ),
+                      style: flatPrimaryButtonStyle(FlatColors.tilePastels[1], fg: FlatColors.ink),
                     )
                     .animate(
                       target: _selectedCategories.isNotEmpty ? 1 : 0,

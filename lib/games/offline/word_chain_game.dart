@@ -617,19 +617,7 @@ class _WordChainGameState extends State<WordChainGame> {
                           fontWeight: FontWeight.w900,
                         ),
                       ),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: FlatColors.mintDark,
-                        foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 40,
-                          vertical: 20,
-                        ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(30),
-                        ),
-                        elevation: 0,
-                        shadowColor: Colors.transparent,
-                      ),
+                      style: flatPrimaryButtonStyle(FlatColors.mintDark),
                     )
                     .animate(
                       target: _selectedCategories.isNotEmpty ? 1 : 0,

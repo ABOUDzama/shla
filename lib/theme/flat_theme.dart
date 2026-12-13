@@ -48,6 +48,27 @@ class FlatColors {
   static Color get day => _p.day;
 }
 
+
+/// ستايل موحّد للزرار الرئيسي بحيث حالته المقفولة تبان مقفولة من أول نظرة:
+/// نفس اللون باهت + مفيش ظل + النص باهت. من غير كده الزرار المقفول بيبان
+/// شبه الشغال وبيخلي اللاعب يدوس ومفيش حاجة بتحصل.
+ButtonStyle flatPrimaryButtonStyle(
+  Color bg, {
+  Color fg = Colors.white,
+  double radius = 30,
+  EdgeInsets padding = const EdgeInsets.symmetric(horizontal: 40, vertical: 20),
+}) =>
+    ElevatedButton.styleFrom(
+      backgroundColor: bg,
+      foregroundColor: fg,
+      disabledBackgroundColor: bg.withValues(alpha: 0.28),
+      disabledForegroundColor: fg.withValues(alpha: 0.70),
+      padding: padding,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(radius)),
+      elevation: 0,
+      shadowColor: Colors.transparent,
+    );
+
 class FlatDecor {
   /// Flat white card: thin cream border, no glow, no gradient.
   static BoxDecoration card({double radius = 24}) => BoxDecoration(

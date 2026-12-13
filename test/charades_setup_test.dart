@@ -6,7 +6,11 @@ import 'package:shella/games/offline/charades_game.dart';
 
 void main() {
   testWidgets('charades: اختيار فئة بيفتح زرار البدء', (tester) async {
-    await tester.pumpWidget(MaterialApp(home: CharadesGame(debugCategories: const {'⚽ رياضة': ['كورة'], '🎬 أفلام': ['فيلم']})));
+    tester.view.physicalSize = const Size(1170, 2532);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(MaterialApp(home: CharadesGame(debugCategories: const {'⚽ رياضة': ['كورة'], '🎬 أفلام': ['فيلم']}, debugSkipIntro: true)));
     // الفئات بتحمّل من الأصول؛ في الاختبار بترجع للقايمة الاحتياطية بعد فشل
     // التحميل، فبنستنى كام فريم من غير pumpAndSettle (فيه أنيميشن متكرر).
     for (var i = 0; i < 20; i++) {

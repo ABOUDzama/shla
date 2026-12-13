@@ -27,6 +27,9 @@ class TelestrationsGame extends StatefulWidget {
 
 enum _Phase { setup, handover, draw, guess, reveal }
 
+/// للتصوير بس: خطوط جاهزة على الكانفس بدل الرسم بالإيد (متطفي في الإنتاج).
+bool kSeedDrawStrokes = false;
+
 class _Stroke {
   _Stroke(this.color, this.points);
 
@@ -127,6 +130,21 @@ class _TelestrationsGameState extends State<TelestrationsGame> {
       _phase = _isDrawStep ? _Phase.draw : _Phase.guess;
       _input.clear();
       _strokes.clear();
+      if (kSeedDrawStrokes && _isDrawStep) {
+        // بيت بسيط: سقف + حيطة + باب، عشان اللقطة توري إن الكانفس بيرسم.
+        _strokes.addAll([
+          _Stroke(_color, const [
+            Offset(.18, .72), Offset(.18, .42), Offset(.50, .22),
+            Offset(.82, .42), Offset(.82, .72), Offset(.18, .72),
+          ]),
+          _Stroke(_color, const [
+            Offset(.40, .72), Offset(.40, .55), Offset(.60, .55), Offset(.60, .72),
+          ]),
+          _Stroke(_color, const [
+            Offset(.28, .36), Offset(.28, .36),
+          ]),
+        ]);
+      }
     });
   }
 

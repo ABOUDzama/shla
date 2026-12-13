@@ -5,6 +5,7 @@
 //   flutter build web -t lib/shot_harness.dart
 //   open /shot.html?s=store
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/gestures.dart';
@@ -24,6 +25,7 @@ import 'screens/packs_screen.dart';
 import 'widgets/base_game_scaffold.dart';
 import 'games/offline/xo_game.dart';
 import 'games/offline/touch_ball_game.dart';
+import 'games/offline/telestrations_game.dart';
 import 'games/offline/seega_game.dart';
 import 'screens/profile_screen.dart';
 import 'screens/settings_screen.dart';
@@ -555,6 +557,7 @@ class _SiblingPreviewState extends State<_SiblingPreview> {
 /// متطفي في الإنتاج: بيشتغل بس لما `_gameAt` تشغّله في الـharness.
 bool kAutoTapStart = false;
 bool kAutoTapDebug = false;
+bool kAutoDraw = false;
 
 const List<String> _kTapTargets = <String>[
   // الأخص الأول: الكلمات العامة زي «ابدأ» بتلاقي زر مقفول قبل ما توصل للشرط
@@ -600,6 +603,19 @@ class _AutoTapHostState extends State<_AutoTapHost> {
   void initState() {
     super.initState();
     _handle = SemanticsBinding.instance.ensureSemantics();
+    if (kAutoDraw) {
+      // بعد ما اللعبة تفتح وتعدّي شاشات الإعداد (٨ ثواني).
+      Future<void>.delayed(const Duration(seconds: 8), () {
+        if (!mounted) return;
+        Timer.periodic(const Duration(milliseconds: 900), (t) {
+          if (_stroke >= 6) {
+            t.cancel();
+            return;
+          }
+          _injectStroke();
+        });
+      });
+    }
     _timer = Timer.periodic(const Duration(milliseconds: 800), (_) {
       _ticks++;
       final tapped = _elementTap() ? 'elem' : _tapFirstTarget();
@@ -744,6 +760,31 @@ class _AutoTapHostState extends State<_AutoTapHost> {
     _pointer++;
   }
 
+  int _stroke = 0;
+
+  /// خطوط على الكانفس (للعاب الرسم): حركة مؤشر متصلة، مش دوسة.
+  void _injectStroke() {
+    final views = WidgetsBinding.instance.platformDispatcher.views;
+    final size = views.isEmpty ? const Size(390, 900) : views.first.physicalSize / views.first.devicePixelRatio;
+    final dpr = views.isEmpty ? 1.0 : views.first.devicePixelRatio;
+    final cx = size.width / 2 * dpr;
+    final cy = size.height * 0.42 * dpr;
+    final r = size.width * 0.22 * dpr;
+    final b = GestureBinding.instance;
+    final id = _pointer++;
+    Offset at(double a) => Offset(cx + r * _cos(a), cy + r * _sin(a));
+    b.handlePointerEvent(PointerDownEvent(pointer: id, position: at(0), kind: PointerDeviceKind.touch));
+    for (var i = 1; i <= 40; i++) {
+      final a = (i / 40) * 6.28318 * (1 + _stroke * 0.5);
+      b.handlePointerEvent(PointerMoveEvent(pointer: id, position: at(a), kind: PointerDeviceKind.touch));
+    }
+    b.handlePointerEvent(PointerUpEvent(pointer: id, position: at(6.28318), kind: PointerDeviceKind.touch));
+    _stroke++;
+  }
+
+  double _cos(double a) => math.cos(a);
+  double _sin(double a) => math.sin(a);
+
   void _stop() {
     _timer?.cancel();
     _timer = null;
@@ -793,6 +834,8 @@ Widget _gameAt(int i) {
   kAutoPickPlayers = true;
   kAutoTapStart = true;
   kAutoTapDebug = Uri.base.queryParameters['dbg'] == '1';
+  kAutoDraw = Uri.base.queryParameters['draw'] == '1';
+  kSeedDrawStrokes = kAutoDraw;
   return games[i].screen;
 }
 
