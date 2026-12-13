@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'theme/flat_theme.dart';
 import 'mascot/floating_mascot.dart';
 import 'mascot/drifting_mascot.dart';
 import 'mascot/farfoush_rig.dart';
