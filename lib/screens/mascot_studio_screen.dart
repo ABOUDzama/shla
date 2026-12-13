@@ -1,10 +1,8 @@
 import 'dart:async';
-import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
 import '../mascot/dressed_mascot.dart';
-import '../mascot/farfoush_rig.dart';
 import '../mascot/mascot_touch.dart';
 import '../mascot/mascot_skin.dart';
 import '../mascot/outfit_registry.dart';
@@ -56,7 +54,6 @@ class _MascotStudioScreenState extends State<MascotStudioScreen> {
   double _zoom = 1.0;
   _Act _act = _Act.idle;
   int _frameIndex = 0;
-  final math.Random _rnd = math.Random();
   Timer? _loop;
   bool _saving = false;
   bool _saved = false;
@@ -80,28 +77,17 @@ class _MascotStudioScreenState extends State<MascotStudioScreen> {
     super.dispose();
   }
 
-  /// فريمات الخوف: رفرفة غير منتظمة، لوي، رفس، تجمّد، وانطلاق.
-  static const List<String> _fear = <String>[
-    'fe_flapL', 'fe_flapR', 'fe_tuck', 'fe_kick', 'fe_flapR', 'fe_freeze',
-    'fe_flapL', 'fe_kick', 'fe_burst',
-  ];
 
-  List<String> get _frames =>
-      _heldInHand && kFearSkins.contains(_skin)
-          ? _fear
-          : switch (_act) {
-              _Act.idle => _idle,
-              _Act.fly || _Act.dig => _fly,
-            };
+  List<String> get _frames => switch (_act) {
+    _Act.idle => _idle,
+    _Act.fly || _Act.dig => _fly,
+  };
 
-  bool _heldInHand = false;
 
 
   String get _currentFrame => _frames[_frameIndex % _frames.length];
 
-  int get _holdMs => _heldInHand
-      ? (_currentFrame == 'fe_freeze' ? 240 : 55 + _rnd.nextInt(45))
-      : switch (_act) {
+  int get _holdMs => switch (_act) {
     _Act.idle => 420,
     // غير الطير بيعمل حركته أبطأ: ضربة الإيد محتاجة وقت تبان.
     _Act.fly => 150,
@@ -232,11 +218,10 @@ class _MascotStudioScreenState extends State<MascotStudioScreen> {
                           child: MascotTouch(
                             size: 210,
                             onHoldChanged: (held) {
-                              // ماسك: مايتجمّدش، يرفرف بسرعة على فريمات
-                              // الطيران كأنه بيعافر. سايب: يرجع لدورته.
-                              _heldInHand = held;
+                              // النسخة اللي وافق عليها المستخدم: وهو ماسك
+                              // الحركة بتقف بجناح مفتوح، ولما يسيب ترجع.
                               if (held) {
-                                _startLoop();
+                                _loop?.cancel();
                               } else {
                                 _startLoop();
                               }

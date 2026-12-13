@@ -39,8 +39,6 @@ class MascotTouchState extends State<MascotTouch>
     with TickerProviderStateMixin {
   late final AnimationController _punch;
   late final AnimationController _dizzy;
-  /// ارتجاف المقاومة وهو ماسك (بيحاول يفلت من الإيد).
-  late final AnimationController _flail;
   /// رجوعه لمكانه بعد الإفلات. كونترولر ثابت: إنشاء واحد جوّه الإفلات وتدميره
   /// في نفس اللحظة كان بيرمي assertion في الـlistener.
   late final AnimationController _return;
@@ -68,10 +66,6 @@ class MascotTouchState extends State<MascotTouch>
       vsync: this,
       duration: const Duration(milliseconds: 1700),
     );
-    _flail = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 900),
-    );
     _return = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 520),
@@ -86,7 +80,6 @@ class MascotTouchState extends State<MascotTouch>
   void dispose() {
     _punch.dispose();
     _dizzy.dispose();
-    _flail.dispose();
     _return.dispose();
     super.dispose();
   }
@@ -126,7 +119,6 @@ class MascotTouchState extends State<MascotTouch>
       _drag = Offset.zero;
       _tilt = 0;
     });
-    _flail.repeat();
     widget.onHoldChanged?.call(true);
   }
 
@@ -144,7 +136,6 @@ class MascotTouchState extends State<MascotTouch>
       _held = false;
       _tilt = 0;
     });
-    _flail.stop();
     widget.onHoldChanged?.call(false);
     // يرجع لمكانه على المسرح بحركة مرنة بدل ما يفضل مرمي في نص الشاشة.
     _returnFrom = _drag;
@@ -165,19 +156,13 @@ class MascotTouchState extends State<MascotTouch>
           // تفضل شغالة في نفس اللحظة.
           IgnorePointer(
             child: AnimatedBuilder(
-              animation: Listenable.merge([_punch, _dizzy, _flail]),
+              animation: Listenable.merge([_punch, _dizzy]),
               builder: (context, child) {
                 final punch = math.sin(_punch.value * math.pi);
                 final dt = _dizzy.value;
                 final wobble = math.sin(dt * math.pi * 6) * 0.30 * (1 - dt);
-                final fl = _held
-                    ? math.sin(_flail.value * math.pi * 2 * 6)
-                    : 0.0;
-                final fl2 = _held
-                    ? math.cos(_flail.value * math.pi * 2 * 5)
-                    : 0.0;
                 return Transform.translate(
-                  offset: _drag + Offset(fl * 2.2, -6 * punch + fl2 * 1.6),
+                  offset: _drag + Offset(0, -6 * punch),
                   child: Transform.rotate(
                     angle: wobble + _tilt * math.pi / 180,
                     child: Transform.scale(
