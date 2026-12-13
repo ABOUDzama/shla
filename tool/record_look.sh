@@ -23,7 +23,7 @@ for SPEC in ${SCREENS:-home-mascot packs store profile intro arcade}; do
     --user-data-dir="$PROFILE" --window-position=0,0 --window-size=390,900 \
     --app="http://localhost:$PORT/?s=$S" >/tmp/chrome_${DISP}_$NAME.log 2>&1 & CH=$!
   sleep ${WAIT:-9}
-  DISPLAY=":$DISP" ffmpeg -y -loglevel error -f x11grab -draw_mouse 1 \
+  DISPLAY=":$DISP" ffmpeg -y -loglevel error -f x11grab -draw_mouse 0 \
     -framerate 20 -video_size 780x1800 -i ":$DISP.0+0,0" -t ${REC:-9} \
     -vf "scale=390:-2" -c:v libx264 -preset veryfast -pix_fmt yuv420p \
     "$OUT/$NAME.mp4" &

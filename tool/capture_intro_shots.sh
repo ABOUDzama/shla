@@ -22,7 +22,7 @@ for i in $(seq "$FROM" "$TO"); do
     --user-data-dir="$PROFILE" --window-position=0,0 --window-size=390,900 \
     --app="http://localhost:$PORT/?s=game&g=$i" >/tmp/cpshot_$i.log 2>&1 & CH=$!
   sleep ${WAIT:-4}
-  DISPLAY=":$DISP" ffmpeg -y -loglevel error -f x11grab \
+  DISPLAY=":$DISP" ffmpeg -y -loglevel error -f x11grab -draw_mouse 0 \
     -video_size 780x1800 -i ":$DISP.0+0,0" -frames:v 1 \
     -vf "scale=390:-2" "$OUT/$i.png" 2>/dev/null
   SZ=$(stat -c%s "$OUT/$i.png" 2>/dev/null || echo 0)
