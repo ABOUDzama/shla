@@ -17,6 +17,7 @@ import 'mascot/outfit_registry.dart';
 import 'services/outfit_service.dart';
 import 'mascot/drifting_mascot.dart';
 import 'screens/home_screen.dart';
+import 'screens/splash_screen.dart';
 import 'screens/packs_screen.dart';
 import 'widgets/base_game_scaffold.dart';
 import 'games/offline/xo_game.dart';
@@ -203,6 +204,7 @@ Future<void> main() async {
       ),
       home: switch (which) {
         'home' => const HomeScreen(),
+        'splash' => const SplashView(),
         // The real home page with the drifting mascot layer over it, which is
         // what the phone shows: the plain 'home' case has no mascot at all, so
         // a scroll recording of it could never show the flying bird.

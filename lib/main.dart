@@ -5,6 +5,7 @@ import 'mascot/farfoush_rig.dart';
 import 'mascot/mascot_skin.dart';
 import 'mascot/mascot_controller.dart';
 import 'screens/home_screen.dart';
+import 'screens/splash_screen.dart';
 import 'screens/welcome_screen.dart';
 import 'widgets/mascot_fx.dart';
 import 'widgets/error_card.dart';
@@ -320,16 +321,18 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
           elevation: 0,
         ),
       ),
-      home: SettingsService.userName.isEmpty
-          ? Builder(
-              builder: (ctx) => WelcomeScreen(
-                onDone: () => Navigator.pushReplacement(
-                  ctx,
-                  MaterialPageRoute(builder: (_) => const HomeScreen()),
+      home: SplashGate(
+        child: SettingsService.userName.isEmpty
+            ? Builder(
+                builder: (ctx) => WelcomeScreen(
+                  onDone: () => Navigator.pushReplacement(
+                    ctx,
+                    MaterialPageRoute(builder: (_) => const HomeScreen()),
+                  ),
                 ),
-              ),
-            )
-          : const HomeScreen(),
+              )
+            : const HomeScreen(),
+      ),
     );
   }
 }

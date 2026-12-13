@@ -84,8 +84,8 @@ class Ds {
 
   // ---- type scale ----------------------------------------------------------
   /// Screen title ("شِلَّة", "الإعدادات").
-  static TextStyle display({Color? color}) =>
-      FlatDecor.title(size: 26, color: color);
+  static TextStyle display({Color? color, double size = 26}) =>
+      FlatDecor.title(size: size, color: color);
 
   /// Section header on a page ("كل الألعاب").
   static TextStyle sectionTitle({Color? color}) =>

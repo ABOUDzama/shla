@@ -5,6 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import '../theme/flat_theme.dart';
 import '../theme/theme_world.dart';
+import 'mascot_fx.dart';
 
 /// Full-screen win/lose celebration overlay shown over online games.
 class GameResultOverlay extends StatefulWidget {
@@ -38,12 +39,34 @@ class _GameResultOverlayState extends State<GameResultOverlay> {
     }
   }
 
+  /// مكان الهابتكس. لما نضيف الحزمة، دقة الفوز بتحصل هنا من غير ما نلمس شاشة.
+  void _celebrateHaptics() {
+    // TODO(haptics): HapticFeedback.heavyImpact() + success pattern.
+  }
+
   @override
   Widget build(BuildContext context) {
     final isWin = widget.isWin;
     final accent = isWin ? FunkyColors.amber : FunkyColors.sky;
     return Positioned.fill(
-      child: Material(
+      child: Stack(
+        children: [
+          // كونفيتي حقيقي: الفريمات موجودة أصلاً في mascot_fx، فالفوز بقى لحظة
+          // بدل كارت ثابت مكتوب فيه «مبروك».
+          if (isWin)
+            Positioned.fill(
+              child: IgnorePointer(
+                child: MascotFxOverlay(
+                  fx: MascotFx.confetti,
+                  duration: const Duration(milliseconds: 2200),
+                  spread: 2.6,
+                  mascotHeight: 220,
+                  onDone: _celebrateHaptics,
+                ),
+              ),
+            ),
+          Positioned.fill(
+            child: Material(
         color: Colors.black.withValues(alpha: 0.55),
         child: InkWell(
           onTap: () {
@@ -140,6 +163,9 @@ class _GameResultOverlayState extends State<GameResultOverlay> {
             ),
           ),
         ),
+      ),
+          ),
+        ],
       ),
     );
   }
