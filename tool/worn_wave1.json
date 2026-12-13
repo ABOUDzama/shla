@@ -1,0 +1,43 @@
+{
+ "skins": [
+  "chameleon",
+  "crocodile",
+  "donkey",
+  "duck",
+  "ember",
+  "fennec",
+  "flamingo",
+  "goat",
+  "hedgehog",
+  "honey",
+  "hoopoe",
+  "hummingbird",
+  "jerboa",
+  "owl",
+  "parrot",
+  "peacock",
+  "pelican",
+  "penguin",
+  "pharaoh",
+  "ramadan",
+  "rooster",
+  "rose",
+  "toucan",
+  "violet",
+  "winter"
+ ],
+ "wave1": [
+  "apron",
+  "cap",
+  "scarf",
+  "sunglasses",
+  "glasses",
+  "headphones",
+  "hoodie",
+  "backpack",
+  "bowtie",
+  "overalls",
+  "galabeya",
+  "wizardrobe"
+ ]
+}

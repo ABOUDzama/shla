@@ -1,17 +1,47 @@
 {
-"penguin": [
-"apron",
-"cap",
-"scarf"
-],
-"goat": [
-"apron",
-"cap",
-"scarf"
-],
-"duck": [
-"apron",
-"cap",
-"scarf"
-]
+ "chameleon": [
+  "apron",
+  "cap",
+  "scarf"
+ ],
+ "crocodile": [
+  "apron",
+  "cap",
+  "scarf"
+ ],
+ "donkey": [
+  "apron",
+  "cap",
+  "scarf"
+ ],
+ "duck": [
+  "apron",
+  "cap",
+  "scarf"
+ ],
+ "ember": [
+  "apron",
+  "cap",
+  "scarf"
+ ],
+ "fennec": [
+  "apron",
+  "cap",
+  "scarf"
+ ],
+ "flamingo": [
+  "apron",
+  "cap",
+  "scarf"
+ ],
+ "goat": [
+  "apron",
+  "cap",
+  "scarf"
+ ],
+ "penguin": [
+  "apron",
+  "cap",
+  "scarf"
+ ]
 }

@@ -238,7 +238,10 @@ Future<void> main() async {
             child: SingleChildScrollView(
               child: Column(
                 children: <Widget>[
-                  for (final skin in <String>['penguin', 'goat', 'duck'])
+                  for (final skin in (Uri.base.queryParameters['skins'] ??
+                          'penguin,goat,duck')
+                      .split(',')
+                      .where((e) => e.isNotEmpty))
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                       children: <Widget>[

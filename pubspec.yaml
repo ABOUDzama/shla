@@ -68,6 +68,12 @@ flutter:
     - assets/games/
     - assets/tiles/
     - assets/worn/
+    - assets/worn/flamingo/
+    - assets/worn/fennec/
+    - assets/worn/ember/
+    - assets/worn/donkey/
+    - assets/worn/crocodile/
+    - assets/worn/chameleon/
     - assets/worn/penguin/
     - assets/worn/goat/
     - assets/worn/duck/
