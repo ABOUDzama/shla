@@ -95,12 +95,19 @@ class FlatDecor {
     return cr(ink, bg) >= cr(Colors.white, bg) ? ink : Colors.white;
   }
 
-  static TextStyle title({double size = 22, Color? color}) =>
-      GoogleFonts.cairo(
-        fontSize: size,
-        fontWeight: FontWeight.w900,
-        color: color ?? FlatColors.ink,
-      ).copyWith(fontFamilyFallback: const ['Noto Color Emoji']);
+  /// عناوين الشاشات والأقسام: Tajawal ExtraBold.
+  ///
+  /// Cairo بيفضل للنص والجسم، لكن العناوين كانت بتبان زي أي تطبيق عربي تاني.
+  /// Tajawal أنضف في الكتلة وأعرض في الوزن الثقيل، وده اللي بيدي الإحساس
+  /// «مصمَّم» بدل «افتراضي». ملفين بس (٦٠ كيلو لكل واحد) وأوفلاين.
+  static TextStyle title({double size = 22, Color? color}) => TextStyle(
+    fontFamily: 'Tajawal',
+    fontSize: size,
+    fontWeight: FontWeight.w800,
+    height: 1.28,
+    color: color ?? FlatColors.ink,
+    fontFamilyFallback: const ['Noto Color Emoji'],
+  );
 
   static TextStyle body({double size = 14, Color? color}) =>
       GoogleFonts.cairo(
