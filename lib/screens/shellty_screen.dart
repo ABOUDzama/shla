@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../services/avatar_service.dart';
 import '../services/settings_service.dart';
 import '../theme/flat_theme.dart';
+import '../theme/design_system.dart';
 import '../widgets/avatar_picker_sheet.dart';
 
 /// شلتي — the user's saved crew: add friends with a name and a picture
@@ -311,13 +312,10 @@ class _ShelltyScreenState extends State<ShelltyScreen> {
         ),
         const SizedBox(height: 16),
         if (_players.isEmpty)
-          Padding(
-            padding: const EdgeInsets.all(32),
-            child: Text(
-              'شلتك فاضية لسه.. ضيف أول واحد!',
-              style: FlatDecor.body(size: 14),
-              textAlign: TextAlign.center,
-            ),
+          Ds.emptyState(
+            title: 'شلتك فاضية لسه',
+            body: 'ضيف أول واحد وابدأوا اللعب.',
+            birdSize: 100,
           )
         else
           GridView.count(

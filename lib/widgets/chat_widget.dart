@@ -4,6 +4,7 @@ import 'package:intl/intl.dart' as intl;
 import 'dart:convert';
 import 'dart:async';
 import '../theme/flat_theme.dart';
+import '../theme/design_system.dart';
 import '../services/ugc_service.dart';
 
 class ChatWidget extends StatefulWidget {
@@ -223,14 +224,10 @@ class _ChatWidgetState extends State<ChatWidget> {
                             ),
                           ),
                           const SizedBox(height: 25),
-                          Text(
-                            'المكان فاضي يا وحش!\nابدأ المحادثة ووريهم مين القائد',
-                            textAlign: TextAlign.center,
-                            style: flatCairo(
-                              color: FlatColors.ink.withValues(alpha: 0.45),
-                              fontSize: 16,
-                              height: 1.5,
-                            ),
+                          Ds.emptyState(
+                            title: 'المكان فاضي يا وحش',
+                            body: 'ابدأ المحادثة ووريهم مين القائد.',
+                            birdSize: 92,
                           ),
                         ],
                       ),

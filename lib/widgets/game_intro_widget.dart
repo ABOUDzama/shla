@@ -49,6 +49,22 @@ class GameIntroWidget extends StatelessWidget {
     return '';
   }
 
+  /// النص الطويل بيتقسم خطوات قصيرة: سطر جديد، أو نهاية جملة.
+  List<String> _steps(String text) {
+    final out = <String>[];
+    for (final line in text.split('\n')) {
+      for (var seg in line.split('. ')) {
+        seg = seg.trim();
+        if (seg.isEmpty) continue;
+        if (!seg.endsWith('.') && !seg.endsWith('؟') && !seg.endsWith('!')) {
+          seg = '$seg.';
+        }
+        out.add(seg);
+      }
+    }
+    return out.isEmpty ? <String>[text.trim()] : out;
+  }
+
   Widget _chip(IconData icon, String label) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
@@ -174,7 +190,7 @@ class GameIntroWidget extends StatelessWidget {
                   Container(
                     width: double.infinity,
                     margin: const EdgeInsets.symmetric(horizontal: 24),
-                    padding: const EdgeInsets.all(18),
+                    padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
                     decoration: Ds.card(radius: Ds.rXl),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -182,77 +198,116 @@ class GameIntroWidget extends StatelessWidget {
                         Row(
                           children: [
                             Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 12,
-                                vertical: 4,
+                              width: 34,
+                              height: 34,
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                color: FlatColors.tilePastels[1].withValues(
+                                  alpha: 0.22,
+                                ),
+                                borderRadius: BorderRadius.circular(Ds.rSm),
+                                border: Border.all(
+                                  color: FlatColors.ink.withValues(alpha: 0.10),
+                                ),
                               ),
-                              decoration: FlatDecor.tag(),
-                              child: Text(
-                                'إزاي تلعب؟',
-                                style: FlatDecor.title(size: 13),
-                                textDirection: TextDirection.rtl,
+                              child: Icon(
+                                Icons.sports_esports_rounded,
+                                size: 19,
+                                color: FlatColors.ink,
                               ),
+                            ),
+                            const SizedBox(width: 10),
+                            Text(
+                              'إزاي تلعب؟',
+                              style: FlatDecor.title(size: 17),
+                              textDirection: TextDirection.rtl,
                             ),
                           ],
                         ),
-                        const SizedBox(height: 10),
-                        Text(
-                          description,
-                          style: FlatDecor.body(size: 15).copyWith(
-                            height: 1.6,
-                            color: FlatColors.ink.withValues(alpha: 0.75),
+                        const SizedBox(height: 12),
+                        for (final entry in _steps(description).asMap().entries)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 8),
+                            child: Row(
+                              textDirection: TextDirection.rtl,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Container(
+                                  width: 18,
+                                  height: 18,
+                                  margin: const EdgeInsets.only(top: 2),
+                                  alignment: Alignment.center,
+                                  decoration: BoxDecoration(
+                                    color: FlatColors.ink.withValues(
+                                      alpha: 0.08,
+                                    ),
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: Text(
+                                    '${entry.key + 1}',
+                                    style: FlatDecor.title(size: 10),
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Text(
+                                    entry.value,
+                                    style: FlatDecor.body(size: 14.5).copyWith(
+                                      height: 1.5,
+                                      color: FlatColors.ink.withValues(
+                                        alpha: 0.78,
+                                      ),
+                                    ),
+                                    textDirection: TextDirection.rtl,
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
-                          textDirection: TextDirection.rtl,
+                        const SizedBox(height: 6),
+                        GestureDetector(
+                          onTap: () {
+                            AudioService.playClick();
+                            onStart();
+                          },
+                          child: Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.symmetric(vertical: 16),
+                            decoration: BoxDecoration(
+                              color: FlatColors.ink,
+                              borderRadius: BorderRadius.circular(Ds.rMd),
+                              border: Border(
+                                bottom: BorderSide(
+                                  color: Colors.black.withValues(alpha: 0.35),
+                                  width: 5,
+                                ),
+                              ),
+                              boxShadow: Ds.raised,
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Text(
+                                  'ابدأ اللعبة',
+                                  textDirection: TextDirection.rtl,
+                                  style: FlatDecor.title(
+                                    size: 19,
+                                    color: FlatDecor.textOn(FlatColors.ink),
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                Icon(
+                                  Icons.play_arrow_rounded,
+                                  size: 24,
+                                  color: FlatDecor.textOn(FlatColors.ink),
+                                ),
+                              ],
+                            ),
+                          ),
                         ),
                       ],
                     ),
                   ).animate().fadeIn(delay: 300.ms),
-                  const SizedBox(height: 22),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 24),
-                    child: SizedBox(
-                      width: double.infinity,
-                      child: GestureDetector(
-                        onTap: () {
-                          AudioService.playClick();
-                          onStart();
-                        },
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(vertical: 18),
-                          decoration: BoxDecoration(
-                            color: FlatColors.ink,
-                            borderRadius: BorderRadius.circular(Ds.rMd),
-                            border: Border(
-                              bottom: BorderSide(
-                                color: Colors.black.withValues(alpha: 0.35),
-                                width: 5,
-                              ),
-                            ),
-                            boxShadow: Ds.raised,
-                          ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Text(
-                                'ابدأ اللعبة',
-                                textDirection: TextDirection.rtl,
-                                style: FlatDecor.title(
-                                  size: 19,
-                                  color: FlatDecor.textOn(FlatColors.ink),
-                                ),
-                              ),
-                              const SizedBox(width: 8),
-                              Icon(
-                                Icons.play_arrow_rounded,
-                                size: 24,
-                                color: FlatDecor.textOn(FlatColors.ink),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ).animate().fadeIn(delay: 400.ms),
                   const SizedBox(height: 26),
                 ],
               ),

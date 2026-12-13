@@ -30,6 +30,8 @@ import 'widgets/offline_game_scaffold.dart';
 import 'widgets/game_intro_widget.dart';
 import 'widgets/mascot_fx.dart';
 import 'screens/arcade_section_screen.dart';
+import 'screens/leaderboard_screen.dart';
+import 'screens/shellty_screen.dart';
 import 'services/pool_deck.dart';
 import 'services/settings_service.dart';
 import 'services/unlock_service.dart';
@@ -260,6 +262,9 @@ Future<void> main() async {
         'store_before' =>
           StoreScreen(initialAfter: false, debugScroll: scrollParam),
         'arcade' => const ArcadeSectionScreen(),
+        // حالات فاضية حقيقية: الشاشتين دول مفيش فيهم بيانات في الهارنس.
+        'empty-leaderboard' => const LeaderboardScreen(),
+        'empty-shellty' => const ShelltyScreen(),
         'sibling-preview' => _SiblingPreview(
             bird: Uri.base.queryParameters['bird'] == 'hen' ? 'hen' : 'plume',
             pose: switch (Uri.base.queryParameters['pose']) {

@@ -89,11 +89,11 @@ class _PacksScreenState extends State<PacksScreen> {
             Expanded(
               child: groups.isEmpty
                   ? Center(
-                      child: Text(
-                        'مفيش باك بالاسم ده',
-                        style: flatCairo(
-                          fontSize: 15,
-                          color: FlatColors.ink.withValues(alpha: 0.6),
+                      child: SingleChildScrollView(
+                        child: Ds.emptyState(
+                          title: 'مفيش باك بالاسم ده',
+                          body: 'جرّب كلمة تانية، أو شيل الفلتر وشوف كل الباكات.',
+                          birdSize: 96,
                         ),
                       ),
                     )

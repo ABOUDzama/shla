@@ -21,7 +21,7 @@ take () { # name url wait rec
     --window-position=0,0 --window-size=390,900 --app="$URL" \
     >/tmp/chrome_wow_$NAME.log 2>&1 & local CH=$!
   sleep "$WAIT"
-  DISPLAY=:115 xdotool mousemove 195 300
+  DISPLAY=:115 xdotool mousemove 390 600
   DISPLAY=:115 ffmpeg -y -loglevel error -f x11grab -draw_mouse 1 -framerate 20 \
     -video_size 780x1800 -i :115.0+0,0 -t "$REC" -vf "scale=390:-2" \
     -c:v libx264 -preset veryfast -pix_fmt yuv420p "$OUT/$NAME.mp4" &
@@ -37,9 +37,9 @@ take () { # name url wait rec
       # دوسة على أول تايل لعبة: الغلاف بيطير لجوه اللعبة (Hero)
       # أول دوسة بتاخد الفوكس للويندو، فبنعملها على الهيدر وبعدها الدوسة
       # الحقيقية على التايل.
-      DISPLAY=:115 xdotool mousemove 195 40 click 1
+      DISPLAY=:115 xdotool mousemove 390 80 click 1
       sleep 0.5
-      DISPLAY=:115 xdotool mousemove 110 620
+      DISPLAY=:115 xdotool mousemove 220 1240
       sleep 0.6
       DISPLAY=:115 xdotool click 1
       sleep 3.2

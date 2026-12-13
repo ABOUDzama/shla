@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import '../services/score_service.dart';
 import '../theme/flat_theme.dart';
+import '../theme/design_system.dart';
 
 class ScoreboardScreen extends StatelessWidget {
   const ScoreboardScreen({super.key});
@@ -110,24 +111,12 @@ class ScoreboardScreen extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(Icons.emoji_people_rounded, size: 64),
-            const SizedBox(height: 20),
-            Text(
-              'مفيش حد بيلعب لسه!',
-              style: flatCairo(
-                fontSize: 24,
-                color: FlatColors.ink,
-                fontWeight: FontWeight.w900,
-              ),
+            Ds.emptyState(
+              title: 'مفيش حد بيلعب لسه',
+              body: 'ابدأ أي لعبة واختار أسماء الشلة عشان تظهر هنا.',
+              birdSize: 110,
             ),
-            const SizedBox(height: 10),
-            Text(
-              'ابدأ أي لعبة واختار أسماء الشلة عشان تظهر هنا.',
-              textAlign: TextAlign.center,
-              textDirection: TextDirection.rtl,
-              style: flatCairo(color: FlatColors.ink.withValues(alpha: 0.65)),
-            ),
-            const SizedBox(height: 30),
+            const SizedBox(height: 6),
             GestureDetector(
               onTap: () => Navigator.pop(context),
               child: Container(
