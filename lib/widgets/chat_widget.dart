@@ -224,7 +224,7 @@ class _ChatWidgetState extends State<ChatWidget> {
                           ),
                           const SizedBox(height: 25),
                           Text(
-                            'المكان فاضي يا وحش!\nابدأ المحادثة ووريهم مين القائد 🚀',
+                            'المكان فاضي يا وحش!\nابدأ المحادثة ووريهم مين القائد',
                             textAlign: TextAlign.center,
                             style: flatCairo(
                               color: FlatColors.ink.withValues(alpha: 0.45),

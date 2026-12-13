@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../theme/design_system.dart';
 import '../widgets/bottom_nav.dart';
 import '../services/avatar_service.dart';
 import '../services/results_service.dart';
@@ -164,7 +165,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                     Text(
                       r.winner == kBotsWinnerLabel
                           ? r.winner
-                          : '🏆 ${r.winner}',
+                          : '${r.winner}',
                       style: FlatDecor.body(size: 14).copyWith(
                         fontFamilyFallback: const ['Noto Color Emoji'],
                       ),
@@ -188,7 +189,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              ['🥇', '🥈', '🥉'][i],
+              ['١', '٢', '٣'][i],
               style: const TextStyle(
                 fontSize: 22,
               ).copyWith(fontFamilyFallback: const ['Noto Color Emoji']),

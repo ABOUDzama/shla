@@ -184,7 +184,7 @@ class _VictoryFriendsState extends State<VictoryFriends> {
             const FarfoushRig(size: 128, expression: 'party', popToken: 1),
             Flexible(
               child: Text(
-                '${widget.winnerName} كسب! 🎉',
+                '${widget.winnerName} كسب!',
                 textDirection: TextDirection.rtl,
                 style: flatCairo(
                   fontSize: 20,

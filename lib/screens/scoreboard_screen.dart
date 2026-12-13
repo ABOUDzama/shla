@@ -47,7 +47,7 @@ class ScoreboardScreen extends StatelessWidget {
                       ),
                       Expanded(
                         child: Text(
-                          'لوحة الشرف 🏆',
+                          'لوحة الشرف',
                           textAlign: TextAlign.center,
                           textDirection: TextDirection.rtl,
                           style: flatCairo(
@@ -110,7 +110,7 @@ class ScoreboardScreen extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Text('😶', style: TextStyle(fontSize: 80)).animate().shake(),
+            const Icon(Icons.emoji_people_rounded, size: 64),
             const SizedBox(height: 20),
             Text(
               'مفيش حد بيلعب لسه!',

@@ -278,11 +278,10 @@ class _BaseGameScaffoldState extends State<BaseGameScaffold> {
           widget.title,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: flatCairo(
-            fontWeight: FontWeight.bold,
-            fontSize: 16,
+          style: FlatDecor.title(
+            size: 20,
             color: widget.light ? FlatColors.ink : Colors.white,
-          ).copyWith(fontFamilyFallback: const ['Noto Color Emoji']),
+          ),
         ),
         actions: [
           if (SettingsService.isAiEnabled && widget.showAi)

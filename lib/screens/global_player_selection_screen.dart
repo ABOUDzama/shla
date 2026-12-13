@@ -294,7 +294,7 @@ class _GlobalPlayerSelectionScreenState
                 ),
                 Center(
                   child: Text(
-                    'مين هيلعب؟ 🎮',
+                    'مين هيلعب؟',
                     style: GoogleFonts.cairo(
                       fontSize: 28,
                       fontWeight: FontWeight.w900,

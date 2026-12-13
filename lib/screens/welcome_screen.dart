@@ -70,7 +70,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                       Text('رسالة من الشلة', style: FlatDecor.body(size: 12.5)),
                       const SizedBox(height: 4),
                       Text(
-                        'أهلاً بيك في الشلة! 🎉',
+                        'أهلاً بيك في الشلة',
                         style: FlatDecor.title(size: 22),
                       ),
                       const SizedBox(height: 6),

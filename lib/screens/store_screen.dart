@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import '../theme/design_system.dart';
 
 import '../data/cosmetics.dart';
 import '../data/pack_registry.dart';
@@ -142,8 +143,14 @@ class _StoreScreenState extends State<StoreScreen> {
           icon: Icon(Icons.arrow_back, color: FlatColors.ink),
           onPressed: () => Navigator.pop(context),
         ),
-        const Expanded(child: SizedBox()),
-        Text('المتجر', style: FlatDecor.title(size: 20)),
+        Expanded(
+          child: Text(
+            'المتجر',
+            textAlign: TextAlign.center,
+            style: Ds.display(),
+          ),
+        ),
+        const SizedBox(width: 48),
       ],
     );
   }
@@ -291,8 +298,8 @@ class _StoreScreenState extends State<StoreScreen> {
   /// المقارنة تحت البطل على طول: دلوقتي / بالفتحة.
   Widget _beforeAfterSwitch() {
     Widget seg(String label, bool on, VoidCallback tap) => Expanded(
-          child: GestureDetector(
-            onTap: tap,
+          child: PressScale(
+              onTap: tap,
             child: Container(
               padding: const EdgeInsets.symmetric(vertical: 10),
               decoration: BoxDecoration(
@@ -345,14 +352,16 @@ class _StoreScreenState extends State<StoreScreen> {
         padding: const EdgeInsets.symmetric(horizontal: 4),
         child: Row(
           children: [
-            Text(
-              text,
-              style: flatCairo(
-                fontSize: 13,
-                fontWeight: FontWeight.w900,
-                color: FlatColors.ink.withValues(alpha: 0.6),
+            Container(
+              width: 4,
+              height: 20,
+              decoration: BoxDecoration(
+                color: FlatColors.accent,
+                borderRadius: BorderRadius.circular(2),
               ),
             ),
+            const SizedBox(width: 8),
+            Text(text, style: Ds.sectionTitle()),
             const SizedBox(width: 8),
             Expanded(
               child: Container(
@@ -418,8 +427,8 @@ class _StoreScreenState extends State<StoreScreen> {
   Widget _formTile(MascotForm f, bool unlocked) {
     final on = FarfoushRig.skin == f.id;
     final locked = f.id.isNotEmpty && !unlocked;
-    return GestureDetector(
-      onTap: () async {
+    return PressScale(
+        onTap: () async {
         if (locked) return;
         await MascotSkin.set(f.id);
         FarfoushRig.skin = f.id;
@@ -709,8 +718,8 @@ class _StoreScreenState extends State<StoreScreen> {
   }
 
   Widget _outfitTile(Outfit o, bool on) {
-    return GestureDetector(
-      onTap: () => OutfitService.wear(o),
+    return PressScale(
+        onTap: () => OutfitService.wear(o),
       child: Container(
         padding: const EdgeInsets.fromLTRB(7, 7, 7, 8),
         decoration: BoxDecoration(
@@ -800,8 +809,8 @@ class _StoreScreenState extends State<StoreScreen> {
   Widget _frameTile(int i) {
     final f = kAvatarFrames[i];
     final selected = _after && _previewFrame == i;
-    return GestureDetector(
-      onTap: () => setState(() {
+    return PressScale(
+        onTap: () => setState(() {
         _previewFrame = i;
         _after = true;
       }),
@@ -862,8 +871,8 @@ class _StoreScreenState extends State<StoreScreen> {
       runSpacing: 8,
       children: [
         for (var i = 0; i < kTitles.length; i++)
-          GestureDetector(
-            onTap: () => setState(() {
+          PressScale(
+              onTap: () => setState(() {
               _previewTitle = i;
               _after = true;
             }),
@@ -932,8 +941,8 @@ class _StoreScreenState extends State<StoreScreen> {
   Widget _themeTile(int i, bool unlocked) {
     final t = kThemes[i];
     final selected = ThemeService.current.value.id == t.id;
-    return GestureDetector(
-      onTap: () async {
+    return PressScale(
+        onTap: () async {
         if (t.id != kThemeCream.id && !unlocked) return;
         await ThemeService.setTheme(t.id, unlocked: unlocked);
         if (mounted) setState(() {});
@@ -1038,14 +1047,13 @@ class _StoreScreenState extends State<StoreScreen> {
     final title = kTitles[_previewTitle];
     final already = UnlockService.frame.value == frame.id &&
         UnlockService.title.value == title.label;
-    return GestureDetector(
-      onTap: already
-          ? null
-          : () async {
-              await UnlockService.setFrame(frame.id);
-              await UnlockService.setTitle(title.label);
-              if (mounted) setState(() {});
-            },
+    return PressScale(
+      onTap: () async {
+        if (already) return;
+        await UnlockService.setFrame(frame.id);
+        await UnlockService.setTitle(title.label);
+        if (mounted) setState(() {});
+      },
       child: Container(
         width: double.infinity,
         padding: const EdgeInsets.symmetric(vertical: 14),

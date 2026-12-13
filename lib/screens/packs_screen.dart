@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../theme/design_system.dart';
 
 import '../data/arabic_count.dart';
 import '../data/pack_model.dart';
@@ -152,7 +153,7 @@ class _PacksScreenState extends State<PacksScreen> {
                     'الباكات',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: FlatDecor.title(size: 22),
+                    style: Ds.display(),
                   ),
                 ),
                 const SizedBox(width: 6),
@@ -173,8 +174,8 @@ class _PacksScreenState extends State<PacksScreen> {
           ),
           const SizedBox(width: 8),
           // باك من عند المستخدم
-          GestureDetector(
-            onTap: _addPack,
+          PressScale(
+              onTap: _addPack,
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
               decoration: BoxDecoration(
@@ -394,8 +395,8 @@ class _PacksScreenState extends State<PacksScreen> {
               for (final l in ['الكل', 'سهل', 'صعب'])
                 Padding(
                   padding: const EdgeInsets.only(left: 8),
-                  child: GestureDetector(
-                    onTap: () => setState(() => _level = l),
+                  child: PressScale(
+                      onTap: () => setState(() => _level = l),
                     child: Container(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 16,
@@ -453,8 +454,8 @@ class _PacksScreenState extends State<PacksScreen> {
                   ),
                 ),
                 if (_search.text.isNotEmpty)
-                  GestureDetector(
-                    onTap: () => setState(_search.clear),
+                  PressScale(
+                      onTap: () => setState(_search.clear),
                     child: Icon(
                       Icons.close,
                       size: 16,
@@ -484,8 +485,8 @@ class _PacksScreenState extends State<PacksScreen> {
     final isLast = pack.id == _lastPackId;
     final color = levelColor(pack.level);
     final locked = isPremiumPack(pack.id) && !UnlockService.unlocked.value;
-    return GestureDetector(
-      onTap: () => _openPack(pack),
+    return PressScale(
+        onTap: () => _openPack(pack),
       child: Container(
         padding: const EdgeInsets.fromLTRB(9, 8, 9, 8),
         decoration: BoxDecoration(

@@ -779,7 +779,7 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
     Clipboard.setData(ClipboardData(text: widget.roomCode));
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
-        content: Text('تم نسخ الكود! 📋'),
+        content: Text('تم نسخ الكود'),
         duration: Duration(seconds: 1),
       ),
     );
@@ -885,7 +885,7 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
                             ),
                             const SizedBox(width: 10),
                             Text(
-                              'جاري استعادة الاتصال.. 🔄',
+                              'جاري استعادة الاتصال..',
                               style: flatCairo(
                                 color: Colors.white,
                                 fontSize: 13,
@@ -1013,8 +1013,8 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
                             Text(
                               widget.isHost
                                   ? (isReady
-                                        ? '🎮 اختر اللعبة لتبدأ:'
-                                        : '🎮 ستظهر الألعاب بعد انضمام لاعب آخر')
+                                        ? 'اختر اللعبة لتبدأ:'
+                                        : 'ستظهر الألعاب بعد انضمام لاعب آخر')
                                   : '🎮 الألعاب المتاحة (في انتظار اختيار المضيف):',
                               style: flatCairo(
                                 fontSize: 17,

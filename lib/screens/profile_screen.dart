@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import '../theme/design_system.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../services/avatar_service.dart';
 import '../widgets/avatar_picker_sheet.dart';
@@ -100,7 +101,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     if (mounted) {
       Navigator.pop(context);
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('تم حفظ الملف الشخصي بنجاح ✨')),
+        const SnackBar(content: Text('تم حفظ الملف الشخصي')),
       );
     }
   }
@@ -119,11 +120,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
         children: [
           Row(
             children: [
-              Text('الشكليات', style: FlatDecor.title(size: 16)),
+              Text('الشكليات', style: Ds.sectionTitle()),
               const Spacer(),
               if (!unlocked)
-                GestureDetector(
-                  onTap: _openStore,
+                PressScale(
+                    onTap: _openStore,
                   child: Row(
                     children: [
                       Icon(Icons.lock_outline_rounded,
@@ -161,8 +162,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
               itemBuilder: (context, i) {
                 final f = kAvatarFrames[i];
                 final selected = selectedFrame == f.id;
-                return GestureDetector(
-                  onTap: () => _pickFrame(f),
+                return PressScale(
+                    onTap: () => _pickFrame(f),
                   child: Opacity(
                     opacity: unlocked ? 1 : 0.55,
                     child: Container(
@@ -200,8 +201,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
             runSpacing: 6,
             children: [
               for (final t in kProfileTitles)
-                GestureDetector(
-                  onTap: () => _pickTitle(t),
+                PressScale(
+                    onTap: () => _pickTitle(t),
                   child: Container(
                     padding: const EdgeInsets.symmetric(
                         horizontal: 10, vertical: 6),
@@ -260,8 +261,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
               // Header: back chip + title
               Row(
                 children: [
-                  GestureDetector(
-                    onTap: () => Navigator.pop(context),
+                  PressScale(
+                      onTap: () => Navigator.pop(context),
                     child: Container(
                       width: 42,
                       height: 42,
@@ -285,7 +286,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       'الملف الشخصي',
                       textAlign: TextAlign.center,
                       textDirection: TextDirection.rtl,
-                      style: FlatDecor.title(size: 22),
+                      style: Ds.display(),
                     ),
                   ),
                   const SizedBox(width: 42),
@@ -295,8 +296,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
               // Avatar with ink ring + camera badge
               Center(
-                child: GestureDetector(
-                  onTap: _pickAvatar,
+                child: PressScale(
+                    onTap: _pickAvatar,
                   child:
                       Stack(
                         alignment: Alignment.bottomLeft,
@@ -395,8 +396,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     final path = AvatarService.skinAvatars[i];
                     final value = '${AvatarService.assetPrefix}$path';
                     final selected = _avatarBase64 == value;
-                    return GestureDetector(
-                      onTap: () {
+                    return PressScale(
+                        onTap: () {
                         HapticService.lightImpact();
                         setState(() => _avatarBase64 = value);
                       },
@@ -462,8 +463,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
               // Save button
               SizedBox(
                 width: double.infinity,
-                child: GestureDetector(
-                  onTap: _saveProfile,
+                child: PressScale(
+                    onTap: _saveProfile,
                   child: Container(
                     padding: const EdgeInsets.symmetric(vertical: 16),
                     decoration: FlatDecor.button(FlatColors.ink, radius: 18),
