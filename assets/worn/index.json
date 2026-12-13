@@ -1,6 +1,7 @@
 {
  "chameleon": [
   "apron",
+  "backpack",
   "cap",
   "glasses",
   "headphones",
@@ -10,6 +11,7 @@
  ],
  "crocodile": [
   "apron",
+  "backpack",
   "cap",
   "glasses",
   "headphones",
@@ -19,6 +21,7 @@
  ],
  "donkey": [
   "apron",
+  "backpack",
   "cap",
   "glasses",
   "headphones",
@@ -28,6 +31,7 @@
  ],
  "duck": [
   "apron",
+  "backpack",
   "cap",
   "glasses",
   "headphones",
@@ -37,6 +41,7 @@
  ],
  "ember": [
   "apron",
+  "backpack",
   "cap",
   "glasses",
   "headphones",
@@ -46,6 +51,7 @@
  ],
  "fennec": [
   "apron",
+  "backpack",
   "cap",
   "glasses",
   "headphones",
@@ -55,6 +61,7 @@
  ],
  "flamingo": [
   "apron",
+  "backpack",
   "cap",
   "glasses",
   "headphones",
@@ -64,6 +71,7 @@
  ],
  "goat": [
   "apron",
+  "backpack",
   "cap",
   "glasses",
   "headphones",
@@ -73,6 +81,7 @@
  ],
  "hedgehog": [
   "apron",
+  "backpack",
   "cap",
   "glasses",
   "headphones",
@@ -82,6 +91,7 @@
  ],
  "honey": [
   "apron",
+  "backpack",
   "cap",
   "glasses",
   "headphones",
@@ -91,6 +101,7 @@
  ],
  "hoopoe": [
   "apron",
+  "backpack",
   "cap",
   "glasses",
   "headphones",
@@ -100,6 +111,7 @@
  ],
  "hummingbird": [
   "apron",
+  "backpack",
   "cap",
   "glasses",
   "headphones",
@@ -109,6 +121,7 @@
  ],
  "jerboa": [
   "apron",
+  "backpack",
   "cap",
   "glasses",
   "headphones",
@@ -118,6 +131,7 @@
  ],
  "owl": [
   "apron",
+  "backpack",
   "cap",
   "glasses",
   "headphones",
@@ -154,6 +168,7 @@
  ],
  "penguin": [
   "apron",
+  "backpack",
   "cap",
   "glasses",
   "headphones",
