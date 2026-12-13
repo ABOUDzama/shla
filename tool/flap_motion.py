@@ -320,7 +320,35 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--id")
     ap.add_argument("--all", action="store_true")
+    ap.add_argument("--fear-only", action="store_true",
+                    help="only write the six fear frames, for skins whose "
+                         "flight art is the artist's own (never overwritten)")
     a = ap.parse_args()
+    if a.fear_only:
+        ids = []
+        for root in (SKINS, os.path.join(ROOT, "assets", "mascot_rig")):
+            pass
+        folders = []
+        base = os.path.join(SKINS)
+        for name in sorted(os.listdir(base)):
+            if os.path.isdir(os.path.join(base, name)):
+                folders.append((name, os.path.join(base, name, "rig", "frames")))
+        folders.append(("", os.path.join(ROOT, "assets", "mascot_rig", "frames")))
+        written = 0
+        for skin, d in folders:
+            base_p = os.path.join(d, "base.webp")
+            if not os.path.exists(base_p):
+                continue
+            a_img = np.array(Image.open(base_p).convert("RGBA"))
+            band = torso_band(a_img)
+            waist = int(round(0.72 * a_img.shape[0]))
+            for name, frame in fear_frames(a_img, band, waist).items():
+                Image.fromarray(frame).save(os.path.join(d, name + ".webp"),
+                                            "WEBP", quality=90, method=4,
+                                            alpha_quality=100)
+                written += 1
+        print(f"fear-only: wrote {written} frames across {len(folders)} folders")
+        return
     ids = sorted(BIRDS | GROUND)
     if a.id:
         ids = [a.id]

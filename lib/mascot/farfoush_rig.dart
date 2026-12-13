@@ -16,6 +16,10 @@ import 'outfit_registry.dart';
 /// الشخصيات اللي عندها فريمات خوف (بناها tool/flap_motion.py). الباقي بيرجع
 /// لفريمات الطيران السريعة، فمفيش صورة ناقصة.
 const Set<String> kFearSkins = <String>{
+  // كل الشخصيات، بما فيها الطير الافتراضي والمواسم: tool/flap_motion.py
+  // --fear-only بيكتب الست فريمات لكل فولدر فيه base.webp من غير ما يلمس
+  // فريمات الطيران الأصلية.
+  '', 'ramadan', 'ember', 'winter', 'violet', 'honey', 'rose',
   'penguin', 'duck', 'owl', 'parrot', 'rooster', 'peacock', 'flamingo',
   'hoopoe', 'toucan', 'hummingbird', 'pelican',
   'goat', 'donkey', 'crocodile', 'chameleon', 'jerboa', 'hedgehog',
