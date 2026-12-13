@@ -1,6 +1,8 @@
 /// Art per game title (tile PNGs under assets/tiles). Shared by the home grid
 /// and by the home-screen widget sync, which needs the same mapping to pick the
 /// featured game's widget art.
+import 'game_art_generated.dart';
+
 const Map<String, String> kGameArt = {
     'إكس أو': 'assets/tiles/xo.webp',
     'السيجة': 'assets/tiles/seega.webp',
@@ -53,4 +55,11 @@ const Map<String, String> kGameArt = {
     'أقنعهم': 'assets/tiles/psych.webp',
     'خمّنها': 'assets/tiles/heads_up.webp',
     'كورة اللمسة': 'assets/covers/touch_ball.webp',
+};
+
+/// The hand-written map with the generated covers merged over it: every screen
+/// reads this, so a newly generated cover shows up without touching them.
+final Map<String, String> kGameArtAll = <String, String>{
+  ...kGameArt,
+  ...kGameArtGenerated,
 };

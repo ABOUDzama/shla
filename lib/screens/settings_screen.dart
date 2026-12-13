@@ -39,6 +39,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Future<void> _loadStudioSkin() async {
+    await ThemeArt.preload();
     final id = await MascotSkin.load();
     if (mounted) setState(() => _studioSkin = id);
   }

@@ -39,9 +39,9 @@ class GameIntroWidget extends StatelessWidget {
         .replaceAll(RegExp(r'[^\u0600-\u06FF\s]', unicode: true), '')
         .trim();
     if (t.isEmpty) return '';
-    final direct = kGameArt[t];
+    final direct = kGameArtAll[t];
     if (direct != null) return direct;
-    for (final entry in kGameArt.entries) {
+    for (final entry in kGameArtAll.entries) {
       if (t.contains(entry.key) || entry.key.contains(t)) return entry.value;
     }
     return '';

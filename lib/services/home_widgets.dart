@@ -90,7 +90,7 @@ class HomeWidgets {
       );
       // The widget's cover follows the featured game instead of being pinned to
       // one fixed image. Drawables live in res/drawable-nodpi as gt_<slug>.jpg.
-      final art = kGameArt[GameRegistry.games[featuredIndex].title];
+      final art = kGameArtAll[GameRegistry.games[featuredIndex].title];
       final slug = art == null
           ? ''
           : art.split('/').last.split('.').first.toLowerCase();

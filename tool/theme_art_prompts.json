@@ -1,0 +1,122 @@
+{
+ "cream": {
+  "name": "فاتح",
+  "tag": "الأساسي",
+  "prompt": "Flat vector illustration for a mobile app theme called 'cream': الأساسي. A calm scene that reads as فاتح, simple shapes, soft edges, muted depth, no text, no letters, no characters, no mascot, no logos. Portrait 3:4, generous empty space in the middle so a phone preview can sit on top."
+ },
+ "night": {
+  "name": "ليلي",
+  "tag": "هدوء بعد نص الليل",
+  "prompt": "Flat vector illustration for a mobile app theme called 'night': هدوء بعد نص الليل. A calm scene that reads as ليلي, simple shapes, soft edges, muted depth, no text, no letters, no characters, no mascot, no logos. Portrait 3:4, generous empty space in the middle so a phone preview can sit on top."
+ },
+ "neon": {
+  "name": "نيون",
+  "tag": "أضواء المدينة",
+  "prompt": "Flat vector illustration for a mobile app theme called 'neon': أضواء المدينة. A calm scene that reads as نيون, simple shapes, soft edges, muted depth, no text, no letters, no characters, no mascot, no logos. Portrait 3:4, generous empty space in the middle so a phone preview can sit on top."
+ },
+ "desert": {
+  "name": "صحراء",
+  "tag": "شمس ورمال",
+  "prompt": "Flat vector illustration for a mobile app theme called 'desert': شمس ورمال. A calm scene that reads as صحراء, simple shapes, soft edges, muted depth, no text, no letters, no characters, no mascot, no logos. Portrait 3:4, generous empty space in the middle so a phone preview can sit on top."
+ },
+ "sea": {
+  "name": "بحر",
+  "tag": "مياه عميقة",
+  "prompt": "Flat vector illustration for a mobile app theme called 'sea': مياه عميقة. A calm scene that reads as بحر, simple shapes, soft edges, muted depth, no text, no letters, no characters, no mascot, no logos. Portrait 3:4, generous empty space in the middle so a phone preview can sit on top."
+ },
+ "royal": {
+  "name": "ذهبي",
+  "tag": "قصر وذهب",
+  "prompt": "Flat vector illustration for a mobile app theme called 'royal': قصر وذهب. A calm scene that reads as ذهبي, simple shapes, soft edges, muted depth, no text, no letters, no characters, no mascot, no logos. Portrait 3:4, generous empty space in the middle so a phone preview can sit on top."
+ },
+ "ocean": {
+  "name": "تحت الماء",
+  "tag": "قاع البحر",
+  "prompt": "Flat vector illustration for a mobile app theme called 'ocean': قاع البحر. A calm scene that reads as تحت الماء, simple shapes, soft edges, muted depth, no text, no letters, no characters, no mascot, no logos. Portrait 3:4, generous empty space in the middle so a phone preview can sit on top."
+ },
+ "space": {
+  "name": "في الفضاء",
+  "tag": "مدار بعيد",
+  "prompt": "Flat vector illustration for a mobile app theme called 'space': مدار بعيد. A calm scene that reads as في الفضاء, simple shapes, soft edges, muted depth, no text, no letters, no characters, no mascot, no logos. Portrait 3:4, generous empty space in the middle so a phone preview can sit on top."
+ },
+ "temple": {
+  "name": "معبد قديم",
+  "tag": "حجر ونقش",
+  "prompt": "Flat vector illustration for a mobile app theme called 'temple': حجر ونقش. A calm scene that reads as معبد قديم, simple shapes, soft edges, muted depth, no text, no letters, no characters, no mascot, no logos. Portrait 3:4, generous empty space in the middle so a phone preview can sit on top."
+ },
+ "lava": {
+  "name": "بركان",
+  "tag": "نار وحمم",
+  "prompt": "Flat vector illustration for a mobile app theme called 'lava': نار وحمم. A calm scene that reads as بركان, simple shapes, soft edges, muted depth, no text, no letters, no characters, no mascot, no logos. Portrait 3:4, generous empty space in the middle so a phone preview can sit on top."
+ },
+ "pixel": {
+  "name": "بكسل",
+  "tag": "لعبة قديمة",
+  "prompt": "Flat vector illustration for a mobile app theme called 'pixel': لعبة قديمة. A calm scene that reads as بكسل, simple shapes, soft edges, muted depth, no text, no letters, no characters, no mascot, no logos. Portrait 3:4, generous empty space in the middle so a phone preview can sit on top."
+ },
+ "city": {
+  "name": "مدينة ٢٠٩٠",
+  "tag": "أنوار وبرج",
+  "prompt": "Flat vector illustration for a mobile app theme called 'city': أنوار وبرج. A calm scene that reads as مدينة ٢٠٩٠, simple shapes, soft edges, muted depth, no text, no letters, no characters, no mascot, no logos. Portrait 3:4, generous empty space in the middle so a phone preview can sit on top."
+ },
+ "rain": {
+  "name": "مطر ورعد",
+  "tag": "ليل بيغزر",
+  "prompt": "Flat vector illustration for a mobile app theme called 'rain': ليل بيغزر. A calm scene that reads as مطر ورعد, simple shapes, soft edges, muted depth, no text, no letters, no characters, no mascot, no logos. Portrait 3:4, generous empty space in the middle so a phone preview can sit on top."
+ },
+ "snow": {
+  "name": "تلج",
+  "tag": "صقيع وبياض",
+  "prompt": "Flat vector illustration for a mobile app theme called 'snow': صقيع وبياض. A calm scene that reads as تلج, simple shapes, soft edges, muted depth, no text, no letters, no characters, no mascot, no logos. Portrait 3:4, generous empty space in the middle so a phone preview can sit on top."
+ },
+ "jungle": {
+  "name": "غابة",
+  "tag": "ضوء بين الشجر",
+  "prompt": "Flat vector illustration for a mobile app theme called 'jungle': ضوء بين الشجر. A calm scene that reads as غابة, simple shapes, soft edges, muted depth, no text, no letters, no characters, no mascot, no logos. Portrait 3:4, generous empty space in the middle so a phone preview can sit on top."
+ },
+ "library": {
+  "name": "مكتبة قديمة",
+  "tag": "ورق وجلد",
+  "prompt": "Flat vector illustration for a mobile app theme called 'library': ورق وجلد. A calm scene that reads as مكتبة قديمة, simple shapes, soft edges, muted depth, no text, no letters, no characters, no mascot, no logos. Portrait 3:4, generous empty space in the middle so a phone preview can sit on top."
+ },
+ "market": {
+  "name": "سوق مصري",
+  "tag": "فوانيس وخيام",
+  "prompt": "Flat vector illustration for a mobile app theme called 'market': فوانيس وخيام. A calm scene that reads as سوق مصري, simple shapes, soft edges, muted depth, no text, no letters, no characters, no mascot, no logos. Portrait 3:4, generous empty space in the middle so a phone preview can sit on top."
+ },
+ "brass": {
+  "name": "نحاس وتروس",
+  "tag": "ماكينة شغالة",
+  "prompt": "Flat vector illustration for a mobile app theme called 'brass': ماكينة شغالة. A calm scene that reads as نحاس وتروس, simple shapes, soft edges, muted depth, no text, no letters, no characters, no mascot, no logos. Portrait 3:4, generous empty space in the middle so a phone preview can sit on top."
+ },
+ "cafe": {
+  "name": "مقهى قاهري",
+  "tag": "مشربية ولمبة",
+  "prompt": "Flat vector illustration for a mobile app theme called 'cafe': مشربية ولمبة. A calm scene that reads as مقهى قاهري, simple shapes, soft edges, muted depth, no text, no letters, no characters, no mascot, no logos. Portrait 3:4, generous empty space in the middle so a phone preview can sit on top."
+ },
+ "stadium": {
+  "name": "ملعب كورة",
+  "tag": "نور كشافات",
+  "prompt": "Flat vector illustration for a mobile app theme called 'stadium': نور كشافات. A calm scene that reads as ملعب كورة, simple shapes, soft edges, muted depth, no text, no letters, no characters, no mascot, no logos. Portrait 3:4, generous empty space in the middle so a phone preview can sit on top."
+ },
+ "classroom": {
+  "name": "فصل وسبورة",
+  "tag": "طباشير وورق",
+  "prompt": "Flat vector illustration for a mobile app theme called 'classroom': طباشير وورق. A calm scene that reads as فصل وسبورة, simple shapes, soft edges, muted depth, no text, no letters, no characters, no mascot, no logos. Portrait 3:4, generous empty space in the middle so a phone preview can sit on top."
+ },
+ "beach": {
+  "name": "شاطئ",
+  "tag": "رمل وشمس",
+  "prompt": "Flat vector illustration for a mobile app theme called 'beach': رمل وشمس. A calm scene that reads as شاطئ, simple shapes, soft edges, muted depth, no text, no letters, no characters, no mascot, no logos. Portrait 3:4, generous empty space in the middle so a phone preview can sit on top."
+ },
+ "farm": {
+  "name": "مزرعة",
+  "tag": "خطوط وزرع",
+  "prompt": "Flat vector illustration for a mobile app theme called 'farm': خطوط وزرع. A calm scene that reads as مزرعة, simple shapes, soft edges, muted depth, no text, no letters, no characters, no mascot, no logos. Portrait 3:4, generous empty space in the middle so a phone preview can sit on top."
+ },
+ "amusement": {
+  "name": "ملاهي",
+  "tag": "عجلة وأعلام",
+  "prompt": "Flat vector illustration for a mobile app theme called 'amusement': عجلة وأعلام. A calm scene that reads as ملاهي, simple shapes, soft edges, muted depth, no text, no letters, no characters, no mascot, no logos. Portrait 3:4, generous empty space in the middle so a phone preview can sit on top."
+ }
+}

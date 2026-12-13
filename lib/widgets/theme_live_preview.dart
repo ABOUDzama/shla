@@ -1,7 +1,33 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../theme/app_themes.dart';
 import '../theme/flat_theme.dart';
 import '../theme/theme_world.dart';
+
+/// صور الثيمات المتولّدة: كل ثيم ليه مشهد بيعبّر عنه، والصور بتيجي من
+/// assets/theme_art/<id>.webp. الفهرس بيتقري مرة واحدة؛ أي ثيم مالوش صورة
+/// بيرجع للمعاينة المرسومة، فالصور الناقصة مش بتكسر الشاشة.
+class ThemeArt {
+  static Set<String>? _have;
+
+  static Future<void> preload() async {
+    if (_have != null) return;
+    try {
+      final raw = jsonDecode(
+        await rootBundle.loadString('assets/theme_art/index.json'),
+      );
+      _have = (raw as List).map((e) => e.toString()).toSet();
+    } catch (_) {
+      _have = <String>{};
+    }
+  }
+
+  static bool has(String id) => _have?.contains(id) ?? false;
+
+  static String path(String id) => 'assets/theme_art/$id.webp';
+}
 
 /// معاينة حية لثيم: شاشة كاملة العرض مبنية بنفس ألوان القشرة (خلفية العالم،
 /// هيرو، شبكة ألعاب، شريط تنقّل). مش سواتش لون، ومش موبايل صغير: العرض هنا
@@ -44,9 +70,17 @@ class ThemeLivePreview extends StatelessWidget {
         ],
       ),
       clipBehavior: Clip.antiAlias,
-      child: WorldBackground(
-        theme: theme,
-        child: Padding(
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          WorldBackground(theme: theme, child: const SizedBox.expand()),
+          if (ThemeArt.has(theme.id))
+            Image.asset(
+              ThemeArt.path(theme.id),
+              fit: BoxFit.cover,
+              errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+            ),
+          Padding(
           padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -177,7 +211,8 @@ class ThemeLivePreview extends StatelessWidget {
               ),
             ],
           ),
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -233,14 +268,27 @@ class ThemeSwatchChip extends StatelessWidget {
                       ]
                     : null,
               ),
-              child: Center(
-                child: Container(
-                  width: 13,
-                  height: 13,
-                  decoration: BoxDecoration(
-                    color: p.accent,
-                    shape: BoxShape.circle,
-                  ),
+              child: ClipOval(
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    if (ThemeArt.has(theme.id))
+                      Image.asset(
+                        ThemeArt.path(theme.id),
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                      ),
+                    Center(
+                      child: Container(
+                        width: 13,
+                        height: 13,
+                        decoration: BoxDecoration(
+                          color: p.accent,
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),

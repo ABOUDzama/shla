@@ -121,7 +121,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   /// (WePlay-inspired richness, original characters and scenes). A tile with
   /// art renders the illustration; the rest keep the emoji tile until their
   /// artwork is generated.
-  static const Map<String, String> _gameArt = kGameArt;
+  static final Map<String, String> _gameArt = kGameArtAll;
 
   /// فرفوش's idle nudge: fires when the home screen sits untouched.
   Timer? _idleTimer;
