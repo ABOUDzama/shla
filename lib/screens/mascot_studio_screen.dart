@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../mascot/dressed_mascot.dart';
+import '../mascot/mascot_touch.dart';
 import '../mascot/mascot_skin.dart';
 import '../mascot/outfit_registry.dart';
 import '../services/audio_service.dart';
@@ -207,11 +208,23 @@ class _MascotStudioScreenState extends State<MascotStudioScreen> {
                           scale: _zoom,
                           duration: const Duration(milliseconds: 220),
                           curve: Curves.easeOut,
-                          child: DressedMascot(
+                          // نفس لمسة الشاشة الرئيسية: ضرب، دوخة، مسك وسحب،
+                          // وإفلات بيرجّعه لمكانه على المسرح.
+                          child: MascotTouch(
                             size: 210,
-                            frame: frame,
-                            skin: _skin.isEmpty ? null : _skin,
-                            outfits: _outfits.toList(),
+                            onHoldChanged: (held) {
+                              if (held) {
+                                _loop?.cancel();
+                              } else {
+                                _startLoop();
+                              }
+                            },
+                            child: DressedMascot(
+                              size: 210,
+                              frame: frame,
+                              skin: _skin.isEmpty ? null : _skin,
+                              outfits: _outfits.toList(),
+                            ),
                           ),
                         ),
                       ),

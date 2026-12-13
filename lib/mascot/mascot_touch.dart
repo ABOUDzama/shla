@@ -1,0 +1,197 @@
+import 'dart:math' as math;
+
+import 'package:flutter/material.dart';
+
+import '../services/audio_service.dart';
+import '../widgets/mascot_fx.dart';
+
+/// فرفوش بيتلمس.
+///
+/// كان IgnorePointer: أي لمسة بتعدي لكارت تحته. الودجت دي بتلف أي رسمة لفرفوش
+/// وتخليه كائن حي: دوسة = ضربة (اندفاع + سكواش + انفجار غضب)، تلات دوسات ورا
+/// بعض = دوخة (ترنّح + نجوم)، مسك وسحب = يتبع الإصبع، إفلات = يرتد ويرجع.
+///
+/// مستقلة عن مكانه: الشاشة الرئيسية والاستوديو بيستخدموا نفس السلوك.
+class MascotTouch extends StatefulWidget {
+  const MascotTouch({
+    super.key,
+    required this.child,
+    this.size = 88,
+    this.onHoldChanged,
+    this.enabled = true,
+  });
+
+  final Widget child;
+
+  /// ارتفاع الرسمة، عشان حجم جزيئات الانفجار.
+  final double size;
+
+  /// بيتنادى لما يمسك/يسيب، عشان اللي حواليه يوقف حركته العادية.
+  final ValueChanged<bool>? onHoldChanged;
+
+  final bool enabled;
+
+  @override
+  State<MascotTouch> createState() => MascotTouchState();
+}
+
+class MascotTouchState extends State<MascotTouch>
+    with TickerProviderStateMixin {
+  late final AnimationController _punch;
+  late final AnimationController _dizzy;
+
+  bool _held = false;
+  Offset _drag = Offset.zero;
+  double _tilt = 0;
+  int _taps = 0;
+  DateTime _tapWindow = DateTime.fromMillisecondsSinceEpoch(0);
+  MascotFx? _fx;
+  int _fxGen = 0;
+
+  bool get isHeld => _held;
+
+  @override
+  void initState() {
+    super.initState();
+    _punch = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 340),
+    );
+    _dizzy = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1700),
+    );
+  }
+
+  @override
+  void dispose() {
+    _punch.dispose();
+    _dizzy.dispose();
+    super.dispose();
+  }
+
+  void _tap() {
+    if (!widget.enabled) return;
+    final now = DateTime.now();
+    if (now.difference(_tapWindow).inMilliseconds > 1300) {
+      _taps = 0;
+      _tapWindow = now;
+    }
+    _taps++;
+    if (_taps >= 3 && !_dizzy.isAnimating) {
+      _taps = 0;
+      AudioService.playTick();
+      setState(() {
+        _fx = MascotFx.stars;
+        _fxGen++;
+      });
+      _dizzy.forward(from: 0);
+      return;
+    }
+    AudioService.playClick();
+    setState(() {
+      _fx = MascotFx.anger;
+      _fxGen++;
+    });
+    _punch.forward(from: 0);
+  }
+
+  void _grab(Offset global) {
+    if (!widget.enabled) return;
+    _punch.stop();
+    _dizzy.stop();
+    setState(() {
+      _held = true;
+      _drag = Offset.zero;
+      _tilt = 0;
+    });
+    widget.onHoldChanged?.call(true);
+  }
+
+  void _move(Offset delta) {
+    if (!_held) return;
+    setState(() {
+      _drag += delta;
+      _tilt = (_tilt + delta.dx * 0.6).clamp(-18.0, 18.0);
+    });
+  }
+
+  void _release() {
+    if (!_held) return;
+    setState(() {
+      _held = false;
+      _tilt = 0;
+    });
+    widget.onHoldChanged?.call(false);
+    // يرتد لمكانه بدل ما يفضل مرمي في نص الشاشة.
+    final from = _drag;
+    final anim = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 520),
+    );
+    final curved = CurvedAnimation(parent: anim, curve: Curves.elasticOut);
+    curved.addListener(() {
+      if (!mounted) return;
+      setState(() => _drag = Offset.lerp(from, Offset.zero, curved.value)!);
+    });
+    anim.addStatusListener((st) {
+      if (st == AnimationStatus.completed) {
+        anim.dispose();
+        if (mounted) setState(() => _drag = Offset.zero);
+      }
+    });
+    anim.forward();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: _tap,
+      onPanStart: (d) => _grab(d.globalPosition),
+      onPanUpdate: (d) => _move(d.delta),
+      onPanEnd: (_) => _release(),
+      onPanCancel: _release,
+      onLongPressStart: (d) => _grab(d.globalPosition),
+      onLongPressMoveUpdate: (d) => _move(d.offsetFromOrigin - _drag),
+      onLongPressEnd: (_) => _release(),
+      onLongPressCancel: _release,
+      child: AnimatedBuilder(
+        animation: Listenable.merge([_punch, _dizzy]),
+        builder: (context, child) {
+          final punch = math.sin(_punch.value * math.pi);
+          final dt = _dizzy.value;
+          final wobble = math.sin(dt * math.pi * 6) * 0.30 * (1 - dt);
+          return Transform.translate(
+            offset: _drag + Offset(0, -6 * punch),
+            child: Transform.rotate(
+              angle: wobble + _tilt * math.pi / 180,
+              child: Transform.scale(
+                scaleX: (1 + punch * 0.16) * (_held ? 1.06 : 1),
+                scaleY: (1 - punch * 0.12) * (_held ? 0.94 : 1),
+                child: child,
+              ),
+            ),
+          );
+        },
+        child: Stack(
+          clipBehavior: Clip.none,
+          alignment: Alignment.center,
+          children: [
+            widget.child,
+            if (_fx != null)
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: MascotFxOverlay(
+                    key: ValueKey<int>(_fxGen),
+                    fx: _fx!,
+                    mascotHeight: widget.size,
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
