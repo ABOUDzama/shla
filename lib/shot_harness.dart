@@ -28,6 +28,7 @@ import 'screens/store_screen.dart';
 import 'widgets/victory_friends.dart';
 import 'widgets/offline_game_scaffold.dart';
 import 'widgets/game_intro_widget.dart';
+import 'widgets/mascot_fx.dart';
 import 'screens/arcade_section_screen.dart';
 import 'services/pool_deck.dart';
 import 'services/settings_service.dart';
@@ -149,6 +150,8 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   GoogleFonts.config.allowRuntimeFetching = false;
   await SettingsService.init();
+  // particles (confetti) are sprites; without this the win overlay draws nothing
+  FxSprites.load();
   await UnlockService.init();
   // Harness only: ?unlocked=1 forces the paid layer on so a capture can show
   // the unlocked store header (the party expression), without touching prefs.

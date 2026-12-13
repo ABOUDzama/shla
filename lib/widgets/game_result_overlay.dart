@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import '../services/audio_service.dart';
 import '../theme/funky_theme.dart';
@@ -27,9 +29,34 @@ class GameResultOverlay extends StatefulWidget {
 }
 
 class _GameResultOverlayState extends State<GameResultOverlay> {
+  /// الكونفيتي بيرسم من سبrites؛ لو اتعرض قبل ما الصور توصل بيطلع فاضي
+  /// ويفضل فاضي. فبنستنى الصور (أو نص ثانية كحد أقصى) وبعدها نولّع.
+  bool _fxOn = false;
+  Timer? _fxTimer;
+
+  void _armFx() {
+    if (FxSprites.loaded > 0) {
+      if (mounted) setState(() => _fxOn = true);
+      FxSprites.loadedCount.removeListener(_armFx);
+      return;
+    }
+    FxSprites.loadedCount.addListener(_armFx);
+    _fxTimer ??= Timer(const Duration(milliseconds: 700), () {
+      if (mounted) setState(() => _fxOn = true);
+    });
+  }
+
+  @override
+  void dispose() {
+    FxSprites.loadedCount.removeListener(_armFx);
+    _fxTimer?.cancel();
+    super.dispose();
+  }
+
   @override
   void initState() {
     super.initState();
+    if (widget.isWin) _armFx();
     // One place for the end-of-game cue: every game that shows this overlay
     // gets the same win/lose sound instead of each one inventing its own.
     if (widget.isWin) {
@@ -51,20 +78,6 @@ class _GameResultOverlayState extends State<GameResultOverlay> {
     return Positioned.fill(
       child: Stack(
         children: [
-          // كونفيتي حقيقي: الفريمات موجودة أصلاً في mascot_fx، فالفوز بقى لحظة
-          // بدل كارت ثابت مكتوب فيه «مبروك».
-          if (isWin)
-            Positioned.fill(
-              child: IgnorePointer(
-                child: MascotFxOverlay(
-                  fx: MascotFx.confetti,
-                  duration: const Duration(milliseconds: 2200),
-                  spread: 2.6,
-                  mascotHeight: 220,
-                  onDone: _celebrateHaptics,
-                ),
-              ),
-            ),
           Positioned.fill(
             child: Material(
         color: Colors.black.withValues(alpha: 0.55),
@@ -165,6 +178,20 @@ class _GameResultOverlayState extends State<GameResultOverlay> {
         ),
       ),
           ),
+          // كونفيتي فوق الكارت: لو اتحط تحته الكارت بيغطي مكان انطلاقه
+          // فالنتيجة تطلع فاضية. IgnorePointer فالدوسة بتعدي للي تحته.
+          if (isWin && _fxOn)
+            Positioned.fill(
+              child: IgnorePointer(
+                child: MascotFxOverlay(
+                  fx: MascotFx.confetti,
+                  duration: const Duration(milliseconds: 2600),
+                  spread: 3.0,
+                  mascotHeight: 260,
+                  onDone: _celebrateHaptics,
+                ),
+              ),
+            ),
         ],
       ),
     );
