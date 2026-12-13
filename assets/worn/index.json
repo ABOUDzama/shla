@@ -2,12 +2,14 @@
  "chameleon": [
   "apron",
   "cap",
+  "glasses",
   "scarf",
   "sunglasses"
  ],
  "crocodile": [
   "apron",
   "cap",
+  "glasses",
   "scarf",
   "sunglasses"
  ],
@@ -19,116 +21,143 @@
  "duck": [
   "apron",
   "cap",
+  "glasses",
   "scarf",
   "sunglasses"
  ],
  "ember": [
   "apron",
   "cap",
+  "glasses",
   "scarf",
   "sunglasses"
  ],
  "fennec": [
   "apron",
   "cap",
+  "glasses",
   "scarf",
   "sunglasses"
  ],
  "flamingo": [
   "apron",
   "cap",
+  "glasses",
   "scarf",
   "sunglasses"
  ],
  "goat": [
   "apron",
   "cap",
+  "glasses",
   "scarf",
   "sunglasses"
  ],
  "hedgehog": [
   "apron",
   "cap",
-  "scarf"
+  "glasses",
+  "scarf",
+  "sunglasses"
  ],
  "honey": [
   "apron",
   "cap",
-  "scarf"
+  "glasses",
+  "scarf",
+  "sunglasses"
  ],
  "hoopoe": [
   "apron",
   "cap",
-  "scarf"
+  "glasses",
+  "scarf",
+  "sunglasses"
  ],
  "hummingbird": [
   "apron",
   "cap",
-  "scarf"
+  "glasses",
+  "scarf",
+  "sunglasses"
  ],
  "jerboa": [
   "apron",
   "cap",
-  "scarf"
+  "glasses",
+  "scarf",
+  "sunglasses"
  ],
  "owl": [
-  "apron",
-  "cap",
-  "scarf"
- ],
- "parrot": [
-  "apron",
-  "cap",
-  "scarf"
- ],
- "peacock": [
-  "apron",
-  "cap",
-  "scarf"
- ],
- "pelican": [
-  "apron",
-  "cap",
-  "scarf"
- ],
- "penguin": [
   "apron",
   "cap",
   "scarf",
   "sunglasses"
  ],
+ "parrot": [
+  "apron",
+  "cap",
+  "scarf",
+  "sunglasses"
+ ],
+ "peacock": [
+  "apron",
+  "cap",
+  "scarf",
+  "sunglasses"
+ ],
+ "pelican": [
+  "apron",
+  "cap",
+  "scarf",
+  "sunglasses"
+ ],
+ "penguin": [
+  "apron",
+  "cap",
+  "glasses",
+  "scarf",
+  "sunglasses"
+ ],
  "pharaoh": [
   "apron",
-  "scarf"
+  "scarf",
+  "sunglasses"
  ],
  "ramadan": [
   "apron",
   "cap",
-  "scarf"
+  "scarf",
+  "sunglasses"
  ],
  "rooster": [
   "apron",
   "cap",
-  "scarf"
+  "scarf",
+  "sunglasses"
  ],
  "rose": [
   "apron",
   "cap",
-  "scarf"
+  "scarf",
+  "sunglasses"
  ],
  "toucan": [
   "apron",
   "cap",
-  "scarf"
+  "scarf",
+  "sunglasses"
  ],
  "violet": [
   "apron",
   "cap",
-  "scarf"
+  "scarf",
+  "sunglasses"
  ],
  "winter": [
   "apron",
   "cap",
-  "scarf"
+  "scarf",
+  "sunglasses"
  ]
 }
