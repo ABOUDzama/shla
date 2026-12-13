@@ -94,18 +94,10 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
             const SizedBox(height: 100)
           else if (_results.isEmpty)
             Container(
-              padding: const EdgeInsets.all(20),
-              decoration: FlatDecor.card(radius: 22),
-              child: Column(
-                children: [
-                  Text('لسه مفيش نتايج', style: FlatDecor.title(size: 18)),
-                  const SizedBox(height: 6),
-                  Text(
-                    'العبوا أي لعبة واتحسموا، وهتتسجل هنا باسم الفايز.',
-                    textAlign: TextAlign.center,
-                    style: FlatDecor.body(size: 14),
-                  ),
-                ],
+              decoration: Ds.card(radius: 22),
+              child: Ds.emptyState(
+                title: 'لسه مفيش نتايج',
+                body: 'العبوا أي لعبة واتحسموا، وهتتسجل هنا باسم الفايز.',
               ),
             )
           else ...[

@@ -50,6 +50,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   /// كل شوية بدل ما نقيس مرة واحدة على تخطيط ناقص.
   Timer? _perchTimer;
   final GlobalKey _crewKey = GlobalKey();
+
+  /// بارالاكس الهيرو: صورة الشلة بتتحرك أبطأ من الصفحة، فالعين بتحس بعمق.
+  final ScrollController _scroll = ScrollController();
   /// كارت «مش عارفين تلعبوا إيه؟»: فرفوش كان بيقف عليه ويغطي الكلام.
   final GlobalKey _ctaKey = GlobalKey();
   /// الهيدر وعنوان «كل الألعاب»: نص، والطير ممنوع يقف عليه.
@@ -166,6 +169,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     }
     _perchTimer?.cancel();
     _idleTimer?.cancel();
+    _scroll.dispose();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
@@ -292,6 +296,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                         child: Listener(
                           onPointerDown: (_) => _touch(),
                           child: ListView(
+                        controller: _scroll,
                         physics: const BouncingScrollPhysics(),
                         padding: EdgeInsets.fromLTRB(
                           20,
@@ -690,7 +695,22 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       borderRadius: BorderRadius.circular(24),
       child: AspectRatio(
         aspectRatio: 4 / 3,
-        child: Image.asset('assets/avatars_2d/group.jpg', fit: BoxFit.contain),
+        child: AnimatedBuilder(
+          animation: _scroll,
+          builder: (context, child) {
+            final dy = _scroll.hasClients
+                ? (_scroll.offset * 0.16).clamp(0.0, 26.0)
+                : 0.0;
+            return Transform.translate(
+              offset: Offset(0, dy),
+              child: Transform.scale(scale: 1.08, child: child),
+            );
+          },
+          child: Image.asset(
+            'assets/avatars_2d/group.jpg',
+            fit: BoxFit.contain,
+          ),
+        ),
       ),
     );
   }
@@ -958,7 +978,12 @@ class _FlatGameTile extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: Stack(
         children: [
-          Positioned.fill(child: Image.asset(art!, fit: BoxFit.cover)),
+          Positioned.fill(
+            child: Hero(
+              tag: 'cover_${game.title}',
+              child: Image.asset(art!, fit: BoxFit.cover),
+            ),
+          ),
           Positioned(
             left: 8,
             right: 8,

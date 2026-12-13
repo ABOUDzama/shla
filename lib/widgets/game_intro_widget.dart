@@ -127,10 +127,15 @@ class GameIntroWidget extends StatelessWidget {
                         borderRadius: const BorderRadius.vertical(
                           bottom: Radius.circular(30),
                         ),
-                        child: Image.asset(
-                          cover,
-                          fit: BoxFit.cover,
-                          errorBuilder: (_, __, ___) => _iconTile(accent),
+                        // نفس التاج بتاع التايل على الهوم: الغلاف بيطير من
+                        // الكارت لجوه اللعبة، فالدخول بقى حركة واحدة مش قطع.
+                        child: Hero(
+                          tag: 'cover_$title',
+                          child: Image.asset(
+                            cover,
+                            fit: BoxFit.cover,
+                            errorBuilder: (_, __, ___) => _iconTile(accent),
+                          ),
                         ),
                       ),
                     ).animate().fadeIn(duration: 320.ms)

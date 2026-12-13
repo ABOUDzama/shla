@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'flat_theme.dart';
+import '../mascot/farfoush_rig.dart';
 
 /// One scale for the whole app.
 ///
@@ -138,6 +139,28 @@ class Ds {
         border: Border.all(color: FlatColors.border, width: 2),
         boxShadow: raised ? Ds.raised : rest,
       );
+
+  /// الحالة الفاضية: فرفوش بيرسم الحالة بدل سطر نص جاف.
+  ///
+  /// شاشة فاضية بنص بس بتبان كأن حاجة بايظة؛ الطير بيفضل نفسه في وش
+  /// المستخدم فيقول «لسه فاضي، اعمل كذا» من غير ما يبقى نبرة تحذير.
+  static Widget emptyState({
+    required String title,
+    required String body,
+    double birdSize = 96,
+  }) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: s7, horizontal: s5),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        FarfoushRig(size: birdSize, expression: 'idle'),
+        const SizedBox(height: s3),
+        Text(title, textAlign: TextAlign.center, style: cardTitle()),
+        const SizedBox(height: s2),
+        Text(body, textAlign: TextAlign.center, style: caption()),
+      ],
+    ),
+  );
 
   /// A section header with a short accent bar before it, so sections read as
   /// sections and not as bigger body text.
