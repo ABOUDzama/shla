@@ -24,7 +24,7 @@ for SPEC in ${SCREENS:-home-mascot packs store profile intro arcade}; do
     --app="http://localhost:$PORT/?s=$S" >/tmp/chrome_${DISP}_$NAME.log 2>&1 & CH=$!
   sleep ${WAIT:-9}
   DISPLAY=":$DISP" ffmpeg -y -loglevel error -f x11grab -draw_mouse 1 \
-    -framerate 20 -video_size 780x1800 -i ":$DISP.0+0,0" -t 9 \
+    -framerate 20 -video_size 780x1800 -i ":$DISP.0+0,0" -t ${REC:-9} \
     -vf "scale=390:-2" -c:v libx264 -preset veryfast -pix_fmt yuv420p \
     "$OUT/$NAME.mp4" &
   FF=$!
@@ -38,7 +38,14 @@ for SPEC in ${SCREENS:-home-mascot packs store profile intro arcade}; do
   for i in $(seq 1 10); do
     DISPLAY=":$DISP" xdotool click 4; sleep 0.07
   done
-  sleep 0.6
+  sleep ${TAPSLEEP:-0.6}
+  if [ "${TAP:-0}" = "1" ]; then
+    # دوسة على الزرار الكبير: بتورّي رد الفعل والانتقال، وبعدها رجوع
+    DISPLAY=":$DISP" xdotool mousemove 195 328 click 1
+    sleep 2.4
+    DISPLAY=":$DISP" xdotool mousemove 26 30 click 1
+    sleep 2.0
+  fi
   wait $FF
   kill $CH 2>/dev/null; sleep 1
 done
