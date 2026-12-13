@@ -23,6 +23,10 @@ class GameIntroWidget extends StatelessWidget {
   /// Shows a bots chip when the game can fill seats with bots.
   final bool showBotsChip;
 
+  /// شكل بلوك الشرح: 'card' (الحالي)، 'plain' (من غير صندوق)،
+  /// 'tinted' (بلون اللعبة نفسه)، 'steps' (خطوات أفقية بدواير).
+  final String variant;
+
   const GameIntroWidget({
     super.key,
     required this.title,
@@ -32,6 +36,7 @@ class GameIntroWidget extends StatelessWidget {
     this.backgroundColor,
     this.playersLabel,
     this.showBotsChip = false,
+    this.variant = 'card',
   });
 
   /// The game's own cover art, matched from the title it already receives.
@@ -73,6 +78,187 @@ class GameIntroWidget extends StatelessWidget {
       }
     }
     return out.isEmpty ? <String>[text.trim()] : out;
+  }
+
+  /// بديل (أ): مفيش صندوق — العنوان والشرح على خلفية الشاشة نفسها، سطرين كبار.
+  Widget _plainPanel(Color accent) {
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.symmetric(horizontal: 24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          Text(
+            'إزاي تلعب؟',
+            style: FlatDecor.title(size: 15).copyWith(
+              color: FlatColors.ink.withValues(alpha: 0.55),
+            ),
+            textDirection: TextDirection.rtl,
+          ),
+          const SizedBox(height: 6),
+          Text(
+            description,
+            style: FlatDecor.title(size: 20).copyWith(height: 1.5),
+            textDirection: TextDirection.rtl,
+          ),
+          const SizedBox(height: 18),
+          _startButton(),
+        ],
+      ),
+    );
+  }
+
+  /// بديل (ب): كارت بلون اللعبة نفسه، والنص غامق فوقه، والزرار جواه.
+  Widget _tintedPanel(Color accent) {
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.symmetric(horizontal: 24),
+      padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
+      decoration: BoxDecoration(
+        color: accent.withValues(alpha: 0.22),
+        borderRadius: BorderRadius.circular(Ds.rXl),
+        border: Border.all(color: accent.withValues(alpha: 0.55), width: 2),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            textDirection: TextDirection.rtl,
+            children: [
+              Icon(Icons.sports_esports_rounded, size: 20, color: accent),
+              const SizedBox(width: 8),
+              Text(
+                'إزاي تلعب؟',
+                style: FlatDecor.title(size: 17),
+                textDirection: TextDirection.rtl,
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Text(
+            description,
+            style: FlatDecor.body(size: 15).copyWith(
+              height: 1.55,
+              color: FlatColors.ink.withValues(alpha: 0.85),
+            ),
+            textDirection: TextDirection.rtl,
+          ),
+          const SizedBox(height: 16),
+          _startButton(),
+        ],
+      ),
+    );
+  }
+
+  /// بديل (ج): خطوات أفقية — دايرة رقم كبيرة وفوقها/تحتها سطر قصير.
+  Widget _stepsPanel(Color accent) {
+    final chunks = _hSteps(description);
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.symmetric(horizontal: 24),
+      child: Column(
+        children: [
+          Row(
+            textDirection: TextDirection.rtl,
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (var i = 0; i < chunks.length; i++)
+                SizedBox(
+                  width: 98,
+                  child: Column(
+                    children: [
+                      Container(
+                        width: 44,
+                        height: 44,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: accent.withValues(alpha: 0.28),
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: accent.withValues(alpha: 0.6),
+                            width: 2,
+                          ),
+                        ),
+                        child: Text(
+                          '${i + 1}',
+                          style: FlatDecor.title(size: 18),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        chunks[i],
+                        textAlign: TextAlign.center,
+                        textDirection: TextDirection.rtl,
+                        style: FlatDecor.body(size: 13.5).copyWith(
+                          height: 1.4,
+                          color: FlatColors.ink.withValues(alpha: 0.8),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 18),
+          _startButton(),
+        ],
+      ),
+    );
+  }
+
+  /// خطوات أفقية: تقسم على نهاية جملة أو علامة تعجب/سؤال، وبحد أقصى ٣.
+  List<String> _hSteps(String text) {
+    final parts = text
+        .split(RegExp(r'[.!؟\n]+'))
+        .map((e) => e.trim())
+        .where((e) => e.isNotEmpty)
+        .toList();
+    if (parts.length <= 3) return parts;
+    return parts.take(3).toList();
+  }
+
+  Widget _startButton() {
+    return GestureDetector(
+      onTap: () {
+        AudioService.playClick();
+        onStart();
+      },
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(vertical: 16),
+        decoration: BoxDecoration(
+          color: FlatColors.ink,
+          borderRadius: BorderRadius.circular(Ds.rMd),
+          border: Border(
+            bottom: BorderSide(
+              color: Colors.black.withValues(alpha: 0.35),
+              width: 5,
+            ),
+          ),
+          boxShadow: Ds.raised,
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text(
+              'ابدأ اللعبة',
+              textDirection: TextDirection.rtl,
+              style: FlatDecor.title(
+                size: 19,
+                color: FlatDecor.textOn(FlatColors.ink),
+              ),
+            ),
+            const SizedBox(width: 8),
+            Icon(
+              Icons.play_arrow_rounded,
+              size: 24,
+              color: FlatDecor.textOn(FlatColors.ink),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   Widget _chip(IconData icon, String label) {
@@ -197,7 +383,13 @@ class GameIntroWidget extends StatelessWidget {
                     ),
                   ).animate().fadeIn(delay: 220.ms),
                   const Spacer(flex: 1),
-                  Container(
+                  (variant == 'plain'
+                          ? _plainPanel(accent)
+                          : variant == 'tinted'
+                          ? _tintedPanel(accent)
+                          : variant == 'steps'
+                          ? _stepsPanel(accent)
+                          : Container(
                     width: double.infinity,
                     margin: const EdgeInsets.symmetric(horizontal: 24),
                     decoration: Ds.card(radius: Ds.rXl, raised: true),
@@ -387,7 +579,7 @@ class GameIntroWidget extends StatelessWidget {
                         },
                       ),
                     ),
-                  ).animate().fadeIn(delay: 300.ms),
+                  )).animate().fadeIn(delay: 300.ms),
                   const SizedBox(height: 26),
                 ],
               ),

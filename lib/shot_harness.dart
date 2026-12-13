@@ -38,6 +38,7 @@ import 'services/settings_service.dart';
 import 'services/unlock_service.dart';
 import 'theme/app_themes.dart';
 import 'theme/flat_theme.dart';
+import 'theme/funky_theme.dart';
 
 
 Widget _playDemo({required bool result}) => BaseGameScaffold(
@@ -252,19 +253,45 @@ Future<void> main() async {
         // صفحة الإنترو الحقيقية لإكس أو (نفس اللي الموبايل بيفتحها)، مش ديمو.
         'intro' => const TicTacToeGame(),
         // لعبة نصها خطوتين حقيقيتين، عشان النقاط المرقّمة تبان على محتوى حقيقي.
-        // نفس ودجت الإنترو بنص لعبة «كورة اللمسة» الحقيقي (خطوتين)، عشان
-        // النقاط المرقّمة تبان على محتوى حقيقي مش على نص ديمو.
-        'intro-steps' => OfflineGameScaffold(
-          title: 'كورة اللمسة',
-          backgroundColor: FlatColors.bg,
+        'intro-steps' => const TouchBallGame(),
+        // تلات بدائل لبلوك الشرح في نفس شاشة إنترو إكس أو، للاختيار بينهم.
+        'intro-plain' => OfflineGameScaffold(
+          title: 'إكس أو',
+          backgroundColor: FunkyColors.mint,
           body: GameIntroWidget(
-            title: 'كورة اللمسة',
-            icon: '⚽',
+            title: 'إكس أو',
+            icon: '✏️',
+            variant: 'plain',
             description:
-                '١-٤ لاعبين، وتقدر تضيف بوتات. كورة ملونة بتلف على الشاشة وبتصغّر.. اللون بيحدد صاحبها، وهو بس اللي يلمسها قبل ما تطير! لو حد تاني لمسها يتخصم منه نقطة. أول واحد يوصل ٥ نقط يكسب ⚽',
+                'اللعبة الكلاسيكية اللي ما بتخلصش! إكس ولا أو؟ فكر في حركتك صح وحاول تعمل خط قبل خصمك!',
             onStart: () {},
           ),
         ),
+        'intro-tinted' => OfflineGameScaffold(
+          title: 'إكس أو',
+          backgroundColor: FunkyColors.mint,
+          body: GameIntroWidget(
+            title: 'إكس أو',
+            icon: '✏️',
+            variant: 'tinted',
+            description:
+                'اللعبة الكلاسيكية اللي ما بتخلصش! إكس ولا أو؟ فكر في حركتك صح وحاول تعمل خط قبل خصمك!',
+            onStart: () {},
+          ),
+        ),
+        'intro-steps-card' => OfflineGameScaffold(
+          title: 'إكس أو',
+          backgroundColor: FunkyColors.mint,
+          body: GameIntroWidget(
+            title: 'إكس أو',
+            icon: '✏️',
+            variant: 'steps',
+            description:
+                'اللعبة الكلاسيكية اللي ما بتخلصش! إكس ولا أو؟ فكر في حركتك صح وحاول تعمل خط قبل خصمك!',
+            onStart: () {},
+          ),
+        ),
+
         'store_before' =>
           StoreScreen(initialAfter: false, debugScroll: scrollParam),
         'arcade' => const ArcadeSectionScreen(),
