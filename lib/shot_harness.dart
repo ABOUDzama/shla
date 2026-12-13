@@ -35,6 +35,7 @@ import 'screens/leaderboard_screen.dart';
 import 'screens/shellty_screen.dart';
 import 'services/pool_deck.dart';
 import 'services/game_registry.dart';
+import 'data/intro_shots.dart';
 import 'services/settings_service.dart';
 import 'services/unlock_service.dart';
 import 'theme/app_themes.dart';
@@ -257,6 +258,8 @@ Future<void> main() async {
         'intro-steps' => const TouchBallGame(),
         // ملعب حقيقي بالترتيب في GameRegistry.games: للقطة «جوه اللعبة».
         'game' => _gameAt(int.tryParse(Uri.base.queryParameters['g'] ?? '') ?? 0),
+        // إنترو أي لعبة بشكل «لقطة + بلور»: ?s=intro-shot&g=N
+        'intro-shot' => _shotIntroAt(int.tryParse(Uri.base.queryParameters['g'] ?? '') ?? 0),
         // تلات بدائل لبلوك الشرح في نفس شاشة إنترو إكس أو، للاختيار بينهم.
         'intro-shot-goblet' => OfflineGameScaffold(
           title: 'جوبلت',
@@ -540,4 +543,31 @@ Widget _gameAt(int i) {
   if (i < 0 || i >= games.length) return const HomeScreen();
   kIntroAutoStart = true;
   return games[i].screen;
+}
+
+/// إنترو اللعبة رقم i من الريجستري بشكل «لقطة معموّل لها بلور»، بلون الشريط
+/// العلوي مأخوذ من متوسط لون اللقطة نفسها.
+Widget _shotIntroAt(int i) {
+  final games = GameRegistry.games;
+  if (i < 0 || i >= games.length) return const HomeScreen();
+  final g = games[i];
+  // الشريط العلوي بيغمّق لون اللقطة، عشان العنوان الأبيض يبان على أي لعبة.
+  final tint = Color.lerp(
+    Color(kIntroShotTint[g.title] ?? 0xFF22201F),
+    Colors.black,
+    0.62,
+  )!;
+  return OfflineGameScaffold(
+    title: g.title,
+    backgroundColor: tint,
+    titleColor: Colors.white,
+    body: GameIntroWidget(
+      title: g.title,
+      icon: '🎯',
+      variant: 'shot',
+      playersLabel: '٢ لاعبين',
+      description: g.description,
+      onStart: () {},
+    ),
+  );
 }
