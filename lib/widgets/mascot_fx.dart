@@ -110,7 +110,14 @@ class MascotFxOverlay extends StatefulWidget {
     this.onDone,
     this.spread = 1.0,
     this.mascotHeight,
+    this.forceDrawn = false,
   });
+
+  /// رسم الورق المرسوم بدل سبrites الصور.
+  ///
+  /// الكونفيتي في شاشة الفوز بيطلع فاضي على الويب لما بيستخدم الصور، والرسم
+  /// المرسوم بيشتغل في نفس المكان — فشاشة الفوز بتطلب المرسوم صريح.
+  final bool forceDrawn;
 
   final MascotFx fx;
   final Duration duration;
@@ -154,7 +161,7 @@ class _MascotFxOverlayState extends State<MascotFxOverlay>
             valueListenable: FxSprites.loadedCount,
             builder: (context, _, __) => CustomPaint(
               painter: FxPainter(widget.fx, _c.value, widget.spread,
-                  widget.mascotHeight),
+                  widget.mascotHeight, widget.forceDrawn),
               size: Size.infinite,
             ),
           ),
@@ -167,7 +174,10 @@ class _MascotFxOverlayState extends State<MascotFxOverlay>
 /// Draws one frame of an effect. Public so the sticker renderer and the tests
 /// use exactly the same particles as the app.
 class FxPainter extends CustomPainter {
-  FxPainter(this.fx, this.t, [this.spread = 1.0, this.mascotHeight]);
+  FxPainter(this.fx, this.t,
+      [this.spread = 1.0, this.mascotHeight, this.forceDrawn = false]);
+
+  final bool forceDrawn;
 
   /// فرفوش's real height in this painter's units. Particles are sized against
   /// him, so this has to be his height, not the canvas.
@@ -238,7 +248,7 @@ class FxPainter extends CustomPainter {
     final my = (size.height - mh) / 2;
     final cx = mx + mw / 2;        // his centre line
     final cy = my + 0.18 * mh;     // his head
-    if (FxSprites.loaded > 0) {
+    if (!forceDrawn && FxSprites.loaded > 0) {
       _paintSprites(canvas, size, cx, cy, mh, mw, mx);
       return;
     }

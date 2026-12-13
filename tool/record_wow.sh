@@ -35,8 +35,14 @@ take () { # name url wait rec
       for i in $(seq 1 6); do DISPLAY=:115 xdotool click 4; sleep 0.06; done
       sleep 0.6
       # دوسة على أول تايل لعبة: الغلاف بيطير لجوه اللعبة (Hero)
-      DISPLAY=:115 xdotool mousemove 110 590 click 1
-      sleep 2.6
+      # أول دوسة بتاخد الفوكس للويندو، فبنعملها على الهيدر وبعدها الدوسة
+      # الحقيقية على التايل.
+      DISPLAY=:115 xdotool mousemove 195 40 click 1
+      sleep 0.5
+      DISPLAY=:115 xdotool mousemove 110 620
+      sleep 0.6
+      DISPLAY=:115 xdotool click 1
+      sleep 3.2
       ;;
   esac
   wait $FF
@@ -45,7 +51,7 @@ take () { # name url wait rec
 
 take splash "http://localhost:8111/?s=splash" 9 5
 take home   "http://localhost:8111/?s=home-mascot" 11 14
-take win    "http://localhost:8111/?s=result" 7 6
+take win    "http://localhost:8111/?s=result" 1 10
 kill $XV $HTTP 2>/dev/null
 wait 2>/dev/null
 ls -l "$OUT"/*.mp4 | awk '{print $5, $9}'

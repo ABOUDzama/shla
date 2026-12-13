@@ -1031,15 +1031,15 @@ class _FlatGameTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // اللمس بيتعالج في PressScale اللي حوالين التايل. لو حطينا GestureDetector
+    // هنا كمان، اللي جوه بيكسب الـarena وبياكل الدوسة، والتايل ما بيفتحش.
     if (art != null) {
-      return GestureDetector(onTap: onTap, child: _illustratedTile())
+      return _illustratedTile()
           .animate()
           .fadeIn(duration: 300.ms)
           .scale(begin: const Offset(0.96, 0.96), duration: 300.ms);
     }
-    return GestureDetector(
-          onTap: onTap,
-          child: Container(
+    return Container(
             decoration: FlatDecor.tile(color),
             padding: const EdgeInsets.all(12),
             child: Stack(
@@ -1074,10 +1074,8 @@ class _FlatGameTile extends StatelessWidget {
                     ),
                   ),
               ],
-            ),
           ),
-        )
-        .animate()
+        ).animate()
         .fadeIn(duration: 300.ms)
         .scale(begin: const Offset(0.96, 0.96), duration: 300.ms);
   }

@@ -186,8 +186,9 @@ class _GameResultOverlayState extends State<GameResultOverlay> {
                 child: MascotFxOverlay(
                   fx: MascotFx.confetti,
                   duration: const Duration(milliseconds: 2600),
-                  spread: 3.0,
-                  mascotHeight: 260,
+                  spread: 5.0,
+                  mascotHeight: 520,
+                  forceDrawn: true,
                   onDone: _celebrateHaptics,
                 ),
               ),
