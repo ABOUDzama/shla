@@ -29,12 +29,17 @@ class DriftingMascotLayer extends StatefulWidget {
   /// ممنوع ينزل تحت الخط ده (البار السفلي والسيف إيريا).
   final double bottomReserve;
 
+  /// مكان ثابت للطير (للتصوير والاختبار بس): بيوقف دورة الطيران ويحطّه هنا،
+  /// عشان لقطة تفاعل تبقى على إحداثيات معروفة. فاضي في التطبيق العادي.
+  final Offset? fixedPos;
+
   const DriftingMascotLayer({
     super.key,
     required this.child,
     this.size = 88,
     this.topReserve = 112,
     this.bottomReserve = 118,
+    this.fixedPos,
   });
 
   @override
@@ -146,12 +151,16 @@ class _DriftingMascotLayerState extends State<DriftingMascotLayer>
       setState(() => _pos = Offset.lerp(_fallFrom, _fallTo, t));
     });
     _fall.addStatusListener((st) {
-      if (st == AnimationStatus.completed && mounted) _flyToNextPerch();
+      if (st == AnimationStatus.completed && mounted && widget.fixedPos == null) {
+        _flyToNextPerch();
+      }
     });
     MascotController.instance.addListener(_onMascotState);
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _flyToNextPerch();
-    });
+    if (widget.fixedPos == null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _flyToNextPerch();
+      });
+    }
   }
 
   /// رد الفعل بيوصل من أي شاشة (إجابة، نتيجة ماتش، ملل) وبيتترجم لتعبير.
@@ -359,7 +368,9 @@ class _DriftingMascotLayerState extends State<DriftingMascotLayer>
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, c) {
-        if (_pos == null && c.maxWidth > 0) {
+        if (widget.fixedPos != null) {
+          _pos = widget.fixedPos;
+        } else if (_pos == null && c.maxWidth > 0) {
           // أول ظهور: في الهامش، وبعد أول فريم بيطير لأول كارت.
           _pos = Offset(c.maxWidth * 0.06, widget.topReserve + 40);
         }

@@ -215,6 +215,14 @@ Future<void> main() async {
             child: FarfoushRig(size: 300, flying: true),
           ),
         ),
+        // الطير على إحداثيات ثابتة، عشان تسجيل اللمس يدوس على مكانه بالظبط.
+        'mascot-touch' => Builder(
+          builder: (context) => DriftingMascotLayer(
+            fixedPos: const Offset(150, 300),
+            bottomReserve: 66 + 18 + MediaQuery.of(context).viewPadding.bottom,
+            child: const HomeScreen(),
+          ),
+        ),
         'home-mascot' => Builder(
           builder: (context) => DriftingMascotLayer(
             bottomReserve: 66 + 18 + MediaQuery.of(context).viewPadding.bottom,
