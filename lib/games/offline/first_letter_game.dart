@@ -421,6 +421,7 @@ class _FirstLetterGameState extends State<FirstLetterGame> {
   };
 
   void generateNew() {
+    AudioService.playClick();
     if (_shuffledCategories.isEmpty ||
         _catIndex >= _shuffledCategories.length) {
       _shuffledCategories =
@@ -484,6 +485,7 @@ class _FirstLetterGameState extends State<FirstLetterGame> {
   }
 
   void _nextPlayer() {
+    AudioService.playClick();
     setState(() {
       _roundsPlayed++;
       if (_players.isNotEmpty &&

@@ -165,6 +165,12 @@ class _WhoAmIGameState extends State<WhoAmIGame> {
       (_hintsRevealed >= 1) ? (5 - _hintsRevealed).clamp(1, 4) : 4;
 
   void _nextCard({bool correct = false}) {
+    // Guessed right and moved on without a guess are different events.
+    if (correct) {
+      AudioService.playSuccess();
+    } else {
+      AudioService.playClick();
+    }
     setState(() {
       if (correct && _players.isNotEmpty) {
         _players[_currentPlayerTurn]['score'] =
@@ -197,6 +203,7 @@ class _WhoAmIGameState extends State<WhoAmIGame> {
   }
 
   void _showAnswer() {
+    AudioService.playClick();
     setState(() {
       _answered = true;
       _showAllHints =

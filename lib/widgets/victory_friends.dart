@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../theme/flat_theme.dart';
+import '../services/audio_service.dart';
 import '../services/results_service.dart';
 import '../services/player_names.dart';
 import '../mascot/mascot_controller.dart';
@@ -67,6 +68,10 @@ class _VictoryFriendsState extends State<VictoryFriends> {
     // The mascot takes the local player's outcome: seat 0 is 'لاعب 1' in every
     // offline match, so a win that does not include seat 0 is a loss here.
     MascotController.instance.matchOver(localWon: widget.seats.contains(0));
+    // Every offline match-over screen shows this widget, so the end cue lives
+    // here instead of in 56 separate games. A game that already fired its own
+    // cue is covered by AudioService's repeat window.
+    AudioService.playWinVoice();
     final g = widget.gameTitle;
     if (g != null) {
       ResultsService.instance.recordWin(
@@ -265,6 +270,7 @@ class _BotsWinLabelState extends State<BotsWinLabel> {
   @override
   void initState() {
     super.initState();
+    AudioService.playLoseVoice();
     ResultsService.instance.recordWin(
       game: widget.gameTitle,
       winner: kBotsWinnerLabel,

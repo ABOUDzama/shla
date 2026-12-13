@@ -21,6 +21,13 @@ class AudioService {
   /// errors escape the try/catch below and fail the test.
   static bool mutedForTests = false;
 
+  /// The last cue and when it played. Two callers can fire the same cue for one
+  /// event (a game's own end handler and the victory widget it then shows), and
+  /// the shared player would restart the clip and make it stutter. Repeats of
+  /// the same file inside this window are dropped.
+  static String _lastFile = '';
+  static DateTime _lastAt = DateTime.fromMillisecondsSinceEpoch(0);
+
   static Future<void> _play(
     String file, {
     double volume = 1.0,
@@ -30,6 +37,12 @@ class AudioService {
     if (mutedForTests) return;
     if (_communicationMode) return;
     if (!SettingsService.isSoundEnabled) return;
+    final now = DateTime.now();
+    if (file == _lastFile && now.difference(_lastAt).inMilliseconds < 300) {
+      return;
+    }
+    _lastFile = file;
+    _lastAt = now;
     final p = player != null ? player() : _player;
     try {
       await p.stop();

@@ -162,6 +162,7 @@ class _FiveSecondsGameState extends State<FiveSecondsGame> {
 
   void startTimer() {
     if (isTimerRunning) return;
+    AudioService.playClick();
     setState(() {
       isTimerRunning = true;
       isQuestionRevealed = true; // REVEAL ON START
@@ -185,6 +186,7 @@ class _FiveSecondsGameState extends State<FiveSecondsGame> {
   }
 
   void nextQuestion() {
+    AudioService.playClick();
     timer?.cancel();
     // A round is done when we move on: after 3 rounds per player the
     // match ends with a winner screen instead of reshuffling forever.
