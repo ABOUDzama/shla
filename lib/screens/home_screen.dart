@@ -52,6 +52,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   final GlobalKey _crewKey = GlobalKey();
   /// كارت «مش عارفين تلعبوا إيه؟»: فرفوش كان بيقف عليه ويغطي الكلام.
   final GlobalKey _ctaKey = GlobalKey();
+  /// الهيدر وعنوان «كل الألعاب»: نص، والطير ممنوع يقف عليه.
+  final GlobalKey _headerKey = GlobalKey();
+  final GlobalKey _sectionKey = GlobalKey();
   final GlobalKey _packsKey = GlobalKey();
   final List<GlobalKey> _perchKeys = List<GlobalKey>.generate(
     6,
@@ -279,7 +282,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                           ShlaBottomNav.reserve(context) + 16,
                         ),
                         children: [
-                          _buildHeader(),
+                          KeyedSubtree(key: _headerKey, child: _buildHeader()),
                           const SizedBox(height: Ds.s3),
                           KeyedSubtree(
                             key: _crewKey,
@@ -298,7 +301,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                           const SizedBox(height: Ds.section),
                           Align(
                             alignment: Alignment.centerRight,
-                            child: Ds.sectionHeader('كل الألعاب'),
+                            child: KeyedSubtree(
+                              key: _sectionKey,
+                              child: Ds.sectionHeader('كل الألعاب'),
+                            ),
                           ),
                           GridView.count(
                             crossAxisCount: 2,
@@ -508,7 +514,13 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         Rect.fromLTWH(tl.dx, tl.dy + box.size.height - 48, box.size.width, 48),
       );
     }
-    for (final k in [_crewKey, _packsKey, _ctaKey]) {
+    for (final k in [
+      _crewKey,
+      _packsKey,
+      _ctaKey,
+      _headerKey,
+      _sectionKey,
+    ]) {
       final box = k.currentContext?.findRenderObject() as RenderBox?;
       if (box == null || !box.hasSize) continue;
       final tl = box.localToGlobal(Offset.zero);

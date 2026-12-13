@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../services/settings_service.dart';
 import '../services/audio_service.dart';
 import '../theme/app_themes.dart';
+import '../theme/design_system.dart';
 import '../widgets/theme_live_preview.dart';
 import '../mascot/dressed_mascot.dart';
 import '../mascot/mascot_skin.dart';
@@ -84,11 +85,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ],
               ),
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: Ds.s5),
             Expanded(
               child: ListView(
                 physics: const BouncingScrollPhysics(),
-                padding: const EdgeInsets.symmetric(horizontal: 20),
+                padding: const EdgeInsets.symmetric(horizontal: Ds.gutter),
                 children: [
                   _buildSettingTile(
                     title: 'المؤثرات الصوتية',
@@ -101,7 +102,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       setState(() => _soundEnabled = value);
                     },
                   ),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: Ds.s3),
                   _buildSettingTile(
                     title: 'الاهتزاز',
                     subtitle: 'تشغيل أو إيقاف الاهتزاز عند اللمس أو الخسارة',
@@ -113,7 +114,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       setState(() => _vibrationEnabled = value);
                     },
                   ),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: Ds.s3),
                   _buildSettingTile(
                     title: 'النسخة الكاملة',
                     subtitle: 'فتح الباكات الإضافية والشكليات (تفعيل يدوي لحد ما الدفع يتفتح)',
@@ -125,11 +126,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       setState(() => _unlocked = value);
                     },
                   ),
-                  const SizedBox(height: 18),
+                  const SizedBox(height: Ds.section),
                   _buildStudioEntry(),
-                  const SizedBox(height: 18),
+                  const SizedBox(height: Ds.s3),
                   _buildThemesSection(),
-                  const SizedBox(height: 18),
+                  const SizedBox(height: Ds.section),
                   Container(
                     padding: const EdgeInsets.all(16),
                     decoration: FlatDecor.card(radius: 20),
@@ -353,7 +354,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-      decoration: FlatDecor.card(radius: 20),
+      decoration: Ds.card(),
       child: Row(
         children: [
           Container(
@@ -367,14 +368,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: FlatDecor.title(size: 16)),
-                Text(
-                  subtitle,
-                  style: FlatDecor.body(
-                    size: 12.5,
-                    color: FlatColors.ink.withValues(alpha: 0.75),
-                  ),
-                ),
+                Text(title, style: Ds.cardTitle()),
+                Text(subtitle, style: Ds.caption()),
               ],
             ),
           ),

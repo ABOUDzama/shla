@@ -94,6 +94,13 @@ class _DriftingMascotLayerState extends State<DriftingMascotLayer>
   /// عدّاد محاولات اختيار مكان: يمنع أي لفّ لا نهائي لو كل الحواف ممنوعة.
   int _targetTries = 0;
 
+  /// إحداثيات الطبقة بالنسبة للشاشة، عشان مقارنة النصوص تبقى في نفس المساحة.
+  Offset _origin = Offset.zero;
+
+  /// مش بنرسم الطير قبل ما الصفحة تقولنا مناطق النصوص: أول كام فريم كان
+  /// بيظهر فوق صورة الشلة قبل ما أي منطقة تتسجّل.
+  bool _ready = false;
+
   // ---- لمس فرفوش: ضرب، دوخة، مسك وإفلات -------------------------------------
   // كان IgnorePointer خالص: أي لمسة بتعدي عليه لكارت تحته. بقى كائن حي:
   // دوسة = ضربة، تلات دوسات ورا بعض = دوخة، مسك وسحب = يتبع الإصبع، إفلات = ينزل
@@ -170,7 +177,38 @@ class _DriftingMascotLayerState extends State<DriftingMascotLayer>
       // مهلة صغيرة: الصفحة اللي تحته بتنشر مناطق «ممنوع الوقوف عليها» في
       // أول فريم، ولو الطير اختار مكانه قبلها بيقف فوق كلام.
       _step = Timer(const Duration(milliseconds: 350), () {
-        if (mounted) _flyToNextPerch();
+        if (!mounted) return;
+        // مش بنظهر غير لما الصفحة تكون نشرت مناطق النصوص: قبل كده الصورة
+        // الكبيرة لسه من غير ارتفاع، فأي مكان يبان فاضي وهو مش فاضي.
+        void show() {
+          if (!mounted || _ready) return;
+          // المكان المبدئي اتحسب قبل ما الصفحة تنشر نصوصها: نعيد حسابه
+          // مرة واحدة دلوقتي، وإلا الطير يفضل واقف على صورة/نص.
+          final avoid = MascotPerches.localAvoid(_origin);
+          final p0 = _pos;
+          if (p0 != null && avoid.isNotEmpty) {
+            final box = context.findRenderObject() as RenderBox?;
+            final w = box?.size.width ?? 0;
+            final h = box?.size.height ?? 0;
+            _pos = MascotPerches.nudgeClearIn(
+                  avoid,
+                  p0,
+                  Size(widget.size, widget.size),
+                  minY: widget.topReserve,
+                  maxY: h - widget.bottomReserve,
+                  maxX: w,
+                ) ??
+                p0;
+          }
+          setState(() => _ready = true);
+          _flyToNextPerch();
+        }
+
+        if (MascotPerches.avoid.value.isNotEmpty) {
+          show();
+        } else {
+          Timer(const Duration(milliseconds: 500), show);
+        }
       });
     }
   }
@@ -208,8 +246,17 @@ class _DriftingMascotLayerState extends State<DriftingMascotLayer>
     MascotController.instance.removeListener(_onMascotState);
     _reactionTimer?.cancel();
     _step?.cancel();
+    _leg.stop();
+    _bob.stop();
+    _punch.stop();
+    _dizzy.stop();
+    _fall.stop();
     _leg.dispose();
     _bob.dispose();
+    _punch.dispose();
+    _dizzy.dispose();
+    _fall.dispose();
+    MascotPerches.lastPlaced.value = null;
     super.dispose();
   }
 
@@ -251,7 +298,7 @@ class _DriftingMascotLayerState extends State<DriftingMascotLayer>
       final y = (p.dy - widget.size + 5).clamp(widget.topReserve, maxY);
       final rect = Offset(x, y) & Size(widget.size, widget.size);
       if (_targetTries < 6 &&
-          MascotPerches.avoid.value.any((r) => r.overlaps(rect))) {
+          MascotPerches.localAvoid(_origin).any((r) => r.overlaps(rect))) {
         // الحافة دي فوق كلام: يجرّب حافة تانية، وبعد ٦ محاولات يعوّم.
         _targetTries++;
         final next = _nextTarget();
@@ -266,7 +313,7 @@ class _DriftingMascotLayerState extends State<DriftingMascotLayer>
     _hovering = true;
     // نقطة عايمة، لكن مش فوق كارت فيه كلام: أي نقطة جسم الطير فيها يقطع
     // منطقة ممنوعة بتترمي، وبنجرّب كذا نقطة قبل ما نستسلم.
-    final avoid = MascotPerches.avoid.value;
+    final avoid = MascotPerches.localAvoid(_origin);
     Offset? fallback;
     for (var i = 0; i < 14; i++) {
       final x = _edge + _rnd.nextDouble() * (maxX - _edge);
@@ -414,11 +461,23 @@ class _DriftingMascotLayerState extends State<DriftingMascotLayer>
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, c) {
+        final rb = context.findRenderObject() as RenderBox?;
+        if (rb != null && rb.hasSize) _origin = rb.localToGlobal(Offset.zero);
         if (widget.fixedPos != null) {
           _pos = widget.fixedPos;
         } else if (_pos == null && c.maxWidth > 0) {
-          // أول ظهور: في الهامش، وبعد أول فريم بيطير لأول كارت.
-          _pos = Offset(c.maxWidth * 0.06, widget.topReserve + 40);
+          // أول ظهور: في الهامش، وبعد أول فريم بيطير لأول كارت. لو الهامش
+          // نفسه فوق صورة أو نص، بناخد أقرب مكان فاضي.
+          final start = Offset(c.maxWidth * 0.06, widget.topReserve + 40);
+          _pos = MascotPerches.nudgeClearIn(
+                MascotPerches.localAvoid(_origin),
+                start,
+                Size(widget.size, widget.size),
+                minY: widget.topReserve,
+                maxY: c.maxHeight - widget.bottomReserve,
+                maxX: c.maxWidth,
+              ) ??
+              start;
         }
         final pos = _pos;
         return Stack(
@@ -428,14 +487,39 @@ class _DriftingMascotLayerState extends State<DriftingMascotLayer>
               ValueListenableBuilder<bool>(
                 valueListenable: floatingMascotHidden,
                 builder: (context, hidden, _) {
-                  if (hidden) return const SizedBox.shrink();
+                  if (hidden || !_ready) return const SizedBox.shrink();
+                  // شبكة أمان أخيرة قبل الرسم: لو المكان الحالي بيقطع أي
+                  // نص، بنرفعه لفوق لحد ما يبقى فاضي. الاختيار نفسه بيحاول
+                  // يتجنب النصوص، وده بيمنع أي حالة شاذة توصل للشاشة.
+                  final localAvoid = MascotPerches.localAvoid(_origin);
+                  final safePos = _held
+                      ? pos
+                      : (MascotPerches.nudgeClearIn(
+                            localAvoid,
+                            pos,
+                            Size(widget.size, widget.size),
+                            minY: widget.topReserve,
+                          ) ??
+                          pos);
+                  // بنسجّل المكان بإحداثيات الشاشة، عشان الاختبار يقدر
+                  // يقارنه بمناطق النصوص المسجّلة زي ما هي.
+                  if (safePos != null) {
+                    MascotPerches.lastPlaced.value =
+                        (safePos & Size(widget.size, widget.size))
+                            .shift(_origin);
+                  }
+                  if (safePos == null && !_held) {
+                    // مفيش مكان فاضي خالص: نستخبى بدل ما نغطي كلام.
+                    MascotPerches.lastPlaced.value = null;
+                    return const SizedBox.shrink();
+                  }
                   final held = _holdPos;
                   final left = held != null
                       ? held.dx - widget.size / 2
-                      : pos.dx;
+                      : safePos!.dx;
                   final top = held != null
                       ? held.dy - widget.size / 2
-                      : pos.dy + (_flying || _held ? 0 : _bob.value * 4);
+                      : safePos!.dy + (_flying || _held ? 0 : _bob.value * 4);
                   return Positioned(
                     left: left,
                     top: top,
