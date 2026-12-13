@@ -13,7 +13,6 @@ crocodile overalls
 crocodile galabeya
 crocodile wizardrobe
 donkey sunglasses
-donkey glasses
 donkey headphones
 donkey hoodie
 donkey backpack
@@ -91,7 +90,6 @@ jerboa bowtie
 jerboa overalls
 jerboa galabeya
 jerboa wizardrobe
-owl glasses
 owl headphones
 owl hoodie
 owl backpack
@@ -99,7 +97,6 @@ owl bowtie
 owl overalls
 owl galabeya
 owl wizardrobe
-parrot glasses
 parrot headphones
 parrot hoodie
 parrot backpack
@@ -107,7 +104,6 @@ parrot bowtie
 parrot overalls
 parrot galabeya
 parrot wizardrobe
-peacock glasses
 peacock headphones
 peacock hoodie
 peacock backpack
@@ -115,7 +111,6 @@ peacock bowtie
 peacock overalls
 peacock galabeya
 peacock wizardrobe
-pelican glasses
 pelican headphones
 pelican hoodie
 pelican backpack
@@ -130,7 +125,6 @@ penguin bowtie
 penguin overalls
 penguin galabeya
 penguin wizardrobe
-pharaoh glasses
 pharaoh headphones
 pharaoh hoodie
 pharaoh backpack
@@ -138,7 +132,6 @@ pharaoh bowtie
 pharaoh overalls
 pharaoh galabeya
 pharaoh wizardrobe
-ramadan glasses
 ramadan headphones
 ramadan hoodie
 ramadan backpack
@@ -146,7 +139,6 @@ ramadan bowtie
 ramadan overalls
 ramadan galabeya
 ramadan wizardrobe
-rooster glasses
 rooster headphones
 rooster hoodie
 rooster backpack
@@ -154,7 +146,6 @@ rooster bowtie
 rooster overalls
 rooster galabeya
 rooster wizardrobe
-rose glasses
 rose headphones
 rose hoodie
 rose backpack
@@ -162,7 +153,6 @@ rose bowtie
 rose overalls
 rose galabeya
 rose wizardrobe
-toucan glasses
 toucan headphones
 toucan hoodie
 toucan backpack
@@ -170,7 +160,6 @@ toucan bowtie
 toucan overalls
 toucan galabeya
 toucan wizardrobe
-violet glasses
 violet headphones
 violet hoodie
 violet backpack
@@ -178,7 +167,6 @@ violet bowtie
 violet overalls
 violet galabeya
 violet wizardrobe
-winter glasses
 winter headphones
 winter hoodie
 winter backpack

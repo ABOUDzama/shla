@@ -16,6 +16,7 @@
  "donkey": [
   "apron",
   "cap",
+  "glasses",
   "scarf"
  ],
  "duck": [
@@ -91,24 +92,28 @@
  "owl": [
   "apron",
   "cap",
+  "glasses",
   "scarf",
   "sunglasses"
  ],
  "parrot": [
   "apron",
   "cap",
+  "glasses",
   "scarf",
   "sunglasses"
  ],
  "peacock": [
   "apron",
   "cap",
+  "glasses",
   "scarf",
   "sunglasses"
  ],
  "pelican": [
   "apron",
   "cap",
+  "glasses",
   "scarf",
   "sunglasses"
  ],
@@ -121,42 +126,49 @@
  ],
  "pharaoh": [
   "apron",
+  "glasses",
   "scarf",
   "sunglasses"
  ],
  "ramadan": [
   "apron",
   "cap",
+  "glasses",
   "scarf",
   "sunglasses"
  ],
  "rooster": [
   "apron",
   "cap",
+  "glasses",
   "scarf",
   "sunglasses"
  ],
  "rose": [
   "apron",
   "cap",
+  "glasses",
   "scarf",
   "sunglasses"
  ],
  "toucan": [
   "apron",
   "cap",
+  "glasses",
   "scarf",
   "sunglasses"
  ],
  "violet": [
   "apron",
   "cap",
+  "glasses",
   "scarf",
   "sunglasses"
  ],
  "winter": [
   "apron",
   "cap",
+  "glasses",
   "scarf",
   "sunglasses"
  ]
