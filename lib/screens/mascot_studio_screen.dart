@@ -216,21 +216,21 @@ class _MascotStudioScreenState extends State<MascotStudioScreen> {
                         ),
                       ),
                     ),
-                    // المنصة
-                    Container(
-                      height: 26,
-                      margin: const EdgeInsets.symmetric(horizontal: 40),
-                      decoration: BoxDecoration(
-                        color: p.surface,
-                        borderRadius: BorderRadius.circular(40),
-                        border: Border.all(color: p.border, width: 2),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.12),
-                            blurRadius: 12,
-                            offset: const Offset(0, 6),
+                    // أرضية المسرح: ظل بيضاوي تحت رجلين فرفوش بدل صندوق فاضي
+                    // كان بيبان كعنصر ناقص على الشاشة.
+                    IgnorePointer(
+                      child: Container(
+                        height: 34,
+                        margin: const EdgeInsets.symmetric(horizontal: 54),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(60),
+                          gradient: RadialGradient(
+                            colors: [
+                              p.ink.withValues(alpha: 0.16),
+                              p.ink.withValues(alpha: 0.0),
+                            ],
                           ),
-                        ],
+                        ),
                       ),
                     ),
                   ],
