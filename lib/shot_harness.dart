@@ -15,6 +15,7 @@ import 'mascot/farfoush_rig.dart';
 import 'mascot/mascot_skin.dart';
 import 'mascot/outfit_registry.dart';
 import 'services/outfit_service.dart';
+import 'mascot/drifting_mascot.dart';
 import 'screens/home_screen.dart';
 import 'screens/packs_screen.dart';
 import 'widgets/base_game_scaffold.dart';
@@ -172,7 +173,11 @@ Future<void> main() async {
     }
     OutfitService.worn.value = next;
     // نفس اللي بيحصل لما اللاعب يختار الجسم: اللي مالوش لبسة عليه بيتشال.
-    await OutfitService.dropUnsupported(FarfoushRig.skin);
+    // ?force=1 keeps the forced outfit even on a character the wardrobe has
+    // not been declared for, so a capture can show the flying mascot dressed.
+    if (Uri.base.queryParameters['force'] != '1') {
+      await OutfitService.dropUnsupported(FarfoushRig.skin);
+    }
   }
 
   // Harness only: ?theme=<id> forces a theme so a capture can show a section in
@@ -196,6 +201,15 @@ Future<void> main() async {
       ),
       home: switch (which) {
         'home' => const HomeScreen(),
+        // The real home page with the drifting mascot layer over it, which is
+        // what the phone shows: the plain 'home' case has no mascot at all, so
+        // a scroll recording of it could never show the flying bird.
+        'home-mascot' => Builder(
+          builder: (context) => DriftingMascotLayer(
+            bottomReserve: 66 + 18 + MediaQuery.of(context).viewPadding.bottom,
+            child: const HomeScreen(),
+          ),
+        ),
         'packs' => PacksScreen(initialGameTitle: game),
         'xo' => const TicTacToeGame(
           debugSkipIntro: true,

@@ -44,6 +44,31 @@ class WornArt {
 
   static bool has(String skin, String outfit) =>
       skin.isNotEmpty && (_index?[skin]?.contains(outfit) ?? false);
+
+  /// Garment layers cut out of the generated worn art, one per character and
+  /// garment, in the base frame's own coordinate space. They are drawn 1:1 on
+  /// the flight frames: the body does not move there, only the wings, so the
+  /// garment keeps its fitted shape instead of being stretched over a body it
+  /// was never drawn for.
+  static Map<String, Set<String>>? _layers;
+
+  static Future<void> preloadLayers() async {
+    if (_layers != null) return;
+    try {
+      final raw = jsonDecode(
+              await rootBundle.loadString('assets/worn_layers/index.json'))
+          as Map<String, dynamic>;
+      _layers = raw.map((k, v) => MapEntry(
+          k, (v as List).map((e) => e.toString()).toSet()));
+    } catch (_) {
+      _layers = <String, Set<String>>{};
+    }
+  }
+
+  static String? fittedLayer(String skin, String outfit) =>
+      (skin.isNotEmpty && (_layers?[skin]?.contains(outfit) ?? false))
+          ? 'assets/worn_layers/$skin/$outfit.webp'
+          : null;
 }
 
 class Landmarks {
@@ -356,6 +381,19 @@ class WornLayer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final fitted = WornArt.fittedLayer(skin, outfit.id);
+    if (fitted != null) {
+      // This character's own garment, cut from its generated worn art and baked
+      // into the frame's space, so it goes on with no landmark offset and no
+      // per-item scale: the same drawing that was fitted to this body.
+      return Image.asset(
+        fitted,
+        fit: BoxFit.contain,
+        filterQuality: FilterQuality.high,
+        gaplessPlayback: true,
+        errorBuilder: (_, _, _) => const SizedBox.shrink(),
+      );
+    }
     final s = size / 384.0;
     final anchor = Landmarks.anchorFor(outfit.id);
     final d = landmarkDelta(skin, frame, anchor) +

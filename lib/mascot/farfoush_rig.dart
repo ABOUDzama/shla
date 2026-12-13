@@ -120,7 +120,8 @@ class _FarfoushRigState extends State<FarfoushRig>
   @override
   void initState() {
     super.initState();
-    Landmarks.preload(FarfoushRig.skin).then((_) {
+    Landmarks.preload(FarfoushRig.skin).then((_) async {
+      await WornArt.preloadLayers();
       if (mounted) setState(() => _lmReady = true);
     });
     _pop = AnimationController(

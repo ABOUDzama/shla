@@ -68,6 +68,32 @@ flutter:
     - assets/games/
     - assets/tiles/
     - assets/worn/
+    - assets/worn_layers/
+    - assets/worn_layers/chameleon/
+    - assets/worn_layers/crocodile/
+    - assets/worn_layers/donkey/
+    - assets/worn_layers/duck/
+    - assets/worn_layers/ember/
+    - assets/worn_layers/fennec/
+    - assets/worn_layers/flamingo/
+    - assets/worn_layers/goat/
+    - assets/worn_layers/hedgehog/
+    - assets/worn_layers/honey/
+    - assets/worn_layers/hoopoe/
+    - assets/worn_layers/hummingbird/
+    - assets/worn_layers/jerboa/
+    - assets/worn_layers/owl/
+    - assets/worn_layers/parrot/
+    - assets/worn_layers/peacock/
+    - assets/worn_layers/pelican/
+    - assets/worn_layers/penguin/
+    - assets/worn_layers/pharaoh/
+    - assets/worn_layers/ramadan/
+    - assets/worn_layers/rooster/
+    - assets/worn_layers/rose/
+    - assets/worn_layers/toucan/
+    - assets/worn_layers/violet/
+    - assets/worn_layers/winter/
     - assets/worn/winter/
     - assets/worn/violet/
     - assets/worn/toucan/
