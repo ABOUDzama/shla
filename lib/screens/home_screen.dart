@@ -173,11 +173,11 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       MascotPerches.remeasure = _publishPerches;
-      _publishPerches();
+      _publishPerches(force: true);
       _perchTimer?.cancel();
       _perchTimer = Timer.periodic(
         const Duration(milliseconds: 1200),
-        (_) => _publishPerches(),
+        (_) => _publishPerches(force: true),
       );
       final prefs = SharedPreferences.getInstance();
       prefs.then((p) {
@@ -467,10 +467,24 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   }
 
   /// بيقول للطبقة العايمة فين حواف الكروت، بعد ما الشاشة تتقيس.
-  void _publishPerches() {
+  ///
+  /// The scroll listener calls this for every scroll notification, which is up
+  /// to once a frame. Publishing a brand new list each time made the mascot
+  /// re-target its next perch mid-flight and stutter while the page moved. So:
+  /// at most ten times a second, and only when a perch actually moved. The
+  /// mascot is flying, not being re-planned sixty times a second.
+  int _perchStamp = 0;
+  List<Offset> _perchLast = const <Offset>[];
+  List<Rect> _avoidLast = const <Rect>[];
+
+  void _publishPerches({bool force = false}) {
+    final now = DateTime.now().millisecondsSinceEpoch;
+    if (!force && now - _perchStamp < 100) return;
+    _perchStamp = now;
     if (_tab != 0) {
       if (MascotPerches.points.value.isNotEmpty) {
         MascotPerches.points.value = const <Offset>[];
+        _perchLast = const <Offset>[];
       }
       return;
     }
@@ -481,7 +495,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       final top = box.localToGlobal(Offset(box.size.width / 2, 0));
       pts.add(top);
     }
-    if (pts.isNotEmpty) MascotPerches.points.value = pts;
+    if (pts.isNotEmpty && !_samePerches(pts, _perchLast)) {
+      _perchLast = pts;
+      MascotPerches.points.value = pts;
+    }
     final avoid = <Rect>[];
     for (final k in [_crewKey, _packsKey]) {
       final box = k.currentContext?.findRenderObject() as RenderBox?;
@@ -489,7 +506,30 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       final tl = box.localToGlobal(Offset.zero);
       avoid.add(tl & box.size);
     }
-    if (avoid.isNotEmpty) MascotPerches.avoid.value = avoid;
+    if (avoid.isNotEmpty && !_sameRects(avoid, _avoidLast)) {
+      _avoidLast = avoid;
+      MascotPerches.avoid.value = avoid;
+    }
+  }
+
+  static bool _samePerches(List<Offset> a, List<Offset> b) {
+    if (a.length != b.length) return false;
+    for (int i = 0; i < a.length; i++) {
+      if ((a[i] - b[i]).distance > 1.5) return false;
+    }
+    return true;
+  }
+
+  static bool _sameRects(List<Rect> a, List<Rect> b) {
+    if (a.length != b.length) return false;
+    for (int i = 0; i < a.length; i++) {
+      if ((a[i].topLeft - b[i].topLeft).distance > 1.5 ||
+          (a[i].width - b[i].width).abs() > 1.5 ||
+          (a[i].height - b[i].height).abs() > 1.5) {
+        return false;
+      }
+    }
+    return true;
   }
 
   Widget _buildHeader() {
