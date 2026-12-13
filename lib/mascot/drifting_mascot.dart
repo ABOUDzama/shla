@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../services/audio_service.dart';
 import 'farfoush_rig.dart';
 import 'floating_mascot.dart';
 import 'mascot_controller.dart';
@@ -84,6 +85,21 @@ class _DriftingMascotLayerState extends State<DriftingMascotLayer>
 
   int _lastPerch = -1;
 
+  // ---- لمس فرفوش: ضرب، دوخة، مسك وإفلات -------------------------------------
+  // كان IgnorePointer خالص: أي لمسة بتعدي عليه لكارت تحته. بقى كائن حي:
+  // دوسة = ضربة، تلات دوسات ورا بعض = دوخة، مسك وسحب = يتبع الإصبع، إفلات = ينزل
+  // ويرتد ويرجع لدورته.
+  late final AnimationController _punch;
+  late final AnimationController _dizzy;
+  late final AnimationController _fall;
+  bool _held = false;
+  Offset? _holdPos;
+  Offset _fallFrom = Offset.zero;
+  Offset _fallTo = Offset.zero;
+  double _tilt = 0;
+  int _taps = 0;
+  DateTime _tapWindow = DateTime.fromMillisecondsSinceEpoch(0);
+
   static const List<String> _performSet = <String>[
     'hi',
     'ok',
@@ -114,6 +130,24 @@ class _DriftingMascotLayerState extends State<DriftingMascotLayer>
       vsync: this,
       duration: const Duration(milliseconds: 3200),
     )..repeat(reverse: true);
+    _punch = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 340),
+    );
+    _dizzy = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1700),
+    );
+    _fall = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 700),
+    )..addListener(() {
+      final t = Curves.bounceOut.transform(_fall.value);
+      setState(() => _pos = Offset.lerp(_fallFrom, _fallTo, t));
+    });
+    _fall.addStatusListener((st) {
+      if (st == AnimationStatus.completed && mounted) _flyToNextPerch();
+    });
     MascotController.instance.addListener(_onMascotState);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _flyToNextPerch();
@@ -261,6 +295,66 @@ class _DriftingMascotLayerState extends State<DriftingMascotLayer>
     });
   }
 
+  /// دوسة: ضربة سريعة لقدام.
+  void _tapMascot() {
+    final now = DateTime.now();
+    if (now.difference(_tapWindow).inMilliseconds > 1300) {
+      _taps = 0;
+      _tapWindow = now;
+    }
+    _taps++;
+    if (_taps >= 3 && !_dizzy.isAnimating) {
+      _taps = 0;
+      _dizzy.forward(from: 0);
+      AudioService.playTick();
+      setState(() => _expr = 'wow');
+      Timer(const Duration(milliseconds: 1750), () {
+        if (mounted) setState(() => _expr = 'idle');
+      });
+      return;
+    }
+    AudioService.playClick();
+    _punch.forward(from: 0);
+  }
+
+  void _grab(Offset global) {
+    if (_pos == null) return;
+    _step?.cancel();
+    _leg.stop();
+    _fall.stop();
+    _dizzy.stop();
+    setState(() {
+      _held = true;
+      _holdPos = global;
+    });
+  }
+
+  void _dragTo(Offset global) {
+    if (!_held) return;
+    setState(() {
+      _tilt = ((global.dx - (_holdPos?.dx ?? global.dx)) * 0.6).clamp(-18.0, 18.0);
+      _holdPos = global;
+    });
+  }
+
+  void _release() {
+    if (!_held) return;
+    final box = context.findRenderObject() as RenderBox?;
+    final size = box?.size ?? const Size(360, 720);
+    final p = _pos ?? Offset.zero;
+    final restY = (p.dy).clamp(
+      widget.topReserve.toDouble(),
+      size.height - widget.bottomReserve - widget.size,
+    );
+    _fallFrom = p;
+    _fallTo = Offset(p.dx.clamp(6.0, size.width - widget.size - 6), restY);
+    setState(() {
+      _held = false;
+      _tilt = 0;
+    });
+    _fall.forward(from: 0);
+  }
+
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
@@ -278,17 +372,51 @@ class _DriftingMascotLayerState extends State<DriftingMascotLayer>
                 valueListenable: floatingMascotHidden,
                 builder: (context, hidden, _) {
                   if (hidden) return const SizedBox.shrink();
+                  final held = _holdPos;
+                  final left = held != null
+                      ? held.dx - widget.size / 2
+                      : pos.dx;
+                  final top = held != null
+                      ? held.dy - widget.size / 2
+                      : pos.dy + (_flying || _held ? 0 : _bob.value * 4);
                   return Positioned(
-                    left: pos.dx,
-                    top: pos.dy + (_flying ? 0 : _bob.value * 4),
-                    child: IgnorePointer(
-                      child: Transform.scale(
-                        scaleX: _mirror ? -1 : 1,
+                    left: left,
+                    top: top,
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: _tapMascot,
+                      // سحب سريع يمسك من غير ما يستنى زمن الـlong press.
+                      onPanStart: (d) => _grab(d.globalPosition),
+                      onPanUpdate: (d) => _dragTo(d.globalPosition),
+                      onPanEnd: (_) => _release(),
+                      onPanCancel: _release,
+                      onLongPressStart: (d) => _grab(d.globalPosition),
+                      onLongPressMoveUpdate: (d) => _dragTo(d.globalPosition),
+                      onLongPressEnd: (_) => _release(),
+                      onLongPressCancel: _release,
+                      child: AnimatedBuilder(
+                        animation: Listenable.merge([_punch, _dizzy]),
+                        builder: (context, child) {
+                          final pt = _punch.value;
+                          final punch = math.sin(pt * math.pi);
+                          final dt = _dizzy.value;
+                          final wobble = math.sin(dt * math.pi * 6) * 0.30 * (1 - dt);
+                          final scaleX = (1 + punch * 0.16) * (_held ? 1.06 : 1);
+                          final scaleY = (1 - punch * 0.12) * (_held ? 0.94 : 1);
+                          return Transform.rotate(
+                            angle: wobble + (_tilt * math.pi / 180),
+                            child: Transform.scale(
+                              scaleX: (_mirror ? -1 : 1) * scaleX,
+                              scaleY: scaleY,
+                              child: child,
+                            ),
+                          );
+                        },
                         child: FarfoushRig(
                           size: widget.size,
-                          flying: _flying || _hovering,
+                          flying: _flying || _hovering || _held,
                           expression: _expr,
-                          blink: !_flying,
+                          blink: !_flying && !_held,
                         ),
                       ),
                     ),
