@@ -226,8 +226,8 @@ class GameIntroWidget extends StatelessWidget {
         if (shot != null)
           ImageFiltered(
             imageFilter: ImageFilter.blur(
-              sigmaX: 16,
-              sigmaY: 16,
+              sigmaX: 7,
+              sigmaY: 7,
               tileMode: TileMode.clamp,
             ),
             child: Image.asset(
@@ -238,8 +238,22 @@ class GameIntroWidget extends StatelessWidget {
           )
         else
           Container(color: accent),
-        // تغميق خفيف عشان النص يبان على أي لقطة.
-        Container(color: Colors.black.withValues(alpha: 0.26)),
+        // سكرم متدرّج: غامق تحت اللوح وبيفتح لفوق، عشان اللعبة تفضل باينة.
+        DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                Colors.black.withValues(alpha: 0.06),
+                Colors.black.withValues(alpha: 0.18),
+                Colors.black.withValues(alpha: 0.58),
+              ],
+              stops: const [0.0, 0.45, 1.0],
+            ),
+          ),
+          child: const SizedBox.expand(),
+        ),
         SafeArea(
           child: Column(
             mainAxisAlignment: MainAxisAlignment.end,
@@ -253,10 +267,17 @@ class GameIntroWidget extends StatelessWidget {
                     margin: const EdgeInsets.fromLTRB(14, 0, 14, 14),
                     padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
                     decoration: BoxDecoration(
-                      color: white.withValues(alpha: 0.16),
+                      gradient: LinearGradient(
+                        begin: Alignment.topRight,
+                        end: Alignment.bottomLeft,
+                        colors: [
+                          accent.withValues(alpha: 0.30),
+                          white.withValues(alpha: 0.12),
+                        ],
+                      ),
                       borderRadius: BorderRadius.circular(Ds.rXl),
                       border: Border.all(
-                        color: white.withValues(alpha: 0.38),
+                        color: accent.withValues(alpha: 0.55),
                         width: 1.5,
                       ),
                     ),

@@ -17,6 +17,10 @@ class OfflineGameScaffold extends StatelessWidget {
   final VoidCallback? onAiRefresh;
   final bool showAi;
 
+  /// لون عنوان الشريط العلوي؛ الافتراضي حبر على الخلفية الفاتحة. صفحة
+  /// الإنترو بخلفية لقطة معموّل لها بلور بتحتاج عنوان فاتح.
+  final Color? titleColor;
+
   const OfflineGameScaffold({
     super.key,
     required this.title,
@@ -26,6 +30,7 @@ class OfflineGameScaffold extends StatelessWidget {
     this.floatingActionButton,
     this.onAiRefresh,
     this.showAi = false,
+    this.titleColor,
   });
 
   static Widget chromeButton({
@@ -79,7 +84,7 @@ class OfflineGameScaffold extends StatelessWidget {
                             flatCairo(
                               fontWeight: FontWeight.w900,
                               fontSize: 20,
-                              color: FlatColors.ink,
+                              color: titleColor ?? FlatColors.ink,
                             ).copyWith(
                               fontFamilyFallback: const ['Noto Color Emoji'],
                             ),

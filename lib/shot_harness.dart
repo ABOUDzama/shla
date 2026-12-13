@@ -260,7 +260,8 @@ Future<void> main() async {
         // تلات بدائل لبلوك الشرح في نفس شاشة إنترو إكس أو، للاختيار بينهم.
         'intro-shot-goblet' => OfflineGameScaffold(
           title: 'جوبلت',
-          backgroundColor: FlatColors.bg,
+          backgroundColor: const Color(0xFF22201F),
+          titleColor: Colors.white,
           body: GameIntroWidget(
             title: 'جوبلت',
             icon: '🎯',
@@ -272,7 +273,8 @@ Future<void> main() async {
         ),
         'intro-shot-checkers' => OfflineGameScaffold(
           title: 'الضامة',
-          backgroundColor: FlatColors.bg,
+          backgroundColor: const Color(0xFF3A2A22),
+          titleColor: Colors.white,
           body: GameIntroWidget(
             title: 'الضامة',
             icon: '🎯',
@@ -284,7 +286,8 @@ Future<void> main() async {
         ),
         'intro-shot-quiz' => OfflineGameScaffold(
           title: 'تحدي المعرفة',
-          backgroundColor: FlatColors.bg,
+          backgroundColor: const Color(0xFF7A5A10),
+          titleColor: Colors.white,
           body: GameIntroWidget(
             title: 'تحدي المعرفة',
             icon: '🎯',
