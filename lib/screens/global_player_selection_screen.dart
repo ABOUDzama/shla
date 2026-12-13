@@ -9,6 +9,11 @@ import '../services/score_service.dart';
 import '../theme/funky_theme.dart';
 import '../theme/flat_theme.dart';
 
+/// Harness only: لما يبقى true شاشة اختيار اللاعبين بتختار أول لاعب متاح
+/// وتدوس «ابدأ» لوحدها، عشان أداة تصوير «جوه اللعبة» توصل للملعب من غير
+/// إدخال أسماء يدوي. مش بيتفعّل في التطبيق العادي.
+bool kAutoPickPlayers = false;
+
 class GlobalPlayerSelectionScreen extends StatefulWidget {
   final int minPlayers;
   final int? maxPlayers;
@@ -41,6 +46,37 @@ class _GlobalPlayerSelectionScreenState
   void initState() {
     super.initState();
     _loadPlayers();
+    if (kAutoPickPlayers) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        _autoPickAndStart();
+      });
+    }
+  }
+
+  /// للتصوير بس: يكمّل عدد اللاعبين المطلوب بأسماء من الرصيد أو أسماء مؤقتة،
+  /// وبعدها يبدأ اللعبة.
+  Future<void> _autoPickAndStart() async {
+    var guard = 0;
+    while (_selectedPlayerNames.length < widget.minPlayers && guard < 8) {
+      guard++;
+      final roster = SettingsService.getSavedPlayersProfiles()
+          .map((p) => (p['name'] ?? '').trim())
+          .where((n) => n.isNotEmpty && !_selectedPlayerNames.contains(n))
+          .toList();
+      if (roster.isNotEmpty) {
+        setState(() => _selectedPlayerNames.add(roster.first));
+      } else {
+        final n = 'لاعب ${_selectedPlayerNames.length + 1}';
+        if (_selectedPlayerNames.contains(n)) break;
+        setState(() => _selectedPlayerNames.add(n));
+      }
+      await Future<void>.delayed(const Duration(milliseconds: 120));
+      if (!mounted) return;
+    }
+    await Future<void>.delayed(const Duration(milliseconds: 250));
+    if (!mounted) return;
+    _startGame();
   }
 
   void _loadPlayers() {

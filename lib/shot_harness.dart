@@ -37,6 +37,7 @@ import 'services/pool_deck.dart';
 import 'services/game_registry.dart';
 import 'data/intro_shots.dart';
 import 'services/settings_service.dart';
+import 'screens/global_player_selection_screen.dart';
 import 'services/unlock_service.dart';
 import 'theme/app_themes.dart';
 import 'theme/flat_theme.dart';
@@ -200,6 +201,13 @@ Future<void> main() async {
   }
   final scrollParam =
       double.tryParse(Uri.base.queryParameters['scroll'] ?? '') ?? 0.0;
+
+  // للتصوير: نزرع لاعب واحد باسم حقيقي عشان أزرار «ابدأ» تفتح من غير
+  // إدخال اسم يدوي (شاشات الإعداد بتبقى مقفولة من غير لاعب).
+  if (Uri.base.queryParameters['seed'] == '1') {
+    await SettingsService.setUserName('أبود');
+    await SettingsService.savePlayers(<String>['أبود']);
+  }
 
   final which = Uri.base.queryParameters['s'] ?? 'store';
   final game = Uri.base.queryParameters['game'];
@@ -542,6 +550,7 @@ Widget _gameAt(int i) {
   final games = GameRegistry.games;
   if (i < 0 || i >= games.length) return const HomeScreen();
   kIntroAutoStart = true;
+  kAutoPickPlayers = true;
   return games[i].screen;
 }
 
