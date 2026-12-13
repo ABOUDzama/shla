@@ -263,6 +263,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--id")
     ap.add_argument("--all", action="store_true")
+    a = ap.parse_args()
     ids = sorted(BIRDS | GROUND)
     if a.id:
         ids = [a.id]
