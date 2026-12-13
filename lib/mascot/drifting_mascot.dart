@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../services/audio_service.dart';
+import '../widgets/mascot_fx.dart';
 import 'farfoush_rig.dart';
 import 'floating_mascot.dart';
 import 'mascot_controller.dart';
@@ -104,6 +105,12 @@ class _DriftingMascotLayerState extends State<DriftingMascotLayer>
   double _tilt = 0;
   int _taps = 0;
   DateTime _tapWindow = DateTime.fromMillisecondsSinceEpoch(0);
+  /// انفجار صغير حوالين فرفوش مع كل ضربة/دوخة، واتجاه الضربة عشان يندفع ناحية
+  /// اللمسة بدل ما يتنفض في مكانه.
+  MascotFx? _fx;
+  int _fxGen = 0;
+  double _lungeX = 0;
+  double _lungeY = 0;
 
   static const List<String> _performSet = <String>[
     'hi',
@@ -316,13 +323,23 @@ class _DriftingMascotLayerState extends State<DriftingMascotLayer>
       _taps = 0;
       _dizzy.forward(from: 0);
       AudioService.playTick();
-      setState(() => _expr = 'wow');
+      setState(() {
+        _expr = 'wow';
+        _fx = MascotFx.stars;
+        _fxGen++;
+      });
       Timer(const Duration(milliseconds: 1750), () {
         if (mounted) setState(() => _expr = 'idle');
       });
       return;
     }
     AudioService.playClick();
+    setState(() {
+      _fx = MascotFx.anger;
+      _fxGen++;
+      _lungeX = 0;
+      _lungeY = -6;
+    });
     _punch.forward(from: 0);
   }
 
@@ -414,20 +431,42 @@ class _DriftingMascotLayerState extends State<DriftingMascotLayer>
                           final wobble = math.sin(dt * math.pi * 6) * 0.30 * (1 - dt);
                           final scaleX = (1 + punch * 0.16) * (_held ? 1.06 : 1);
                           final scaleY = (1 - punch * 0.12) * (_held ? 0.94 : 1);
-                          return Transform.rotate(
-                            angle: wobble + (_tilt * math.pi / 180),
-                            child: Transform.scale(
-                              scaleX: (_mirror ? -1 : 1) * scaleX,
-                              scaleY: scaleY,
-                              child: child,
+                          return Transform.translate(
+                            offset: Offset(
+                              _lungeX * punch,
+                              _lungeY * punch,
+                            ),
+                            child: Transform.rotate(
+                              angle: wobble + (_tilt * math.pi / 180),
+                              child: Transform.scale(
+                                scaleX: (_mirror ? -1 : 1) * scaleX,
+                                scaleY: scaleY,
+                                child: child,
+                              ),
                             ),
                           );
                         },
-                        child: FarfoushRig(
-                          size: widget.size,
-                          flying: _flying || _hovering || _held,
-                          expression: _expr,
-                          blink: !_flying && !_held,
+                        child: Stack(
+                          clipBehavior: Clip.none,
+                          alignment: Alignment.center,
+                          children: [
+                            FarfoushRig(
+                              size: widget.size,
+                              flying: _flying || _hovering || _held,
+                              expression: _expr,
+                              blink: !_flying && !_held,
+                            ),
+                            if (_fx != null)
+                              Positioned.fill(
+                                child: IgnorePointer(
+                                  child: MascotFxOverlay(
+                                    key: ValueKey<int>(_fxGen),
+                                    fx: _fx!,
+                                    mascotHeight: widget.size,
+                                  ),
+                                ),
+                              ),
+                          ],
                         ),
                       ),
                     ),
