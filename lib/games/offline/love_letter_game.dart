@@ -108,7 +108,9 @@ class _LoveLetterGameState extends State<LoveLetterGame> {
       setState(() {});
       return;
     }
-    AudioService.playWinVoice();
+    // Playing a card is a correct move, not a win: this used to fire the
+    // victory sound on every single turn.
+    AudioService.playSuccess();
     setState(() {
       _picked = null;
       _target = null;

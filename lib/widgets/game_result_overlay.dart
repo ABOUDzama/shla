@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../services/audio_service.dart';
 import '../theme/funky_theme.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -6,7 +7,7 @@ import '../theme/flat_theme.dart';
 import '../theme/theme_world.dart';
 
 /// Full-screen win/lose celebration overlay shown over online games.
-class GameResultOverlay extends StatelessWidget {
+class GameResultOverlay extends StatefulWidget {
   final bool isWin;
   final String title;
   final String subtitle;
@@ -21,13 +22,34 @@ class GameResultOverlay extends StatelessWidget {
   });
 
   @override
+  State<GameResultOverlay> createState() => _GameResultOverlayState();
+}
+
+class _GameResultOverlayState extends State<GameResultOverlay> {
+  @override
+  void initState() {
+    super.initState();
+    // One place for the end-of-game cue: every game that shows this overlay
+    // gets the same win/lose sound instead of each one inventing its own.
+    if (widget.isWin) {
+      AudioService.playWinVoice();
+    } else {
+      AudioService.playLoseVoice();
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final isWin = widget.isWin;
     final accent = isWin ? FunkyColors.amber : FunkyColors.sky;
     return Positioned.fill(
       child: Material(
         color: Colors.black.withValues(alpha: 0.55),
         child: InkWell(
-          onTap: onDismiss,
+          onTap: () {
+            AudioService.playClick();
+            widget.onDismiss();
+          },
           child: Center(
             child: Container(
               width: double.infinity,
@@ -63,7 +85,7 @@ class GameResultOverlay extends StatelessWidget {
                       ),
                   const SizedBox(height: 20),
                   Text(
-                    title,
+                    widget.title,
                     textAlign: TextAlign.center,
                     style: flatCairo(
                       fontSize: 34,
@@ -73,7 +95,7 @@ class GameResultOverlay extends StatelessWidget {
                   ).animate().fadeIn(duration: 350.ms).slideY(begin: 0.3),
                   const SizedBox(height: 12),
                   Text(
-                    subtitle,
+                    widget.subtitle,
                     textAlign: TextAlign.center,
                     style: flatCairo(
                       fontSize: 17,
@@ -83,7 +105,10 @@ class GameResultOverlay extends StatelessWidget {
                   ).animate().fadeIn(delay: 200.ms, duration: 400.ms),
                   const SizedBox(height: 36),
                   ElevatedButton.icon(
-                        onPressed: onDismiss,
+                        onPressed: () {
+                        AudioService.playClick();
+                        widget.onDismiss();
+                      },
                         icon: const Icon(Icons.check_circle_outline),
                         label: Text(
                           'تمام',

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../services/audio_service.dart';
 import '../theme/flat_theme.dart';
 import '../data/game_art.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -202,7 +203,10 @@ class GameIntroWidget extends StatelessWidget {
                     child: SizedBox(
                       width: double.infinity,
                       child: GestureDetector(
-                        onTap: onStart,
+                        onTap: () {
+                          AudioService.playClick();
+                          onStart();
+                        },
                         child: Container(
                           padding: const EdgeInsets.symmetric(vertical: 16),
                           decoration: FlatDecor.button(
