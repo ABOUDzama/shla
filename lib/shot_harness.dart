@@ -7,6 +7,8 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/gestures.dart';
+import 'package:flutter/semantics.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import 'data/user_packs.dart';
@@ -265,7 +267,8 @@ Future<void> main() async {
         // لعبة نصها خطوتين حقيقيتين، عشان النقاط المرقّمة تبان على محتوى حقيقي.
         'intro-steps' => const TouchBallGame(),
         // ملعب حقيقي بالترتيب في GameRegistry.games: للقطة «جوه اللعبة».
-        'game' => _gameAt(int.tryParse(Uri.base.queryParameters['g'] ?? '') ?? 0),
+        'game' => _autoTapWrap(
+            _gameAt(int.tryParse(Uri.base.queryParameters['g'] ?? '') ?? 0)),
         // إنترو أي لعبة بشكل «لقطة + بلور»: ?s=intro-shot&g=N
         'intro-shot' => _shotIntroAt(int.tryParse(Uri.base.queryParameters['g'] ?? '') ?? 0),
         // تلات بدائل لبلوك الشرح في نفس شاشة إنترو إكس أو، للاختيار بينهم.
@@ -545,12 +548,182 @@ class _SiblingPreviewState extends State<_SiblingPreview> {
       );
 }
 
+
+/// دوس تلقائي عام للتصوير: بيلف على شجرة الـsemantics بتاعة Flutter ويدوس على
+/// أول زر من قايمة الأهداف («العب واحد»، «ابدأ»…) بدل ما نعدّل كل لعبة.
+/// ده بيغطي البيكرز اللي جوه كل لعبة على حدة، اللي مش شاشة الاختيار المشتركة.
+/// متطفي في الإنتاج: بيشتغل بس لما `_gameAt` تشغّله في الـharness.
+bool kAutoTapStart = false;
+bool kAutoTapDebug = false;
+
+const List<String> _kTapTargets = <String>[
+  'العب واحد',
+  'لاعب واحد',
+  'اختار شلتك وابدأ',
+  'ابدأ',
+  'يلا',
+  'اه', // «نضيف بوتات؟ اه 🤖» — بتبدأ الماتش فوراً
+  'أه',
+];
+
+class _AutoTapHost extends StatefulWidget {
+  const _AutoTapHost({required this.child});
+  final Widget child;
+  @override
+  State<_AutoTapHost> createState() => _AutoTapHostState();
+}
+
+class _AutoTapHostState extends State<_AutoTapHost> {
+  SemanticsHandle? _handle;
+  Timer? _timer;
+  int _ticks = 0;
+  int _emptyStreak = 0;
+  final Map<String, int> _hits = <String, int>{};
+  String _log = '';
+  List<String> _labels = <String>[];
+
+  @override
+  void initState() {
+    super.initState();
+    _handle = SemanticsBinding.instance.ensureSemantics();
+    _timer = Timer.periodic(const Duration(milliseconds: 800), (_) {
+      _ticks++;
+      final tapped = _tapFirstTarget();
+      if (mounted) setState(() {});
+      // الدوس بيقف بعد ٣ تكات متتالية من غير أي زر مستهدف (يعني الشاشة وصلت
+      // للعب)، مش بعد أول تكة فاضية: بين الدوس وبناء الشاشة الجديدة فريم أو
+      // اتنين بيبقوا فاضيين، والوقوف عليهم بيسيب اللعبة على شاشة الإعداد.
+      if (tapped == null) {
+        _emptyStreak++;
+      } else {
+        _emptyStreak = 0;
+      }
+      if (_emptyStreak >= 3 || _ticks >= 24) _stop();
+    });
+  }
+
+  String? _tapFirstTarget() {
+    final owner = WidgetsBinding.instance.pipelineOwner.semanticsOwner;
+    if (owner == null) return null;
+    SemanticsNode? found;
+    String? label;
+    Offset? hit;
+    void visit(SemanticsNode n, Matrix4 acc) {
+      if (found != null) return;
+      final d = n.getSemanticsData();
+      final l = d.label.trim();
+      if (l.isNotEmpty && d.hasAction(SemanticsAction.tap)) {
+        for (final t in _kTapTargets) {
+          if (l.contains(t)) {
+            found = n;
+            label = t;
+            hit = MatrixUtils.transformRect(acc, n.rect).center;
+            return;
+          }
+        }
+      }
+      final childAcc = n.transform == null ? acc : (acc * n.transform!);
+      n.visitChildren((c) {
+        visit(c, childAcc);
+        return true;
+      });
+    }
+
+    _labels = <String>[];
+    void collect(SemanticsNode n) {
+      final d = n.getSemanticsData();
+      if (d.hasAction(SemanticsAction.tap) && d.label.trim().isNotEmpty) {
+        if (_labels.length < 8) _labels.add(d.label.trim());
+      }
+      n.visitChildren((c) {
+        collect(c);
+        return true;
+      });
+    }
+
+    final root = owner.rootSemanticsNode;
+    if (root != null) {
+      visit(root, Matrix4.identity());
+      collect(root);
+    }
+    final target = found;
+    if (target == null || label == null) return null;
+    final n = (_hits[label!] ?? 0) + 1;
+    _hits[label!] = n;
+    if (n > 2) return null; // نفس الزر أكتر من مرتين = مش بيتحرك
+    _log = '$_log${label!}|';
+    // دوس بحدث مؤشر حقيقي عند مركز الزرار: بعض الأزرار عندها semantics tap
+    // بس معالجها الحقيقي على GestureDetector تاني، فالإجراء بيضيع.
+    // الإجراء الدلالي هو اللي بيشتغل على أزرار اللعبة (حدث المؤشر المتصنّع
+    // بإحداثيات الشجرة طلع مش بيوصل، فمش بنستخدمه).
+    owner.performAction(target.id, SemanticsAction.tap);
+    if (hit == null) return label;
+    return label;
+  }
+
+  int _pointer = 9000;
+
+  void _tapAt(Offset logical) {
+    final views = WidgetsBinding.instance.platformDispatcher.views;
+    final dpr = views.isEmpty ? 1.0 : views.first.devicePixelRatio;
+    final p = logical * dpr;
+    final b = GestureBinding.instance;
+    b.handlePointerEvent(PointerDownEvent(
+        pointer: _pointer, position: p, kind: PointerDeviceKind.touch));
+    b.handlePointerEvent(PointerUpEvent(
+        pointer: _pointer, position: p, kind: PointerDeviceKind.touch));
+    _pointer++;
+  }
+
+  void _stop() {
+    _timer?.cancel();
+    _timer = null;
+    // نطبع سجل الدوس في عنوان الصفحة عشان السكربت يعرف إيه اللي حصل.
+    debugPrint('AUTOTAP: $_log');
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    _handle?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!kAutoTapDebug) return widget.child;
+    return Stack(children: [
+      widget.child,
+      Positioned(
+        top: 0,
+        left: 0,
+        right: 0,
+        child: IgnorePointer(
+          child: Container(
+            color: const Color(0xCC000000),
+            padding: const EdgeInsets.all(4),
+            child: Text(
+              'TAPS: $_log\nLABELS: ${_labels.join(" | ")}',
+              style: const TextStyle(color: Color(0xFF00FF66), fontSize: 9, height: 1.2),
+            ),
+          ),
+        ),
+      ),
+    ]);
+  }
+}
+
+Widget _autoTapWrap(Widget child) =>
+    kAutoTapStart ? _AutoTapHost(child: child) : child;
+
 /// آخر عنصر في الملف: ملعب اللعبة رقم i من الريجستري، للتصوير.
 Widget _gameAt(int i) {
   final games = GameRegistry.games;
   if (i < 0 || i >= games.length) return const HomeScreen();
   kIntroAutoStart = true;
   kAutoPickPlayers = true;
+  kAutoTapStart = true;
+  kAutoTapDebug = Uri.base.queryParameters['dbg'] == '1';
   return games[i].screen;
 }
 
