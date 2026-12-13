@@ -57,6 +57,10 @@ class FarfoushRig extends StatefulWidget {
   /// In the air: plays the flap cycle instead of the standing loop.
   final bool flying;
 
+  /// سرعة الرفرفة. 1 = العادي، و2+ وهو ماسك في الإيد بيعافر، فالرفرفة تبقى
+  /// أسرع من الطيران الحر.
+  final double flapSpeed;
+
   static const List<String> expressions = <String>[
     'angry', 'cool', 'hi', 'laugh', 'love', 'nope',
     'ok', 'party', 'sad', 'sleepy', 'think', 'wow',
@@ -71,6 +75,7 @@ class FarfoushRig extends StatefulWidget {
     this.popToken = 0,
     this.flying = false,
     this.crestHidden = false,
+    this.flapSpeed = 1.0,
   });
 
   @override
@@ -150,7 +155,10 @@ class _FarfoushRigState extends State<FarfoushRig>
 
   void _tick() {
     final bool slow = widget.flying && _ground.contains(FarfoushRig.skin);
-    _loop = Timer(widget.flying ? (slow ? _groundHold : _flightHold) : _hold, () {
+    final double speed = widget.flapSpeed.clamp(0.25, 4.0);
+    final base = widget.flying ? (slow ? _groundHold : _flightHold) : _hold;
+    final hold = Duration(microseconds: (base.inMicroseconds / speed).round());
+    _loop = Timer(widget.flying ? hold : _hold, () {
       if (_disposed || !mounted) return;
       setState(() => _i = (_i + 1) % _frames.length);
       _tick();

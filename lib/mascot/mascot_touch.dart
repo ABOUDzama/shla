@@ -39,6 +39,8 @@ class MascotTouchState extends State<MascotTouch>
     with TickerProviderStateMixin {
   late final AnimationController _punch;
   late final AnimationController _dizzy;
+  /// ارتجاف المقاومة وهو ماسك (بيحاول يفلت من الإيد).
+  late final AnimationController _flail;
 
   bool _held = false;
   Offset _drag = Offset.zero;
@@ -61,12 +63,17 @@ class MascotTouchState extends State<MascotTouch>
       vsync: this,
       duration: const Duration(milliseconds: 1700),
     );
+    _flail = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 900),
+    );
   }
 
   @override
   void dispose() {
     _punch.dispose();
     _dizzy.dispose();
+    _flail.dispose();
     super.dispose();
   }
 
@@ -105,6 +112,7 @@ class MascotTouchState extends State<MascotTouch>
       _drag = Offset.zero;
       _tilt = 0;
     });
+    _flail.repeat();
     widget.onHoldChanged?.call(true);
   }
 
@@ -122,6 +130,7 @@ class MascotTouchState extends State<MascotTouch>
       _held = false;
       _tilt = 0;
     });
+    _flail.stop();
     widget.onHoldChanged?.call(false);
     // يرتد لمكانه بدل ما يفضل مرمي في نص الشاشة.
     final from = _drag;
@@ -157,13 +166,15 @@ class MascotTouchState extends State<MascotTouch>
       onLongPressEnd: (_) => _release(),
       onLongPressCancel: _release,
       child: AnimatedBuilder(
-        animation: Listenable.merge([_punch, _dizzy]),
+        animation: Listenable.merge([_punch, _dizzy, _flail]),
         builder: (context, child) {
           final punch = math.sin(_punch.value * math.pi);
           final dt = _dizzy.value;
           final wobble = math.sin(dt * math.pi * 6) * 0.30 * (1 - dt);
+          final fl = _held ? math.sin(_flail.value * math.pi * 2 * 6) : 0.0;
+          final fl2 = _held ? math.cos(_flail.value * math.pi * 2 * 5) : 0.0;
           return Transform.translate(
-            offset: _drag + Offset(0, -6 * punch),
+            offset: _drag + Offset(fl * 2.2, -6 * punch + fl2 * 1.6),
             child: Transform.rotate(
               angle: wobble + _tilt * math.pi / 180,
               child: Transform.scale(

@@ -98,6 +98,8 @@ class _DriftingMascotLayerState extends State<DriftingMascotLayer>
   late final AnimationController _punch;
   late final AnimationController _dizzy;
   late final AnimationController _fall;
+  /// ارتجاف مقاومة وهو ماسك في الإيد: بيحاول يفلت، فبيهتز ضد اتجاه السحب.
+  late final AnimationController _flail;
   bool _held = false;
   Offset? _holdPos;
   Offset _fallFrom = Offset.zero;
@@ -149,6 +151,10 @@ class _DriftingMascotLayerState extends State<DriftingMascotLayer>
     _dizzy = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1700),
+    );
+    _flail = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 900),
     );
     _fall = AnimationController(
       vsync: this,
@@ -353,6 +359,7 @@ class _DriftingMascotLayerState extends State<DriftingMascotLayer>
       _held = true;
       _holdPos = global;
     });
+    _flail.repeat();
   }
 
   void _dragTo(Offset global) {
@@ -378,6 +385,10 @@ class _DriftingMascotLayerState extends State<DriftingMascotLayer>
       _held = false;
       _tilt = 0;
     });
+    _flail.stop();
+    // لحظة التحرر: نطة قصيرة لفوق مع رفرفة سريعة قبل ما يرجع لدورته.
+    _flail.value = 0;
+    _punch.forward(from: 0);
     _fall.forward(from: 0);
   }
 
@@ -423,7 +434,7 @@ class _DriftingMascotLayerState extends State<DriftingMascotLayer>
                       onLongPressEnd: (_) => _release(),
                       onLongPressCancel: _release,
                       child: AnimatedBuilder(
-                        animation: Listenable.merge([_punch, _dizzy]),
+                        animation: Listenable.merge([_punch, _dizzy, _flail]),
                         builder: (context, child) {
                           final pt = _punch.value;
                           final punch = math.sin(pt * math.pi);
@@ -431,10 +442,13 @@ class _DriftingMascotLayerState extends State<DriftingMascotLayer>
                           final wobble = math.sin(dt * math.pi * 6) * 0.30 * (1 - dt);
                           final scaleX = (1 + punch * 0.16) * (_held ? 1.06 : 1);
                           final scaleY = (1 - punch * 0.12) * (_held ? 0.94 : 1);
+                          // مقاومة: اهتزاز صغير عكس اتجاه السحب وهو ماسك.
+                          final fl = _held ? math.sin(_flail.value * math.pi * 2 * 6) : 0.0;
+                          final fl2 = _held ? math.cos(_flail.value * math.pi * 2 * 5) : 0.0;
                           return Transform.translate(
                             offset: Offset(
-                              _lungeX * punch,
-                              _lungeY * punch,
+                              _lungeX * punch + fl * 2.2,
+                              _lungeY * punch + fl2 * 1.6,
                             ),
                             child: Transform.rotate(
                               angle: wobble + (_tilt * math.pi / 180),
@@ -455,6 +469,8 @@ class _DriftingMascotLayerState extends State<DriftingMascotLayer>
                               flying: _flying || _hovering || _held,
                               expression: _expr,
                               blink: !_flying && !_held,
+                              // في الإيد بيرفرف أسرع: طير بيعافر مش جناح ثابت.
+                              flapSpeed: _held ? 2.6 : 1.0,
                             ),
                             if (_fx != null)
                               Positioned.fill(

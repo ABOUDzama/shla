@@ -77,12 +77,19 @@ class _MascotStudioScreenState extends State<MascotStudioScreen> {
     super.dispose();
   }
 
-  List<String> get _frames => switch (_act) {
-    _Act.idle => _idle,
-    _Act.fly || _Act.dig => _fly,
-  };
+  List<String> get _frames =>
+      _heldInHand
+          ? _fly
+          : switch (_act) {
+              _Act.idle => _idle,
+              _Act.fly || _Act.dig => _fly,
+            };
 
-  int get _holdMs => switch (_act) {
+  bool _heldInHand = false;
+
+  int get _holdMs => _heldInHand
+      ? 80
+      : switch (_act) {
     _Act.idle => 420,
     // غير الطير بيعمل حركته أبطأ: ضربة الإيد محتاجة وقت تبان.
     _Act.fly => 150,
@@ -213,8 +220,11 @@ class _MascotStudioScreenState extends State<MascotStudioScreen> {
                           child: MascotTouch(
                             size: 210,
                             onHoldChanged: (held) {
+                              // ماسك: مايتجمّدش، يرفرف بسرعة على فريمات
+                              // الطيران كأنه بيعافر. سايب: يرجع لدورته.
+                              _heldInHand = held;
                               if (held) {
-                                _loop?.cancel();
+                                _startLoop();
                               } else {
                                 _startLoop();
                               }
