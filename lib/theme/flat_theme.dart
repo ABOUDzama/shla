@@ -69,6 +69,21 @@ ButtonStyle flatPrimaryButtonStyle(
       shadowColor: Colors.transparent,
     );
 
+
+/// ستايل الزراير على مستوى التطبيق: الحالة المقفولة بتبان باهتة من غير ظل،
+/// فمفيش زرار بيبان شغال وهو مش شغال. ده بيغطي كل زرار مش حاطط ستايل بنفسه.
+ButtonStyle flatElevatedButtonTheme() => ElevatedButton.styleFrom(
+      disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+      disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
+      elevation: 0,
+      shadowColor: Colors.transparent,
+    );
+
+ButtonStyle flatFilledButtonTheme() => FilledButton.styleFrom(
+      disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+      disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
+    );
+
 class FlatDecor {
   /// Flat white card: thin cream border, no glow, no gradient.
   static BoxDecoration card({double radius = 24}) => BoxDecoration(

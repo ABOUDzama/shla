@@ -15,6 +15,10 @@ class Piece {
   Piece({required this.player, required this.size});
 }
 
+/// للتصوير بس: بيختار أكبر قطعة عند البداية عشان اللقطة توري حالة
+/// «مختارة» والنقط اللي بتوري فين تحط (متطفي في الإنتاج).
+bool kAutoSelectGobletPiece = false;
+
 class GobbletGame extends StatefulWidget {
   final bool online;
   final bool isHost;
@@ -61,6 +65,10 @@ class _GobbletGameState extends State<GobbletGame> {
   void initState() {
     super.initState();
     _initGame();
+    if (kAutoSelectGobletPiece) {
+      _selectedRow = -1;
+      _selectedCol = 2;
+    }
     if (widget.online) {
       _showIntro = false;
       SocketService().socket.on('game_move', _onGameMove);

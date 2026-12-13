@@ -26,6 +26,7 @@ import 'widgets/base_game_scaffold.dart';
 import 'games/offline/xo_game.dart';
 import 'games/offline/touch_ball_game.dart';
 import 'games/offline/telestrations_game.dart';
+import 'games/offline/gobblet_game.dart';
 import 'games/offline/seega_game.dart';
 import 'screens/profile_screen.dart';
 import 'screens/settings_screen.dart';
@@ -221,6 +222,8 @@ Future<void> main() async {
       theme: ThemeData(
         useMaterial3: true,
         scaffoldBackgroundColor: FlatColors.bg,
+        filledButtonTheme: FilledButtonThemeData(style: flatFilledButtonTheme()),
+        elevatedButtonTheme: ElevatedButtonThemeData(style: flatElevatedButtonTheme()),
         textTheme: GoogleFonts.cairoTextTheme(ThemeData.light().textTheme),
       ),
       home: switch (which) {
@@ -836,6 +839,7 @@ Widget _gameAt(int i) {
   kAutoTapDebug = Uri.base.queryParameters['dbg'] == '1';
   kAutoDraw = Uri.base.queryParameters['draw'] == '1';
   kSeedDrawStrokes = kAutoDraw;
+  kAutoSelectGobletPiece = Uri.base.queryParameters['sel'] == '1';
   return games[i].screen;
 }
 

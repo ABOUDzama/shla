@@ -296,8 +296,11 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
           ),
           iconTheme: const IconThemeData(color: Colors.white),
         ),
+        filledButtonTheme: FilledButtonThemeData(style: flatFilledButtonTheme()),
         elevatedButtonTheme: ElevatedButtonThemeData(
           style: ElevatedButton.styleFrom(
+            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
             backgroundColor: FunkyColors.magenta,
             foregroundColor: Colors.white,
             padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
