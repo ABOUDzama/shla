@@ -3,6 +3,10 @@ import '../services/settings_service.dart';
 import '../services/audio_service.dart';
 import '../theme/app_themes.dart';
 import '../widgets/theme_live_preview.dart';
+import '../mascot/dressed_mascot.dart';
+import '../mascot/mascot_skin.dart';
+import '../services/outfit_service.dart';
+import 'mascot_studio_screen.dart';
 import '../services/unlock_service.dart';
 import '../theme/flat_theme.dart';
 
@@ -24,6 +28,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
   /// الثيم اللي المعاينة الكبيرة بتعرضه. بيساوي الثيم المختار، وبيتغيّر لحظة ما
   /// تدوس على شريحة، فالمعاينة بتتقلب قبل ما تسيب الشاشة.
   late ShlaTheme _preview = ThemeService.current.value;
+
+  /// الشخصية المحفوظة، عشان معاينة الاستوديو تبان بنفس الطير اللي في التطبيق.
+  String _studioSkin = '';
+
+  @override
+  void initState() {
+    super.initState();
+    _loadStudioSkin();
+  }
+
+  Future<void> _loadStudioSkin() async {
+    final id = await MascotSkin.load();
+    if (mounted) setState(() => _studioSkin = id);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -107,6 +125,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     },
                   ),
                   const SizedBox(height: 18),
+                  _buildStudioEntry(),
+                  const SizedBox(height: 18),
                   _buildThemesSection(),
                   const SizedBox(height: 18),
                   Container(
@@ -175,6 +195,60 @@ class _SettingsScreenState extends State<SettingsScreen> {
   /// عرض تاني للثيمات (غير صف الموبايلات الصغيرة في المتجر): معاينة واحدة
   /// كبيرة بالعرض الكامل للثيم المختار، وتحتها شريط شرائح مضغوط بيتنقّل بين
   /// الـ٢٤ ثيم من غير سكرول طويل. الضغط بيغيّر المعاينة والثيم مع بعض.
+  /// باب استوديو فرفوش: معاينة صغيرة للطير بلبسه الحالي، والضغط بيفتح المسرح.
+  Widget _buildStudioEntry() {
+    return GestureDetector(
+      onTap: () {
+        AudioService.playClick();
+        Navigator.of(context).push(
+          MaterialPageRoute(builder: (_) => const MascotStudioScreen()),
+        );
+      },
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+        decoration: FlatDecor.card(radius: 22),
+        child: Row(
+          children: [
+            Container(
+              width: 62,
+              height: 62,
+              decoration: BoxDecoration(
+                color: FlatColors.bg,
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(color: FlatColors.border, width: 2),
+              ),
+              child: Center(
+                child: DressedMascot(
+                  size: 50,
+                  frame: 'fr_idle1',
+                  skin: _studioSkin,
+                  outfits: OutfitService.ids,
+                ),
+              ),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('استوديو فرفوش', style: FlatDecor.title(size: 16)),
+                  Text(
+                    'كل الشخصيات وكل القطع، مع حركات وتكبير',
+                    style: FlatDecor.body(
+                      size: 12.5,
+                      color: FlatColors.ink.withValues(alpha: 0.75),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Icon(Icons.chevron_left_rounded, color: FlatColors.ink),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _buildThemesSection() {
     final selectedId = ThemeService.current.value.id;
     return Container(
