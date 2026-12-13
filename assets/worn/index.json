@@ -20,7 +20,8 @@
   "cap",
   "glasses",
   "headphones",
-  "scarf"
+  "scarf",
+  "sunglasses"
  ],
  "duck": [
   "apron",
@@ -82,6 +83,7 @@
   "apron",
   "cap",
   "glasses",
+  "headphones",
   "scarf",
   "sunglasses"
  ],
@@ -89,6 +91,7 @@
   "apron",
   "cap",
   "glasses",
+  "headphones",
   "scarf",
   "sunglasses"
  ],
@@ -96,6 +99,7 @@
   "apron",
   "cap",
   "glasses",
+  "headphones",
   "scarf",
   "sunglasses"
  ],
@@ -103,6 +107,7 @@
   "apron",
   "cap",
   "glasses",
+  "headphones",
   "scarf",
   "sunglasses"
  ],
@@ -110,6 +115,7 @@
   "apron",
   "cap",
   "glasses",
+  "headphones",
   "scarf",
   "sunglasses"
  ],
@@ -117,6 +123,7 @@
   "apron",
   "cap",
   "glasses",
+  "headphones",
   "scarf",
   "sunglasses"
  ],
@@ -124,6 +131,7 @@
   "apron",
   "cap",
   "glasses",
+  "headphones",
   "scarf",
   "sunglasses"
  ],
@@ -138,6 +146,7 @@
  "pharaoh": [
   "apron",
   "glasses",
+  "headphones",
   "scarf",
   "sunglasses"
  ],
@@ -145,6 +154,7 @@
   "apron",
   "cap",
   "glasses",
+  "headphones",
   "scarf",
   "sunglasses"
  ],
@@ -152,6 +162,7 @@
   "apron",
   "cap",
   "glasses",
+  "headphones",
   "scarf",
   "sunglasses"
  ],
@@ -159,6 +170,7 @@
   "apron",
   "cap",
   "glasses",
+  "headphones",
   "scarf",
   "sunglasses"
  ],
@@ -166,6 +178,7 @@
   "apron",
   "cap",
   "glasses",
+  "headphones",
   "scarf",
   "sunglasses"
  ],
@@ -173,6 +186,7 @@
   "apron",
   "cap",
   "glasses",
+  "headphones",
   "scarf",
   "sunglasses"
  ],
@@ -180,6 +194,7 @@
   "apron",
   "cap",
   "glasses",
+  "headphones",
   "scarf",
   "sunglasses"
  ]
