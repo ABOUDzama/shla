@@ -107,7 +107,7 @@ const Map<String, String> kIntroShots = <String, String>{
 const Map<String, int> kIntroShotTint = <String, int>{
   'إكس أو': 0x00FDF9F4,
   'السيجة': 0x00FCF6F0,
-  'جوبلت': 0x00FAF4EF,
+  'جوبلت': 0x00F8F2EC,
   'لعبة الأسئلة': 0x00F7E4B9,
   'قنبلة الحروف': 0x00FAAE93,
   'تحدي اللمس': 0x00FCF6EE,

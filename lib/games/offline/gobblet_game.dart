@@ -366,19 +366,22 @@ class _GobbletGameState extends State<GobbletGame> {
     double sizePx = 0;
     switch (piece.size) {
       case 1:
-        sizePx = 35;
+        sizePx = 42;
         break; // Small
       case 2:
-        sizePx = 55;
+        sizePx = 62;
         break; // Medium
       case 3:
-        sizePx = 75;
+        sizePx = 84;
         break; // Large
     }
 
     Color baseColor = piece.player == 1 ? FunkyColors.coral : FunkyColors.sky;
 
-    return AnimatedContainer(
+    return AnimatedScale(
+      duration: const Duration(milliseconds: 200),
+      scale: isSelected ? 1.12 : 1,
+      child: AnimatedContainer(
       duration: const Duration(milliseconds: 300),
       width: sizePx,
       height: sizePx,
@@ -387,8 +390,22 @@ class _GobbletGameState extends State<GobbletGame> {
         shape: BoxShape.circle,
         border: Border.all(
           color: isSelected ? FlatColors.day : Colors.white,
-          width: 3,
+          width: isSelected ? 4 : 3,
         ),
+        boxShadow: [
+          if (isSelected)
+            BoxShadow(
+              color: FlatColors.day.withValues(alpha: 0.55),
+              blurRadius: 14,
+              spreadRadius: 2,
+            )
+          else
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.16),
+              blurRadius: 4,
+              offset: const Offset(0, 2),
+            ),
+        ],
       ),
       child: Stack(
         alignment: Alignment.center,
@@ -439,6 +456,7 @@ class _GobbletGameState extends State<GobbletGame> {
           ),
         ],
       ),
+      ),
     );
   }
 
@@ -468,6 +486,8 @@ class _GobbletGameState extends State<GobbletGame> {
     final stack = _board[row][col];
     final topPiece = stack.isNotEmpty ? stack.last : null;
     final isSelected = _selectedRow == row && _selectedCol == col;
+    final hasSelection = _selectedRow != null || _selectedCol != null;
+    final showDropHint = hasSelection && topPiece == null;
 
     return GestureDetector(
       key: ValueKey('gobblet_cell_${row}_$col'),
@@ -485,7 +505,16 @@ class _GobbletGameState extends State<GobbletGame> {
         child: Center(
           child: topPiece != null
               ? _buildPieceWidget(topPiece, isSelected: isSelected)
-              : null,
+              : showDropHint
+                  ? Container(
+                      width: 18,
+                      height: 18,
+                      decoration: BoxDecoration(
+                        color: FlatColors.ink.withValues(alpha: 0.22),
+                        shape: BoxShape.circle,
+                      ),
+                    )
+                  : null,
         ),
       ),
     );
@@ -598,6 +627,48 @@ class _GobbletGameState extends State<GobbletGame> {
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: _buildInventory(2),
+              ),
+
+              const SizedBox(height: 6),
+
+              // شريط الدور: مين عليه الدور وإيه المطلوب منه، من غير ما تقرا
+              // البانلين وتحسبها بنفسك.
+              Container(
+                margin: const EdgeInsets.symmetric(horizontal: 24),
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                decoration: BoxDecoration(
+                  color: _currentPlayer == 1
+                      ? FlatColors.playerRed.withValues(alpha: 0.12)
+                      : FlatColors.playerBlue.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(
+                    color: _currentPlayer == 1
+                        ? FlatColors.playerRed
+                        : FlatColors.playerBlue,
+                    width: 2,
+                  ),
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(Icons.play_circle_fill,
+                        size: 20,
+                        color: _currentPlayer == 1
+                            ? FlatColors.playerRed
+                            : FlatColors.playerBlue),
+                    const SizedBox(width: 8),
+                    Text(
+                      'دور ${_currentPlayer == 1 ? 'اللاعب الأحمر' : 'اللاعب الأزرق'} — اختار قطعة من قطعك',
+                      style: flatCairo(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w900,
+                        color: _currentPlayer == 1
+                            ? FlatColors.playerRed
+                            : FlatColors.playerBlue,
+                      ),
+                    ),
+                  ],
+                ),
               ),
 
               const SizedBox(height: 8),
