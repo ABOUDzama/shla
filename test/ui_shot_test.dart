@@ -9,10 +9,14 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shella/mascot/drifting_mascot.dart';
 import 'package:shella/screens/home_screen.dart';
+import 'package:shella/screens/arcade_section_screen.dart';
 import 'package:shella/screens/settings_screen.dart';
+import 'package:shella/widgets/game_intro_widget.dart';
+import 'package:shella/widgets/offline_game_scaffold.dart';
 import 'package:shella/services/audio_service.dart';
 import 'package:shella/services/settings_service.dart';
 import 'package:shella/theme/app_themes.dart';
+import 'package:shella/theme/flat_theme.dart';
 
 /// Before/after stills for the look pass: the home page with the mascot, and
 /// settings. Writes /tmp/ui_<screen>_<label>.png.
@@ -75,6 +79,22 @@ void main() {
       child: const HomeScreen(),
     )), 'home_after');
     await shoot(tester, const SettingsScreen(), 'settings_after');
+    await shoot(
+      tester,
+      OfflineGameScaffold(
+        title: 'إكس أو',
+        backgroundColor: FlatColors.bg,
+        body: GameIntroWidget(
+          title: 'إكس أو',
+          description: 'ثلاثة في صف واحد تفوز. العبوا على نفس الموبايل.',
+          icon: 'xo',
+          playersLabel: '٢ لاعبين',
+          onStart: () {},
+        ),
+      ),
+      'intro_after',
+    );
+    await shoot(tester, const ArcadeSectionScreen(), 'arcade_after');
     // الطير بحركة حقيقية (مش مثبّت): بيتأكد إنه مابيقفش فوق كلام.
     ThemeService.current.value = themeById('cream');
     await shoot(

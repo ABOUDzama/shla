@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../widgets/bottom_nav.dart';
+import '../theme/design_system.dart';
 import '../theme/flat_theme.dart';
 import '../services/audio_service.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -312,11 +313,8 @@ class _ArcadeCard extends StatelessWidget {
         onTap();
       },
       child: Container(
-        decoration: BoxDecoration(
-          color: FlatColors.tileWhite,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: FlatColors.border, width: 2),
-        ),
+        // نفس لغة الهوم: سطح أبيض، حد رفيع، وظل راكد، وحواف من سلّم التصميم.
+        decoration: Ds.card(radius: Ds.rLg),
         clipBehavior: Clip.antiAlias,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,

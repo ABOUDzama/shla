@@ -303,7 +303,28 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                             alignment: Alignment.centerRight,
                             child: KeyedSubtree(
                               key: _sectionKey,
-                              child: Ds.sectionHeader('كل الألعاب'),
+                              child: Ds.sectionHeader(
+                                'كل الألعاب',
+                                trailing: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 9,
+                                    vertical: 3,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: FlatColors.tileWhite,
+                                    borderRadius:
+                                        BorderRadius.circular(Ds.rPill),
+                                    border: Border.all(
+                                      color: FlatColors.border,
+                                      width: 1.5,
+                                    ),
+                                  ),
+                                  child: Text(
+                                    '${games.length}',
+                                    style: Ds.label(),
+                                  ),
+                                ),
+                              ),
                             ),
                           ),
                           GridView.count(
@@ -571,12 +592,16 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         Expanded(
           child: Column(
             children: [
-              Text('شِلَّة', style: FlatDecor.title(size: 28)),
+              Text(
+                'شِلَّة',
+                style: FlatDecor.title(size: 30).copyWith(letterSpacing: -0.5),
+              ),
+              const SizedBox(height: 1),
               Text(
                 SettingsService.userName.isEmpty
                     ? 'اختاروا لعبتكم وشعّلوا الدنيا'
                     : 'أهلاً يا ${SettingsService.userName}',
-                style: FlatDecor.body(size: 12.5),
+                style: Ds.caption(),
               ),
             ],
           ),
@@ -879,9 +904,20 @@ class _FlatGameTile extends StatelessWidget {
     required this.onTap,
   });
 
+  /// لون أغمق للشفة السفلية: الكارت يبان قطعة بترمي ظل، مش مستطيل ملون.
+  Color get _lip {
+    final h = HSLColor.fromColor(color);
+    return h.withLightness((h.lightness - 0.16).clamp(0.0, 1.0)).toColor();
+  }
+
   Widget _illustratedTile() {
     return Container(
-      decoration: FlatDecor.tile(color),
+      decoration: BoxDecoration(
+        color: color,
+        borderRadius: BorderRadius.circular(Ds.rLg),
+        border: Border(bottom: BorderSide(color: _lip, width: 5)),
+        boxShadow: Ds.rest,
+      ),
       clipBehavior: Clip.antiAlias,
       child: Stack(
         children: [

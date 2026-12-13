@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import '../theme/design_system.dart';
 import '../services/audio_service.dart';
 import '../theme/flat_theme.dart';
 import '../data/game_art.dart';
@@ -141,7 +143,10 @@ class GameIntroWidget extends StatelessWidget {
                       title,
                       textAlign: TextAlign.center,
                       textDirection: TextDirection.rtl,
-                      style: FlatDecor.title(size: 30),
+                      style: FlatDecor.title(size: 32).copyWith(
+                        letterSpacing: -0.6,
+                        height: 1.15,
+                      ),
                     ),
                   ).animate().fadeIn(delay: 150.ms),
                   const SizedBox(height: 12),
@@ -165,7 +170,7 @@ class GameIntroWidget extends StatelessWidget {
                     width: double.infinity,
                     margin: const EdgeInsets.symmetric(horizontal: 24),
                     padding: const EdgeInsets.all(18),
-                    decoration: FlatDecor.card(radius: 24),
+                    decoration: Ds.card(radius: Ds.rXl),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -208,10 +213,17 @@ class GameIntroWidget extends StatelessWidget {
                           onStart();
                         },
                         child: Container(
-                          padding: const EdgeInsets.symmetric(vertical: 16),
-                          decoration: FlatDecor.button(
-                            FlatColors.ink,
-                            radius: 18,
+                          padding: const EdgeInsets.symmetric(vertical: 18),
+                          decoration: BoxDecoration(
+                            color: FlatColors.ink,
+                            borderRadius: BorderRadius.circular(Ds.rMd),
+                            border: Border(
+                              bottom: BorderSide(
+                                color: Colors.black.withValues(alpha: 0.35),
+                                width: 5,
+                              ),
+                            ),
+                            boxShadow: Ds.raised,
                           ),
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.center,
