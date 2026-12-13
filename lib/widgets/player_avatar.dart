@@ -29,7 +29,7 @@ class PlayerAvatar extends StatelessWidget {
     this.isHost = false,
   });
 
-  static const List<List<Color>> _palettes = [
+  static List<List<Color>> _palettes = [
     [FunkyColors.magenta, FunkyColors.violet],
     [Color(0xFF14B8A6), Color(0xFF06B6D4)],
     [Color(0xFFF59E0B), Color(0xFFEF4444)],

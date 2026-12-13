@@ -64,7 +64,7 @@ class _ThreeRoundsGameState extends State<ThreeRoundsGame> {
   int _carrySeconds = 0;
   Timer? _timer;
 
-  static const List<Color> _teamColors = [FunkyColors.cyan, FunkyColors.coral];
+  static List<Color> _teamColors = [FunkyColors.cyan, FunkyColors.coral];
   static const List<String> _teamEmojis = ['🐯', '🦁'];
 
   // ---------------------------------------------------------------- flow

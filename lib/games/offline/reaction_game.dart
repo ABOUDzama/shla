@@ -99,7 +99,7 @@ class _ReactionGameState extends State<ReactionGame> {
   @visibleForTesting
   bool get debugGreen => _phase == _Phase.green;
 
-  static const List<Color> _zoneColors = [
+  static List<Color> _zoneColors = [
     FunkyColors.coral,
     FunkyColors.cyan,
     FunkyColors.lime,

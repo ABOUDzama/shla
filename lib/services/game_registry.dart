@@ -106,7 +106,7 @@ import '../games/offline/touch_ball_game.dart';
 import '../theme/funky_theme.dart';
 
 class GameRegistry {
-  static const List<GameModel> games = [
+  static List<GameModel> games = [
     GameModel(
       title: 'إكس أو',
       description: 'لعبة إكس أو الكلاسيكية',

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'app_themes.dart';
 import 'flat_theme.dart';
 
 /// Funky party design system for شِلَّة.
@@ -9,25 +10,41 @@ import 'flat_theme.dart';
 class FunkyColors {
   FunkyColors._();
 
-  // Base: near-black indigo (dark enough to keep text readable).
-  static const Color bgDeep = Color(0xFF0B0820);
-  static const Color bgMid = Color(0xFF1A1140);
-  static const Color card = Color(0xFF231640);
-  static const Color cardLight = Color(0xFF32205C);
+  /// The party palette belongs to the app, so it leans on the chosen theme:
+  /// the base surfaces take the theme's hero colours (kept dark, because the
+  /// game text on them is white) and every accent is mixed a little toward the
+  /// theme accent. Without this, a screen painted with these colours looked
+  /// exactly the same in all 24 themes.
+  static ShlaPalette get _p => ThemeService.palette;
 
-  // Vivid accents.
-  static const Color magenta = Color(0xFFFF2D92);
-  static const Color violet = Color(0xFF8B5CFF);
-  static const Color cyan = Color(0xFF00E5FF);
-  static const Color lime = Color(0xFFB6FF3B);
-  static const Color amber = Color(0xFFFFC233);
-  static const Color coral = Color(0xFFFF6B57);
-  static const Color pink = Color(0xFFFF5CD0);
-  static const Color mint = Color(0xFF3DFFC0);
-  static const Color orange = Color(0xFFFF8A00);
-  static const Color sky = Color(0xFF4DA6FF);
+  static Color _shade(Color c, double maxLum) {
+    final hsl = HSLColor.fromColor(c);
+    if (hsl.lightness <= maxLum) return c;
+    return hsl.withLightness(maxLum).toColor();
+  }
 
-  static const List<Color> accents = [
+  static Color _tint(Color c) => Color.lerp(c, _p.accent, 0.22) ?? c;
+
+  // Base: near-black indigo, following the theme's own deep colours.
+  static Color get bgDeep => _shade(_p.heroB, 0.055);
+  static Color get bgMid => _shade(_p.heroA, 0.135);
+  static Color get card => _shade(Color.lerp(_p.heroA, _p.accent, 0.10)!, 0.18);
+  static Color get cardLight =>
+      _shade(Color.lerp(_p.heroA, _p.accent, 0.18)!, 0.26);
+
+  // Vivid accents, each nudged toward the theme's accent.
+  static Color get magenta => _tint(const Color(0xFFFF2D92));
+  static Color get violet => _tint(const Color(0xFF8B5CFF));
+  static Color get cyan => _tint(const Color(0xFF00E5FF));
+  static Color get lime => _tint(const Color(0xFFB6FF3B));
+  static Color get amber => _tint(const Color(0xFFFFC233));
+  static Color get coral => _tint(const Color(0xFFFF6B57));
+  static Color get pink => _tint(const Color(0xFFFF5CD0));
+  static Color get mint => _tint(const Color(0xFF3DFFC0));
+  static Color get orange => _tint(const Color(0xFFFF8A00));
+  static Color get sky => _tint(const Color(0xFF4DA6FF));
+
+  static List<Color> get accents => [
     magenta,
     violet,
     cyan,
@@ -41,13 +58,13 @@ class FunkyColors {
   ];
 
   /// The app's signature gradient (buttons, highlights).
-  static const LinearGradient partyGradient = LinearGradient(
+  static LinearGradient get partyGradient => LinearGradient(
     begin: Alignment.centerRight,
     end: Alignment.centerLeft,
     colors: [magenta, violet, cyan],
   );
 
-  static const LinearGradient backgroundGradient = LinearGradient(
+  static LinearGradient get backgroundGradient => LinearGradient(
     begin: Alignment.topCenter,
     end: Alignment.bottomCenter,
     colors: [bgMid, bgDeep],
@@ -163,16 +180,16 @@ class FunkyBackground extends StatelessWidget {
   final Color accent;
   final Widget? child;
 
-  const FunkyBackground({
+  FunkyBackground({
     super.key,
-    this.accent = FunkyColors.violet,
+    Color? accent,
     this.child,
-  });
+  }) : accent = accent ?? FunkyColors.violet;
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: const BoxDecoration(gradient: FunkyColors.backgroundGradient),
+      decoration: BoxDecoration(gradient: FunkyColors.backgroundGradient),
       child: Stack(
         children: [
           Positioned(
@@ -229,14 +246,14 @@ class FunkyButton extends StatelessWidget {
   final IconData? icon;
   final double fontSize;
 
-  const FunkyButton({
+  FunkyButton({
     super.key,
     required this.label,
     this.onPressed,
-    this.accent = FunkyColors.magenta,
+    Color? accent,
     this.icon,
     this.fontSize = 17,
-  });
+  }) : accent = accent ?? FunkyColors.magenta;
 
   @override
   Widget build(BuildContext context) {
