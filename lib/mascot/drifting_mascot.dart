@@ -478,6 +478,9 @@ class _DriftingMascotLayerState extends State<DriftingMascotLayer>
                                     expression: _expr,
                                     blink: !_flying && !_held,
                                     flapSpeed: _held ? 2.6 : 1.0,
+                              // ممسوك: فريمات الخوف (رفرفة + لوي + رفس +
+                              // لحظة تجمّد) بدل الطيران الهادي.
+                              fear: _held,
                                   ),
                                   if (_fx != null)
                                     Positioned.fill(

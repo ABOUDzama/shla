@@ -1,8 +1,10 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
 import '../mascot/dressed_mascot.dart';
+import '../mascot/farfoush_rig.dart';
 import '../mascot/mascot_touch.dart';
 import '../mascot/mascot_skin.dart';
 import '../mascot/outfit_registry.dart';
@@ -54,6 +56,7 @@ class _MascotStudioScreenState extends State<MascotStudioScreen> {
   double _zoom = 1.0;
   _Act _act = _Act.idle;
   int _frameIndex = 0;
+  final math.Random _rnd = math.Random();
   Timer? _loop;
   bool _saving = false;
   bool _saved = false;
@@ -77,9 +80,15 @@ class _MascotStudioScreenState extends State<MascotStudioScreen> {
     super.dispose();
   }
 
+  /// فريمات الخوف: رفرفة غير منتظمة، لوي، رفس، تجمّد، وانطلاق.
+  static const List<String> _fear = <String>[
+    'fe_flapL', 'fe_flapR', 'fe_tuck', 'fe_kick', 'fe_flapR', 'fe_freeze',
+    'fe_flapL', 'fe_kick', 'fe_burst',
+  ];
+
   List<String> get _frames =>
-      _heldInHand
-          ? _fly
+      _heldInHand && kFearSkins.contains(_skin)
+          ? _fear
           : switch (_act) {
               _Act.idle => _idle,
               _Act.fly || _Act.dig => _fly,
@@ -87,8 +96,11 @@ class _MascotStudioScreenState extends State<MascotStudioScreen> {
 
   bool _heldInHand = false;
 
+
+  String get _currentFrame => _frames[_frameIndex % _frames.length];
+
   int get _holdMs => _heldInHand
-      ? 80
+      ? (_currentFrame == 'fe_freeze' ? 240 : 55 + _rnd.nextInt(45))
       : switch (_act) {
     _Act.idle => 420,
     // غير الطير بيعمل حركته أبطأ: ضربة الإيد محتاجة وقت تبان.
@@ -153,7 +165,7 @@ class _MascotStudioScreenState extends State<MascotStudioScreen> {
   Widget build(BuildContext context) {
     final theme = ThemeService.current.value;
     final p = theme.p;
-    final frame = _frames[_frameIndex % _frames.length];
+    final frame = _currentFrame;
     final skins = MascotSkin.available.toList()..sort();
 
     return Scaffold(

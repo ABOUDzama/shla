@@ -33,8 +33,9 @@ sleep 1.4
 # ٢) تلات دوسات سريعة = دوخة
 DISPLAY=:97 xdotool click 1 click 1 click 1
 sleep 2.4
-# ٣) مسك وسحب: ينزل مع الإصبع
+# ٣) مسك وسحب: long press الأول (ده اللي بيمسك)، وبعدها ينزل مع الإصبع
 DISPLAY=:97 xdotool mousedown 1
+sleep 0.8
 for i in $(seq 1 14); do
   DISPLAY=:97 xdotool mousemove_relative -- 0 12
   sleep 0.09

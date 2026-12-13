@@ -178,6 +178,59 @@ def dig_ground(a, depth, seed, ground_y=None):
     return np.array(im)
 
 
+def squeeze(a, fx, anchor_bottom=True):
+    """Widen or clamp the drawing horizontally about its own centre.
+
+    A caught bird pulls its wings in tight; a bird breaking free throws them out.
+    Scaling the whole drawing keeps the silhouette closed, so the wings read as
+    held rather than cut off.
+    """
+    im = Image.fromarray(a)
+    w, h = im.size
+    nw = max(8, int(w * fx))
+    small = im.resize((nw, h), Image.LANCZOS)
+    canvas = Image.new("RGBA", im.size, (0, 0, 0, 0))
+    canvas.paste(small, ((w - nw) // 2, 0), small)
+    return np.array(canvas)
+
+
+def legs_shift(a, dx):
+    """Shift the bottom quarter sideways: a bird kicking its legs out."""
+    out = a.copy()
+    h = a.shape[0]
+    y0 = int(h * 0.76)
+    band = out[y0:].copy()
+    out[y0:] = 0
+    for y in range(y0, h):
+        src = band[y - y0]
+        if dx >= 0:
+            out[y, dx:] = src[: a.shape[1] - dx]
+        else:
+            out[y, : a.shape[1] + dx] = src[-dx:]
+    return out
+
+
+def fear_frames(a, band, waist):
+    """The six frames of being caught.
+
+    Grounded in how a handled bird actually behaves: it clamps its wings, then
+    flaps them hard and unevenly, twists, kicks its legs free, can freeze for a
+    beat (tonic immobility), and explodes away the moment the hand opens.
+    """
+    out = {}
+    out["fe_tuck"] = squeeze(a, 0.88)
+    out["fe_flapL"] = bob(
+        swing(squeeze(a, 0.96), 58, band[:2], waist, amount_right=-4), -14, 13.0, waist
+    )
+    out["fe_flapR"] = bob(
+        swing(squeeze(a, 0.96), -4, band[:2], waist, amount_right=58), 12, -13.0, waist
+    )
+    out["fe_kick"] = legs_shift(squeeze(a, 0.90), 18)
+    out["fe_freeze"] = squeeze(a, 0.86)
+    out["fe_burst"] = bob(swing(squeeze(a, 1.08), -34, band[:2], waist), -10, -8.0, waist)
+    return out
+
+
 def bob(a, dy, pitch, waist):
     """Whole-body lift and a small pitch, feet included: a bird in the air."""
     out = a
@@ -253,6 +306,10 @@ def build(skin):
                 depth = max(0.0, min(1.0, (-k + 0.55) / 1.5))
                 frame = dig_ground(frame, depth, hash((skin, name)) & 0xFFFF,
                                    ground_y=ground_y)
+        Image.fromarray(frame).save(os.path.join(d, name + ".webp"), "WEBP",
+                                    quality=90, method=4, alpha_quality=100)
+        written += 1
+    for name, frame in fear_frames(a, band, waist).items():
         Image.fromarray(frame).save(os.path.join(d, name + ".webp"), "WEBP",
                                     quality=90, method=4, alpha_quality=100)
         written += 1
