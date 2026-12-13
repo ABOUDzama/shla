@@ -13,6 +13,49 @@ import 'flat_theme.dart';
 /// The scale is a 4-point grid, the type scale is five steps with fixed roles,
 /// and there are exactly two shadows: resting and raised. A screen that needs a
 /// third shadow needs a different design, not another number.
+/// رد فعل اللمس: العنصر بيصغر شوية وهو مضغوط ويرجع بمرونة.
+///
+/// التطبيق كان كله ثابت: الدوسة بتفتح شاشة من غير أي إحساس إن الإصبع لمس
+/// حاجة. الودجت دي بتلف أي عنصر قابل للدوس.
+class PressScale extends StatefulWidget {
+  const PressScale({
+    super.key,
+    required this.child,
+    required this.onTap,
+    this.scale = 0.96,
+  });
+
+  final Widget child;
+  final VoidCallback onTap;
+  final double scale;
+
+  @override
+  State<PressScale> createState() => _PressScaleState();
+}
+
+class _PressScaleState extends State<PressScale> {
+  bool _down = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTapDown: (_) => setState(() => _down = true),
+      onTapCancel: () => setState(() => _down = false),
+      onTapUp: (_) {
+        setState(() => _down = false);
+        widget.onTap();
+      },
+      child: AnimatedScale(
+        scale: _down ? widget.scale : 1.0,
+        duration: const Duration(milliseconds: 110),
+        curve: Curves.easeOut,
+        child: widget.child,
+      ),
+    );
+  }
+}
+
 class Ds {
   Ds._();
 

@@ -201,7 +201,25 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     try {
       await Navigator.push(
         context,
-        MaterialPageRoute(builder: (context) => screen),
+        PageRouteBuilder(
+          transitionDuration: const Duration(milliseconds: 260),
+          reverseTransitionDuration: const Duration(milliseconds: 200),
+          pageBuilder: (context, a, b) => screen,
+          transitionsBuilder: (context, a, b, child) {
+            final curved =
+                CurvedAnimation(parent: a, curve: Curves.easeOutCubic);
+            return FadeTransition(
+              opacity: curved,
+              child: SlideTransition(
+                position: Tween<Offset>(
+                  begin: const Offset(0, 0.06),
+                  end: Offset.zero,
+                ).animate(curved),
+                child: child,
+              ),
+            );
+          },
+        ),
       );
     } finally {
       if (mounted) setState(() => _isNavigating = false);
@@ -282,22 +300,37 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                           ShlaBottomNav.reserve(context) + 16,
                         ),
                         children: [
-                          KeyedSubtree(key: _headerKey, child: _buildHeader()),
+                          KeyedSubtree(key: _headerKey, child: _buildHeader())
+                              .animate()
+                              .fadeIn(duration: 260.ms)
+                              .slideY(begin: -0.08, curve: Curves.easeOutCubic),
                           const SizedBox(height: Ds.s3),
                           KeyedSubtree(
                             key: _crewKey,
                             child: _buildWelcomeFriends(),
-                          ),
+                          )
+                              .animate()
+                              .fadeIn(delay: 60.ms, duration: 300.ms)
+                              .scale(
+                                begin: const Offset(0.97, 0.97),
+                                curve: Curves.easeOutCubic,
+                              ),
                           const SizedBox(height: Ds.s4),
                           KeyedSubtree(
                             key: _ctaKey,
                             child: _buildRandomCta(games),
-                          ),
+                          )
+                              .animate()
+                              .fadeIn(delay: 130.ms, duration: 300.ms)
+                              .slideY(begin: 0.12, curve: Curves.easeOutCubic),
                           const SizedBox(height: Ds.s3),
                           KeyedSubtree(
                             key: _packsKey,
                             child: _buildPacksEntry(),
-                          ),
+                          )
+                              .animate()
+                              .fadeIn(delay: 190.ms, duration: 300.ms)
+                              .slideY(begin: 0.12, curve: Curves.easeOutCubic),
                           const SizedBox(height: Ds.section),
                           Align(
                             alignment: Alignment.centerRight,
@@ -339,7 +372,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                                 Column(
                                   children: [
                                     Expanded(
-                                      child: _FlatGameTile(
+                                      child: PressScale(
+                                        onTap: () => _handleNavigation(
+                                            games[i].screen),
+                                        child: _FlatGameTile(
                                         key: i < _perchKeys.length
                                             ? _perchKeys[i]
                                             : null,
@@ -349,8 +385,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                                         color: FlatColors
                                             .tilePastels[i %
                                                 FlatColors.tilePastels.length],
-                                        onTap: () => _handleNavigation(
-                                            games[i].screen),
+                                          // الضغط بيتعالج في PressScale فوق.
+                                          onTap: () {},
+                                        ),
                                       ),
                                     ),
                                     const SizedBox(height: 5),

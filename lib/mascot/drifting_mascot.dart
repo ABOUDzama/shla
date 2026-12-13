@@ -492,15 +492,34 @@ class _DriftingMascotLayerState extends State<DriftingMascotLayer>
                   // نص، بنرفعه لفوق لحد ما يبقى فاضي. الاختيار نفسه بيحاول
                   // يتجنب النصوص، وده بيمنع أي حالة شاذة توصل للشاشة.
                   final localAvoid = MascotPerches.localAvoid(_origin);
+                  // لو مفيش مكان فاضي حوالين المكان الحالي، بندور من زاوية
+                  // تانية (تحت على اليمين) قبل ما نفكر نستخبى. الاستخباء آخر
+                  // حل: الطير الغايب أسوأ من الطير اللي اتحرك شوية.
+                  final spot = Size(widget.size, widget.size);
                   final safePos = _held
                       ? pos
                       : (MascotPerches.nudgeClearIn(
                             localAvoid,
                             pos,
-                            Size(widget.size, widget.size),
+                            spot,
                             minY: widget.topReserve,
+                            maxY: c.maxHeight - widget.bottomReserve,
+                            maxX: c.maxWidth,
                           ) ??
-                          pos);
+                          MascotPerches.nudgeClearIn(
+                            localAvoid,
+                            Offset(
+                              math.max(6.0, c.maxWidth - widget.size - 10),
+                              math.max(
+                                widget.topReserve,
+                                c.maxHeight - widget.bottomReserve - widget.size,
+                              ),
+                            ),
+                            spot,
+                            minY: widget.topReserve,
+                            maxY: c.maxHeight - widget.bottomReserve,
+                            maxX: c.maxWidth,
+                          ));
                   // بنسجّل المكان بإحداثيات الشاشة، عشان الاختبار يقدر
                   // يقارنه بمناطق النصوص المسجّلة زي ما هي.
                   if (safePos != null) {
