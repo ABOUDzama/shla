@@ -115,9 +115,6 @@ jerboa bowtie
 jerboa overalls
 jerboa galabeya
 jerboa wizardrobe
-owl apron
-owl cap
-owl scarf
 owl sunglasses
 owl glasses
 owl headphones
@@ -127,9 +124,6 @@ owl bowtie
 owl overalls
 owl galabeya
 owl wizardrobe
-parrot apron
-parrot cap
-parrot scarf
 parrot sunglasses
 parrot glasses
 parrot headphones
@@ -139,9 +133,6 @@ parrot bowtie
 parrot overalls
 parrot galabeya
 parrot wizardrobe
-peacock apron
-peacock cap
-peacock scarf
 peacock sunglasses
 peacock glasses
 peacock headphones
@@ -151,9 +142,6 @@ peacock bowtie
 peacock overalls
 peacock galabeya
 peacock wizardrobe
-pelican apron
-pelican cap
-pelican scarf
 pelican sunglasses
 pelican glasses
 pelican headphones
@@ -172,9 +160,6 @@ penguin bowtie
 penguin overalls
 penguin galabeya
 penguin wizardrobe
-pharaoh apron
-pharaoh cap
-pharaoh scarf
 pharaoh sunglasses
 pharaoh glasses
 pharaoh headphones

@@ -64,9 +64,33 @@
   "cap",
   "scarf"
  ],
+ "owl": [
+  "apron",
+  "cap",
+  "scarf"
+ ],
+ "parrot": [
+  "apron",
+  "cap",
+  "scarf"
+ ],
+ "peacock": [
+  "apron",
+  "cap",
+  "scarf"
+ ],
+ "pelican": [
+  "apron",
+  "cap",
+  "scarf"
+ ],
  "penguin": [
   "apron",
   "cap",
+  "scarf"
+ ],
+ "pharaoh": [
+  "apron",
   "scarf"
  ]
 }
