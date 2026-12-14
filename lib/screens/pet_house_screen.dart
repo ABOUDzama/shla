@@ -155,8 +155,12 @@ class _PetHouseScreenState extends State<PetHouseScreen> {
     }
     PetHouseService.ensureLoaded().then((_) {
       if (!mounted) return;
-      setState(() => _lightsOff =
-        widget.initialLightsOff ?? PetHouseService.sleeping.value);
+      setState(() {
+        _lightsOff =
+            widget.initialLightsOff ?? PetHouseService.sleeping.value;
+        // لو الشاشة اتفتحت وهو نايم، يبان على السرير مش على السجادة.
+        _inBed = _lightsOff;
+      });
     });
     // فريمات الردود بتتحمّل مقدماً، عشان أول نقرة تطلع فورية.
     FarfoushRig.preloadReactions(context, const <String>[
@@ -480,7 +484,11 @@ class _PetHouseScreenState extends State<PetHouseScreen> {
 
   void _toggleLamp() {
     final off = !_lightsOff;
-    setState(() => _lightsOff = off);
+    setState(() {
+      _lightsOff = off;
+      // قفل النور بينوّمه على السرير كمان، مش على السجادة.
+      _inBed = off;
+    });
     PetHouseService.setSleeping(off);
     if (off) {
       // النور بيتطفي فينام — زي المرجع بالظبط.
@@ -652,7 +660,7 @@ class _PetHouseScreenState extends State<PetHouseScreen> {
               // فقاعة الكلام: بتظهر وهو بيسجل أو بيتكلم.
               if (_talking || _recording)
                 Align(
-                  alignment: const Alignment(0.55, -0.16),
+                  alignment: const Alignment(0.40, 0.10),
                   child: Container(
                     padding:
                         const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
@@ -677,7 +685,7 @@ class _PetHouseScreenState extends State<PetHouseScreen> {
                           Text(
                             'بيسمعك',
                             style: flatCairo(
-                              fontSize: 11,
+                              fontSize: 13,
                               fontWeight: FontWeight.w900,
                               color: FlatColors.ink,
                             ),
@@ -723,7 +731,7 @@ class _PetHouseScreenState extends State<PetHouseScreen> {
                   ),
                 ),
                 Align(
-                  alignment: const Alignment(0.62, -0.10),
+                  alignment: const Alignment(0.74, 0.02),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: <Widget>[
@@ -766,9 +774,9 @@ class _PetHouseScreenState extends State<PetHouseScreen> {
                       children: <Widget>[
                         if (!_fridgeOpen)
                           Positioned(
-                            left: w * 0.70,
+                            left: w * 0.63,
                             top: h * 0.06,
-                            width: w * 0.30,
+                            width: w * 0.34,
                             height: h * 0.50,
                             child: GestureDetector(
                               behavior: HitTestBehavior.opaque,
@@ -1069,6 +1077,14 @@ class _PetHouseScreenState extends State<PetHouseScreen> {
         ('دغدغة', Icons.back_hand_rounded, () {
           PetHouseService.tickle();
           _react('tickle', hold: const Duration(milliseconds: 1200));
+        }),
+      if (_room == PetRoom.living)
+        ('نضّفه', Icons.cleaning_services_rounded, () {
+          PetHouseService.wash();
+          PetSfx.waterStart();
+          Future<void>.delayed(const Duration(milliseconds: 900),
+              () => PetSfx.waterStop());
+          _react('wet', hold: const Duration(milliseconds: 1400));
         }),
       if (_room == PetRoom.bathroom) ...<(String, IconData, VoidCallback)>[
         ('دش', Icons.shower_rounded, _startShower),

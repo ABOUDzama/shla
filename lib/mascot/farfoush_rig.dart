@@ -334,6 +334,7 @@ class _FarfoushRigState extends State<FarfoushRig>
             // من غير عرف، زي frames_nocrest بتاعة الوقوف بالظبط. الحيوان اللي
             // لسه مالهوش نسخة من غير عرف بيرجع للنسخة العادية.
             '${FarfoushRig.reactionsFor(skin0, noCrest: hideCrest)}/rx_$reaction.webp',
+            scale: _rxScale[reaction] ?? 1.0,
             fit: BoxFit.contain,
             filterQuality: FilterQuality.high,
             gaplessPlayback: true,
@@ -381,6 +382,13 @@ class _FarfoushRigState extends State<FarfoushRig>
       ],
     );
   }
+
+  /// بعض فريمات الردود مرسومة أكبر جوه الكانفس بتاعها، فبنتقاس عليها هنا
+  /// عشان تطلع بنفس حجم الوقوف.
+  static const Map<String, double> _rxScale = <String, double>{
+    'hurt': 0.82,
+    'wet': 0.9,
+  };
 
   @override
   Widget build(BuildContext context) {
