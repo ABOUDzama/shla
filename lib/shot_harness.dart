@@ -297,6 +297,23 @@ Future<void> main() async {
               ),
             ),
           ),
+        // للاختبار: ?s=house_route — شاشة بسيطة بتفتح بيت فرفوش، عشان
+        // نتأكد إن الخروج والرجوع شغالين من شجرة الـaccessibility.
+        'house_route' => Scaffold(
+            appBar: AppBar(title: const Text('اختبار الرجوع')),
+            body: Center(
+              child: Builder(
+                builder: (BuildContext ctx) => FilledButton(
+                  onPressed: () => Navigator.of(ctx).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const PetHouseScreen(),
+                    ),
+                  ),
+                  child: const Text('افتح بيت فرفوش'),
+                ),
+              ),
+            ),
+          ),
         // فيد رسايل فرفوش: ?s=messages — بيحط كام رسالة للتصوير.
         'messages' => const PetMessagesScreen(),
         // بيت الحيوان: ?room=kitchen|bathroom|bedroom|living و?rx=tickle|

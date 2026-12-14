@@ -635,17 +635,21 @@ class _PetHouseScreenState extends State<PetHouseScreen>
       padding: const EdgeInsets.fromLTRB(12, 10, Ds.gutter, 6),
       child: Row(
         children: <Widget>[
-          GestureDetector(
-            onTap: () => Navigator.of(context).maybePop(),
-            behavior: HitTestBehavior.opaque,
-            child: Container(
-              width: 42,
-              height: 42,
-              decoration: FlatDecor.card(radius: 14),
-              child: Icon(
-                Icons.arrow_back_rounded,
-                size: 22,
-                color: FlatColors.ink,
+          Semantics(
+            button: true,
+            label: 'رجوع',
+            child: GestureDetector(
+              onTap: () => Navigator.of(context).maybePop(),
+              behavior: HitTestBehavior.opaque,
+              child: Container(
+                width: 42,
+                height: 42,
+                decoration: FlatDecor.card(radius: 14),
+                child: Icon(
+                  Icons.arrow_back_rounded,
+                  size: 22,
+                  color: FlatColors.ink,
+                ),
               ),
             ),
           ),
@@ -680,49 +684,57 @@ class _PetHouseScreenState extends State<PetHouseScreen>
             valueListenable: PetMessagesService.messages,
             builder: (context, list, _) {
               final unread = list.where((m) => !m.read).length;
-              return GestureDetector(
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => const PetMessagesScreen(),
+              return Semantics(
+                button: true,
+                label: unread > 0
+                    ? 'رسايل فرفوش، $unread غير مقروء'
+                    : 'رسايل فرفوش',
+                child: GestureDetector(
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const PetMessagesScreen(),
+                    ),
                   ),
-                ),
-                behavior: HitTestBehavior.opaque,
-                child: Container(
-                  width: 42,
-                  height: 42,
-                  decoration: FlatDecor.card(radius: 14),
-                  child: Stack(
-                    alignment: Alignment.center,
-                    children: <Widget>[
-                      Icon(
-                        Icons.notifications_rounded,
-                        size: 21,
-                        color: FlatColors.ink,
-                      ),
-                      if (unread > 0)
-                        Positioned(
-                          top: 6,
-                          right: 6,
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 4),
-                            constraints: const BoxConstraints(minWidth: 15),
-                            height: 15,
-                            alignment: Alignment.center,
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFE53935),
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: Text(
-                              '$unread',
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 9,
-                                fontWeight: FontWeight.w800,
+                  behavior: HitTestBehavior.opaque,
+                  child: Container(
+                    width: 42,
+                    height: 42,
+                    decoration: FlatDecor.card(radius: 14),
+                    child: Stack(
+                      alignment: Alignment.center,
+                      children: <Widget>[
+                        Icon(
+                          Icons.notifications_rounded,
+                          size: 21,
+                          color: FlatColors.ink,
+                        ),
+                        if (unread > 0)
+                          Positioned(
+                            top: 6,
+                            right: 6,
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 4,
+                              ),
+                              constraints: const BoxConstraints(minWidth: 15),
+                              height: 15,
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFE53935),
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: Text(
+                                '$unread',
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 9,
+                                  fontWeight: FontWeight.w800,
+                                ),
                               ),
                             ),
                           ),
-                        ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               );
