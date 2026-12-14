@@ -230,6 +230,43 @@ Future<void> main() async {
       ),
       home: switch (which) {
         'home' => const HomeScreen(),
+        // كل فريمات الردود الستة مع الهدوم، في شوت واحد: عشان يبان إن
+        // القبعة والنضارة واللبس بيقعدوا صح على كل وضعية.
+        'reactions' => Scaffold(
+            backgroundColor: const Color(0xFFFAF6EE),
+            body: Padding(
+              padding: const EdgeInsets.all(10),
+              child: Wrap(
+                spacing: 4,
+                runSpacing: 4,
+                children: <Widget>[
+                  for (final r in const <String>[
+                    'tickle', 'laugh', 'angry', 'sleep', 'eat', 'sad'
+                  ])
+                    SizedBox(
+                      width: 178,
+                      child: Column(
+                        children: <Widget>[
+                          FarfoushRig(
+                              size: 178,
+                              reaction: r,
+                              idleMotion: false,
+                              blink: false,
+                              landmarkFrame: Uri.base.queryParameters['before'] == '1'
+                                  ? 'fr_idle1'
+                                  : null),
+                          Text(r,
+                              style: flatCairo(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w900,
+                                  color: FlatColors.ink)),
+                        ],
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
         // بيت الحيوان: ?room=kitchen|bathroom|bedroom|living و?rx=tickle|
         // laugh|angry|sleep|eat|sad و?dark=1، عشان الصورة تورّي كل حالة
         // من غير لمس.

@@ -45,6 +45,11 @@ class FarfoushRig extends StatefulWidget {
   /// Expression key, or 'idle' for the standing loop.
   final String expression;
 
+  /// للتصوير بس: اسم فريم المراسي اللي الهدوم بتتقاس عليه. null = المراسي
+  /// المقاسة للرد نفسه، و'fr_idle1' بيرجّع السلوك القديم (هدوم على مراسي
+  /// الوقوف) عشان صورة «قبل/بعد» تبان.
+  final String? landmarkFrame;
+
   /// Play the idle loop.
   final bool idleMotion;
 
@@ -92,6 +97,7 @@ class FarfoushRig extends StatefulWidget {
     this.flying = false,
     this.crestHidden = false,
     this.reaction,
+    this.landmarkFrame,
   });
 
   @override
@@ -308,10 +314,12 @@ class _FarfoushRigState extends State<FarfoushRig>
           );
     if (!_lmReady || worn.isEmpty) return frame;
     final skin = skin0;
-    // الردود المرسومة مالهاش مراسي مقاسة، فهدوم اللاعب بتتقاس على فريم
-    // الوقوف. الجسم في الردود قريب من الوقوف، فالقبعة والنضارة بيقعدوا صح
-    // في معظم الردود (الملفوف في النوم هو الاستثناء).
-    final name = reaction == null ? _frame : 'fr_idle1';
+    // كل فريم رد مرسوم ليه مراسيه المقاسة (tool/reaction_landmarks.py)،
+    // فالهدوم بتتبع الوضعية نفسها: القبعة على الراس في الدغدغة المايلة،
+    // والنضارة على وشه في النوم الملفوف. الحيوان اللي لسه مالهوش فريمات
+    // ردود بيرجع لمراسي الوقوف (إزاحة صفر).
+    final name = widget.landmarkFrame ??
+        (reaction == null ? _frame : 'rx_$reaction');
     Widget layer(Outfit o) => Positioned.fill(
           child: WornLayer(
             outfit: o,
