@@ -36,6 +36,7 @@ class PetHouseScreen extends StatefulWidget {
     this.initialLightsOff,
     this.initialFood,
     this.initialTalking = false,
+    this.initialNeeds,
   });
 
   /// للتصوير: نفتح الشاشة على غرفة/رد معيّن بدل ما نضرب لمسات.
@@ -48,6 +49,9 @@ class PetHouseScreen extends StatefulWidget {
 
   /// للتصوير بس: يبدأ بيفتح بقّه كأنه بيتكلم.
   final bool initialTalking;
+
+  /// للتصوير بس: أرقام احتياجات معروفة، زي 'hunger:4,joy:80'.
+  final String? initialNeeds;
 
   @override
   State<PetHouseScreen> createState() => _PetHouseScreenState();
@@ -103,6 +107,27 @@ class _PetHouseScreenState extends State<PetHouseScreen> {
     super.initState();
     final f = widget.initialFood;
     if (f != null) _food = PetFood.byId(f);
+    final seed = widget.initialNeeds;
+    if (seed != null && seed.isNotEmpty) {
+      final n = PetNeeds();
+      for (final part in seed.split(',')) {
+        final kv = part.split(':');
+        if (kv.length != 2) continue;
+        final v = double.tryParse(kv[1]);
+        if (v == null) continue;
+        switch (kv[0].trim()) {
+          case 'hunger':
+            n.hunger = v;
+          case 'energy':
+            n.energy = v;
+          case 'joy':
+            n.joy = v;
+          case 'hygiene':
+            n.hygiene = v;
+        }
+      }
+      PetHouseService.seed(n);
+    }
     if (widget.initialTalking) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) _startTalking();
@@ -127,7 +152,28 @@ class _PetHouseScreenState extends State<PetHouseScreen> {
     // الاحتياجات بتقل وهي مفتوحة، زي ما بتقل وهي مقفولة.
     _ticker = Timer.periodic(const Duration(seconds: 20), (_) {
       PetHouseService.tick();
-      if (mounted) setState(() {});
+      if (!mounted) return;
+      setState(() {});
+      // العواقب: لو حاجة فضلت ناقصة بيفضل مضايق، ولو بقى تعبان بيفضل زعلان.
+      if (_lightsOff || _talking || _recording || _shower || _food != null) {
+        return;
+      }
+      if (_reaction != null) return;
+      if (PetHouseService.sick.value) {
+        _react('sad', hold: const Duration(milliseconds: 2200));
+        return;
+      }
+      switch (PetHouseService.urgent) {
+        case PetNeed.hunger:
+        case PetNeed.energy:
+          _react('sad', hold: const Duration(milliseconds: 1800));
+        case PetNeed.hygiene:
+          _react('angry', hold: const Duration(milliseconds: 1600));
+        case PetNeed.joy:
+          _react('sad', hold: const Duration(milliseconds: 1400));
+        case null:
+          break;
+      }
     });
   }
 
@@ -457,6 +503,7 @@ class _PetHouseScreenState extends State<PetHouseScreen> {
   /// سطر واحد بيقول المطلوب دلوقتي — المرجع بيعمل كده برضه: الحاجة المستعجلة
   /// بتوجّه اللاعب للغرفة الصح.
   String _hint({required PetNeeds needs}) {
+    if (PetHouseService.sick.value) return '🤒 فرفوش تعبان — نضّفه وكّلّه';
     final urgent = needs.urgent;
     if (urgent != null) return '${urgent.emoji} ${urgent.label} — روح ${urgent.room.label}';
     if (_lightsOff) return 'نايم 😴 دوس عليه يصحى';

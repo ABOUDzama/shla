@@ -47,7 +47,8 @@ class PetNeeds {
   /// أقل حاجة محتاجة اهتمام، أو null لو كله تمام.
   PetNeed? get urgent {
     PetNeed? worst;
-    var low = 0.31;
+    // الأرقام من ٠ لـ١٠٠، والمستعجل عند ٣٠ زي المرجع.
+    var low = 30.0;
     for (final n in PetNeed.values) {
       final v = valueOf(n);
       if (v < low) {
@@ -173,6 +174,17 @@ class PetHouseService {
   /// نايم دلوقتي (النور مطفّي في أوضة النوم).
   static final ValueNotifier<bool> sleeping = ValueNotifier<bool>(false);
 
+  /// تعبان: حاجة فضلت على الصفر مدة. ساعتها النقص بيزيد وهو محتاج يتصلّح.
+  static final ValueNotifier<bool> sick = ValueNotifier<bool>(false);
+
+  /// دقايق كل حاجة وهي على الصفر، عشان نعرف امتى نتعب.
+  static final Map<PetNeed, double> _zeroMin = <PetNeed, double>{
+    for (final n in PetNeed.values) n: 0,
+  };
+
+  /// بعد كام دقيقة على الصفر بیتعب.
+  static const double _sickAfter = 6;
+
   /// كم مرة اتدلّع، وكم مرة اتدغدغ — الشاشة بتستخدمها في الكلام اللي يقوله.
   static final ValueNotifier<int> pets = ValueNotifier<int>(0);
 
@@ -218,13 +230,21 @@ class PetHouseService {
       return;
     }
     final next = needs.value.copy();
+    // وهو تعبان الاحتياج بينقص أسرع: العواقب بتبان بدل ما تكون أرقام بس.
+    final mult = sick.value ? 1.5 : 1.0;
     for (final n in PetNeed.values) {
-      final rate = _perMinute[n] ?? 0.5;
+      final rate = (_perMinute[n] ?? 0.5) * mult;
       // النوم بيوقف نقص الطاقة بس، والباقي بيكمل.
       if (n == PetNeed.energy && sleeping.value) continue;
       next.add(n, -rate * minutes);
     }
     needs.value = next;
+    // الحاجة اللي فضلت على الصفر بتبدأ تتعبه.
+    for (final n in PetNeed.values) {
+      final v = next.valueOf(n);
+      _zeroMin[n] = v <= 0.5 ? (_zeroMin[n] ?? 0) + minutes : 0;
+    }
+    sick.value = _zeroMin.values.any((m) => m >= _sickAfter);
     _stamp = now;
   }
 
@@ -248,6 +268,8 @@ class PetHouseService {
   static void _bump(PetNeed n, double v) {
     final next = needs.value.copy()..add(n, v);
     needs.value = next;
+    if (v > 0 && next.valueOf(n) > 12) _zeroMin[n] = 0;
+    sick.value = _zeroMin.values.any((m) => m >= _sickAfter);
   }
 
   static Future<void> feed(PetFood food) async {
@@ -296,6 +318,9 @@ class PetHouseService {
     _bump(PetNeed.joy, 2);
     await _save();
   }
+
+  /// الحاجة الأكتر إلحاحاً دلوقتي، أو null لو كله تمام.
+  static PetNeed? get urgent => needs.value.urgent;
 
   /// للتصوير/الاختبار: نبدأ من أرقام معروفة.
   @visibleForTesting
