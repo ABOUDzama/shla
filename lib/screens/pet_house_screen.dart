@@ -37,6 +37,7 @@ class PetHouseScreen extends StatefulWidget {
     this.initialFood,
     this.initialTalking = false,
     this.initialNeeds,
+    this.initialWet = false,
   });
 
   /// للتصوير: نفتح الشاشة على غرفة/رد معيّن بدل ما نضرب لمسات.
@@ -53,11 +54,15 @@ class PetHouseScreen extends StatefulWidget {
   /// للتصوير بس: أرقام احتياجات معروفة، زي 'hunger:4,joy:80'.
   final String? initialNeeds;
 
+  /// فتح الشاشة وهو مبلول (للقطات)، عشان أنيميشن التنشيف يتصوّر من غير دش.
+  final bool initialWet;
+
   @override
   State<PetHouseScreen> createState() => _PetHouseScreenState();
 }
 
-class _PetHouseScreenState extends State<PetHouseScreen> {
+class _PetHouseScreenState extends State<PetHouseScreen>
+    with SingleTickerProviderStateMixin {
   late PetRoom _room = widget.initialRoom ?? PetRoom.living;
 
   /// الرد المرسوم اللي بيتعرض دلوقتي، وnull معناه إنه واقف عادي.
@@ -75,6 +80,13 @@ class _PetHouseScreenState extends State<PetHouseScreen> {
   Timer? _showerTimer;
   /// مبلول من الدش: بينشف باللمس، والتنشيف هو اللي بيرفع النظافة.
   bool _wet = false;
+
+  /// التنشيف أنيميشن: ينفّش جسمه → ينفض → القطرات تطير → الريش يرجع.
+  bool _drying = false;
+  late final AnimationController _dryCtrl = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1350),
+  );
 
   /// بيتحرك صباع اللاعب على جسمه: تنغيز.
   double _petStroke = 0;
@@ -123,6 +135,7 @@ class _PetHouseScreenState extends State<PetHouseScreen> {
     super.initState();
     final f = widget.initialFood;
     if (f != null) _food = PetFood.byId(f);
+    _wet = widget.initialWet;
     final seed = widget.initialNeeds;
     if (seed != null && seed.isNotEmpty) {
       final n = PetNeeds();
@@ -207,6 +220,7 @@ class _PetHouseScreenState extends State<PetHouseScreen> {
     _reactionTimer?.cancel();
     _showerTimer?.cancel();
     _ticker?.cancel();
+    _dryCtrl.dispose();
     super.dispose();
   }
 
@@ -354,12 +368,22 @@ class _PetHouseScreenState extends State<PetHouseScreen> {
     _react('laugh', hold: const Duration(milliseconds: 1200));
   }
 
-  /// التنشيف: اللاعب بيدوس عليه وهو مبلول، فالنظافة بتزيد.
+  /// التنشيف: اللاعب بيدوس عليه وهو مبلول، فينفّش جسمه وينفض نفسه والقطرات
+  /// تطير، وبعد ما الريش يرجع طبيعي النظافة بتزيد.
   void _dry() {
-    setState(() => _wet = false);
+    if (_drying) return;
     PetSfx.spray();
-    PetHouseService.wash();
-    _react('laugh', hold: const Duration(milliseconds: 1400));
+    setState(() => _drying = true);
+    _dryCtrl.forward(from: 0).then((_) {
+      if (!mounted) return;
+      setState(() {
+        _drying = false;
+        _wet = false;
+        _reaction = null;
+      });
+      PetHouseService.wash();
+      _react('laugh', hold: const Duration(milliseconds: 900));
+    });
   }
 
   void _sulk() {
@@ -1028,10 +1052,11 @@ class _PetHouseScreenState extends State<PetHouseScreen> {
           box.maxWidth * (standing ? 0.80 : 0.80),
           box.maxHeight * (standing ? 0.66 : 0.78),
         );
-        final body = SizedBox(
+        Widget body = SizedBox(
           width: size,
           height: size,
           child: Stack(
+            clipBehavior: Clip.none,
             children: <Widget>[
               Positioned.fill(
                 child: GestureDetector(
@@ -1062,8 +1087,68 @@ class _PetHouseScreenState extends State<PetHouseScreen> {
                 alignment: const Alignment(0, 0.74),
                 child: _zone(0.5, 0.24, _touchPet),
               ),
+              // قطرات الميّة اللي بتطير منه وهو بينفض جسمه بعد الدش.
+              Positioned(
+                left: -size * 0.35,
+                top: -size * 0.35,
+                width: size * 1.7,
+                height: size * 1.7,
+                child: IgnorePointer(
+                  child: AnimatedBuilder(
+                    animation: _dryCtrl,
+                    builder: (context, _) => _drying
+                        ? CustomPaint(
+                            painter: _DryDropsPainter(t: _dryCtrl.value),
+                          )
+                        : const SizedBox.shrink(),
+                  ),
+                ),
+              ),
             ],
           ),
+        );
+        // النفخة والنفضة: الجسم بيكبر ويبان مدوّر، وبعدين يهتز بسرعة يمين
+        // وشمال لحد ما الريش يرجع طبيعي.
+        body = AnimatedBuilder(
+          animation: _dryCtrl,
+          builder: (context, child) {
+            if (!_drying) return child!;
+            final t = _dryCtrl.value;
+            var sx = 1.0, sy = 1.0, rot = 0.0, dx = 0.0;
+            if (t < 0.30) {
+              final p = Curves.easeOutBack.transform((t / 0.30).clamp(0.0, 1.0));
+              sx = 1 + 0.17 * p;
+              sy = 1 + 0.10 * p;
+            } else if (t < 0.80) {
+              final p = (t - 0.30) / 0.50;
+              final damp = 1 - 0.30 * p;
+              final wob = math.sin(p * math.pi * 2 * 5.5);
+              rot = 0.12 * wob * damp;
+              dx = 5.5 * wob * damp;
+              sx = 1.17 - 0.02 * wob;
+              sy = 1.10 + 0.02 * wob;
+            } else {
+              final p = Curves.easeOut.transform(
+                  ((t - 0.80) / 0.20).clamp(0.0, 1.0));
+              sx = 1 + 0.17 * (1 - p);
+              sy = 1 + 0.10 * (1 - p);
+              rot = 0.03 * (1 - p);
+            }
+            return Transform.translate(
+              offset: Offset(dx, 0),
+              child: Transform.rotate(
+                angle: rot,
+                alignment: Alignment.bottomCenter,
+                child: Transform.scale(
+                  scaleX: sx,
+                  scaleY: sy,
+                  alignment: Alignment.bottomCenter,
+                  child: child,
+                ),
+              ),
+            );
+          },
+          child: body,
         );
         return AnimatedAlign(
           duration: const Duration(milliseconds: 240),
@@ -1719,4 +1804,46 @@ class _RoomPainter extends CustomPainter {
   @override
   bool shouldRepaint(_RoomPainter old) =>
       old.room != room || old.dark != dark;
+}
+
+/// قطرات الميّة اللي بتطير من فرفوش وهو بينفض جسمه بعد الدش.
+class _DryDropsPainter extends CustomPainter {
+  _DryDropsPainter({required this.t});
+
+  /// تقدّم أنيميشن التنشيف من ٠ لـ ١.
+  final double t;
+
+  static const double _start = 0.28;
+  static const double _end = 1.0;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (t < _start || t > _end) return;
+    final p = ((t - _start) / (_end - _start)).clamp(0.0, 1.0);
+    final rnd = math.Random(7);
+    final center = Offset(size.width / 2, size.height * 0.56);
+    for (var i = 0; i < 18; i++) {
+      final angle = -math.pi / 2 + (rnd.nextDouble() - 0.5) * 2.9;
+      final speed = 0.35 + rnd.nextDouble() * 0.75;
+      final radius = 2.2 + rnd.nextDouble() * 3.2;
+      final dist = p * speed * size.width * 0.52;
+      final x = center.dx + math.cos(angle) * dist * 1.15;
+      final y = center.dy + math.sin(angle) * dist + p * p * size.height * 0.14;
+      final fade = (1 - p).clamp(0.0, 1.0);
+      final drop = Paint()
+        ..color = const Color(0xFF8FD4FF).withAlpha((0.9 * fade * 255).round());
+      canvas.drawOval(
+        Rect.fromCenter(
+            center: Offset(x, y), width: radius * 2, height: radius * 2.6),
+        drop,
+      );
+      final shine = Paint()
+        ..color = Colors.white.withAlpha((0.75 * fade * 255).round());
+      canvas.drawCircle(
+          Offset(x - radius * 0.35, y - radius * 0.5), radius * 0.34, shine);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_DryDropsPainter old) => old.t != t;
 }

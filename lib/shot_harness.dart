@@ -297,6 +297,7 @@ Future<void> main() async {
             initialFood: Uri.base.queryParameters['food'],
             initialTalking: Uri.base.queryParameters['talk'] == '1',
             initialNeeds: Uri.base.queryParameters['needs'],
+            initialWet: Uri.base.queryParameters['wet'] == '1',
           ),
         'splash' => const SplashView(),
         // The real home page with the drifting mascot layer over it, which is
