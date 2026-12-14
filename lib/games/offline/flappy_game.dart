@@ -31,7 +31,7 @@ class _FlappyGameScreenState extends State<FlappyGameScreen>
   static const _emojiFallback = ['Noto Color Emoji'];
   static const _sky = Color(0xFFB9E4FF);
   static const _pipe = Color(0xFF35C99E);
-  static const _pipeDark = Color(0xFF17795A);
+  static Color get _pipeDark => FlatColors.mintDark;
   static const _ground = Color(0xFFE8C98F);
 
   bool _showIntro = true;
@@ -444,7 +444,7 @@ class _FlappyGameScreenState extends State<FlappyGameScreen>
         children: [
           if (winners.isEmpty)
             Text(
-              'تعادل! محدش كسب 🤝',
+              'تعادل! محدش كسب',
               style: _t(26, w: FontWeight.w900),
               textDirection: TextDirection.rtl,
             )

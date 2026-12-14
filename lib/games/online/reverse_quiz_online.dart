@@ -114,7 +114,7 @@ class _ReverseQuizOnlineState extends State<ReverseQuizOnline> {
         _timer?.cancel();
         _isFlipped = true;
         _statusText = (move['timeout'] == true)
-            ? 'انتهى الوقت! ✨'
+            ? 'انتهى الوقت!'
             : 'تم الكشف! 👀';
         if (move['timeout'] == true) AudioService.playFailure();
       } else if (type == 'hint') {

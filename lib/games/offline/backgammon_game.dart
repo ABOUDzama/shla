@@ -93,7 +93,7 @@ class _BackgammonGameState extends State<BackgammonGame> {
 
   static const String _title = BackgammonGame.gameTitle;
   static const Color _p1 = Color(0xFFF6E7CE); // cream pieces
-  static const Color _p2 = Color(0xFF2B2140); // ink pieces
+  static Color get _p2 => FlatColors.ink; // ink pieces
   static const Color _board = Color(0xFF8B6A4F);
   static const Color _boardDark = Color(0xFF7A5B42);
   static const Color _pointA = Color(0xFFF3DDBB);
@@ -394,7 +394,7 @@ class _BackgammonGameState extends State<BackgammonGame> {
         child: Column(
           children: [
             if (w == null)
-              Text('تعادل! 🤝', style: _t(24, w: FontWeight.w900))
+              Text('تعادل!', style: _t(24, w: FontWeight.w900))
             else
               VictoryFriends(
                 gameTitle: _title,

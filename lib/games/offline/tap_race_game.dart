@@ -411,7 +411,7 @@ class _TapRaceGameState extends State<TapRaceGame> {
               ),
             ] else if (_winners.isEmpty) ...[
               // 0-0 draw: nobody won, no win recorded.
-              Text('تعادل! محدش كسب 🤝', style: _t(26)),
+              Text('تعادل! محدش كسب', style: _t(26)),
               const SizedBox(height: 8),
               Text('محدش جاب ولا نقطة', style: _t(18)),
             ] else if (_winners.every((w) => _botSeats.contains(w))) ...[
@@ -438,7 +438,7 @@ class _TapRaceGameState extends State<TapRaceGame> {
               ),
               if (_humanWinners.length < _winners.length) ...[
                 const SizedBox(height: 8),
-                Text('تعادل مع البوت! 🤖', style: _t(16, w: FontWeight.w700)),
+                Text('تعادل مع البوت!', style: _t(16, w: FontWeight.w700)),
               ],
             ],
             const SizedBox(height: 16),

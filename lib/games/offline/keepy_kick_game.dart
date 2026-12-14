@@ -424,7 +424,7 @@ class _KeepyKickGameState extends State<KeepyKickGame> {
               const SizedBox(height: 8),
               Text('شطت ${_arNum(_bestKicks)} شوطة ⚽', style: _t(20)),
             ] else if (_winners.isEmpty) ...[
-              Text('تعادل! محدش شاط ولا شوطة 🤝', style: _t(24)),
+              Text('تعادل! محدش شاط ولا شوطة', style: _t(24)),
             ] else if (_winners.every((w) => _botSeats.contains(w))) ...[
               BotsWinLabel(
                 gameTitle: 'شوط وما توقعهاش',
@@ -449,7 +449,7 @@ class _KeepyKickGameState extends State<KeepyKickGame> {
               ),
               if (_humanWinners.length < _winners.length) ...[
                 const SizedBox(height: 8),
-                Text('تعادل مع البوت! 🤖', style: _t(16, w: FontWeight.w700)),
+                Text('تعادل مع البوت!', style: _t(16, w: FontWeight.w700)),
               ],
             ],
             const SizedBox(height: 16),

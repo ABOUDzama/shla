@@ -124,7 +124,7 @@ class _MostLikelyGameState extends State<MostLikelyGame> {
                   sorted.isEmpty
                       ? '—'
                       : bestScore == 0
-                      ? 'تعادل! محدش جاب ولا نقطة 🤝'
+                      ? 'تعادل! محدش جاب ولا نقطة'
                       : topNames,
                   textAlign: TextAlign.center,
                   style: FunkyText.headline(

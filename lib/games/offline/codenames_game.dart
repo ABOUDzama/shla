@@ -504,7 +504,7 @@ class _CodenamesGameState extends State<CodenamesGame> {
                 textDirection: TextDirection.rtl,
               ),
               const SizedBox(height: 24),
-              _bigButton('تمام، أنا القائد 👀', () {
+              _bigButton('تمام، أنا القائد', () {
                 AudioService.playClick();
                 setState(() => _phase = _CPhase.keyShow);
               }),
@@ -725,7 +725,7 @@ class _CodenamesGameState extends State<CodenamesGame> {
                 textDirection: TextDirection.rtl,
               ),
               const SizedBox(height: 24),
-              _bigButton('تمام، أنا القائد 👀', () {
+              _bigButton('تمام، أنا القائد', () {
                 AudioService.playClick();
                 setState(() => _phase = _CPhase.keyPeekShow);
               }),

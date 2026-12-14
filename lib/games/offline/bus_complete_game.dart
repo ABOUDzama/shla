@@ -600,7 +600,7 @@ class _BusCompleteGameState extends State<BusCompleteGame> {
               onPressed: () => _finishTurn(),
               icon: const Icon(Icons.check_circle),
               label: Text(
-                'خلصت! ✅',
+                'خلصت!',
                 style: flatCairo(
                   fontWeight: FontWeight.bold,
                   fontSize: 17,
@@ -815,7 +815,7 @@ class _BusCompleteGameState extends State<BusCompleteGame> {
               sorted.isEmpty
                   ? 'مفيش نتيجة!'
                   : bestScore == 0
-                  ? 'تعادل! محدش جاب ولا نقطة 🤝'
+                  ? 'تعادل! محدش جاب ولا نقطة'
                   : 'الكابتن: $topNames! 🏆',
               style: flatCairo(
                 color: FlatColors.ink,

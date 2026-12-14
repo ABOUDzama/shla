@@ -27,7 +27,7 @@ class _PenguinsGameScreenState extends State<PenguinsGameScreen>
     with SingleTickerProviderStateMixin {
   static const _emojiFallback = ['Noto Color Emoji'];
   static const _water = Color(0xFFB9E4FF);
-  static const _ice = Color(0xFFFFFFFF);
+  static Color get _ice => FlatColors.tileWhite;
   static const _iceShade = Color(0xFFDCEFF7);
 
   bool _showIntro = true;

@@ -563,7 +563,7 @@ class FlatWinLinePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = const Color(0xFFFFC233)
+      ..color = FlatColors.accent
       ..strokeWidth = 10
       ..strokeCap = StrokeCap.round;
     Offset center(int i) => Offset(

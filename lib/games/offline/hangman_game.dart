@@ -449,7 +449,7 @@ class _HangmanGameState extends State<HangmanGame> {
         child: Column(
           children: [
             if (winner == null)
-              Text('تعادل! 🤝', style: _t(24, w: FontWeight.w900))
+              Text('تعادل!', style: _t(24, w: FontWeight.w900))
             else
               VictoryFriends(
                 gameTitle: _title,

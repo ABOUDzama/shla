@@ -526,7 +526,7 @@ class _BombTennisGameState extends State<BombTennisGame> {
               const SizedBox(height: 8),
               Text('ضربت القنبلة ${_arNum(_bestHits)} ضربة 🧨', style: _t(20)),
             ] else if (_winners.isEmpty) ...[
-              Text('تعادل! 🤝', style: _t(24)),
+              Text('تعادل!', style: _t(24)),
             ] else if (_winners.every((w) => _botSeats.contains(w))) ...[
               BotsWinLabel(
                 gameTitle: 'تنس القنابل',
@@ -551,7 +551,7 @@ class _BombTennisGameState extends State<BombTennisGame> {
               ),
               if (_humanWinners.length < _winners.length) ...[
                 const SizedBox(height: 8),
-                Text('تعادل مع البوت! 🤖', style: _t(16, w: FontWeight.w700)),
+                Text('تعادل مع البوت!', style: _t(16, w: FontWeight.w700)),
               ],
             ],
             const SizedBox(height: 16),

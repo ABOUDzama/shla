@@ -491,7 +491,7 @@ class _FusePassGameState extends State<FusePassGame> {
               const SizedBox(height: 8),
               Text('مرّرت ${_arNum(_passes)} تمريرة صح 💣', style: _t(20)),
             ] else if (_winners.isEmpty) ...[
-              Text('تعادل! محدش جاب نقط 🤝', style: _t(24)),
+              Text('تعادل! محدش جاب نقط', style: _t(24)),
             ] else if (_winners.every((w) => _botSeats.contains(w))) ...[
               BotsWinLabel(
                 gameTitle: 'مرّر القنبلة',
@@ -516,7 +516,7 @@ class _FusePassGameState extends State<FusePassGame> {
               ),
               if (_humanWinners.length < _winners.length) ...[
                 const SizedBox(height: 8),
-                Text('تعادل مع البوت! 🤖', style: _t(16, w: FontWeight.w700)),
+                Text('تعادل مع البوت!', style: _t(16, w: FontWeight.w700)),
               ],
             ],
             const SizedBox(height: 16),

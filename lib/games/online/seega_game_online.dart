@@ -203,10 +203,10 @@ class _SeegaGameOnlineState extends State<SeegaGameOnline> {
     final statusText = winner != null
         ? 'المنتصر: $winner! 🏆'
         : _isSpectator
-        ? 'دور ${currentPlayer == 1 ? "الأحمر" : "الأزرق"} — أنت تتفرج 👀'
+        ? 'دور ${currentPlayer == 1 ? "الأحمر" : "الأزرق"} — أنت تتفرج'
         : (myTurn
-              ? 'دورك الحين! 🔥'
-              : 'دور ${widget.opponentName ?? "الخصم"} ⏳');
+              ? 'دورك الحين!'
+              : 'دور ${widget.opponentName ?? "الخصم"}');
 
     return BaseGameScaffold(
       light: true,

@@ -620,7 +620,7 @@ class _BalanceGameState extends State<BalanceGame> {
                 ),
                 const SizedBox(height: 16),
                 _modeButton(
-                  'دور لكل لاعب 👥',
+                  'دور لكل لاعب',
                   'كل واحد يلعب دور واحد، وأطول وقت يكسب!',
                   () => setState(() {
                     _mode = 'party';

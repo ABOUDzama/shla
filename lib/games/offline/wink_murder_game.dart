@@ -412,7 +412,7 @@ class _WinkMurderGameState extends State<WinkMurderGame> {
           child: Column(
             children: [
               Text(
-                'الجولة $_round من $_rounds  •  اتهامات المحقق: $_accusationsLeft 🔍',
+                'الجولة $_round من $_rounds  •  اتهامات المحقق: $_accusationsLeft',
                 style: flatCairo(
                   fontSize: 14,
                   fontWeight: FontWeight.w700,

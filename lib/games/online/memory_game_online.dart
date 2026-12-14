@@ -248,7 +248,7 @@ class _MemoryGameOnlineState extends State<MemoryGameOnline> {
                 borderRadius: BorderRadius.circular(20),
               ),
               child: Text(
-                _myTurn ? 'دورك! اقلب كارتين 👆' : 'دور: $_currentPlayer',
+                _myTurn ? 'دورك! اقلب كارتين' : 'دور: $_currentPlayer',
                 style: FunkyText.title(size: 15, color: FlatColors.ink),
               ),
             ),
@@ -339,7 +339,7 @@ class _MemoryGameOnlineState extends State<MemoryGameOnline> {
             Text(
               winners.length == 1
                   ? 'الذاكرة الحديدية: ${winners.first.key}'
-                  : 'تعادل أذكياء! 🤝',
+                  : 'تعادل أذكياء!',
               style: FunkyText.headline(size: 24, color: FunkyColors.sky),
               textAlign: TextAlign.center,
             ),

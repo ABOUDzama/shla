@@ -160,12 +160,12 @@ class _TicTacToeGameOnlineState extends State<TicTacToeGameOnline> {
     final statusText = winner != null
         ? 'الفائز: $winner ✨'
         : isDraw
-        ? 'تعادل! 🤝'
+        ? 'تعادل!'
         : _isSpectator
-        ? 'دور ${isXTurn ? "❌" : "⭕"} — أنت تتفرج 👀'
+        ? 'دور ${isXTurn ? "" : ""} — أنت تتفرج'
         : (myTurn
-              ? 'دورك الحين! 🔥'
-              : 'دور ${widget.opponentName ?? "الخصم"} ⏳');
+              ? 'دورك الحين!'
+              : 'دور ${widget.opponentName ?? "الخصم"}');
 
     return BaseGameScaffold(
       isHost: widget.isHost,
@@ -370,9 +370,9 @@ class _TicTacToeGameOnlineState extends State<TicTacToeGameOnline> {
             GameResultOverlay(
               isWin: _myMark != null && winner == _myMark,
               title: isDraw
-                  ? 'تعادل! 🤝'
+                  ? 'تعادل!'
                   : _myMark == null
-                  ? 'انتهت الجولة! 👏'
+                  ? 'انتهت الجولة!'
                   : (winner == _myMark ? 'وحش يا بطل! 🥇' : 'حظ أوفر! 🥀'),
               subtitle: isDraw
                   ? 'محدش غلب التاني المرة دي'

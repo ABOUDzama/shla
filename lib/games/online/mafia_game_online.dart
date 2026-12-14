@@ -1062,7 +1062,7 @@ class MafiaGameOnlineState extends State<MafiaGameOnline> {
         children: [
           Expanded(
             child: _spectator(
-              'تمام 🌙',
+              'تمام',
               _myTarget != null && _myTarget! < names.length
                   ? 'اخترت ${names[_myTarget!]}.. مستنيين الباقي'
                   : 'مستنيين باقي اللاعبين يخلصوا الليل',

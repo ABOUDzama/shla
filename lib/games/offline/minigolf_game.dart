@@ -479,7 +479,7 @@ class _MiniGolfGameScreenState extends State<MiniGolfGameScreen>
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Text(
-              'خلصت الجولة! ⛳',
+              'خلصت الجولة!',
               style: _t(26, w: FontWeight.w900),
               textDirection: TextDirection.rtl,
             ),

@@ -39,10 +39,10 @@ class _ColourMatchGameState extends State<ColourMatchGame> {
   final List<Timer> _timers = [];
 
   static const List<String> _words = ['أحمر', 'أزرق', 'أخضر', 'أصفر', 'وردي'];
-  static const List<Color> _inks = [
+  static final List<Color> _inks = [
     Color(0xFFE5483B),
-    Color(0xFF2B5CD6),
-    Color(0xFF17795A),
+    FlatColors.playerBlue,
+    FlatColors.mintDark,
     Color(0xFFE0A800),
     Color(0xFFE5488A),
   ];
@@ -164,7 +164,7 @@ class _ColourMatchGameState extends State<ColourMatchGame> {
       ArcadeJuice.score();
       setState(() {
         _scores[_current]++;
-        _feedback = 'صح! 🎉';
+        _feedback = 'صح!';
       });
     } else {
       ArcadeJuice.fail();
@@ -326,7 +326,7 @@ class _ColourMatchGameState extends State<ColourMatchGame> {
           'الوقت: ${_arNum(_secondsLeft)} ثانية',
           style: _t(
             22,
-            color: _secondsLeft <= 5 ? const Color(0xFFC63730) : null,
+            color: _secondsLeft <= 5 ? FlatColors.playerRed : null,
           ),
         ),
         const SizedBox(height: 4),
@@ -415,7 +415,7 @@ class _ColourMatchGameState extends State<ColourMatchGame> {
               Text('نتيجتك: ${_arNum(_scores[0])} إجابة صح', style: _t(20)),
             ] else if (_winners.isEmpty) ...[
               // 0-0 draw: nobody won, no win recorded.
-              Text('تعادل! محدش كسب 🤝', style: _t(26)),
+              Text('تعادل! محدش كسب', style: _t(26)),
               const SizedBox(height: 8),
               Text('محدش جاب ولا نقطة', style: _t(18)),
             ] else if (_winners.every((w) => _botSeats.contains(w))) ...[
@@ -444,7 +444,7 @@ class _ColourMatchGameState extends State<ColourMatchGame> {
               ),
               if (_humanWinners.length < _winners.length) ...[
                 const SizedBox(height: 8),
-                Text('تعادل مع البوت! 🤖', style: _t(16, w: FontWeight.w700)),
+                Text('تعادل مع البوت!', style: _t(16, w: FontWeight.w700)),
               ],
             ],
             const SizedBox(height: 16),

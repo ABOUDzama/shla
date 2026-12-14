@@ -411,7 +411,7 @@ class _OrbitGameScreenState extends State<OrbitGameScreen>
         children: [
           if (winners.isEmpty)
             Text(
-              'تعادل! محدش كسب 🤝',
+              'تعادل! محدش كسب',
               style: _t(26, w: FontWeight.w900),
               textDirection: TextDirection.rtl,
             )

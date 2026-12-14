@@ -1036,7 +1036,7 @@ class _BluetoothScreenState extends State<BluetoothScreen>
                     child: Container(
                       decoration: BoxDecoration(
                         color: (e.line?.contains(i) ?? false)
-                            ? const Color(0xFFFFC233)
+                            ? FlatColors.accent
                             : Colors.white,
                         borderRadius: BorderRadius.circular(16),
                         border: Border.all(color: FlatColors.border, width: 2),

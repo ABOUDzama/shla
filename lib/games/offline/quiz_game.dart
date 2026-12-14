@@ -477,7 +477,7 @@ class _QuizGameState extends State<QuizGame> {
                 ] else if (bestScore == 0) ...[
                   const SizedBox(height: 12),
                   Text(
-                    'تعادل! محدش جاب ولا نقطة 🤝',
+                    'تعادل! محدش جاب ولا نقطة',
                     textAlign: TextAlign.center,
                     style: flatCairo(
                       fontSize: 24,

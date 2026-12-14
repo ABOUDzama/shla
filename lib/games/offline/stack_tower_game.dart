@@ -445,7 +445,7 @@ class _StackTowerGameState extends State<StackTowerGame> {
             ] else if (_winners.isEmpty) ...[
               // Draw: nobody won, no win recorded ([].every is vacuously
               // true, so this must come before the all-bots check).
-              Text('تعادل! محدش كسب 🤝', style: _t(26)),
+              Text('تعادل! محدش كسب', style: _t(26)),
               const SizedBox(height: 8),
               Text('محدش كسب الجولة دي', style: _t(18)),
             ] else if (_winners.every((w) => _botSeats.contains(w))) ...[
@@ -472,7 +472,7 @@ class _StackTowerGameState extends State<StackTowerGame> {
               ),
               if (_humanWinners.length < _winners.length) ...[
                 const SizedBox(height: 8),
-                Text('تعادل مع البوت! 🤖', style: _t(16, w: FontWeight.w700)),
+                Text('تعادل مع البوت!', style: _t(16, w: FontWeight.w700)),
               ],
             ],
             const SizedBox(height: 16),

@@ -306,7 +306,7 @@ class _CodeNamesGameState extends State<CodeNamesGame> {
   }
 
   Color _teamColor(String team) =>
-      team == 'red' ? const Color(0xFFC63730) : const Color(0xFF2B5CD6);
+      team == 'red' ? FlatColors.playerRed : FlatColors.playerBlue;
 
   Widget _buildGate() {
     return Column(
@@ -487,7 +487,7 @@ class _CodeNamesGameState extends State<CodeNamesGame> {
         Expanded(child: _grid(reveal: (i) => _revealed.contains(i))),
         const SizedBox(height: 10),
         FunkyButton(
-          label: 'خلصنا تخمين ⏭',
+          label: 'خلصنا تخمين',
           accent: FunkyColors.violet,
           icon: Icons.skip_next_rounded,
           onPressed: _endTurn,

@@ -690,7 +690,7 @@ class _OppositeDayState extends State<OppositeDay> {
                 ] else if (bestScore == 0) ...[
                   const SizedBox(height: 12),
                   Text(
-                    'تعادل! محدش جاب ولا نقطة 🤝',
+                    'تعادل! محدش جاب ولا نقطة',
                     textAlign: TextAlign.center,
                     style: flatCairo(
                       fontSize: 24,
@@ -979,7 +979,7 @@ class _OppositeDayState extends State<OppositeDay> {
                                 onPressed: () => _handleResult(true),
                                 icon: const Icon(Icons.check_circle, size: 28),
                                 label: Text(
-                                  'صح✅',
+                                  'صح',
                                   style: flatCairo(
                                     fontSize: 18,
                                     fontWeight: FontWeight.bold,
@@ -1005,7 +1005,7 @@ class _OppositeDayState extends State<OppositeDay> {
                                 onPressed: () => _handleResult(false),
                                 icon: const Icon(Icons.cancel, size: 28),
                                 label: Text(
-                                  'غلط❌',
+                                  'غلط',
                                   style: flatCairo(
                                     fontSize: 18,
                                     fontWeight: FontWeight.bold,
@@ -1030,7 +1030,7 @@ class _OppositeDayState extends State<OppositeDay> {
                           ),
                         ] else if (_roundOver) ...[
                           const Text(
-                            'انتهى الوقت! ⏰',
+                            'انتهى الوقت!',
                             textAlign: TextAlign.center,
                             style: TextStyle(fontSize: 60),
                           ).animate().shake(),

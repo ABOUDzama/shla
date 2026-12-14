@@ -689,7 +689,7 @@ class _FakeArtistOnlineState extends State<FakeArtistOnline> {
         ),
         const SizedBox(height: 8),
         Text(
-          _isMyTurn ? 'دورك: ارسم خط واحد ✍️' : 'دور $_turnName',
+          _isMyTurn ? 'دورك: ارسم خط واحد' : 'دور $_turnName',
           style: flatCairo(
             fontSize: 15,
             fontWeight: FontWeight.w900,

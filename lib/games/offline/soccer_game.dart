@@ -276,13 +276,13 @@ class _SoccerGameState extends State<SoccerGame> {
     Widget head;
     if (_practice) {
       head = Text(
-        'انتهت جولة التدريب 👏\nأهدافك: ${_match.scores[0]}',
+        'انتهت جولة التدريب \nأهدافك: ${_match.scores[0]}',
         textAlign: TextAlign.center,
         style: _t(20),
       );
     } else if (w == null) {
       head = Text(
-        'تعادل ${_match.scores[0]} - ${_match.scores[1]} 🤝',
+        'تعادل ${_match.scores[0]} - ${_match.scores[1]}',
         style: _t(22),
       );
     } else {

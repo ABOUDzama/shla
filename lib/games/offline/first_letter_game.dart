@@ -793,7 +793,7 @@ class _FirstLetterGameState extends State<FirstLetterGame> {
                 ] else if (bestScore == 0) ...[
                   const SizedBox(height: 12),
                   Text(
-                    'تعادل! محدش جاب ولا نقطة 🤝',
+                    'تعادل! محدش جاب ولا نقطة',
                     textAlign: TextAlign.center,
                     style: flatCairo(
                       fontSize: 24,
@@ -1098,7 +1098,7 @@ class _FirstLetterGameState extends State<FirstLetterGame> {
                                 onPressed: () => _handleResult(false),
                                 icon: const Icon(Icons.cancel, size: 28),
                                 label: Text(
-                                  'خسرت ❌',
+                                  'خسرت',
                                   style: flatCairo(
                                     fontSize: 18,
                                     fontWeight: FontWeight.bold,
@@ -1123,7 +1123,7 @@ class _FirstLetterGameState extends State<FirstLetterGame> {
                           ),
                         ] else if (_roundOver) ...[
                           const Text(
-                            'انتهى الوقت! ⏰',
+                            'انتهى الوقت!',
                             textAlign: TextAlign.center,
                             style: TextStyle(fontSize: 60),
                           ).animate().shake(),

@@ -872,7 +872,7 @@ class _LudoGameScreenState extends State<LudoGameScreen> {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Text(
-              'تعادل! 🤝',
+              'تعادل!',
               style: _t(24, w: FontWeight.w900),
               textDirection: TextDirection.rtl,
             ),

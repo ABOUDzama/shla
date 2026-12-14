@@ -44,7 +44,7 @@ class _PatternMemoryGameState extends State<PatternMemoryGame> {
     Color(0xFF35C99E),
     Color(0xFFFF6FA5),
   ];
-  static const Color _gold = Color(0xFFFFC233);
+  static Color get _gold => FlatColors.accent;
   // A run cannot grow forever: at 12 cells the run ends with the maximum
   // best instead of adding another cell.
   static const int _maxSequenceLength = 12;
@@ -455,7 +455,7 @@ class _PatternMemoryGameState extends State<PatternMemoryGame> {
               Text('أطول نمط كرّرته: ${_arNum(_best[0])}', style: _t(20)),
             ] else if (_winners.isEmpty) ...[
               // 0-0 draw: nobody won, no win recorded.
-              Text('تعادل! محدش كسب 🤝', style: _t(26)),
+              Text('تعادل! محدش كسب', style: _t(26)),
               const SizedBox(height: 8),
               Text('محدش كرّر النمط', style: _t(18)),
             ] else if (_winners.every((w) => _botSeats.contains(w))) ...[
@@ -484,7 +484,7 @@ class _PatternMemoryGameState extends State<PatternMemoryGame> {
               ),
               if (_humanWinners.length < _winners.length) ...[
                 const SizedBox(height: 8),
-                Text('تعادل مع البوت! 🤖', style: _t(16, w: FontWeight.w700)),
+                Text('تعادل مع البوت!', style: _t(16, w: FontWeight.w700)),
               ],
             ],
             const SizedBox(height: 16),

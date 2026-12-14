@@ -266,7 +266,7 @@ class _FiveSecondsGameOnlineState extends State<FiveSecondsGameOnline>
             ),
           ),
           child: Text(
-            isHisTurn ? 'دورك الحين! استعد 🔥' : 'الدور على: $pName 👋',
+            isHisTurn ? 'دورك الحين! استعد' : 'الدور على: $pName 👋',
             style: flatCairo(
               fontSize: 20,
               color: const Color(0xFFB45309),

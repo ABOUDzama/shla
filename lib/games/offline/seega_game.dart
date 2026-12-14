@@ -292,7 +292,7 @@ class _SeegaGameState extends State<SeegaGame> {
                   winner != null
                       ? 'المنتصر: $winner! 🏆'
                       : _drawn
-                      ? 'تعادل 🤝'
+                      ? 'تعادل'
                       : widget.online
                       ? (((widget.isHost && currentPlayer == 1) ||
                                 (!widget.isHost && currentPlayer == 2))

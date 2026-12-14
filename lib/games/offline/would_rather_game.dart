@@ -424,7 +424,7 @@ class _WouldRatherGameState extends State<WouldRatherGame> {
               const SizedBox(height: 16),
               Text(
                 teamA.length == teamB.length
-                    ? 'تعادل! حلوها بينكم 😂'
+                    ? 'تعادل! حلوها بينكم'
                     : teamA.length > teamB.length
                     ? 'الأغلبية مع الاختيار الأول 🔥'
                     : 'الأغلبية مع الاختيار التاني 🔥',
@@ -513,7 +513,7 @@ class _WouldRatherGameState extends State<WouldRatherGame> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              'خلصت الأسئلة! 🎉',
+              'خلصت الأسئلة!',
               textAlign: TextAlign.center,
               style: flatCairo(
                 fontSize: 26,

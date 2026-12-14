@@ -229,7 +229,7 @@ class _TruthOrDareGameOnlineState extends State<TruthOrDareGameOnline>
         ),
         const SizedBox(height: 10),
         Text(
-          'استعد للمواجهة.. الصراحة أو المغامرة! 💥',
+          'استعد للمواجهة.. الصراحة أو المغامرة!',
           style: flatCairo(color: FlatColors.ink, fontSize: 16),
         ),
 
@@ -291,7 +291,7 @@ class _TruthOrDareGameOnlineState extends State<TruthOrDareGameOnline>
             border: Border.all(color: FlatColors.border),
           ),
           child: Text(
-            isMyTurn ? 'دورك تختار! 🔥' : 'الدور على: $pName 👋',
+            isMyTurn ? 'دورك تختار!' : 'الدور على: $pName 👋',
             style: flatCairo(
               fontSize: 20,
               fontWeight: FontWeight.bold,

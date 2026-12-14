@@ -780,7 +780,7 @@ class UndercoverGameOnlineState extends State<UndercoverGameOnline> {
         ),
         const SizedBox(height: 12),
         Text(
-          '${done ? 'تمام ✅' : 'لسه مستنيين'} $readyCount من ${alive.length} شافوا كلمتهم',
+          '${done ? 'تمام' : 'لسه مستنيين'} $readyCount من ${alive.length} شافوا كلمتهم',
           textAlign: TextAlign.center,
           style: _t(
             13,
@@ -879,7 +879,7 @@ class UndercoverGameOnlineState extends State<UndercoverGameOnline> {
         ),
         if (_host)
           _btn(
-            'خلصنا الوصف.. التصويت ⚖️',
+            'خلصنا الوصف.. التصويت',
             _beginVoting,
             key: const ValueKey('uc_to_vote'),
             color: FlatColors.tilePastels[4],

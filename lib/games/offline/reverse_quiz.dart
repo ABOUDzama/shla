@@ -789,7 +789,7 @@ class _ReverseQuizState extends State<ReverseQuiz> {
                   ),
                 ] else ...[
                   Text(
-                    'تعادل! محدش جاب ولا نقطة 🤝',
+                    'تعادل! محدش جاب ولا نقطة',
                     textAlign: TextAlign.center,
                     style: flatCairo(
                       fontSize: 24,
@@ -1122,7 +1122,7 @@ class _ReverseQuizState extends State<ReverseQuiz> {
                                   onPressed: () => _handleResult(false),
                                   icon: const Icon(Icons.cancel, size: 28),
                                   label: Text(
-                                    'غلط❌',
+                                    'غلط',
                                     style: flatCairo(
                                       fontSize: 18,
                                       fontWeight: FontWeight.bold,
@@ -1151,7 +1151,7 @@ class _ReverseQuizState extends State<ReverseQuiz> {
                             const SizedBox(height: 20),
                             if (_secondsLeft <= 0)
                               Text(
-                                'انتهى الوقت! ⏰',
+                                'انتهى الوقت!',
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
                                   fontSize: 30,

@@ -204,7 +204,7 @@ class _ChickenRunGameState extends State<ChickenRunGame> {
         style: _t(20),
       );
     } else if (w == null) {
-      head = Text('تعادل! وقعوا مع بعض 😅', style: _t(22));
+      head = Text('تعادل! وقعوا مع بعض', style: _t(22));
     } else if (w >= _humans) {
       head = BotsWinLabel(
         gameTitle: 'جري الفراخ',

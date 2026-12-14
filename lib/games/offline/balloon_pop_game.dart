@@ -397,7 +397,7 @@ class _BalloonPopGameState extends State<BalloonPopGame> {
             child: FilledButton(
               onPressed: _nextRound,
               child: Text(
-                'الجولة اللي بعدها 🎈',
+                'الجولة اللي بعدها',
                 style: _t(20, color: Colors.white),
               ),
             ),
@@ -436,7 +436,7 @@ class _BalloonPopGameState extends State<BalloonPopGame> {
               Text('أعلى رقم قفلت عليه: ${_arNum(_bestLock)}', style: _t(20)),
             ] else if (_winners.isEmpty) ...[
               // 0-0 draw: nobody won, no win recorded.
-              Text('تعادل! محدش كسب 🤝', style: _t(26)),
+              Text('تعادل! محدش كسب', style: _t(26)),
               const SizedBox(height: 8),
               Text('محدش قفل على رقم', style: _t(18)),
             ] else if (_winners.every((w) => _botSeats.contains(w))) ...[
@@ -463,7 +463,7 @@ class _BalloonPopGameState extends State<BalloonPopGame> {
               ),
               if (_humanWinners.length < _winners.length) ...[
                 const SizedBox(height: 8),
-                Text('تعادل مع البوت! 🤖', style: _t(16, w: FontWeight.w700)),
+                Text('تعادل مع البوت!', style: _t(16, w: FontWeight.w700)),
               ],
             ],
             const SizedBox(height: 16),

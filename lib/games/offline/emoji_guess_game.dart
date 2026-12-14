@@ -134,7 +134,7 @@ class _EmojiGuessGameState extends State<EmojiGuessGame> {
                   sorted.isEmpty
                       ? 'مفيش نتيجة!'
                       : bestScore == 0
-                      ? 'تعادل! محدش جاب ولا نقطة 🤝'
+                      ? 'تعادل! محدش جاب ولا نقطة'
                       : 'عبقري الإيموجي: $topNames',
                   style: FunkyText.title(size: 26, color: FlatColors.ink),
                   textAlign: TextAlign.center,

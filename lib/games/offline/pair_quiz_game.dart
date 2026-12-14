@@ -230,7 +230,7 @@ class _PairQuizGameState extends State<PairQuizGame> {
                 textDirection: TextDirection.rtl,
               ),
               const SizedBox(height: 24),
-              _bigButton('تمام، أنا ${_players[_subject]} 👀', () {
+              _bigButton('تمام، أنا ${_players[_subject]}', () {
                 AudioService.playClick();
                 setState(() => _phase = _PPhase.subjectAnswer);
               }),
@@ -296,7 +296,7 @@ class _PairQuizGameState extends State<PairQuizGame> {
                 textDirection: TextDirection.rtl,
               ),
               const SizedBox(height: 24),
-              _bigButton('تمام، أنا ${_players[g]} 🤫', () {
+              _bigButton('تمام، أنا ${_players[g]}', () {
                 AudioService.playClick();
                 setState(() => _phase = _PPhase.guesserPick);
               }),

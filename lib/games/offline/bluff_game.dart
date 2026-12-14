@@ -263,7 +263,7 @@ class _BluffGameState extends State<BluffGame> {
                 textDirection: TextDirection.rtl,
               ),
               const SizedBox(height: 24),
-              _bigButton('تمام، أنا ${_players[_voter]} 👀', () {
+              _bigButton('تمام، أنا ${_players[_voter]}', () {
                 AudioService.playClick();
                 setState(() => _phase = _BPhase.vote);
               }),

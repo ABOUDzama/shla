@@ -499,7 +499,7 @@ class _BlocadeGameScreenState extends State<BlocadeGameScreen> {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Text(
-              'تعادل! 🤝',
+              'تعادل!',
               style: _t(24, w: FontWeight.w900),
               textDirection: TextDirection.rtl,
             ),

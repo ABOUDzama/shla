@@ -406,7 +406,7 @@ class _KoalaGameScreenState extends State<KoalaGameScreen>
         children: [
           if (winners.isEmpty)
             Text(
-              'تعادل! محدش كسب 🤝',
+              'تعادل! محدش كسب',
               style: _t(26, w: FontWeight.w900),
               textDirection: TextDirection.rtl,
             )

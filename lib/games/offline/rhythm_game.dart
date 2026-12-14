@@ -395,7 +395,7 @@ class _RhythmGameState extends State<RhythmGame> {
             style: _t(16, w: FontWeight.w600),
           ),
           const SizedBox(height: 24),
-          _bigChoice('يلا ▶', _watch),
+          _bigChoice('يلا', _watch),
         ],
       ),
     );
@@ -569,12 +569,12 @@ class _RhythmGameState extends State<RhythmGame> {
     Widget head;
     if (practice) {
       head = Text(
-        'انتهى التدريب 👏\nجمعت ${_totals[0]} نقطة',
+        'انتهى التدريب \nجمعت ${_totals[0]} نقطة',
         textAlign: TextAlign.center,
         style: _t(20),
       );
     } else if (w == null) {
-      head = Text('تعادل! 🤝', style: _t(24));
+      head = Text('تعادل!', style: _t(24));
     } else {
       head = VictoryFriends(
         gameTitle: 'تحدّي الإيقاع',

@@ -390,8 +390,8 @@ class _OddOneOutOnlineState extends State<OddOneOutOnline> {
               children: [
                 Text(
                   _timedOut
-                      ? 'خلص الوقت! ⏰'
-                      : (_isCorrect ? 'صح! 🎉' : 'غلط! 🙈'),
+                      ? 'خلص الوقت!'
+                      : (_isCorrect ? 'صح!' : 'غلط!'),
                   style: flatCairo(
                     fontSize: 24,
                     fontWeight: FontWeight.bold,

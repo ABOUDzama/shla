@@ -415,14 +415,14 @@ class _MafiaGameState extends State<MafiaGame> {
   // circles, solid yellow action button), plus Heads Up! flat solid color
   // + giant type. No gradients, no glow, no neon.
 
-  static const Color _flatBg = Color(0xFFFFF6E9);
-  static const Color _flatInk = Color(0xFF2B2140);
-  static const Color _flatBorder = Color(0xFFEFE3D0);
+  static Color get _flatBg => FlatColors.bg;
+  static Color get _flatInk => FlatColors.ink;
+  static Color get _flatBorder => FlatColors.border;
 
   (Color, String, String) _roleVisual(String role) {
     switch (role) {
       case MafiaGame.mafia:
-        return (const Color(0xFFFF5A5A), '🔫', 'مافيا');
+        return (FlatColors.mafia, '🔫', 'مافيا');
       case MafiaGame.doctor:
         return (const Color(0xFF35C99E), '🩺', 'الدكتور');
       case MafiaGame.detective:

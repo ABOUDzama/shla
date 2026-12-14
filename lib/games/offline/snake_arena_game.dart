@@ -270,7 +270,7 @@ class _SnakeArenaGameState extends State<SnakeArenaGame> {
         ],
       );
     } else {
-      head = Text('تعادل! الكل وقع في بعض 😅', style: _t(20));
+      head = Text('تعادل! الكل وقع في بعض', style: _t(20));
     }
     return Column(
       mainAxisSize: MainAxisSize.min,

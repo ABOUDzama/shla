@@ -531,7 +531,7 @@ class _ReboundGameState extends State<ReboundGame> {
               const SizedBox(height: 8),
               Text('صدّيت الكورة ${_arNum(_saves)} مرة 🎾', style: _t(20)),
             ] else if (_winners.isEmpty) ...[
-              Text('تعادل! 🤝', style: _t(24)),
+              Text('تعادل!', style: _t(24)),
             ] else if (_winners.every((w) => _botSeats.contains(w))) ...[
               BotsWinLabel(
                 gameTitle: 'الارتداد',
@@ -556,7 +556,7 @@ class _ReboundGameState extends State<ReboundGame> {
               ),
               if (_humanWinners.length < _winners.length) ...[
                 const SizedBox(height: 8),
-                Text('تعادل مع البوت! 🤖', style: _t(16, w: FontWeight.w700)),
+                Text('تعادل مع البوت!', style: _t(16, w: FontWeight.w700)),
               ],
             ],
             const SizedBox(height: 16),

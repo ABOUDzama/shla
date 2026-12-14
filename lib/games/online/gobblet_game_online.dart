@@ -263,7 +263,7 @@ class _GobbletGameOnlineState extends State<GobbletGameOnline> {
         ),
         content: Text(
           _isSpectator
-              ? 'انتهت الجولة — أنت كنت بتتفرج 👀'
+              ? 'انتهت الجولة — أنت كنت بتتفرج'
               : 'تحب تلعب دور تاني؟',
           style: flatCairo(),
           textAlign: TextAlign.center,

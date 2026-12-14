@@ -411,7 +411,7 @@ class _TwinLanesGameState extends State<TwinLanesGame> {
               const SizedBox(height: 8),
               Text('لمّيت ${_arNum(_bestScore)} عملة 🪙', style: _t(20)),
             ] else if (_winners.isEmpty) ...[
-              Text('تعادل! محدش لمّ عملات 🤝', style: _t(24)),
+              Text('تعادل! محدش لمّ عملات', style: _t(24)),
             ] else if (_winners.every((w) => _botSeats.contains(w))) ...[
               BotsWinLabel(
                 gameTitle: 'المسارين',
@@ -436,7 +436,7 @@ class _TwinLanesGameState extends State<TwinLanesGame> {
               ),
               if (_humanWinners.length < _winners.length) ...[
                 const SizedBox(height: 8),
-                Text('تعادل مع البوت! 🤖', style: _t(16, w: FontWeight.w700)),
+                Text('تعادل مع البوت!', style: _t(16, w: FontWeight.w700)),
               ],
             ],
             const SizedBox(height: 16),

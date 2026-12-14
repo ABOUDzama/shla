@@ -35,12 +35,12 @@ class _UnoGameState extends State<UnoGame> {
 
   static const String _title = UnoGame.gameTitle;
 
-  static const Map<UnoColor, Color> _colors = {
+  static final Map<UnoColor, Color> _colors = {
     UnoColor.red: Color(0xFFE5484D),
     UnoColor.yellow: Color(0xFFF2B01E),
     UnoColor.green: Color(0xFF35C99E),
     UnoColor.blue: Color(0xFF4D8DFF),
-    UnoColor.wild: Color(0xFF2B2140),
+    UnoColor.wild: FlatColors.ink,
   };
 
   @override

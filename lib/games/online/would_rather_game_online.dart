@@ -634,7 +634,7 @@ class WouldRatherGameOnlineState extends State<WouldRatherGameOnline> {
         _roundLabel(s),
         const SizedBox(height: 8),
         Text(
-          'النتيجة! 👀',
+          'النتيجة!',
           key: const ValueKey('wr_reveal_title'),
           textAlign: TextAlign.center,
           style: _t(20),
@@ -661,7 +661,7 @@ class WouldRatherGameOnlineState extends State<WouldRatherGameOnline> {
                 const SizedBox(height: 12),
                 Text(
                   even
-                      ? 'تعادل! حلوها بينكم 😂'
+                      ? 'تعادل! حلوها بينكم'
                       : a.length > b.length
                       ? 'الأغلبية مع الاختيار الأول 🔥'
                       : 'الأغلبية مع الاختيار التاني 🔥',

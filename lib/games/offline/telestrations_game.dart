@@ -60,13 +60,13 @@ class _TelestrationsGameState extends State<TelestrationsGame> {
   List<String> _choices = const [];
   final List<_ChainEntry> _chain = [];
   final List<_Stroke> _strokes = [];
-  Color _color = const Color(0xFF2B2140);
+  Color _color = FlatColors.ink;
   final TextEditingController _input = TextEditingController();
 
   static const String _title = TelestrationsGame.gameTitle;
 
-  static const List<Color> _palette = [
-    Color(0xFF2B2140),
+  static final List<Color> _palette = [
+    FlatColors.ink,
     Color(0xFFE5484D),
     Color(0xFF4D8DFF),
     Color(0xFF35C99E),

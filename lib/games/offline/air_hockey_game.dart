@@ -234,7 +234,7 @@ class _AirHockeyGameState extends State<AirHockeyGame> {
     ];
     Widget head;
     if (w == null) {
-      head = Text('تعادل! الوقت خلص 🤝', style: _t(22));
+      head = Text('تعادل! الوقت خلص', style: _t(22));
     } else if (_match.botSeats.contains(w)) {
       head = BotsWinLabel(
         gameTitle: 'هوكي الشلة',

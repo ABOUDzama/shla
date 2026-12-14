@@ -353,7 +353,7 @@ class _GoalRushGameState extends State<GoalRushGame> {
       );
     } else if (w == null) {
       head = Text(
-        _match.timeUp ? 'تعادل! الوقت خلص 🤝' : 'انتهى الماتش',
+        _match.timeUp ? 'تعادل! الوقت خلص' : 'انتهى الماتش',
         style: _t(22),
       );
     } else if (_match.botSeats.contains(w)) {

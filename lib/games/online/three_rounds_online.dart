@@ -594,7 +594,7 @@ class _ThreeRoundsOnlineState extends State<ThreeRoundsOnline> {
           const SizedBox(height: 14),
           if (_isCluegiver) ...[
             FunkyButton(
-              label: 'صح ✅',
+              label: 'صح',
               accent: FlatColors.tilePastels[2],
               icon: Icons.check_rounded,
               onPressed: _markCorrect,

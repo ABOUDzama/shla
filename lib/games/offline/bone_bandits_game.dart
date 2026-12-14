@@ -470,7 +470,7 @@ class _BoneBanditsGameState extends State<BoneBanditsGame> {
                 style: _t(20),
               ),
             ] else if (_winners.isEmpty) ...[
-              Text('تعادل! محدش مسك العضمة 🤝', style: _t(24)),
+              Text('تعادل! محدش مسك العضمة', style: _t(24)),
             ] else if (_winners.every((w) => _botSeats.contains(w))) ...[
               BotsWinLabel(
                 gameTitle: 'لصوص العضم',
@@ -495,7 +495,7 @@ class _BoneBanditsGameState extends State<BoneBanditsGame> {
               ),
               if (_humanWinners.length < _winners.length) ...[
                 const SizedBox(height: 8),
-                Text('تعادل مع البوت! 🤖', style: _t(16, w: FontWeight.w700)),
+                Text('تعادل مع البوت!', style: _t(16, w: FontWeight.w700)),
               ],
             ],
             const SizedBox(height: 16),

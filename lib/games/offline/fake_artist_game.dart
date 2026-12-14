@@ -431,7 +431,7 @@ class _FakeArtistGameState extends State<FakeArtistGame> {
                 textDirection: TextDirection.rtl,
               ),
               const SizedBox(height: 24),
-              _bigButton('تمام، أنا ${_players[_dealPlayer()]} 👀', () {
+              _bigButton('تمام، أنا ${_players[_dealPlayer()]}', () {
                 AudioService.playClick();
                 _dealRevealed = false;
                 setState(() => _phase = _FPhase.dealShow);
@@ -610,7 +610,7 @@ class _FakeArtistGameState extends State<FakeArtistGame> {
             ),
             const SizedBox(height: 8),
             _bigButton(
-              _strokeDone ? 'تمام، سلّم اللي بعده ⏭️' : 'ارسم خطك الأول ✏️',
+              _strokeDone ? 'تمام، سلّم اللي بعده' : 'ارسم خطك الأول ✏️',
               _strokeDone
                   ? _nextStroke
                   : () {
@@ -645,7 +645,7 @@ class _FakeArtistGameState extends State<FakeArtistGame> {
                 textDirection: TextDirection.rtl,
               ),
               const SizedBox(height: 24),
-              _bigButton('تمام، أنا ${_players[voter]} 🤫', () {
+              _bigButton('تمام، أنا ${_players[voter]}', () {
                 AudioService.playClick();
                 setState(() => _phase = _FPhase.votePick);
               }),
@@ -842,7 +842,7 @@ class _FakeArtistGameState extends State<FakeArtistGame> {
                 children: [
                   Expanded(
                     child: _bigButton(
-                      'غلط ❌',
+                      'غلط',
                       () => _applyScore(fakeGuessedRight: false),
                       color: FlatColors.mafia,
                     ),
@@ -883,7 +883,7 @@ class _FakeArtistGameState extends State<FakeArtistGame> {
               const SizedBox(height: 14),
               _scoreBoard(),
               const SizedBox(height: 24),
-              _bigButton('الجولة اللي بعدها 🔄', () {
+              _bigButton('الجولة اللي بعدها', () {
                 AudioService.playClick();
                 _nextRound();
               }),
@@ -913,7 +913,7 @@ class _FakeArtistGameState extends State<FakeArtistGame> {
                 sorted.isEmpty
                     ? 'مفيش نتيجة!'
                     : bestScore == 0
-                    ? 'تعادل! محدش جاب ولا نقطة 🤝'
+                    ? 'تعادل! محدش جاب ولا نقطة'
                     : '🏆 $topNames ${topNames.contains(' و ') ? 'كسبوا!' : 'كسب!'}',
                 textAlign: TextAlign.center,
                 style: flatCairo(

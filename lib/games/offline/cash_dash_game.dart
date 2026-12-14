@@ -408,7 +408,7 @@ class _CashDashGameState extends State<CashDashGame> {
                       decoration: BoxDecoration(
                         color: item.value == 3
                             ? const Color(0xFF35C99E)
-                            : const Color(0xFFFFC233),
+                            : FlatColors.accent,
                         shape: BoxShape.circle,
                         border: Border.all(color: FlatColors.ink, width: 2),
                       ),
@@ -538,7 +538,7 @@ class _CashDashGameState extends State<CashDashGame> {
               ),
               if (_humanWinners.length < _winners.length) ...[
                 const SizedBox(height: 8),
-                Text('تعادل مع البوت! 🤖', style: _t(16, w: FontWeight.w700)),
+                Text('تعادل مع البوت!', style: _t(16, w: FontWeight.w700)),
               ],
             ],
             const SizedBox(height: 16),

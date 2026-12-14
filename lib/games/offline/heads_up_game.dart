@@ -706,7 +706,7 @@ class _HeadsUpGameState extends State<HeadsUpGame> {
           child: Column(
             children: [
               Text(
-                'خلص وقت $name! ⏰',
+                'خلص وقت $name!',
                 style: flatCairo(
                   fontSize: 26,
                   fontWeight: FontWeight.w900,
@@ -817,7 +817,7 @@ class _HeadsUpGameState extends State<HeadsUpGame> {
                 sorted.isEmpty
                     ? 'مفيش نتيجة!'
                     : bestScore == 0
-                    ? 'تعادل! محدش جاب ولا نقطة 🤝'
+                    ? 'تعادل! محدش جاب ولا نقطة'
                     : '$topNames ${topNames.contains(' و ') ? 'كسبوا!' : 'كسب!'}',
                 style: flatCairo(
                   fontSize: 30,

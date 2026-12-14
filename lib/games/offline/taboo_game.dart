@@ -182,7 +182,7 @@ class _TabooGameState extends State<TabooGame> {
                   sorted.isEmpty
                       ? 'مفيش نتيجة!'
                       : bestScore == 0
-                      ? 'تعادل! محدش جاب ولا نقطة 🤝'
+                      ? 'تعادل! محدش جاب ولا نقطة'
                       : 'أحسن واصف: $topNames',
                   style: FunkyText.title(size: 26, color: FunkyColors.coral),
                 ),

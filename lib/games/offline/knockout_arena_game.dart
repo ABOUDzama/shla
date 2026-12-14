@@ -239,7 +239,7 @@ class _KnockoutArenaGameState extends State<KnockoutArenaGame> {
       }
       _betweenRounds = true;
       _message = roundWinners.isEmpty
-          ? 'الجولة خلصت وكلهم طاروا برّه! 😅'
+          ? 'الجولة خلصت وكلهم طاروا برّه!'
           : 'كسب الجولة: ${roundWinners.map(_name).join(' و ')} 🎉';
     });
     ArcadeJuice.score();
@@ -558,11 +558,11 @@ class _KnockoutArenaGameState extends State<KnockoutArenaGame> {
               Text('خلصت الجولات!', style: _t(26)),
               const SizedBox(height: 8),
               Text(
-                'كسبت ${_arNum(_roundWins[0])} من ٣ جولات 🎾',
+                'كسبت ${_arNum(_roundWins[0])} من ٣ جولات',
                 style: _t(20),
               ),
             ] else if (_winners.isEmpty) ...[
-              Text('تعادل! محدش كسب جولتين 🤝', style: _t(24)),
+              Text('تعادل! محدش كسب جولتين', style: _t(24)),
             ] else if (_winners.every((w) => _botSeats.contains(w))) ...[
               BotsWinLabel(
                 gameTitle: 'حلبة الإقصاء',
@@ -587,7 +587,7 @@ class _KnockoutArenaGameState extends State<KnockoutArenaGame> {
               ),
               if (_humanWinners.length < _winners.length) ...[
                 const SizedBox(height: 8),
-                Text('تعادل مع البوت! 🤖', style: _t(16, w: FontWeight.w700)),
+                Text('تعادل مع البوت!', style: _t(16, w: FontWeight.w700)),
               ],
             ],
             const SizedBox(height: 16),

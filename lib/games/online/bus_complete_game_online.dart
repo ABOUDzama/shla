@@ -392,7 +392,7 @@ class _BusCompleteGameOnlineState extends State<BusCompleteGameOnline> {
               onPressed: () => _submitAnswers(),
               icon: const Icon(Icons.send),
               label: Text(
-                'خلصت! ✅',
+                'خلصت!',
                 style: flatCairo(fontWeight: FontWeight.bold, fontSize: 16),
               ),
             ),

@@ -326,7 +326,7 @@ class _WordChainGameOnlineState extends State<WordChainGameOnline>
                 const Icon(Icons.stars_rounded, color: Color(0xFFB45309)),
                 const SizedBox(width: 10),
                 Text(
-                  'النتيجة الأخيرة: $_scoreCount ✅',
+                  'النتيجة الأخيرة: $_scoreCount',
                   style: flatCairo(
                     fontSize: 20,
                     fontWeight: FontWeight.bold,
@@ -561,7 +561,7 @@ class _WordChainGameOnlineState extends State<WordChainGameOnline>
                 borderColor: FlatColors.border,
               ),
               _buildActionButton(
-                'صح ✅',
+                'صح',
                 Colors.tealAccent,
                 () => _emitNext(true),
                 textColor: Colors.black,

@@ -381,7 +381,7 @@ class _TruthOrLieGameState extends State<TruthOrLieGame> {
                 ] else if (bestScore == 0) ...[
                   const SizedBox(height: 12),
                   Text(
-                    'تعادل! محدش جاب ولا نقطة 🤝',
+                    'تعادل! محدش جاب ولا نقطة',
                     textAlign: TextAlign.center,
                     style: flatCairo(
                       fontSize: 24,

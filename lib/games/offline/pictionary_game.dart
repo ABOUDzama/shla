@@ -629,7 +629,7 @@ class _PictionaryGameState extends State<PictionaryGame> {
                   onPressed: _doneDrawing,
                   icon: const Icon(Icons.send_rounded, size: 22),
                   label: Text(
-                    'خلصت الرسم! دي التلفون للمخمن 📱',
+                    'خلصت الرسم! دي التلفون للمخمن',
                     style: flatCairo(fontWeight: FontWeight.w900, fontSize: 15),
                   ),
                   style: ElevatedButton.styleFrom(
@@ -865,7 +865,7 @@ class _PictionaryGameState extends State<PictionaryGame> {
                             onPressed: () => _drawerDecide(true),
                             icon: const Icon(Icons.check_circle, size: 30),
                             label: Text(
-                              'صح ✅\n+1 نقطة',
+                              'صح \n+1 نقطة',
                               textAlign: TextAlign.center,
                               style: flatCairo(
                                 fontWeight: FontWeight.w900,
@@ -891,7 +891,7 @@ class _PictionaryGameState extends State<PictionaryGame> {
                             onPressed: () => _drawerDecide(false),
                             icon: const Icon(Icons.cancel, size: 30),
                             label: Text(
-                              'غلط ❌\nلا نقطة',
+                              'غلط \nلا نقطة',
                               textAlign: TextAlign.center,
                               style: flatCairo(
                                 fontWeight: FontWeight.w900,
@@ -921,7 +921,7 @@ class _PictionaryGameState extends State<PictionaryGame> {
                     ).animate().scale(),
                     const SizedBox(height: 20),
                     Text(
-                      isCorrect ? 'صح! 🏆 نقطة لـ $_guesserName!' : 'مش صح 😅',
+                      isCorrect ? 'صح! نقطة لـ $_guesserName!' : 'مش صح 😅',
                       style: flatCairo(
                         fontSize: 30,
                         fontWeight: FontWeight.w900,
@@ -978,7 +978,7 @@ class _PictionaryGameState extends State<PictionaryGame> {
                     FunkyButton(
                       onPressed: _nextRound,
                       icon: Icons.play_arrow,
-                      label: 'دور جديد 🎨',
+                      label: 'دور جديد',
                       accent: FunkyColors.violet,
                       fontSize: 20,
                     ),

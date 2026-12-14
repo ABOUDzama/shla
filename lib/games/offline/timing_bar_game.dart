@@ -44,7 +44,7 @@ class _TimingBarGameState extends State<TimingBarGame> {
     Color(0xFF35C99E),
     Color(0xFFFF6FA5),
   ];
-  static const Color _gold = Color(0xFFFFC233);
+  static Color get _gold => FlatColors.accent;
   static const int _attemptsPerPlayer = 5;
 
   int _humans = 2;
@@ -370,8 +370,8 @@ class _TimingBarGameState extends State<TimingBarGame> {
               style: _t(
                 22,
                 color: (_lastPoints ?? 0) > 0
-                    ? const Color(0xFF17795A)
-                    : const Color(0xFFC63730),
+                    ? FlatColors.mintDark
+                    : FlatColors.playerRed,
               ),
               textAlign: TextAlign.center,
             ),
@@ -409,7 +409,7 @@ class _TimingBarGameState extends State<TimingBarGame> {
               Text('مجموع نقاطك: ${_arNum(_scores[0])}', style: _t(20)),
             ] else if (_winners.isEmpty) ...[
               // 0-0 draw: nobody won, no win recorded.
-              Text('تعادل! محدش كسب 🤝', style: _t(26)),
+              Text('تعادل! محدش كسب', style: _t(26)),
               const SizedBox(height: 8),
               Text('محدش جاب ولا نقطة', style: _t(18)),
             ] else if (_winners.every((w) => _botSeats.contains(w))) ...[
@@ -438,7 +438,7 @@ class _TimingBarGameState extends State<TimingBarGame> {
               ),
               if (_humanWinners.length < _winners.length) ...[
                 const SizedBox(height: 8),
-                Text('تعادل مع البوت! 🤖', style: _t(16, w: FontWeight.w700)),
+                Text('تعادل مع البوت!', style: _t(16, w: FontWeight.w700)),
               ],
             ],
             const SizedBox(height: 16),

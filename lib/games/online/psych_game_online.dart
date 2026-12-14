@@ -750,7 +750,7 @@ class PsychGameOnlineState extends State<PsychGameOnline> {
             ),
           ] else
             Text(
-              'تمام ✅ استنى الباقي..',
+              'تمام استنى الباقي..',
               key: const ValueKey('ps_lie_done'),
               textAlign: TextAlign.center,
               style: _t(15),
@@ -988,7 +988,7 @@ class PsychGameOnlineState extends State<PsychGameOnline> {
             if (_host)
               _btn(
                 (s['round'] as int) + 1 == (s['rounds'] as int)
-                    ? 'الجولة الأخيرة ×3 🔥'
+                    ? 'الجولة الأخيرة ×3'
                     : 'الجولة الجاية',
                 _nextRound,
                 key: const ValueKey('ps_next_round'),

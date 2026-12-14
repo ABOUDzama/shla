@@ -283,7 +283,7 @@ class _OppositeDayOnlineState extends State<OppositeDayOnline>
             ),
           ),
           child: Text(
-            isMe ? 'دورك الحين! اقلب الدنيا! 🙃' : 'المستهدف الآن: $pName 👋',
+            isMe ? 'دورك الحين! اقلب الدنيا!' : 'المستهدف الآن: $pName 👋',
             style: flatCairo(
               fontSize: 18,
               color: const Color(0xFFB45309),

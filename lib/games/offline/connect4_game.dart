@@ -220,7 +220,7 @@ class _Connect4GameState extends State<Connect4Game> {
         child: Column(
           children: [
             if (w == null)
-              Text('تعادل! 🤝', style: _t(24, w: FontWeight.w900))
+              Text('تعادل!', style: _t(24, w: FontWeight.w900))
             else
               VictoryFriends(
                 gameTitle: _title,

@@ -183,7 +183,7 @@ class _MemoryGameState extends State<MemoryGame> {
                 Text(
                   winners.length == 1
                       ? 'الذاكرة الحديدية: ${winners.first['name']}'
-                      : 'تعادل أذكياء! 🤝',
+                      : 'تعادل أذكياء!',
                   style: FunkyText.title(size: 26, color: FunkyColors.sky),
                   textAlign: TextAlign.center,
                 ),

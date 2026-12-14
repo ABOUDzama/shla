@@ -579,7 +579,7 @@ class _SwishShotGameState extends State<SwishShotGame> {
               const SizedBox(height: 8),
               Text('جبت ${_arNum(_baskets[0])} سلة 🏀', style: _t(20)),
             ] else if (_winners.isEmpty) ...[
-              Text('تعادل! 🤝', style: _t(24)),
+              Text('تعادل!', style: _t(24)),
             ] else if (_winners.every((w) => _botSeats.contains(w))) ...[
               BotsWinLabel(
                 gameTitle: 'تصويب السلة',
@@ -604,7 +604,7 @@ class _SwishShotGameState extends State<SwishShotGame> {
               ),
               if (_humanWinners.length < _winners.length) ...[
                 const SizedBox(height: 8),
-                Text('تعادل مع البوت! 🤖', style: _t(16, w: FontWeight.w700)),
+                Text('تعادل مع البوت!', style: _t(16, w: FontWeight.w700)),
               ],
             ],
             const SizedBox(height: 16),

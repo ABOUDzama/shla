@@ -35,7 +35,7 @@ class DominoTileView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final glow = selected
-        ? const Color(0xFFFFC233)
+        ? FlatColors.accent
         : end
         ? const Color(0xFF35C99E)
         : playable
@@ -66,10 +66,10 @@ class DominoTileView extends StatelessWidget {
               spreadRadius: height * 0.06,
             ),
         ],
-        gradient: const LinearGradient(
+        gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [Color(0xFFFFFFFF), Color(0xFFFBF6EA), Color(0xFFE9DFCB)],
+          colors: [FlatColors.tileWhite, Color(0xFFFBF6EA), Color(0xFFE9DFCB)],
           stops: [0, 0.55, 1],
         ),
         border: Border.all(
@@ -411,10 +411,10 @@ class DominoChain extends StatelessWidget {
                 width: h + 8,
                 height: w / 2 + 8,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFFFC233).withValues(alpha: 0.25),
+                  color: FlatColors.accent.withValues(alpha: 0.25),
                   borderRadius: BorderRadius.circular(8),
                   border: Border.all(
-                    color: const Color(0xFFFFC233),
+                    color: FlatColors.accent,
                     width: 2.4,
                   ),
                 ),

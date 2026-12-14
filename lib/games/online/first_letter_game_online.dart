@@ -75,7 +75,7 @@ class _FirstLetterGameOnlineState extends State<FirstLetterGameOnline>
 
         final isMe = _currentPlayerId == SocketService().socket.id;
         _statusText = isMe
-            ? 'دورك تقول كلمة! 🗣️'
+            ? 'دورك تقول كلمة!'
             : 'اسمع من ${_getPlayerName(_currentPlayerId ?? '')} 👂';
 
         _startTimer();
@@ -85,11 +85,11 @@ class _FirstLetterGameOnlineState extends State<FirstLetterGameOnline>
         _gameActive = false;
         _timer?.cancel();
         if (move['success'] == true) {
-          _statusText = 'صح! 🎉';
+          _statusText = 'صح!';
           AudioService.playSuccess();
           _vibrate(intensity: 100);
         } else {
-          _statusText = 'انتهى الوقت! 💥';
+          _statusText = 'انتهى الوقت!';
           AudioService.playFailure();
           _vibrate(pattern: [0, 200, 100, 200]);
         }
@@ -366,7 +366,7 @@ class _FirstLetterGameOnlineState extends State<FirstLetterGameOnline>
           borderColor: FlatColors.border,
         ),
         _buildActionButton(
-          'صح ✅',
+          'صح',
           Colors.greenAccent,
           () => _emitResult(true),
           textColor: Colors.black,

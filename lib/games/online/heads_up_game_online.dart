@@ -902,7 +902,7 @@ class HeadsUpGameOnlineState extends State<HeadsUpGameOnline> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
-          'خلص وقت $name! ⏰',
+          'خلص وقت $name!',
           key: const ValueKey('hu_summary_title'),
           textAlign: TextAlign.center,
           style: _t(22),
@@ -982,7 +982,7 @@ class HeadsUpGameOnlineState extends State<HeadsUpGameOnline> {
             ).animate().scale(duration: 500.ms, curve: Curves.elasticOut),
             Text(
               best == 0
-                  ? 'تعادل! محدش جاب ولا نقطة 🤝'
+                  ? 'تعادل! محدش جاب ولا نقطة'
                   : '$top ${top.contains(' و ') ? 'كسبوا!' : 'كسب!'}',
               key: const ValueKey('hu_over_title'),
               textAlign: TextAlign.center,

@@ -559,7 +559,7 @@ class _EmojiPickerState extends State<_EmojiPicker> {
             decoration: BoxDecoration(
               color: FlatColors.tileWhite,
               borderRadius: BorderRadius.circular(30),
-              border: Border.all(color: const Color(0xFFEFE3D0), width: 1.5),
+              border: Border.all(color: FlatColors.border, width: 1.5),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -593,8 +593,8 @@ class _EmojiPickerState extends State<_EmojiPicker> {
           focusElevation: 0,
           hoverElevation: 0,
           highlightElevation: 0,
-          shape: const CircleBorder(
-            side: BorderSide(color: Color(0xFFEFE3D0), width: 1.5),
+          shape: CircleBorder(
+            side: BorderSide(color: FlatColors.border, width: 1.5),
           ),
           // A drawn icon, not an emoji: chrome in this app never relies on an
           // emoji glyph (a phone without the emoji font showed an empty box).

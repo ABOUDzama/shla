@@ -658,7 +658,7 @@ class _RankingChallengeGameState extends State<RankingChallengeGame> {
               sorted.isEmpty
                   ? 'مفيش نتيجة!'
                   : bestScore == 0
-                  ? 'تعادل! محدش جاب ولا نقطة 🤝'
+                  ? 'تعادل! محدش جاب ولا نقطة'
                   : 'أدق واحد في الشلة: $topNames!',
               textAlign: TextAlign.center,
               style: flatCairo(

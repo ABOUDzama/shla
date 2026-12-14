@@ -95,7 +95,7 @@ class _CharadesGameOnlineState extends State<CharadesGameOnline> {
       } else if (type == 'game_over') {
         _gameActive = false;
         _timer?.cancel();
-        _statusText = 'انتهى الوقت! النتيجة: $_correctCount ✅';
+        _statusText = 'انتهى الوقت! النتيجة: $_correctCount';
         AudioService.playFailure();
       }
     });
@@ -360,7 +360,7 @@ class _CharadesGameOnlineState extends State<CharadesGameOnline> {
           borderColor: FlatColors.border,
         ),
         _buildActionButton(
-          'صح ✅',
+          'صح',
           Colors.greenAccent,
           () => _emitNext(true),
           textColor: Colors.black,
@@ -424,7 +424,7 @@ class _CharadesGameOnlineState extends State<CharadesGameOnline> {
                 const Icon(Icons.stars_rounded, color: const Color(0xFFB45309)),
                 const SizedBox(width: 10),
                 Text(
-                  'النتيجة: $_correctCount ✅',
+                  'النتيجة: $_correctCount',
                   style: flatCairo(
                     fontSize: 22,
                     fontWeight: FontWeight.bold,

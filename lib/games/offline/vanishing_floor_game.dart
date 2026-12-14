@@ -542,7 +542,7 @@ class _VanishingFloorGameState extends State<VanishingFloorGame> {
               const SizedBox(height: 8),
               Text('مشيت على ${_arNum(_bestVisited)} طوبة 🧱', style: _t(20)),
             ] else if (_winners.isEmpty) ...[
-              Text('تعادل! الكل وقع مع بعض 🤝', style: _t(24)),
+              Text('تعادل! الكل وقع مع بعض', style: _t(24)),
             ] else if (_winners.every((w) => _botSeats.contains(w))) ...[
               BotsWinLabel(
                 gameTitle: 'الأرض بتختفي',
@@ -567,7 +567,7 @@ class _VanishingFloorGameState extends State<VanishingFloorGame> {
               ),
               if (_humanWinners.length < _winners.length) ...[
                 const SizedBox(height: 8),
-                Text('تعادل مع البوت! 🤖', style: _t(16, w: FontWeight.w700)),
+                Text('تعادل مع البوت!', style: _t(16, w: FontWeight.w700)),
               ],
             ],
             const SizedBox(height: 16),

@@ -32,7 +32,7 @@ class _CheckersGameState extends State<CheckersGame> {
 
   static const String _title = CheckersGame.gameTitle;
   static const Color _p1 = Color(0xFFE5484D); // coral
-  static const Color _p2 = Color(0xFF2B2140); // ink
+  static Color get _p2 => FlatColors.ink; // ink
   static const Color _lightSquare = Color(0xFFF6E7CE);
   static const Color _darkSquare = Color(0xFF8B6A4F);
 
@@ -260,7 +260,7 @@ class _CheckersGameState extends State<CheckersGame> {
         child: Column(
           children: [
             if (w == null)
-              Text('تعادل! 🤝', style: _t(24, w: FontWeight.w900))
+              Text('تعادل!', style: _t(24, w: FontWeight.w900))
             else
               VictoryFriends(
                 gameTitle: _title,
@@ -300,7 +300,7 @@ class _CheckersGameState extends State<CheckersGame> {
 
 /// Board colours and painting shared with the Bluetooth room.
 const Color kCheckersP1 = Color(0xFFE5484D);
-const Color kCheckersP2 = Color(0xFF2B2140);
+Color get kCheckersP2 => FlatColors.ink;
 const Color kCheckersLight = Color(0xFFF6E7CE);
 const Color kCheckersDark = Color(0xFF8B6A4F);
 
@@ -410,7 +410,7 @@ class _CheckersPainter extends CustomPainter {
         center,
         pr * 1.32,
         Paint()
-          ..color = const Color(0xFFFFC233)
+          ..color = FlatColors.accent
           ..style = PaintingStyle.stroke
           ..strokeWidth = cell * 0.05,
       );
@@ -436,7 +436,7 @@ class _CheckersPainter extends CustomPainter {
   }
 
   void _crown(Canvas canvas, Offset center, double r) {
-    final paint = Paint()..color = const Color(0xFFFFC233);
+    final paint = Paint()..color = FlatColors.accent;
     final path = Path();
     final w = r * 1.05;
     final h = r * 0.72;
