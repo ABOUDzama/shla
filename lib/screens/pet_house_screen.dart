@@ -640,15 +640,42 @@ class _PetHouseScreenState extends State<PetHouseScreen> {
                         // الغطا بيفضل على فرفوش وهو نايم.
                         if (_inBed)
                           Positioned(
-                            bottom: 46,
-                            child: Container(
-                              width: 168,
-                              height: 58,
-                              decoration: BoxDecoration(
-                                color: const Color(0xFFD8C7F0),
-                                borderRadius: BorderRadius.circular(18),
-                                border: Border.all(
-                                    color: FlatColors.border, width: 3),
+                            bottom: 44,
+                            child: Transform.rotate(
+                              angle: -0.05,
+                              child: Container(
+                                width: 176,
+                                height: 62,
+                                decoration: const BoxDecoration(
+                                  color: Color(0xFFF2E3C4),
+                                  borderRadius: BorderRadius.only(
+                                    topLeft: Radius.circular(26),
+                                    topRight: Radius.circular(15),
+                                    bottomLeft: Radius.circular(30),
+                                    bottomRight: Radius.circular(20),
+                                  ),
+                                  boxShadow: <BoxShadow>[
+                                    BoxShadow(
+                                      color: Color(0x33000000),
+                                      blurRadius: 6,
+                                      offset: Offset(0, 3),
+                                    ),
+                                  ],
+                                ),
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: <Widget>[
+                                    for (var i = 0; i < 3; i++)
+                                      Padding(
+                                        padding: const EdgeInsets.symmetric(
+                                            vertical: 5, horizontal: 18),
+                                        child: Container(
+                                          height: 2,
+                                          color: const Color(0x33A9895C),
+                                        ),
+                                      ),
+                                  ],
+                                ),
                               ),
                             ),
                           ),
