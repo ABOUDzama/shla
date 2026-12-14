@@ -969,12 +969,13 @@ class _FlatGameTile extends StatelessWidget {
   }
 
   Widget _illustratedTile() {
+    // شكل التايل بيتبع الثيم زي أي كارت تاني (FlatDecor.card)، والظل الراكد
+    // بتاع الديزاين سيستم فوق ظل الثيم.
+    final card = FlatDecor.card(radius: Ds.rLg);
     return Container(
-      decoration: BoxDecoration(
+      decoration: card.copyWith(
         color: color,
-        borderRadius: BorderRadius.circular(Ds.rLg),
-        border: Border(bottom: BorderSide(color: _lip, width: 5)),
-        boxShadow: Ds.rest,
+        boxShadow: [...?card.boxShadow, ...Ds.rest],
       ),
       clipBehavior: Clip.antiAlias,
       child: Stack(
