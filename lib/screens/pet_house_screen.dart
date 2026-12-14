@@ -78,6 +78,7 @@ class _PetHouseScreenState extends State<PetHouseScreen>
   /// الدش شغال (فقاقيع).
   bool _shower = false;
   Timer? _showerTimer;
+
   /// مبلول من الدش: بينشف باللمس، والتنشيف هو اللي بيرفع النظافة.
   bool _wet = false;
 
@@ -105,6 +106,7 @@ class _PetHouseScreenState extends State<PetHouseScreen>
 
   /// بيسجل دلوقتي من الاستماع المستمر (مش من زرار).
   bool _listening = false;
+
   /// نايم جوه السرير (الغطا اتسحب عليه) مش على السجادة.
   bool _inBed = false;
 
@@ -171,16 +173,23 @@ class _PetHouseScreenState extends State<PetHouseScreen>
     PetHouseService.ensureLoaded().then((_) {
       if (!mounted) return;
       setState(() {
-        _lightsOff =
-            widget.initialLightsOff ?? PetHouseService.sleeping.value;
+        _lightsOff = widget.initialLightsOff ?? PetHouseService.sleeping.value;
         // لو الشاشة اتفتحت وهو نايم، يبان على السرير مش على السجادة.
         _inBed = _lightsOff;
       });
     });
     // فريمات الردود بتتحمّل مقدماً، عشان أول نقرة تطلع فورية.
     FarfoushRig.preloadReactions(context, const <String>[
-      'tickle', 'laugh', 'angry', 'sleep', 'eat', 'sad',
-      'mouthopen', 'chew', 'hurt', 'wet',
+      'tickle',
+      'laugh',
+      'angry',
+      'sleep',
+      'eat',
+      'sad',
+      'mouthopen',
+      'chew',
+      'hurt',
+      'wet',
     ]);
     // استماع مستمر زي توم: بيفضل سامع، وأول ما يسكت اللاعب بيردّد اللي قاله.
     WidgetsBinding.instance.addPostFrameCallback((_) => _listenLoop());
@@ -586,12 +595,19 @@ class _PetHouseScreenState extends State<PetHouseScreen>
               children: <Widget>[
                 _header(),
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(Ds.gutter, 0, Ds.gutter, 10),
+                  padding: const EdgeInsets.fromLTRB(
+                    Ds.gutter,
+                    0,
+                    Ds.gutter,
+                    10,
+                  ),
                   child: _NeedsStrip(needs: needs),
                 ),
                 Expanded(child: _stage(needs)),
                 _roomTabs(),
-                SizedBox(height: 10 + MediaQuery.of(context).viewPadding.bottom),
+                SizedBox(
+                  height: 10 + MediaQuery.of(context).viewPadding.bottom,
+                ),
               ],
             );
           },
@@ -612,8 +628,11 @@ class _PetHouseScreenState extends State<PetHouseScreen>
               width: 42,
               height: 42,
               decoration: FlatDecor.card(radius: 14),
-              child: Icon(Icons.arrow_back_rounded,
-                  size: 22, color: FlatColors.ink),
+              child: Icon(
+                Icons.arrow_back_rounded,
+                size: 22,
+                color: FlatColors.ink,
+              ),
             ),
           ),
           const SizedBox(width: 10),
@@ -653,7 +672,8 @@ class _PetHouseScreenState extends State<PetHouseScreen>
     if (_listening) return '🎤 فرفوش بيسمعك… اتكلم وهو هيردّد';
     if (PetHouseService.sick.value) return '🤒 فرفوش تعبان — نضّفه وكّلّه';
     final urgent = needs.urgent;
-    if (urgent != null) return '${urgent.emoji} ${urgent.label} — روح ${urgent.room.label}';
+    if (urgent != null)
+      return '${urgent.emoji} ${urgent.label} — روح ${urgent.room.label}';
     if (_lightsOff) return 'نايم 😴 دوس عليه يصحى';
     return switch (_room) {
       PetRoom.living => 'دوس على راسه أو بطنه، أو حرّك صباعك عليه',
@@ -683,75 +703,90 @@ class _PetHouseScreenState extends State<PetHouseScreen>
                 Image.asset(
                   // التلاجة مفتوحة ليها أرت تاني بنفس الكادر: الباب مفتوح
                   // والأكل جوه على الرفوف، مش كارت فوق الشاشة.
-                  _room == PetRoom.kitchen && _fridgeOpen
+                  _room == PetRoom.bedroom && _inBed
+                      // فرفوش نايم تحت اللحاف مرسوم جوه الصورة نفسها، مش
+                      // طبقة كود فوق السبرايت.
+                      ? 'assets/pet_house/room_bedroom_sleep.webp'
+                      : _room == PetRoom.kitchen && _fridgeOpen
                       ? 'assets/pet_house/room_kitchen_open.webp'
                       : _roomArt[_room]!,
                   fit: BoxFit.cover,
                   filterQuality: FilterQuality.high,
-                  errorBuilder: (_, __, ___) =>
-                      CustomPaint(painter: _RoomPainter(room: _room, dark: _lightsOff)),
+                  errorBuilder: (_, __, ___) => CustomPaint(
+                    painter: _RoomPainter(room: _room, dark: _lightsOff),
+                  ),
                 )
               else
-                CustomPaint(painter: _RoomPainter(room: _room, dark: _lightsOff)),
+                CustomPaint(
+                  painter: _RoomPainter(room: _room, dark: _lightsOff),
+                ),
               if (_shower) const _Shower(),
               if (_shower) const _Bubbles(),
               // وهو متغطي بينام على السرير نفسه، مش على السجادة.
-              Align(
-                alignment: _inBed
-                    ? const Alignment(0.60, -0.60)
-                    : Alignment.center,
-                child: Transform.translate(
-                  offset: _inBed ? _bedOffset : Offset.zero,
-                  child: Transform.scale(
-                    scale: _inBed ? 0.62 : 1.0,
-                    alignment: Alignment.center,
-                    child: Stack(
-                      alignment: Alignment.bottomCenter,
-                      children: <Widget>[
-                        _pet(needs),
-                        // الغطا بيفضل على فرفوش وهو نايم.
-                        if (_inBed)
-                          Positioned(
-                            bottom: 44,
-                            child: Transform.rotate(
-                              angle: -0.05,
-                              child: Container(
-                                width: 176,
-                                height: 62,
-                                decoration: const BoxDecoration(
-                                  color: Color(0xFFF2E3C4),
-                                  borderRadius: BorderRadius.only(
-                                    topLeft: Radius.circular(26),
-                                    topRight: Radius.circular(15),
-                                    bottomLeft: Radius.circular(30),
-                                    bottomRight: Radius.circular(20),
-                                  ),
-                                  boxShadow: <BoxShadow>[
-                                    BoxShadow(
-                                      color: Color(0x33000000),
-                                      blurRadius: 6,
-                                      offset: Offset(0, 3),
+              Opacity(
+                // وهو نايم في أوضة النوم، النايم مرسوم في الأرت، فالسبرايت
+                // بيتخفي بس بيفضل في الشجرة عشان النقرة تصحّيه.
+                opacity: _room == PetRoom.bedroom && _inBed ? 0.0 : 1.0,
+                child: Align(
+                  alignment: _inBed
+                      ? const Alignment(0.60, -0.60)
+                      : Alignment.center,
+                  child: Transform.translate(
+                    offset: _inBed ? _bedOffset : Offset.zero,
+                    child: Transform.scale(
+                      scale: _inBed ? 0.62 : 1.0,
+                      alignment: Alignment.center,
+                      child: Stack(
+                        alignment: Alignment.bottomCenter,
+                        children: <Widget>[
+                          _pet(needs),
+                          // الغطا بيفضل على فرفوش وهو نايم، إلا في أوضة
+                          // النوم اللي الغطا فيها مرسوم جوه الأرت.
+                          if (_inBed && _room != PetRoom.bedroom)
+                            Positioned(
+                              bottom: 44,
+                              child: Transform.rotate(
+                                angle: -0.05,
+                                child: Container(
+                                  width: 176,
+                                  height: 62,
+                                  decoration: const BoxDecoration(
+                                    color: Color(0xFFF2E3C4),
+                                    borderRadius: BorderRadius.only(
+                                      topLeft: Radius.circular(26),
+                                      topRight: Radius.circular(15),
+                                      bottomLeft: Radius.circular(30),
+                                      bottomRight: Radius.circular(20),
                                     ),
-                                  ],
-                                ),
-                                child: Column(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: <Widget>[
-                                    for (var i = 0; i < 3; i++)
-                                      Padding(
-                                        padding: const EdgeInsets.symmetric(
-                                            vertical: 5, horizontal: 18),
-                                        child: Container(
-                                          height: 2,
-                                          color: const Color(0x33A9895C),
-                                        ),
+                                    boxShadow: <BoxShadow>[
+                                      BoxShadow(
+                                        color: Color(0x33000000),
+                                        blurRadius: 6,
+                                        offset: Offset(0, 3),
                                       ),
-                                  ],
+                                    ],
+                                  ),
+                                  child: Column(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: <Widget>[
+                                      for (var i = 0; i < 3; i++)
+                                        Padding(
+                                          padding: const EdgeInsets.symmetric(
+                                            vertical: 5,
+                                            horizontal: 18,
+                                          ),
+                                          child: Container(
+                                            height: 2,
+                                            color: const Color(0x33A9895C),
+                                          ),
+                                        ),
+                                    ],
+                                  ),
                                 ),
                               ),
                             ),
-                          ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 ),
@@ -761,8 +796,10 @@ class _PetHouseScreenState extends State<PetHouseScreen>
                 Align(
                   alignment: const Alignment(0.40, 0.10),
                   child: Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 7,
+                    ),
                     decoration: BoxDecoration(
                       color: FlatColors.tileWhite,
                       borderRadius: BorderRadius.circular(14),
@@ -813,20 +850,21 @@ class _PetHouseScreenState extends State<PetHouseScreen>
                       return IgnorePointer(
                         ignoring: !hot,
                         child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 140),
-                        width: hot ? 240 : 200,
-                        height: hot ? 210 : 180,
-                        decoration: BoxDecoration(
-                          color:
-                              hot ? const Color(0x33A5D6A7) : Colors.transparent,
-                          borderRadius: BorderRadius.circular(70),
-                          border: Border.all(
+                          duration: const Duration(milliseconds: 140),
+                          width: hot ? 240 : 200,
+                          height: hot ? 210 : 180,
+                          decoration: BoxDecoration(
                             color: hot
-                                ? const Color(0xFF4CAF50)
+                                ? const Color(0x33A5D6A7)
                                 : Colors.transparent,
-                            width: 3,
+                            borderRadius: BorderRadius.circular(70),
+                            border: Border.all(
+                              color: hot
+                                  ? const Color(0xFF4CAF50)
+                                  : Colors.transparent,
+                              width: 3,
+                            ),
                           ),
-                        ),
                         ),
                       );
                     },
@@ -840,19 +878,25 @@ class _PetHouseScreenState extends State<PetHouseScreen>
                       Draggable<int>(
                         data: 1,
                         feedback: _blanketChip(58, lifted: true),
-                        childWhenDragging:
-                            Opacity(opacity: 0.3, child: _blanketChip(40)),
+                        childWhenDragging: Opacity(
+                          opacity: 0.3,
+                          child: _blanketChip(40),
+                        ),
                         child: _blanketChip(40),
                       ),
                       const SizedBox(height: 4),
                       Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 7, vertical: 3),
+                          horizontal: 7,
+                          vertical: 3,
+                        ),
                         decoration: BoxDecoration(
                           color: FlatColors.tileWhite,
                           borderRadius: BorderRadius.circular(8),
-                          border:
-                              Border.all(color: FlatColors.border, width: 1.5),
+                          border: Border.all(
+                            color: FlatColors.border,
+                            width: 1.5,
+                          ),
                         ),
                         child: Text(
                           'اسحب الغطا عليه',
@@ -893,19 +937,27 @@ class _PetHouseScreenState extends State<PetHouseScreen>
                                 child: Container(
                                   margin: const EdgeInsets.only(top: 6),
                                   padding: const EdgeInsets.symmetric(
-                                      horizontal: 8, vertical: 4),
+                                    horizontal: 8,
+                                    vertical: 4,
+                                  ),
                                   decoration: BoxDecoration(
-                                    color: FlatColors.tileWhite
-                                        .withValues(alpha: 0.92),
+                                    color: FlatColors.tileWhite.withValues(
+                                      alpha: 0.92,
+                                    ),
                                     borderRadius: BorderRadius.circular(9),
                                     border: Border.all(
-                                        color: FlatColors.border, width: 1.5),
+                                      color: FlatColors.border,
+                                      width: 1.5,
+                                    ),
                                   ),
                                   child: Row(
                                     mainAxisSize: MainAxisSize.min,
                                     children: <Widget>[
-                                      Icon(Icons.swipe_left_rounded,
-                                          size: 13, color: FlatColors.ink),
+                                      Icon(
+                                        Icons.swipe_left_rounded,
+                                        size: 13,
+                                        color: FlatColors.ink,
+                                      ),
                                       const SizedBox(width: 3),
                                       Text(
                                         'اسحب الباب',
@@ -934,7 +986,10 @@ class _PetHouseScreenState extends State<PetHouseScreen>
                               child: Draggable<PetFood>(
                                 data: e.$1,
                                 feedback: _foodChip(e.$1, 56, lifted: true),
-                                childWhenDragging: const SizedBox(width: 38, height: 38),
+                                childWhenDragging: const SizedBox(
+                                  width: 38,
+                                  height: 38,
+                                ),
                                 child: _foodGhost(38),
                               ),
                             ),
@@ -964,19 +1019,25 @@ class _PetHouseScreenState extends State<PetHouseScreen>
                       Draggable<PetFood>(
                         data: _food,
                         feedback: _foodChip(_food!, 64, lifted: true),
-                        childWhenDragging:
-                            Opacity(opacity: 0.25, child: _foodChip(_food!, 46)),
+                        childWhenDragging: Opacity(
+                          opacity: 0.25,
+                          child: _foodChip(_food!, 46),
+                        ),
                         child: _foodChip(_food!, 46),
                       ),
                       const SizedBox(height: 4),
                       Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 7, vertical: 3),
+                          horizontal: 7,
+                          vertical: 3,
+                        ),
                         decoration: BoxDecoration(
                           color: FlatColors.tileWhite,
                           borderRadius: BorderRadius.circular(8),
-                          border:
-                              Border.all(color: FlatColors.border, width: 1.5),
+                          border: Border.all(
+                            color: FlatColors.border,
+                            width: 1.5,
+                          ),
                         ),
                         child: Text(
                           'اسحبه لبقّه',
@@ -995,39 +1056,35 @@ class _PetHouseScreenState extends State<PetHouseScreen>
               if (_room == PetRoom.kitchen)
                 Align(
                   alignment: const Alignment(0, 0.26),
-                child: DragTarget<PetFood>(
-                  onAcceptWithDetails: (d) => _eatFood(d.data),
-                  builder: (context, cand, rej) {
-                    final hot = cand.isNotEmpty;
-                    // من غير السحب، المنطقة دي متسيب اللمس يوصل لفرفوش.
-                    return IgnorePointer(
-                      ignoring: !hot,
-                      child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 140),
-                      width: hot ? 150 : 120,
-                      height: hot ? 132 : 104,
-                      decoration: BoxDecoration(
-                        color:
-                            hot ? const Color(0x33FFD54F) : Colors.transparent,
-                        borderRadius: BorderRadius.circular(70),
-                        border: Border.all(
-                          color: hot
-                              ? const Color(0xFFFFB300)
-                              : Colors.transparent,
-                          width: 3,
+                  child: DragTarget<PetFood>(
+                    onAcceptWithDetails: (d) => _eatFood(d.data),
+                    builder: (context, cand, rej) {
+                      final hot = cand.isNotEmpty;
+                      // من غير السحب، المنطقة دي متسيب اللمس يوصل لفرفوش.
+                      return IgnorePointer(
+                        ignoring: !hot,
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 140),
+                          width: hot ? 150 : 120,
+                          height: hot ? 132 : 104,
+                          decoration: BoxDecoration(
+                            color: hot
+                                ? const Color(0x33FFD54F)
+                                : Colors.transparent,
+                            borderRadius: BorderRadius.circular(70),
+                            border: Border.all(
+                              color: hot
+                                  ? const Color(0xFFFFB300)
+                                  : Colors.transparent,
+                              width: 3,
+                            ),
+                          ),
                         ),
-                      ),
-                      ),
-                    );
-                  },
+                      );
+                    },
+                  ),
                 ),
-              ),
-              Positioned(
-                left: 10,
-                right: 10,
-                top: 10,
-                child: _roomAction(),
-              ),
+              Positioned(left: 10, right: 10, top: 10, child: _roomAction()),
             ],
           ),
         ),
@@ -1036,11 +1093,11 @@ class _PetHouseScreenState extends State<PetHouseScreen>
   }
 
   Color _roomBackground(PetRoom r) => switch (r) {
-        PetRoom.living => const Color(0xFFFFF1DC),
-        PetRoom.kitchen => const Color(0xFFEAF6FF),
-        PetRoom.bathroom => const Color(0xFFE4F7F3),
-        PetRoom.bedroom => const Color(0xFFEEE9FF),
-      };
+    PetRoom.living => const Color(0xFFFFF1DC),
+    PetRoom.kitchen => const Color(0xFFEAF6FF),
+    PetRoom.bathroom => const Color(0xFFE4F7F3),
+    PetRoom.bedroom => const Color(0xFFEEE9FF),
+  };
 
   /// مستوى الوسخ على ريشه من النظافة: نضيف / شوية / كتير.
   int _dirtLevel(PetNeeds needs) =>
@@ -1070,9 +1127,7 @@ class _PetHouseScreenState extends State<PetHouseScreen>
                   child: FarfoushRig(
                     size: size,
                     dirt: _dirtLevel(needs),
-                    reaction: _lightsOff
-                        ? 'sleep'
-                        : (_wet ? 'wet' : _reaction),
+                    reaction: _lightsOff ? 'sleep' : (_wet ? 'wet' : _reaction),
                     idleMotion: _reaction == null && !_lightsOff,
                     blink: !_lightsOff,
                   ),
@@ -1121,7 +1176,9 @@ class _PetHouseScreenState extends State<PetHouseScreen>
             final t = _dryCtrl.value;
             var sx = 1.0, sy = 1.0, rot = 0.0, dx = 0.0;
             if (t < 0.30) {
-              final p = Curves.easeOutBack.transform((t / 0.30).clamp(0.0, 1.0));
+              final p = Curves.easeOutBack.transform(
+                (t / 0.30).clamp(0.0, 1.0),
+              );
               sx = 1 + 0.17 * p;
               sy = 1 + 0.10 * p;
             } else if (t < 0.80) {
@@ -1134,7 +1191,8 @@ class _PetHouseScreenState extends State<PetHouseScreen>
               sy = 1.10 + 0.02 * wob;
             } else {
               final p = Curves.easeOut.transform(
-                  ((t - 0.80) / 0.20).clamp(0.0, 1.0));
+                ((t - 0.80) / 0.20).clamp(0.0, 1.0),
+              );
               sx = 1 + 0.17 * (1 - p);
               sy = 1 + 0.10 * (1 - p);
               rot = 0.03 * (1 - p);
@@ -1201,7 +1259,10 @@ class _PetHouseScreenState extends State<PetHouseScreen>
         boxShadow: lifted
             ? const <BoxShadow>[
                 BoxShadow(
-                    color: Colors.black26, blurRadius: 10, offset: Offset(0, 6)),
+                  color: Colors.black26,
+                  blurRadius: 10,
+                  offset: Offset(0, 6),
+                ),
               ]
             : null,
       ),
@@ -1235,7 +1296,11 @@ class _PetHouseScreenState extends State<PetHouseScreen>
         border: Border.all(color: FlatColors.border, width: 2),
         boxShadow: lifted
             ? const <BoxShadow>[
-                BoxShadow(color: Colors.black26, blurRadius: 10, offset: Offset(0, 6)),
+                BoxShadow(
+                  color: Colors.black26,
+                  blurRadius: 10,
+                  offset: Offset(0, 6),
+                ),
               ]
             : null,
       ),
@@ -1271,8 +1336,10 @@ class _PetHouseScreenState extends State<PetHouseScreen>
       if (_room == PetRoom.bedroom)
         (
           _lightsOff ? 'نوّر' : 'اقفل النور',
-          _lightsOff ? Icons.lightbulb_rounded : Icons.lightbulb_outline_rounded,
-          _toggleLamp
+          _lightsOff
+              ? Icons.lightbulb_rounded
+              : Icons.lightbulb_outline_rounded,
+          _toggleLamp,
         ),
     ];
     // الزرار بيقف جنب الحاجة اللي بيعملها: التلاجة على اليمين في المطبخ،
@@ -1292,7 +1359,10 @@ class _PetHouseScreenState extends State<PetHouseScreen>
               onTap: a.$3,
               behavior: HitTestBehavior.opaque,
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 11,
+                  vertical: 8,
+                ),
                 decoration: BoxDecoration(
                   color: FlatColors.tileWhite,
                   borderRadius: BorderRadius.circular(Ds.rPill),
@@ -1337,7 +1407,9 @@ class _PetHouseScreenState extends State<PetHouseScreen>
                   child: Container(
                     height: 58,
                     decoration: BoxDecoration(
-                      color: _room == r ? FlatColors.accent : FlatColors.tileWhite,
+                      color: _room == r
+                          ? FlatColors.accent
+                          : FlatColors.tileWhite,
                       borderRadius: BorderRadius.circular(Ds.rMd),
                       border: Border(
                         bottom: BorderSide(
@@ -1401,8 +1473,8 @@ class _NeedsStrip extends StatelessWidget {
     final color = low
         ? const Color(0xFFE4572E)
         : v <= 60
-            ? const Color(0xFFE9A93B)
-            : FlatColors.mintDark;
+        ? const Color(0xFFE9A93B)
+        : FlatColors.mintDark;
     return Semantics(
       label: '${n.label} ${v.round()}',
       child: Container(
@@ -1533,7 +1605,8 @@ class _Bubbles extends StatefulWidget {
   State<_Bubbles> createState() => _BubblesState();
 }
 
-class _BubblesState extends State<_Bubbles> with SingleTickerProviderStateMixin {
+class _BubblesState extends State<_Bubbles>
+    with SingleTickerProviderStateMixin {
   late final AnimationController _c = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 2400),
@@ -1550,9 +1623,7 @@ class _BubblesState extends State<_Bubbles> with SingleTickerProviderStateMixin 
     return IgnorePointer(
       child: AnimatedBuilder(
         animation: _c,
-        builder: (context, _) => CustomPaint(
-          painter: _BubblePainter(_c.value),
-        ),
+        builder: (context, _) => CustomPaint(painter: _BubblePainter(_c.value)),
       ),
     );
   }
@@ -1565,7 +1636,8 @@ class _BubblePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final p = Paint()..color = Colors.white.withValues(alpha: 0.72 * (1 - t * 0.6));
+    final p = Paint()
+      ..color = Colors.white.withValues(alpha: 0.72 * (1 - t * 0.6));
     // الفقاقيع حوالين جسمه بس: في نطاق ضيق في نص الكادر تحت.
     final cx = size.width * 0.5;
     final rx = size.width * 0.20;
@@ -1581,7 +1653,6 @@ class _BubblePainter extends CustomPainter {
   @override
   bool shouldRepaint(_BubblePainter old) => old.t != t;
 }
-
 
 /// الدش: مية بتنزل من فوق على فرفوش فعلاً (خطوط ونقط بتقع)، مع الفقاقيع.
 class _Shower extends StatefulWidget {
@@ -1628,7 +1699,8 @@ class _WaterPainter extends CustomPainter {
       ..color = const Color(0xFF7FD8F7).withValues(alpha: 0.35)
       ..strokeWidth = 2;
     canvas.drawLine(top, bottom, thin);
-    final drop = Paint()..color = const Color(0xFF9BE4FF).withValues(alpha: 0.85);
+    final drop = Paint()
+      ..color = const Color(0xFF9BE4FF).withValues(alpha: 0.85);
     for (var i = 0; i < 26; i++) {
       final seed = math.Random(i * 13 + 5);
       final spread = (seed.nextDouble() - 0.5) * size.width * 0.30;
@@ -1667,8 +1739,7 @@ class _RoomPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final w = size.width, h = size.height;
     final floorY = h * 0.74;
-    final wall = Paint()
-      ..color = dark ? const Color(0xFF2A2340) : _wall(room);
+    final wall = Paint()..color = dark ? const Color(0xFF2A2340) : _wall(room);
     canvas.drawRect(Rect.fromLTWH(0, 0, w, floorY), wall);
     // ورق حيطة: خطوط رفيعة
     final stripe = Paint()
@@ -1678,7 +1749,8 @@ class _RoomPainter extends CustomPainter {
       canvas.drawLine(Offset(x, 0), Offset(x, floorY), stripe);
     }
     // أرضية
-    final floor = Paint()..color = dark ? const Color(0xFF1D1830) : _floor(room);
+    final floor = Paint()
+      ..color = dark ? const Color(0xFF1D1830) : _floor(room);
     canvas.drawRect(Rect.fromLTWH(0, floorY, w, h - floorY), floor);
     final skirt = Paint()
       ..color = (dark ? Colors.white : Colors.black).withValues(alpha: 0.12)
@@ -1686,8 +1758,9 @@ class _RoomPainter extends CustomPainter {
     canvas.drawLine(Offset(0, floorY), Offset(w, floorY), skirt);
 
     final ink = Paint()
-      ..color = (dark ? Colors.white : const Color(0xFF2A2438))
-          .withValues(alpha: dark ? 0.35 : 0.45);
+      ..color = (dark ? Colors.white : const Color(0xFF2A2438)).withValues(
+        alpha: dark ? 0.35 : 0.45,
+      );
     // الأثاث بلون الغرفة نفسها، مش أبيض: الأبيض على حيطة فاتحة كان بيبان
     // كمربع فاضي.
     final fill = Paint()
@@ -1698,38 +1771,65 @@ class _RoomPainter extends CustomPainter {
         // كنبة على الشمال، سجادة، طبلية صغيرة
         canvas.drawRRect(
           RRect.fromRectAndRadius(
-              Rect.fromLTWH(w * 0.03, floorY - h * 0.20, w * 0.26, h * 0.20),
-              const Radius.circular(14)),
+            Rect.fromLTWH(w * 0.03, floorY - h * 0.20, w * 0.26, h * 0.20),
+            const Radius.circular(14),
+          ),
           fill,
         );
         canvas.drawRRect(
           RRect.fromRectAndRadius(
-              Rect.fromLTWH(w * 0.03, floorY - h * 0.20, w * 0.26, h * 0.20),
-              const Radius.circular(14)),
-          ink..style = PaintingStyle.stroke..strokeWidth = 2.5,
+            Rect.fromLTWH(w * 0.03, floorY - h * 0.20, w * 0.26, h * 0.20),
+            const Radius.circular(14),
+          ),
+          ink
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 2.5,
         );
         ink.style = PaintingStyle.fill;
         canvas.drawOval(
           Rect.fromCenter(
-              center: Offset(w * 0.5, floorY + (h - floorY) * 0.45),
-              width: w * 0.62,
-              height: (h - floorY) * 0.8),
-          Paint()..color = (dark ? Colors.white : Colors.black).withValues(alpha: 0.06),
+            center: Offset(w * 0.5, floorY + (h - floorY) * 0.45),
+            width: w * 0.62,
+            height: (h - floorY) * 0.8,
+          ),
+          Paint()
+            ..color = (dark ? Colors.white : Colors.black).withValues(
+              alpha: 0.06,
+            ),
         );
       case PetRoom.kitchen:
         // رف والتلاجة على اليمين
-        canvas.drawRect(Rect.fromLTWH(0, floorY - h * 0.10, w * 0.42, h * 0.10), fill);
-        canvas.drawLine(Offset(0, floorY - h * 0.10),
-            Offset(w * 0.42, floorY - h * 0.10), ink);
-        final fr = Rect.fromLTWH(w * 0.78, floorY - h * 0.40, w * 0.19, h * 0.40);
+        canvas.drawRect(
+          Rect.fromLTWH(0, floorY - h * 0.10, w * 0.42, h * 0.10),
+          fill,
+        );
+        canvas.drawLine(
+          Offset(0, floorY - h * 0.10),
+          Offset(w * 0.42, floorY - h * 0.10),
+          ink,
+        );
+        final fr = Rect.fromLTWH(
+          w * 0.78,
+          floorY - h * 0.40,
+          w * 0.19,
+          h * 0.40,
+        );
         canvas.drawRRect(
-            RRect.fromRectAndRadius(fr, const Radius.circular(8)), fill);
+          RRect.fromRectAndRadius(fr, const Radius.circular(8)),
+          fill,
+        );
         canvas.drawRRect(
-            RRect.fromRectAndRadius(fr, const Radius.circular(8)),
-            ink..style = PaintingStyle.stroke..strokeWidth = 2.5);
+          RRect.fromRectAndRadius(fr, const Radius.circular(8)),
+          ink
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 2.5,
+        );
         ink.style = PaintingStyle.fill;
-        canvas.drawLine(Offset(fr.left, fr.top + fr.height * 0.38),
-            Offset(fr.right, fr.top + fr.height * 0.38), ink);
+        canvas.drawLine(
+          Offset(fr.left, fr.top + fr.height * 0.38),
+          Offset(fr.right, fr.top + fr.height * 0.38),
+          ink,
+        );
       case PetRoom.bathroom:
         // سيراميك + بانيو
         final tile = Paint()
@@ -1738,21 +1838,41 @@ class _RoomPainter extends CustomPainter {
         for (var y = 0.0; y < floorY; y += 34) {
           canvas.drawLine(Offset(0, y), Offset(w, y), tile);
         }
-        final bath = Rect.fromLTWH(w * 0.06, floorY - h * 0.16, w * 0.36, h * 0.16);
+        final bath = Rect.fromLTWH(
+          w * 0.06,
+          floorY - h * 0.16,
+          w * 0.36,
+          h * 0.16,
+        );
         canvas.drawRRect(
-            RRect.fromRectAndRadius(bath, const Radius.circular(12)), fill);
+          RRect.fromRectAndRadius(bath, const Radius.circular(12)),
+          fill,
+        );
         canvas.drawRRect(
-            RRect.fromRectAndRadius(bath, const Radius.circular(12)),
-            ink..style = PaintingStyle.stroke..strokeWidth = 2.5);
+          RRect.fromRectAndRadius(bath, const Radius.circular(12)),
+          ink
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 2.5,
+        );
         ink.style = PaintingStyle.fill;
       case PetRoom.bedroom:
         // سرير + نور
-        final bed = Rect.fromLTWH(w * 0.04, floorY - h * 0.15, w * 0.40, h * 0.15);
+        final bed = Rect.fromLTWH(
+          w * 0.04,
+          floorY - h * 0.15,
+          w * 0.40,
+          h * 0.15,
+        );
         canvas.drawRRect(
-            RRect.fromRectAndRadius(bed, const Radius.circular(10)), fill);
+          RRect.fromRectAndRadius(bed, const Radius.circular(10)),
+          fill,
+        );
         canvas.drawRRect(
-            RRect.fromRectAndRadius(bed, const Radius.circular(10)),
-            ink..style = PaintingStyle.stroke..strokeWidth = 2.5);
+          RRect.fromRectAndRadius(bed, const Radius.circular(10)),
+          ink
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 2.5,
+        );
         ink.style = PaintingStyle.fill;
         final lampX = w * 0.86, lampY = floorY - h * 0.30;
         canvas.drawCircle(
@@ -1786,29 +1906,28 @@ class _RoomPainter extends CustomPainter {
   }
 
   Color _wall(PetRoom r) => switch (r) {
-        PetRoom.living => const Color(0xFFFFE6C4),
-        PetRoom.kitchen => const Color(0xFFD8EEFF),
-        PetRoom.bathroom => const Color(0xFFCFF0E9),
-        PetRoom.bedroom => const Color(0xFFDED6FF),
-      };
+    PetRoom.living => const Color(0xFFFFE6C4),
+    PetRoom.kitchen => const Color(0xFFD8EEFF),
+    PetRoom.bathroom => const Color(0xFFCFF0E9),
+    PetRoom.bedroom => const Color(0xFFDED6FF),
+  };
 
   Color _furniture(PetRoom r) => switch (r) {
-        PetRoom.living => const Color(0xFFD9A26A),
-        PetRoom.kitchen => const Color(0xFFF3F7FB),
-        PetRoom.bathroom => const Color(0xFFFFFFFF),
-        PetRoom.bedroom => const Color(0xFFB9A8E8),
-      };
+    PetRoom.living => const Color(0xFFD9A26A),
+    PetRoom.kitchen => const Color(0xFFF3F7FB),
+    PetRoom.bathroom => const Color(0xFFFFFFFF),
+    PetRoom.bedroom => const Color(0xFFB9A8E8),
+  };
 
   Color _floor(PetRoom r) => switch (r) {
-        PetRoom.living => const Color(0xFFE9C79A),
-        PetRoom.kitchen => const Color(0xFFBFD7E8),
-        PetRoom.bathroom => const Color(0xFFAFD9D0),
-        PetRoom.bedroom => const Color(0xFFC7BCE8),
-      };
+    PetRoom.living => const Color(0xFFE9C79A),
+    PetRoom.kitchen => const Color(0xFFBFD7E8),
+    PetRoom.bathroom => const Color(0xFFAFD9D0),
+    PetRoom.bedroom => const Color(0xFFC7BCE8),
+  };
 
   @override
-  bool shouldRepaint(_RoomPainter old) =>
-      old.room != room || old.dark != dark;
+  bool shouldRepaint(_RoomPainter old) => old.room != room || old.dark != dark;
 }
 
 /// قطرات الميّة اللي بتطير من فرفوش وهو بينفض جسمه بعد الدش.
@@ -1839,13 +1958,19 @@ class _DryDropsPainter extends CustomPainter {
         ..color = const Color(0xFF8FD4FF).withAlpha((0.9 * fade * 255).round());
       canvas.drawOval(
         Rect.fromCenter(
-            center: Offset(x, y), width: radius * 2, height: radius * 2.6),
+          center: Offset(x, y),
+          width: radius * 2,
+          height: radius * 2.6,
+        ),
         drop,
       );
       final shine = Paint()
         ..color = Colors.white.withAlpha((0.75 * fade * 255).round());
       canvas.drawCircle(
-          Offset(x - radius * 0.35, y - radius * 0.5), radius * 0.34, shine);
+        Offset(x - radius * 0.35, y - radius * 0.5),
+        radius * 0.34,
+        shine,
+      );
     }
   }
 
