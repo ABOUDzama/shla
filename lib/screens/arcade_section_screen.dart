@@ -107,6 +107,20 @@ class ArcadeSectionScreen extends StatefulWidget {
     'ثلاث جولات': 'assets/covers/three_rounds.webp',
     'الغمّاز': 'assets/covers/winker.webp',
     'كلمة عالحبل': 'assets/covers/word_on_rope.webp',
+    'الأسئلة المعكوسة': 'assets/covers/reverse_questions.webp',
+    'شنطة السفر': 'assets/covers/suitcase.webp',
+    'المؤشر': 'assets/covers/pointer.webp',
+    'كلمة واحدة': 'assets/covers/one_word.webp',
+    'خمّنها': 'assets/covers/guess_it.webp',
+    'مين قالها؟': 'assets/covers/who_said_it.webp',
+    'أكمل المثل': 'assets/covers/proverbs.webp',
+    'أندر كافر': 'assets/covers/undercover.webp',
+    'مافيا': 'assets/covers/mafia.webp',
+    'لو خيروك': 'assets/covers/if_you_had_to.webp',
+    'أنا عمري ما': 'assets/covers/never_have_i.webp',
+    'كلمة بكلمة': 'assets/covers/word_by_word.webp',
+    'كلمة السر': 'assets/covers/password.webp',
+
 
 
 
