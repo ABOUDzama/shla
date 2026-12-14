@@ -292,7 +292,18 @@ class _PetHouseScreenState extends State<PetHouseScreen> {
           child: Stack(
             fit: StackFit.expand,
             children: <Widget>[
-              CustomPaint(painter: _RoomPainter(room: _room, dark: _lightsOff)),
+              // الصالة بقت أرت مرسوم حقيقي. باقي الأوض لسه رسم بالكود لحد
+              // ما أرت كل واحدة يخلص.
+              if (_room == PetRoom.living)
+                Image.asset(
+                  'assets/pet_house/room_living.webp',
+                  fit: BoxFit.cover,
+                  filterQuality: FilterQuality.high,
+                  errorBuilder: (_, __, ___) =>
+                      CustomPaint(painter: _RoomPainter(room: _room, dark: _lightsOff)),
+                )
+              else
+                CustomPaint(painter: _RoomPainter(room: _room, dark: _lightsOff)),
               if (_shower) const _Bubbles(),
               Center(child: _pet(needs)),
               Positioned(
