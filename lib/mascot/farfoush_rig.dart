@@ -85,6 +85,26 @@ class FarfoushRig extends StatefulWidget {
     'sad': 'sad',
   };
 
+
+  /// تحميل فريمات الردود مقدماً، عشان أول نقرة تطلع فورية بدل ما يستنى
+  /// الفريم وهو بيتحمّل من الأصول.
+  static Future<void> preloadReactions(
+    BuildContext context,
+    List<String> reactions,
+  ) async {
+    final skin = FarfoushRig.skin;
+    for (final noCrest in <bool>[true, false]) {
+      final dir = reactionsFor(skin, noCrest: noCrest);
+      for (final r in reactions) {
+        final img = AssetImage('$dir/rx_$r.webp');
+        try {
+          await precacheImage(img, context);
+        } catch (_) {
+          // الفريم مش موجود للحيوان ده؛ الرسم بيرجع لفريم عادي وقت العرض.
+        }
+      }
+    }
+  }
   static String reactionsFor(String s, {bool noCrest = false}) =>
       '${rootFor(s)}/${noCrest ? 'reactions_nocrest' : 'reactions'}';
 

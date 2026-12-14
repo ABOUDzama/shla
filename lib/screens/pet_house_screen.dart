@@ -70,6 +70,9 @@ class _PetHouseScreenState extends State<PetHouseScreen> {
   /// الأكل اللي على الأرض في المطبخ، مستني اللاعب يسحبه لبق فرفوش.
   PetFood? _food;
 
+  /// باب التلاجة مفتوح: الأكل جوه والسحب بيبدأ من التلاجة نفسها.
+  bool _fridgeOpen = false;
+
   /// إزاحة فرفوش وهو بيهرب من الضرب.
   double _escapeX = 0;
 
@@ -96,6 +99,11 @@ class _PetHouseScreenState extends State<PetHouseScreen> {
       setState(() => _lightsOff =
         widget.initialLightsOff ?? PetHouseService.sleeping.value);
     });
+    // فريمات الردود بتتحمّل مقدماً، عشان أول نقرة تطلع فورية.
+    FarfoushRig.preloadReactions(context, const <String>[
+      'tickle', 'laugh', 'angry', 'sleep', 'eat', 'sad',
+      'mouthopen', 'chew', 'hurt', 'wet',
+    ]);
     // الاحتياجات بتقل وهي مفتوحة، زي ما بتقل وهي مقفولة.
     _ticker = Timer.periodic(const Duration(seconds: 20), (_) {
       PetHouseService.tick();
@@ -215,6 +223,7 @@ class _PetHouseScreenState extends State<PetHouseScreen> {
     _reactionTimer?.cancel();
     setState(() {
       _food = null;
+      _fridgeOpen = false;
       _reaction = 'mouthopen';
     });
     await Future<void>.delayed(const Duration(milliseconds: 700));
@@ -389,6 +398,125 @@ class _PetHouseScreenState extends State<PetHouseScreen> {
               if (_shower) const _Shower(),
               if (_shower) const _Bubbles(),
               Center(child: _pet(needs)),
+              // التلاجة في المطبخ: الباب بيتفتح بالسحب، والأكل بيتسحب من جواها.
+              if (_room == PetRoom.kitchen)
+                LayoutBuilder(
+                  builder: (context, box) {
+                    final w = box.maxWidth, h = box.maxHeight;
+                    return Stack(
+                      children: <Widget>[
+                        if (!_fridgeOpen)
+                          Positioned(
+                            left: w * 0.70,
+                            top: h * 0.06,
+                            width: w * 0.30,
+                            height: h * 0.50,
+                            child: GestureDetector(
+                              behavior: HitTestBehavior.opaque,
+                              onTap: () => setState(() => _fridgeOpen = true),
+                              onHorizontalDragUpdate: (d) {
+                                if (d.delta.dx < -2) {
+                                  setState(() => _fridgeOpen = true);
+                                }
+                              },
+                              child: Align(
+                                alignment: Alignment.topCenter,
+                                child: Container(
+                                  margin: const EdgeInsets.only(top: 6),
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 8, vertical: 4),
+                                  decoration: BoxDecoration(
+                                    color: FlatColors.tileWhite
+                                        .withValues(alpha: 0.92),
+                                    borderRadius: BorderRadius.circular(9),
+                                    border: Border.all(
+                                        color: FlatColors.border, width: 1.5),
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: <Widget>[
+                                      Icon(Icons.swipe_left_rounded,
+                                          size: 13, color: FlatColors.ink),
+                                      const SizedBox(width: 3),
+                                      Text(
+                                        'اسحب الباب',
+                                        style: flatCairo(
+                                          fontSize: 10,
+                                          fontWeight: FontWeight.w900,
+                                          color: FlatColors.ink,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        if (_fridgeOpen)
+                          Positioned(
+                            left: w * 0.04,
+                            right: w * 0.04,
+                            top: h * 0.06,
+                            child: Container(
+                              padding: const EdgeInsets.fromLTRB(10, 8, 10, 10),
+                              decoration: BoxDecoration(
+                                color: FlatColors.tileWhite
+                                    .withValues(alpha: 0.96),
+                                borderRadius: BorderRadius.circular(Ds.rMd),
+                                border: Border.all(
+                                    color: FlatColors.border, width: 2),
+                              ),
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: <Widget>[
+                                  Row(
+                                    children: <Widget>[
+                                      Expanded(
+                                        child: Text(
+                                          'التلاجة — اسحب الأكل لبقّه',
+                                          style: flatCairo(
+                                            fontSize: 11,
+                                            fontWeight: FontWeight.w900,
+                                            color: FlatColors.ink,
+                                          ),
+                                        ),
+                                      ),
+                                      GestureDetector(
+                                        onTap: () =>
+                                            setState(() => _fridgeOpen = false),
+                                        behavior: HitTestBehavior.opaque,
+                                        child: Icon(
+                                            Icons.close_rounded,
+                                            size: 18,
+                                            color: FlatColors.ink),
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 6),
+                                  Row(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceEvenly,
+                                    children: <Widget>[
+                                      for (final f in PetFood.all)
+                                        Draggable<PetFood>(
+                                          data: f,
+                                          feedback: _foodChip(f, 58, lifted: true),
+                                          childWhenDragging: Opacity(
+                                            opacity: 0.3,
+                                            child: _foodChip(f, 40),
+                                          ),
+                                          child: _foodChip(f, 40),
+                                        ),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                      ],
+                    );
+                  },
+                ),
               // الأكل على الأرض في المطبخ: بيتسحب بالإيد لبق فرفوش.
               if (_room == PetRoom.kitchen && _food != null) ...<Widget>[
                 Align(
@@ -425,33 +553,34 @@ class _PetHouseScreenState extends State<PetHouseScreen> {
                     ],
                   ),
                 ),
-                // بقّه: منطقة الاستقبال.
+              ],
+              // بقّه: منطقة استقبال الأكل، موجودة طول ما إحنا في المطبخ.
+              if (_room == PetRoom.kitchen)
                 Align(
                   alignment: const Alignment(0, 0.26),
-                  child: DragTarget<PetFood>(
-                    onAcceptWithDetails: (d) => _eatFood(d.data),
-                    builder: (context, cand, rej) {
-                      final hot = cand.isNotEmpty;
-                      return AnimatedContainer(
-                        duration: const Duration(milliseconds: 140),
-                        width: hot ? 150 : 120,
-                        height: hot ? 132 : 104,
-                        decoration: BoxDecoration(
-                          color:
-                              hot ? const Color(0x33FFD54F) : Colors.transparent,
-                          borderRadius: BorderRadius.circular(70),
-                          border: Border.all(
-                            color: hot
-                                ? const Color(0xFFFFB300)
-                                : Colors.transparent,
-                            width: 3,
-                          ),
+                child: DragTarget<PetFood>(
+                  onAcceptWithDetails: (d) => _eatFood(d.data),
+                  builder: (context, cand, rej) {
+                    final hot = cand.isNotEmpty;
+                    return AnimatedContainer(
+                      duration: const Duration(milliseconds: 140),
+                      width: hot ? 150 : 120,
+                      height: hot ? 132 : 104,
+                      decoration: BoxDecoration(
+                        color:
+                            hot ? const Color(0x33FFD54F) : Colors.transparent,
+                        borderRadius: BorderRadius.circular(70),
+                        border: Border.all(
+                          color: hot
+                              ? const Color(0xFFFFB300)
+                              : Colors.transparent,
+                          width: 3,
                         ),
-                      );
-                    },
-                  ),
+                      ),
+                    );
+                  },
                 ),
-              ],
+              ),
               Positioned(
                 left: 10,
                 right: 10,
@@ -570,8 +699,6 @@ class _PetHouseScreenState extends State<PetHouseScreen> {
           PetHouseService.tickle();
           _react('tickle', hold: const Duration(milliseconds: 1200));
         }),
-      if (_room == PetRoom.kitchen)
-        ('افتح التلاجة', Icons.kitchen_rounded, _openFridge),
       if (_room == PetRoom.bathroom) ...<(String, IconData, VoidCallback)>[
         ('دش', Icons.shower_rounded, _startShower),
         ('صابون', Icons.soap_rounded, _soap),
@@ -748,11 +875,16 @@ class _NeedsStrip extends StatelessWidget {
             const SizedBox(height: 4),
             ClipRRect(
               borderRadius: BorderRadius.circular(3),
-              child: LinearProgressIndicator(
-                value: (v / 100).clamp(0.0, 1.0),
-                minHeight: 5,
-                backgroundColor: FlatColors.bg2,
-                valueColor: AlwaysStoppedAnimation<Color>(color),
+              child: TweenAnimationBuilder<double>(
+                tween: Tween<double>(begin: 0, end: (v / 100).clamp(0.0, 1.0)),
+                duration: const Duration(milliseconds: 700),
+                curve: Curves.easeOut,
+                builder: (context, val, _) => LinearProgressIndicator(
+                  value: val,
+                  minHeight: 5,
+                  backgroundColor: FlatColors.bg2,
+                  valueColor: AlwaysStoppedAnimation<Color>(color),
+                ),
               ),
             ),
           ],
@@ -870,11 +1002,14 @@ class _BubblePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final p = Paint()..color = Colors.white.withValues(alpha: 0.72 * (1 - t * 0.6));
+    // الفقاقيع حوالين جسمه بس: في نطاق ضيق في نص الكادر تحت.
+    final cx = size.width * 0.5;
+    final rx = size.width * 0.20;
     for (var i = 0; i < 14; i++) {
       final seed = math.Random(i * 7 + 3);
-      final x = seed.nextDouble() * size.width;
-      final r = 4 + seed.nextDouble() * 9;
-      final y = size.height * (1 - t) * (0.4 + seed.nextDouble() * 0.6);
+      final x = cx + (seed.nextDouble() - 0.5) * 2 * rx;
+      final r = 3 + seed.nextDouble() * 6;
+      final y = size.height * (1 - t) * (0.52 + seed.nextDouble() * 0.36);
       canvas.drawCircle(Offset(x, y), r, p);
     }
   }
