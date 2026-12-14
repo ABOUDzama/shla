@@ -200,6 +200,18 @@ Future<void> main() async {
     }
   }
 
+  // Harness only: ?rot=<deg> يدوّر الكاب على فريمات الردود الواقعة، عشان
+  // الزاوية تتظبط بالعين على الفريمات الحقيقية قبل ما تتكتب في الملف.
+  final rotParam = double.tryParse(Uri.base.queryParameters['rot'] ?? '');
+  final dyParam = double.tryParse(Uri.base.queryParameters['dy'] ?? '');
+  final scParam = double.tryParse(Uri.base.queryParameters['sc'] ?? '');
+  if (rotParam != null || dyParam != null || scParam != null) {
+    Landmarks.debugFit = <String, (double, double, double)>{
+      for (final f in <String>['rx_sleep', 'rx_eat', 'rx_sad'])
+        f: (scParam ?? 1.0, dyParam ?? 0.0, rotParam ?? 0.0),
+    };
+  }
+
   // Harness only: ?theme=<id> forces a theme so a capture can show a section in
   // both, and ?scroll=<px> opens the store already scrolled to a section.
   final themeParam = Uri.base.queryParameters['theme'] ?? '';
@@ -990,19 +1002,13 @@ class _FitGrid extends StatefulWidget {
 }
 
 class _FitGridState extends State<_FitGrid> {
-  static const cells = <(double, double)>[
-    (1.0, 0),
-    (0.9, 0),
-    (0.9, -12),
-    (0.8, 0),
-    (0.8, -12),
-    (0.7, 0),
-  ];
+  static const rots = <double>[-45, -30, -15, 0, 15, 30];
 
   @override
   void initState() {
     super.initState();
-    Landmarks.preloadFit();
+    final cap = outfitById('cap');
+    if (cap != null) OutfitService.worn.value = <OutfitSlot, String>{cap.slot: cap.id};
   }
 
   @override
@@ -1017,18 +1023,16 @@ class _FitGridState extends State<_FitGrid> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                   children: <Widget>[
-                    for (final c in cells)
+                    for (final r in rots)
                       Column(mainAxisSize: MainAxisSize.min, children: <Widget>[
-                        DressedMascot(
+                        FarfoushRig(
                           size: 150,
-                          frame: f,
-                          skin: '',
-                          outfits: const <String>['cap'],
-                          fitScale: c.$1,
-                          fitDy: c.$2,
+                          reaction: f,
+                          idleMotion: false,
+                          blink: false,
+                          fitRot: r,
                         ),
-                        Text('${c.$1} / ${c.$2}',
-                            style: const TextStyle(fontSize: 9)),
+                        Text('$f / $r', style: const TextStyle(fontSize: 9)),
                       ]),
                   ],
                 ),

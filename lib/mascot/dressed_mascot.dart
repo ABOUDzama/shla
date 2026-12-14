@@ -160,7 +160,7 @@ class Landmarks {
   }
 
   /// الهارنس بس: `?fit=<frame>:<sc>:<dy>` بيجرب مقاس من غير ما يتكتب في الملف.
-  static Map<String, (double, double)>? debugFit;
+  static Map<String, (double, double, double)>? debugFit;
 
   static double frameFit(String frame, OutfitSlot slot) {
     final dbg = debugFit?[frame];
@@ -174,6 +174,35 @@ class Landmarks {
     };
     final v = row[group];
     return v is num && v > 0 ? v.toDouble() : 1.0;
+  }
+
+  /// دوران الراس في الفريم، بالدرجات. الكاب مش بيتزح بس: الراس في النوم
+  /// ملفوفة وفي الزعل والأكل مايلة، فالقبعة لازم تدور معاها حوالين قاعدتها.
+  static double headRot(String frame) {
+    final dbg = debugFit?[frame];
+    if (dbg != null) return dbg.$3;
+    final row = _fit?[frame];
+    if (row is! Map) return 0;
+    final v = row['head_rot'];
+    return v is num ? v.toDouble() : 0;
+  }
+
+  /// نفس الدوران بس محسوب من الفريم نفسه: محور الراس من قاعدة العرف للعين
+  /// في الفريم، ناقص نفس المحور في فريم الوقوف. مش مستخدم في الرسم لحد ما
+  /// يتأكد بالعين إنه بيوافق الفريمات المرسومة.
+  static double computedHeadRot(String frame) {
+    double? axis(String f) {
+      final m = Landmarks.frame('', f);
+      final crown = _point(m, 'crown');
+      final eye = _point(m, 'eye');
+      if (crown == null || eye == null) return null;
+      return math.atan2(eye.dx - crown.dx, eye.dy - crown.dy);
+    }
+
+    final a = axis(frame);
+    final b = axis('base');
+    if (a == null || b == null) return 0;
+    return (a - b) * 180 / math.pi;
   }
 
   /// إزاحة الخانة على الفريم نفسه، لما المرساة تطلع عالية أو واطية عن مكان
@@ -296,6 +325,7 @@ class DressedMascot extends StatefulWidget {
     this.calibrate = true,
     this.fitScale,
     this.fitDy,
+    this.fitRot,
   });
 
   /// يمرر للطبقات؛ الهارنس بس بيقفله.
@@ -304,6 +334,7 @@ class DressedMascot extends StatefulWidget {
   /// الهارنس بس: مقاس وإزاحة الخانة عشان تتظبط بالعين قبل ما تتكتب في الملف.
   final double? fitScale;
   final double? fitDy;
+  final double? fitRot;
 
   final double size;
 
@@ -380,6 +411,7 @@ class _DressedMascotState extends State<DressedMascot> {
               calibrate: widget.calibrate,
               fitScale: widget.fitScale,
               fitDy: widget.fitDy,
+              fitRot: widget.fitRot,
             ),
           )
         : Positioned.fill(
@@ -434,6 +466,7 @@ class WornLayer extends StatelessWidget {
     this.calibrate = true,
     this.fitScale,
     this.fitDy,
+    this.fitRot,
   });
 
   /// الهارنس بيقدر يقفل المعايرة عشان يطلع صورة "قبل" للمقارنة.
@@ -444,6 +477,9 @@ class WornLayer extends StatelessWidget {
   final double size;
   final double? fitScale;
   final double? fitDy;
+
+  /// الهارنس بس: زاوية دوران الخانة بالدرجات.
+  final double? fitRot;
 
   @override
   Widget build(BuildContext context) {
@@ -479,7 +515,13 @@ class WornLayer extends StatelessWidget {
     final followTorso = calibrate &&
         skin.isEmpty &&
         Landmarks.rule(outfit.id)?['torso_roll'] == true;
-    final roll = followTorso ? torsoRollDelta(skin, frame) : 0.0;
+    final headSlot = outfit.slot == OutfitSlot.head ||
+        outfit.slot == OutfitSlot.face ||
+        outfit.slot == OutfitSlot.fun;
+    final headRoll = calibrate && headSlot
+        ? (fitRot ?? Landmarks.headRot(frame)) * math.pi / 180
+        : 0.0;
+    final roll = (followTorso ? torsoRollDelta(skin, frame) : 0.0) + headRoll;
     final pivot = followTorso
         ? (anchorPoint('', 'base', anchor) ?? a)
         : a + d;

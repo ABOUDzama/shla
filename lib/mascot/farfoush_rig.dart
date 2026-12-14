@@ -50,6 +50,11 @@ class FarfoushRig extends StatefulWidget {
   /// الوقوف) عشان صورة «قبل/بعد» تبان.
   final String? landmarkFrame;
 
+  /// الهارنس بس: تظبيط مقاس/إزاحة/دوران الخانة على فريم واحد بالعين.
+  final double? fitScale;
+  final double? fitDy;
+  final double? fitRot;
+
   /// Play the idle loop.
   final bool idleMotion;
 
@@ -99,6 +104,9 @@ class FarfoushRig extends StatefulWidget {
     this.crestHidden = false,
     this.reaction,
     this.landmarkFrame,
+    this.fitScale,
+    this.fitDy,
+    this.fitRot,
   });
 
   @override
@@ -336,6 +344,9 @@ class _FarfoushRigState extends State<FarfoushRig>
             skin: skin,
             frame: name,
             size: widget.size,
+            fitScale: widget.fitScale,
+            fitDy: widget.fitDy,
+            fitRot: widget.fitRot,
           ),
         );
     final back = worn.where((o) => o.behind).toList();
