@@ -340,8 +340,8 @@ class _PetHouseScreenState extends State<PetHouseScreen> {
         final standing =
             _room == PetRoom.living || _room == PetRoom.kitchen;
         final size = math.min(
-          box.maxWidth * (standing ? 0.64 : 0.72),
-          box.maxHeight * (standing ? 0.58 : 0.86),
+          box.maxWidth * (standing ? 0.58 : 0.72),
+          box.maxHeight * (standing ? 0.52 : 0.86),
         );
         final body = SizedBox(
           width: size,
@@ -381,7 +381,7 @@ class _PetHouseScreenState extends State<PetHouseScreen> {
         return Align(
           alignment: standing ? const Alignment(-0.2, 0.98) : Alignment.center,
           child: Padding(
-            padding: EdgeInsets.only(bottom: standing ? box.maxHeight * 0.04 : 0),
+            padding: EdgeInsets.only(bottom: standing ? box.maxHeight * 0.02 : 0),
             child: body,
           ),
         );
