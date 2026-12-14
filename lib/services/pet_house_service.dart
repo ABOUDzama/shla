@@ -234,8 +234,11 @@ class PetHouseService {
     final mult = sick.value ? 1.5 : 1.0;
     for (final n in PetNeed.values) {
       final rate = (_perMinute[n] ?? 0.5) * mult;
-      // النوم بيوقف نقص الطاقة بس، والباقي بيكمل.
-      if (n == PetNeed.energy && sleeping.value) continue;
+      // وهو نايم الطاقة بتزيد بدل ما تنقص، والباقي بيكمل زي ما هو.
+      if (n == PetNeed.energy && sleeping.value) {
+        next.add(n, rate * 0.9 * minutes);
+        continue;
+      }
       next.add(n, -rate * minutes);
     }
     needs.value = next;

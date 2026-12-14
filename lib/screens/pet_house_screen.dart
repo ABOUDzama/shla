@@ -86,6 +86,14 @@ class _PetHouseScreenState extends State<PetHouseScreen> {
   /// بيسجل صوت اللاعب دلوقتي.
   bool _recording = false;
 
+  /// الغطا اتشال من السرير ومستني يتغطى بيه.
+  bool _blanketOut = false;
+
+  /// بيسجل دلوقتي من الاستماع المستمر (مش من زرار).
+  bool _listening = false;
+  /// اللاعب رفض إذن المايك، فبقى فيه زرار بديل.
+  bool _micDenied = false;
+
   /// بيكلّم بصوت اللاعب: البق بيتفتح ويقفل والراس بتتحرك.
   bool _talking = false;
   Timer? _talkTimer;
@@ -149,6 +157,8 @@ class _PetHouseScreenState extends State<PetHouseScreen> {
       'tickle', 'laugh', 'angry', 'sleep', 'eat', 'sad',
       'mouthopen', 'chew', 'hurt', 'wet',
     ]);
+    // استماع مستمر زي توم: بيفضل سامع، وأول ما يسكت اللاعب بيردّد اللي قاله.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _listenLoop());
     // الاحتياجات بتقل وهي مفتوحة، زي ما بتقل وهي مقفولة.
     _ticker = Timer.periodic(const Duration(seconds: 20), (_) {
       PetHouseService.tick();
@@ -203,6 +213,11 @@ class _PetHouseScreenState extends State<PetHouseScreen> {
     if (_room == r) return;
     PetSfx.steps();
     PetSfx.waterStop();
+    // وقفة قصيرة: أول ما يغيّر أوضة، الاستماع والتشغيل بيقفوا.
+    PetVoiceService.stopAutoListen();
+    PetVoiceService.stopPlayback();
+    _stopTalking();
+    if (_listening) setState(() => _listening = false);
     setState(() {
       _room = r;
       _reaction = null;
@@ -212,6 +227,35 @@ class _PetHouseScreenState extends State<PetHouseScreen> {
   }
 
   // ---- الكلام: بيسجل صوت اللاعب ويرجّعه بصوت أعلى ----
+
+  /// الاستماع المستمر: بيفضل سامع طول ما إحنا في البيت، وبعد كل رد بيرجع يسمع.
+  Future<void> _listenLoop() async {
+    if (!mounted || _listening || _talking) return;
+    final ok = await PetVoiceService.startAutoListen(
+      onSpeechStart: () {
+        if (mounted) setState(() => _listening = true);
+      },
+      onRecorded: (path) async {
+        if (!mounted) return;
+        setState(() => _listening = false);
+        if (path == null) {
+          _listenLoop();
+          return;
+        }
+        _startTalking();
+        final d = await PetVoiceService.playBack(semitones: 5);
+        final hold = d == null || d.inMilliseconds < 300
+            ? const Duration(milliseconds: 1200)
+            : d;
+        await Future<void>.delayed(hold);
+        if (!mounted) return;
+        _stopTalking();
+        _listenLoop();
+      },
+    );
+    if (!mounted) return;
+    if (!ok) setState(() => _micDenied = true);
+  }
 
   /// نقرة على المايك: أول مرة تسجيل، تاني مرة بيشغّل اللي اتسجل بصوت أعلى.
   Future<void> _talk() async {
@@ -411,6 +455,18 @@ class _PetHouseScreenState extends State<PetHouseScreen> {
 
   // ---- أوضة النوم ----
 
+  /// اللاعب سحب الغطا على فرفوش: بينام والطاقة بتزيد وهو نايم.
+  Future<void> _tuckIn() async {
+    setState(() {
+      _blanketOut = false;
+      _lightsOff = true;
+      _reaction = 'sleep';
+    });
+    _reactionTimer?.cancel();
+    PetSfx.breathStart();
+    await PetHouseService.setSleeping(true);
+  }
+
   void _toggleLamp() {
     final off = !_lightsOff;
     setState(() => _lightsOff = off);
@@ -503,6 +559,7 @@ class _PetHouseScreenState extends State<PetHouseScreen> {
   /// سطر واحد بيقول المطلوب دلوقتي — المرجع بيعمل كده برضه: الحاجة المستعجلة
   /// بتوجّه اللاعب للغرفة الصح.
   String _hint({required PetNeeds needs}) {
+    if (_listening) return '🎤 فرفوش بيسمعك… اتكلم وهو هيردّد';
     if (PetHouseService.sick.value) return '🤒 فرفوش تعبان — نضّفه وكّلّه';
     final urgent = needs.urgent;
     if (urgent != null) return '${urgent.emoji} ${urgent.label} — روح ${urgent.room.label}';
@@ -594,6 +651,68 @@ class _PetHouseScreenState extends State<PetHouseScreen> {
                     ),
                   ),
                 ),
+              // أوضة النوم: الغطا بيتسحب من على السرير على فرفوش فينام.
+              if (_room == PetRoom.bedroom && !_lightsOff) ...<Widget>[
+                Align(
+                  alignment: const Alignment(0, 0.10),
+                  child: DragTarget<int>(
+                    onAcceptWithDetails: (_) => _tuckIn(),
+                    builder: (context, cand, rej) {
+                      final hot = cand.isNotEmpty;
+                      return AnimatedContainer(
+                        duration: const Duration(milliseconds: 140),
+                        width: hot ? 240 : 200,
+                        height: hot ? 210 : 180,
+                        decoration: BoxDecoration(
+                          color:
+                              hot ? const Color(0x33A5D6A7) : Colors.transparent,
+                          borderRadius: BorderRadius.circular(70),
+                          border: Border.all(
+                            color: hot
+                                ? const Color(0xFF4CAF50)
+                                : Colors.transparent,
+                            width: 3,
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+                Align(
+                  alignment: const Alignment(0.62, -0.10),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      Draggable<int>(
+                        data: 1,
+                        feedback: _blanketChip(58, lifted: true),
+                        childWhenDragging:
+                            Opacity(opacity: 0.3, child: _blanketChip(40)),
+                        child: _blanketChip(40),
+                      ),
+                      const SizedBox(height: 4),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 7, vertical: 3),
+                        decoration: BoxDecoration(
+                          color: FlatColors.tileWhite,
+                          borderRadius: BorderRadius.circular(8),
+                          border:
+                              Border.all(color: FlatColors.border, width: 1.5),
+                        ),
+                        child: Text(
+                          'اسحب الغطا عليه',
+                          style: flatCairo(
+                            fontSize: 10,
+                            fontWeight: FontWeight.w900,
+                            color: FlatColors.ink,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
               // التلاجة في المطبخ: الباب بيتفتح بالسحب، والأكل بيتسحب من جواها.
               if (_room == PetRoom.kitchen)
                 LayoutBuilder(
@@ -844,6 +963,26 @@ class _PetHouseScreenState extends State<PetHouseScreen> {
     );
   }
 
+  /// الغطا: مربع قماش بلون السرير.
+  Widget _blanketChip(double size, {bool lifted = false}) {
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        color: const Color(0xFFD8C7F0),
+        borderRadius: BorderRadius.circular(size * 0.22),
+        border: Border.all(color: FlatColors.border, width: 2),
+        boxShadow: lifted
+            ? const <BoxShadow>[
+                BoxShadow(
+                    color: Colors.black26, blurRadius: 10, offset: Offset(0, 6)),
+              ]
+            : null,
+      ),
+      child: Icon(Icons.bed_rounded, size: size * 0.5, color: FlatColors.ink),
+    );
+  }
+
   Widget _foodChip(PetFood f, double size, {bool lifted = false}) {
     return Container(
       width: size,
@@ -879,12 +1018,9 @@ class _PetHouseScreenState extends State<PetHouseScreen> {
   /// على الأثاث نفسه (التلاجة، اللمبة، الدش)، وهنا على زرار شكله واضح.
   Widget _roomAction() {
     final actions = <(String, IconData, VoidCallback)>[
-      if (_room == PetRoom.living)
-        (
-          _recording ? 'بيسمعك…' : 'كلّمه',
-          _recording ? Icons.stop_circle_rounded : Icons.mic_rounded,
-          _talk,
-        ),
+      // زرار المايك بيظهر بس لو اللاعب رفض الإذن؛ غير كده الاستماع شغال لوحده.
+      if (_room == PetRoom.living && _micDenied)
+        ('سمّح المايك', Icons.mic_rounded, _listenLoop),
       if (_room == PetRoom.living)
         ('دغدغة', Icons.back_hand_rounded, () {
           PetHouseService.tickle();

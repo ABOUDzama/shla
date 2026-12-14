@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:just_audio/just_audio.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:record/record.dart';
@@ -12,6 +14,19 @@ class PetVoiceService {
   static final AudioPlayer _player = AudioPlayer();
   static String? _path;
   static bool _pitched = false;
+
+  // ---- الاستماع المستمر ----
+  /// فوق العتبة دي يعني فيه صوت. -32 dBFS تقريباً حد الكلام العادي.
+  static const double voiceDb = -32;
+  /// سكوت بعد كلام = خلص.
+  static const int silenceMs = 700;
+  /// أقصى مدة تسجيل، عشان مايفضلش بيسجل للأبد.
+  static const int maxMs = 8000;
+  static const int _stepMs = 80;
+
+  static StreamSubscription<Amplitude>? _amp;
+  static bool _listening = false;
+  static bool get listening => _listening;
 
   /// إذن المايك بيتطلب أول مرة بس، ولما اللاعب يدوس بنفسه.
   static Future<bool> requestPermission() => _recorder.hasPermission();
@@ -55,6 +70,79 @@ class PetVoiceService {
     return _player.duration;
   }
 
+  /// استماع مستمر: بيسجل لوحده أول ما يسمع صوت، وبيقفل لوحده بعد سكوت،
+  /// وبيرجّع المسار لصاحب الشاشة عشان يشغّله.
+  static Future<bool> startAutoListen({
+    void Function()? onSpeechStart,
+    Future<void> Function(String? path)? onRecorded,
+  }) async {
+    if (_listening) return true;
+    if (!await _recorder.hasPermission()) return false;
+    final dir = await getTemporaryDirectory();
+    final path =
+        '${dir.path}/pet_auto_${DateTime.now().millisecondsSinceEpoch}.m4a';
+    try {
+      await _recorder.start(
+        const RecordConfig(
+          encoder: AudioEncoder.aacLc,
+          autoGain: true,
+          echoCancel: true,
+          noiseSuppress: true,
+        ),
+        path: path,
+      );
+    } catch (_) {
+      return false;
+    }
+    _path = path;
+    _listening = true;
+    var heard = false;
+    var announced = false;
+    var silentMs = 0;
+    var totalMs = 0;
+    _amp = _recorder
+        .onAmplitudeChanged(const Duration(milliseconds: _stepMs))
+        .listen((a) async {
+      if (!_listening) return;
+      totalMs += _stepMs;
+      if (a.current > voiceDb) {
+        heard = true;
+        silentMs = 0;
+        if (!announced) {
+          announced = true;
+          onSpeechStart?.call();
+        }
+      } else if (heard) {
+        silentMs += _stepMs;
+      }
+      final done = (heard && silentMs >= silenceMs) || totalMs >= maxMs;
+      if (done) {
+        final saved = await _finishAuto();
+        await onRecorded?.call(heard ? saved : null);
+      }
+    });
+    return true;
+  }
+
+  /// بيوقف الاستماع من غير تشغيل (اللاعب دخل غرفة تانية أو قاطع).
+  static Future<void> stopAutoListen() async {
+    await _finishAuto();
+  }
+
+  static Future<String?> _finishAuto() async {
+    if (!_listening) return null;
+    _listening = false;
+    await _amp?.cancel();
+    _amp = null;
+    try {
+      final path = await _recorder.stop();
+      if (path != null) _path = path;
+    } catch (_) {
+      // لو الإيقاف فشل، آخر مسار محفوظ هو اللي بيتشغّل.
+    }
+    return _path;
+  }
+
   static Future<void> stopPlayback() async {
     if (_pitched) {
       _pitched = false;
@@ -91,6 +179,7 @@ class PetVoiceService {
   }
 
   static Future<void> dispose() async {
+    await stopAutoListen();
     await stopPlayback();
     await _recorder.dispose();
     await _player.dispose();
