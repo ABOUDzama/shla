@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/theme_fx.dart';
 import '../widgets/bottom_nav.dart';
 import '../theme/design_system.dart';
 import '../theme/flat_theme.dart';
@@ -357,6 +358,8 @@ class _ArcadeCard extends StatelessWidget {
                         ).copyWith(fontFamilyFallback: _emojiFallback),
                       ),
                     ),
+                  // جزيئات الثيم فوق غلاف اللعبة في كروت الأركيد.
+                  const Positioned.fill(child: ThemeFxLayer(count: 16, scale: 1.7)),
                   if (cover == null)
                     Positioned(
                       top: 6,

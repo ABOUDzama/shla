@@ -23,6 +23,7 @@ import '../theme/flat_theme.dart';
 import '../theme/theme_world.dart';
 import '../services/unlock_service.dart';
 import 'store_screen.dart';
+import '../widgets/theme_fx.dart';
 import '../widgets/bottom_nav.dart';
 import '../mascot/mascot_controller.dart';
 import '../mascot/mascot_perches.dart';
@@ -984,6 +985,8 @@ class _FlatGameTile extends StatelessWidget {
               child: Image.asset(art!, fit: BoxFit.cover),
             ),
           ),
+          // جزيئات الثيم فوق الغلاف نفسه: الكارت في الهوم بيبقى حي زي الإنترو.
+          const Positioned.fill(child: ThemeFxLayer(count: 16, scale: 1.7)),
           Positioned(
             left: 8,
             right: 8,

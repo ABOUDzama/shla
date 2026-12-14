@@ -3,15 +3,18 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../theme/app_themes.dart';
-import '../theme/flat_theme.dart';
 
 /// جزيئات الغلاف: طبقة خفيفة بتتحرك فوق غلاف اللعبة، ونوع الحركة بييجي من
 /// الثيم (تلج بينزل، جمر بيطلع، نجوم بتلمع…). متعمولة بـCustomPainter عشان
 /// تفضل رخيصة ومتحركهاش اللمس: الطبقة كلها IgnorePointer.
 class ThemeFxLayer extends StatefulWidget {
-  const ThemeFxLayer({super.key, this.count = 26});
+  const ThemeFxLayer({super.key, this.count = 26, this.scale = 1.0});
 
   final int count;
+
+  /// تكبير حجم الجزيئات: كارت اللعبة في الهوم صغير، فالجزيئات بحجم الإنترو
+  /// بتبقى مش باينة. الرقم ده بيضرب نصف القطر بس.
+  final double scale;
 
   @override
   State<ThemeFxLayer> createState() => _ThemeFxLayerState();
@@ -48,6 +51,7 @@ class _ThemeFxLayerState extends State<ThemeFxLayer>
             fx: fx,
             t: _c.value,
             count: widget.count,
+            scale: widget.scale,
             color: ThemeService.palette.accent,
             alt: ThemeService.palette.heroA,
           ),
@@ -63,6 +67,7 @@ class _FxPainter extends CustomPainter {
     required this.fx,
     required this.t,
     required this.count,
+    required this.scale,
     required this.color,
     required this.alt,
   });
@@ -70,6 +75,7 @@ class _FxPainter extends CustomPainter {
   final ShlaFx fx;
   final double t;
   final int count;
+  final double scale;
   final Color color;
   final Color alt;
 
@@ -146,11 +152,11 @@ class _FxPainter extends CustomPainter {
       }
 
       paint.color = (i % 3 == 0 ? alt : color).withValues(alpha: alpha);
-      canvas.drawCircle(Offset(x, y), r, paint);
+      canvas.drawCircle(Offset(x, y), r * scale, paint);
     }
   }
 
   @override
   bool shouldRepaint(_FxPainter old) =>
-      old.t != t || old.fx != fx || old.color != color;
+      old.t != t || old.fx != fx || old.color != color || old.scale != scale;
 }

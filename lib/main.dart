@@ -299,17 +299,10 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
         ),
         filledButtonTheme: FilledButtonThemeData(style: flatFilledButtonTheme()),
         elevatedButtonTheme: ElevatedButtonThemeData(
-          style: ElevatedButton.styleFrom(
-            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
-            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
-            backgroundColor: FunkyColors.magenta,
-            foregroundColor: Colors.white,
-            padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(24),
-            ),
-            elevation: 0,
-            shadowColor: Colors.transparent,
+          // الشكل جاي من الثيم (flatButtonBorder)، مش ثابت لكل الثيمات.
+          style: flatElevatedButtonTheme(
+            bg: FunkyColors.magenta,
+            fg: Colors.white,
           ),
         ),
         snackBarTheme: SnackBarThemeData(

@@ -49,39 +49,119 @@ class FlatColors {
 }
 
 
+
+/// نفس شكل الزرار بس بيباهت لما الزرار يبقى مقفول: في ثيمات sharp/ticket/outline
+/// الحد السميك بيفضل شغال لو سايبينه زي ما هو، فالزرار المقفول بيبان شغال.
+/// شكل الزرار حسب الثيم: sharp حواف حادة بحد سميك، pill كبسولة،
+/// ticket حد جانبي تخين، block بلوك بظل ناشف، outline مفرّغ بحد ملوّن،
+/// soft الحواف الناعمة الأصلية.
+OutlinedBorder flatButtonBorder({double radius = 30, Color? tint}) {
+  final style = ThemeService.palette.buttonStyle;
+  final line = tint ?? FlatColors.accent;
+  switch (style) {
+    case ShlaButtonStyle.sharp:
+      return RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(radius * 0.16),
+        side: BorderSide(color: line, width: 2.5),
+      );
+    case ShlaButtonStyle.pill:
+      return const StadiumBorder();
+    case ShlaButtonStyle.ticket:
+      return RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(radius * 0.34),
+        side: BorderSide(color: line, width: 3),
+      );
+    case ShlaButtonStyle.block:
+      return RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(radius * 0.45),
+      );
+    case ShlaButtonStyle.outline:
+      return RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(radius * 0.7),
+        side: BorderSide(color: line, width: 2.5),
+      );
+    case ShlaButtonStyle.soft:
+      return RoundedRectangleBorder(borderRadius: BorderRadius.circular(radius));
+  }
+}
+
+/// نفس شكل الزرار بس الحد بيباهت لما الزرار يبقى مقفول: في ثيمات
+/// sharp/ticket/outline الحد السميك لو سايب زي ما هو بيخلي الزرار المقفول
+/// يبان شغال، وده عكس اللي اتعمل في كل شاشة.
+WidgetStateProperty<OutlinedBorder> flatButtonShape({
+  double radius = 30,
+  Color? tint,
+}) =>
+    WidgetStateProperty.resolveWith((states) {
+      final border = flatButtonBorder(radius: radius, tint: tint);
+      if (!states.contains(WidgetState.disabled)) return border;
+      if (border is RoundedRectangleBorder) {
+        return border.copyWith(
+          side: BorderSide(
+            color: (tint ?? FlatColors.accent).withValues(alpha: 0.30),
+            width: 2,
+          ),
+        );
+      }
+      return border;
+    });
+
+bool get _blockButtons =>
+    ThemeService.palette.buttonStyle == ShlaButtonStyle.block;
+bool get _hollowButtons =>
+    ThemeService.palette.buttonStyle == ShlaButtonStyle.outline;
+
 /// ستايل موحّد للزرار الرئيسي بحيث حالته المقفولة تبان مقفولة من أول نظرة:
 /// نفس اللون باهت + مفيش ظل + النص باهت. من غير كده الزرار المقفول بيبان
-/// شبه الشغال وبيخلي اللاعب يدوس ومفيش حاجة بتحصل.
+/// شبه الشغال وبيخلي اللاعب يدوس ومفيش حاجة بتحصل. الشكل والتعبئة بيتبعوا
+/// الثيم: في ثيم outline الزرار بيبقى مفرّغ بحد بلون الثيم، وفي block بياخد
+/// ظل ناشف، وفي sharp/ticket حد سميك.
 ButtonStyle flatPrimaryButtonStyle(
   Color bg, {
   Color fg = Colors.white,
   double radius = 30,
   EdgeInsets padding = const EdgeInsets.symmetric(horizontal: 40, vertical: 20),
-}) =>
-    ElevatedButton.styleFrom(
-      backgroundColor: bg,
-      foregroundColor: fg,
-      disabledBackgroundColor: bg.withValues(alpha: 0.28),
-      disabledForegroundColor: fg.withValues(alpha: 0.70),
-      padding: padding,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(radius)),
-      elevation: 0,
-      shadowColor: Colors.transparent,
-    );
-
+}) {
+  final hollow = _hollowButtons;
+  final fill = hollow ? FlatColors.tileWhite : bg;
+  final text = hollow ? FlatColors.ink : fg;
+  return ElevatedButton.styleFrom(
+    backgroundColor: fill,
+    foregroundColor: text,
+    disabledBackgroundColor: fill.withValues(alpha: hollow ? 0.55 : 0.28),
+    disabledForegroundColor: text.withValues(alpha: 0.70),
+    padding: padding,
+    elevation: _blockButtons ? 6 : 0,
+    shadowColor: _blockButtons ? FlatColors.ink : Colors.transparent,
+  ).copyWith(shape: flatButtonShape(radius: radius, tint: bg));
+}
 
 /// ستايل الزراير على مستوى التطبيق: الحالة المقفولة بتبان باهتة من غير ظل،
-/// فمفيش زرار بيبان شغال وهو مش شغال. ده بيغطي كل زرار مش حاطط ستايل بنفسه.
-ButtonStyle flatElevatedButtonTheme() => ElevatedButton.styleFrom(
+/// فمفيش زرار بيبان شغال وهو مش شغال، والشكل بيتبع الثيم. ده بيغطي كل زرار
+/// مش حاطط ستايل بنفسه.
+ButtonStyle flatElevatedButtonTheme({Color? bg, Color? fg, double radius = 24}) =>
+    ElevatedButton.styleFrom(
+      // في ثيم outline الزرار مفرّغ: تعبئة سطح + نص ink، وإلا النص الافتراضي
+      // بيطلع أبيض على أبيض في الثيمات الغامقة.
+      backgroundColor: _hollowButtons ? FlatColors.tileWhite : bg,
+      foregroundColor: _hollowButtons ? FlatColors.ink : fg,
       disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
       disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
-      elevation: 0,
-      shadowColor: Colors.transparent,
+      padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
+      elevation: _blockButtons ? 5 : 0,
+      shadowColor: _blockButtons ? FlatColors.ink : Colors.transparent,
+    ).copyWith(
+      shape: flatButtonShape(radius: radius, tint: bg ?? FlatColors.accent),
     );
 
-ButtonStyle flatFilledButtonTheme() => FilledButton.styleFrom(
+ButtonStyle flatFilledButtonTheme({Color? bg, Color? fg, double radius = 24}) =>
+    FilledButton.styleFrom(
+      backgroundColor: bg,
+      foregroundColor: fg,
       disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
       disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
+    ).copyWith(
+      shape: flatButtonShape(radius: radius, tint: bg ?? FlatColors.accent),
     );
 
 class FlatDecor {
@@ -161,18 +241,69 @@ class FlatDecor {
   static BoxDecoration tile(Color color, {double radius = 24}) =>
       BoxDecoration(color: color, borderRadius: BorderRadius.circular(radius));
 
-  /// Cartoon-flat solid button: solid fill + darker bottom edge.
+  /// Cartoon-flat solid button: solid fill + darker bottom edge. الشكل
+  /// بيتبع الثيم زي الزراير التانية، عشان الزرار مايبقاش لون بس.
   static BoxDecoration button(Color color, {double radius = 16}) {
     final hsl = HSLColor.fromColor(color);
     final dark = hsl
         .withLightness((hsl.lightness - 0.18).clamp(0.0, 1.0))
         .toColor();
-    return BoxDecoration(
-      color: color,
-      borderRadius: BorderRadius.circular(radius),
-      border: Border(bottom: BorderSide(color: dark, width: 5)),
-    );
+    switch (ThemeService.palette.buttonStyle) {
+      case ShlaButtonStyle.sharp:
+        return BoxDecoration(
+          color: color,
+          borderRadius: BorderRadius.circular(radius * 0.2),
+          border: Border.all(color: dark, width: 3),
+        );
+      case ShlaButtonStyle.pill:
+        return BoxDecoration(
+          color: color,
+          borderRadius: BorderRadius.circular(radius * 2.6),
+          border: Border(bottom: BorderSide(color: dark, width: 4)),
+        );
+      case ShlaButtonStyle.ticket:
+        return BoxDecoration(
+          color: color,
+          borderRadius: BorderRadius.circular(radius * 0.4),
+          border: Border(
+            left: BorderSide(color: dark, width: 6),
+            right: BorderSide(color: dark, width: 6),
+          ),
+        );
+      case ShlaButtonStyle.block:
+        return BoxDecoration(
+          color: color,
+          borderRadius: BorderRadius.circular(radius * 0.5),
+          border: Border(bottom: BorderSide(color: dark, width: 7)),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.26),
+              blurRadius: 0,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        );
+      case ShlaButtonStyle.outline:
+        return BoxDecoration(
+          color: color,
+          borderRadius: BorderRadius.circular(radius * 0.75),
+          border: Border.all(color: dark, width: 3),
+        );
+      case ShlaButtonStyle.soft:
+        return BoxDecoration(
+          color: color,
+          borderRadius: BorderRadius.circular(radius),
+          border: Border(bottom: BorderSide(color: dark, width: 5)),
+        );
+    }
   }
+
+  /// لون النص فوق تعبئة ملوّنة (زرار كارتون): بيتحسب من سطوع التعبئة نفسها،
+  /// مش من نص الثيم. في الثيمات الغامقة ink فاتح، فلو استخدمنا ink على تعبئة
+  /// فاتحة النص بيضيع.
+  static Color onFill(Color fill) => fill.computeLuminance() > 0.45
+      ? const Color(0xFF241C33)
+      : Colors.white;
 
   /// Small flat tag ("جديد", progress): white fill, cream border.
   static BoxDecoration tag() => BoxDecoration(

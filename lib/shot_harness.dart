@@ -255,6 +255,57 @@ Future<void> main() async {
             child: const HomeScreen(),
           ),
         ),
+        // لوحة الزراير: نفس الزراير في كل ثيم، عشان يبان إن الشكل نفسه
+        // بيتبع الثيم (حدود/حواف/ظل) مش اللون بس.
+        'buttons' => Scaffold(
+          backgroundColor: FlatColors.bg,
+          body: SafeArea(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(18),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text('زرار الثيم', style: FlatDecor.title(size: 20)),
+                  const SizedBox(height: 12),
+                  ElevatedButton(
+                    onPressed: () {},
+                    child: Text('زرار أساسي', style: FlatDecor.body(size: 16)),
+                  ),
+                  const SizedBox(height: 10),
+                  ElevatedButton(
+                    onPressed: null,
+                    child: Text('زرار مقفول', style: FlatDecor.body(size: 16)),
+                  ),
+                  const SizedBox(height: 10),
+                  ElevatedButton(
+                    onPressed: () {},
+                    style: flatPrimaryButtonStyle(FlatColors.mintDark),
+                    child: Text('يلا نلعب', style: FlatDecor.body(size: 16)),
+                  ),
+                  const SizedBox(height: 10),
+                  OutlinedButton(
+                    onPressed: () {},
+                    child: Text('زرار تاني', style: FlatDecor.body(size: 16)),
+                  ),
+                  const SizedBox(height: 14),
+                  Container(
+                    height: 56,
+                    alignment: Alignment.center,
+                    decoration: FlatDecor.button(FlatColors.accent, radius: 18),
+                    child: Text('زرار كارتون',
+                        style: FlatDecor.body(size: 16, color: FlatDecor.onFill(FlatColors.accent))),
+                  ),
+                  const SizedBox(height: 14),
+                  Container(
+                    padding: const EdgeInsets.all(14),
+                    decoration: FlatDecor.card(),
+                    child: Text('كارت الثيم', style: FlatDecor.body(size: 15)),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
         'packs' => PacksScreen(initialGameTitle: game),
         'xo' => const TicTacToeGame(
           debugSkipIntro: true,

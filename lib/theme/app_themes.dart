@@ -11,6 +11,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 enum ShlaCardStyle { soft, sharp, ticket, pill, polaroid, inset }
 
 /// جزيئات الغلاف: كل ثيم ليه حركة مختلفة فوق غلاف اللعبة.
+/// شكل الزرار بيتبع الثيم. كل ثيم بيختار شكله، فزرار الحلوى مش نفس شكل
+/// زرار البامبو: مش لون بس، الحواف والحدود والظل بيتغيروا مع الثيم.
+enum ShlaButtonStyle { soft, sharp, pill, ticket, block, outline }
+
 enum ShlaFx { none, sparkle, bubbles, snow, embers, petals, stars, rain, confetti, neon, dust, leaves, sand }
 
 class ShlaPalette {
@@ -42,6 +46,9 @@ class ShlaPalette {
   final ShlaCardStyle cardStyle;
   final ShlaFx fx;
 
+  /// شكل الزراير بتاع الثيم (شكل + تعبئة، مش لون بس).
+  final ShlaButtonStyle buttonStyle;
+
   const ShlaPalette({
     required this.bg,
     required this.bg2,
@@ -65,6 +72,7 @@ class ShlaPalette {
     required this.isDark,
     this.cardStyle = ShlaCardStyle.soft,
     this.fx = ShlaFx.none,
+    this.buttonStyle = ShlaButtonStyle.soft,
   });
 }
 
@@ -102,6 +110,7 @@ const ShlaTheme kThemeCream = ShlaTheme('cream', 'فاتح', 'الأساسي', '
     Color(0xFFFF8A5C), Color(0xFFFFC233), Color(0xFFFF6FA5),
   ],
   isDark: false,
+  buttonStyle: ShlaButtonStyle.soft,
 ));
 
 const ShlaTheme kThemeNight = ShlaTheme('night', 'ليلي', 'هدوء بعد نص الليل', 'نادر', ShlaPalette(
@@ -128,6 +137,7 @@ const ShlaTheme kThemeNight = ShlaTheme('night', 'ليلي', 'هدوء بعد ن
     Color(0xFFFF8A5C), Color(0xFFFFC233), Color(0xFFFF6FA5),
   ],
   isDark: true,
+  buttonStyle: ShlaButtonStyle.outline,
 ));
 
 const ShlaTheme kThemeNeon = ShlaTheme('neon', 'نيون', 'أضواء المدينة', 'أسطوري', ShlaPalette(
@@ -154,6 +164,7 @@ const ShlaTheme kThemeNeon = ShlaTheme('neon', 'نيون', 'أضواء المد�
     Color(0xFFFF6FA5), Color(0xFFFFD166), Color(0xFFFF3DA6),
   ],
   isDark: true,
+  buttonStyle: ShlaButtonStyle.outline,
 ));
 
 const ShlaTheme kThemeDesert = ShlaTheme('desert', 'صحراء', 'شمس ورمال', 'نادر', ShlaPalette(
@@ -180,6 +191,7 @@ const ShlaTheme kThemeDesert = ShlaTheme('desert', 'صحراء', 'شمس ورم�
     Color(0xFFD97B4A), Color(0xFFE9B949), Color(0xFFC77FA0),
   ],
   isDark: false,
+  buttonStyle: ShlaButtonStyle.ticket,
 ));
 
 const ShlaTheme kThemeSea = ShlaTheme('sea', 'بحر', 'مياه عميقة', 'نادر', ShlaPalette(
@@ -206,6 +218,7 @@ const ShlaTheme kThemeSea = ShlaTheme('sea', 'بحر', 'مياه عميقة', '�
     Color(0xFFFF9A6C), Color(0xFFFFC233), Color(0xFF7FD1E0),
   ],
   isDark: false,
+  buttonStyle: ShlaButtonStyle.pill,
 ));
 
 const ShlaTheme kThemeRoyal = ShlaTheme('royal', 'ذهبي', 'قصر وذهب', 'أسطوري', ShlaPalette(
@@ -232,6 +245,7 @@ const ShlaTheme kThemeRoyal = ShlaTheme('royal', 'ذهبي', 'قصر وذهب', 
     Color(0xFFFF8A5C), Color(0xFFFFC233), Color(0xFFFF6FA5),
   ],
   isDark: true,
+  buttonStyle: ShlaButtonStyle.sharp,
 ));
 
 
@@ -259,6 +273,7 @@ const ShlaTheme kThemeOcean = ShlaTheme('ocean', 'تحت الماء', 'قاع ا
     Color(0xFFFF9A6C), Color(0xFFFFC233), Color(0xFF6FD6C8),
   ],
   isDark: true,
+  buttonStyle: ShlaButtonStyle.pill,
 ));
 
 const ShlaTheme kThemeSpace = ShlaTheme('space', 'في الفضاء', 'مدار بعيد', 'أسطوري', ShlaPalette(
@@ -285,6 +300,7 @@ const ShlaTheme kThemeSpace = ShlaTheme('space', 'في الفضاء', 'مدار 
     Color(0xFFFF8A5C), Color(0xFFFFD166), Color(0xFFFF6FA5),
   ],
   isDark: true,
+  buttonStyle: ShlaButtonStyle.outline,
 ));
 
 const ShlaTheme kThemeTemple = ShlaTheme('temple', 'معبد قديم', 'حجر ونقش', 'نادر', ShlaPalette(
@@ -311,6 +327,7 @@ const ShlaTheme kThemeTemple = ShlaTheme('temple', 'معبد قديم', 'حجر 
     Color(0xFFD97B4A), Color(0xFFE9B949), Color(0xFFC77FA0),
   ],
   isDark: false,
+  buttonStyle: ShlaButtonStyle.sharp,
 ));
 
 const ShlaTheme kThemeLava = ShlaTheme('lava', 'بركان', 'نار وحمم', 'أسطوري', ShlaPalette(
@@ -337,6 +354,7 @@ const ShlaTheme kThemeLava = ShlaTheme('lava', 'بركان', 'نار وحمم', 
     Color(0xFFD97B4A), Color(0xFFFFD166), Color(0xFFC77FA0),
   ],
   isDark: true,
+  buttonStyle: ShlaButtonStyle.sharp,
 ));
 
 const ShlaTheme kThemePixel = ShlaTheme('pixel', 'بكسل', 'لعبة قديمة', 'نادر', ShlaPalette(
@@ -363,6 +381,7 @@ const ShlaTheme kThemePixel = ShlaTheme('pixel', 'بكسل', 'لعبة قديم�
     Color(0xFFFF8A5C), Color(0xFFFFC233), Color(0xFFFF6FA5),
   ],
   isDark: true,
+  buttonStyle: ShlaButtonStyle.block,
 ));
 
 const ShlaTheme kThemeCity = ShlaTheme('city', 'مدينة ٢٠٩٠', 'أنوار وبرج', 'نادر', ShlaPalette(
@@ -389,6 +408,7 @@ const ShlaTheme kThemeCity = ShlaTheme('city', 'مدينة ٢٠٩٠', 'أنوا�
     Color(0xFFFF8A5C), Color(0xFFFFC233), Color(0xFF9B7EDE),
   ],
   isDark: true,
+  buttonStyle: ShlaButtonStyle.outline,
 ));
 
 const ShlaTheme kThemeRain = ShlaTheme('rain', 'مطر ورعد', 'ليل بيغزر', 'نادر', ShlaPalette(
@@ -415,6 +435,7 @@ const ShlaTheme kThemeRain = ShlaTheme('rain', 'مطر ورعد', 'ليل بيغ
     Color(0xFFFFA97A), Color(0xFFFFD46B), Color(0xFFFF93B8),
   ],
   isDark: true,
+  buttonStyle: ShlaButtonStyle.soft,
 ));
 
 const ShlaTheme kThemeSnow = ShlaTheme('snow', 'تلج', 'صقيع وبياض', 'نادر', ShlaPalette(
@@ -441,6 +462,7 @@ const ShlaTheme kThemeSnow = ShlaTheme('snow', 'تلج', 'صقيع وبياض', 
     Color(0xFFF7CBA6), Color(0xFFF5DE9B), Color(0xFFEBC0D8),
   ],
   isDark: false,
+  buttonStyle: ShlaButtonStyle.sharp,
 ));
 
 const ShlaTheme kThemeJungle = ShlaTheme('jungle', 'غابة', 'ضوء بين الشجر', 'نادر', ShlaPalette(
@@ -467,6 +489,7 @@ const ShlaTheme kThemeJungle = ShlaTheme('jungle', 'غابة', 'ضوء بين ا
     Color(0xFFFFA97A), Color(0xFFFFD46B), Color(0xFF9BD1E8),
   ],
   isDark: true,
+  buttonStyle: ShlaButtonStyle.pill,
 ));
 
 const ShlaTheme kThemeLibrary = ShlaTheme('library', 'مكتبة قديمة', 'ورق وجلد', 'نادر', ShlaPalette(
@@ -493,6 +516,7 @@ const ShlaTheme kThemeLibrary = ShlaTheme('library', 'مكتبة قديمة', '�
     Color(0xFFE0A86A), Color(0xFFE5C878), Color(0xFFB3A8D6),
   ],
   isDark: true,
+  buttonStyle: ShlaButtonStyle.ticket,
 ));
 
 const ShlaTheme kThemeMarket = ShlaTheme('market', 'سوق مصري', 'فوانيس وخيام', 'نادر', ShlaPalette(
@@ -519,6 +543,7 @@ const ShlaTheme kThemeMarket = ShlaTheme('market', 'سوق مصري', 'فوان�
     Color(0xFFB7D07A), Color(0xFFEFA8B8), Color(0xFF8FC8D8),
   ],
   isDark: true,
+  buttonStyle: ShlaButtonStyle.ticket,
 ));
 
 const ShlaTheme kThemeBrass = ShlaTheme('brass', 'نحاس وتروس', 'ماكينة شغالة', 'نادر', ShlaPalette(
@@ -545,6 +570,7 @@ const ShlaTheme kThemeBrass = ShlaTheme('brass', 'نحاس وتروس', 'ماك�
     Color(0xFFE0A86A), Color(0xFFE5C878), Color(0xFFA8A8C6),
   ],
   isDark: true,
+  buttonStyle: ShlaButtonStyle.block,
 ));
 
 const ShlaTheme kThemeCafe = ShlaTheme('cafe', 'مقهى قاهري', 'مشربية ولمبة', 'نادر', ShlaPalette(
@@ -571,6 +597,7 @@ const ShlaTheme kThemeCafe = ShlaTheme('cafe', 'مقهى قاهري', 'مشرب�
     Color(0xFFE0A86A), Color(0xFFE5C878), Color(0xFFB3A8D6),
   ],
   isDark: true,
+  buttonStyle: ShlaButtonStyle.soft,
 ));
 
 const ShlaTheme kThemeStadium = ShlaTheme('stadium', 'ملعب كورة', 'نور كشافات', 'نادر', ShlaPalette(
@@ -597,6 +624,7 @@ const ShlaTheme kThemeStadium = ShlaTheme('stadium', 'ملعب كورة', 'نو�
     Color(0xFFFFA97A), Color(0xFFFFD46B), Color(0xFF9BD1E8),
   ],
   isDark: true,
+  buttonStyle: ShlaButtonStyle.block,
 ));
 
 const ShlaTheme kThemeClassroom = ShlaTheme('classroom', 'فصل وسبورة', 'طباشير وورق', 'نادر', ShlaPalette(
@@ -623,6 +651,7 @@ const ShlaTheme kThemeClassroom = ShlaTheme('classroom', 'فصل وسبورة', 
     Color(0xFFF7CBA6), Color(0xFFF5DE9B), Color(0xFFEBC0D8),
   ],
   isDark: false,
+  buttonStyle: ShlaButtonStyle.soft,
 ));
 
 const ShlaTheme kThemeBeach = ShlaTheme('beach', 'شاطئ', 'رمل وشمس', 'نادر', ShlaPalette(
@@ -649,6 +678,7 @@ const ShlaTheme kThemeBeach = ShlaTheme('beach', 'شاطئ', 'رمل وشمس', 
     Color(0xFFF7CBA6), Color(0xFFF5DE9B), Color(0xFFEBC0D8),
   ],
   isDark: false,
+  buttonStyle: ShlaButtonStyle.pill,
 ));
 
 const ShlaTheme kThemeFarm = ShlaTheme('farm', 'مزرعة', 'خطوط وزرع', 'نادر', ShlaPalette(
@@ -675,6 +705,7 @@ const ShlaTheme kThemeFarm = ShlaTheme('farm', 'مزرعة', 'خطوط وزرع'
     Color(0xFFF7CBA6), Color(0xFFF5DE9B), Color(0xFFEBC0D8),
   ],
   isDark: false,
+  buttonStyle: ShlaButtonStyle.ticket,
 ));
 
 const ShlaTheme kThemeAmusement = ShlaTheme('amusement', 'ملاهي', 'عجلة وأعلام', 'نادر', ShlaPalette(
@@ -701,6 +732,7 @@ const ShlaTheme kThemeAmusement = ShlaTheme('amusement', 'ملاهي', 'عجلة
     Color(0xFFFFB27A), Color(0xFFFFE07A), Color(0xFFC3A6F0),
   ],
   isDark: true,
+  buttonStyle: ShlaButtonStyle.block,
 ));
 
 
@@ -729,6 +761,7 @@ const ShlaTheme kThemeCandy = ShlaTheme('candy', 'حلوى', 'سكر وملون�
   isDark: false,
   cardStyle: ShlaCardStyle.polaroid,
   fx: ShlaFx.confetti,
+  buttonStyle: ShlaButtonStyle.pill,
 ));
 
 const ShlaTheme kThemeSepia = ShlaTheme('sepia', 'صور قديمة', 'فوتوغراف قديم', 'نادر', ShlaPalette(
@@ -756,6 +789,7 @@ const ShlaTheme kThemeSepia = ShlaTheme('sepia', 'صور قديمة', 'فوتو�
   isDark: false,
   cardStyle: ShlaCardStyle.polaroid,
   fx: ShlaFx.dust,
+  buttonStyle: ShlaButtonStyle.ticket,
 ));
 
 const ShlaTheme kThemeArctic = ShlaTheme('arctic', 'قطب', 'تلج وأزرق', 'نادر', ShlaPalette(
@@ -783,6 +817,7 @@ const ShlaTheme kThemeArctic = ShlaTheme('arctic', 'قطب', 'تلج وأزرق'
   isDark: false,
   cardStyle: ShlaCardStyle.sharp,
   fx: ShlaFx.snow,
+  buttonStyle: ShlaButtonStyle.sharp,
 ));
 
 const ShlaTheme kThemeDune = ShlaTheme('dune', 'كثبان', 'رمل وغروب', 'نادر', ShlaPalette(
@@ -810,6 +845,7 @@ const ShlaTheme kThemeDune = ShlaTheme('dune', 'كثبان', 'رمل وغروب'
   isDark: false,
   cardStyle: ShlaCardStyle.ticket,
   fx: ShlaFx.sand,
+  buttonStyle: ShlaButtonStyle.block,
 ));
 
 const ShlaTheme kThemeCyber = ShlaTheme('cyber', 'سايبر', 'نيون وليل', 'أسطوري', ShlaPalette(
@@ -837,6 +873,7 @@ const ShlaTheme kThemeCyber = ShlaTheme('cyber', 'سايبر', 'نيون ولي�
   isDark: true,
   cardStyle: ShlaCardStyle.sharp,
   fx: ShlaFx.neon,
+  buttonStyle: ShlaButtonStyle.outline,
 ));
 
 const ShlaTheme kThemeBamboo = ShlaTheme('bamboo', 'بامبو', 'أخضر هادي', 'نادر', ShlaPalette(
@@ -864,6 +901,7 @@ const ShlaTheme kThemeBamboo = ShlaTheme('bamboo', 'بامبو', 'أخضر ها�
   isDark: false,
   cardStyle: ShlaCardStyle.pill,
   fx: ShlaFx.leaves,
+  buttonStyle: ShlaButtonStyle.pill,
 ));
 
 const ShlaTheme kThemePaper = ShlaTheme('paper', 'ورق', 'حبر على ورق', 'نادر', ShlaPalette(
@@ -891,6 +929,7 @@ const ShlaTheme kThemePaper = ShlaTheme('paper', 'ورق', 'حبر على ورق
   isDark: false,
   cardStyle: ShlaCardStyle.ticket,
   fx: ShlaFx.none,
+  buttonStyle: ShlaButtonStyle.soft,
 ));
 
 const ShlaTheme kThemeInk = ShlaTheme('ink', 'حبر', 'أزرق عميق', 'نادر', ShlaPalette(
@@ -918,6 +957,7 @@ const ShlaTheme kThemeInk = ShlaTheme('ink', 'حبر', 'أزرق عميق', 'ن�
   isDark: true,
   cardStyle: ShlaCardStyle.inset,
   fx: ShlaFx.sparkle,
+  buttonStyle: ShlaButtonStyle.outline,
 ));
 
 const ShlaTheme kThemeCoral = ShlaTheme('coral', 'شعب مرجانية', 'مرجان وفيروز', 'أسطوري', ShlaPalette(
@@ -945,6 +985,7 @@ const ShlaTheme kThemeCoral = ShlaTheme('coral', 'شعب مرجانية', 'مر�
   isDark: false,
   cardStyle: ShlaCardStyle.pill,
   fx: ShlaFx.bubbles,
+  buttonStyle: ShlaButtonStyle.pill,
 ));
 
 const ShlaTheme kThemeEmber = ShlaTheme('ember', 'جمر', 'نار هادية', 'أسطوري', ShlaPalette(
@@ -972,6 +1013,7 @@ const ShlaTheme kThemeEmber = ShlaTheme('ember', 'جمر', 'نار هادية', 
   isDark: true,
   cardStyle: ShlaCardStyle.sharp,
   fx: ShlaFx.embers,
+  buttonStyle: ShlaButtonStyle.sharp,
 ));
 
 const ShlaTheme kThemeMilkyway = ShlaTheme('milkyway', 'درب التبانة', 'نجوم بعيدة', 'أسطوري', ShlaPalette(
@@ -999,6 +1041,7 @@ const ShlaTheme kThemeMilkyway = ShlaTheme('milkyway', 'درب التبانة', 
   isDark: true,
   cardStyle: ShlaCardStyle.soft,
   fx: ShlaFx.stars,
+  buttonStyle: ShlaButtonStyle.outline,
 ));
 
 const ShlaTheme kThemeMonsoon = ShlaTheme('monsoon', 'موسم الأمطار', 'سحاب ومطر', 'نادر', ShlaPalette(
@@ -1026,6 +1069,7 @@ const ShlaTheme kThemeMonsoon = ShlaTheme('monsoon', 'موسم الأمطار', 
   isDark: true,
   cardStyle: ShlaCardStyle.inset,
   fx: ShlaFx.rain,
+  buttonStyle: ShlaButtonStyle.soft,
 ));
 
 const List<ShlaTheme> kThemes = [
