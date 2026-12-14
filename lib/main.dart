@@ -27,6 +27,10 @@ import 'services/pool_deck.dart';
 import 'services/game_registry.dart';
 import 'services/home_widgets.dart';
 import 'services/widget_launch.dart';
+import 'services/pet_notify_service.dart';
+import 'services/pet_house_service.dart';
+import 'services/pet_messages_service.dart';
+import 'screens/pet_house_screen.dart';
 import 'package:home_widget/home_widget.dart';
 import 'dart:math';
 
@@ -137,6 +141,9 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _widgetLaunches.markReady();
     });
+    // إشعارات فرفوش: الدوسة على الإشعار بتفتح الأوضة اللي هو عايزها.
+    unawaited(PetNotifyService.init());
+    PetNotifyService.onTap = _openFromNotification;
     // Widgets only ever refreshed on a cold start and after a finished round,
     // which left them stale for a whole session. Refresh whenever the app comes
     // back to the foreground, which also covers a widget placed while the app
@@ -182,6 +189,25 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
       case WidgetLaunchKind.none:
         break;
     }
+  }
+
+  /// إشعار فرفوش: الـpayload شكله room:kitchen|bathroom|bedroom|living.
+  void _openFromNotification(String payload) {
+    final String name = payload.startsWith('room:')
+        ? payload.substring('room:'.length)
+        : payload;
+    final PetRoom room = switch (name) {
+      'kitchen' => PetRoom.kitchen,
+      'bathroom' => PetRoom.bathroom,
+      'bedroom' => PetRoom.bedroom,
+      _ => PetRoom.living,
+    };
+    PetMessagesService.ensureLoaded();
+    navigatorKey.currentState?.push(
+      MaterialPageRoute<void>(
+        builder: (_) => PetHouseScreen(initialRoom: room),
+      ),
+    );
   }
 
   void _updateConnectionStatus(List<ConnectivityResult> result) {

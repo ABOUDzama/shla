@@ -7,6 +7,8 @@ import '../mascot/farfoush_rig.dart';
 import '../services/pet_house_service.dart';
 import '../services/pet_sfx.dart';
 import '../services/pet_voice_service.dart';
+import '../services/pet_messages_service.dart';
+import 'pet_messages_screen.dart';
 import '../theme/design_system.dart';
 import '../theme/flat_theme.dart';
 
@@ -74,6 +76,9 @@ class _PetHouseScreenState extends State<PetHouseScreen>
 
   /// النور مطفّي في أوضة النوم.
   bool _lightsOff = false;
+
+  /// مؤقت رسايل فرفوش.
+  Timer? _messagesTimer;
 
   /// الدش شغال (فقاقيع).
   bool _shower = false;
@@ -178,6 +183,14 @@ class _PetHouseScreenState extends State<PetHouseScreen>
         _inBed = _lightsOff;
       });
     });
+    // رسايل فرفوش: كل دقيقة نشوف لو حاجة نزلت تحت ٣٠٪ فنبعت رسالة وإشعار.
+    PetMessagesService.ensureLoaded();
+    _messagesTimer = Timer.periodic(const Duration(minutes: 1), (_) {
+      PetMessagesService.tick(PetHouseService.needs.value);
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      PetMessagesService.tick(PetHouseService.needs.value);
+    });
     // فريمات الردود بتتحمّل مقدماً، عشان أول نقرة تطلع فورية.
     FarfoushRig.preloadReactions(context, const <String>[
       'tickle',
@@ -223,6 +236,7 @@ class _PetHouseScreenState extends State<PetHouseScreen>
 
   @override
   void dispose() {
+    _messagesTimer?.cancel();
     PetSfx.waterStop();
     _talkTimer?.cancel();
     PetVoiceService.dispose();
@@ -660,6 +674,59 @@ class _PetHouseScreenState extends State<PetHouseScreen>
                 ),
               ],
             ),
+          ),
+          // جرس الرسايل: بيفتح فيد رسايل فرفوش، وعليه عدد اللي لسه مقروءش.
+          ValueListenableBuilder<List<PetMessage>>(
+            valueListenable: PetMessagesService.messages,
+            builder: (context, list, _) {
+              final unread = list.where((m) => !m.read).length;
+              return GestureDetector(
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const PetMessagesScreen(),
+                  ),
+                ),
+                behavior: HitTestBehavior.opaque,
+                child: Container(
+                  width: 42,
+                  height: 42,
+                  decoration: FlatDecor.card(radius: 14),
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: <Widget>[
+                      Icon(
+                        Icons.notifications_rounded,
+                        size: 21,
+                        color: FlatColors.ink,
+                      ),
+                      if (unread > 0)
+                        Positioned(
+                          top: 6,
+                          right: 6,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 4),
+                            constraints: const BoxConstraints(minWidth: 15),
+                            height: 15,
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFE53935),
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Text(
+                              '$unread',
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 9,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              );
+            },
           ),
         ],
       ),

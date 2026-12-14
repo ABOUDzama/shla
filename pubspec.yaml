@@ -30,6 +30,7 @@ dependencies:
   nearby_connections: ^4.3.0
   device_info_plus: ^11.0.0
   just_audio: ^0.10.6
+  flutter_local_notifications: ^23.1.0
 
 
 dev_dependencies:

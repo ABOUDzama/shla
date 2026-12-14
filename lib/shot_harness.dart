@@ -23,6 +23,8 @@ import 'screens/home_screen.dart';
 import 'screens/splash_screen.dart';
 import 'screens/packs_screen.dart';
 import 'screens/pet_house_screen.dart';
+import 'screens/pet_messages_screen.dart';
+import 'services/pet_messages_service.dart';
 import 'services/pet_house_service.dart';
 import 'widgets/base_game_scaffold.dart';
 import 'games/offline/xo_game.dart';
@@ -230,6 +232,21 @@ Future<void> main() async {
 
   final which = Uri.base.queryParameters['s'] ?? 'store';
   final game = Uri.base.queryParameters['game'];
+
+  // فيد الرسايل للتصوير: بنحط رسايل من كل نوع، واحدة منهم مقروءة.
+  if (which == 'messages') {
+    await PetMessagesService.ensureLoaded();
+    if (PetMessagesService.messages.value.isEmpty) {
+      await PetMessagesService.add('أنا جعان خالص… افتح التلاجة 😢',
+          room: 'kitchen', notify: false);
+      await PetMessagesService.add('ريشي بقاله كتير مدهون… محتاج دش 🚿',
+          room: 'bathroom', notify: false);
+      await PetMessagesService.add('تعالى نلعب شوية؟',
+          room: 'living', notify: false);
+      await PetMessagesService.markRead(
+          PetMessagesService.messages.value.last.id);
+    }
+  }
   runApp(
     MaterialApp(
       debugShowCheckedModeBanner: false,
@@ -280,6 +297,8 @@ Future<void> main() async {
               ),
             ),
           ),
+        // فيد رسايل فرفوش: ?s=messages — بيحط كام رسالة للتصوير.
+        'messages' => const PetMessagesScreen(),
         // بيت الحيوان: ?room=kitchen|bathroom|bedroom|living و?rx=tickle|
         // laugh|angry|sleep|eat|sad و?dark=1، عشان الصورة تورّي كل حالة
         // من غير لمس.
