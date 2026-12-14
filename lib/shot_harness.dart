@@ -342,6 +342,7 @@ Future<void> main() async {
         // laugh|angry|sleep|eat|sad و?dark=1، عشان الصورة تورّي كل حالة
         // من غير لمس.
         'house' => PetHouseScreen(
+            autoEatFood: Uri.base.queryParameters['eat'],
             initialRoom: switch (Uri.base.queryParameters['room']) {
               'kitchen' => PetRoom.kitchen,
               'bathroom' => PetRoom.bathroom,

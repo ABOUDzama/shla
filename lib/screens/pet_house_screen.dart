@@ -45,6 +45,7 @@ class PetHouseScreen extends StatefulWidget {
     this.initialLightsOff,
     this.initialFood,
     this.initialTalking = false,
+    this.autoEatFood,
     this.initialNeeds,
     this.initialWet = false,
   });
@@ -59,6 +60,9 @@ class PetHouseScreen extends StatefulWidget {
 
   /// للتصوير بس: يبدأ بيفتح بقّه كأنه بيتكلم.
   final bool initialTalking;
+
+  /// للهارنس بس: يبدأ اللقمة لوحده بعد ثانية ونص، عشان نصور لحظة العض.
+  final String? autoEatFood;
 
   /// للتصوير بس: أرقام احتياجات معروفة، زي 'hunger:4,joy:80'.
   final String? initialNeeds;
@@ -100,6 +104,13 @@ class _PetHouseScreenState extends State<PetHouseScreen>
     vsync: this,
     duration: const Duration(milliseconds: 1350),
   );
+
+  /// اللقمة وهي داخلة البق: الأكل بيسيب الأرض ويطير لبق فرفوش.
+  late final AnimationController _biteCtrl = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 420),
+  );
+  PetFood? _biting;
 
   /// بيتحرك صباع اللاعب على جسمه: تنغيز.
   double _petStroke = 0;
@@ -170,6 +181,13 @@ class _PetHouseScreenState extends State<PetHouseScreen>
         }
       }
       PetHouseService.seed(n);
+    }
+    final autoEat = widget.autoEatFood;
+    if (autoEat != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final f = PetFood.byId(autoEat);
+        if (mounted && f != null) _eatFood(f);
+      });
     }
     if (widget.initialTalking) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -256,11 +274,21 @@ class _PetHouseScreenState extends State<PetHouseScreen>
     _showerTimer?.cancel();
     _ticker?.cancel();
     _dryCtrl.dispose();
+    _biteCtrl.dispose();
     super.dispose();
   }
 
   /// رد مرسوم لفترة قصيرة، وبعدها يرجع للوقوف.
   void _react(String r, {Duration hold = const Duration(milliseconds: 1500)}) {
+    // كل ردّ مرسوم ليه صوته: الردّ من غير صوت بيبقى ناقص.
+    switch (r) {
+      case 'laugh':
+        PetSfx.laugh();
+      case 'sad':
+        PetSfx.sad();
+      case 'tickle':
+        PetSfx.chirp();
+    }
     _reactionTimer?.cancel();
     _frozenReaction = false;
     setState(() => _reaction = r);
@@ -407,7 +435,7 @@ class _PetHouseScreenState extends State<PetHouseScreen>
   /// تطير، وبعد ما الريش يرجع طبيعي النظافة بتزيد.
   void _dry() {
     if (_drying) return;
-    PetSfx.spray();
+    PetSfx.dryWhoosh();
     setState(() => _drying = true);
     _dryCtrl.forward(from: 0).then((_) {
       if (!mounted) return;
@@ -525,9 +553,17 @@ class _PetHouseScreenState extends State<PetHouseScreen>
     setState(() {
       _food = null;
       _fridgeOpen = false;
+      _biting = food;
+    });
+    // اللقمة بتطير من الأرض لبقّه، وبعدها البق يفتح وياخدها.
+    await _biteCtrl.forward(from: 0);
+    if (!mounted) return;
+    setState(() {
+      _biting = null;
       _reaction = 'mouthopen';
     });
-    await Future<void>.delayed(const Duration(milliseconds: 700));
+    PetSfx.chirp();
+    await Future<void>.delayed(const Duration(milliseconds: 450));
     if (!mounted) return;
     setState(() => _reaction = 'chew');
     PetSfx.chew();
@@ -794,6 +830,60 @@ class _PetHouseScreenState extends State<PetHouseScreen>
     );
   }
 
+  /// اللقمة وهي طايرة لبق فرفوش: بتصغر وبتلف شوية، وفي آخر الطريق بتطلع
+  /// فتافيت صغيرة زي ما بيعضّها.
+  Widget _flyingBite(PetFood food) {
+    return IgnorePointer(
+      child: AnimatedBuilder(
+        animation: _biteCtrl,
+        builder: (context, _) {
+          final t = Curves.easeInCubic.transform(_biteCtrl.value);
+          final align = Alignment(
+            0.62 + (0.0 - 0.62) * t,
+            0.62 + (-0.06 - 0.62) * t,
+          );
+          final scale = 1.0 - 0.86 * t;
+          return Align(
+            alignment: align,
+            child: Transform.rotate(
+              angle: 0.35 * t,
+              child: Transform.scale(
+                scale: scale,
+                child: Opacity(
+                  opacity: t > 0.9 ? (1 - (t - 0.9) / 0.1).clamp(0.0, 1.0) : 1.0,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      Text(food.emoji, style: const TextStyle(fontSize: 44)),
+                      if (t > 0.65)
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: <Widget>[
+                            for (var i = 0; i < 3; i++)
+                              Container(
+                                width: 5,
+                                height: 5,
+                                margin: const EdgeInsets.symmetric(horizontal: 2),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFFD9A24A).withValues(
+                                    alpha: 1 - (t - 0.65) / 0.35,
+                                  ),
+                                  shape: BoxShape.circle,
+                                ),
+                              ),
+                          ],
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
   /// سطر واحد بيقول المطلوب دلوقتي — المرجع بيعمل كده برضه: الحاجة المستعجلة
   /// بتوجّه اللاعب للغرفة الصح.
   String _hint({required PetNeeds needs}) {
@@ -902,6 +992,7 @@ class _PetHouseScreenState extends State<PetHouseScreen>
                     ),
                   ),
                 ),
+              if (_biting != null) _flyingBite(_biting!),
               if (_shower) const _Shower(),
               if (_shower) const _Bubbles(),
               // وهو متغطي بينام على السرير نفسه، مش على السجادة.

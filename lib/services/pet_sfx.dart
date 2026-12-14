@@ -13,6 +13,11 @@ class PetSfx {
   static const String _spray = 'audio/spray.wav';
   static const String _breath = 'audio/breath.wav';
   static const String _steps = 'audio/steps.wav';
+  static const String _laugh = 'audio/pet_laugh.wav';
+  static const String _sad = 'audio/pet_sad.wav';
+  static const String _chirp = 'audio/pet_chirp.wav';
+  static const String _dry = 'audio/pet_dry.wav';
+  static const String _gulp = 'audio/pet_gulp.wav';
 
   static final AudioPlayer _oneShot = AudioPlayer()..setReleaseMode(ReleaseMode.stop);
   static final AudioPlayer _loop = AudioPlayer()..setReleaseMode(ReleaseMode.loop);
@@ -39,6 +44,21 @@ class PetSfx {
       // الصوت مالوش لازمة يوقف اللعبة لو المشغّل مش متاح.
     }
   }
+
+  /// ضحكة فرفوش: أربع نغمات صاعدة قصيرة، بتتنده مع الردّ المرسوم.
+  static Future<void> laugh() => _play(_laugh, volume: 0.85);
+
+  /// زعل: نغمة هابطة بطيئة.
+  static Future<void> sad() => _play(_sad, volume: 0.8);
+
+  /// تشيب قصير للّمس الخفيف (راس/بطن).
+  static Future<void> chirp() => _play(_chirp, volume: 0.72);
+
+  /// هوا التنشيف.
+  static Future<void> dryWhoosh() => _play(_dry, volume: 0.72);
+
+  /// بلع لما يشرب.
+  static Future<void> gulp() => _play(_gulp, volume: 0.8);
 
   /// صوت مضغ: بيتنده مع كل لقمة.
   static Future<void> chew() => _play(_chew, volume: 0.9);
