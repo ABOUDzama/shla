@@ -423,8 +423,14 @@ class _PetHouseScreenState extends State<PetHouseScreen> {
           _toggleLamp
         ),
     ];
+    // الزرار بيقف جنب الحاجة اللي بيعملها: التلاجة على اليمين في المطبخ،
+    // والبانيو على اليمين في الحمام، واللمبة على الشمال في أوضة النوم.
+    final align = switch (_room) {
+      PetRoom.kitchen || PetRoom.bathroom => Alignment.centerRight,
+      _ => Alignment.centerLeft,
+    };
     return Align(
-      alignment: Alignment.centerLeft,
+      alignment: align,
       child: Wrap(
         spacing: 6,
         runSpacing: 6,
