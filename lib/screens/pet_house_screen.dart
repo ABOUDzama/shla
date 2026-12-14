@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import '../mascot/farfoush_rig.dart';
 import '../services/pet_house_service.dart';
+import '../services/pet_voice_service.dart';
 import '../theme/design_system.dart';
 import '../theme/flat_theme.dart';
 
@@ -33,6 +34,7 @@ class PetHouseScreen extends StatefulWidget {
     this.initialReaction,
     this.initialLightsOff,
     this.initialFood,
+    this.initialTalking = false,
   });
 
   /// للتصوير: نفتح الشاشة على غرفة/رد معيّن بدل ما نضرب لمسات.
@@ -42,6 +44,9 @@ class PetHouseScreen extends StatefulWidget {
 
   /// للتصوير بس: أكل مرمي على الأرض جاهز للسحب.
   final String? initialFood;
+
+  /// للتصوير بس: يبدأ بيفتح بقّه كأنه بيتكلم.
+  final bool initialTalking;
 
   @override
   State<PetHouseScreen> createState() => _PetHouseScreenState();
@@ -73,6 +78,14 @@ class _PetHouseScreenState extends State<PetHouseScreen> {
   /// باب التلاجة مفتوح: الأكل جوه والسحب بيبدأ من التلاجة نفسها.
   bool _fridgeOpen = false;
 
+  /// بيسجل صوت اللاعب دلوقتي.
+  bool _recording = false;
+
+  /// بيكلّم بصوت اللاعب: البق بيتفتح ويقفل والراس بتتحرك.
+  bool _talking = false;
+  Timer? _talkTimer;
+  double _talkTilt = 0;
+
   /// إزاحة فرفوش وهو بيهرب من الضرب.
   double _escapeX = 0;
 
@@ -88,6 +101,11 @@ class _PetHouseScreenState extends State<PetHouseScreen> {
     super.initState();
     final f = widget.initialFood;
     if (f != null) _food = PetFood.byId(f);
+    if (widget.initialTalking) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _startTalking();
+      });
+    }
     final r = widget.initialReaction;
     if (r != null) {
       _reaction = r;
@@ -113,6 +131,8 @@ class _PetHouseScreenState extends State<PetHouseScreen> {
 
   @override
   void dispose() {
+    _talkTimer?.cancel();
+    PetVoiceService.dispose();
     _reactionTimer?.cancel();
     _showerTimer?.cancel();
     _ticker?.cancel();
@@ -138,6 +158,72 @@ class _PetHouseScreenState extends State<PetHouseScreen> {
       _shower = false;
     });
     _reactionTimer?.cancel();
+  }
+
+  // ---- الكلام: بيسجل صوت اللاعب ويرجّعه بصوت أعلى ----
+
+  /// نقرة على المايك: أول مرة تسجيل، تاني مرة بيشغّل اللي اتسجل بصوت أعلى.
+  Future<void> _talk() async {
+    if (_recording) {
+      final path = await PetVoiceService.stop();
+      if (!mounted) return;
+      setState(() => _recording = false);
+      if (path == null) return;
+      _startTalking();
+      final d = await PetVoiceService.playBack(semitones: 5);
+      if (!mounted) return;
+      // سيب بقّه بيفتح وقفل لحد ما التسجيل يخلص.
+      final hold = d == null || d.inMilliseconds < 300
+          ? const Duration(milliseconds: 1200)
+          : d;
+      Timer(hold, () {
+        if (!mounted) return;
+        _stopTalking();
+      });
+      return;
+    }
+    var ok = false;
+    try {
+      ok = await PetVoiceService.start();
+    } catch (_) {
+      ok = false;
+    }
+    if (!mounted) return;
+    if (!ok) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('محتاج إذن المايك عشان يسمعك')),
+      );
+      return;
+    }
+    setState(() => _recording = true);
+  }
+
+  void _startTalking() {
+    _reactionTimer?.cancel();
+    _talkTimer?.cancel();
+    setState(() {
+      _talking = true;
+      _reaction = 'mouthopen';
+    });
+    var open = true;
+    _talkTimer = Timer.periodic(const Duration(milliseconds: 150), (_) {
+      if (!mounted) return;
+      open = !open;
+      setState(() {
+        _reaction = open ? 'mouthopen' : null;
+        _talkTilt = open ? 0.035 : -0.035;
+      });
+    });
+  }
+
+  void _stopTalking() {
+    _talkTimer?.cancel();
+    if (!_talking) return;
+    setState(() {
+      _talking = false;
+      _talkTilt = 0;
+      if (_reaction == 'mouthopen') _reaction = null;
+    });
   }
 
   // ---- الصالة: لمس وتنغيز ----
@@ -624,7 +710,12 @@ class _PetHouseScreenState extends State<PetHouseScreen> {
           alignment: Alignment(_escapeX, standing ? 0.96 : 0.6),
           child: Padding(
             padding: EdgeInsets.only(bottom: box.maxHeight * 0.015),
-            child: body,
+            child: AnimatedRotation(
+              duration: const Duration(milliseconds: 140),
+              turns: _talkTilt,
+              alignment: Alignment.bottomCenter,
+              child: body,
+            ),
           ),
         );
       },
@@ -682,6 +773,12 @@ class _PetHouseScreenState extends State<PetHouseScreen> {
   /// على الأثاث نفسه (التلاجة، اللمبة، الدش)، وهنا على زرار شكله واضح.
   Widget _roomAction() {
     final actions = <(String, IconData, VoidCallback)>[
+      if (_room == PetRoom.living)
+        (
+          _recording ? 'بيسمعك…' : 'كلّمه',
+          _recording ? Icons.stop_circle_rounded : Icons.mic_rounded,
+          _talk,
+        ),
       if (_room == PetRoom.living)
         ('دغدغة', Icons.back_hand_rounded, () {
           PetHouseService.tickle();
