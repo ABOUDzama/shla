@@ -24,6 +24,7 @@ import 'screens/splash_screen.dart';
 import 'screens/packs_screen.dart';
 import 'screens/pet_house_screen.dart';
 import 'screens/pet_messages_screen.dart';
+import 'screens/pet_games_screen.dart';
 import 'screens/pet_mini_game_screen.dart';
 import 'screens/pet_shop_screen.dart';
 import 'services/pet_shop_service.dart';
@@ -332,6 +333,8 @@ Future<void> main() async {
           ),
         // فيد رسايل فرفوش: ?s=messages — بيحط كام رسالة للتصوير.
         'messages' => const PetMessagesScreen(),
+        // ألعاب فرفوش: ?s=games
+        'games' => const PetGamesScreen(),
         // لعبة الشلة: ?s=minigame&go=1 بتبدأ الجولة على طول للتصوير.
         'minigame' => _MiniShot(autostart: Uri.base.queryParameters['go'] == '1'),
         // محل الشلة: ?s=shop&tab=1 — رصيد جاهز وحاجات متباعة للتصوير.

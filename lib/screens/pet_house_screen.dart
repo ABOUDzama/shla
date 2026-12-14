@@ -14,7 +14,7 @@ import '../services/pet_messages_service.dart';
 import '../services/pet_wallet_service.dart';
 import '../widgets/pet_coin_pill.dart';
 import 'pet_messages_screen.dart';
-import 'pet_mini_game_screen.dart';
+import 'pet_games_screen.dart';
 import 'pet_shop_screen.dart';
 import '../theme/design_system.dart';
 import '../theme/flat_theme.dart';
@@ -950,7 +950,7 @@ class _PetHouseScreenState extends State<PetHouseScreen>
                       onTap: () async {
                         await Navigator.of(context).push(
                           MaterialPageRoute<void>(
-                            builder: (_) => const PetMiniGameScreen(),
+                            builder: (_) => const PetGamesScreen(),
                           ),
                         );
                         if (mounted) setState(() {});
@@ -979,7 +979,7 @@ class _PetHouseScreenState extends State<PetHouseScreen>
                                 size: 17, color: Color(0xFFB37B00)),
                             const SizedBox(width: 6),
                             Text(
-                              'العب واكسب',
+                              'ألعاب واكسب',
                               style: flatCairo(
                                 fontSize: 12.5,
                                 fontWeight: FontWeight.w900,
