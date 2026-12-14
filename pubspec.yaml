@@ -139,6 +139,7 @@ flutter:
     - assets/mascot_rig/
     - assets/mascot_rig/frames/
     - assets/pet_house/
+    - assets/audio/
     - assets/mascot_rig/reactions/
     - assets/mascot_rig/reactions_nocrest/
     - assets/mascot_skins/pharaoh/rig/frames/landmarks.json

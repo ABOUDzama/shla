@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import '../mascot/farfoush_rig.dart';
 import '../services/pet_house_service.dart';
+import '../services/pet_sfx.dart';
 import '../services/pet_voice_service.dart';
 import '../theme/design_system.dart';
 import '../theme/flat_theme.dart';
@@ -85,6 +86,7 @@ class _PetHouseScreenState extends State<PetHouseScreen> {
   bool _talking = false;
   Timer? _talkTimer;
   double _talkTilt = 0;
+  int _dotTick = 0;
 
   /// إزاحة فرفوش وهو بيهرب من الضرب.
   double _escapeX = 0;
@@ -131,6 +133,7 @@ class _PetHouseScreenState extends State<PetHouseScreen> {
 
   @override
   void dispose() {
+    PetSfx.waterStop();
     _talkTimer?.cancel();
     PetVoiceService.dispose();
     _reactionTimer?.cancel();
@@ -152,6 +155,8 @@ class _PetHouseScreenState extends State<PetHouseScreen> {
 
   void _go(PetRoom r) {
     if (_room == r) return;
+    PetSfx.steps();
+    PetSfx.waterStop();
     setState(() {
       _room = r;
       _reaction = null;
@@ -212,6 +217,7 @@ class _PetHouseScreenState extends State<PetHouseScreen> {
       setState(() {
         _reaction = open ? 'mouthopen' : null;
         _talkTilt = open ? 0.035 : -0.035;
+        _dotTick++;
       });
     });
   }
@@ -315,6 +321,7 @@ class _PetHouseScreenState extends State<PetHouseScreen> {
     await Future<void>.delayed(const Duration(milliseconds: 700));
     if (!mounted) return;
     setState(() => _reaction = 'chew');
+    PetSfx.chew();
     await Future<void>.delayed(const Duration(milliseconds: 950));
     if (!mounted) return;
     await PetHouseService.feed(food);
@@ -327,22 +334,26 @@ class _PetHouseScreenState extends State<PetHouseScreen> {
 
   void _startShower() {
     setState(() => _shower = true);
+    PetSfx.waterStart();
     PetHouseService.wash();
     _react('wet', hold: const Duration(milliseconds: 2200));
     _showerTimer?.cancel();
     _showerTimer = Timer(const Duration(milliseconds: 2400), () {
       if (!mounted) return;
+      PetSfx.waterStop();
       setState(() => _shower = false);
     });
   }
 
   void _soap() {
     setState(() => _shower = true);
+    PetSfx.spray();
     PetHouseService.wash();
     _react('wet', hold: const Duration(milliseconds: 1600));
     _showerTimer?.cancel();
     _showerTimer = Timer(const Duration(milliseconds: 1800), () {
       if (!mounted) return;
+      PetSfx.waterStop();
       setState(() => _shower = false);
     });
   }
@@ -362,7 +373,9 @@ class _PetHouseScreenState extends State<PetHouseScreen> {
       // النور بيتطفي فينام — زي المرجع بالظبط.
       _reactionTimer?.cancel();
       setState(() => _reaction = 'sleep');
+      PetSfx.breathStart();
     } else {
+      PetSfx.breathStop();
       _react('sad', hold: const Duration(milliseconds: 900));
     }
   }
@@ -488,6 +501,52 @@ class _PetHouseScreenState extends State<PetHouseScreen> {
               if (_shower) const _Shower(),
               if (_shower) const _Bubbles(),
               Center(child: _pet(needs)),
+              // فقاعة الكلام: بتظهر وهو بيسجل أو بيتكلم.
+              if (_talking || _recording)
+                Align(
+                  alignment: const Alignment(0.55, -0.16),
+                  child: Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                    decoration: BoxDecoration(
+                      color: FlatColors.tileWhite,
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(color: FlatColors.border, width: 2),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        if (_recording) ...<Widget>[
+                          Container(
+                            width: 9,
+                            height: 9,
+                            decoration: const BoxDecoration(
+                              color: Color(0xFFE53935),
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                          const SizedBox(width: 5),
+                          Text(
+                            'بيسمعك',
+                            style: flatCairo(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w900,
+                              color: FlatColors.ink,
+                            ),
+                          ),
+                        ] else
+                          Text(
+                            '•' * (1 + _dotTick % 3),
+                            style: flatCairo(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w900,
+                              color: FlatColors.ink,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
               // التلاجة في المطبخ: الباب بيتفتح بالسحب، والأكل بيتسحب من جواها.
               if (_room == PetRoom.kitchen)
                 LayoutBuilder(
