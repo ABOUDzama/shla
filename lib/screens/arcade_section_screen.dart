@@ -100,6 +100,14 @@ class ArcadeSectionScreen extends StatefulWidget {
     'مين فينا؟': 'assets/covers/who_among_us.webp',
     'كلمات ممنوعة': 'assets/covers/forbidden_words.webp',
     'ذاكرة الشلة': 'assets/covers/memory_shellty.webp',
+    'كود نيمز': 'assets/covers/code_names.webp',
+    'حقيقي ولا خدعة': 'assets/covers/real_or_fake.webp',
+    'حقيقي ولا AI': 'assets/covers/real_or_ai.webp',
+    'مين يعرف مين؟': 'assets/covers/who_knows_whom.webp',
+    'ثلاث جولات': 'assets/covers/three_rounds.webp',
+    'الغمّاز': 'assets/covers/winker.webp',
+    'كلمة عالحبل': 'assets/covers/word_on_rope.webp',
+
 
 
     'حية الشلة': 'assets/covers/snake_arena.webp',
