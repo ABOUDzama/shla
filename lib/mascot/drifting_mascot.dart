@@ -108,6 +108,9 @@ class _DriftingMascotLayerState extends State<DriftingMascotLayer>
   late final AnimationController _punch;
   late final AnimationController _dizzy;
   late final AnimationController _fall;
+
+  /// مقاومة المسك: بيرفرف ويحاول يفلت طول ما هو في الإيد.
+  late final AnimationController _squirm;
   bool _held = false;
   Offset? _holdPos;
   Offset _fallFrom = Offset.zero;
@@ -159,6 +162,10 @@ class _DriftingMascotLayerState extends State<DriftingMascotLayer>
     _dizzy = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1700),
+    );
+    _squirm = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 260),
     );
     _fall = AnimationController(
       vsync: this,
@@ -251,6 +258,8 @@ class _DriftingMascotLayerState extends State<DriftingMascotLayer>
     _punch.stop();
     _dizzy.stop();
     _fall.stop();
+    _squirm.stop();
+    _squirm.dispose();
     _leg.dispose();
     _bob.dispose();
     _punch.dispose();
@@ -420,6 +429,7 @@ class _DriftingMascotLayerState extends State<DriftingMascotLayer>
     _leg.stop();
     _fall.stop();
     _dizzy.stop();
+    if (!_squirm.isAnimating) _squirm.repeat();
     setState(() {
       _held = true;
       _holdPos = global;
@@ -439,6 +449,7 @@ class _DriftingMascotLayerState extends State<DriftingMascotLayer>
 
   void _release() {
     if (!_held) return;
+    _squirm.stop();
     final box = context.findRenderObject() as RenderBox?;
     final size = box?.size ?? const Size(360, 720);
     final p = _pos ?? Offset.zero;
@@ -553,8 +564,11 @@ class _DriftingMascotLayerState extends State<DriftingMascotLayer>
                           // توصل للي تحتها كمان (سكرول أو كارت).
                           IgnorePointer(
                             child: AnimatedBuilder(
-                              animation:
-                                  Listenable.merge([_punch, _dizzy]),
+                              animation: Listenable.merge([
+                                _punch,
+                                _dizzy,
+                                _squirm,
+                              ]),
                               builder: (context, child) {
                                 final punch =
                                     math.sin(_punch.value * math.pi);
@@ -565,13 +579,20 @@ class _DriftingMascotLayerState extends State<DriftingMascotLayer>
                                     (1 + punch * 0.16) * (_held ? 1.06 : 1);
                                 final scaleY =
                                     (1 - punch * 0.12) * (_held ? 0.94 : 1);
+                                // وهو في الإيد: بيرفرف ويلوي ويحاول يشد
+                                // ناحية بره الإيد، مش بيستسلم في مكانه.
+                                final squirmT = _squirm.value * math.pi * 2;
+                                final kick = _held ? math.sin(squirmT) : 0.0;
                                 return Transform.translate(
                                   offset: Offset(
-                                    _lungeX * punch,
-                                    _lungeY * punch,
+                                    _lungeX * punch + kick * 3.5,
+                                    _lungeY * punch +
+                                        (_held ? math.sin(squirmT * 2) * 2 : 0),
                                   ),
                                   child: Transform.rotate(
-                                    angle: wobble + (_tilt * math.pi / 180),
+                                    angle: wobble +
+                                        (_tilt * math.pi / 180) +
+                                        (_held ? kick * 0.075 : 0),
                                     child: Transform.scale(
                                       scaleX: (_mirror ? -1 : 1) * scaleX,
                                       scaleY: scaleY,
@@ -615,6 +636,11 @@ class _DriftingMascotLayerState extends State<DriftingMascotLayer>
                             height: widget.size * 0.76,
                             child: GestureDetector(
                               behavior: HitTestBehavior.translucent,
+                              // المسك بيبدأ لحظة ما الصباع ينزل، مش بعد
+                              // long-press: الإحساس لازم يبقى فوري.
+                              onTapDown: (d) => _grab(d.globalPosition),
+                              onTapUp: (_) => _release(),
+                              onTapCancel: _release,
                               onTap: _tapMascot,
                               onLongPressStart: (d) => _grab(d.globalPosition),
                               onLongPressMoveUpdate: (d) =>
