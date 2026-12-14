@@ -329,8 +329,14 @@ class _PetHouseScreenState extends State<PetHouseScreen> {
   Widget _pet(PetNeeds needs) {
     return LayoutBuilder(
       builder: (context, box) {
-        final size = math.min(box.maxWidth * 0.72, box.maxHeight * 0.86);
-        return SizedBox(
+        // المكان اللي الحيوان بيقف فيه بيتحدد من أرت الغرفة: في الصالة
+        // الطربيزة في النص، فبيقف على السجادة قصادها مش فوقها.
+        final standing = _room == PetRoom.living;
+        final size = math.min(
+          box.maxWidth * (standing ? 0.64 : 0.72),
+          box.maxHeight * (standing ? 0.58 : 0.86),
+        );
+        final body = SizedBox(
           width: size,
           height: size,
           child: Stack(
@@ -363,6 +369,13 @@ class _PetHouseScreenState extends State<PetHouseScreen> {
                 child: _zone(0.5, 0.24, _touchFeet),
               ),
             ],
+          ),
+        );
+        return Align(
+          alignment: standing ? const Alignment(-0.2, 0.98) : Alignment.center,
+          child: Padding(
+            padding: EdgeInsets.only(bottom: standing ? box.maxHeight * 0.04 : 0),
+            child: body,
           ),
         );
       },
