@@ -428,25 +428,26 @@ class _PacksScreenState extends State<PacksScreen> {
                         horizontal: 16,
                         vertical: 7,
                       ),
-                      decoration: BoxDecoration(
-                        color: _level == l
-                            ? FlatColors.ink
-                            : FlatColors.tileWhite,
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(
-                          color: _level == l
-                              ? FlatColors.ink
-                              : FlatColors.border,
-                          width: 2,
-                        ),
-                      ),
+                      // الشيب بيتبع الثيم: المختار بلون الثيم، وغيره سطح بحد.
+                      decoration: _level == l
+                          ? BoxDecoration(
+                              color: FlatColors.accent,
+                              borderRadius: const BorderRadius.all(
+                                Radius.circular(20),
+                              ),
+                              border: Border.all(
+                                color: FlatColors.ink.withValues(alpha: 0.35),
+                                width: 2,
+                              ),
+                            )
+                          : FlatDecor.card(radius: 20),
                       child: Text(
                         l,
                         style: flatCairo(
                           fontSize: 13,
                           fontWeight: FontWeight.w900,
                           color: _level == l
-                              ? FlatDecor.textOn(FlatColors.ink)
+                              ? FlatDecor.onFill(FlatColors.accent)
                               : FlatColors.ink,
                         ),
                       ),
@@ -505,6 +506,21 @@ class _PacksScreenState extends State<PacksScreen> {
       default:
         return const Color(0xFF6B5B95);
     }
+  }
+
+  /// سطر معاينة: أول ٣ عناصر في الباك، عشان الكارت يقول فيه إيه مش اسمه بس.
+  String _previewOf(ContentPack p) {
+    final out = <String>[];
+    for (final it in p.items) {
+      for (final v in it.values) {
+        if (v is String && v.trim().isNotEmpty && !v.startsWith('http')) {
+          out.add(v.trim());
+          break;
+        }
+      }
+      if (out.length >= 3) break;
+    }
+    return out.join(' · ');
   }
 
   Widget _packCard(ContentPack pack) {
@@ -599,6 +615,18 @@ class _PacksScreenState extends State<PacksScreen> {
               ),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
+            ),
+            const SizedBox(height: 3),
+            // معاينة من عناصر الباك نفسها: الكارت مايبقاش فراغ.
+            Text(
+              _previewOf(pack),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: flatCairo(
+                fontSize: 10.5,
+                fontWeight: FontWeight.w700,
+                color: FlatColors.ink.withValues(alpha: locked ? 0.32 : 0.55),
+              ),
             ),
             const Spacer(),
             Text(

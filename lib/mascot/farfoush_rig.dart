@@ -90,15 +90,22 @@ class _FarfoushRigState extends State<FarfoushRig>
   ];
   static const Duration _hold = Duration(milliseconds: 400);
 
-  /// The flap cycle, in order: wings up, level, down, banked, glide.
-  /// A full beat of the wing, in order: up, up-forty-five, level, down-forty-
-  /// five, down, swept back, recovery, recovery low, recovery forty-five,
-  /// recovery high, then the banked and glide frames for turning and coasting.
+  /// The flap beat, in order: up, up-forty-five, level, down-forty-five, down,
+  /// swept back, recovery, recovery low, recovery forty-five, recovery high.
   /// Ten frames through the beat is what stops the flap reading as five poses.
+  ///
+  /// The banked and glide frames are NOT in the loop: they are turning and
+  /// coasting poses, and putting them in the beat put a 31-unit jump at the
+  /// loop point against a 21-unit median step (a visible pop every cycle).
+  /// Out of the loop the wrap is rechi -> up at 13.6, smaller than a normal
+  /// step, so the beat is seamless.
   static const List<String> _flight = <String>[
     'fl_up', 'fl_up45', 'fl_mid', 'fl_dn45', 'fl_down', 'fl_dnback',
-    'fl_recback', 'fl_reclow', 'fl_rec45', 'fl_rechi', 'fl_bank', 'fl_glide',
+    'fl_recback', 'fl_reclow', 'fl_rec45', 'fl_rechi',
   ];
+
+  /// Turning and coasting poses, used on their own (not part of the beat).
+  static const List<String> _coast = <String>['fl_bank', 'fl_glide'];
 
   /// A flap is quicker than a standing beat: the wings have to read as beating
   /// air, not as a slow sway.
