@@ -1021,9 +1021,9 @@ class _PetHouseScreenState extends State<PetHouseScreen> {
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: const Color(0xFFD8C7F0),
-        borderRadius: BorderRadius.circular(size * 0.22),
-        border: Border.all(color: FlatColors.border, width: 2),
+        color: const Color(0xFFF3E6C8),
+        borderRadius: BorderRadius.circular(size * 0.18),
+        border: Border.all(color: const Color(0xFFB99A6B), width: 2),
         boxShadow: lifted
             ? const <BoxShadow>[
                 BoxShadow(
@@ -1031,7 +1031,22 @@ class _PetHouseScreenState extends State<PetHouseScreen> {
               ]
             : null,
       ),
-      child: Icon(Icons.bed_rounded, size: size * 0.5, color: FlatColors.ink),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: <Widget>[
+          Container(
+            width: size * 0.7,
+            height: 2,
+            color: const Color(0xFFB99A6B),
+          ),
+          SizedBox(height: size * 0.16),
+          Container(
+            width: size * 0.7,
+            height: 2,
+            color: const Color(0xFFB99A6B),
+          ),
+        ],
+      ),
     );
   }
 
