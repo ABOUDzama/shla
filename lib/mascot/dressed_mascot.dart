@@ -90,6 +90,7 @@ class Landmarks {
   static String _key(String skin) => skin;
 
   static Future<void> preload(String skin) async {
+    await preloadFit();
     // the base rig is always needed: every delta is measured against it
     for (final k in <String>{'', skin}) {
       if (!_cache.containsKey(k)) {
@@ -139,6 +140,35 @@ class Landmarks {
     final fitted = byBody is Map ? byBody[skin.isEmpty ? 'base' : skin] : null;
     final v = fitted ?? r?['scale'];
     return v is num && v.isFinite && v > 0 ? v.toDouble() : 1.0;
+  }
+
+  /// مقاس اللبس لكل فريم على حدة. مقاس واحد من فريم الوقوف بيكبر الطاقية على
+  /// راس مرسومة أصغر (الزعل) فتنزل على عينه، ويصغّرها على راس أكبر. الأرقام
+  /// في `assets/mascot_rig/frames/frame_fit.json`، ومفتاح `head` بيغطي
+  /// خانات الراس والوش، وأي خانة مش مذكورة بتاخد ١.
+  static Map<String, dynamic>? _fit;
+
+  static Future<void> preloadFit() async {
+    if (_fit != null) return;
+    try {
+      _fit = jsonDecode(await rootBundle
+          .loadString('assets/mascot_rig/frames/frame_fit.json'))
+          as Map<String, dynamic>;
+    } catch (_) {
+      _fit = <String, dynamic>{};
+    }
+  }
+
+  static double frameFit(String frame, OutfitSlot slot) {
+    final row = _fit?[frame];
+    if (row is! Map) return 1.0;
+    final group = switch (slot) {
+      OutfitSlot.head || OutfitSlot.face || OutfitSlot.fun => 'head',
+      OutfitSlot.neck => 'neck',
+      OutfitSlot.body => 'body',
+    };
+    final v = row[group];
+    return v is num && v > 0 ? v.toDouble() : 1.0;
   }
 
   /// ظل تلامس تحت الخانة، عشان تبان لابسة مش ملزوقة.
@@ -398,7 +428,9 @@ class WornLayer extends StatelessWidget {
     final anchor = Landmarks.anchorFor(outfit.id);
     final d = landmarkDelta(skin, frame, anchor) +
         (calibrate ? Landmarks.offsetFor(outfit.id) : Offset.zero);
-    final sc = calibrate ? Landmarks.scaleFor(outfit.id, skin) : 1.0;
+    final sc = calibrate
+        ? Landmarks.scaleFor(outfit.id, skin) * Landmarks.frameFit(frame, outfit.slot)
+        : 1.0;
     final a = anchorPoint(skin, frame, anchor) ?? const Offset(192, 192);
     // Opt in item by item; the alternate silhouettes have not
     // been visually checked and do not all use the same coat layer.

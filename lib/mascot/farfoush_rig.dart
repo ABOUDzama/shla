@@ -80,7 +80,8 @@ class FarfoushRig extends StatefulWidget {
     'sad': 'sad',
   };
 
-  static String reactionsFor(String s) => '${rootFor(s)}/reactions';
+  static String reactionsFor(String s, {bool noCrest = false}) =>
+      '${rootFor(s)}/${noCrest ? 'reactions_nocrest' : 'reactions'}';
 
   static const List<String> expressions = <String>[
     'angry', 'cool', 'hi', 'laugh', 'love', 'nope',
@@ -301,15 +302,24 @@ class _FarfoushRigState extends State<FarfoushRig>
         // لتعبير من فريماته العادية — نفس الحركة اللي بيشوفها اللاعب، بس
         // مرسومة للحيوان الصح.
         : Image.asset(
-            '${FarfoushRig.reactionsFor(skin0)}/rx_$reaction.webp',
+            // هدوم بتغطي العرف (طاقية/بندانة/قبعة): الفريم بياخد النسخة اللي
+            // من غير عرف، زي frames_nocrest بتاعة الوقوف بالظبط. الحيوان اللي
+            // لسه مالهوش نسخة من غير عرف بيرجع للنسخة العادية.
+            '${FarfoushRig.reactionsFor(skin0, noCrest: hideCrest)}/rx_$reaction.webp',
             fit: BoxFit.contain,
             filterQuality: FilterQuality.high,
             gaplessPlayback: true,
             errorBuilder: (_, __, ___) => Image.asset(
-              '$frameDir/fr_$fallbackExpr.webp',
+              '${FarfoushRig.reactionsFor(skin0)}/rx_$reaction.webp',
               fit: BoxFit.contain,
               filterQuality: FilterQuality.high,
               gaplessPlayback: true,
+              errorBuilder: (_, __, ___) => Image.asset(
+                '$frameDir/fr_$fallbackExpr.webp',
+                fit: BoxFit.contain,
+                filterQuality: FilterQuality.high,
+                gaplessPlayback: true,
+              ),
             ),
           );
     if (!_lmReady || worn.isEmpty) return frame;
