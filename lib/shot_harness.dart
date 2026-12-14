@@ -24,6 +24,9 @@ import 'screens/splash_screen.dart';
 import 'screens/packs_screen.dart';
 import 'screens/pet_house_screen.dart';
 import 'screens/pet_messages_screen.dart';
+import 'screens/pet_shop_screen.dart';
+import 'services/pet_shop_service.dart';
+import 'services/pet_wallet_service.dart';
 import 'services/pet_messages_service.dart';
 import 'services/pet_house_service.dart';
 import 'widgets/base_game_scaffold.dart';
@@ -230,6 +233,18 @@ Future<void> main() async {
     await SettingsService.savePlayers(<String>['أبود']);
   }
 
+  // للتصوير: ?worn=cap,sunglasses — بيلبّس فرفوش حاجات متباعة قبل ما الشاشة تفتح.
+  final wornParam = Uri.base.queryParameters['worn'] ?? '';
+  if (wornParam.isNotEmpty) {
+    await PetShopService.init();
+    PetWalletService.seed(268);
+    for (final id in wornParam.split(',')) {
+      final clean = id.trim();
+      if (clean.isEmpty) continue;
+      await PetShopService.grantOutfit(clean);
+      await PetShopService.toggleOutfit(clean);
+    }
+  }
   final which = Uri.base.queryParameters['s'] ?? 'store';
   final game = Uri.base.queryParameters['game'];
 
@@ -316,6 +331,10 @@ Future<void> main() async {
           ),
         // فيد رسايل فرفوش: ?s=messages — بيحط كام رسالة للتصوير.
         'messages' => const PetMessagesScreen(),
+        // محل الشلة: ?s=shop&tab=1 — رصيد جاهز وحاجات متباعة للتصوير.
+        'shop' => _ShopShot(
+            tab: int.tryParse(Uri.base.queryParameters['tab'] ?? '0') ?? 0,
+          ),
         // بيت الحيوان: ?room=kitchen|bathroom|bedroom|living و?rx=tickle|
         // laugh|angry|sleep|eat|sad و?dark=1، عشان الصورة تورّي كل حالة
         // من غير لمس.
@@ -1081,4 +1100,30 @@ class _FitGridState extends State<_FitGrid> {
       ),
     );
   }
+}
+
+class _ShopShot extends StatefulWidget {
+  const _ShopShot({this.tab = 0});
+  final int tab;
+
+  @override
+  State<_ShopShot> createState() => _ShopShotState();
+}
+
+class _ShopShotState extends State<_ShopShot> {
+  @override
+  void initState() {
+    super.initState();
+    PetWalletService.seed(268);
+    PetShopService.init().then((_) async {
+      await PetShopService.grantOutfit('cap');
+      await PetShopService.grantOutfit('sunglasses');
+      await PetShopService.toggleOutfit('cap');
+      await PetShopService.toggleOutfit('sunglasses');
+      if (mounted) setState(() {});
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => PetShopScreen(initialTab: widget.tab);
 }

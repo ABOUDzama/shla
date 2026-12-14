@@ -3,12 +3,18 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../mascot/dressed_mascot.dart';
 import '../mascot/farfoush_rig.dart';
+import '../mascot/outfit_registry.dart';
 import '../services/pet_house_service.dart';
+import '../services/pet_shop_service.dart';
 import '../services/pet_sfx.dart';
 import '../services/pet_voice_service.dart';
 import '../services/pet_messages_service.dart';
+import '../services/pet_wallet_service.dart';
+import '../widgets/pet_coin_pill.dart';
 import 'pet_messages_screen.dart';
+import 'pet_shop_screen.dart';
 import '../theme/design_system.dart';
 import '../theme/flat_theme.dart';
 
@@ -185,6 +191,11 @@ class _PetHouseScreenState extends State<PetHouseScreen>
     });
     // رسايل فرفوش: كل دقيقة نشوف لو حاجة نزلت تحت ٣٠٪ فنبعت رسالة وإشعار.
     PetMessagesService.ensureLoaded();
+    // عملة الشلة ومحل فرفوش، وعلامات الجسم اللي اللبس بيتظبط عليها.
+    PetWalletService.init();
+    PetShopService.init();
+    Landmarks.preload(FarfoushRig.skin);
+    WornArt.preload();
     _messagesTimer = Timer.periodic(const Duration(minutes: 1), (_) {
       PetMessagesService.tick(PetHouseService.needs.value);
     });
@@ -405,6 +416,7 @@ class _PetHouseScreenState extends State<PetHouseScreen>
         _reaction = null;
       });
       PetHouseService.wash();
+      PetWalletService.add(2);
       _react('laugh', hold: const Duration(milliseconds: 900));
     });
   }
@@ -480,6 +492,7 @@ class _PetHouseScreenState extends State<PetHouseScreen>
     if (_petStroke < 90) return;
     _petStroke = 0;
     PetHouseService.pet();
+    PetWalletService.add(1);
     _react('tickle', hold: const Duration(milliseconds: 900));
   }
 
@@ -522,6 +535,7 @@ class _PetHouseScreenState extends State<PetHouseScreen>
     await PetHouseService.feed(food);
     if (!mounted) return;
     setState(() {});
+    PetWalletService.add(3);
     _react('laugh', hold: const Duration(milliseconds: 700));
   }
 
@@ -538,6 +552,7 @@ class _PetHouseScreenState extends State<PetHouseScreen>
     _showerTimer = Timer(const Duration(milliseconds: 2400), () {
       if (!mounted) return;
       PetSfx.waterStop();
+      PetWalletService.add(4);
       setState(() => _shower = false);
     });
   }
@@ -679,6 +694,39 @@ class _PetHouseScreenState extends State<PetHouseScreen>
               ],
             ),
           ),
+          // عملة الشلة: بتزيد قدام اللاعب بأنيميشن، ودوسها بيفتح المحل.
+          PetCoinPill(
+            compact: true,
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const PetShopScreen(),
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Semantics(
+            button: true,
+            label: 'محل الشلة',
+            child: GestureDetector(
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const PetShopScreen(initialTab: 0),
+                ),
+              ),
+              behavior: HitTestBehavior.opaque,
+              child: Container(
+                width: 42,
+                height: 42,
+                decoration: FlatDecor.card(radius: 14),
+                child: Icon(
+                  Icons.storefront_rounded,
+                  size: 21,
+                  color: FlatColors.ink,
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
           // جرس الرسايل: بيفتح فيد رسايل فرفوش، وعليه عدد اللي لسه مقروءش.
           ValueListenableBuilder<List<PetMessage>>(
             valueListenable: PetMessagesService.messages,
@@ -755,7 +803,7 @@ class _PetHouseScreenState extends State<PetHouseScreen>
       return '${urgent.emoji} ${urgent.label} — روح ${urgent.room.label}';
     if (_lightsOff) return 'نايم 😴 دوس عليه يصحى';
     return switch (_room) {
-      PetRoom.living => 'دوس على راسه أو بطنه، أو حرّك صباعك عليه',
+      PetRoom.living => 'دوس على راسه أو بطنه',
       PetRoom.kitchen => 'افتح التلاجة وكلّمه',
       PetRoom.bathroom => 'دش أو تواليت',
       PetRoom.bedroom => 'اقفل النور ينام',
@@ -1203,12 +1251,45 @@ class _PetHouseScreenState extends State<PetHouseScreen>
                   behavior: HitTestBehavior.opaque,
                   onPanUpdate: (d) => _petMove(d.delta.dx, d.delta.dy),
                   onPanEnd: (_) => _petStroke = 0,
-                  child: FarfoushRig(
-                    size: size,
-                    dirt: _dirtLevel(needs),
-                    reaction: _lightsOff ? 'sleep' : (_wet ? 'wet' : _reaction),
-                    idleMotion: _reaction == null && !_lightsOff,
-                    blink: !_lightsOff,
+                  child: ValueListenableBuilder<List<String>>(
+                    valueListenable: PetShopService.equipped,
+                    builder: (context, worn, _) {
+                      final items = worn
+                          .map(outfitById)
+                          .whereType<Outfit>()
+                          .where((o) => o.supportedOn(FarfoushRig.skin))
+                          .toList();
+                      final back = items.where((o) => o.behind).toList();
+                      final front = items.where((o) => !o.behind).toList();
+                      Widget layer(Outfit o) => Positioned.fill(
+                            child: IgnorePointer(
+                              child: WornLayer(
+                                outfit: o,
+                                skin: FarfoushRig.skin,
+                                frame: 'fr_idle1',
+                                size: size,
+                              ),
+                            ),
+                          );
+                      return Stack(
+                        clipBehavior: Clip.none,
+                        children: <Widget>[
+                          for (final o in back) layer(o),
+                          FarfoushRig(
+                            size: size,
+                            dirt: _dirtLevel(needs),
+                            // القبعة اللي بتغطي العرف بتخلي الفريم ييجي من
+                            // غير عرف، زي ما بيعمل في الخزانة.
+                            crestHidden: items.any((o) => o.coversCrest),
+                            reaction:
+                                _lightsOff ? 'sleep' : (_wet ? 'wet' : _reaction),
+                            idleMotion: _reaction == null && !_lightsOff,
+                            blink: !_lightsOff,
+                          ),
+                          for (final o in front) layer(o),
+                        ],
+                      );
+                    },
                   ),
                 ),
               ),
