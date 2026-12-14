@@ -136,7 +136,8 @@ flutter:
     - assets/sounds/
     - assets/mascot/farfoush_lines.json
     - assets/mascot_rig/
-    - assets/mascot_rig/frames/landmarks.json
+    - assets/mascot_rig/frames/
+    - assets/mascot_rig/reactions/landmarks.json
     - assets/mascot_skins/pharaoh/rig/frames/landmarks.json
     - assets/mascot_skins/toucan/rig/frames/landmarks.json
     - assets/mascot_skins/rooster/rig/frames/landmarks.json
