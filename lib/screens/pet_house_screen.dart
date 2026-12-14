@@ -617,10 +617,13 @@ class _PetHouseScreenState extends State<PetHouseScreen> {
                 alignment: _inBed
                     ? const Alignment(0.60, -0.60)
                     : Alignment.center,
-                child: Transform.scale(
-                  scale: _inBed ? 0.62 : 1.0,
-                  alignment: Alignment.center,
-                  child: _pet(needs),
+                child: Transform.translate(
+                  offset: _inBed ? const Offset(-12, -158) : Offset.zero,
+                  child: Transform.scale(
+                    scale: _inBed ? 0.62 : 1.0,
+                    alignment: Alignment.center,
+                    child: _pet(needs),
+                  ),
                 ),
               ),
               // فقاعة الكلام: بتظهر وهو بيسجل أو بيتكلم.
