@@ -22,6 +22,8 @@ import 'mascot/drifting_mascot.dart';
 import 'screens/home_screen.dart';
 import 'screens/splash_screen.dart';
 import 'screens/packs_screen.dart';
+import 'screens/pet_house_screen.dart';
+import 'services/pet_house_service.dart';
 import 'widgets/base_game_scaffold.dart';
 import 'games/offline/xo_game.dart';
 import 'games/offline/touch_ball_game.dart';
@@ -228,6 +230,23 @@ Future<void> main() async {
       ),
       home: switch (which) {
         'home' => const HomeScreen(),
+        // بيت الحيوان: ?room=kitchen|bathroom|bedroom|living و?rx=tickle|
+        // laugh|angry|sleep|eat|sad و?dark=1، عشان الصورة تورّي كل حالة
+        // من غير لمس.
+        'house' => PetHouseScreen(
+            initialRoom: switch (Uri.base.queryParameters['room']) {
+              'kitchen' => PetRoom.kitchen,
+              'bathroom' => PetRoom.bathroom,
+              'bedroom' => PetRoom.bedroom,
+              _ => PetRoom.living,
+            },
+            initialReaction: (Uri.base.queryParameters['rx'] ?? '').isEmpty
+                ? null
+                : Uri.base.queryParameters['rx'],
+            initialLightsOff: Uri.base.queryParameters['dark'] == '1'
+                ? true
+                : null,
+          ),
         'splash' => const SplashView(),
         // The real home page with the drifting mascot layer over it, which is
         // what the phone shows: the plain 'home' case has no mascot at all, so

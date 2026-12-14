@@ -27,6 +27,8 @@ import '../widgets/theme_fx.dart';
 import '../widgets/theme_live_preview.dart';
 import '../widgets/bottom_nav.dart';
 import '../mascot/mascot_controller.dart';
+import '../mascot/farfoush_rig.dart';
+import 'pet_house_screen.dart';
 import '../mascot/mascot_perches.dart';
 import '../mascot/mascot_hero.dart';
 import 'profile_screen.dart';
@@ -423,6 +425,13 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                     )),
             ),
           ),
+          // تاب بيت الحيوان: زرار عائم فوق شريط التنقل، أيقونته الحيوان
+          // المختار نفسه. من غير كلام — أيقونة بس، زي ما طلب.
+          Positioned(
+            right: 14,
+            bottom: ShlaBottomNav.reserve(context) + 6,
+            child: _buildPetHouseTab(),
+          ),
           Positioned(left: 0, right: 0, bottom: 0, child: _buildBottomNav()),
         ],
         ),
@@ -803,6 +812,40 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     );
   }
 
+
+  /// زرار بيت الحيوان العائم: دايرة صغيرة فيها الحيوان المختار.
+  Widget _buildPetHouseTab() {
+    return Semantics(
+      button: true,
+      label: 'بيت الحيوان',
+      child: GestureDetector(
+        onTap: () => _handleNavigation(const PetHouseScreen()),
+        behavior: HitTestBehavior.opaque,
+        child: Container(
+          width: 54,
+          height: 54,
+          decoration: BoxDecoration(
+            color: FlatColors.tileWhite,
+            shape: BoxShape.circle,
+            border: Border.all(color: FlatColors.border, width: 2),
+            boxShadow: <BoxShadow>[
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.14),
+                blurRadius: 10,
+                offset: const Offset(0, 3),
+              ),
+            ],
+          ),
+          child: ClipOval(
+            child: Padding(
+              padding: const EdgeInsets.all(3),
+              child: FarfoushRig(size: 44, blink: false),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 
   /// The bottom navigation: one colour card per destination, built from a list
   /// so the bar holds however many sections the app has (six today, seven when

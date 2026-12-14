@@ -57,6 +57,26 @@ class FarfoushRig extends StatefulWidget {
   /// In the air: plays the flap cycle instead of the standing loop.
   final bool flying;
 
+  /// A drawn reaction frame (بيت الحيوان): tickle / laugh / angry / sleep /
+  /// eat / sad. These are whole-body renders generated from the character's
+  /// own base frame, so they are drawn on their own and never mixed with the
+  /// breath loop. Null keeps the old behaviour exactly.
+  final String? reaction;
+
+  /// ما فيه فريم رد فعل مرسوم لجلد الحيوان ده: يرجع لتعبير قريب من الفريمات
+  /// العادية بدل ما يقف على طير تاني أو يطلع مربع فاضي. عشان الحيوان الجديد
+  /// يشتغل بمجرد ما فريماته تتحط في مجلد `reactions` بتاعه.
+  static const Map<String, String> _reactionFallback = <String, String>{
+    'tickle': 'laugh',
+    'laugh': 'laugh',
+    'angry': 'angry',
+    'sleep': 'sleepy',
+    'eat': 'ok',
+    'sad': 'sad',
+  };
+
+  static String reactionsFor(String s) => '${rootFor(s)}/reactions';
+
   static const List<String> expressions = <String>[
     'angry', 'cool', 'hi', 'laugh', 'love', 'nope',
     'ok', 'party', 'sad', 'sleepy', 'think', 'wow',
@@ -71,6 +91,7 @@ class FarfoushRig extends StatefulWidget {
     this.popToken = 0,
     this.flying = false,
     this.crestHidden = false,
+    this.reaction,
   });
 
   @override
@@ -253,21 +274,44 @@ class _FarfoushRigState extends State<FarfoushRig>
     // القبعة بتغطي العرف: الفريم بيتاخد من مجموعة من غير عرف، من جوه نفس
     // المسار اللي بيرسم الهدوم، عشان اللعبة والمعاينة يتصرفوا زي بعض.
     final hideCrest = widget.crestHidden || worn.any((o) => o.coversCrest);
-    final frame = Image.asset(
-      '${FarfoushRig.framesFor(skin0, crestHidden: hideCrest)}/$_frame.webp',
-      fit: BoxFit.contain,
-      filterQuality: FilterQuality.high,
-      gaplessPlayback: true,
-      errorBuilder: (_, __, ___) => Image.asset(
-        '${FarfoushRig.defaultRoot}/frames/$_frame.webp',
-        fit: BoxFit.contain,
-        filterQuality: FilterQuality.high,
-        gaplessPlayback: true,
-      ),
-    );
+    final frameDir = FarfoushRig.framesFor(skin0, crestHidden: hideCrest);
+    final reaction = widget.reaction;
+    final fallbackExpr =
+        FarfoushRig._reactionFallback[reaction ?? ''] ?? 'ok';
+    final frame = reaction == null
+        ? Image.asset(
+            '$frameDir/$_frame.webp',
+            fit: BoxFit.contain,
+            filterQuality: FilterQuality.high,
+            gaplessPlayback: true,
+            errorBuilder: (_, __, ___) => Image.asset(
+              '${FarfoushRig.defaultRoot}/frames/$_frame.webp',
+              fit: BoxFit.contain,
+              filterQuality: FilterQuality.high,
+              gaplessPlayback: true,
+            ),
+          )
+        // الرد المرسوم بيترسم لوحده. لو الحيوان ده مالوش فريمات ردود، بيرجع
+        // لتعبير من فريماته العادية — نفس الحركة اللي بيشوفها اللاعب، بس
+        // مرسومة للحيوان الصح.
+        : Image.asset(
+            '${FarfoushRig.reactionsFor(skin0)}/rx_$reaction.webp',
+            fit: BoxFit.contain,
+            filterQuality: FilterQuality.high,
+            gaplessPlayback: true,
+            errorBuilder: (_, __, ___) => Image.asset(
+              '$frameDir/fr_$fallbackExpr.webp',
+              fit: BoxFit.contain,
+              filterQuality: FilterQuality.high,
+              gaplessPlayback: true,
+            ),
+          );
     if (!_lmReady || worn.isEmpty) return frame;
     final skin = skin0;
-    final name = _frame;
+    // الردود المرسومة مالهاش مراسي مقاسة، فهدوم اللاعب بتتقاس على فريم
+    // الوقوف. الجسم في الردود قريب من الوقوف، فالقبعة والنضارة بيقعدوا صح
+    // في معظم الردود (الملفوف في النوم هو الاستثناء).
+    final name = reaction == null ? _frame : 'fr_idle1';
     Widget layer(Outfit o) => Positioned.fill(
           child: WornLayer(
             outfit: o,
