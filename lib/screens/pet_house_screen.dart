@@ -91,6 +91,9 @@ class _PetHouseScreenState extends State<PetHouseScreen> {
 
   /// بيسجل دلوقتي من الاستماع المستمر (مش من زرار).
   bool _listening = false;
+  /// نايم جوه السرير (الغطا اتسحب عليه) مش على السجادة.
+  bool _inBed = false;
+
   /// اللاعب رفض إذن المايك، فبقى فيه زرار بديل.
   bool _micDenied = false;
 
@@ -222,6 +225,7 @@ class _PetHouseScreenState extends State<PetHouseScreen> {
       _room = r;
       _reaction = null;
       _shower = false;
+      _inBed = false;
     });
     _reactionTimer?.cancel();
   }
@@ -382,7 +386,10 @@ class _PetHouseScreenState extends State<PetHouseScreen> {
   }
 
   void _wake() {
-    setState(() => _lightsOff = false);
+    setState(() {
+      _lightsOff = false;
+      _inBed = false;
+    });
     PetHouseService.setSleeping(false);
     _react('sad', hold: const Duration(milliseconds: 900));
   }
@@ -459,6 +466,7 @@ class _PetHouseScreenState extends State<PetHouseScreen> {
   Future<void> _tuckIn() async {
     setState(() {
       _blanketOut = false;
+      _inBed = true;
       _lightsOff = true;
       _reaction = 'sleep';
     });
@@ -604,7 +612,17 @@ class _PetHouseScreenState extends State<PetHouseScreen> {
                 CustomPaint(painter: _RoomPainter(room: _room, dark: _lightsOff)),
               if (_shower) const _Shower(),
               if (_shower) const _Bubbles(),
-              Center(child: _pet(needs)),
+              // وهو متغطي بينام على السرير نفسه، مش على السجادة.
+              Align(
+                alignment: _inBed
+                    ? const Alignment(0.60, -0.60)
+                    : Alignment.center,
+                child: Transform.scale(
+                  scale: _inBed ? 0.62 : 1.0,
+                  alignment: Alignment.center,
+                  child: _pet(needs),
+                ),
+              ),
               // فقاعة الكلام: بتظهر وهو بيسجل أو بيتكلم.
               if (_talking || _recording)
                 Align(
