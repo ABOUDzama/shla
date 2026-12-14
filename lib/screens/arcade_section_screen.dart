@@ -76,6 +76,14 @@ class ArcadeSectionScreen extends StatefulWidget {
   /// the artwork; the rest keep the gradient placeholder until their art
   /// lands (tagged 'غلاف مؤقت').
   static const Map<String, String> covers = {
+    'السيجة': 'assets/covers/seega.webp',
+    'جوبلت': 'assets/covers/goblet.webp',
+    'لعبة الأسئلة': 'assets/covers/quiz.webp',
+    'قنبلة الحروف': 'assets/covers/letter_bomb.webp',
+    'تحدي اللمس': 'assets/covers/touch_challenge.webp',
+    'تحدي التوازن': 'assets/covers/balance.webp',
+    'تحدي الـ ٥ ثواني': 'assets/covers/five_seconds.webp',
+    'إكس أو': 'assets/covers/xo.webp',
     'حية الشلة': 'assets/covers/snake_arena.webp',
     'أسرع رد فعل': 'assets/covers/reaction.webp',
     'اضرب الخلد': 'assets/covers/whack_mole.webp',
