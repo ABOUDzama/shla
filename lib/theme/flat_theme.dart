@@ -80,6 +80,16 @@ OutlinedBorder flatButtonBorder({double radius = 30, Color? tint}) {
         borderRadius: BorderRadius.circular(radius * 0.7),
         side: BorderSide(color: line, width: 2.5),
       );
+    case ShlaButtonStyle.funky:
+      return RoundedRectangleBorder(
+        borderRadius: const BorderRadius.only(
+          topLeft: Radius.circular(8),
+          topRight: Radius.circular(26),
+          bottomRight: Radius.circular(8),
+          bottomLeft: Radius.circular(26),
+        ),
+        side: BorderSide(color: line, width: 3),
+      );
     case ShlaButtonStyle.soft:
       return RoundedRectangleBorder(borderRadius: BorderRadius.circular(radius));
   }
@@ -107,7 +117,8 @@ WidgetStateProperty<OutlinedBorder> flatButtonShape({
     });
 
 bool get _blockButtons =>
-    ThemeService.palette.buttonStyle == ShlaButtonStyle.block;
+    ThemeService.palette.buttonStyle == ShlaButtonStyle.block ||
+    ThemeService.palette.buttonStyle == ShlaButtonStyle.funky;
 bool get _hollowButtons =>
     ThemeService.palette.buttonStyle == ShlaButtonStyle.outline;
 
@@ -228,6 +239,26 @@ class FlatDecor {
             ],
           ),
         );
+      case ShlaCardStyle.funky:
+        // حواف مش متماثلة + حد تخين + ظل ناشف ملوّن: الكارت شكله بيتغير،
+        // مش لونه بس.
+        return BoxDecoration(
+          color: FlatColors.tileWhite,
+          borderRadius: const BorderRadius.only(
+            topLeft: Radius.circular(6),
+            topRight: Radius.circular(30),
+            bottomRight: Radius.circular(6),
+            bottomLeft: Radius.circular(30),
+          ),
+          border: Border.all(color: FlatColors.ink, width: 3),
+          boxShadow: [
+            BoxShadow(
+              color: FlatColors.heroA.withValues(alpha: 0.85),
+              blurRadius: 0,
+              offset: const Offset(7, 7),
+            ),
+          ],
+        );
       case ShlaCardStyle.soft:
         return BoxDecoration(
           color: FlatColors.tileWhite,
@@ -288,6 +319,28 @@ class FlatDecor {
           color: color,
           borderRadius: BorderRadius.circular(radius * 0.75),
           border: Border.all(color: dark, width: 3),
+        );
+      case ShlaButtonStyle.funky:
+        return BoxDecoration(
+          color: color,
+          borderRadius: const BorderRadius.only(
+            topLeft: Radius.circular(8),
+            topRight: Radius.circular(26),
+            bottomRight: Radius.circular(8),
+            bottomLeft: Radius.circular(26),
+          ),
+          border: Border(
+            bottom: BorderSide(color: dark, width: 8),
+            left: BorderSide(color: dark, width: 3),
+            right: BorderSide(color: dark, width: 3),
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: FlatColors.ink.withValues(alpha: 0.35),
+              blurRadius: 0,
+              offset: const Offset(5, 5),
+            ),
+          ],
         );
       case ShlaButtonStyle.soft:
         return BoxDecoration(

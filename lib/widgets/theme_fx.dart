@@ -147,12 +147,33 @@ class _FxPainter extends CustomPainter {
           x = p * size.width;
           y = seedY * size.height + math.sin((t + phase) * 6.28318) * 5;
           alpha = 0.25;
+        case ShlaFx.pop:
+          // مربعات ألوان بتتنطط: مش دوائر زي باقي الثيمات.
+          x = p * size.width + math.sin((t * 3 + phase) * 6.28318) * 8;
+          y = seedY * size.height +
+              math.sin((t * 4 + phase) * 6.28318) * 12;
+          r = 3.2 + rnd.nextDouble() * 2.4;
+          alpha = 0.55 + 0.35 * math.sin((t * 3 + phase) * 6.28318);
         case ShlaFx.none:
           continue;
       }
 
       paint.color = (i % 3 == 0 ? alt : color).withValues(alpha: alpha);
-      canvas.drawCircle(Offset(x, y), r * scale, paint);
+      if (fx == ShlaFx.pop) {
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(
+            Rect.fromCenter(
+              center: Offset(x, y),
+              width: r * 2 * scale,
+              height: r * 2 * scale,
+            ),
+            const Radius.circular(2),
+          ),
+          paint,
+        );
+      } else {
+        canvas.drawCircle(Offset(x, y), r * scale, paint);
+      }
     }
   }
 

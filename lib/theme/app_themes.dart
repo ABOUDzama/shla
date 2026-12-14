@@ -8,14 +8,14 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// بيحدد ink و bg و surface بتباين محسوب، والكروت الملونة بتفضل زي ما هي.
 
 /// شكل الكارت في الثيم — مش لون بس: الحواف والحدود والظل بيتغيروا معاه.
-enum ShlaCardStyle { soft, sharp, ticket, pill, polaroid, inset }
+enum ShlaCardStyle { soft, sharp, ticket, pill, polaroid, inset, funky }
 
 /// جزيئات الغلاف: كل ثيم ليه حركة مختلفة فوق غلاف اللعبة.
 /// شكل الزرار بيتبع الثيم. كل ثيم بيختار شكله، فزرار الحلوى مش نفس شكل
 /// زرار البامبو: مش لون بس، الحواف والحدود والظل بيتغيروا مع الثيم.
-enum ShlaButtonStyle { soft, sharp, pill, ticket, block, outline }
+enum ShlaButtonStyle { soft, sharp, pill, ticket, block, outline, funky }
 
-enum ShlaFx { none, sparkle, bubbles, snow, embers, petals, stars, rain, confetti, neon, dust, leaves, sand }
+enum ShlaFx { none, sparkle, bubbles, snow, embers, petals, stars, rain, confetti, neon, dust, leaves, sand, pop }
 
 class ShlaPalette {
   final Color bg;
@@ -1072,8 +1072,40 @@ const ShlaTheme kThemeMonsoon = ShlaTheme('monsoon', 'موسم الأمطار', 
   buttonStyle: ShlaButtonStyle.soft,
 ));
 
+/// ثيم فانكي: مش إعادة تلوين. الكارت شكله مختلف (حواف مش متماثلة + حد تخين +
+/// ظل ناشف ملوّن)، الزرار شكله مختلف (لسان سفلي تخين + ظل ناشف)، والحركة
+/// على الغلاف مربعات ألوان بتتنطط. اللوحة كلها ألوان صارخة.
+const ShlaTheme kThemeFunky = ShlaTheme('funky', 'فانكي', 'ألوان بتتراقص', 'أسطوري', ShlaPalette(
+  bg: Color(0xFFFFF4D6),
+  bg2: Color(0xFFFFE1B8),
+  ink: Color(0xFF2A0F45),
+  border: Color(0xFF3B1259),
+  surface: Color(0xFFFFFFFF),
+  heroA: Color(0xFFFF3D8B),
+  heroB: Color(0xFF7A2CFF),
+  accent: Color(0xFF00D9A5),
+  onTile: Color(0xFF2A0F45),
+  mintDark: Color(0xFF00A37A),
+  playerRed: Color(0xFFFF3D8B),
+  playerBlue: Color(0xFF2E7BFF),
+  mafia: Color(0xFFFF4D6D),
+  doctor: Color(0xFF00D9A5),
+  detective: Color(0xFF2E7BFF),
+  villager: Color(0xFF9B5CFF),
+  night: Color(0xFF3A1259),
+  day: Color(0xFFFFC93C),
+  tilePastels: [
+    Color(0xFFFF3D8B), Color(0xFF7ED957), Color(0xFF00D9A5), Color(0xFF9B5CFF), Color(0xFFFF8A3D), Color(0xFFFFC93C),
+  ],
+  isDark: false,
+  cardStyle: ShlaCardStyle.funky,
+  fx: ShlaFx.pop,
+  buttonStyle: ShlaButtonStyle.funky,
+));
+
 const List<ShlaTheme> kThemes = [
   kThemeCream,
+  kThemeFunky,
   kThemeCandy,
   kThemeSepia, kThemeArctic, kThemeDune, kThemeCyber, kThemeBamboo, kThemePaper, kThemeInk, kThemeCoral, kThemeEmber, kThemeMilkyway, kThemeMonsoon,
   kThemeNight,
