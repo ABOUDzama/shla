@@ -23,6 +23,7 @@ const Map<PetRoom, String> _roomArt = <PetRoom, String>{
   PetRoom.living: 'assets/pet_house/room_living.webp',
   PetRoom.kitchen: 'assets/pet_house/room_kitchen.webp',
   PetRoom.bathroom: 'assets/pet_house/room_bathroom.webp',
+  PetRoom.bedroom: 'assets/pet_house/room_bedroom.webp',
 };
 
 class PetHouseScreen extends StatefulWidget {
@@ -338,7 +339,7 @@ class _PetHouseScreenState extends State<PetHouseScreen> {
       builder: (context, box) {
         // المكان اللي الحيوان بيقف فيه بيتحدد من أرت الغرفة: في الصالة
         // الطربيزة في النص، فبيقف على السجادة قصادها مش فوقها.
-        final standing = _room != PetRoom.bedroom;
+        const standing = true;
         final size = math.min(
           box.maxWidth * (standing ? 0.80 : 0.80),
           box.maxHeight * (standing ? 0.66 : 0.78),
