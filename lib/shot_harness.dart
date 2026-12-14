@@ -253,7 +253,8 @@ Future<void> main() async {
                 runSpacing: 4,
                 children: <Widget>[
                   for (final r in const <String>[
-                    'tickle', 'laugh', 'angry', 'sleep', 'eat', 'sad'
+                    'tickle', 'laugh', 'angry', 'sleep', 'eat', 'sad',
+                    'mouthopen', 'chew', 'hurt', 'wet'
                   ])
                     SizedBox(
                       width: 178,
@@ -292,9 +293,8 @@ Future<void> main() async {
             initialReaction: (Uri.base.queryParameters['rx'] ?? '').isEmpty
                 ? null
                 : Uri.base.queryParameters['rx'],
-            initialLightsOff: Uri.base.queryParameters['dark'] == '1'
-                ? true
-                : null,
+            initialLightsOff: Uri.base.queryParameters['dark'] == '1',
+            initialFood: Uri.base.queryParameters['food'],
           ),
         'splash' => const SplashView(),
         // The real home page with the drifting mascot layer over it, which is

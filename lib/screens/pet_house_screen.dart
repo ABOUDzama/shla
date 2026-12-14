@@ -32,12 +32,16 @@ class PetHouseScreen extends StatefulWidget {
     this.initialRoom,
     this.initialReaction,
     this.initialLightsOff,
+    this.initialFood,
   });
 
   /// للتصوير: نفتح الشاشة على غرفة/رد معيّن بدل ما نضرب لمسات.
   final PetRoom? initialRoom;
   final String? initialReaction;
   final bool? initialLightsOff;
+
+  /// للتصوير بس: أكل مرمي على الأرض جاهز للسحب.
+  final String? initialFood;
 
   @override
   State<PetHouseScreen> createState() => _PetHouseScreenState();
@@ -63,11 +67,24 @@ class _PetHouseScreenState extends State<PetHouseScreen> {
   /// بيتحرك صباع اللاعب على جسمه: تنغيز.
   double _petStroke = 0;
 
+  /// الأكل اللي على الأرض في المطبخ، مستني اللاعب يسحبه لبق فرفوش.
+  PetFood? _food;
+
+  /// إزاحة فرفوش وهو بيهرب من الضرب.
+  double _escapeX = 0;
+
+  /// عدد الضربات المتتالية، وبعدها يزعل ويقف يستقبل.
+  int _hits = 0;
+  DateTime _lastHit = DateTime.fromMillisecondsSinceEpoch(0);
+  bool _sulking = false;
+
   Timer? _ticker;
 
   @override
   void initState() {
     super.initState();
+    final f = widget.initialFood;
+    if (f != null) _food = PetFood.byId(f);
     final r = widget.initialReaction;
     if (r != null) {
       _reaction = r;
@@ -117,20 +134,50 @@ class _PetHouseScreenState extends State<PetHouseScreen> {
 
   // ---- الصالة: لمس وتنغيز ----
 
+  /// نقر الراس = ضربة. أول مرتين بيتوجّع ويبعد، والتالتة بيزعل ويقف.
   void _touchHead() {
     if (_lightsOff) return _wake();
+    if (_sulking) return;
+    final now = DateTime.now();
+    if (now.difference(_lastHit) > const Duration(seconds: 7)) _hits = 0;
+    _lastHit = now;
+    _hits++;
     PetHouseService.poke();
-    _react('angry');
+    if (_hits >= 3) {
+      _reactionTimer?.cancel();
+      setState(() {
+        _sulking = true;
+        _escapeX = 0;
+        _reaction = 'sad';
+      });
+      _reactionTimer = Timer(const Duration(seconds: 3), () {
+        if (!mounted) return;
+        setState(() {
+          _sulking = false;
+          _hits = 0;
+          _reaction = null;
+        });
+      });
+      return;
+    }
+    setState(() => _escapeX = _escapeX > 0 ? -0.2 : 0.2);
+    _react('hurt', hold: const Duration(milliseconds: 1300));
+    Timer(const Duration(milliseconds: 1500), () {
+      if (!mounted) return;
+      setState(() => _escapeX = 0);
+    });
   }
 
   void _touchBelly() {
     if (_lightsOff) return _wake();
+    if (_sulking) return;
     PetHouseService.poke();
     _react('laugh');
   }
 
   void _touchFeet() {
     if (_lightsOff) return _wake();
+    if (_sulking) return;
     PetHouseService.tickle();
     _react('tickle');
   }
@@ -159,10 +206,26 @@ class _PetHouseScreenState extends State<PetHouseScreen> {
       builder: (context) => _FridgeSheet(),
     );
     if (food == null || !mounted) return;
+    // الأكل بيتحط على الأرض، واللاعب هو اللي بيسحبه لبق فرفوش.
+    setState(() => _food = food);
+  }
+
+  /// اللاعب سحب الأكل لبقّه: البق يفتح، ياخد لقمة، يمضغ، وبعدها الجوع يقل.
+  Future<void> _eatFood(PetFood food) async {
+    _reactionTimer?.cancel();
+    setState(() {
+      _food = null;
+      _reaction = 'mouthopen';
+    });
+    await Future<void>.delayed(const Duration(milliseconds: 700));
+    if (!mounted) return;
+    setState(() => _reaction = 'chew');
+    await Future<void>.delayed(const Duration(milliseconds: 950));
+    if (!mounted) return;
     await PetHouseService.feed(food);
     if (!mounted) return;
     setState(() {});
-    _react('eat', hold: const Duration(milliseconds: 1800));
+    _react('laugh', hold: const Duration(milliseconds: 700));
   }
 
   // ---- الحمام ----
@@ -170,9 +233,20 @@ class _PetHouseScreenState extends State<PetHouseScreen> {
   void _startShower() {
     setState(() => _shower = true);
     PetHouseService.wash();
-    _react('laugh', hold: const Duration(milliseconds: 2200));
+    _react('wet', hold: const Duration(milliseconds: 2200));
     _showerTimer?.cancel();
     _showerTimer = Timer(const Duration(milliseconds: 2400), () {
+      if (!mounted) return;
+      setState(() => _shower = false);
+    });
+  }
+
+  void _soap() {
+    setState(() => _shower = true);
+    PetHouseService.wash();
+    _react('wet', hold: const Duration(milliseconds: 1600));
+    _showerTimer?.cancel();
+    _showerTimer = Timer(const Duration(milliseconds: 1800), () {
       if (!mounted) return;
       setState(() => _shower = false);
     });
@@ -312,8 +386,72 @@ class _PetHouseScreenState extends State<PetHouseScreen> {
                 )
               else
                 CustomPaint(painter: _RoomPainter(room: _room, dark: _lightsOff)),
+              if (_shower) const _Shower(),
               if (_shower) const _Bubbles(),
               Center(child: _pet(needs)),
+              // الأكل على الأرض في المطبخ: بيتسحب بالإيد لبق فرفوش.
+              if (_room == PetRoom.kitchen && _food != null) ...<Widget>[
+                Align(
+                  alignment: const Alignment(0.62, 0.62),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      Draggable<PetFood>(
+                        data: _food,
+                        feedback: _foodChip(_food!, 64, lifted: true),
+                        childWhenDragging:
+                            Opacity(opacity: 0.25, child: _foodChip(_food!, 46)),
+                        child: _foodChip(_food!, 46),
+                      ),
+                      const SizedBox(height: 4),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 7, vertical: 3),
+                        decoration: BoxDecoration(
+                          color: FlatColors.tileWhite,
+                          borderRadius: BorderRadius.circular(8),
+                          border:
+                              Border.all(color: FlatColors.border, width: 1.5),
+                        ),
+                        child: Text(
+                          'اسحبه لبقّه',
+                          style: flatCairo(
+                            fontSize: 10,
+                            fontWeight: FontWeight.w900,
+                            color: FlatColors.ink,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                // بقّه: منطقة الاستقبال.
+                Align(
+                  alignment: const Alignment(0, 0.26),
+                  child: DragTarget<PetFood>(
+                    onAcceptWithDetails: (d) => _eatFood(d.data),
+                    builder: (context, cand, rej) {
+                      final hot = cand.isNotEmpty;
+                      return AnimatedContainer(
+                        duration: const Duration(milliseconds: 140),
+                        width: hot ? 150 : 120,
+                        height: hot ? 132 : 104,
+                        decoration: BoxDecoration(
+                          color:
+                              hot ? const Color(0x33FFD54F) : Colors.transparent,
+                          borderRadius: BorderRadius.circular(70),
+                          border: Border.all(
+                            color: hot
+                                ? const Color(0xFFFFB300)
+                                : Colors.transparent,
+                            width: 3,
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ],
               Positioned(
                 left: 10,
                 right: 10,
@@ -379,14 +517,35 @@ class _PetHouseScreenState extends State<PetHouseScreen> {
             ],
           ),
         );
-        return Align(
-          alignment: standing ? const Alignment(0, 0.96) : Alignment(0, 0.6),
+        return AnimatedAlign(
+          duration: const Duration(milliseconds: 240),
+          curve: Curves.easeOut,
+          alignment: Alignment(_escapeX, standing ? 0.96 : 0.6),
           child: Padding(
             padding: EdgeInsets.only(bottom: box.maxHeight * 0.015),
             child: body,
           ),
         );
       },
+    );
+  }
+
+  Widget _foodChip(PetFood f, double size, {bool lifted = false}) {
+    return Container(
+      width: size,
+      height: size,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: FlatColors.tileWhite,
+        shape: BoxShape.circle,
+        border: Border.all(color: FlatColors.border, width: 2),
+        boxShadow: lifted
+            ? const <BoxShadow>[
+                BoxShadow(color: Colors.black26, blurRadius: 10, offset: Offset(0, 6)),
+              ]
+            : null,
+      ),
+      child: Text(f.emoji, style: TextStyle(fontSize: size * 0.52)),
     );
   }
 
@@ -415,6 +574,7 @@ class _PetHouseScreenState extends State<PetHouseScreen> {
         ('افتح التلاجة', Icons.kitchen_rounded, _openFridge),
       if (_room == PetRoom.bathroom) ...<(String, IconData, VoidCallback)>[
         ('دش', Icons.shower_rounded, _startShower),
+        ('صابون', Icons.soap_rounded, _soap),
         ('تواليت', Icons.wc_rounded, _toilet),
       ],
       if (_room == PetRoom.bedroom)
@@ -721,6 +881,79 @@ class _BubblePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_BubblePainter old) => old.t != t;
+}
+
+
+/// الدش: مية بتنزل من فوق على فرفوش فعلاً (خطوط ونقط بتقع)، مع الفقاقيع.
+class _Shower extends StatefulWidget {
+  const _Shower();
+
+  @override
+  State<_Shower> createState() => _ShowerState();
+}
+
+class _ShowerState extends State<_Shower> with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 900),
+  )..repeat();
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return IgnorePointer(
+      child: AnimatedBuilder(
+        animation: _c,
+        builder: (context, _) => CustomPaint(painter: _WaterPainter(_c.value)),
+      ),
+    );
+  }
+}
+
+class _WaterPainter extends CustomPainter {
+  _WaterPainter(this.t);
+
+  final double t;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    // عمود المية من الشاور هيد (يمين فوق) لحد راس فرفوش (نص الكادر).
+    final top = Offset(size.width * 0.78, size.height * 0.10);
+    final bottom = Offset(size.width * 0.5, size.height * 0.66);
+    final thin = Paint()
+      ..color = const Color(0xFF7FD8F7).withValues(alpha: 0.35)
+      ..strokeWidth = 2;
+    canvas.drawLine(top, bottom, thin);
+    final drop = Paint()..color = const Color(0xFF9BE4FF).withValues(alpha: 0.85);
+    for (var i = 0; i < 26; i++) {
+      final seed = math.Random(i * 13 + 5);
+      final spread = (seed.nextDouble() - 0.5) * size.width * 0.30;
+      final phase = (t + seed.nextDouble()) % 1.0;
+      final y = size.height * (0.10 + phase * 0.58);
+      final x = size.width * (0.78 - phase * 0.28) + spread * phase;
+      final len = 8 + seed.nextDouble() * 10;
+      canvas.drawLine(
+        Offset(x, y),
+        Offset(x - 1, y + len),
+        drop..strokeWidth = 1.6 + seed.nextDouble(),
+      );
+      if (y > size.height * 0.55) {
+        canvas.drawCircle(
+          Offset(x, size.height * 0.66 + (y - size.height * 0.55) * 0.2),
+          1.6,
+          drop,
+        );
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_WaterPainter old) => old.t != t;
 }
 
 /// رسم الغرفة: حيطة وأرضية وأثاث بسيط بلون الغرفة، والنور بيتطفي في أوضة
