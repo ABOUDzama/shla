@@ -1042,6 +1042,10 @@ class _PetHouseScreenState extends State<PetHouseScreen>
         PetRoom.bedroom => const Color(0xFFEEE9FF),
       };
 
+  /// مستوى الوسخ على ريشه من النظافة: نضيف / شوية / كتير.
+  int _dirtLevel(PetNeeds needs) =>
+      needs.hygiene >= 65 ? 0 : (needs.hygiene >= 30 ? 1 : 2);
+
   Widget _pet(PetNeeds needs) {
     return LayoutBuilder(
       builder: (context, box) {
@@ -1065,6 +1069,7 @@ class _PetHouseScreenState extends State<PetHouseScreen>
                   onPanEnd: (_) => _petStroke = 0,
                   child: FarfoushRig(
                     size: size,
+                    dirt: _dirtLevel(needs),
                     reaction: _lightsOff
                         ? 'sleep'
                         : (_wet ? 'wet' : _reaction),

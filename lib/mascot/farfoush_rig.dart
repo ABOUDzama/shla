@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../services/outfit_service.dart';
+import 'dirt_layer.dart';
 import 'dressed_mascot.dart';
 import 'outfit_registry.dart';
 
@@ -54,6 +55,9 @@ class FarfoushRig extends StatefulWidget {
   final double? fitScale;
   final double? fitDy;
   final double? fitRot;
+
+  /// وسخ الريش: ٠ نضيف، ١ شوية، ٢ كتير.
+  final int dirt;
 
   /// Play the idle loop.
   final bool idleMotion;
@@ -127,6 +131,7 @@ class FarfoushRig extends StatefulWidget {
     this.fitScale,
     this.fitDy,
     this.fitRot,
+    this.dirt = 0,
   });
 
   @override
@@ -351,14 +356,31 @@ class _FarfoushRigState extends State<FarfoushRig>
               ),
             ),
           );
-    if (!_lmReady || worn.isEmpty) return frame;
+    // الوسخ بيتحسب من نفس مراسي الفريم، فبيتحرك مع الجسم.
+    final lmName = widget.landmarkFrame ??
+        (reaction == null ? _frame : 'rx_$reaction');
+    final dirtLayer = (_lmReady && widget.dirt > 0)
+        ? Positioned.fill(
+            child: DirtLayer(
+              skin: skin0,
+              frame: lmName,
+              size: widget.size,
+              level: widget.dirt,
+            ),
+          )
+        : const SizedBox.shrink();
+    if (!_lmReady || worn.isEmpty) {
+      return Stack(
+        fit: StackFit.expand,
+        children: <Widget>[frame, dirtLayer],
+      );
+    }
     final skin = skin0;
     // كل فريم رد مرسوم ليه مراسيه المقاسة (tool/reaction_landmarks.py)،
     // فالهدوم بتتبع الوضعية نفسها: القبعة على الراس في الدغدغة المايلة،
     // والنضارة على وشه في النوم الملفوف. الحيوان اللي لسه مالهوش فريمات
     // ردود بيرجع لمراسي الوقوف (إزاحة صفر).
-    final name = widget.landmarkFrame ??
-        (reaction == null ? _frame : 'rx_$reaction');
+    final name = lmName;
     Widget layer(Outfit o) => Positioned.fill(
           child: WornLayer(
             outfit: o,
@@ -378,6 +400,7 @@ class _FarfoushRigState extends State<FarfoushRig>
       children: <Widget>[
         for (final o in back) layer(o),
         frame,
+        dirtLayer,
         for (final o in front) layer(o),
       ],
     );
