@@ -24,6 +24,7 @@ import '../theme/theme_world.dart';
 import '../services/unlock_service.dart';
 import 'store_screen.dart';
 import '../widgets/theme_fx.dart';
+import '../widgets/theme_live_preview.dart';
 import '../widgets/bottom_nav.dart';
 import '../mascot/mascot_controller.dart';
 import '../mascot/mascot_perches.dart';
@@ -180,6 +181,11 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _touch();
+    // فهرس صور الثيمات بيتقري مرة واحدة؛ لازمة عشان صورة الهيرو تعرف
+    // هل الثيم الحالي عنده صورة خاصة ولا ترجع للصورة الأصلية.
+    ThemeArt.preload().then((_) {
+      if (mounted) setState(() {});
+    });
     // the mascot greets on open, once the first frame is on screen
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
@@ -708,7 +714,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             );
           },
           child: Image.asset(
-            'assets/avatars_2d/group.jpg',
+            // ثيم عنده صورة هيرو خاصة بياخدها؛ غير كده صورة الشلة الأصلية.
+            ThemeArt.has(ThemeService.current.value.id)
+                ? ThemeArt.path(ThemeService.current.value.id)
+                : 'assets/avatars_2d/group.jpg',
             fit: BoxFit.contain,
           ),
         ),
