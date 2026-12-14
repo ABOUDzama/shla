@@ -132,13 +132,14 @@ class Ds {
   ];
 
   /// Card surface with the theme border and the resting shadow.
-  static BoxDecoration card({double radius = rLg, bool raised = false}) =>
-      BoxDecoration(
-        color: FlatColors.tileWhite,
-        borderRadius: BorderRadius.circular(radius),
-        border: Border.all(color: FlatColors.border, width: 2),
-        boxShadow: raised ? Ds.raised : rest,
-      );
+  /// كارت الشاشات: الشكل نفسه بيتبع الثيم (حواف/حدود/ظل) مش اللون بس،
+  /// فنفس الكارت اللي بيتعمله FlatDecor.card. الكروت اللي عايزة ظل أعلى
+  /// بتزود ظل Ds.raised فوق ظل الثيم.
+  static BoxDecoration card({double radius = rLg, bool raised = false}) {
+    final base = FlatDecor.card(radius: radius);
+    if (!raised) return base;
+    return base.copyWith(boxShadow: [...?base.boxShadow, ...Ds.raised]);
+  }
 
   /// الحالة الفاضية: فرفوش بيرسم الحالة بدل سطر نص جاف.
   ///

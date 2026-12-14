@@ -255,7 +255,7 @@ class FlatDecor {
             BoxShadow(
               color: FlatColors.heroA.withValues(alpha: 0.85),
               blurRadius: 0,
-              offset: const Offset(7, 7),
+              offset: const Offset(4, 4),
             ),
           ],
         );
