@@ -26,6 +26,7 @@ import 'extra/batch3_extra.dart';
 import 'extra/batch4_extra.dart';
 import 'extra/batch5_extra.dart';
 import 'extra/batch6_extra.dart';
+import 'extra/per_game_packs.dart';
 
 /// سجل الباكات: كل باك في التطبيق، مجمّع باللعبة.
 /// الترتيب هنا هو ترتيب العرض في صفحة الباكات.
@@ -569,6 +570,9 @@ List<ContentPack> allContentPacks() {
     if (packs.any((e) => e.id == p.id)) continue;
     packs.insert(0, p);
   }
+
+  // باكات الألعاب اللي كانت بتقرا باك ومكانش ليها باك.
+  packs.addAll(perGamePacks());
 
   return packs;
 }

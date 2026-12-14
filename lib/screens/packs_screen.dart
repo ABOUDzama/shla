@@ -16,6 +16,8 @@ import '../services/pack_opener.dart';
 import '../services/settings_service.dart';
 import '../theme/flat_theme.dart';
 import '../theme/funky_theme.dart';
+import '../widgets/theme_fx.dart';
+import 'arcade_section_screen.dart';
 import 'store_screen.dart';
 
 /// صفحة الباكات: كل محتوى التطبيق مجمّع باللعبة، بفلتر صعوبة وبحث.
@@ -114,10 +116,10 @@ class _PacksScreenState extends State<PacksScreen> {
                             sliver: SliverGrid(
                               gridDelegate:
                                   const SliverGridDelegateWithFixedCrossAxisCount(
-                                    crossAxisCount: 3,
-                                    mainAxisSpacing: 7,
-                                    crossAxisSpacing: 7,
-                                    childAspectRatio: 1.12,
+                                    crossAxisCount: 2,
+                                    mainAxisSpacing: 10,
+                                    crossAxisSpacing: 10,
+                                    childAspectRatio: 1.55,
                                   ),
                               delegate: SliverChildBuilderDelegate(
                                 (context, i) => _packCard(g.value[i]),
@@ -137,12 +139,33 @@ class _PacksScreenState extends State<PacksScreen> {
   }
 
   Widget _header(int total) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(8, 8, 14, 4),
-      child: Row(
+    // هيدر جديد: بانر من ألوان الثيم نفسه مع حركته، مش سطر عنوان.
+    return Container(
+      margin: const EdgeInsets.fromLTRB(10, 6, 10, 10),
+      decoration: FlatDecor.card(radius: 22),
+      clipBehavior: Clip.antiAlias,
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topRight,
+                  end: Alignment.bottomLeft,
+                  colors: [FlatColors.heroA, FlatColors.heroB],
+                ),
+              ),
+            ),
+          ),
+          const Positioned.fill(
+            child: IgnorePointer(child: ThemeFxLayer(count: 16, scale: 1.5)),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(4, 6, 12, 6),
+            child: Row(
         children: [
           IconButton(
-            icon: Icon(Icons.arrow_back, color: FlatColors.ink),
+            icon: const Icon(Icons.arrow_back, color: Colors.white),
             onPressed: () => Navigator.pop(context),
           ),
           Expanded(
@@ -153,7 +176,7 @@ class _PacksScreenState extends State<PacksScreen> {
                     'الباكات',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: Ds.display(),
+                    style: Ds.display().copyWith(color: Colors.white),
                   ),
                 ),
                 const SizedBox(width: 6),
@@ -165,7 +188,7 @@ class _PacksScreenState extends State<PacksScreen> {
                     style: flatCairo(
                       fontSize: 12,
                       fontWeight: FontWeight.w900,
-                      color: FlatColors.ink.withValues(alpha: 0.6),
+                      color: Colors.white.withValues(alpha: 0.85),
                     ),
                   ),
                 ),
@@ -191,6 +214,9 @@ class _PacksScreenState extends State<PacksScreen> {
                   Text('باك من عندك', style: flatCairo(fontSize: 12, fontWeight: FontWeight.w900, color: FlatColors.ink)),
                 ],
               ),
+            ),
+          ),
+            ],
             ),
           ),
         ],
@@ -489,20 +515,15 @@ class _PacksScreenState extends State<PacksScreen> {
         onTap: () => _openPack(pack),
       child: Container(
         padding: const EdgeInsets.fromLTRB(9, 8, 9, 8),
-        decoration: BoxDecoration(
-          color: locked
-              ? FlatColors.ink.withValues(alpha: 0.055)
-              : FlatColors.tileWhite,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: isLast
-                ? FlatColors.ink
-                : locked
-                ? FlatColors.ink.withValues(alpha: 0.28)
-                : FlatColors.border,
-            width: isLast ? 2.5 : 2,
-          ),
-        ),
+        // كارت الباك بشكل الثيم (حواف/حدود/ظل)، والمقفول بيبهت لونه بس.
+        decoration: locked
+            ? FlatDecor.card(radius: 16).copyWith(
+                color: Color.alphaBlend(
+                  FlatColors.ink.withValues(alpha: 0.06),
+                  FlatColors.tileWhite,
+                ),
+              )
+            : FlatDecor.card(radius: 16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -617,6 +638,20 @@ class _SectionHeader extends SliverPersistentHeaderDelegate {
       alignment: Alignment.centerRight,
       child: Row(
         children: [
+          // غلاف اللعبة جنب اسمها: الصف بقى بيقول اللعبة من شكلها مش من نصها بس.
+          if (ArcadeSectionScreen.covers[title] != null)
+            Padding(
+              padding: const EdgeInsets.only(left: 8),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(9),
+                child: Image.asset(
+                  ArcadeSectionScreen.covers[title]!,
+                  width: 30,
+                  height: 30,
+                  fit: BoxFit.cover,
+                ),
+              ),
+            ),
           Text(title, style: FlatDecor.title(size: 15)),
           const SizedBox(width: 6),
           Text(
