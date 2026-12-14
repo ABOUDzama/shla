@@ -22,6 +22,7 @@ import '../theme/flat_theme.dart';
 const Map<PetRoom, String> _roomArt = <PetRoom, String>{
   PetRoom.living: 'assets/pet_house/room_living.webp',
   PetRoom.kitchen: 'assets/pet_house/room_kitchen.webp',
+  PetRoom.bathroom: 'assets/pet_house/room_bathroom.webp',
 };
 
 class PetHouseScreen extends StatefulWidget {
@@ -337,11 +338,10 @@ class _PetHouseScreenState extends State<PetHouseScreen> {
       builder: (context, box) {
         // المكان اللي الحيوان بيقف فيه بيتحدد من أرت الغرفة: في الصالة
         // الطربيزة في النص، فبيقف على السجادة قصادها مش فوقها.
-        final standing =
-            _room == PetRoom.living || _room == PetRoom.kitchen;
+        final standing = _room != PetRoom.bedroom;
         final size = math.min(
-          box.maxWidth * (standing ? 0.58 : 0.72),
-          box.maxHeight * (standing ? 0.52 : 0.86),
+          box.maxWidth * (standing ? 0.80 : 0.80),
+          box.maxHeight * (standing ? 0.66 : 0.78),
         );
         final body = SizedBox(
           width: size,
@@ -379,9 +379,9 @@ class _PetHouseScreenState extends State<PetHouseScreen> {
           ),
         );
         return Align(
-          alignment: standing ? const Alignment(-0.2, 0.98) : Alignment.center,
+          alignment: standing ? const Alignment(0, 0.96) : Alignment(0, 0.6),
           child: Padding(
-            padding: EdgeInsets.only(bottom: standing ? box.maxHeight * 0.02 : 0),
+            padding: EdgeInsets.only(bottom: box.maxHeight * 0.015),
             child: body,
           ),
         );
