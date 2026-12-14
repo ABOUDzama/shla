@@ -24,6 +24,7 @@ import 'screens/splash_screen.dart';
 import 'screens/packs_screen.dart';
 import 'screens/pet_house_screen.dart';
 import 'screens/pet_messages_screen.dart';
+import 'screens/pet_mini_game_screen.dart';
 import 'screens/pet_shop_screen.dart';
 import 'services/pet_shop_service.dart';
 import 'services/pet_wallet_service.dart';
@@ -331,6 +332,8 @@ Future<void> main() async {
           ),
         // فيد رسايل فرفوش: ?s=messages — بيحط كام رسالة للتصوير.
         'messages' => const PetMessagesScreen(),
+        // لعبة الشلة: ?s=minigame&go=1 بتبدأ الجولة على طول للتصوير.
+        'minigame' => _MiniShot(autostart: Uri.base.queryParameters['go'] == '1'),
         // محل الشلة: ?s=shop&tab=1 — رصيد جاهز وحاجات متباعة للتصوير.
         'shop' => _ShopShot(
             tab: int.tryParse(Uri.base.queryParameters['tab'] ?? '0') ?? 0,
@@ -1126,4 +1129,19 @@ class _ShopShotState extends State<_ShopShot> {
 
   @override
   Widget build(BuildContext context) => PetShopScreen(initialTab: widget.tab);
+}
+
+class _MiniShot extends StatefulWidget {
+  const _MiniShot({this.autostart = false});
+  final bool autostart;
+
+  @override
+  State<_MiniShot> createState() => _MiniShotState();
+}
+
+class _MiniShotState extends State<_MiniShot> {
+  final GlobalKey<State<StatefulWidget>> _key = GlobalKey<State<StatefulWidget>>();
+
+  @override
+  Widget build(BuildContext context) => PetMiniGameScreen(key: _key);
 }

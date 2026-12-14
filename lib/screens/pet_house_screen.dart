@@ -14,6 +14,7 @@ import '../services/pet_messages_service.dart';
 import '../services/pet_wallet_service.dart';
 import '../widgets/pet_coin_pill.dart';
 import 'pet_messages_screen.dart';
+import 'pet_mini_game_screen.dart';
 import 'pet_shop_screen.dart';
 import '../theme/design_system.dart';
 import '../theme/flat_theme.dart';
@@ -846,6 +847,60 @@ class _PetHouseScreenState extends State<PetHouseScreen>
               else
                 CustomPaint(
                   painter: _RoomPainter(room: _room, dark: _lightsOff),
+                ),
+              // لعبة الشلة السريعة: بتفتح من الصالة، وبتدي عملة تتصرف في المحل.
+              if (_room == PetRoom.living && !_lightsOff)
+                Positioned(
+                  bottom: 12,
+                  left: 12,
+                  child: Semantics(
+                    button: true,
+                    label: 'العب واكسب عملات',
+                    child: GestureDetector(
+                      onTap: () async {
+                        await Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => const PetMiniGameScreen(),
+                          ),
+                        );
+                        if (mounted) setState(() {});
+                      },
+                      behavior: HitTestBehavior.opaque,
+                      child: Container(
+                        height: 38,
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFFFF3D6),
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(
+                              color: const Color(0xFFF2C14E), width: 1.6),
+                          boxShadow: <BoxShadow>[
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.12),
+                              blurRadius: 8,
+                              offset: const Offset(0, 3),
+                            ),
+                          ],
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: <Widget>[
+                            const Icon(Icons.sports_esports_rounded,
+                                size: 17, color: Color(0xFFB37B00)),
+                            const SizedBox(width: 6),
+                            Text(
+                              'العب واكسب',
+                              style: flatCairo(
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w900,
+                                color: const Color(0xFF7A5200),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
                 ),
               if (_shower) const _Shower(),
               if (_shower) const _Bubbles(),
