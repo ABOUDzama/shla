@@ -73,6 +73,8 @@ class _PetHouseScreenState extends State<PetHouseScreen> {
   /// الدش شغال (فقاقيع).
   bool _shower = false;
   Timer? _showerTimer;
+  /// مبلول من الدش: بينشف باللمس، والتنشيف هو اللي بيرفع النظافة.
+  bool _wet = false;
 
   /// بيتحرك صباع اللاعب على جسمه: تنغيز.
   double _petStroke = 0;
@@ -335,6 +337,48 @@ class _PetHouseScreenState extends State<PetHouseScreen> {
 
   // ---- الصالة: لمس وتنغيز ----
 
+  /// لمسة على جسمه: بينشّف لو مبلول، بيصحى لو نايم، وغير كده بيتدغدغ.
+  /// لو رزّ عليه بسرعة تلات مرات بيفضل مضايق (زي المرجع).
+  void _touchPet() {
+    if (_lightsOff) return _wake();
+    if (_wet) return _dry();
+    final now = DateTime.now();
+    if (now.difference(_lastHit) > const Duration(seconds: 7)) _hits = 0;
+    _lastHit = now;
+    _hits++;
+    if (_hits >= 3) {
+      _sulk();
+      return;
+    }
+    PetHouseService.tickle();
+    _react('laugh', hold: const Duration(milliseconds: 1200));
+  }
+
+  /// التنشيف: اللاعب بيدوس عليه وهو مبلول، فالنظافة بتزيد.
+  void _dry() {
+    setState(() => _wet = false);
+    PetSfx.spray();
+    PetHouseService.wash();
+    _react('laugh', hold: const Duration(milliseconds: 1400));
+  }
+
+  void _sulk() {
+    _reactionTimer?.cancel();
+    setState(() {
+      _sulking = true;
+      _escapeX = 0;
+      _reaction = 'sad';
+    });
+    _reactionTimer = Timer(const Duration(seconds: 3), () {
+      if (!mounted) return;
+      setState(() {
+        _sulking = false;
+        _hits = 0;
+        _reaction = null;
+      });
+    });
+  }
+
   /// نقر الراس = ضربة. أول مرتين بيتوجّع ويبعد، والتالتة بيزعل ويقف.
   void _touchHead() {
     if (_lightsOff) return _wake();
@@ -437,9 +481,11 @@ class _PetHouseScreenState extends State<PetHouseScreen> {
   // ---- الحمام ----
 
   void _startShower() {
-    setState(() => _shower = true);
+    setState(() {
+      _shower = true;
+      _wet = true;
+    });
     PetSfx.waterStart();
-    PetHouseService.wash();
     _react('wet', hold: const Duration(milliseconds: 2200));
     _showerTimer?.cancel();
     _showerTimer = Timer(const Duration(milliseconds: 2400), () {
@@ -450,9 +496,11 @@ class _PetHouseScreenState extends State<PetHouseScreen> {
   }
 
   void _soap() {
-    setState(() => _shower = true);
+    setState(() {
+      _shower = true;
+      _wet = true;
+    });
     PetSfx.spray();
-    PetHouseService.wash();
     _react('wet', hold: const Duration(milliseconds: 1600));
     _showerTimer?.cancel();
     _showerTimer = Timer(const Duration(milliseconds: 1800), () {
@@ -738,7 +786,9 @@ class _PetHouseScreenState extends State<PetHouseScreen> {
                     onAcceptWithDetails: (_) => _tuckIn(),
                     builder: (context, cand, rej) {
                       final hot = cand.isNotEmpty;
-                      return AnimatedContainer(
+                      return IgnorePointer(
+                        ignoring: !hot,
+                        child: AnimatedContainer(
                         duration: const Duration(milliseconds: 140),
                         width: hot ? 240 : 200,
                         height: hot ? 210 : 180,
@@ -752,6 +802,7 @@ class _PetHouseScreenState extends State<PetHouseScreen> {
                                 : Colors.transparent,
                             width: 3,
                           ),
+                        ),
                         ),
                       );
                     },
@@ -924,7 +975,10 @@ class _PetHouseScreenState extends State<PetHouseScreen> {
                   onAcceptWithDetails: (d) => _eatFood(d.data),
                   builder: (context, cand, rej) {
                     final hot = cand.isNotEmpty;
-                    return AnimatedContainer(
+                    // من غير السحب، المنطقة دي متسيب اللمس يوصل لفرفوش.
+                    return IgnorePointer(
+                      ignoring: !hot,
+                      child: AnimatedContainer(
                       duration: const Duration(milliseconds: 140),
                       width: hot ? 150 : 120,
                       height: hot ? 132 : 104,
@@ -938,6 +992,7 @@ class _PetHouseScreenState extends State<PetHouseScreen> {
                               : Colors.transparent,
                           width: 3,
                         ),
+                      ),
                       ),
                     );
                   },
@@ -985,7 +1040,9 @@ class _PetHouseScreenState extends State<PetHouseScreen> {
                   onPanEnd: (_) => _petStroke = 0,
                   child: FarfoushRig(
                     size: size,
-                    reaction: _lightsOff ? 'sleep' : _reaction,
+                    reaction: _lightsOff
+                        ? 'sleep'
+                        : (_wet ? 'wet' : _reaction),
                     idleMotion: _reaction == null && !_lightsOff,
                     blink: !_lightsOff,
                   ),
@@ -995,15 +1052,15 @@ class _PetHouseScreenState extends State<PetHouseScreen> {
               // نفس تقسيم المرجع (نقر الراس/البطن/الرجلين لكل واحدة رد مختلف).
               Align(
                 alignment: const Alignment(0, -0.62),
-                child: _zone(0.46, 0.34, _touchHead),
+                child: _zone(0.46, 0.34, _touchPet),
               ),
               Align(
                 alignment: const Alignment(0, 0.02),
-                child: _zone(0.44, 0.34, _touchBelly),
+                child: _zone(0.44, 0.34, _touchPet),
               ),
               Align(
                 alignment: const Alignment(0, 0.74),
-                child: _zone(0.5, 0.24, _touchFeet),
+                child: _zone(0.5, 0.24, _touchPet),
               ),
             ],
           ),
@@ -1115,19 +1172,7 @@ class _PetHouseScreenState extends State<PetHouseScreen> {
       // زرار المايك بيظهر بس لو اللاعب رفض الإذن؛ غير كده الاستماع شغال لوحده.
       if (_room == PetRoom.living && _micDenied)
         ('سمّح المايك', Icons.mic_rounded, _listenLoop),
-      if (_room == PetRoom.living)
-        ('دغدغة', Icons.back_hand_rounded, () {
-          PetHouseService.tickle();
-          _react('tickle', hold: const Duration(milliseconds: 1200));
-        }),
-      if (_room == PetRoom.living)
-        ('نضّفه', Icons.cleaning_services_rounded, () {
-          PetHouseService.wash();
-          PetSfx.waterStart();
-          Future<void>.delayed(const Duration(milliseconds: 900),
-              () => PetSfx.waterStop());
-          _react('wet', hold: const Duration(milliseconds: 1400));
-        }),
+
       if (_room == PetRoom.bathroom) ...<(String, IconData, VoidCallback)>[
         ('دش', Icons.shower_rounded, _startShower),
         ('صابون', Icons.soap_rounded, _soap),
