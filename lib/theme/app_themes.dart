@@ -6,6 +6,13 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// الثيم بيغيّر القشرة والأسطح بس، مش ألوان لعب اللعبة نفسها: الكروت
 /// والكلام وحالات اللعب لازم تفضل مقروءة في كل ثيم، عشان كده كل ثيم
 /// بيحدد ink و bg و surface بتباين محسوب، والكروت الملونة بتفضل زي ما هي.
+
+/// شكل الكارت في الثيم — مش لون بس: الحواف والحدود والظل بيتغيروا معاه.
+enum ShlaCardStyle { soft, sharp, ticket, pill, polaroid, inset }
+
+/// جزيئات الغلاف: كل ثيم ليه حركة مختلفة فوق غلاف اللعبة.
+enum ShlaFx { none, sparkle, bubbles, snow, embers, petals, stars, rain, confetti, neon, dust, leaves, sand }
+
 class ShlaPalette {
   final Color bg;
   final Color bg2;
@@ -31,6 +38,10 @@ class ShlaPalette {
   final List<Color> tilePastels;
   final bool isDark;
 
+  /// شكل الكارت الافتراضي للثيم، والجزيئات اللي بتتحرك فوق أغلفة الألعاب.
+  final ShlaCardStyle cardStyle;
+  final ShlaFx fx;
+
   const ShlaPalette({
     required this.bg,
     required this.bg2,
@@ -52,6 +63,8 @@ class ShlaPalette {
     required this.day,
     required this.tilePastels,
     required this.isDark,
+    this.cardStyle = ShlaCardStyle.soft,
+    this.fx = ShlaFx.none,
   });
 }
 
@@ -690,8 +703,335 @@ const ShlaTheme kThemeAmusement = ShlaTheme('amusement', 'ملاهي', 'عجلة
   isDark: true,
 ));
 
+
+const ShlaTheme kThemeCandy = ShlaTheme('candy', 'حلوى', 'سكر وملونات', 'نادر', ShlaPalette(
+  bg: Color(0xFFFFF1F6),
+  bg2: Color(0xFFFFE0EC),
+  ink: Color(0xFF3B1B2A),
+  border: Color(0xFFF3C9DC),
+  surface: Color(0xFFFFFFFF),
+  heroA: Color(0xFFFF9EC7),
+  heroB: Color(0xFFB98FE8),
+  accent: Color(0xFFE8467C),
+  onTile: Color(0xFF3B1B2A),
+  mintDark: Color(0xFF4FC79A),
+  playerRed: Color(0xFFFF7A6A),
+  playerBlue: Color(0xFF6AA0FF),
+  mafia: Color(0xFFFF6B6B),
+  doctor: Color(0xFF4FDDB0),
+  detective: Color(0xFF6AA0FF),
+  villager: Color(0xFFB39BEE),
+  night: Color(0xFFFFE0EC),
+  day: Color(0xFFE8467C),
+  tilePastels: [
+    Color(0xFFFF9EC7), Color(0xFF9BE7D6), Color(0xFFFFE08A), Color(0xFFB7A6F5), Color(0xFFFFB08A), Color(0xFF8FD3F4),
+  ],
+  isDark: false,
+  cardStyle: ShlaCardStyle.polaroid,
+  fx: ShlaFx.confetti,
+));
+
+const ShlaTheme kThemeSepia = ShlaTheme('sepia', 'صور قديمة', 'فوتوغراف قديم', 'نادر', ShlaPalette(
+  bg: Color(0xFFF5EEDF),
+  bg2: Color(0xFFEADFC8),
+  ink: Color(0xFF3E3226),
+  border: Color(0xFFD6C6A8),
+  surface: Color(0xFFFFFBF0),
+  heroA: Color(0xFFB08A5A),
+  heroB: Color(0xFF7A5C3A),
+  accent: Color(0xFF9C6B3F),
+  onTile: Color(0xFF3E3226),
+  mintDark: Color(0xFF4FC79A),
+  playerRed: Color(0xFFFF7A6A),
+  playerBlue: Color(0xFF6AA0FF),
+  mafia: Color(0xFFFF6B6B),
+  doctor: Color(0xFF4FDDB0),
+  detective: Color(0xFF6AA0FF),
+  villager: Color(0xFFB39BEE),
+  night: Color(0xFFEADFC8),
+  day: Color(0xFF9C6B3F),
+  tilePastels: [
+    Color(0xFFC8A97E), Color(0xFFAFC2A0), Color(0xFFD6A8A0), Color(0xFFB8B0D0), Color(0xFFE0C08A), Color(0xFFA0B8C0),
+  ],
+  isDark: false,
+  cardStyle: ShlaCardStyle.polaroid,
+  fx: ShlaFx.dust,
+));
+
+const ShlaTheme kThemeArctic = ShlaTheme('arctic', 'قطب', 'تلج وأزرق', 'نادر', ShlaPalette(
+  bg: Color(0xFFF2F9FF),
+  bg2: Color(0xFFE1F0FF),
+  ink: Color(0xFF12314A),
+  border: Color(0xFFC6DFF2),
+  surface: Color(0xFFFFFFFF),
+  heroA: Color(0xFF9FD0F0),
+  heroB: Color(0xFF5A9FD0),
+  accent: Color(0xFF2E7EC0),
+  onTile: Color(0xFF12314A),
+  mintDark: Color(0xFF4FC79A),
+  playerRed: Color(0xFFFF7A6A),
+  playerBlue: Color(0xFF6AA0FF),
+  mafia: Color(0xFFFF6B6B),
+  doctor: Color(0xFF4FDDB0),
+  detective: Color(0xFF6AA0FF),
+  villager: Color(0xFFB39BEE),
+  night: Color(0xFFE1F0FF),
+  day: Color(0xFF2E7EC0),
+  tilePastels: [
+    Color(0xFFAFD8F2), Color(0xFFC7E8FF), Color(0xFF9FD0F0), Color(0xFFD9F0FF), Color(0xFF8FC0E8), Color(0xFFB0E0F0),
+  ],
+  isDark: false,
+  cardStyle: ShlaCardStyle.sharp,
+  fx: ShlaFx.snow,
+));
+
+const ShlaTheme kThemeDune = ShlaTheme('dune', 'كثبان', 'رمل وغروب', 'نادر', ShlaPalette(
+  bg: Color(0xFFFBF2E2),
+  bg2: Color(0xFFF3E3C8),
+  ink: Color(0xFF3A2A18),
+  border: Color(0xFFE0C9A0),
+  surface: Color(0xFFFFFBF0),
+  heroA: Color(0xFFD9A05A),
+  heroB: Color(0xFF8A5A2A),
+  accent: Color(0xFFC06A30),
+  onTile: Color(0xFF3A2A18),
+  mintDark: Color(0xFF4FC79A),
+  playerRed: Color(0xFFFF7A6A),
+  playerBlue: Color(0xFF6AA0FF),
+  mafia: Color(0xFFFF6B6B),
+  doctor: Color(0xFF4FDDB0),
+  detective: Color(0xFF6AA0FF),
+  villager: Color(0xFFB39BEE),
+  night: Color(0xFFF3E3C8),
+  day: Color(0xFFC06A30),
+  tilePastels: [
+    Color(0xFFE8C08A), Color(0xFFD9A05A), Color(0xFFC08A6A), Color(0xFFE0D0A0), Color(0xFFD0B080), Color(0xFFC9A070),
+  ],
+  isDark: false,
+  cardStyle: ShlaCardStyle.ticket,
+  fx: ShlaFx.sand,
+));
+
+const ShlaTheme kThemeCyber = ShlaTheme('cyber', 'سايبر', 'نيون وليل', 'أسطوري', ShlaPalette(
+  bg: Color(0xFF070B16),
+  bg2: Color(0xFF0E1626),
+  ink: Color(0xFFE8F7FF),
+  border: Color(0xFF1E3A5A),
+  surface: Color(0xFF0B1220),
+  heroA: Color(0xFF00E5FF),
+  heroB: Color(0xFFB000FF),
+  accent: Color(0xFF00E5FF),
+  onTile: Color(0xFFE8F7FF),
+  mintDark: Color(0xFF4FC79A),
+  playerRed: Color(0xFFFF7A6A),
+  playerBlue: Color(0xFF6AA0FF),
+  mafia: Color(0xFFFF6B6B),
+  doctor: Color(0xFF4FDDB0),
+  detective: Color(0xFF6AA0FF),
+  villager: Color(0xFFB39BEE),
+  night: Color(0xFF0E1626),
+  day: Color(0xFF00E5FF),
+  tilePastels: [
+    Color(0xFF00E5FF), Color(0xFFB000FF), Color(0xFF00FFA3), Color(0xFFFF2D95), Color(0xFFFFE600), Color(0xFF6A5BFF),
+  ],
+  isDark: true,
+  cardStyle: ShlaCardStyle.sharp,
+  fx: ShlaFx.neon,
+));
+
+const ShlaTheme kThemeBamboo = ShlaTheme('bamboo', 'بامبو', 'أخضر هادي', 'نادر', ShlaPalette(
+  bg: Color(0xFFF3F8EE),
+  bg2: Color(0xFFE4EFD8),
+  ink: Color(0xFF1E3320),
+  border: Color(0xFFC8DCC0),
+  surface: Color(0xFFFDFFFA),
+  heroA: Color(0xFF7FB069),
+  heroB: Color(0xFF3E6B48),
+  accent: Color(0xFF4E8C5A),
+  onTile: Color(0xFF1E3320),
+  mintDark: Color(0xFF4FC79A),
+  playerRed: Color(0xFFFF7A6A),
+  playerBlue: Color(0xFF6AA0FF),
+  mafia: Color(0xFFFF6B6B),
+  doctor: Color(0xFF4FDDB0),
+  detective: Color(0xFF6AA0FF),
+  villager: Color(0xFFB39BEE),
+  night: Color(0xFFE4EFD8),
+  day: Color(0xFF4E8C5A),
+  tilePastels: [
+    Color(0xFFA8D0A0), Color(0xFFC8E0B0), Color(0xFF9BC9A0), Color(0xFFD8E8C0), Color(0xFF88B890), Color(0xFFB8D8A8),
+  ],
+  isDark: false,
+  cardStyle: ShlaCardStyle.pill,
+  fx: ShlaFx.leaves,
+));
+
+const ShlaTheme kThemePaper = ShlaTheme('paper', 'ورق', 'حبر على ورق', 'نادر', ShlaPalette(
+  bg: Color(0xFFF7F7F5),
+  bg2: Color(0xFFEFEFEC),
+  ink: Color(0xFF20201E),
+  border: Color(0xFFDADAD6),
+  surface: Color(0xFFFFFFFF),
+  heroA: Color(0xFF6E6E68),
+  heroB: Color(0xFF3A3A36),
+  accent: Color(0xFF8A8A82),
+  onTile: Color(0xFF20201E),
+  mintDark: Color(0xFF4FC79A),
+  playerRed: Color(0xFFFF7A6A),
+  playerBlue: Color(0xFF6AA0FF),
+  mafia: Color(0xFFFF6B6B),
+  doctor: Color(0xFF4FDDB0),
+  detective: Color(0xFF6AA0FF),
+  villager: Color(0xFFB39BEE),
+  night: Color(0xFFEFEFEC),
+  day: Color(0xFF8A8A82),
+  tilePastels: [
+    Color(0xFFE8E8E4), Color(0xFFD8D8D2), Color(0xFFC8C8C0), Color(0xFFEDEDE8), Color(0xFFDEDED8), Color(0xFFE2E2DC),
+  ],
+  isDark: false,
+  cardStyle: ShlaCardStyle.ticket,
+  fx: ShlaFx.none,
+));
+
+const ShlaTheme kThemeInk = ShlaTheme('ink', 'حبر', 'أزرق عميق', 'نادر', ShlaPalette(
+  bg: Color(0xFF0B1A33),
+  bg2: Color(0xFF122645),
+  ink: Color(0xFFEAF2FF),
+  border: Color(0xFF24406B),
+  surface: Color(0xFF13294A),
+  heroA: Color(0xFF4A8CFF),
+  heroB: Color(0xFF2A4E8A),
+  accent: Color(0xFF4A8CFF),
+  onTile: Color(0xFFEAF2FF),
+  mintDark: Color(0xFF4FC79A),
+  playerRed: Color(0xFFFF7A6A),
+  playerBlue: Color(0xFF6AA0FF),
+  mafia: Color(0xFFFF6B6B),
+  doctor: Color(0xFF4FDDB0),
+  detective: Color(0xFF6AA0FF),
+  villager: Color(0xFFB39BEE),
+  night: Color(0xFF122645),
+  day: Color(0xFF4A8CFF),
+  tilePastels: [
+    Color(0xFF2F5A9E), Color(0xFF4A8CFF), Color(0xFF3A7AD0), Color(0xFF5AA0E8), Color(0xFF2A6AC0), Color(0xFF6AA8F0),
+  ],
+  isDark: true,
+  cardStyle: ShlaCardStyle.inset,
+  fx: ShlaFx.sparkle,
+));
+
+const ShlaTheme kThemeCoral = ShlaTheme('coral', 'شعب مرجانية', 'مرجان وفيروز', 'أسطوري', ShlaPalette(
+  bg: Color(0xFFEFFFFD),
+  bg2: Color(0xFFD8FBF6),
+  ink: Color(0xFF0F3B3A),
+  border: Color(0xFFB8EDE6),
+  surface: Color(0xFFFFFFFF),
+  heroA: Color(0xFFFF8A7A),
+  heroB: Color(0xFF2AB0A8),
+  accent: Color(0xFFE85A4A),
+  onTile: Color(0xFF0F3B3A),
+  mintDark: Color(0xFF4FC79A),
+  playerRed: Color(0xFFFF7A6A),
+  playerBlue: Color(0xFF6AA0FF),
+  mafia: Color(0xFFFF6B6B),
+  doctor: Color(0xFF4FDDB0),
+  detective: Color(0xFF6AA0FF),
+  villager: Color(0xFFB39BEE),
+  night: Color(0xFFD8FBF6),
+  day: Color(0xFFE85A4A),
+  tilePastels: [
+    Color(0xFFFF9A8A), Color(0xFF7FE0D8), Color(0xFFFFC08A), Color(0xFF8FD8FF), Color(0xFFFFB0C8), Color(0xFF9AE8C0),
+  ],
+  isDark: false,
+  cardStyle: ShlaCardStyle.pill,
+  fx: ShlaFx.bubbles,
+));
+
+const ShlaTheme kThemeEmber = ShlaTheme('ember', 'جمر', 'نار هادية', 'أسطوري', ShlaPalette(
+  bg: Color(0xFF1A0E0A),
+  bg2: Color(0xFF2A150E),
+  ink: Color(0xFFFFE9D8),
+  border: Color(0xFF4A2418),
+  surface: Color(0xFF241209),
+  heroA: Color(0xFFFF7A3A),
+  heroB: Color(0xFF8A3A1A),
+  accent: Color(0xFFFF7A3A),
+  onTile: Color(0xFFFFE9D8),
+  mintDark: Color(0xFF4FC79A),
+  playerRed: Color(0xFFFF7A6A),
+  playerBlue: Color(0xFF6AA0FF),
+  mafia: Color(0xFFFF6B6B),
+  doctor: Color(0xFF4FDDB0),
+  detective: Color(0xFF6AA0FF),
+  villager: Color(0xFFB39BEE),
+  night: Color(0xFF2A150E),
+  day: Color(0xFFFF7A3A),
+  tilePastels: [
+    Color(0xFFFF8A4A), Color(0xFFFFB06A), Color(0xFFD85A2A), Color(0xFFFFC88A), Color(0xFFC04A2A), Color(0xFFFF9A5A),
+  ],
+  isDark: true,
+  cardStyle: ShlaCardStyle.sharp,
+  fx: ShlaFx.embers,
+));
+
+const ShlaTheme kThemeMilkyway = ShlaTheme('milkyway', 'درب التبانة', 'نجوم بعيدة', 'أسطوري', ShlaPalette(
+  bg: Color(0xFF0D0A1E),
+  bg2: Color(0xFF171233),
+  ink: Color(0xFFEDE9FF),
+  border: Color(0xFF2A2350),
+  surface: Color(0xFF141028),
+  heroA: Color(0xFF8A7AFF),
+  heroB: Color(0xFF3A2E6A),
+  accent: Color(0xFF8A7AFF),
+  onTile: Color(0xFFEDE9FF),
+  mintDark: Color(0xFF4FC79A),
+  playerRed: Color(0xFFFF7A6A),
+  playerBlue: Color(0xFF6AA0FF),
+  mafia: Color(0xFFFF6B6B),
+  doctor: Color(0xFF4FDDB0),
+  detective: Color(0xFF6AA0FF),
+  villager: Color(0xFFB39BEE),
+  night: Color(0xFF171233),
+  day: Color(0xFF8A7AFF),
+  tilePastels: [
+    Color(0xFF6A5ACD), Color(0xFF9A8AE8), Color(0xFF4A3A8A), Color(0xFFB0A0FF), Color(0xFF7A6AD8), Color(0xFFC0B0FF),
+  ],
+  isDark: true,
+  cardStyle: ShlaCardStyle.soft,
+  fx: ShlaFx.stars,
+));
+
+const ShlaTheme kThemeMonsoon = ShlaTheme('monsoon', 'موسم الأمطار', 'سحاب ومطر', 'نادر', ShlaPalette(
+  bg: Color(0xFF141A20),
+  bg2: Color(0xFF1E2630),
+  ink: Color(0xFFE6EEF5),
+  border: Color(0xFF2E3A46),
+  surface: Color(0xFF1A222B),
+  heroA: Color(0xFF6AA8D8),
+  heroB: Color(0xFF2E4256),
+  accent: Color(0xFF6AA8D8),
+  onTile: Color(0xFFE6EEF5),
+  mintDark: Color(0xFF4FC79A),
+  playerRed: Color(0xFFFF7A6A),
+  playerBlue: Color(0xFF6AA0FF),
+  mafia: Color(0xFFFF6B6B),
+  doctor: Color(0xFF4FDDB0),
+  detective: Color(0xFF6AA0FF),
+  villager: Color(0xFFB39BEE),
+  night: Color(0xFF1E2630),
+  day: Color(0xFF6AA8D8),
+  tilePastels: [
+    Color(0xFF4A6A88), Color(0xFF6AA8D8), Color(0xFF3A5872), Color(0xFF7AB8E0), Color(0xFF54748E), Color(0xFF8AC0E8),
+  ],
+  isDark: true,
+  cardStyle: ShlaCardStyle.inset,
+  fx: ShlaFx.rain,
+));
+
 const List<ShlaTheme> kThemes = [
   kThemeCream,
+  kThemeCandy,
+  kThemeSepia, kThemeArctic, kThemeDune, kThemeCyber, kThemeBamboo, kThemePaper, kThemeInk, kThemeCoral, kThemeEmber, kThemeMilkyway, kThemeMonsoon,
   kThemeNight,
   kThemeNeon,
   kThemeDesert,

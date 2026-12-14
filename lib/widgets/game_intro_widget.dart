@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../theme/design_system.dart';
 import '../services/audio_service.dart';
 import '../theme/flat_theme.dart';
+import 'theme_fx.dart';
 import '../data/game_art.dart';
 import '../data/intro_shots.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -238,6 +239,8 @@ class GameIntroWidget extends StatelessWidget {
           )
         else
           Container(color: accent),
+        // جزيئات الثيم فوق الصورة وتحت اللوح: كل ثيم ليه حركة مختلفة.
+        const ThemeFxLayer(),
         // سكرم متدرّج: غامق تحت اللوح وبيفتح لفوق، عشان اللعبة تفضل باينة.
         DecoratedBox(
           decoration: BoxDecoration(

@@ -86,11 +86,76 @@ ButtonStyle flatFilledButtonTheme() => FilledButton.styleFrom(
 
 class FlatDecor {
   /// Flat white card: thin cream border, no glow, no gradient.
-  static BoxDecoration card({double radius = 24}) => BoxDecoration(
-    color: FlatColors.tileWhite,
-    borderRadius: BorderRadius.circular(radius),
-    border: Border.all(color: FlatColors.border, width: 2),
-  );
+  static BoxDecoration card({double radius = 24}) {
+    // شكل الكارت بيتبع الثيم: مش لون بس، الحواف والحدود والظل بيتغيروا معاه.
+    final style = ThemeService.palette.cardStyle;
+    switch (style) {
+      case ShlaCardStyle.sharp:
+        return BoxDecoration(
+          color: FlatColors.tileWhite,
+          borderRadius: BorderRadius.circular(radius * 0.22),
+          border: Border.all(color: FlatColors.border, width: 3),
+        );
+      case ShlaCardStyle.ticket:
+        return BoxDecoration(
+          color: FlatColors.tileWhite,
+          borderRadius: BorderRadius.circular(radius * 0.45),
+          border: Border(
+            top: BorderSide(color: FlatColors.border, width: 2),
+            bottom: BorderSide(color: FlatColors.border, width: 2),
+            left: BorderSide(color: FlatColors.border, width: 6),
+            right: BorderSide(color: FlatColors.border, width: 6),
+          ),
+        );
+      case ShlaCardStyle.pill:
+        return BoxDecoration(
+          color: FlatColors.tileWhite,
+          borderRadius: BorderRadius.circular(radius * 2.4),
+          border: Border.all(color: FlatColors.border, width: 2),
+        );
+      case ShlaCardStyle.polaroid:
+        return BoxDecoration(
+          color: FlatColors.tileWhite,
+          borderRadius: BorderRadius.circular(radius * 0.25),
+          border: Border(
+            top: BorderSide(color: FlatColors.border, width: 2),
+            left: BorderSide(color: FlatColors.border, width: 2),
+            right: BorderSide(color: FlatColors.border, width: 2),
+            bottom: BorderSide(color: FlatColors.border, width: 12),
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.10),
+              blurRadius: 6,
+              offset: const Offset(0, 3),
+            ),
+          ],
+        );
+      case ShlaCardStyle.inset:
+        return BoxDecoration(
+          color: FlatColors.tileWhite,
+          borderRadius: BorderRadius.circular(radius * 0.75),
+          border: Border.all(color: FlatColors.border, width: 2),
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              FlatColors.tileWhite,
+              Color.alphaBlend(
+                FlatColors.ink.withValues(alpha: 0.06),
+                FlatColors.tileWhite,
+              ),
+            ],
+          ),
+        );
+      case ShlaCardStyle.soft:
+        return BoxDecoration(
+          color: FlatColors.tileWhite,
+          borderRadius: BorderRadius.circular(radius),
+          border: Border.all(color: FlatColors.border, width: 2),
+        );
+    }
+  }
 
   /// Flat solid tile in a pastel role/game color.
   static BoxDecoration tile(Color color, {double radius = 24}) =>
