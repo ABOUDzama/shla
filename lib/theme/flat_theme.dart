@@ -135,7 +135,10 @@ ButtonStyle flatPrimaryButtonStyle(
 }) {
   final hollow = _hollowButtons;
   final fill = hollow ? FlatColors.tileWhite : bg;
-  final text = hollow ? FlatColors.ink : fg;
+  // أبيض على تعبئة فاتحة بيبقى مش مقروء؛ بنختار لون النص بالتباين مش بالافتراض.
+  final text = hollow
+      ? FlatColors.ink
+      : (fg == Colors.white ? FlatDecor.textOn(fill) : fg);
   return ElevatedButton.styleFrom(
     backgroundColor: fill,
     foregroundColor: text,

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../theme/flat_theme.dart';
+import 'theme_fx.dart';
 import '../services/settings_service.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -57,9 +58,19 @@ class OfflineGameScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // خلفية اللعبة بقت من الثيم: لون اللعبة بيدخل كصبغة خفيفة فوق خلفية
+    // الثيم، فشاشة كل لعبة بتاخد شخصيتها بس من غير ما تخرج عن الثيم.
+    final themedBg = Color.alphaBlend(
+      backgroundColor.withValues(alpha: 0.18),
+      FlatColors.bg,
+    );
+    // عنوان غامق على خلفية غامقة بيضيع: لو الصبغة غامقة، العنوان يبقى أبيض.
+    final autoTitle = themedBg.computeLuminance() < 0.35
+        ? Colors.white
+        : FlatColors.ink;
     return HidesFloatingMascot(
       child: Scaffold(
-      backgroundColor: backgroundColor,
+      backgroundColor: themedBg,
       floatingActionButton: floatingActionButton,
       body: SafeArea(
         child: Column(
@@ -84,7 +95,7 @@ class OfflineGameScaffold extends StatelessWidget {
                             flatCairo(
                               fontWeight: FontWeight.w900,
                               fontSize: 20,
-                              color: titleColor ?? FlatColors.ink,
+                              color: titleColor ?? autoTitle,
                             ).copyWith(
                               fontFamilyFallback: const ['Noto Color Emoji'],
                             ),
@@ -102,7 +113,19 @@ class OfflineGameScaffold extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 10),
-            Expanded(child: body),
+            // حركة الثيم جوه اللعبة كمان، ورا المحتوى ومش بتاخد لمس.
+            Expanded(
+              child: Stack(
+                children: [
+                  Positioned.fill(
+                    child: IgnorePointer(
+                      child: const ThemeFxLayer(count: 14, scale: 1.4),
+                    ),
+                  ),
+                  Positioned.fill(child: body),
+                ],
+              ),
+            ),
           ],
         ),
       ),
