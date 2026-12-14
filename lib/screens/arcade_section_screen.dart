@@ -92,6 +92,15 @@ class ArcadeSectionScreen extends StatefulWidget {
     'صراحة ولا جرأة': 'assets/covers/truth_or_dare.webp',
     'كوب': 'assets/covers/cup_pong.webp',
     'رسالة حب': 'assets/covers/love_letter.webp',
+    'ارسم وخمّن': 'assets/covers/draw_guess.webp',
+    'تمثيل صامت': 'assets/covers/charades.webp',
+    'حقيقة أو هبد': 'assets/covers/truth_or_nonsense.webp',
+    'تحدي الترتيب': 'assets/covers/order_challenge.webp',
+    'أتوبيس كومبليت': 'assets/covers/bus_complete.webp',
+    'مين فينا؟': 'assets/covers/who_among_us.webp',
+    'كلمات ممنوعة': 'assets/covers/forbidden_words.webp',
+    'ذاكرة الشلة': 'assets/covers/memory_shellty.webp',
+
 
     'حية الشلة': 'assets/covers/snake_arena.webp',
     'أسرع رد فعل': 'assets/covers/reaction.webp',
