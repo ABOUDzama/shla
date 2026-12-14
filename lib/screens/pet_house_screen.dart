@@ -387,7 +387,11 @@ class _PetHouseScreenState extends State<PetHouseScreen> {
               // لحد ما أرت كل واحدة يخلص.
               if (_roomArt[_room] != null)
                 Image.asset(
-                  _roomArt[_room]!,
+                  // التلاجة مفتوحة ليها أرت تاني بنفس الكادر: الباب مفتوح
+                  // والأكل جوه على الرفوف، مش كارت فوق الشاشة.
+                  _room == PetRoom.kitchen && _fridgeOpen
+                      ? 'assets/pet_house/room_kitchen_open.webp'
+                      : _roomArt[_room]!,
                   fit: BoxFit.cover,
                   filterQuality: FilterQuality.high,
                   errorBuilder: (_, __, ___) =>
@@ -453,64 +457,32 @@ class _PetHouseScreenState extends State<PetHouseScreen> {
                             ),
                           ),
                         if (_fridgeOpen)
+                          // الأكل على رفوف التلاجة المفتوحة: بيتسحب من رفّه.
+                          for (final e in <(PetFood, double)>[
+                            (PetFood.all[0], -0.55),
+                            (PetFood.all[1], -0.48),
+                            (PetFood.all[2], -0.41),
+                            (PetFood.all[3], -0.33),
+                          ])
+                            Align(
+                              alignment: Alignment(0.80, e.$2),
+                              child: Draggable<PetFood>(
+                                data: e.$1,
+                                feedback: _foodChip(e.$1, 56, lifted: true),
+                                childWhenDragging: const SizedBox(width: 38, height: 38),
+                                child: _foodGhost(38),
+                              ),
+                            ),
+                        if (_fridgeOpen)
+                          // الباب المفتوح نفسه: نقرة عليه تقفله.
                           Positioned(
-                            left: w * 0.04,
-                            right: w * 0.04,
-                            top: h * 0.06,
-                            child: Container(
-                              padding: const EdgeInsets.fromLTRB(10, 8, 10, 10),
-                              decoration: BoxDecoration(
-                                color: FlatColors.tileWhite
-                                    .withValues(alpha: 0.96),
-                                borderRadius: BorderRadius.circular(Ds.rMd),
-                                border: Border.all(
-                                    color: FlatColors.border, width: 2),
-                              ),
-                              child: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                children: <Widget>[
-                                  Row(
-                                    children: <Widget>[
-                                      Expanded(
-                                        child: Text(
-                                          'التلاجة — اسحب الأكل لبقّه',
-                                          style: flatCairo(
-                                            fontSize: 11,
-                                            fontWeight: FontWeight.w900,
-                                            color: FlatColors.ink,
-                                          ),
-                                        ),
-                                      ),
-                                      GestureDetector(
-                                        onTap: () =>
-                                            setState(() => _fridgeOpen = false),
-                                        behavior: HitTestBehavior.opaque,
-                                        child: Icon(
-                                            Icons.close_rounded,
-                                            size: 18,
-                                            color: FlatColors.ink),
-                                      ),
-                                    ],
-                                  ),
-                                  const SizedBox(height: 6),
-                                  Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceEvenly,
-                                    children: <Widget>[
-                                      for (final f in PetFood.all)
-                                        Draggable<PetFood>(
-                                          data: f,
-                                          feedback: _foodChip(f, 58, lifted: true),
-                                          childWhenDragging: Opacity(
-                                            opacity: 0.3,
-                                            child: _foodChip(f, 40),
-                                          ),
-                                          child: _foodChip(f, 40),
-                                        ),
-                                    ],
-                                  ),
-                                ],
-                              ),
+                            right: 0,
+                            top: h * 0.14,
+                            width: w * 0.22,
+                            height: h * 0.38,
+                            child: GestureDetector(
+                              behavior: HitTestBehavior.opaque,
+                              onTap: () => setState(() => _fridgeOpen = false),
                             ),
                           ),
                       ],
@@ -656,6 +628,22 @@ class _PetHouseScreenState extends State<PetHouseScreen> {
           ),
         );
       },
+    );
+  }
+
+  /// حلقة شفافة فوق الأكل المرسوم على رف التلاجة: اللاعب بيمسك الأكل اللي
+  /// شايفه في الأرت، والحلقة بس بتقول إنه بيتسحب.
+  Widget _foodGhost(double size) {
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        border: Border.all(
+          color: FlatColors.tileWhite.withValues(alpha: 0.85),
+          width: 2,
+        ),
+      ),
     );
   }
 
