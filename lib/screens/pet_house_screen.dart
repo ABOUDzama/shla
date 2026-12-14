@@ -94,6 +94,9 @@ class _PetHouseScreenState extends State<PetHouseScreen> {
   /// نايم جوه السرير (الغطا اتسحب عليه) مش على السجادة.
   bool _inBed = false;
 
+  /// مكان فرفوش وهو نايم على المرتبة، وغطاه اللي بيفضل عليه.
+  static const Offset _bedOffset = Offset(79, -115);
+
   /// اللاعب رفض إذن المايك، فبقى فيه زرار بديل.
   bool _micDenied = false;
 
@@ -618,11 +621,31 @@ class _PetHouseScreenState extends State<PetHouseScreen> {
                     ? const Alignment(0.60, -0.60)
                     : Alignment.center,
                 child: Transform.translate(
-                  offset: _inBed ? const Offset(-12, -158) : Offset.zero,
+                  offset: _inBed ? _bedOffset : Offset.zero,
                   child: Transform.scale(
                     scale: _inBed ? 0.62 : 1.0,
                     alignment: Alignment.center,
-                    child: _pet(needs),
+                    child: Stack(
+                      alignment: Alignment.bottomCenter,
+                      children: <Widget>[
+                        _pet(needs),
+                        // الغطا بيفضل على فرفوش وهو نايم.
+                        if (_inBed)
+                          Positioned(
+                            bottom: 46,
+                            child: Container(
+                              width: 168,
+                              height: 58,
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFD8C7F0),
+                                borderRadius: BorderRadius.circular(18),
+                                border: Border.all(
+                                    color: FlatColors.border, width: 3),
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
                   ),
                 ),
               ),
