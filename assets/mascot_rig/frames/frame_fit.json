@@ -1,8 +1,20 @@
 {
-  "rx_tickle": {"head": 1.0},
-  "rx_laugh": {"head": 1.0},
-  "rx_angry": {"head": 1.0},
-  "rx_sleep": {"head": 1.0},
-  "rx_eat": {"head": 1.0},
-  "rx_sad": {"head": 1.0}
+  "rx_tickle": {
+    "head": 1.0
+  },
+  "rx_laugh": {
+    "head": 1.0
+  },
+  "rx_angry": {
+    "head": 1.0
+  },
+  "rx_sleep": {
+    "head": 1.0
+  },
+  "rx_eat": {
+    "head": 1.0
+  },
+  "rx_sad": {
+    "head": 1.0
+  }
 }

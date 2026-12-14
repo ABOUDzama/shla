@@ -159,7 +159,12 @@ class Landmarks {
     }
   }
 
+  /// الهارنس بس: `?fit=<frame>:<sc>:<dy>` بيجرب مقاس من غير ما يتكتب في الملف.
+  static Map<String, (double, double)>? debugFit;
+
   static double frameFit(String frame, OutfitSlot slot) {
+    final dbg = debugFit?[frame];
+    if (dbg != null) return dbg.$1;
     final row = _fit?[frame];
     if (row is! Map) return 1.0;
     final group = switch (slot) {
@@ -169,6 +174,25 @@ class Landmarks {
     };
     final v = row[group];
     return v is num && v > 0 ? v.toDouble() : 1.0;
+  }
+
+  /// إزاحة الخانة على الفريم نفسه، لما المرساة تطلع عالية أو واطية عن مكان
+  /// اللبس الحقيقي. المفتاح `head_off` في `frame_fit.json`.
+  static Offset frameFitOffset(String frame, OutfitSlot slot) {
+    final dbg = debugFit?[frame];
+    if (dbg != null) return Offset(0, dbg.$2);
+    final row = _fit?[frame];
+    if (row is! Map) return Offset.zero;
+    final group = switch (slot) {
+      OutfitSlot.head || OutfitSlot.face || OutfitSlot.fun => 'head',
+      OutfitSlot.neck => 'neck',
+      OutfitSlot.body => 'body',
+    };
+    final v = row['${group}_off'];
+    if (v is List && v.length >= 2) {
+      return Offset((v[0] as num).toDouble(), (v[1] as num).toDouble());
+    }
+    return Offset.zero;
   }
 
   /// ظل تلامس تحت الخانة، عشان تبان لابسة مش ملزوقة.
@@ -270,10 +294,16 @@ class DressedMascot extends StatefulWidget {
     this.outfits = const <String>[],
     this.skin,
     this.calibrate = true,
+    this.fitScale,
+    this.fitDy,
   });
 
   /// يمرر للطبقات؛ الهارنس بس بيقفله.
   final bool calibrate;
+
+  /// الهارنس بس: مقاس وإزاحة الخانة عشان تتظبط بالعين قبل ما تتكتب في الملف.
+  final double? fitScale;
+  final double? fitDy;
 
   final double size;
 
@@ -348,6 +378,8 @@ class _DressedMascotState extends State<DressedMascot> {
               frame: widget.frame,
               size: widget.size,
               calibrate: widget.calibrate,
+              fitScale: widget.fitScale,
+              fitDy: widget.fitDy,
             ),
           )
         : Positioned.fill(
@@ -400,6 +432,8 @@ class WornLayer extends StatelessWidget {
     required this.frame,
     required this.size,
     this.calibrate = true,
+    this.fitScale,
+    this.fitDy,
   });
 
   /// الهارنس بيقدر يقفل المعايرة عشان يطلع صورة "قبل" للمقارنة.
@@ -408,6 +442,8 @@ class WornLayer extends StatelessWidget {
   final String skin;
   final String frame;
   final double size;
+  final double? fitScale;
+  final double? fitDy;
 
   @override
   Widget build(BuildContext context) {
@@ -427,9 +463,15 @@ class WornLayer extends StatelessWidget {
     final s = size / 384.0;
     final anchor = Landmarks.anchorFor(outfit.id);
     final d = landmarkDelta(skin, frame, anchor) +
-        (calibrate ? Landmarks.offsetFor(outfit.id) : Offset.zero);
+        (calibrate
+            ? Landmarks.offsetFor(outfit.id) +
+                (fitDy != null
+                    ? Offset(0, fitDy!)
+                    : Landmarks.frameFitOffset(frame, outfit.slot))
+            : Offset.zero);
     final sc = calibrate
-        ? Landmarks.scaleFor(outfit.id, skin) * Landmarks.frameFit(frame, outfit.slot)
+        ? Landmarks.scaleFor(outfit.id, skin) *
+            (fitScale ?? Landmarks.frameFit(frame, outfit.slot))
         : 1.0;
     final a = anchorPoint(skin, frame, anchor) ?? const Offset(192, 192);
     // Opt in item by item; the alternate silhouettes have not

@@ -539,6 +539,9 @@ Future<void> main() async {
             ),
           ),
         ),
+        'capgrid' => _FitGrid(frames: (Uri.base.queryParameters['frames'] ??
+                'rx_sleep,rx_eat,rx_sad')
+            .split(','),),
         'worn' => _WornGrid(
             skin: skinParam,
             frame: Uri.base.queryParameters['frame'] ?? 'fr_idle1',
@@ -975,4 +978,64 @@ Widget _shotIntroAt(int i) {
       onStart: () {},
     ),
   );
+}
+
+/// شبكة تظبيط الكاب: كل فريم في صف، وفي الصف مقاسات وإزاحات مختلفة. الهارنس بس.
+class _FitGrid extends StatefulWidget {
+  const _FitGrid({required this.frames});
+  final List<String> frames;
+
+  @override
+  State<_FitGrid> createState() => _FitGridState();
+}
+
+class _FitGridState extends State<_FitGrid> {
+  static const cells = <(double, double)>[
+    (1.0, 0),
+    (0.9, 0),
+    (0.9, -12),
+    (0.8, 0),
+    (0.8, -12),
+    (0.7, 0),
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    Landmarks.preloadFit();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: const Color(0xFFFAFAFA),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          child: Column(
+            children: <Widget>[
+              for (final f in widget.frames)
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  children: <Widget>[
+                    for (final c in cells)
+                      Column(mainAxisSize: MainAxisSize.min, children: <Widget>[
+                        DressedMascot(
+                          size: 150,
+                          frame: f,
+                          skin: '',
+                          outfits: const <String>['cap'],
+                          fitScale: c.$1,
+                          fitDy: c.$2,
+                        ),
+                        Text('${c.$1} / ${c.$2}',
+                            style: const TextStyle(fontSize: 9)),
+                      ]),
+                  ],
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }
