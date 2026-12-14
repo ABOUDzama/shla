@@ -18,6 +18,12 @@ import '../theme/flat_theme.dart';
 /// كل حيوان بيشتغل هنا من غير تعديل: الشاشة بترسم `FarfoushRig.skin` اللي
 /// اللاعب مختاره، والردود المرسومة بتتقرا من مجلد `reactions` بتاع نفس
 /// الحيوان، ولو مش موجودة بترجع لفريماته العادية.
+/// أرت الأوض المرسوم. اللي مش هنا بيترسم بالكود لحد ما أرتّه يخلص.
+const Map<PetRoom, String> _roomArt = <PetRoom, String>{
+  PetRoom.living: 'assets/pet_house/room_living.webp',
+  PetRoom.kitchen: 'assets/pet_house/room_kitchen.webp',
+};
+
 class PetHouseScreen extends StatefulWidget {
   const PetHouseScreen({
     super.key,
@@ -292,11 +298,11 @@ class _PetHouseScreenState extends State<PetHouseScreen> {
           child: Stack(
             fit: StackFit.expand,
             children: <Widget>[
-              // الصالة بقت أرت مرسوم حقيقي. باقي الأوض لسه رسم بالكود لحد
-              // ما أرت كل واحدة يخلص.
-              if (_room == PetRoom.living)
+              // الغرف اللي ليها أرت مرسوم بتترسم بيه؛ اللي لسه بتترسم بالكود
+              // لحد ما أرت كل واحدة يخلص.
+              if (_roomArt[_room] != null)
                 Image.asset(
-                  'assets/pet_house/room_living.webp',
+                  _roomArt[_room]!,
                   fit: BoxFit.cover,
                   filterQuality: FilterQuality.high,
                   errorBuilder: (_, __, ___) =>
@@ -331,7 +337,8 @@ class _PetHouseScreenState extends State<PetHouseScreen> {
       builder: (context, box) {
         // المكان اللي الحيوان بيقف فيه بيتحدد من أرت الغرفة: في الصالة
         // الطربيزة في النص، فبيقف على السجادة قصادها مش فوقها.
-        final standing = _room == PetRoom.living;
+        final standing =
+            _room == PetRoom.living || _room == PetRoom.kitchen;
         final size = math.min(
           box.maxWidth * (standing ? 0.64 : 0.72),
           box.maxHeight * (standing ? 0.58 : 0.86),
