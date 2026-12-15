@@ -8,12 +8,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shella/screens/home_screen.dart';
+import 'package:shella/screens/mascot_studio_screen.dart';
 import 'package:shella/screens/profile_screen.dart';
 import 'package:shella/screens/stats_screen.dart';
 import 'package:shella/screens/streak_screen.dart';
 import 'package:shella/mascot/mascot_controller.dart';
 import 'package:shella/mascot/mascot_lines.dart';
 import 'package:shella/services/audio_service.dart';
+import 'package:shella/services/mascot_name_service.dart';
 import 'package:shella/services/pet_sfx.dart';
 import 'package:shella/services/pet_wallet_service.dart';
 import 'package:shella/services/settings_service.dart';
@@ -285,6 +287,48 @@ void main() {
     await tester.drag(find.byType(SingleChildScrollView), const Offset(0, -260));
     await settle(tester, 6);
     await capture(tester, '/tmp/profile_summary.png');
+  });
+
+  testWidgets('mascot customization: profile card and studio', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    await SettingsService.init();
+    await SettingsService.setUserName('أحمد');
+    await MascotNameService.set('زقزوق');
+    await tester.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: ThemeData(fontFamilyFallback: const ['Noto Color Emoji']),
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: RepaintBoundary(key: boundaryKey, child: const ProfileScreen()),
+        ),
+      ),
+    );
+    await settle(tester, 8);
+    await tester.drag(
+      find.byType(SingleChildScrollView),
+      const Offset(0, -260),
+    );
+    await settle(tester, 6);
+    await capture(tester, '/tmp/mascot_profile_card.png');
+
+    await tester.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: ThemeData(fontFamilyFallback: const ['Noto Color Emoji']),
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: RepaintBoundary(
+            key: boundaryKey,
+            child: const MascotStudioScreen(),
+          ),
+        ),
+      ),
+    );
+    await settle(tester, 8);
+    await capture(tester, '/tmp/mascot_studio.png');
   });
 
   testWidgets('share card renders and captures as a real PNG', (tester) async {

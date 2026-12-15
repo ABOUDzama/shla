@@ -7,6 +7,7 @@ import '../mascot/mascot_touch.dart';
 import '../mascot/mascot_skin.dart';
 import '../mascot/outfit_registry.dart';
 import '../services/audio_service.dart';
+import '../services/mascot_name_service.dart';
 import '../services/outfit_service.dart';
 import '../theme/app_themes.dart';
 import '../theme/flat_theme.dart';
@@ -50,6 +51,7 @@ class _MascotStudioScreenState extends State<MascotStudioScreen> {
   ];
 
   String _skin = '';
+  final TextEditingController _nameCtl = TextEditingController();
   final Set<String> _outfits = <String>{};
   double _zoom = 1.0;
   _Act _act = _Act.idle;
@@ -64,6 +66,12 @@ class _MascotStudioScreenState extends State<MascotStudioScreen> {
     _outfits.addAll(OutfitService.ids);
     _startLoop();
     _loadSkin();
+    // الاسم بيتحمّل مع الشاشة، والتعديل بيحفظ نفسه على طول.
+    MascotNameService.load().then((_) {
+      if (!mounted) return;
+      _nameCtl.text = MascotNameService.name.value;
+      setState(() {});
+    });
   }
 
   Future<void> _loadSkin() async {
@@ -74,6 +82,7 @@ class _MascotStudioScreenState extends State<MascotStudioScreen> {
   @override
   void dispose() {
     _loop?.cancel();
+    _nameCtl.dispose();
     super.dispose();
   }
 
@@ -115,6 +124,16 @@ class _MascotStudioScreenState extends State<MascotStudioScreen> {
       if (!_outfits.remove(id)) _outfits.add(id);
       _saved = false;
     });
+  }
+
+  Future<void> _saveName(String value) async {
+    final ok = await MascotNameService.set(value);
+    if (!mounted) return;
+    if (ok) {
+      _nameCtl.text = MascotNameService.name.value;
+      AudioService.playSuccess();
+      setState(() {});
+    }
   }
 
   Future<void> _save() async {
@@ -171,9 +190,12 @@ class _MascotStudioScreenState extends State<MascotStudioScreen> {
                     ),
                     Expanded(
                       child: Center(
-                        child: Text(
-                          'استوديو فرفوش',
-                          style: FlatDecor.title(size: 20),
+                        child: ValueListenableBuilder<String>(
+                          valueListenable: MascotNameService.name,
+                          builder: (context, mascotName, _) => Text(
+                            'استوديو $mascotName',
+                            style: FlatDecor.title(size: 20),
+                          ),
                         ),
                       ),
                     ),
@@ -184,6 +206,72 @@ class _MascotStudioScreenState extends State<MascotStudioScreen> {
                       onTap: _saving || _saved ? () {} : _save,
                     ),
                   ],
+                ),
+              ),
+              // اسم فرفوش: أول حاجة في التخصيص، وبيمشي مع كل الشاشات.
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+                child: Container(
+                  decoration: FlatDecor.card(radius: 16),
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  child: Row(
+                    children: <Widget>[
+                      Icon(
+                        Icons.badge_rounded,
+                        size: 18,
+                        color: p.ink.withValues(alpha: 0.6),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: TextField(
+                          controller: _nameCtl,
+                          textAlign: TextAlign.right,
+                          textDirection: TextDirection.rtl,
+                          maxLength: MascotNameService.maxLength,
+                          style: flatCairo(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w800,
+                            color: p.ink,
+                          ),
+                          decoration: InputDecoration(
+                            border: InputBorder.none,
+                            counterText: '',
+                            hintText: 'اسميه زي ما تحب',
+                            hintStyle: flatCairo(
+                              fontSize: 13,
+                              color: p.ink.withValues(alpha: 0.45),
+                            ),
+                          ),
+                          onSubmitted: (v) => _saveName(v),
+                          onChanged: (v) {
+                            if (v.trim().isNotEmpty) _saved = false;
+                          },
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      GestureDetector(
+                        onTap: () => _saveName(_nameCtl.text),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 6,
+                          ),
+                          decoration: BoxDecoration(
+                            color: p.accent.withValues(alpha: 0.16),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Text(
+                            'حفظ الاسم',
+                            style: flatCairo(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w900,
+                              color: p.accent,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
               // المسرح

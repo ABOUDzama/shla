@@ -21,6 +21,9 @@ import '../services/streak_service.dart';
 import '../data/user_packs.dart';
 import '../widgets/shla_coin.dart';
 import 'stats_screen.dart';
+import 'mascot_studio_screen.dart';
+import '../services/mascot_name_service.dart';
+import '../mascot/farfoush_rig.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -47,6 +50,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
     // الأرقام بتتحمّل بعد أول فريم، فبنعيد الرسم لما توصل.
     StreakService.instance.load().then((_) => _refresh());
+    MascotNameService.load().then((_) => _refresh());
   }
 
   void _refresh() {
@@ -123,6 +127,87 @@ class _ProfileScreenState extends State<ProfileScreen> {
         const SnackBar(content: Text('تم حفظ الملف الشخصي')),
       );
     }
+  }
+
+  /// كارت فرفوش: شكله الحالي واسمه، ودوسة تفتح الاستوديو للتخصيص.
+  Widget _mascotCard() {
+    return Container(
+      decoration: FlatDecor.card(radius: 22),
+      padding: const EdgeInsets.fromLTRB(12, 10, 14, 10),
+      child: Row(
+        children: <Widget>[
+          const FarfoushRig(size: 62, expression: 'hi'),
+          const SizedBox(width: 6),
+          Expanded(
+            child: ValueListenableBuilder<String>(
+              valueListenable: MascotNameService.name,
+              builder: (context, mascotName, _) => Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(
+                    mascotName,
+                    textDirection: TextDirection.rtl,
+                    style: flatCairo(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w900,
+                      color: FlatColors.ink,
+                    ),
+                  ),
+                  Text(
+                    'غيّر شكله ولبسه واسمه',
+                    textDirection: TextDirection.rtl,
+                    style: flatCairo(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                      color: FlatColors.ink.withValues(alpha: 0.55),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          PressScale(
+            onTap: () async {
+              HapticService.lightImpact();
+              await Navigator.push(
+                context,
+                MaterialPageRoute<void>(
+                  builder: (_) => const MascotStudioScreen(),
+                ),
+              );
+              if (mounted) setState(() {});
+            },
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              decoration: BoxDecoration(
+                color: FlatColors.ink,
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  Text(
+                    'تخصيص',
+                    style: flatCairo(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w900,
+                      color: Colors.white,
+                    ),
+                  ),
+                  const SizedBox(width: 4),
+                  const Icon(
+                    Icons.tune_rounded,
+                    size: 15,
+                    color: Colors.white,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   /// ملخص اللاعب: العملات، الباكات، أطول سلسلة، وزرار للإحصائيات.
@@ -596,6 +681,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
               const SizedBox(height: 20),
               _summaryCard(),
+              const SizedBox(height: 12),
+              _mascotCard(),
               const SizedBox(height: 24),
               _cosmeticsCard(),
               const SizedBox(height: 32),
