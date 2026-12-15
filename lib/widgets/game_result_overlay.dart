@@ -75,12 +75,13 @@ class _GameResultOverlayState extends State<GameResultOverlay> {
   Widget build(BuildContext context) {
     final isWin = widget.isWin;
     final accent = isWin ? FunkyColors.amber : FunkyColors.sky;
+    final dark = FlatColors.isDark;
     return Positioned.fill(
       child: Stack(
         children: [
           Positioned.fill(
             child: Material(
-        color: Colors.black.withValues(alpha: 0.55),
+        color: Colors.black.withValues(alpha: dark ? 0.70 : 0.55),
         child: InkWell(
           onTap: () {
             AudioService.playClick();
@@ -91,7 +92,7 @@ class _GameResultOverlayState extends State<GameResultOverlay> {
               width: double.infinity,
               margin: const EdgeInsets.all(24),
               padding: const EdgeInsets.fromLTRB(24, 28, 24, 26),
-              decoration: ShlaSurfaces.card(radius: 30),
+              decoration: ShlaSurfaces.card(radius: 30, solid: true),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -103,7 +104,15 @@ class _GameResultOverlayState extends State<GameResultOverlay> {
                         height: 104,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          color: accent.withValues(alpha: 0.16),
+                          // على الثيمات الغامقة الـ16% بتطلع دايرة غامقة على
+                          // كارت غامق، فبنزوّد التعبئة ونضيف حلقة بلون الأكسنت.
+                          color: accent.withValues(alpha: dark ? 0.26 : 0.16),
+                          border: dark
+                              ? Border.all(
+                                  color: accent.withValues(alpha: 0.45),
+                                  width: 1.6,
+                                )
+                              : null,
                         ),
                         child: Icon(
                           isWin

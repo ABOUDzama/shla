@@ -1430,16 +1430,19 @@ class _WorldPainter extends CustomPainter {
 class ShlaSurfaces {
   static ShlaTheme get _t => ThemeService.current.value;
 
-  static BoxDecoration card({double radius = 24}) {
+  /// [solid] forces a fully opaque surface: anything that has other content
+  /// directly behind it (a result overlay over a game board, for example)
+  /// must not let that content show through the card.
+  static BoxDecoration card({double radius = 24, bool solid = false}) {
     final t = _t;
     final p = t.p;
     final br = BorderRadius.circular(radius);
     switch (t.id) {
       case 'night':
         return BoxDecoration(
-          color: p.surface.withValues(alpha: 0.80),
+          color: p.surface.withValues(alpha: solid ? 1.0 : 0.80),
           borderRadius: br,
-          border: Border.all(color: Colors.white.withValues(alpha: 0.10), width: 1.2),
+          border: Border.all(color: Colors.white.withValues(alpha: solid ? 0.16 : 0.10), width: 1.2),
           boxShadow: [
             BoxShadow(color: Colors.black.withValues(alpha: 0.40), blurRadius: 20, offset: const Offset(0, 10)),
           ],
@@ -1449,7 +1452,10 @@ class ShlaSurfaces {
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [p.surface.withValues(alpha: 0.95), p.bg2.withValues(alpha: 0.95)],
+            colors: [
+              p.surface.withValues(alpha: solid ? 1.0 : 0.95),
+              p.bg2.withValues(alpha: solid ? 1.0 : 0.95),
+            ],
           ),
           borderRadius: br,
           border: Border.all(color: const Color(0xFF00E5FF).withValues(alpha: 0.28), width: 1.2),
@@ -1497,7 +1503,10 @@ class ShlaSurfaces {
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [p.surface.withValues(alpha: 0.92), const Color(0xFF06222F)],
+            colors: [
+              p.surface.withValues(alpha: solid ? 1.0 : 0.92),
+              const Color(0xFF06222F),
+            ],
           ),
           borderRadius: br,
           border: Border.all(color: const Color(0xFF35E0D0).withValues(alpha: 0.30), width: 1.2),
