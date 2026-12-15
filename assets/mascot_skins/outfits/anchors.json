@@ -67,7 +67,7 @@
    "shadow": true,
    "off": [
     0,
-    9
+    -9
    ],
    "scale": 0.94
   },
@@ -78,7 +78,11 @@
    "dy": -13,
    "width": 182,
    "coversCrest": true,
-   "shadow": true
+   "shadow": true,
+   "off": [
+    0,
+    -6
+   ]
   },
   "partyhat": {
    "anchor": "crown",
