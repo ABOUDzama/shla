@@ -814,6 +814,66 @@ void main() {
     await capture(tester, '/tmp/coup_resume.png');
   });
 
+  testWidgets('invite and challenge at 360', (tester) async {
+    tester.view.physicalSize = const Size(360, 1500);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    await SettingsService.init();
+    await SettingsService.setUserName('أحمد');
+    SharedPreferences.setMockInitialValues(<String, Object>{
+      'invite_mine_v1': '{"i":"inv-me-123","n":"أحمد","c":150,"t":1734000000000}',
+      'pet_coins_v1': 190,
+    });
+    PetWalletService.seed(190);
+    await tester.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: ThemeData(fontFamilyFallback: const ['Noto Color Emoji']),
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: RepaintBoundary(
+            key: boundaryKey,
+            child: const InviteScreen(),
+          ),
+        ),
+      ),
+    );
+    await settle(tester, 8);
+    await capture(tester, '/tmp/invite_360.png');
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(milliseconds: 100));
+
+    final code = ChallengeService.encode(
+      Challenge(
+        game: 'إكس أو',
+        from: 'سارة',
+        wins: 4,
+        at: DateTime.now().millisecondsSinceEpoch,
+        id: 'demo',
+      ),
+    );
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    await tester.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: ThemeData(fontFamilyFallback: const ['Noto Color Emoji']),
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: RepaintBoundary(
+            key: boundaryKey,
+            child: const ChallengeScreen(),
+          ),
+        ),
+      ),
+    );
+    await settle(tester, 8);
+    await tester.enterText(find.byType(TextField).first, code);
+    await settle(tester, 2);
+    await tester.tap(find.text('افتح التحدي'));
+    await settle(tester, 8);
+    await capture(tester, '/tmp/challenge_360.png');
+  });
+
   testWidgets('share card renders and captures as a real PNG', (tester) async {
     tester.view.physicalSize = const Size(420, 560);
     tester.view.devicePixelRatio = 1.0;

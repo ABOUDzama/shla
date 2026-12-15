@@ -148,11 +148,15 @@ class _InviteScreenState extends State<InviteScreen> {
                   onTap: () => Navigator.maybePop(context),
                 ),
                 const SizedBox(width: 12),
-                Text(
-                  'مكافأة الدعوة',
-                  style: FlatDecor.title(size: 26, color: p.ink),
+                Expanded(
+                  child: Text(
+                    'مكافأة الدعوة',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: FlatDecor.title(size: 26, color: p.ink),
+                  ),
                 ),
-                const Spacer(),
+                const SizedBox(width: 8),
                 ValueListenableBuilder<int>(
                   valueListenable: PetWalletService.coins,
                   builder: (BuildContext context, int coins, Widget? _) {

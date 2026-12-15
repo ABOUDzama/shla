@@ -129,9 +129,13 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
                   onTap: () => Navigator.maybePop(context),
                 ),
                 const SizedBox(width: 12),
-                Text(
-                  'تحدي صاحبين',
-                  style: FlatDecor.title(size: 26, color: p.ink),
+                Expanded(
+                  child: Text(
+                    'تحدي صاحبين',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: FlatDecor.title(size: 26, color: p.ink),
+                  ),
                 ),
               ],
             ),
