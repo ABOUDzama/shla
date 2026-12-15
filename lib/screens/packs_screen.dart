@@ -305,6 +305,7 @@ class _PacksScreenState extends State<PacksScreen> {
     {'id': 'psych', 'title': 'الملاحظة النفسية', 'key': 'question', 'icon': '🧠'},
     {'id': 'codenames', 'title': 'كود نيمز', 'key': 'word', 'icon': '🕵️'},
     {'id': 'five_seconds', 'title': '٥ ثواني', 'key': 'question', 'icon': '⏱️'},
+    {'id': 'never_have_i', 'title': 'أنا عمري ما', 'key': 'text', 'icon': '🙊'},
   ];
 
   /// المؤشر: زوج على كل سطر.

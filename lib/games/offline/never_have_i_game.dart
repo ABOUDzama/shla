@@ -11,6 +11,7 @@ import '../../theme/flat_theme.dart';
 import '../../services/audio_service.dart';
 import '../../services/results_service.dart';
 import '../../services/pool_deck.dart';
+import '../../services/raw_data_manager.dart';
 
 /// أنا عمري ما (Never Have I Ever): the classic party confession game.
 /// Each turn one player reads the statement out loud; everyone who DID it
@@ -84,9 +85,25 @@ class NeverHaveIGame extends StatefulWidget {
     'أنا عمري ما خفت أقول الحقيقة',
   ];
 
+  /// لو المستخدم اختار باك من صفحة الباكات، الجمل بتيجي منه؛ غير كده
+  /// بترجع للقايمة الأصلية اللي جوه التطبيق.
+  static List<String> get statementsForGame {
+    final chosen = RawDataManager.chosenPackItems('never_have_i');
+    if (chosen == null) return statements;
+    final out = <String>[];
+    for (final it in chosen) {
+      final t = (it['text'] ?? it['statement'] ?? it['question'] ?? it['word'])
+          ?.toString()
+          .trim();
+      if (t != null && t.isNotEmpty) out.add(t);
+    }
+    return out.isEmpty ? statements : out;
+  }
+
   /// Order of statement indices for a session: shuffled, no repeats.
   static List<int> shuffledOrder(Random rng) {
-    final order = List.generate(statements.length, (i) => i)..shuffle(rng);
+    final list = statementsForGame;
+    final order = List.generate(list.length, (i) => i)..shuffle(rng);
     return order;
   }
 
@@ -102,6 +119,9 @@ class _NeverHaveIGameState extends State<NeverHaveIGame> {
   bool _started = false;
 
   List<String> _names = [];
+
+  /// الجمل المستخدمة في الجولة: الباك المختار أو القايمة الأصلية.
+  List<String> _statements = NeverHaveIGame.statements;
   late List<int> _order;
   Map<String, int> _confessions = {};
   int _turn = 0;
@@ -120,9 +140,9 @@ class _NeverHaveIGameState extends State<NeverHaveIGame> {
       _names = names;
       _order = PoolDeck(
         key: 'never_have_i.statements',
-        size: NeverHaveIGame.statements.length,
+        size: _statements.length,
         random: _rng,
-      ).takeOrder(NeverHaveIGame.statements.length);
+      ).takeOrder(_statements.length);
       _confessions = {for (final n in names) n: 0};
       _confessedThisStatement.clear();
       _turn = 0;
@@ -208,7 +228,7 @@ class _NeverHaveIGameState extends State<NeverHaveIGame> {
               padding: const EdgeInsets.all(24),
               decoration: FlatDecor.card(radius: 26),
               child: Text(
-                NeverHaveIGame.statements[statement],
+                _statements[statement],
                 textAlign: TextAlign.center,
                 style: flatCairo(
                   fontSize: 24,
