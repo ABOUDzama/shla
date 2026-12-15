@@ -302,8 +302,9 @@ class _DriftingMascotLayerState extends State<DriftingMascotLayer>
       s.height - widget.bottomReserve - widget.size,
     );
     if (widget.bandHeight > 0) {
-      // شريط محجوز: الطول بيتحدد بالشريط، والعرض كامل. مفيش وقوف على كروت.
-      _hovering = true;
+      // شريط محجوز: الطول بيتحدد بالشريط، والعرض كامل. مفيش وقوف على كروت،
+      // وواقف على الأرض (وضع الوقوف) مش بيرفرف في الهوا.
+      _hovering = false;
       final minY = math.max(
         widget.topReserve,
         s.height - widget.bottomReserve - widget.bandHeight,
@@ -648,6 +649,32 @@ class _DriftingMascotLayerState extends State<DriftingMascotLayer>
                                 clipBehavior: Clip.none,
                                 alignment: Alignment.center,
                                 children: [
+                                  // ظل على الأرض تحت رجليه: من غيره الشخصية
+                                  // بتبان ملزوقة في الهوا مهما كان مكانها.
+                                  Positioned(
+                                    bottom: widget.size * 0.055,
+                                    child: IgnorePointer(
+                                      child: Container(
+                                        width: widget.size * 0.62,
+                                        height: widget.size * 0.13,
+                                        decoration: BoxDecoration(
+                                          borderRadius: BorderRadius.all(
+                                            Radius.elliptical(
+                                              widget.size * 0.28,
+                                              widget.size * 0.06,
+                                            ),
+                                          ),
+                                          gradient: RadialGradient(
+                                            colors: <Color>[
+                                              Colors.black.withValues(alpha: 0.34),
+                                              Colors.black.withValues(alpha: 0.0),
+                                            ],
+                                            stops: const <double>[0.15, 1.0],
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
                                   ValueListenableBuilder<String>(
                                     valueListenable: FarfoushRig.skinNotifier,
                                     builder: (context, skin, __) => FarfoushRig(

@@ -916,25 +916,27 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       child: GestureDetector(
         onTap: () => _handleNavigation(const PetHouseScreen()),
         behavior: HitTestBehavior.opaque,
+        // لازم يتقرا زرار مش شخصية واقفة: دايرة أصغر، الحيوان جواها بمسافة
+        // حواليه، وحد وظل واضحين. الشخصية الحرة هي الطير العايم لوحده.
         child: Container(
-          width: 54,
-          height: 54,
+          width: 46,
+          height: 46,
           decoration: BoxDecoration(
             color: FlatColors.tileWhite,
             shape: BoxShape.circle,
-            border: Border.all(color: FlatColors.border, width: 2),
+            border: Border.all(color: FlatColors.border, width: 2.5),
             boxShadow: <BoxShadow>[
               BoxShadow(
-                color: Colors.black.withValues(alpha: 0.14),
-                blurRadius: 10,
-                offset: const Offset(0, 3),
+                color: Colors.black.withValues(alpha: 0.20),
+                blurRadius: 12,
+                offset: const Offset(0, 4),
               ),
             ],
           ),
           child: ClipOval(
             child: Padding(
-              padding: const EdgeInsets.all(3),
-              child: FarfoushRig(size: 44, blink: false),
+              padding: const EdgeInsets.all(6),
+              child: FarfoushRig(size: 34, blink: false),
             ),
           ),
         ),
