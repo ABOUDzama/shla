@@ -133,15 +133,11 @@ class _PacksScreenState extends State<PacksScreen> {
         ),
       );
     }
-    return GridView.builder(
+    // كروت عريضة تحت بعض: الغلاف بانر بالعرض والاسم والتقدم تحته، مش مربعات.
+    return ListView.separated(
       physics: const BouncingScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(14, 4, 14, 24),
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
-        mainAxisSpacing: 12,
-        crossAxisSpacing: 12,
-        mainAxisExtent: 190,
-      ),
+      separatorBuilder: (_, _) => const SizedBox(height: 12),
       itemCount: groups.length,
       itemBuilder: (context, i) {
         final g = groups[i];
@@ -935,7 +931,7 @@ class _GameCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
             AspectRatio(
-              aspectRatio: 16 / 10,
+              aspectRatio: 16 / 7,
               child: Stack(
                 fit: StackFit.expand,
                 children: <Widget>[
@@ -974,48 +970,50 @@ class _GameCard extends StatelessWidget {
                 ],
               ),
             ),
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(10, 8, 10, 9),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Text(
-                      title,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: flatCairo(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w900,
-                        color: FlatColors.ink,
-                        height: 1.25,
-                      ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(
+                    title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: flatCairo(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w900,
+                      color: FlatColors.ink,
                     ),
-                    const Spacer(),
-                    Text(
-                      '${arabicDigits(opened)} من ${arabicDigits(total)} مفتوح',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: flatCairo(
-                        fontSize: 10,
-                        fontWeight: FontWeight.w700,
-                        color: FlatColors.ink.withValues(alpha: 0.55),
+                  ),
+                  const SizedBox(height: 8),
+                  Row(
+                    children: <Widget>[
+                      Expanded(
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(5),
+                          child: LinearProgressIndicator(
+                            value: total == 0 ? 0 : opened / total,
+                            minHeight: 6,
+                            backgroundColor:
+                                FlatColors.ink.withValues(alpha: 0.10),
+                            valueColor: AlwaysStoppedAnimation<Color>(
+                                FlatColors.accent),
+                          ),
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 5),
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(5),
-                      child: LinearProgressIndicator(
-                        value: total == 0 ? 0 : opened / total,
-                        minHeight: 5,
-                        backgroundColor:
-                            FlatColors.ink.withValues(alpha: 0.10),
-                        valueColor:
-                            AlwaysStoppedAnimation<Color>(FlatColors.accent),
+                      const SizedBox(width: 10),
+                      Text(
+                        '${arabicDigits(opened)} من ${arabicDigits(total)} مفتوح',
+                        maxLines: 1,
+                        style: flatCairo(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                          color: FlatColors.ink.withValues(alpha: 0.55),
+                        ),
                       ),
-                    ),
-                  ],
-                ),
+                    ],
+                  ),
+                ],
               ),
             ),
           ],
