@@ -689,6 +689,38 @@ void main() {
     await capture(tester, '/tmp/seega_resume.png');
   });
 
+  testWidgets('domino handover before the next hand shows', (tester) async {
+    tester.view.physicalSize = const Size(390, 820);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    await ResumeService.instance.reset();
+    final engine = DominoEngine(players: 2)..deal(seed: 7);
+    for (final tile in List<DominoTile>.from(engine.handOf(engine.turn))) {
+      final sides = engine.sidesFor(tile);
+      if (sides.isNotEmpty) {
+        engine.play(tile, sides.first);
+        break;
+      }
+    }
+    await ResumeService.instance.save('دومينو', engine.toJson());
+    await tester.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: ThemeData(fontFamilyFallback: const ['Noto Color Emoji']),
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: RepaintBoundary(
+            key: boundaryKey,
+            child: const DominoGame(),
+          ),
+        ),
+      ),
+    );
+    await settle(tester, 8);
+    await capture(tester, '/tmp/domino_handover.png');
+  });
+
   testWidgets('domino resumes a saved match', (tester) async {
     tester.view.physicalSize = const Size(390, 820);
     tester.view.devicePixelRatio = 1.0;

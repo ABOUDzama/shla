@@ -83,7 +83,9 @@ class _DominoGameState extends State<DominoGame> {
       _picking = false;
       _showIntro = false;
       _choosing = null;
-      _covered = false;
+      // التليفون ممكن يكون في إيد حد تاني: بنخفي الورق لحد ما صاحب الدور
+      // يدوس «أنا جاهز».
+      _covered = !engine.isOver;
       _scored = engine.players == 4 && engine.isOver;
       _lastTurn = engine.turn;
     });
@@ -115,7 +117,9 @@ class _DominoGameState extends State<DominoGame> {
   /// After a move in four player mode, hide the hand until the next seat has
   /// the phone.
   void _afterMove() {
-    if (_game.players == 4 && !_game.isOver && _game.turn != _lastTurn) {
+    // أي تغيير دور = فاصل «مرر الموبايل» قبل ما ورق اللاعب الجديد يبان،
+    // في التلاتة والتلاتة اللي معاه (٢ لاعبين أو ٤).
+    if (!_game.isOver && _game.turn != _lastTurn) {
       _covered = true;
     }
     _lastTurn = _game.turn;
@@ -200,7 +204,7 @@ class _DominoGameState extends State<DominoGame> {
           ? _picker()
           : _game.isOver
           ? _over()
-          : (_game.players == 4 && _covered)
+          : _covered
           ? _handover()
           : _board(),
     );
@@ -329,8 +333,8 @@ class _DominoGameState extends State<DominoGame> {
     );
   }
 
-  /// Four players share one phone: this screen hides the hand until the seat
-  /// whose turn it is has the phone.
+  /// اللعبة على تليفون واحد: الشاشة دي بتخفي الورق لحد ما صاحب الدور
+  /// ياخد التليفون ويقول إنه جاهز.
   Widget _handover() {
     final seat = _game.turn;
     return Center(
@@ -339,7 +343,7 @@ class _DominoGameState extends State<DominoGame> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            _scoreRow(),
+            _game.players == 4 ? _scoreRow() : _twoPlayerRow(),
             const SizedBox(height: 22),
             Icon(
               Icons.swap_horiz_rounded,
@@ -354,7 +358,10 @@ class _DominoGameState extends State<DominoGame> {
             ),
             const SizedBox(height: 6),
             Text(
-              'فريق ${_game.teamOf(seat) + 1}، الزميل ${_players[_game.partnerOf(seat) - 1]}',
+              _game.players == 4
+                  ? 'فريق ${_game.teamOf(seat) + 1}، الزميل ${_players[_game.partnerOf(seat) - 1]}'
+                  : 'ورقك مستخبي لحد ما تدوس «أنا جاهز»',
+              textAlign: TextAlign.center,
               style: _t(13, color: FlatColors.ink.withValues(alpha: 0.7)),
             ),
             const SizedBox(height: 22),
@@ -369,6 +376,42 @@ class _DominoGameState extends State<DominoGame> {
           ],
         ),
       ),
+    );
+  }
+
+  /// في وضع اللاعبين: بدل صندوقين فرق، بنعرض اللاعبين وعدد أحجار كل واحد.
+  Widget _twoPlayerRow() {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        for (var seat = 1; seat <= 2; seat++) ...<Widget>[
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            decoration: BoxDecoration(
+              color: seat == _game.turn
+                  ? (seat == 1 ? FlatColors.playerRed : FlatColors.playerBlue)
+                        .withValues(alpha: 0.14)
+                  : FlatColors.tileWhite,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: FlatColors.border, width: 1.5),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  _players[seat - 1],
+                  style: _t(13, w: FontWeight.w900),
+                ),
+                Text(
+                  '${_game.handOf(seat).length} حجر',
+                  style: _t(11, color: FlatColors.ink.withValues(alpha: 0.7)),
+                ),
+              ],
+            ),
+          ),
+          if (seat == 1) const SizedBox(width: 10),
+        ],
+      ],
     );
   }
 
