@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../services/settings_service.dart';
 import '../services/audio_service.dart';
+import '../services/reminder_service.dart';
 import '../theme/app_themes.dart';
 import '../theme/design_system.dart';
 import '../widgets/theme_live_preview.dart';
@@ -25,6 +26,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   bool _soundEnabled = SettingsService.isSoundEnabled;
   bool _vibrationEnabled = SettingsService.isVibrationEnabled;
   bool _unlocked = UnlockService.unlocked.value;
+  bool _reminderEnabled = ReminderService.enabled;
 
   /// الثيم اللي المعاينة الكبيرة بتعرضه. بيساوي الثيم المختار، وبيتغيّر لحظة ما
   /// تدوس على شريحة، فالمعاينة بتتقلب قبل ما تسيب الشاشة.
@@ -115,6 +117,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     },
                   ),
                   const SizedBox(height: Ds.s3),
+                  _buildSettingTile(
+                    title: 'التذكير الذكي',
+                    subtitle: 'فرفوش يفتكرك في وقتك لو ما لعبتش',
+                    icon: Icons.notifications_active_rounded,
+                    accent: FlatColors.tilePastels[3],
+                    value: _reminderEnabled,
+                    onChanged: (value) async {
+                      AudioService.playClick();
+                      setState(() => _reminderEnabled = value);
+                      await ReminderService.setEnabled(value);
+                    },
+                  ),
+                  const SizedBox(height: 14),
                   _buildSettingTile(
                     title: 'النسخة الكاملة',
                     subtitle: 'فتح الباكات الإضافية والشكليات (تفعيل يدوي لحد ما الدفع يتفتح)',

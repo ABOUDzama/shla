@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:timezone/timezone.dart' as tz;
 
 /// إشعارات فرفوش على الموبايل نفسه — زي توم المتكلم: رسالة من فرفوش تيجي
 /// على شاشة الموبايل، ولما اللاعب يدوس عليها التطبيق يفتح على الأوضة اللي
@@ -47,6 +48,52 @@ class PetNotifyService {
       _ready = true;
     } catch (e) {
       debugPrint('PetNotifyService.init: $e');
+    }
+  }
+
+  /// جدولة إشعار في وقت جاي (التذكير الذكي). بيستخدم نفس القناة.
+  static Future<bool> schedule({
+    required int id,
+    required String title,
+    required String body,
+    required DateTime at,
+    required String payload,
+  }) async {
+    if (!_ready || kIsWeb) return false;
+    const NotificationDetails details = NotificationDetails(
+      android: AndroidNotificationDetails(
+        _channelId,
+        _channelName,
+        channelDescription: 'رسايل فرفوش لما يحتاج حاجة',
+        importance: Importance.defaultImportance,
+        priority: Priority.defaultPriority,
+      ),
+    );
+    try {
+      final when = tz.TZDateTime.from(at, tz.local);
+      await _plugin.zonedSchedule(
+        id: id,
+        title: title,
+        body: body,
+        scheduledDate: when,
+        notificationDetails: details,
+        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+        payload: payload,
+      );
+      return true;
+    } catch (e) {
+      debugPrint('PetNotifyService.schedule: $e');
+      return false;
+    }
+  }
+
+  /// إلغاء إشعار مجدول بالرقم.
+  static Future<void> cancel(int id) async {
+    if (!_ready || kIsWeb) return;
+    try {
+      await _plugin.cancel(id: id);
+    } catch (e) {
+      debugPrint('PetNotifyService.cancel: $e');
     }
   }
 

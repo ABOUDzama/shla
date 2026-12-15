@@ -10,6 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shella/screens/home_screen.dart';
 import 'package:shella/screens/mascot_studio_screen.dart';
 import 'package:shella/screens/profile_screen.dart';
+import 'package:shella/screens/settings_screen.dart';
 import 'package:shella/screens/stats_screen.dart';
 import 'package:shella/screens/streak_screen.dart';
 import 'package:shella/mascot/mascot_controller.dart';
@@ -381,6 +382,28 @@ void main() {
     );
     await settle(tester, 10);
     await capture(tester, '/tmp/xo_resume.png');
+  });
+
+  testWidgets('settings reminder toggle', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    await SettingsService.init();
+    await tester.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: ThemeData(fontFamilyFallback: const ['Noto Color Emoji']),
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: RepaintBoundary(
+            key: boundaryKey,
+            child: const SettingsScreen(),
+          ),
+        ),
+      ),
+    );
+    await settle(tester, 8);
+    await capture(tester, '/tmp/settings_reminder.png');
   });
 
   testWidgets('share card renders and captures as a real PNG', (tester) async {

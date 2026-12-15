@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'home_widgets.dart';
+import 'reminder_service.dart';
 import 'streak_service.dart';
 
 /// The exact label recorded when bots win a match. CupService counts these
@@ -168,6 +169,8 @@ class ResultsService extends ChangeNotifier {
       ),
     );
     unawaited(HomeWidgets.sync());
+    // التذكير الذكي بيتظبط بعد كل ماتش: لو لعبت النهارده، الموعد بيتأجل لبكرة.
+    unawaited(ReminderService.sync());
     notifyListeners();
     return true;
   }

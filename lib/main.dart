@@ -28,6 +28,7 @@ import 'services/game_registry.dart';
 import 'services/home_widgets.dart';
 import 'services/widget_launch.dart';
 import 'services/pet_notify_service.dart';
+import 'services/reminder_service.dart';
 import 'services/pet_house_service.dart';
 import 'services/pet_messages_service.dart';
 import 'screens/pet_house_screen.dart';
@@ -142,7 +143,9 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
       _widgetLaunches.markReady();
     });
     // إشعارات فرفوش: الدوسة على الإشعار بتفتح الأوضة اللي هو عايزها.
-    unawaited(PetNotifyService.init());
+    unawaited(
+      PetNotifyService.init().then((_) => ReminderService.sync()),
+    );
     PetNotifyService.onTap = _openFromNotification;
     // Widgets only ever refreshed on a cold start and after a finished round,
     // which left them stale for a whole session. Refresh whenever the app comes
