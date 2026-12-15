@@ -124,8 +124,17 @@ class Landmarks {
     return null;
   }
 
+  /// الهارنس بس: `?off=cap:0,-9;earmuffs:0,-14` — بيجرب إزاحة خانة بعينها من
+  /// غير ما الرقم يتكتب في الملف ويتبني كل مرة.
+  static Map<String, Offset>? debugOff;
+
+  /// الهارنس بس: `?sco=cap:0.98` — مقاس خانة بعينها.
+  static Map<String, double>? debugScale;
+
   /// إزاحة الخانة فوق مكانها المخبوز، بالبكسل على كانفس ٣٨٤.
   static Offset offsetFor(String id) {
+    final dbg = debugOff?[id];
+    if (dbg != null) return dbg;
     final v = rule(id)?['off'];
     if (v is List && v.length >= 2) {
       return Offset((v[0] as num).toDouble(), (v[1] as num).toDouble());
@@ -135,6 +144,8 @@ class Landmarks {
 
   /// مقياس الخانة بالنسبة لجسم الفريم. مش كل خانة مرسومة على عرض الجسم ده.
   static double scaleFor(String id, String skin) {
+    final dbg = debugScale?[id];
+    if (dbg != null) return dbg;
     final r = rule(id);
     final byBody = r?['scale_by_body'];
     final fitted = byBody is Map ? byBody[skin.isEmpty ? 'base' : skin] : null;

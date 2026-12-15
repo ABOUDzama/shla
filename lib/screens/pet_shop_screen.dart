@@ -7,6 +7,7 @@ import '../theme/app_themes.dart';
 import '../theme/design_system.dart';
 import '../theme/flat_theme.dart';
 import '../widgets/pet_coin_pill.dart';
+import '../widgets/shla_coin.dart';
 
 /// محل الشلة: اللبس والثيمات، بالعملة اللي بتتجمع من الرعاية والألعاب.
 class PetShopScreen extends StatefulWidget {
@@ -446,7 +447,7 @@ class _OutfitCard extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          const Icon(Icons.paid_rounded, size: 13, color: Color(0xFFE0A100)),
+          const ShlaCoin(size: 13),
           const SizedBox(width: 4),
           Text(
             '$price',
@@ -591,8 +592,7 @@ class _ThemeCard extends StatelessWidget {
                     Row(
                       mainAxisSize: MainAxisSize.min,
                       children: <Widget>[
-                        const Icon(Icons.paid_rounded,
-                            size: 14, color: Color(0xFFE0A100)),
+                        const ShlaCoin(size: 14),
                         const SizedBox(width: 3),
                         Text(
                           '$price',

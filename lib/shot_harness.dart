@@ -52,6 +52,8 @@ import 'services/game_registry.dart';
 import 'data/intro_shots.dart';
 import 'services/settings_service.dart';
 import 'screens/global_player_selection_screen.dart';
+import 'data/pack_registry.dart';
+import 'services/pack_progress_service.dart';
 import 'services/unlock_service.dart';
 import 'theme/app_themes.dart';
 import 'theme/flat_theme.dart';
@@ -219,6 +221,36 @@ Future<void> main() async {
     };
   }
 
+  // Harness only: ?off=cap:0,-9;earmuffs:0,-14 و?sco=cap:1.02 — تظبيط إزاحة
+  // ومقاس خانة واحدة بالعين من غير rebuild لكل رقم.
+  final offParam = Uri.base.queryParameters['off'] ?? '';
+  if (offParam.isNotEmpty) {
+    final m = <String, Offset>{};
+    for (final part in offParam.split(';')) {
+      final bits = part.split(':');
+      if (bits.length != 2) continue;
+      final xy = bits[1].split(',');
+      if (xy.length != 2) continue;
+      final dx = double.tryParse(xy[0]);
+      final dy = double.tryParse(xy[1]);
+      if (dx == null || dy == null) continue;
+      m[bits[0].trim()] = Offset(dx, dy);
+    }
+    Landmarks.debugOff = m;
+  }
+  final scoParam = Uri.base.queryParameters['sco'] ?? '';
+  if (scoParam.isNotEmpty) {
+    final m = <String, double>{};
+    for (final part in scoParam.split(';')) {
+      final bits = part.split(':');
+      if (bits.length != 2) continue;
+      final v = double.tryParse(bits[1]);
+      if (v == null) continue;
+      m[bits[0].trim()] = v;
+    }
+    Landmarks.debugScale = m;
+  }
+
   // Harness only: ?theme=<id> forces a theme so a capture can show a section in
   // both, and ?scroll=<px> opens the store already scrolled to a section.
   final themeParam = Uri.base.queryParameters['theme'] ?? '';
@@ -245,6 +277,15 @@ Future<void> main() async {
       if (clean.isEmpty) continue;
       await PetShopService.grantOutfit(clean);
       await PetShopService.toggleOutfit(clean);
+    }
+  }
+  // للتصوير: ?opened=6 — بيعلّم أول ٦ باكات إنها اتفتحت، عشان شريط التقدم
+  // في صفحة الباكات يبان بأرقام حقيقية مش صفر.
+  final openedParam = int.tryParse(Uri.base.queryParameters['opened'] ?? '');
+  if (openedParam != null && openedParam > 0) {
+    await PackProgressService.init();
+    for (final p in allContentPacks().take(openedParam)) {
+      await PackProgressService.markOpened(p.id);
     }
   }
   final which = Uri.base.queryParameters['s'] ?? 'store';

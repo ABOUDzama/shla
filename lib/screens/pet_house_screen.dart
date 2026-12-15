@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 
 import '../mascot/dressed_mascot.dart';
 import '../mascot/farfoush_rig.dart';
-import '../mascot/outfit_registry.dart';
 import '../services/pet_house_service.dart';
 import '../services/pet_shop_service.dart';
 import '../services/pet_sfx.dart';
@@ -1397,45 +1396,16 @@ class _PetHouseScreenState extends State<PetHouseScreen>
                   behavior: HitTestBehavior.opaque,
                   onPanUpdate: (d) => _petMove(d.delta.dx, d.delta.dy),
                   onPanEnd: (_) => _petStroke = 0,
-                  child: ValueListenableBuilder<List<String>>(
-                    valueListenable: PetShopService.equipped,
-                    builder: (context, worn, _) {
-                      final items = worn
-                          .map(outfitById)
-                          .whereType<Outfit>()
-                          .where((o) => o.supportedOn(FarfoushRig.skin))
-                          .toList();
-                      final back = items.where((o) => o.behind).toList();
-                      final front = items.where((o) => !o.behind).toList();
-                      Widget layer(Outfit o) => Positioned.fill(
-                            child: IgnorePointer(
-                              child: WornLayer(
-                                outfit: o,
-                                skin: FarfoushRig.skin,
-                                frame: 'fr_idle1',
-                                size: size,
-                              ),
-                            ),
-                          );
-                      return Stack(
-                        clipBehavior: Clip.none,
-                        children: <Widget>[
-                          for (final o in back) layer(o),
-                          FarfoushRig(
-                            size: size,
-                            dirt: _dirtLevel(needs),
-                            // القبعة اللي بتغطي العرف بتخلي الفريم ييجي من
-                            // غير عرف، زي ما بيعمل في الخزانة.
-                            crestHidden: items.any((o) => o.coversCrest),
-                            reaction:
-                                _lightsOff ? 'sleep' : (_wet ? 'wet' : _reaction),
-                            idleMotion: _reaction == null && !_lightsOff,
-                            blink: !_lightsOff,
-                          ),
-                          for (final o in front) layer(o),
-                        ],
-                      );
-                    },
+                  // اللبس بيتحط من جوه الريج نفسه، على مراسي الفريم اللي
+                  // بيتحرك دلوقتي (وقفة/مشي/رد). قبل كده البيت كان بيرسم
+                  // طبقة تانية على فريم الوقوف بس، فالهدوم كانت بتفلت من
+                  // الجسم أول ما فرفوش يتحرك وتتقفل مرتين.
+                  child: FarfoushRig(
+                    size: size,
+                    dirt: _dirtLevel(needs),
+                    reaction: _lightsOff ? 'sleep' : (_wet ? 'wet' : _reaction),
+                    idleMotion: _reaction == null && !_lightsOff,
+                    blink: !_lightsOff,
                   ),
                 ),
               ),

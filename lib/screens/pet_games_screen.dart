@@ -10,6 +10,7 @@ import '../services/pet_wallet_service.dart';
 import '../theme/design_system.dart';
 import '../theme/flat_theme.dart';
 import 'pet_mini_game_screen.dart';
+import '../widgets/shla_coin.dart';
 
 /// ألعاب فرفوش: ثلاث ألعاب قصيرة كلها بتدي عملة الشلة، ومفيش إعلانات.
 ///
@@ -270,8 +271,7 @@ mixin _GameShell<T extends StatefulWidget> on State<T> {
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: <Widget>[
-                            const Icon(Icons.paid_rounded,
-                                size: 16, color: Color(0xFFE0A100)),
+                            const ShlaCoin(size: 16),
                             const SizedBox(width: 5),
                             Text(
                               '${coinsOverride ?? score}',
@@ -379,7 +379,7 @@ mixin _GameShell<T extends StatefulWidget> on State<T> {
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: <Widget>[
-                const Icon(Icons.paid_rounded, size: 26, color: Color(0xFFE0A100)),
+                const ShlaCoin(size: 26),
                 const SizedBox(width: 8),
                 Text(
                   '+$coins',

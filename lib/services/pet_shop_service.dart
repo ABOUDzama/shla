@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../mascot/outfit_registry.dart';
 import '../theme/app_themes.dart';
+import 'outfit_service.dart';
 
 /// محل فرفوش: بيع الثيمات واللبس بعملة الشلة، وبيعرف إيه اللي متباع وإيه
 /// اللي متلبوس دلوقتي. كل حاجة محفوظة على الجهاز.
@@ -33,6 +34,7 @@ class PetShopService {
     ownedThemes.value = <String>{freeThemeId, ...t};
     ownedOutfits.value = (prefs.getStringList(_ownedOutfitsKey) ?? <String>[]).toSet();
     equipped.value = prefs.getStringList(_equippedKey) ?? <String>[];
+    _syncOutfits();
     _loaded = true;
   }
 
@@ -65,6 +67,18 @@ class PetShopService {
       default:
         return 0;
     }
+  }
+
+  /// اللبس اللي المحل لبّسه هو نفسه اللي بيتلبس على الطير في كل التطبيق:
+  /// [OutfitService.worn] هو الخريطة الوحيدة اللي الرسم بيقرا منها، فلو
+  /// سيبنا المحل بيكتب في مكان تاني الطير بيطلع بلا لبس أو بلبس قديم.
+  static void _syncOutfits() {
+    final next = <OutfitSlot, String>{};
+    for (final id in equipped.value) {
+      final o = outfitById(id);
+      if (o != null) next[o.slot] = id;
+    }
+    OutfitService.worn.value = next;
   }
 
   static bool ownsOutfit(String id) => ownedOutfits.value.contains(id);
@@ -101,6 +115,7 @@ class PetShopService {
       list.add(id);
     }
     equipped.value = list;
+    _syncOutfits();
     final prefs = await SharedPreferences.getInstance();
     await prefs.setStringList(_equippedKey, list);
     return true;
@@ -108,6 +123,7 @@ class PetShopService {
 
   static Future<void> unequipAll() async {
     equipped.value = <String>[];
+    _syncOutfits();
     final prefs = await SharedPreferences.getInstance();
     await prefs.setStringList(_equippedKey, <String>[]);
   }

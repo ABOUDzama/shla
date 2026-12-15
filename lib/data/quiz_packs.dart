@@ -35,6 +35,8 @@ const List<Map<String, String>> quizCategoryMeta = [
   {'category': 'تكنولوجيا', 'id': 'tech', 'easy': '📱', 'hard': '💻'},
   {'category': 'حيوانات', 'id': 'animals', 'easy': '🐾', 'hard': '🦁'},
   {'category': 'ألغاز وأرقام', 'id': 'numbers', 'easy': '🔢', 'hard': '📐'},
+  {'category': 'أدب عربي', 'id': 'adab', 'easy': '📖', 'hard': '✒️'},
+  {'category': 'ميمز وإنترنت', 'id': 'memes', 'easy': '😂', 'hard': '💬'},
 ];
 
 const String kMixedPackId = 'mixed';

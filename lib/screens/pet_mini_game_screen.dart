@@ -9,6 +9,7 @@ import '../services/pet_house_service.dart';
 import '../services/pet_wallet_service.dart';
 import '../theme/design_system.dart';
 import '../theme/flat_theme.dart';
+import '../widgets/shla_coin.dart';
 
 /// لعبة الشلة السريعة: الأكل بينزل من فوق وفرفوش بيستنى، واللاعب بيدوس على
 /// الأكل قبل ما يقع. كل لقمة بتدي عملة، والكومبو بيدي زيادة.
@@ -250,7 +251,7 @@ class _PetMiniGameScreenState extends State<PetMiniGameScreen>
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
-                const Icon(Icons.paid_rounded, size: 16, color: Color(0xFFE0A100)),
+                const ShlaCoin(size: 16),
                 const SizedBox(width: 5),
                 Text(
                   '${_score + (_bestCombo >= 3 ? _bestCombo ~/ 3 : 0)}',
@@ -404,7 +405,7 @@ class _PetMiniGameScreenState extends State<PetMiniGameScreen>
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: <Widget>[
-            const Icon(Icons.paid_rounded, size: 26, color: Color(0xFFE0A100)),
+            const ShlaCoin(size: 26),
             const SizedBox(width: 8),
             Text(
               '+$n',

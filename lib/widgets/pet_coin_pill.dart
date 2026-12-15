@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../services/pet_wallet_service.dart';
 import '../theme/flat_theme.dart';
+import 'shla_coin.dart';
 
 /// كبسولة رصيد عملة الشلة. بتكبر شوية وتعمل نبضة لما الرصيد يزيد، وبتطلع
 /// «+٢» طايرة فوقها، عشان اللاعب يحس إنه كسب حاجة مش بس رقم اتغيّر.
@@ -72,7 +73,7 @@ class _PetCoinPillState extends State<PetCoinPill>
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
-                const Icon(Icons.paid_rounded, size: 18, color: Color(0xFFE0A100)),
+                const ShlaCoin(size: 18),
                 const SizedBox(width: 6),
                 Text(
                   '$coins',
@@ -142,13 +143,20 @@ class _FloatingGainState extends State<_FloatingGain>
           opacity: (1 - t).clamp(0.0, 1.0),
           child: Transform.translate(
             offset: Offset(0, -18 * t),
-            child: Text(
-              '+${widget.amount}',
-              style: flatCairo(
-                fontSize: 15,
-                fontWeight: FontWeight.w900,
-                color: const Color(0xFF1E9E52),
-              ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                const ShlaCoin(size: 14),
+                const SizedBox(width: 3),
+                Text(
+                  '+${widget.amount}',
+                  style: flatCairo(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w900,
+                    color: const Color(0xFF1E9E52),
+                  ),
+                ),
+              ],
             ),
           ),
         );
