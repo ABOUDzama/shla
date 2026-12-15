@@ -13,6 +13,7 @@ import '../games/offline/guess_number_game.dart';
 import '../games/offline/quick_math_game.dart';
 import '../games/offline/quick_truth_game.dart';
 import '../games/offline/number_order_game.dart';
+import '../games/offline/missing_letter_game.dart';
 import '../games/offline/first_letter_game.dart';
 import '../games/offline/opposite_day.dart';
 import '../games/offline/xo_game.dart';
@@ -209,6 +210,13 @@ class GameRegistry {
       icon: Icons.pin_rounded,
       color: FunkyColors.sky,
       screen: NumberOrderGame(),
+    ),
+    GameModel(
+      title: 'الكلمة الناقصة',
+      description: 'حرف ناقص — اختار الصح من ٤',
+      icon: Icons.text_fields_rounded,
+      color: FunkyColors.coral,
+      screen: MissingLetterGame(),
     ),
     GameModel(
       title: 'طلع الغريب',

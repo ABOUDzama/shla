@@ -24,6 +24,7 @@ import 'package:shella/games/offline/guess_number_game.dart';
 import 'package:shella/games/offline/quick_math_game.dart';
 import 'package:shella/games/offline/quick_truth_game.dart';
 import 'package:shella/games/offline/number_order_game.dart';
+import 'package:shella/games/offline/missing_letter_game.dart';
 import 'package:shella/games/offline/gobblet_game.dart';
 import 'package:shella/games/offline/seega_game.dart';
 import 'package:shella/games/offline/domino_game.dart';
@@ -979,6 +980,32 @@ void main() {
       }
     }
     await capture(tester, '/tmp/number_order.png');
+  });
+
+  testWidgets('missing letter word screen', (tester) async {
+    tester.view.physicalSize = const Size(390, 800);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    await SettingsService.init();
+    await SettingsService.setUserName('أحمد');
+    await tester.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: ThemeData(fontFamilyFallback: const ['Noto Color Emoji']),
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: RepaintBoundary(
+            key: boundaryKey,
+            child: const MissingLetterGame(),
+          ),
+        ),
+      ),
+    );
+    await settle(tester, 6);
+    await tester.tap(find.text('ابدأ اللعبة'));
+    await settle(tester, 6);
+    await capture(tester, '/tmp/missing_letter.png');
   });
 
   testWidgets('share card renders and captures as a real PNG', (tester) async {
