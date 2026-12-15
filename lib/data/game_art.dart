@@ -11,7 +11,7 @@ const Map<String, String> kGameArt = {
     'قنبلة الحروف': 'assets/tiles/letter_bomb.webp',
     'تحدي اللمس': 'assets/tiles/touch.webp',
     'تحدي التوازن': 'assets/tiles/balance.webp',
-    'تحدي الـ ٥ ثواني': 'assets/tiles/five_seconds.webp',
+    'تحدي الـ٥ ثواني': 'assets/tiles/five_seconds.webp',
     'الأسئلة المعكوسة': 'assets/tiles/reverse_quiz.webp',
     'طلع الغريب': 'assets/tiles/odd_one.webp',
     'أول حرف': 'assets/tiles/first_letter.webp',

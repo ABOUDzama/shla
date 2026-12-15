@@ -157,7 +157,7 @@ class GameRegistry {
       screen: BalanceGame(),
     ),
     GameModel(
-      title: 'تحدي الـ ٥ ثواني',
+      title: 'تحدي الـ٥ ثواني',
       description: 'جاوب على السؤال في 5 ثواني بس',
       icon: Icons.speed,
       color: FunkyColors.magenta,

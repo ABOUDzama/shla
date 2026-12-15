@@ -30,7 +30,9 @@ class OnlineIntroGate extends StatefulWidget {
 class _OnlineIntroGateState extends State<OnlineIntroGate> {
   late bool _show = !OnlineIntroGate._seen.contains(widget.gameId);
 
-  static String _descriptionFor(String title) {
+  static String _descriptionFor(String gameId, String title) {
+    final steps = kOnlineGameSteps[gameId];
+    if (steps != null && steps.isNotEmpty) return steps.join('\n');
     for (final g in GameRegistry.games) {
       if (g.title == title && g.description.isNotEmpty) return g.description;
     }
@@ -48,7 +50,7 @@ class _OnlineIntroGateState extends State<OnlineIntroGate> {
         child: GameIntroWidget(
           title: meta.title,
           icon: meta.emoji,
-          description: _descriptionFor(meta.title),
+          description: _descriptionFor(widget.gameId, meta.title),
           onStart: () {
             OnlineIntroGate._seen.add(widget.gameId);
             setState(() => _show = false);
