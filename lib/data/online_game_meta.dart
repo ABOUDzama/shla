@@ -21,7 +21,7 @@ const Map<String, OnlineGameMeta> kOnlineGameMeta = <String, OnlineGameMeta>{
   'just_one': OnlineGameMeta('كلمة واحدة', '1️⃣'),
   'psych': OnlineGameMeta('أقنعهم', '🤥'),
   'would_rather': OnlineGameMeta('لو خيروك', '🤔'),
-  'five_seconds': OnlineGameMeta('تحدي الـ ٥ ثواني', '⏱️'),
+  'five_seconds': OnlineGameMeta('تحدي خمس ثواني', '⏱️'),
   'pictionary': OnlineGameMeta('ارسم وخمّن', '🎨'),
   'truth_or_dare': OnlineGameMeta('صراحة ولا جرأة', '😈'),
   'word_chain': OnlineGameMeta('سلسلة الكلمات', '⏱️'),

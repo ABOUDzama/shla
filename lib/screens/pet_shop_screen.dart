@@ -6,6 +6,7 @@ import '../services/pet_wallet_service.dart';
 import '../theme/app_themes.dart';
 import '../theme/design_system.dart';
 import '../theme/flat_theme.dart';
+import '../theme/theme_world.dart';
 import '../widgets/pet_coin_pill.dart';
 import '../widgets/shla_coin.dart';
 
@@ -289,7 +290,7 @@ class _PetShopScreenState extends State<PetShopScreen>
                 crossAxisCount: 2,
                 mainAxisSpacing: 12,
                 crossAxisSpacing: 12,
-                childAspectRatio: 0.86,
+                childAspectRatio: 0.78,
               ),
               itemCount: kThemes.length,
               itemBuilder: (context, i) {
@@ -478,6 +479,27 @@ class _ThemeCard extends StatelessWidget {
   final bool active;
   final VoidCallback onTap;
 
+  /// بار صغير جوه المعاينة: بيمثّل سطر كلام من غير حروف.
+  Widget _bar(Color c, double w, double h) => Container(
+        width: w,
+        height: h,
+        decoration: BoxDecoration(
+          color: c,
+          borderRadius: BorderRadius.circular(h),
+        ),
+      );
+
+  Widget _pill(Color c, {Color? border, double w = 24}) => Container(
+        width: w,
+        height: 10,
+        margin: const EdgeInsetsDirectional.only(end: 4),
+        decoration: BoxDecoration(
+          color: c,
+          borderRadius: BorderRadius.circular(6),
+          border: border == null ? null : Border.all(color: border, width: 1.2),
+        ),
+      );
+
   @override
   Widget build(BuildContext context) {
     final p = theme.p;
@@ -486,15 +508,15 @@ class _ThemeCard extends StatelessWidget {
       behavior: HitTestBehavior.opaque,
       child: Container(
         decoration: BoxDecoration(
-          color: FlatColors.tileWhite,
+          color: p.bg,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: active ? FlatColors.accent : FlatColors.border,
+            color: active ? p.accent : p.border,
             width: active ? 2.4 : 1.4,
           ),
           boxShadow: <BoxShadow>[
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.05),
+              color: Colors.black.withValues(alpha: 0.06),
               blurRadius: 10,
               offset: const Offset(0, 4),
             ),
@@ -503,64 +525,85 @@ class _ThemeCard extends StatelessWidget {
         child: Column(
           children: <Widget>[
             Expanded(
-              child: ClipRRect(
-                borderRadius: const BorderRadius.vertical(top: Radius.circular(18)),
-                child: Stack(
-                  fit: StackFit.expand,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(10, 10, 10, 0),
+                child: Column(
                   children: <Widget>[
-                    DecoratedBox(
+                    // شريط علوي بلون الثيم الغامق، زي هيدر الشاشات جوه اللعبة.
+                    Container(
+                      height: 24,
+                      padding: const EdgeInsets.symmetric(horizontal: 7),
                       decoration: BoxDecoration(
                         gradient: LinearGradient(
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                          colors: <Color>[p.bg, p.bg2, p.surface],
+                          begin: Alignment.centerLeft,
+                          end: Alignment.centerRight,
+                          colors: <Color>[p.heroA, p.heroB],
                         ),
+                        borderRadius: BorderRadius.circular(8),
                       ),
-                    ),
-                    // شرايط ألوان الثيم: نفس الألوان اللي هتتطبق على الواجهة.
-                    Positioned(
-                      left: 10,
-                      right: 10,
-                      bottom: 10,
                       child: Row(
                         children: <Widget>[
-                          for (final c in <Color>[p.accent, p.surface, p.ink])
-                            Container(
-                              width: 16,
-                              height: 16,
-                              margin: const EdgeInsetsDirectional.only(end: 5),
-                              decoration: BoxDecoration(
-                                color: c,
-                                shape: BoxShape.circle,
-                                border: Border.all(
-                                    color: Colors.white.withValues(alpha: 0.7),
-                                    width: 1.2),
-                              ),
+                          _bar(Colors.white.withValues(alpha: 0.92), 34, 5),
+                          const Spacer(),
+                          Container(
+                            width: 8,
+                            height: 8,
+                            decoration: BoxDecoration(
+                              color: p.accent,
+                              shape: BoxShape.circle,
                             ),
+                          ),
                         ],
                       ),
                     ),
-                    if (active)
-                      Positioned(
-                        top: 8,
-                        right: 8,
-                        child: Container(
-                          width: 24,
-                          height: 24,
-                          decoration: const BoxDecoration(
-                            color: Color(0xFF1E9E52),
-                            shape: BoxShape.circle,
-                          ),
-                          child: const Icon(Icons.check_rounded,
-                              size: 16, color: Colors.white),
+                    const SizedBox(height: 8),
+                    // كارت حقيقي بشكل الثيم: نفس الحدود والحواف والظل.
+                    Expanded(
+                      child: Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(7),
+                        decoration: ShlaSurfaces.cardFor(theme, radius: 12),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            _bar(p.ink.withValues(alpha: 0.34), 52, 5),
+                            const SizedBox(height: 4),
+                            _bar(p.ink.withValues(alpha: 0.16), 34, 4),
+                            const Spacer(),
+                            Row(
+                              children: <Widget>[
+                                _pill(p.accent),
+                                _pill(p.surface, border: p.border),
+                                _pill(p.ink.withValues(alpha: 0.12), w: 14),
+                              ],
+                            ),
+                          ],
                         ),
                       ),
+                    ),
+                    const SizedBox(height: 8),
+                    // زراير الثيم بشكلها.
+                    Container(
+                      height: 16,
+                      width: double.infinity,
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          colors: <Color>[p.accent, p.heroA],
+                        ),
+                        borderRadius: BorderRadius.circular(
+                          theme.p.buttonStyle == ShlaButtonStyle.sharp ? 3 : 9,
+                        ),
+                      ),
+                      alignment: Alignment.center,
+                      child: _bar(Colors.white.withValues(alpha: 0.85), 30, 4),
+                    ),
+                    const SizedBox(height: 9),
                   ],
                 ),
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(10, 8, 10, 10),
+              padding: const EdgeInsets.fromLTRB(10, 0, 10, 10),
               child: Row(
                 children: <Widget>[
                   Expanded(
@@ -574,15 +617,17 @@ class _ThemeCard extends StatelessWidget {
                           style: flatCairo(
                             fontSize: 13.5,
                             fontWeight: FontWeight.w900,
-                            color: FlatColors.ink,
+                            color: p.ink,
                           ),
                         ),
                         Text(
                           theme.rarity,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                           style: flatCairo(
                             fontSize: 10.5,
                             fontWeight: FontWeight.w700,
-                            color: FlatColors.ink.withValues(alpha: 0.55),
+                            color: p.ink.withValues(alpha: 0.60),
                           ),
                         ),
                       ],
@@ -599,7 +644,7 @@ class _ThemeCard extends StatelessWidget {
                           style: flatCairo(
                             fontSize: 12,
                             fontWeight: FontWeight.w900,
-                            color: const Color(0xFF7A5200),
+                            color: p.ink.withValues(alpha: 0.85),
                           ),
                         ),
                       ],

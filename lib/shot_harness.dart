@@ -309,6 +309,26 @@ Future<void> main() async {
           PetMessagesService.messages.value.last.id);
     }
   }
+  // ?scroll=1200 — بينزّل الشاشة لتحت قبل التصوير، عشان شبكة طويلة
+  // (زي الثيمات في المحل) تتصوّر كاملة على دفعات.
+  final scrollTo = double.tryParse(Uri.base.queryParameters['scroll'] ?? '');
+  if (scrollTo != null) {
+    Future<void>.delayed(const Duration(milliseconds: 1200), () {
+      void visit(Element e) {
+        if (e is StatefulElement && e.state is ScrollableState) {
+          final s = e.state as ScrollableState;
+          if (s.position.axis == Axis.vertical &&
+              s.position.hasContentDimensions &&
+              s.position.maxScrollExtent > 0) {
+            s.position.jumpTo(scrollTo.clamp(0.0, s.position.maxScrollExtent));
+          }
+        }
+        e.visitChildren(visit);
+      }
+
+      WidgetsBinding.instance.rootElement?.visitChildren(visit);
+    });
+  }
   runApp(
     MaterialApp(
       debugShowCheckedModeBanner: false,

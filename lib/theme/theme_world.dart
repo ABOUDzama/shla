@@ -1433,8 +1433,12 @@ class ShlaSurfaces {
   /// [solid] forces a fully opaque surface: anything that has other content
   /// directly behind it (a result overlay over a game board, for example)
   /// must not let that content show through the card.
-  static BoxDecoration card({double radius = 24, bool solid = false}) {
-    final t = _t;
+  static BoxDecoration card({double radius = 24, bool solid = false}) =>
+      cardFor(_t, radius: radius, solid: solid);
+
+  /// نفس شكل الكارت لكن لثيم معيّن مش لازم يكون الثيم الحالي: المتجر
+  /// بيعرض معاينة حقيقية لكل ثيم، فمحتاج يرسم كارت كل ثيم بلوحته هو.
+  static BoxDecoration cardFor(ShlaTheme t, {double radius = 24, bool solid = false}) {
     final p = t.p;
     final br = BorderRadius.circular(radius);
     switch (t.id) {
