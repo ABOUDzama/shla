@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 
 import '../mascot/dressed_mascot.dart';
 import '../mascot/farfoush_rig.dart';
@@ -933,9 +934,79 @@ class _PetHouseScreenState extends State<PetHouseScreen>
                     painter: _RoomPainter(room: _room, dark: _lightsOff),
                   ),
                 )
+                    // الغرفة بتتنفّس: حركة تكبير بطيئة جدًا (٩ ثواني رايح
+                    // وجاي) بتخلّي الصورة الثابتة تحس إنها حيّة من غير ما
+                    // تلفت النظر.
+                    .animate(onPlay: (c) => c.repeat(reverse: true))
+                    .scale(
+                      begin: const Offset(1, 1),
+                      end: const Offset(1.022, 1.022),
+                      duration: const Duration(seconds: 9),
+                      curve: Curves.easeInOut,
+                    )
               else
                 CustomPaint(
                   painter: _RoomPainter(room: _room, dark: _lightsOff),
+                ),
+              // إضاءة الغرفة: ضوء دافي من فوق شمال + ظل خفيف على الأطراف،
+              // عشان الأرت يبان متضوّي مش صورة مسطّحة.
+              if (!_lightsOff)
+                Positioned.fill(
+                  child: IgnorePointer(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: RadialGradient(
+                          center: const Alignment(-0.55, -0.75),
+                          radius: 1.05,
+                          colors: <Color>[
+                            const Color(0x22FFE6B0),
+                            const Color(0x00FFE6B0),
+                            Colors.black.withValues(alpha: 0.10),
+                          ],
+                          stops: const <double>[0.0, 0.55, 1.0],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              // تراب في الهوا: نقط صغيرة بتطلع لفوق ببطء، كل واحدة بسرعة
+              // وتوقيت مختلف.
+              if (!_lightsOff)
+                Positioned.fill(
+                  child: IgnorePointer(
+                    child: Stack(
+                      children: <Widget>[
+                        for (var i = 0; i < 7; i++)
+                          Align(
+                            alignment: Alignment(
+                              -0.85 + i * 0.26,
+                              0.55 - (i % 3) * 0.28,
+                            ),
+                            child: Container(
+                              width: 5.0 + (i % 3) * 2,
+                              height: 5.0 + (i % 3) * 2,
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFFFF3D0)
+                                    .withValues(alpha: 0.55),
+                                shape: BoxShape.circle,
+                              ),
+                            )
+                                .animate(
+                                  onPlay: (c) => c.repeat(reverse: true),
+                                  delay: Duration(milliseconds: 300 * i),
+                                )
+                                .moveY(
+                                  begin: 0,
+                                  end: -18 - (i % 4) * 7,
+                                  duration: Duration(
+                                      milliseconds: 2600 + i * 320),
+                                  curve: Curves.easeInOut,
+                                )
+                                .fadeIn(duration: 900.ms),
+                          ),
+                      ],
+                    ),
+                  ),
                 ),
               // لعبة الشلة السريعة: بتفتح من الصالة، وبتدي عملة تتصرف في المحل.
               if (_room == PetRoom.living && !_lightsOff)
