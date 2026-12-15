@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../services/results_service.dart';
+import '../../services/resume_service.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import '../../widgets/offline_game_scaffold.dart';
 import '../../services/score_service.dart';
@@ -29,6 +30,9 @@ class SeegaGame extends StatefulWidget {
 }
 
 class _SeegaGameState extends State<SeegaGame> {
+  /// مفتاح الاستكمال — لازم يطابق اسم اللعبة في الريجستري.
+  static const String _resumeKey = 'السيجة';
+
   List<int> board = List.filled(9, 0);
   int currentPlayer = 1;
   int piecesPlaced1 = 0;
@@ -62,7 +66,61 @@ class _SeegaGameState extends State<SeegaGame> {
       _showIntro = false;
       SocketService().socket.on('game_move', _onGameMove);
       SocketService().socket.on('reset_game', _onResetGame);
+    } else {
+      _restoreResume();
     }
+  }
+
+  /// لو فيه ماتش متوقف بنرجّعه بدل ما نبدأ من الأول.
+  Future<void> _restoreResume() async {
+    final saved = await ResumeService.instance.loadGame(_resumeKey);
+    if (!mounted || saved == null) return;
+    final rawBoard = saved['b'];
+    if (rawBoard is! List || rawBoard.length != 9) {
+      await ResumeService.instance.clear(_resumeKey);
+      return;
+    }
+    final cells = <int>[];
+    for (final v in rawBoard) {
+      final n = v is int ? v : int.tryParse('$v');
+      if (n == null || n < 0 || n > 2) {
+        await ResumeService.instance.clear(_resumeKey);
+        return;
+      }
+      cells.add(n);
+    }
+    if (cells.every((c) => c == 0)) {
+      await ResumeService.instance.clear(_resumeKey);
+      return;
+    }
+    setState(() {
+      board = cells;
+      currentPlayer = (saved['p'] as int?) == 2 ? 2 : 1;
+      piecesPlaced1 = (saved['a'] as int?) ?? 0;
+      piecesPlaced2 = (saved['z'] as int?) ?? 0;
+      isPlacementPhase = (saved['ph'] as bool?) ?? true;
+      winner = saved['w'] as String?;
+      _drawn = (saved['d'] as bool?) ?? false;
+      selectedIndex = null;
+      _passNotice = null;
+      _showIntro = false;
+    });
+  }
+
+  /// حفظ الماتش بعد كل نقلة، ومسحه أول ما يخلص.
+  void _saveResume() {
+    if (widget.online) return;
+    if (winner != null || _drawn) {
+      ResumeService.instance.clear(_resumeKey);
+      return;
+    }
+    ResumeService.instance.save(_resumeKey, <String, dynamic>{
+      'b': board,
+      'p': currentPlayer,
+      'a': piecesPlaced1,
+      'z': piecesPlaced2,
+      'ph': isPlacementPhase,
+    });
   }
 
   @override
@@ -136,6 +194,7 @@ class _SeegaGameState extends State<SeegaGame> {
       }
     });
     AudioService.playClick();
+    _saveResume();
   }
 
   void _handleMovement(int index) {
@@ -155,6 +214,7 @@ class _SeegaGameState extends State<SeegaGame> {
           }
         });
         AudioService.playClick();
+        _saveResume();
       } else if (board[index] == currentPlayer) {
         setState(() => selectedIndex = index);
       }
@@ -207,6 +267,7 @@ class _SeegaGameState extends State<SeegaGame> {
   }
 
   void _localReset() {
+    if (!widget.online) ResumeService.instance.clear(_resumeKey);
     setState(() {
       board = List.filled(9, 0);
       currentPlayer = 1;

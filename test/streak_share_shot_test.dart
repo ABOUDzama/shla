@@ -23,6 +23,9 @@ import 'package:shella/games/offline/rock_paper_scissors_game.dart';
 import 'package:shella/games/offline/guess_number_game.dart';
 import 'package:shella/games/offline/quick_math_game.dart';
 import 'package:shella/games/offline/gobblet_game.dart';
+import 'package:shella/games/offline/seega_game.dart';
+import 'package:shella/games/offline/domino_game.dart';
+import 'package:shella/games/offline/domino_logic.dart';
 import 'package:shella/services/challenge_service.dart';
 import 'package:shella/services/invite_service.dart';
 import 'package:shella/services/mascot_name_service.dart';
@@ -650,6 +653,68 @@ void main() {
     );
     await settle(tester, 8);
     await capture(tester, '/tmp/gobblet_resume.png');
+  });
+
+  testWidgets('seega resumes a saved match', (tester) async {
+    tester.view.physicalSize = const Size(390, 820);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    await ResumeService.instance.reset();
+    await ResumeService.instance.save('السيجة', <String, dynamic>{
+      'b': <int>[1, 2, 1, 0, 2, 0, 1, 0, 2],
+      'p': 2,
+      'a': 3,
+      'z': 3,
+      'ph': false,
+    });
+    await tester.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: ThemeData(fontFamilyFallback: const ['Noto Color Emoji']),
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: RepaintBoundary(
+            key: boundaryKey,
+            child: const SeegaGame(),
+          ),
+        ),
+      ),
+    );
+    await settle(tester, 8);
+    await capture(tester, '/tmp/seega_resume.png');
+  });
+
+  testWidgets('domino resumes a saved match', (tester) async {
+    tester.view.physicalSize = const Size(390, 820);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    await ResumeService.instance.reset();
+    final engine = DominoEngine(players: 2)..deal(seed: 7);
+    for (final tile in List<DominoTile>.from(engine.handOf(engine.turn))) {
+      final sides = engine.sidesFor(tile);
+      if (sides.isNotEmpty) {
+        engine.play(tile, sides.first);
+        break;
+      }
+    }
+    await ResumeService.instance.save('دومينو', engine.toJson());
+    await tester.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: ThemeData(fontFamilyFallback: const ['Noto Color Emoji']),
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: RepaintBoundary(
+            key: boundaryKey,
+            child: const DominoGame(),
+          ),
+        ),
+      ),
+    );
+    await settle(tester, 8);
+    await capture(tester, '/tmp/domino_resume.png');
   });
 
   testWidgets('share card renders and captures as a real PNG', (tester) async {

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../services/audio_service.dart';
 import '../../services/player_names.dart';
+import '../../services/resume_service.dart';
 import '../../theme/flat_theme.dart';
 import '../../widgets/domino_tile.dart';
 import '../../widgets/game_intro_widget.dart';
@@ -46,6 +47,9 @@ class _DominoGameState extends State<DominoGame> {
 
   static const String _title = DominoGame.gameTitle;
 
+  /// مفتاح الاستكمال — لازم يطابق اسم اللعبة في الريجستري.
+  static const String _resumeKey = 'دومينو';
+
   @override
   void initState() {
     super.initState();
@@ -61,6 +65,36 @@ class _DominoGameState extends State<DominoGame> {
     }
     _game.deal(seed: widget.debugSeed ?? 7);
     _covered = _game.players == 4 && !_picking;
+    if (names == null) _restoreResume();
+  }
+
+  /// ماتش متوقف بيرجع زي ما كان بدل الإنترو واختيار اللاعبين.
+  Future<void> _restoreResume() async {
+    final saved = await ResumeService.instance.loadGame(_resumeKey);
+    if (!mounted || saved == null) return;
+    final engine = DominoEngine.fromJson(saved);
+    if (engine == null || (engine.hands.every((h) => h.isEmpty))) {
+      await ResumeService.instance.clear(_resumeKey);
+      return;
+    }
+    setState(() {
+      _game = engine;
+      _players = [for (var i = 0; i < 4; i++) PlayerNames.name(i)];
+      _picking = false;
+      _showIntro = false;
+      _choosing = null;
+      _covered = false;
+      _scored = engine.players == 4 && engine.isOver;
+      _lastTurn = engine.turn;
+    });
+  }
+
+  void _saveResume() {
+    if (_game.isOver) {
+      ResumeService.instance.clear(_resumeKey);
+      return;
+    }
+    ResumeService.instance.save(_resumeKey, _game.toJson());
   }
 
   void _choose(int count) {
@@ -75,6 +109,7 @@ class _DominoGameState extends State<DominoGame> {
       _covered = count == 4;
       _lastTurn = 1;
     });
+    ResumeService.instance.clear(_resumeKey);
   }
 
   /// After a move in four player mode, hide the hand until the next seat has
@@ -84,6 +119,7 @@ class _DominoGameState extends State<DominoGame> {
       _covered = true;
     }
     _lastTurn = _game.turn;
+    _saveResume();
     if (_game.isOver && !_scored && _game.players == 4) {
       final t = _game.winnerTeam;
       if (t != null) _teamScore[t] += _game.roundPoints;
@@ -124,6 +160,7 @@ class _DominoGameState extends State<DominoGame> {
       _game.drawTile();
       AudioService.playClick();
     });
+    _saveResume();
   }
 
   void _pass() {
@@ -142,6 +179,7 @@ class _DominoGameState extends State<DominoGame> {
       _lastTurn = 1;
       _covered = _game.players == 4;
     });
+    ResumeService.instance.clear(_resumeKey);
   }
 
   @override

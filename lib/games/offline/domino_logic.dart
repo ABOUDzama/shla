@@ -36,6 +36,64 @@ class DominoEngine {
     deal();
   }
 
+  /// محفوظ بلا توزيع: بيتملا من [fromJson] بس (استكمال ماتش متوقف).
+  DominoEngine.restore(this.players)
+    : assert(players == 2 || players == 4);
+
+  /// حالة الماتش كـJSON صغير — للاستكمال.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'p': players,
+    's': <List<int>>[
+      for (final t in stock) <int>[t.a, t.b],
+    ],
+    'h': <List<List<int>>>[
+      for (final hand in hands)
+        <List<int>>[
+          for (final t in hand) <int>[t.a, t.b],
+        ],
+    ],
+    'c': <List<int>>[
+      for (final t in chain) <int>[t.a, t.b],
+    ],
+    't': turn,
+    'w': winner,
+    'd': draw,
+  };
+
+  /// بيرجّع null لو الحالة مش مفهومة أو ناقصة.
+  static DominoEngine? fromJson(Map<String, dynamic> m) {
+    try {
+      final count = (m['p'] as num).toInt();
+      if (count != 2 && count != 4) return null;
+      List<DominoTile> tiles(dynamic raw) {
+        final list = raw as List;
+        return <DominoTile>[
+          for (final t in list)
+            DominoTile(
+              ((t as List)[0] as num).toInt(),
+              (t[1] as num).toInt(),
+            ),
+        ];
+      }
+
+      final engine = DominoEngine.restore(count);
+      engine.stock.addAll(tiles(m['s']));
+      final rawHands = m['h'] as List;
+      if (rawHands.length != 4) return null;
+      for (var i = 0; i < 4; i++) {
+        engine.hands[i].addAll(tiles(rawHands[i]));
+      }
+      engine.chain.addAll(tiles(m['c']));
+      engine.turn = (m['t'] as num?)?.toInt() ?? 1;
+      if (engine.turn < 1 || engine.turn > count) engine.turn = 1;
+      engine.winner = (m['w'] as num?)?.toInt();
+      engine.draw = (m['d'] as bool?) ?? false;
+      return engine;
+    } catch (_) {
+      return null;
+    }
+  }
+
   /// 2 (one against one) or 4 (two teams of two).
   final int players;
 
