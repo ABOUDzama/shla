@@ -1708,6 +1708,60 @@ class ShlaSurfaces {
             BoxShadow(color: const Color(0xFFFF7BC0).withValues(alpha: 0.16), blurRadius: 20, offset: const Offset(0, 8)),
           ],
         );
+      case 'glass':
+        return BoxDecoration(
+          color: Colors.white.withValues(alpha: solid ? 1.0 : 0.72),
+          borderRadius: br,
+          border: Border.all(color: Colors.white.withValues(alpha: solid ? 1.0 : 0.85), width: 1.4),
+          boxShadow: [
+            BoxShadow(color: const Color(0xFF1D3B57).withValues(alpha: 0.12), blurRadius: 26, offset: const Offset(0, 12)),
+          ],
+        );
+      case 'stars':
+        return BoxDecoration(
+          color: p.surface.withValues(alpha: solid ? 1.0 : 0.86),
+          borderRadius: br,
+          border: Border.all(color: const Color(0xFFFFD86B).withValues(alpha: solid ? 0.30 : 0.20), width: 1.2),
+          boxShadow: [
+            BoxShadow(color: Colors.black.withValues(alpha: 0.45), blurRadius: 22, offset: const Offset(0, 10)),
+          ],
+        );
+      case 'sakura':
+        return BoxDecoration(
+          color: p.surface,
+          borderRadius: BorderRadius.circular(radius * 1.35),
+          border: Border.all(color: const Color(0xFFF2A9C6), width: 1.6),
+          boxShadow: [
+            BoxShadow(color: const Color(0xFFE85C8A).withValues(alpha: 0.16), blurRadius: 20, offset: const Offset(0, 9)),
+          ],
+        );
+      case 'reef':
+        return BoxDecoration(
+          color: p.surface,
+          borderRadius: br,
+          border: Border.all(color: const Color(0xFF7FD8E6), width: 1.8),
+          boxShadow: [
+            BoxShadow(color: const Color(0xFF0E7C8C).withValues(alpha: 0.18), blurRadius: 18, offset: const Offset(0, 8)),
+          ],
+        );
+      case 'steam':
+        return BoxDecoration(
+          color: p.surface,
+          borderRadius: br,
+          border: Border.all(color: const Color(0xFFD3CAB6), width: 2.2),
+          boxShadow: const [
+            BoxShadow(color: Color(0x22394B43), blurRadius: 14, offset: Offset(0, 6)),
+          ],
+        );
+      case 'andalusi':
+        return BoxDecoration(
+          color: p.surface,
+          borderRadius: BorderRadius.circular(radius * 0.55),
+          border: Border.all(color: const Color(0xFF1F5E52), width: 2.4),
+          boxShadow: [
+            BoxShadow(color: const Color(0xFFC0562B).withValues(alpha: 0.18), blurRadius: 16, offset: const Offset(0, 7)),
+          ],
+        );
       default:
         return BoxDecoration(
           color: p.surface,
