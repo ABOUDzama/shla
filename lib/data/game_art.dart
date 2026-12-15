@@ -2,6 +2,7 @@
 /// and by the home-screen widget sync, which needs the same mapping to pick the
 /// featured game's widget art.
 import 'game_art_generated.dart';
+import 'game_covers_arcade.dart';
 
 const Map<String, String> kGameArt = {
     'إكس أو': 'assets/tiles/xo.webp',
@@ -62,4 +63,7 @@ const Map<String, String> kGameArt = {
 final Map<String, String> kGameArtAll = <String, String>{
   ...kGameArt,
   ...kGameArtGenerated,
+  // أغلفة الأركيد كانت في خريطة لوحدها جوه الشاشة، فصفحة تعريف ٤٩ لعبة
+  // كانت بتطلع مربع فاضي. ضمّها هنا يخلي كل لعبة ليها غلاف في كل شاشة.
+  ...kArcadeCovers,
 };
