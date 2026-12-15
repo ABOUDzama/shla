@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import '../services/outfit_service.dart';
 import 'dirt_layer.dart';
+import 'frame_align.dart';
 import 'dressed_mascot.dart';
 import 'outfit_registry.dart';
 
@@ -198,6 +199,7 @@ class _FarfoushRigState extends State<FarfoushRig>
   @override
   void initState() {
     super.initState();
+    FrameAlign.preload();
     Landmarks.preload(FarfoushRig.skin).then((_) async {
       await WornArt.preloadLayers();
       if (mounted) setState(() => _lmReady = true);
@@ -369,10 +371,26 @@ class _FarfoushRigState extends State<FarfoushRig>
             ),
           )
         : const SizedBox.shrink();
+    Widget aligned(Widget child, String frameName) {
+      final (s, dyFrac) = FrameAlign.forFrame(skin0, frameName);
+      if (s == 1.0 && dyFrac == 0.0) return child;
+      return Transform.translate(
+        offset: Offset(0, dyFrac * widget.size),
+        child: Transform.scale(
+          scale: s,
+          alignment: Alignment.bottomCenter,
+          child: child,
+        ),
+      );
+    }
+
     if (!_lmReady || worn.isEmpty) {
-      return Stack(
-        fit: StackFit.expand,
-        children: <Widget>[frame, dirtLayer],
+      return aligned(
+        Stack(
+          fit: StackFit.expand,
+          children: <Widget>[frame, dirtLayer],
+        ),
+        reaction == null ? _frame : 'rx_$reaction',
       );
     }
     final skin = skin0;
@@ -395,14 +413,17 @@ class _FarfoushRigState extends State<FarfoushRig>
     final back = worn.where((o) => o.behind).toList();
     final front = worn.where((o) => !o.behind).toList()
       ..sort((a, b) => a.slot.index.compareTo(b.slot.index));
-    return Stack(
-      fit: StackFit.expand,
-      children: <Widget>[
-        for (final o in back) layer(o),
-        frame,
-        dirtLayer,
-        for (final o in front) layer(o),
-      ],
+    return aligned(
+      Stack(
+        fit: StackFit.expand,
+        children: <Widget>[
+          for (final o in back) layer(o),
+          frame,
+          dirtLayer,
+          for (final o in front) layer(o),
+        ],
+      ),
+      name,
     );
   }
 

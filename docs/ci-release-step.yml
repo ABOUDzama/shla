@@ -1,0 +1,23 @@
+# الخطوة اللي لازم تتضاف في .github/workflows/release.yml عشان الـAPK
+# ينزل على Release بدل ما يفضل artifact بس.
+#
+# ليه في ملف لوحده: التوكن اللي مع الوكيل مالوش صلاحية `workflow`، وجيت هاب
+# بيرفض أي push بيعدّل ملف جوه .github/workflows. فالسطر ده بيتنسخ يدوي مرة
+# واحدة (أو يتعمل بتوكن فيه صلاحية workflow) وبعدها كل تاج v* بينزل معاه APK
+# على صفحة الـRelease.
+#
+# ١) فوق، تحت `on:` مباشرة، ضيف:
+#
+# permissions:
+#   contents: write
+#
+# ٢) وفي آخر الـjob، بعد خطوة upload-artifact:
+#
+#       - name: Publish the APK on the tag's release
+#         if: startsWith(github.ref, 'refs/tags/')
+#         uses: softprops/action-gh-release@v2
+#         with:
+#           files: build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
+#           name: ${{ github.ref_name }}
+#           tag_name: ${{ github.ref_name }}
+#           generate_release_notes: false
