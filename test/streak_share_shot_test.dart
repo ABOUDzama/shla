@@ -11,6 +11,7 @@ import 'package:shella/screens/home_screen.dart';
 import 'package:shella/screens/mascot_studio_screen.dart';
 import 'package:shella/screens/profile_screen.dart';
 import 'package:shella/screens/challenge_screen.dart';
+import 'package:shella/screens/invite_screen.dart';
 import 'package:shella/screens/settings_screen.dart';
 import 'package:shella/screens/stats_screen.dart';
 import 'package:shella/screens/streak_screen.dart';
@@ -19,6 +20,7 @@ import 'package:shella/mascot/mascot_lines.dart';
 import 'package:shella/services/audio_service.dart';
 import 'package:shella/games/offline/xo_game.dart';
 import 'package:shella/services/challenge_service.dart';
+import 'package:shella/services/invite_service.dart';
 import 'package:shella/services/mascot_name_service.dart';
 import 'package:shella/services/resume_service.dart';
 import 'package:shella/services/pet_sfx.dart';
@@ -449,6 +451,47 @@ void main() {
     await tester.tap(find.text('افتح التحدي'));
     await settle(tester, 6);
     await capture(tester, '/tmp/challenge_screen.png');
+  });
+
+  testWidgets('invite screen redeems a code', (tester) async {
+    tester.view.physicalSize = const Size(390, 1500);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    await SettingsService.init();
+    await SettingsService.setUserName('أحمد');
+    const mineJson =
+        '{"i":"inv-me-123","n":"أحمد","c":150,"t":1734000000000}';
+    SharedPreferences.setMockInitialValues(<String, Object>{
+      'invite_mine_v1': mineJson,
+      'pet_coins_v1': 190,
+    });
+    PetWalletService.seed(190);
+    final friend = Invite(
+      id: 'inv-sara-9',
+      from: 'سارة',
+      coins: InviteService.inviteBonus,
+      at: DateTime.now().millisecondsSinceEpoch,
+    );
+    final code = InviteService.encodeInvite(friend);
+    await tester.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: ThemeData(fontFamilyFallback: const ['Noto Color Emoji']),
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: RepaintBoundary(
+            key: boundaryKey,
+            child: const InviteScreen(),
+          ),
+        ),
+      ),
+    );
+    await settle(tester, 6);
+    await tester.enterText(find.byType(TextField).first, code);
+    await settle(tester, 2);
+    await tester.tap(find.text('استخدم الكود'));
+    await settle(tester, 6);
+    await capture(tester, '/tmp/invite_screen.png');
   });
 
   testWidgets('share card renders and captures as a real PNG', (tester) async {
