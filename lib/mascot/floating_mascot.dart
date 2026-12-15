@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import '../services/settings_service.dart';
 import 'mascot_controller.dart';
+import 'mascot_hero.dart';
 import 'farfoush_rig.dart';
 
 /// فرفوش عايم فوق التطبيق: صغير، بيتحرك لفوق ولتحت بهدوء، وثابت في كل
@@ -79,6 +80,7 @@ class _FloatingMascotState extends State<FloatingMascot>
         width: width,
         height: height,
         child: Stack(
+          clipBehavior: Clip.none,
           alignment: Alignment.center,
           children: [
             // the mascot he approved: complete frames, nothing cut
@@ -91,6 +93,38 @@ class _FloatingMascotState extends State<FloatingMascot>
                 width: width * 0.52,
                 height: height * 0.58,
                 child: const ColoredBox(color: Color(0x00000000)),
+              ),
+            ),
+            // فقاعة الكلام: بتظهر لما فرفوش يعلّق (فوز، سلسلة، صندوق…)،
+            // وبتكبر ناحية الشمال عشان تفضل على الشاشة وهو واقف على اليمين.
+            Positioned(
+              right: 0,
+              bottom: height * 0.74,
+              child: AnimatedBuilder(
+                animation: MascotController.instance,
+                builder: (context, _) {
+                  final line = MascotController.instance.line;
+                  return IgnorePointer(
+                    child: AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 220),
+                      transitionBuilder: (child, anim) => FadeTransition(
+                        opacity: anim,
+                        child: ScaleTransition(
+                          scale: Tween<double>(begin: 0.9, end: 1).animate(anim),
+                          alignment: Alignment.bottomRight,
+                          child: child,
+                        ),
+                      ),
+                      child: line == null
+                          ? const SizedBox.shrink()
+                          : ConstrainedBox(
+                              key: ValueKey<String>(line),
+                              constraints: const BoxConstraints(maxWidth: 168),
+                              child: MascotBubble(text: line),
+                            ),
+                    ),
+                  );
+                },
               ),
             ),
           ],

@@ -42,7 +42,7 @@ class MascotHero extends StatelessWidget {
                   offset: const Offset(16, 0),
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 168),
-                    child: _Bubble(text: line),
+                    child: MascotBubble(text: line),
                   ),
                 ),
               ),
@@ -53,10 +53,10 @@ class MascotHero extends StatelessWidget {
   }
 }
 
-class _Bubble extends StatelessWidget {
+class MascotBubble extends StatelessWidget {
   final String text;
 
-  const _Bubble({required this.text});
+  const MascotBubble({super.key, required this.text});
 
   @override
   Widget build(BuildContext context) {
@@ -84,6 +84,9 @@ class _Bubble extends StatelessWidget {
                 fontSize: 13,
                 height: 1.3,
                 color: FlatColors.ink,
+                // الفقاعة ممكن تترسم بره Material (فرفوش العايم)، وساعتها
+                // بترث ستايل الخطأ: أحمر بخط أصفر تحت الكلام.
+                decoration: TextDecoration.none,
               ),
             ),
           ),

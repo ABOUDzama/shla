@@ -38,7 +38,6 @@ import '../services/streak_service.dart';
 import '../widgets/daily_box_card.dart';
 import '../widgets/pet_coin_pill.dart';
 import '../widgets/streak_chip.dart';
-import 'stats_screen.dart';
 import 'streak_screen.dart';
 import 'profile_screen.dart';
 import 'settings_screen.dart';
@@ -674,7 +673,11 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   }
 
   Widget _buildHeader() {
+    // الهيدر بقى نضيف: صورتك على اليمين، إعدادات على الشمال، والنص والكبسولتين
+    // في النص. المتجر بيفتح من كبسولة العملات، والإحصائيات من البروفايل —
+    // فمفيش أربع دواير بتاكل مساحة العنوان.
     return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _FlatRoundButton(
           onTap: () => _handleNavigation(const ProfileScreen()),
@@ -689,6 +692,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 : null,
           ),
         ),
+        const SizedBox(width: 8),
         Expanded(
           child: Column(
             children: [
@@ -699,17 +703,44 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               const SizedBox(height: 1),
               Text(
                 SettingsService.userName.isEmpty
-                    ? 'اختاروا لعبتكم وشعّلوا الدنيا'
+                    ? 'اختاروا لعبتكم وشغّلوا الدنيا'
                     : 'أهلاً يا ${SettingsService.userName}',
+                textAlign: TextAlign.center,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: Ds.caption(),
               ),
-              const SizedBox(height: 6),
-              // العملات والسلسلة جنب بعض: الاتنين بيتحركوا مع اللعب،
-              // فمكانهم في نفس الصف اللي اللاعب بيبص له أول ما يفتح.
+              const SizedBox(height: 8),
+              // العملات (بتفتح المتجر) والسلسلة (بتفتح شاشتها) جنب بعض.
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: <Widget>[
-                  const PetCoinPill(compact: true),
+                  Stack(
+                    clipBehavior: Clip.none,
+                    children: <Widget>[
+                      PetCoinPill(
+                        compact: true,
+                        onTap: () => _handleNavigation(const StoreScreen()),
+                      ),
+                      if (!UnlockService.unlocked.value)
+                        Positioned(
+                          right: 2,
+                          top: -2,
+                          child: Container(
+                            width: 9,
+                            height: 9,
+                            decoration: BoxDecoration(
+                              color: FlatColors.playerRed,
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color: FlatColors.bg,
+                                width: 1.4,
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
                   const SizedBox(width: 8),
                   StreakChip(
                     compact: true,
@@ -718,42 +749,6 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 ],
               ),
             ],
-          ),
-        ),
-        Stack(
-          clipBehavior: Clip.none,
-          children: [
-            _FlatRoundButton(
-              onTap: () => _handleNavigation(const StoreScreen()),
-              child: Icon(
-                Icons.storefront_rounded,
-                color: FlatColors.ink,
-                size: 20,
-              ),
-            ),
-            if (!UnlockService.unlocked.value)
-              Positioned(
-                right: 6,
-                top: 6,
-                child: Container(
-                  width: 10,
-                  height: 10,
-                  decoration: BoxDecoration(
-                    color: FlatColors.playerRed,
-                    shape: BoxShape.circle,
-                    border: Border.all(color: FlatColors.bg, width: 1.6),
-                  ),
-                ),
-              ),
-          ],
-        ),
-        const SizedBox(width: 8),
-        _FlatRoundButton(
-          onTap: () => _handleNavigation(const StatsScreen()),
-          child: Icon(
-            Icons.insights_rounded,
-            color: FlatColors.ink,
-            size: 20,
           ),
         ),
         const SizedBox(width: 8),

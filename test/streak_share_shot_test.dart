@@ -12,11 +12,13 @@ import 'package:shella/screens/profile_screen.dart';
 import 'package:shella/screens/stats_screen.dart';
 import 'package:shella/screens/streak_screen.dart';
 import 'package:shella/mascot/mascot_controller.dart';
+import 'package:shella/mascot/mascot_lines.dart';
 import 'package:shella/services/audio_service.dart';
 import 'package:shella/services/pet_sfx.dart';
 import 'package:shella/services/pet_wallet_service.dart';
 import 'package:shella/services/settings_service.dart';
 import 'package:shella/services/streak_service.dart';
+import 'package:shella/mascot/floating_mascot.dart';
 import 'package:shella/widgets/daily_box_card.dart';
 import 'package:shella/widgets/share_result_card.dart';
 
@@ -117,17 +119,65 @@ void main() {
     );
     await settle(tester, 8);
     await capture(tester, '/tmp/streak_home.png');
+    // نسخة ٣٦٠: أضيق شاشة شائعة، عشان نتأكد إن الهيدر مرتاح فيها.
+    tester.view.physicalSize = const Size(360, 760);
+    await settle(tester, 6);
+    await capture(tester, '/tmp/streak_home_360.png');
+    tester.view.physicalSize = const Size(390, 844);
+    await settle(tester, 4);
     // فرفوش بيعلّق على السلسلة بسطر من بوله — الشوت ده بيوريه.
-    MascotController.instance.pulse(
+    // الأسطر بتتقري من الأصل بشكل غير متزامن، فلازم تتحمّل الأول.
+    await tester.runAsync(() => MascotLines.load());
+    // hold مش pulse: الـpulse بيرجّع فرفوش idle بعد ثانية، والسطر بيختفي
+    // قبل التصوير. الـhold بيثبت الحالة عشان الشوت يبان.
+    MascotController.instance.hold(
       MascotState.happy,
       trigger: 'streak_alive',
     );
-    await settle(tester, 8);
+    await settle(tester, 6);
     await capture(tester, '/tmp/mascot_streak_line.png');
     // The mascot's streak reaction leaves a timer behind; clear it so the
     // test ends clean instead of failing on a pending timer.
     MascotController.instance.reset();
     await tester.pump(const Duration(seconds: 4));
+  });
+
+  testWidgets('floating mascot speech bubble', (tester) async {
+    tester.view.physicalSize = const Size(390, 420);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    await tester.runAsync(() => MascotLines.load());
+    await tester.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: ThemeData(fontFamilyFallback: const ['Noto Color Emoji']),
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: RepaintBoundary(
+            key: boundaryKey,
+            child: const ColoredBox(
+              color: Color(0xFFF7F1E3),
+              child: Align(
+                alignment: Alignment.bottomRight,
+                child: Padding(
+                  padding: EdgeInsets.all(12),
+                  child: FloatingMascot(size: 110),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await settle(tester, 3);
+    MascotController.instance.hold(
+      MascotState.happy,
+      trigger: 'streak_alive',
+    );
+    await settle(tester, 4);
+    await capture(tester, '/tmp/mascot_bubble.png');
+    MascotController.instance.reset();
+    await tester.pump(const Duration(seconds: 3));
   });
 
   testWidgets('daily box card and sheet', (tester) async {
