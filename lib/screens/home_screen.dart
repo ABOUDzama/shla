@@ -37,6 +37,7 @@ import '../services/streak_service.dart';
 import '../widgets/daily_box_card.dart';
 import '../widgets/pet_coin_pill.dart';
 import '../widgets/streak_chip.dart';
+import 'stats_screen.dart';
 import 'streak_screen.dart';
 import 'profile_screen.dart';
 import 'settings_screen.dart';
@@ -742,6 +743,15 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 ),
               ),
           ],
+        ),
+        const SizedBox(width: 8),
+        _FlatRoundButton(
+          onTap: () => _handleNavigation(const StatsScreen()),
+          child: Icon(
+            Icons.insights_rounded,
+            color: FlatColors.ink,
+            size: 20,
+          ),
         ),
         const SizedBox(width: 8),
         _FlatRoundButton(

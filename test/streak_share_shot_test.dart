@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shella/screens/home_screen.dart';
+import 'package:shella/screens/stats_screen.dart';
 import 'package:shella/screens/streak_screen.dart';
 import 'package:shella/mascot/mascot_controller.dart';
 import 'package:shella/services/audio_service.dart';
@@ -171,6 +172,36 @@ void main() {
     );
     await settle(tester, 6);
     await capture(tester, '/tmp/streak_screen.png');
+  });
+
+  testWidgets('stats screen', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    SharedPreferences.setMockInitialValues({
+      'streak_days_v1': <String>[day(3), day(2), day(1), day(0)],
+      'streak_best_v1': 9,
+      'match_results_v1': <String>[
+        '{"g":"إكس أو","w":"أحمد","p":[],"t":${DateTime.now().millisecondsSinceEpoch},"i":"a"}',
+        '{"g":"إكس أو","w":"لاعب 1","p":[],"t":${DateTime.now().millisecondsSinceEpoch},"i":"b"}',
+        '{"g":"كوب","w":"أحمد","p":[],"t":${DateTime.now().millisecondsSinceEpoch},"i":"c"}',
+        '{"g":"كوب","w":"سارة","p":[],"t":${DateTime.now().millisecondsSinceEpoch},"i":"d"}',
+      ],
+    });
+    await SettingsService.init();
+    await SettingsService.setUserName('أحمد');
+    await tester.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: ThemeData(fontFamilyFallback: const ['Noto Color Emoji']),
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: RepaintBoundary(key: boundaryKey, child: const StatsScreen()),
+        ),
+      ),
+    );
+    await settle(tester, 8);
+    await capture(tester, '/tmp/stats_screen.png');
   });
 
   testWidgets('share card renders and captures as a real PNG', (tester) async {
