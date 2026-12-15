@@ -22,6 +22,7 @@ import 'package:shella/games/offline/xo_game.dart';
 import 'package:shella/games/offline/rock_paper_scissors_game.dart';
 import 'package:shella/games/offline/guess_number_game.dart';
 import 'package:shella/games/offline/quick_math_game.dart';
+import 'package:shella/games/offline/gobblet_game.dart';
 import 'package:shella/services/challenge_service.dart';
 import 'package:shella/services/invite_service.dart';
 import 'package:shella/services/mascot_name_service.dart';
@@ -596,6 +597,59 @@ void main() {
     }
     await settle(tester, 4);
     await capture(tester, '/tmp/quick_math_end.png');
+  });
+
+  testWidgets('gobblet resumes a saved match', (tester) async {
+    tester.view.physicalSize = const Size(390, 820);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    await ResumeService.instance.reset();
+    await ResumeService.instance.save('جوبلت', <String, dynamic>{
+      'b': <dynamic>[
+        <dynamic>[
+          <dynamic>[
+            <String, int>{'p': 1, 's': 1},
+          ],
+          <dynamic>[],
+          <dynamic>[],
+        ],
+        <dynamic>[
+          <dynamic>[],
+          <dynamic>[
+            <String, int>{'p': 2, 's': 2},
+          ],
+          <dynamic>[],
+        ],
+        <dynamic>[
+          <dynamic>[],
+          <dynamic>[],
+          <dynamic>[
+            <String, int>{'p': 1, 's': 3},
+          ],
+        ],
+      ],
+      'v': <dynamic>[
+        <int>[2, 3, 2],
+        <int>[3, 2, 3],
+      ],
+      'p': 2,
+    });
+    await tester.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: ThemeData(fontFamilyFallback: const ['Noto Color Emoji']),
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: RepaintBoundary(
+            key: boundaryKey,
+            child: const GobbletGame(),
+          ),
+        ),
+      ),
+    );
+    await settle(tester, 8);
+    await capture(tester, '/tmp/gobblet_resume.png');
   });
 
   testWidgets('share card renders and captures as a real PNG', (tester) async {

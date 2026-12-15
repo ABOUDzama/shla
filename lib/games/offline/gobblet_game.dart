@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../services/results_service.dart';
+import '../../services/resume_service.dart';
 import '../../widgets/offline_game_scaffold.dart';
 import '../../widgets/game_intro_widget.dart';
 import '../../services/score_service.dart';
@@ -38,6 +39,10 @@ class GobbletGame extends StatefulWidget {
 }
 
 class _GobbletGameState extends State<GobbletGame> {
+  /// مفتاح الاستكمال — لازم يطابق اسم اللعبة في الريجستري عشان كارت
+  /// «تابع من حيث وقفت» يفتح نفس اللعبة.
+  static const String _resumeKey = 'جوبلت';
+
   // 3x3 Board. Each cell is a stack of pieces.
   late List<List<List<Piece>>> _board;
   bool _showIntro = true;
@@ -73,7 +78,106 @@ class _GobbletGameState extends State<GobbletGame> {
       _showIntro = false;
       SocketService().socket.on('game_move', _onGameMove);
       SocketService().socket.on('reset_game', _onResetGame);
+    } else {
+      _restoreResume();
     }
+  }
+
+  /// لو فيه ماتش متوقف بنرجّعه زي ما كان، وإلا بنبدأ جديد.
+  Future<void> _restoreResume() async {
+    final saved = await ResumeService.instance.loadGame(_resumeKey);
+    if (!mounted || saved == null) return;
+    final board = _boardFromJson(saved['b']);
+    final inventory = _inventoryFromJson(saved['v']);
+    if (board == null || inventory == null) {
+      await ResumeService.instance.clear(_resumeKey);
+      return;
+    }
+    final hasPiece = board.any((row) => row.any((st) => st.isNotEmpty));
+    if (!hasPiece) {
+      await ResumeService.instance.clear(_resumeKey);
+      return;
+    }
+    setState(() {
+      _board = board;
+      _inventory = inventory;
+      _currentPlayer = (saved['p'] as int?) == 2 ? 2 : 1;
+      _isGameOver = false;
+      noMoves = false;
+      _passNotice = null;
+      _selectedRow = null;
+      _selectedCol = null;
+      _selectedPiece = null;
+      _showIntro = false;
+    });
+  }
+
+  static List<List<List<Piece>>>? _boardFromJson(dynamic raw) {
+    try {
+      final rows = raw as List;
+      if (rows.length != 3) return null;
+      final out = <List<List<Piece>>>[];
+      for (final row in rows) {
+        final cells = row as List;
+        if (cells.length != 3) return null;
+        final outRow = <List<Piece>>[];
+        for (final stack in cells) {
+          final pieces = stack as List;
+          outRow.add(<Piece>[
+            for (final p in pieces)
+              Piece(
+                player: ((p as Map)['p'] as num).toInt(),
+                size: (p['s'] as num).toInt(),
+              ),
+          ]);
+        }
+        out.add(outRow);
+      }
+      return out;
+    } catch (e) {
+      debugPrint('gobblet board restore failed: \$e');
+      return null;
+    }
+  }
+
+  static List<List<int>>? _inventoryFromJson(dynamic raw) {
+    try {
+      final list = raw as List;
+      if (list.length != 2) return null;
+      final out = <List<int>>[];
+      for (final row in list) {
+        final counts = (row as List).map((e) => (e as num).toInt()).toList();
+        if (counts.length != 3) return null;
+        out.add(counts);
+      }
+      return out;
+    } catch (e) {
+      debugPrint('gobblet inventory restore failed: \$e');
+      return null;
+    }
+  }
+
+  /// حفظ الماتش بعد كل نقلة، ومسحه أول ما يخلص.
+  void _saveResume() {
+    if (widget.online) return;
+    if (_isGameOver) {
+      ResumeService.instance.clear(_resumeKey);
+      return;
+    }
+    ResumeService.instance.save(_resumeKey, <String, dynamic>{
+      'b': <List<List<Map<String, int>>>>[
+        for (final row in _board)
+          <List<Map<String, int>>>[
+            for (final stack in row)
+              <Map<String, int>>[
+                for (final piece in stack)
+                  <String, int>{'p': piece.player, 's': piece.size},
+              ],
+          ],
+      ],
+      'v': _inventory,
+      'p': _currentPlayer,
+    });
   }
 
   @override
@@ -98,6 +202,7 @@ class _GobbletGameState extends State<GobbletGame> {
   void _onResetGame(dynamic data) {
     if (!mounted) return;
     _initGame();
+    if (!widget.online) ResumeService.instance.clear(_resumeKey);
   }
 
   void _initGame() {
@@ -194,6 +299,8 @@ class _GobbletGameState extends State<GobbletGame> {
           _selectedCol = null;
           _selectedPiece = null;
         }
+
+        if (placed && !isFromNetwork) _saveResume();
 
         if (widget.online && !isFromNetwork) {
           SocketService().socket.emit('game_move', {
