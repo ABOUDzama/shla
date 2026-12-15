@@ -666,6 +666,7 @@ Future<void> main() async {
             skin: skinParam,
             frame: Uri.base.queryParameters['frame'] ?? 'fr_idle1',
             per: int.tryParse(Uri.base.queryParameters['per'] ?? '') ?? 5,
+            ref: Uri.base.queryParameters['ref'] == '1',
             ids: (Uri.base.queryParameters['items'] ?? '').isEmpty
                 ? kOutfits
                     .where((o) => o.supportedOn(skinParam))
@@ -1212,6 +1213,7 @@ class _Wardrobe extends StatelessWidget {
     required this.frame,
     required this.per,
     required this.ids,
+    this.ref = false,
   });
 
   final String skin;
@@ -1219,13 +1221,17 @@ class _Wardrobe extends StatelessWidget {
   final int per;
   final List<String> ids;
 
+  /// أول خانة جسم من غير لبس، عشان نقارن بيها ونطلع صورة القطعة لوحدها.
+  final bool ref;
+
   @override
   Widget build(BuildContext context) {
     final w = MediaQuery.of(context).size.width;
+    final all = <String>[if (ref) '', ...ids];
     final cell = (w - 16 - (per - 1) * 4) / per;
     final rows = <Widget>[];
-    for (var i = 0; i < ids.length; i += per) {
-      final slice = ids.sublist(i, (i + per).clamp(0, ids.length));
+    for (var i = 0; i < all.length; i += per) {
+      final slice = all.sublist(i, (i + per).clamp(0, all.length));
       rows.add(Row(
         mainAxisAlignment: MainAxisAlignment.start,
         crossAxisAlignment: CrossAxisAlignment.start,

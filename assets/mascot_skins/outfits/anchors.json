@@ -378,13 +378,18 @@
    "shadow": true
   },
   "duckring": {
-   "anchor": "chest",
+   "anchor": "waist",
    "ref": "centre",
    "dx": 0,
    "dy": 0,
    "width": 210,
    "src": "/downloads/art_duckring.png",
-   "slot": "body"
+   "slot": "body",
+   "off": [
+    0,
+    41
+   ],
+   "note": "حلقة سباحة بتقعد على الوسط، مش على الصدر: الفن مركزها عند ٢٢٢ في الكانفس والوسط عند ٢٦٣، فالإزاحة بتقرب المركز للوسط على أي جسم."
   },
   "pharaoh": {
    "anchor": "eye",
