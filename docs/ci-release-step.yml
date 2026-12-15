@@ -1,23 +1,22 @@
-# الخطوة اللي لازم تتضاف في .github/workflows/release.yml عشان الـAPK
-# ينزل على Release بدل ما يفضل artifact بس.
+# النسخة اللي محتاجة تتحط في .github/workflows/release.yml
+# (أنا مش قادر أعدّل ملفات الـworkflow بالتوكن اللي معايا: GitHub بيرفض أي
+# تعديل على .github/workflows/* من غير scope اسمه workflow.)
 #
-# ليه في ملف لوحده: التوكن اللي مع الوكيل مالوش صلاحية `workflow`، وجيت هاب
-# بيرفض أي push بيعدّل ملف جوه .github/workflows. فالسطر ده بيتنسخ يدوي مرة
-# واحدة (أو يتعمل بتوكن فيه صلاحية workflow) وبعدها كل تاج v* بينزل معاه APK
-# على صفحة الـRelease.
-#
-# ١) فوق، تحت `on:` مباشرة، ضيف:
+# ١) فوق، جوه الـworkflow وقبل jobs:، ضيف:
 #
 # permissions:
 #   contents: write
 #
-# ٢) وفي آخر الـjob، بعد خطوة upload-artifact:
-#
-#       - name: Publish the APK on the tag's release
-#         if: startsWith(github.ref, 'refs/tags/')
-#         uses: softprops/action-gh-release@v2
-#         with:
-#           files: build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
-#           name: ${{ github.ref_name }}
-#           tag_name: ${{ github.ref_name }}
-#           generate_release_notes: false
+# ٢) آخر خطوتين في الـjob (بعد خطوة upload-artifact):
+
+      - name: Name the APK for the release
+        run: cp build/app/outputs/flutter-apk/app-arm64-v8a-release.apk build/app/outputs/flutter-apk/shla-1212-arm64.apk
+      - name: Publish the APK to the release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: shla-1212
+          files: build/app/outputs/flutter-apk/shla-1212-arm64.apk
+          fail_on_unmatched_files: true
+
+# بعد الحفظ: أي تاج جديد بيبدأ بـv بيبني ويرفع الـAPK على release shla-1212
+# باسم shla-1212-arm64.apk. المستخدم بيفتح صفحة الـrelease وينزّل بضغطة.
