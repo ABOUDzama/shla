@@ -72,7 +72,7 @@ void main() {
   testWidgets('4 humans: intro -> pickers -> mid-race; lane tap cycles that car only', (tester) async {
     await open(tester);
     await capture(tester, 'micro_racers_intro');
-    await tester.tap(find.text('ابدأ اللعبة 🚀'), warnIfMissed: false);
+    await tester.tap(find.text('ابدأ اللعبة'), warnIfMissed: false);
     await tester.pump(const Duration(milliseconds: 200));
     await capture(tester, 'micro_racers_picker');
     await tester.tap(find.text('4 لاعبين'));
@@ -102,7 +102,7 @@ void main() {
 
   testWidgets('finish: a human crossing first sees the friends victory with their name', (tester) async {
     await open(tester);
-    await tester.tap(find.text('ابدأ اللعبة 🚀'), warnIfMissed: false);
+    await tester.tap(find.text('ابدأ اللعبة'), warnIfMissed: false);
     await tester.pump(const Duration(milliseconds: 200));
     await tester.tap(find.text('2 لاعبين'));
     await tester.pump(const Duration(milliseconds: 200));

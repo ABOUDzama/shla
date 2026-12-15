@@ -50,7 +50,7 @@ void main() {
 
   Future<void> toPlaying(WidgetTester tester) async {
     await pumpGame(tester);
-    await tester.tap(find.text('ابدأ اللعبة 🚀'));
+    await tester.tap(find.text('ابدأ اللعبة'));
     await tester.pump(const Duration(milliseconds: 300));
     await tester.tap(find.text('2 لاعبين'));
     await tester.pump(const Duration(milliseconds: 300));
@@ -61,7 +61,7 @@ void main() {
 
   testWidgets('intro starts to the player picker', (tester) async {
     await pumpGame(tester);
-    await tester.tap(find.text('ابدأ اللعبة 🚀'));
+    await tester.tap(find.text('ابدأ اللعبة'));
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('كام لاعب؟ 🐊'), findsOneWidget);
     await end(tester);
@@ -80,7 +80,7 @@ void main() {
   for (final n in [1, 2, 3, 4]) {
     testWidgets('$n players: tooth count ${[10, 10, 14, 18][n - 1]} fits in one row and is tappable', (tester) async {
       await pumpGame(tester);
-      await tester.tap(find.text('ابدأ اللعبة 🚀'));
+      await tester.tap(find.text('ابدأ اللعبة'));
       await tester.pump(const Duration(milliseconds: 300));
       await tester.tap(find.text(n == 1 ? 'لاعب واحد' : '$n لاعبين'));
       await tester.pump(const Duration(milliseconds: 300));
@@ -110,7 +110,7 @@ void main() {
     await pumpGame(tester);
     tester.view.physicalSize = const Size(360, 640);
     await tester.pump(const Duration(milliseconds: 100));
-    await tester.tap(find.text('ابدأ اللعبة 🚀'));
+    await tester.tap(find.text('ابدأ اللعبة'));
     await tester.pump(const Duration(milliseconds: 300));
     await tester.tap(find.text('4 لاعبين'));
     await tester.pump(const Duration(milliseconds: 600));
@@ -158,7 +158,7 @@ void main() {
 
   testWidgets('bots fill the seats and play on their own', (tester) async {
     await pumpGame(tester);
-    await tester.tap(find.text('ابدأ اللعبة 🚀'));
+    await tester.tap(find.text('ابدأ اللعبة'));
     await tester.pump(const Duration(milliseconds: 300));
     await tester.tap(find.text('لاعب واحد'));
     await tester.pump(const Duration(milliseconds: 300));

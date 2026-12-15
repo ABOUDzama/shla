@@ -51,7 +51,7 @@ void main() {
   testWidgets('intro starts to the player picker', (tester) async {
     await pumpGame(tester);
     expect(find.text('لودو الشلة'), findsWidgets);
-    await tester.tap(find.text('ابدأ اللعبة 🚀'));
+    await tester.tap(find.text('ابدأ اللعبة'));
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('كام لاعب؟ 🎲'), findsOneWidget);
     expect(find.text('2 لاعبين'), findsOneWidget);
@@ -60,7 +60,7 @@ void main() {
 
   testWidgets('2 humans + bots fills to 4 seats and shows the board', (tester) async {
     await pumpGame(tester);
-    await tester.tap(find.text('ابدأ اللعبة 🚀'));
+    await tester.tap(find.text('ابدأ اللعبة'));
     await tester.pump(const Duration(milliseconds: 300));
     await tester.tap(find.text('2 لاعبين'));
     await tester.pump(const Duration(milliseconds: 300));
@@ -78,7 +78,7 @@ void main() {
   testWidgets('rolled die shows as a colored tile with white pips',
       (tester) async {
     await pumpGame(tester);
-    await tester.tap(find.text('ابدأ اللعبة 🚀'));
+    await tester.tap(find.text('ابدأ اللعبة'));
     await tester.pump(const Duration(milliseconds: 300));
     await tester.tap(find.text('لاعب واحد'));
     await tester.pump(const Duration(milliseconds: 300));
@@ -104,7 +104,7 @@ void main() {
 
   testWidgets('tapping the corner die rolls it for that seat', (tester) async {
     await pumpGame(tester);
-    await tester.tap(find.text('ابدأ اللعبة 🚀'));
+    await tester.tap(find.text('ابدأ اللعبة'));
     await tester.pump(const Duration(milliseconds: 300));
     await tester.tap(find.text('2 لاعبين'));
     await tester.pump(const Duration(milliseconds: 300));

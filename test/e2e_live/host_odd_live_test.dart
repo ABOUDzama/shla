@@ -145,10 +145,10 @@ void main() {
     }
 
     // ---- Round 1: guest picks the odd item (correct) ----
-    expect(await waitFor(() => find.text('ابدأ اللعبة 🚀').evaluate().isNotEmpty),
+    expect(await waitFor(() => find.text('ابدأ اللعبة').evaluate().isNotEmpty),
         isTrue,
         reason: 'start button never appeared');
-    await tester.tap(find.text('ابدأ اللعبة 🚀'));
+    await tester.tap(find.text('ابدأ اللعبة'));
     await tester.pump();
     debugPrint('HOST: round 1 started');
     expect(await guestBarrier('guest_saw_q1'), isTrue,

@@ -234,7 +234,7 @@ void main() {
   }
 
   Future<void> intoGameplay(WidgetTester tester) async {
-    await tapIf(tester, find.text('ابدأ اللعبة 🚀'));
+    await tapIf(tester, find.text('ابدأ اللعبة'));
     for (final name in ['أحمد', 'منى', 'كريم']) {
       await tapIf(tester, find.text(name));
     }
@@ -298,7 +298,7 @@ void main() {
   testWidgets('small screen: would rather', (tester) async {
     await pumpSmall(tester, const WouldRatherGame());
     await flushFontCallbacks(tester);
-    await tapIf(tester, find.text('ابدأ اللعبة 🚀'));
+    await tapIf(tester, find.text('ابدأ اللعبة'));
     await fixedPumps(tester);
     await flushFontCallbacks(tester);
     await tapIf(tester, find.text('أحمد'));
@@ -314,7 +314,7 @@ void main() {
   testWidgets('small screen: never have i', (tester) async {
     await pumpSmall(tester, const NeverHaveIGame());
     await flushFontCallbacks(tester);
-    await tapIf(tester, find.text('ابدأ اللعبة 🚀'));
+    await tapIf(tester, find.text('ابدأ اللعبة'));
     await fixedPumps(tester);
     await flushFontCallbacks(tester);
     await tapIf(tester, find.text('أحمد'));
@@ -360,7 +360,7 @@ void main() {
   testWidgets('small screen: five seconds gameplay', (tester) async {
     await pumpSmall(tester, const FiveSecondsGame());
     await flushFontCallbacks(tester);
-    await tapIf(tester, find.text('ابدأ اللعبة 🚀'));
+    await tapIf(tester, find.text('ابدأ اللعبة'));
     await fixedPumps(tester);
     await flushFontCallbacks(tester);
     await tapIf(tester, find.text('ابدأ التحدي 🔥'));
@@ -374,7 +374,7 @@ void main() {
     await pumpSmall(tester, const HeadsUpGame());
     await flushFontCallbacks(tester);
     await capture360(tester, 'heads_up_intro');
-    await tapIf(tester, find.text('ابدأ اللعبة 🚀'));
+    await tapIf(tester, find.text('ابدأ اللعبة'));
     await fixedPumps(tester);
     await flushFontCallbacks(tester);
     await capture360(tester, 'heads_up_setup');
@@ -411,7 +411,7 @@ void main() {
   testWidgets('small screen: psych flow', (tester) async {
     await pumpSmall(tester, const PsychGame());
     await flushFontCallbacks(tester);
-    await tapIf(tester, find.text('ابدأ اللعبة 🚀'));
+    await tapIf(tester, find.text('ابدأ اللعبة'));
     await fixedPumps(tester);
     await flushFontCallbacks(tester);
     for (final name in ['أحمد', 'منى', 'كريم']) {
@@ -479,7 +479,7 @@ void main() {
   testWidgets('small screen: just one flow', (tester) async {
     await pumpSmall(tester, const JustOneGame());
     await flushFontCallbacks(tester);
-    await tapIf(tester, find.text('ابدأ اللعبة 🚀'));
+    await tapIf(tester, find.text('ابدأ اللعبة'));
     await fixedPumps(tester);
     await flushFontCallbacks(tester);
     for (final name in ['أحمد', 'منى', 'كريم', 'سارة']) {
@@ -539,7 +539,7 @@ void main() {
   testWidgets('small screen: wavelength flow', (tester) async {
     await pumpSmall(tester, const WavelengthGame());
     await flushFontCallbacks(tester);
-    await tapIf(tester, find.text('ابدأ اللعبة 🚀'));
+    await tapIf(tester, find.text('ابدأ اللعبة'));
     await fixedPumps(tester);
     await flushFontCallbacks(tester);
     for (final name in ['أحمد', 'منى', 'كريم', 'سارة']) {
@@ -585,7 +585,7 @@ void main() {
   testWidgets('small screen: travel bag flow', (tester) async {
     await pumpSmall(tester, const TravelBagGame());
     await flushFontCallbacks(tester);
-    await tapIf(tester, find.text('ابدأ اللعبة 🚀'));
+    await tapIf(tester, find.text('ابدأ اللعبة'));
     await fixedPumps(tester);
     await flushFontCallbacks(tester);
     await tapIf(tester, find.text('أحمد'));
@@ -639,7 +639,7 @@ void main() {
   testWidgets('small screen: ghost word flow', (tester) async {
     await pumpSmall(tester, const GhostWordGame());
     await flushFontCallbacks(tester);
-    await tapIf(tester, find.text('ابدأ اللعبة 🚀'));
+    await tapIf(tester, find.text('ابدأ اللعبة'));
     await fixedPumps(tester);
     await flushFontCallbacks(tester);
     await tapIf(tester, find.text('أحمد'));
@@ -694,7 +694,7 @@ void main() {
     await fixedPumps(tester, 8);
     await flushFontCallbacks(tester);
     await capture360(tester, 'ar_intro');
-    await tapIf(tester, find.text('ابدأ اللعبة 🚀'));
+    await tapIf(tester, find.text('ابدأ اللعبة'));
     await fixedPumps(tester);
     await flushFontCallbacks(tester);
     // Roster ListView builds rows lazily: scroll each name into view.
@@ -748,7 +748,7 @@ void main() {
     await fixedPumps(tester, 8);
     await flushFontCallbacks(tester);
     await capture360(tester, 'bluff_intro');
-    await tapIf(tester, find.text('ابدأ اللعبة 🚀'));
+    await tapIf(tester, find.text('ابدأ اللعبة'));
     await fixedPumps(tester);
     await flushFontCallbacks(tester);
     // Roster ListView builds rows lazily: scroll each name into view.
@@ -799,7 +799,7 @@ void main() {
   testWidgets('small screen: codenames flow', (tester) async {
     await pumpSmall(tester, const CodenamesGame());
     await flushFontCallbacks(tester);
-    await tapIf(tester, find.text('ابدأ اللعبة 🚀'));
+    await tapIf(tester, find.text('ابدأ اللعبة'));
     await fixedPumps(tester);
     await flushFontCallbacks(tester);
     // Roster ListView builds rows lazily: scroll each name into view.
@@ -873,7 +873,7 @@ void main() {
   testWidgets('small screen: pair quiz flow', (tester) async {
     await pumpSmall(tester, const PairQuizGame());
     await flushFontCallbacks(tester);
-    await tapIf(tester, find.text('ابدأ اللعبة 🚀'));
+    await tapIf(tester, find.text('ابدأ اللعبة'));
     await fixedPumps(tester);
     await flushFontCallbacks(tester);
     // Roster ListView builds rows lazily: scroll each name into view.
@@ -928,7 +928,7 @@ void main() {
   testWidgets('small screen: fake artist flow', (tester) async {
     await pumpSmall(tester, const FakeArtistGame());
     await flushFontCallbacks(tester);
-    await tapIf(tester, find.text('ابدأ اللعبة 🚀'));
+    await tapIf(tester, find.text('ابدأ اللعبة'));
     await fixedPumps(tester);
     await flushFontCallbacks(tester);
     // Roster ListView builds rows lazily: scroll each name into view.
@@ -1012,7 +1012,7 @@ void main() {
   testWidgets('small screen: three rounds flow', (tester) async {
     await pumpSmall(tester, const ThreeRoundsGame());
     await flushFontCallbacks(tester);
-    await tapIf(tester, find.text('ابدأ اللعبة 🚀'));
+    await tapIf(tester, find.text('ابدأ اللعبة'));
     await fixedPumps(tester);
     await flushFontCallbacks(tester);
     for (final name in ['أحمد', 'منى', 'كريم', 'سارة']) {
@@ -1054,7 +1054,7 @@ void main() {
   testWidgets('small screen: wink murder flow', (tester) async {
     await pumpSmall(tester, const WinkMurderGame());
     await flushFontCallbacks(tester);
-    await tapIf(tester, find.text('ابدأ اللعبة 🚀'));
+    await tapIf(tester, find.text('ابدأ اللعبة'));
     await fixedPumps(tester);
     await flushFontCallbacks(tester);
     for (final name in ['أحمد', 'منى', 'كريم', 'سارة']) {
@@ -1108,7 +1108,7 @@ void main() {
   testWidgets('small screen: charades setup', (tester) async {
     await pumpSmall(tester, const CharadesGame());
     await flushFontCallbacks(tester);
-    await tapIf(tester, find.text('ابدأ اللعبة 🚀'));
+    await tapIf(tester, find.text('ابدأ اللعبة'));
     await fixedPumps(tester);
     await flushFontCallbacks(tester);
     await capture360(tester, 'charades');
@@ -1118,7 +1118,7 @@ void main() {
   testWidgets('small screen: word chain setup', (tester) async {
     await pumpSmall(tester, const WordChainGame());
     await flushFontCallbacks(tester);
-    await tapIf(tester, find.text('ابدأ اللعبة 🚀'));
+    await tapIf(tester, find.text('ابدأ اللعبة'));
     await fixedPumps(tester);
     await flushFontCallbacks(tester);
     await capture360(tester, 'word_chain');
@@ -1128,7 +1128,7 @@ void main() {
   testWidgets('small screen: first letter gameplay', (tester) async {
     await pumpSmall(tester, const FirstLetterGame());
     await flushFontCallbacks(tester);
-    await tapIf(tester, find.text('ابدأ اللعبة 🚀'));
+    await tapIf(tester, find.text('ابدأ اللعبة'));
     await fixedPumps(tester);
     await flushFontCallbacks(tester);
     await tapIf(tester, find.text('اختار شلتك وابدأ!'));
@@ -1146,7 +1146,7 @@ void main() {
   testWidgets('small screen: word story gameplay', (tester) async {
     await pumpSmall(tester, const WordStoryGame());
     await flushFontCallbacks(tester);
-    await tapIf(tester, find.text('ابدأ اللعبة 🚀'));
+    await tapIf(tester, find.text('ابدأ اللعبة'));
     await fixedPumps(tester);
     await flushFontCallbacks(tester);
     await tapIf(tester, find.text('أحمد'));
@@ -1162,7 +1162,7 @@ void main() {
   testWidgets('small screen: ranking challenge setup', (tester) async {
     await pumpSmall(tester, const RankingChallengeGame());
     await flushFontCallbacks(tester);
-    await tapIf(tester, find.text('ابدأ اللعبة 🚀'));
+    await tapIf(tester, find.text('ابدأ اللعبة'));
     await fixedPumps(tester);
     await flushFontCallbacks(tester);
     await capture360(tester, 'ranking_challenge');
@@ -1172,7 +1172,7 @@ void main() {
   testWidgets('small screen: odd one out gameplay', (tester) async {
     await pumpSmall(tester, const OddOneOut());
     await flushFontCallbacks(tester);
-    await tapIf(tester, find.text('ابدأ اللعبة 🚀'));
+    await tapIf(tester, find.text('ابدأ اللعبة'));
     await fixedPumps(tester);
     await flushFontCallbacks(tester);
     await capture360(tester, 'odd_one_out');
@@ -1182,7 +1182,7 @@ void main() {
   testWidgets('small screen: tick tock boom gameplay', (tester) async {
     await pumpSmall(tester, const TickTockBoom());
     await flushFontCallbacks(tester);
-    await tapIf(tester, find.text('ابدأ اللعبة 🚀'));
+    await tapIf(tester, find.text('ابدأ اللعبة'));
     await fixedPumps(tester);
     await flushFontCallbacks(tester);
     await tapIf(tester, find.text('ابدأ'));
@@ -1194,7 +1194,7 @@ void main() {
   testWidgets('small screen: reverse quiz gameplay', (tester) async {
     await pumpSmall(tester, const ReverseQuiz());
     await flushFontCallbacks(tester);
-    await tapIf(tester, find.text('ابدأ اللعبة 🚀'));
+    await tapIf(tester, find.text('ابدأ اللعبة'));
     await fixedPumps(tester);
     await flushFontCallbacks(tester);
     await tapIf(tester, find.text('أحمد'));
@@ -1210,7 +1210,7 @@ void main() {
   testWidgets('small screen: code names board', (tester) async {
     await pumpSmall(tester, const CodeNamesGame());
     await flushFontCallbacks(tester);
-    await tapIf(tester, find.text('ابدأ اللعبة 🚀'));
+    await tapIf(tester, find.text('ابدأ اللعبة'));
     await fixedPumps(tester);
     await flushFontCallbacks(tester);
     await capture360(tester, 'code_names');
@@ -1239,7 +1239,7 @@ void main() {
   testWidgets('small screen: pictionary drawing phase', (tester) async {
     await pumpSmall(tester, const PictionaryGame());
     await flushFontCallbacks(tester);
-    await tapIf(tester, find.text('ابدأ اللعبة 🚀'));
+    await tapIf(tester, find.text('ابدأ اللعبة'));
     await fixedPumps(tester);
     await flushFontCallbacks(tester);
     await tapIf(tester, find.text('اختار شلتك وابدأ!'));
@@ -1271,7 +1271,7 @@ void main() {
   testWidgets('small screen: seega placement', (tester) async {
     await pumpSmall(tester, const SeegaGame());
     await flushFontCallbacks(tester);
-    await tapIf(tester, find.text('ابدأ اللعبة 🚀'));
+    await tapIf(tester, find.text('ابدأ اللعبة'));
     await fixedPumps(tester);
     await flushFontCallbacks(tester);
     // real turns: place red and blue stones on the board
@@ -1290,7 +1290,7 @@ void main() {
   testWidgets('small screen: gobblet board', (tester) async {
     await pumpSmall(tester, const GobbletGame());
     await flushFontCallbacks(tester);
-    await tapIf(tester, find.text('ابدأ اللعبة 🚀'));
+    await tapIf(tester, find.text('ابدأ اللعبة'));
     await fixedPumps(tester);
     await flushFontCallbacks(tester);
     await capture360(tester, 'gobblet');
@@ -1311,7 +1311,7 @@ void main() {
   testWidgets('small screen: multi touch idle', (tester) async {
     await pumpSmall(tester, const MultiTouchScreen());
     await flushFontCallbacks(tester);
-    await tapIf(tester, find.text('ابدأ اللعبة 🚀'));
+    await tapIf(tester, find.text('ابدأ اللعبة'));
     await fixedPumps(tester);
     await flushFontCallbacks(tester);
     // two simultaneous touches held down: live circles visible
@@ -1329,7 +1329,7 @@ void main() {
   testWidgets('small screen: reaction arena', (tester) async {
     await pumpSmall(tester, const ReactionGame());
     await flushFontCallbacks(tester);
-    await tapIf(tester, find.text('ابدأ اللعبة 🚀'));
+    await tapIf(tester, find.text('ابدأ اللعبة'));
     await fixedPumps(tester);
     await flushFontCallbacks(tester);
     await capture360(tester, 'reaction_picker');
@@ -1345,7 +1345,7 @@ void main() {
   testWidgets('small screen: arcade snake_arena', (tester) async {
     await pumpSmall(tester, const SnakeArenaGame());
     await flushFontCallbacks(tester);
-    await tapIf(tester, find.text('ابدأ اللعبة 🚀'));
+    await tapIf(tester, find.text('ابدأ اللعبة'));
     await fixedPumps(tester);
     await flushFontCallbacks(tester);
     await capture360(tester, 'arc_snake_arena_a');
@@ -1364,7 +1364,7 @@ void main() {
   testWidgets('small screen: arcade whack_mole', (tester) async {
     await pumpSmall(tester, const WhackMoleGame());
     await flushFontCallbacks(tester);
-    await tapIf(tester, find.text('ابدأ اللعبة 🚀'));
+    await tapIf(tester, find.text('ابدأ اللعبة'));
     await fixedPumps(tester);
     await flushFontCallbacks(tester);
     await capture360(tester, 'arc_whack_mole_a');
@@ -1383,7 +1383,7 @@ void main() {
   testWidgets('small screen: arcade touch_ball', (tester) async {
     await pumpSmall(tester, const TouchBallGame());
     await flushFontCallbacks(tester);
-    await tapIf(tester, find.text('ابدأ اللعبة 🚀'));
+    await tapIf(tester, find.text('ابدأ اللعبة'));
     await fixedPumps(tester);
     await flushFontCallbacks(tester);
     await capture360(tester, 'arc_touch_ball_a');
@@ -1402,7 +1402,7 @@ void main() {
   testWidgets('small screen: arcade rhythm', (tester) async {
     await pumpSmall(tester, const RhythmGame());
     await flushFontCallbacks(tester);
-    await tapIf(tester, find.text('ابدأ اللعبة 🚀'));
+    await tapIf(tester, find.text('ابدأ اللعبة'));
     await fixedPumps(tester);
     await flushFontCallbacks(tester);
     await capture360(tester, 'arc_rhythm_a');
@@ -1421,7 +1421,7 @@ void main() {
   testWidgets('small screen: arcade ballshoot', (tester) async {
     await pumpSmall(tester, const BallShootGameScreen(randomSeed: 5));
     await flushFontCallbacks(tester);
-    await tapIf(tester, find.text('ابدأ اللعبة 🚀'));
+    await tapIf(tester, find.text('ابدأ اللعبة'));
     await fixedPumps(tester);
     await flushFontCallbacks(tester);
     await capture360(tester, 'arc_ballshoot_a');
@@ -1445,7 +1445,7 @@ void main() {
   testWidgets('small screen: arcade koala', (tester) async {
     await pumpSmall(tester, const KoalaGameScreen(randomSeed: 5));
     await flushFontCallbacks(tester);
-    await tapIf(tester, find.text('ابدأ اللعبة 🚀'));
+    await tapIf(tester, find.text('ابدأ اللعبة'));
     await fixedPumps(tester);
     await flushFontCallbacks(tester);
     await capture360(tester, 'arc_koala_a');
@@ -1469,7 +1469,7 @@ void main() {
   testWidgets('small screen: arcade penguins', (tester) async {
     await pumpSmall(tester, const PenguinsGameScreen());
     await flushFontCallbacks(tester);
-    await tapIf(tester, find.text('ابدأ اللعبة 🚀'));
+    await tapIf(tester, find.text('ابدأ اللعبة'));
     await fixedPumps(tester);
     await flushFontCallbacks(tester);
     await capture360(tester, 'arc_penguins_a');
@@ -1493,7 +1493,7 @@ void main() {
   testWidgets('small screen: arcade orbit', (tester) async {
     await pumpSmall(tester, const OrbitGameScreen(randomSeed: 5));
     await flushFontCallbacks(tester);
-    await tapIf(tester, find.text('ابدأ اللعبة 🚀'));
+    await tapIf(tester, find.text('ابدأ اللعبة'));
     await fixedPumps(tester);
     await flushFontCallbacks(tester);
     await capture360(tester, 'arc_orbit_a');
@@ -1517,7 +1517,7 @@ void main() {
   testWidgets('small screen: arcade minigolf', (tester) async {
     await pumpSmall(tester, const MiniGolfGameScreen());
     await flushFontCallbacks(tester);
-    await tapIf(tester, find.text('ابدأ اللعبة 🚀'));
+    await tapIf(tester, find.text('ابدأ اللعبة'));
     await fixedPumps(tester);
     await flushFontCallbacks(tester);
     await capture360(tester, 'arc_minigolf_a');
@@ -1541,7 +1541,7 @@ void main() {
   testWidgets('small screen: arcade flappy', (tester) async {
     await pumpSmall(tester, const FlappyGameScreen(randomSeed: 5));
     await flushFontCallbacks(tester);
-    await tapIf(tester, find.text('ابدأ اللعبة 🚀'));
+    await tapIf(tester, find.text('ابدأ اللعبة'));
     await fixedPumps(tester);
     await flushFontCallbacks(tester);
     await capture360(tester, 'arc_flappy_a');
@@ -1565,7 +1565,7 @@ void main() {
   testWidgets('small screen: arcade croc', (tester) async {
     await pumpSmall(tester, const CrocGameScreen(randomSeed: 5));
     await flushFontCallbacks(tester);
-    await tapIf(tester, find.text('ابدأ اللعبة 🚀'));
+    await tapIf(tester, find.text('ابدأ اللعبة'));
     await fixedPumps(tester);
     await flushFontCallbacks(tester);
     await capture360(tester, 'arc_croc_a');
@@ -1589,7 +1589,7 @@ void main() {
   testWidgets('small screen: arcade ludo', (tester) async {
     await pumpSmall(tester, const LudoGameScreen(randomSeed: 5));
     await flushFontCallbacks(tester);
-    await tapIf(tester, find.text('ابدأ اللعبة 🚀'));
+    await tapIf(tester, find.text('ابدأ اللعبة'));
     await fixedPumps(tester);
     await flushFontCallbacks(tester);
     await capture360(tester, 'arc_ludo_a');
@@ -1613,7 +1613,7 @@ void main() {
   testWidgets('small screen: arcade chicken_run', (tester) async {
     await pumpSmall(tester, const ChickenRunGame(randomSeed: 5));
     await flushFontCallbacks(tester);
-    await tapIf(tester, find.text('ابدأ اللعبة 🚀'));
+    await tapIf(tester, find.text('ابدأ اللعبة'));
     await fixedPumps(tester);
     await flushFontCallbacks(tester);
     await capture360(tester, 'arc_chicken_run_a');
@@ -1637,7 +1637,7 @@ void main() {
   testWidgets('small screen: arcade micro_racers', (tester) async {
     await pumpSmall(tester, const MicroRacersGame(randomSeed: 5));
     await flushFontCallbacks(tester);
-    await tapIf(tester, find.text('ابدأ اللعبة 🚀'));
+    await tapIf(tester, find.text('ابدأ اللعبة'));
     await fixedPumps(tester);
     await flushFontCallbacks(tester);
     await capture360(tester, 'arc_micro_racers_a');
@@ -1661,7 +1661,7 @@ void main() {
   testWidgets('small screen: arcade flick_soccer', (tester) async {
     await pumpSmall(tester, const FlickSoccerGame(randomSeed: 5));
     await flushFontCallbacks(tester);
-    await tapIf(tester, find.text('ابدأ اللعبة 🚀'));
+    await tapIf(tester, find.text('ابدأ اللعبة'));
     await fixedPumps(tester);
     await flushFontCallbacks(tester);
     await capture360(tester, 'arc_flick_soccer_a');
@@ -1685,7 +1685,7 @@ void main() {
   testWidgets('small screen: arcade goal_rush', (tester) async {
     await pumpSmall(tester, const GoalRushGame(randomSeed: 5));
     await flushFontCallbacks(tester);
-    await tapIf(tester, find.text('ابدأ اللعبة 🚀'));
+    await tapIf(tester, find.text('ابدأ اللعبة'));
     await fixedPumps(tester);
     await flushFontCallbacks(tester);
     await capture360(tester, 'arc_goal_rush_a');
@@ -1709,7 +1709,7 @@ void main() {
   testWidgets('small screen: arcade pigeon', (tester) async {
     await pumpSmall(tester, const PigeonGame(randomSeed: 5));
     await flushFontCallbacks(tester);
-    await tapIf(tester, find.text('ابدأ اللعبة 🚀'));
+    await tapIf(tester, find.text('ابدأ اللعبة'));
     await fixedPumps(tester);
     await flushFontCallbacks(tester);
     await capture360(tester, 'arc_pigeon_a');
@@ -1735,7 +1735,7 @@ void main() {
     await flushFontCallbacks(tester);
     await fixedPumps(tester, 6);
     await capture360(tester, 'balance_intro');
-    await tapIf(tester, find.text('ابدأ اللعبة 🚀'));
+    await tapIf(tester, find.text('ابدأ اللعبة'));
     await fixedPumps(tester);
     await flushFontCallbacks(tester);
     await capture360(tester, 'balance_menu');
@@ -1796,7 +1796,7 @@ void main() {
   testWidgets('small screen: quiz', (tester) async {
     await pumpSmall(tester, const QuizGame());
     await flushFontCallbacks(tester);
-    await tapIf(tester, find.text('ابدأ اللعبة 🚀'));
+    await tapIf(tester, find.text('ابدأ اللعبة'));
     await tapIf(tester, find.text('ثقافة عامة'));
     await tapIf(tester, find.text('اختار الشلة وابدأ >'));
     for (final name in ['أحمد', 'منى']) {
@@ -1813,7 +1813,7 @@ void main() {
   testWidgets('small screen: xo', (tester) async {
     await pumpSmall(tester, const TicTacToeGame());
     await flushFontCallbacks(tester);
-    await tapIf(tester, find.text('ابدأ اللعبة 🚀'));
+    await tapIf(tester, find.text('ابدأ اللعبة'));
     final cells = find.descendant(
       of: find.byType(GridView),
       matching: find.byType(GestureDetector),
@@ -1851,7 +1851,7 @@ void main() {
   testWidgets('small screen: memory 6 players (30-card board)', (tester) async {
     await pumpSmall(tester, const MemoryGame());
     await flushFontCallbacks(tester);
-    await tapIf(tester, find.text('ابدأ اللعبة 🚀'));
+    await tapIf(tester, find.text('ابدأ اللعبة'));
     for (final name in ['أحمد', 'منى', 'كريم', 'سارة', 'عمر', 'ليلى']) {
       await tapIf(tester, find.text(name));
     }
@@ -1866,7 +1866,7 @@ void main() {
   testWidgets('small screen: memory 8 players (36-card board)', (tester) async {
     await pumpSmall(tester, const MemoryGame());
     await flushFontCallbacks(tester);
-    await tapIf(tester, find.text('ابدأ اللعبة 🚀'));
+    await tapIf(tester, find.text('ابدأ اللعبة'));
     for (final name in [
       'أحمد',
       'منى',
@@ -1893,7 +1893,7 @@ void main() {
     await fixedPumps(tester);
     await flushFontCallbacks(tester);
     await capture360(tester, 'who_am_i_lobby');
-    await tapIf(tester, find.text('ابدأ اللعبة 🚀'));
+    await tapIf(tester, find.text('ابدأ اللعبة'));
     await fixedPumps(tester);
     await flushFontCallbacks(tester);
     await capture360(tester, 'who_am_i_setup');
@@ -1915,7 +1915,7 @@ void main() {
   testWidgets('small screen: player selection restyle', (tester) async {
     await pumpSmall(tester, const MemoryGame());
     await flushFontCallbacks(tester);
-    await tapIf(tester, find.text('ابدأ اللعبة 🚀'));
+    await tapIf(tester, find.text('ابدأ اللعبة'));
     await fixedPumps(tester);
     await flushFontCallbacks(tester);
     // Let the tiles' entrance animations fully finish before measuring or
@@ -2017,7 +2017,7 @@ void main() {
   testWidgets('small screen: password gameplay', (tester) async {
     await pumpSmall(tester, const PasswordGame());
     await flushFontCallbacks(tester);
-    await tapIf(tester, find.text('ابدأ اللعبة 🚀'));
+    await tapIf(tester, find.text('ابدأ اللعبة'));
     await fixedPumps(tester);
     await flushFontCallbacks(tester);
     await tapIf(tester, find.text('أحمد'));
@@ -2033,7 +2033,7 @@ void main() {
   testWidgets('small screen: spy deal phase', (tester) async {
     await pumpSmall(tester, const SpyGame());
     await flushFontCallbacks(tester);
-    await tapIf(tester, find.text('ابدأ اللعبة 🚀'));
+    await tapIf(tester, find.text('ابدأ اللعبة'));
     await fixedPumps(tester);
     await flushFontCallbacks(tester);
     await tapIf(tester, find.text('أحمد'));
@@ -2050,7 +2050,7 @@ void main() {
   testWidgets('small screen: proverb gameplay', (tester) async {
     await pumpSmall(tester, const ProverbGame());
     await flushFontCallbacks(tester);
-    await tapIf(tester, find.text('ابدأ اللعبة 🚀'));
+    await tapIf(tester, find.text('ابدأ اللعبة'));
     await fixedPumps(tester);
     await flushFontCallbacks(tester);
     await tapIf(tester, find.text('أحمد'));
@@ -2066,7 +2066,7 @@ void main() {
   testWidgets('small screen: who said vote phase', (tester) async {
     await pumpSmall(tester, const WhoSaidGame());
     await flushFontCallbacks(tester);
-    await tapIf(tester, find.text('ابدأ اللعبة 🚀'));
+    await tapIf(tester, find.text('ابدأ اللعبة'));
     await fixedPumps(tester);
     await flushFontCallbacks(tester);
     await tapIf(tester, find.text('أحمد'));
@@ -2194,7 +2194,7 @@ void main() {
   testWidgets('small screen: undercover deal card', (tester) async {
     await pumpSmall(tester, const UndercoverGame(seed: 11));
     await flushFontCallbacks(tester);
-    await tapIf(tester, find.text('ابدأ اللعبة 🚀'));
+    await tapIf(tester, find.text('ابدأ اللعبة'));
     await fixedPumps(tester);
     await flushFontCallbacks(tester);
     for (final name in ['أحمد', 'منى', 'كريم', 'سارة']) {
@@ -2214,7 +2214,7 @@ void main() {
   testWidgets('small screen: mafia deal card', (tester) async {
     await pumpSmall(tester, const MafiaGame(seed: 5));
     await flushFontCallbacks(tester);
-    await tapIf(tester, find.text('ابدأ اللعبة 🚀'));
+    await tapIf(tester, find.text('ابدأ اللعبة'));
     await fixedPumps(tester);
     await flushFontCallbacks(tester);
     for (final name in ['أحمد', 'منى', 'كريم', 'سارة', 'عمر']) {
@@ -2299,7 +2299,7 @@ void main() {
     await pumpSmall(tester, const BlocadeGameScreen());
     await flushFontCallbacks(tester);
     await capture360(tester, 'arc_blocade_intro');
-    await tapIf(tester, find.text('ابدأ اللعبة 🚀'));
+    await tapIf(tester, find.text('ابدأ اللعبة'));
     await fixedPumps(tester);
     await flushFontCallbacks(tester);
     await capture360(tester, 'arc_blocade_play');
@@ -2310,7 +2310,7 @@ void main() {
     await pumpSmall(tester, const StackTowerGame());
     await flushFontCallbacks(tester);
     await capture360(tester, 'arc_stack_tower_intro');
-    await tapIf(tester, find.text('ابدأ اللعبة 🚀'));
+    await tapIf(tester, find.text('ابدأ اللعبة'));
     await fixedPumps(tester);
     await flushFontCallbacks(tester);
     await capture360(tester, 'arc_stack_tower_play');
@@ -2321,7 +2321,7 @@ void main() {
     await pumpSmall(tester, const ColourMatchGame());
     await flushFontCallbacks(tester);
     await capture360(tester, 'arc_colour_match_intro');
-    await tapIf(tester, find.text('ابدأ اللعبة 🚀'));
+    await tapIf(tester, find.text('ابدأ اللعبة'));
     await fixedPumps(tester);
     await flushFontCallbacks(tester);
     await capture360(tester, 'arc_colour_match_play');
@@ -2332,7 +2332,7 @@ void main() {
     await pumpSmall(tester, const TimingBarGame());
     await flushFontCallbacks(tester);
     await capture360(tester, 'arc_timing_bar_intro');
-    await tapIf(tester, find.text('ابدأ اللعبة 🚀'));
+    await tapIf(tester, find.text('ابدأ اللعبة'));
     await fixedPumps(tester);
     await flushFontCallbacks(tester);
     await capture360(tester, 'arc_timing_bar_play');
@@ -2343,7 +2343,7 @@ void main() {
     await pumpSmall(tester, const PatternMemoryGame());
     await flushFontCallbacks(tester);
     await capture360(tester, 'arc_pattern_memory_intro');
-    await tapIf(tester, find.text('ابدأ اللعبة 🚀'));
+    await tapIf(tester, find.text('ابدأ اللعبة'));
     await fixedPumps(tester);
     await flushFontCallbacks(tester);
     await capture360(tester, 'arc_pattern_memory_play');
@@ -2354,7 +2354,7 @@ void main() {
     await pumpSmall(tester, const TapRaceGame());
     await flushFontCallbacks(tester);
     await capture360(tester, 'arc_tap_race_intro');
-    await tapIf(tester, find.text('ابدأ اللعبة 🚀'));
+    await tapIf(tester, find.text('ابدأ اللعبة'));
     await fixedPumps(tester);
     await flushFontCallbacks(tester);
     await capture360(tester, 'arc_tap_race_play');
@@ -2365,7 +2365,7 @@ void main() {
     await pumpSmall(tester, const BalloonPopGame());
     await flushFontCallbacks(tester);
     await capture360(tester, 'arc_balloon_pop_intro');
-    await tapIf(tester, find.text('ابدأ اللعبة 🚀'));
+    await tapIf(tester, find.text('ابدأ اللعبة'));
     await fixedPumps(tester);
     await flushFontCallbacks(tester);
     await capture360(tester, 'arc_balloon_pop_play');
@@ -2376,7 +2376,7 @@ void main() {
     await pumpSmall(tester, const FishCatchGame());
     await flushFontCallbacks(tester);
     await capture360(tester, 'arc_fish_catch_intro');
-    await tapIf(tester, find.text('ابدأ اللعبة 🚀'));
+    await tapIf(tester, find.text('ابدأ اللعبة'));
     await fixedPumps(tester);
     await flushFontCallbacks(tester);
     await capture360(tester, 'arc_fish_catch_play');
@@ -2387,7 +2387,7 @@ void main() {
     await pumpSmall(tester, const CrabSnapGame());
     await flushFontCallbacks(tester);
     await capture360(tester, 'arc_crab_snap_intro');
-    await tapIf(tester, find.text('ابدأ اللعبة 🚀'));
+    await tapIf(tester, find.text('ابدأ اللعبة'));
     await fixedPumps(tester);
     await flushFontCallbacks(tester);
     await capture360(tester, 'arc_crab_snap_play');
@@ -2398,7 +2398,7 @@ void main() {
     await pumpSmall(tester, const SnailTrailGame());
     await flushFontCallbacks(tester);
     await capture360(tester, 'arc_snail_trail_intro');
-    await tapIf(tester, find.text('ابدأ اللعبة 🚀'));
+    await tapIf(tester, find.text('ابدأ اللعبة'));
     await fixedPumps(tester);
     await flushFontCallbacks(tester);
     await capture360(tester, 'arc_snail_trail_play');
@@ -2409,7 +2409,7 @@ void main() {
     await pumpSmall(tester, const CashDashGame());
     await flushFontCallbacks(tester);
     await capture360(tester, 'arc_cash_dash_intro');
-    await tapIf(tester, find.text('ابدأ اللعبة 🚀'));
+    await tapIf(tester, find.text('ابدأ اللعبة'));
     await fixedPumps(tester);
     await flushFontCallbacks(tester);
     await capture360(tester, 'arc_cash_dash_play');
@@ -2420,7 +2420,7 @@ void main() {
     await pumpSmall(tester, const ReactorQuizGame());
     await flushFontCallbacks(tester);
     await capture360(tester, 'arc_reactor_quiz_intro');
-    await tapIf(tester, find.text('ابدأ اللعبة 🚀'));
+    await tapIf(tester, find.text('ابدأ اللعبة'));
     await fixedPumps(tester);
     await flushFontCallbacks(tester);
     await capture360(tester, 'arc_reactor_quiz_play');
@@ -2431,7 +2431,7 @@ void main() {
     await pumpSmall(tester, const KnifeThrowGame());
     await flushFontCallbacks(tester);
     await capture360(tester, 'arc_knife_throw_intro');
-    await tapIf(tester, find.text('ابدأ اللعبة 🚀'));
+    await tapIf(tester, find.text('ابدأ اللعبة'));
     await fixedPumps(tester);
     await flushFontCallbacks(tester);
     await capture360(tester, 'arc_knife_throw_play');
@@ -2442,7 +2442,7 @@ void main() {
     await pumpSmall(tester, const FusePassGame());
     await flushFontCallbacks(tester);
     await capture360(tester, 'arc_fuse_pass_intro');
-    await tapIf(tester, find.text('ابدأ اللعبة 🚀'));
+    await tapIf(tester, find.text('ابدأ اللعبة'));
     await fixedPumps(tester);
     await flushFontCallbacks(tester);
     await capture360(tester, 'arc_fuse_pass_play');
@@ -2453,7 +2453,7 @@ void main() {
     await pumpSmall(tester, const BoneBanditsGame());
     await flushFontCallbacks(tester);
     await capture360(tester, 'arc_bone_bandits_intro');
-    await tapIf(tester, find.text('ابدأ اللعبة 🚀'));
+    await tapIf(tester, find.text('ابدأ اللعبة'));
     await fixedPumps(tester);
     await flushFontCallbacks(tester);
     await capture360(tester, 'arc_bone_bandits_play');
@@ -2464,7 +2464,7 @@ void main() {
     await pumpSmall(tester, const KeepyKickGame());
     await flushFontCallbacks(tester);
     await capture360(tester, 'arc_keepy_kick_intro');
-    await tapIf(tester, find.text('ابدأ اللعبة 🚀'));
+    await tapIf(tester, find.text('ابدأ اللعبة'));
     await fixedPumps(tester);
     await flushFontCallbacks(tester);
     await capture360(tester, 'arc_keepy_kick_play');
@@ -2475,7 +2475,7 @@ void main() {
     await pumpSmall(tester, const FlipRunnerGame());
     await flushFontCallbacks(tester);
     await capture360(tester, 'arc_flip_runner_intro');
-    await tapIf(tester, find.text('ابدأ اللعبة 🚀'));
+    await tapIf(tester, find.text('ابدأ اللعبة'));
     await fixedPumps(tester);
     await flushFontCallbacks(tester);
     await capture360(tester, 'arc_flip_runner_play');
@@ -2486,7 +2486,7 @@ void main() {
     await pumpSmall(tester, const BombTennisGame());
     await flushFontCallbacks(tester);
     await capture360(tester, 'arc_bomb_tennis_intro');
-    await tapIf(tester, find.text('ابدأ اللعبة 🚀'));
+    await tapIf(tester, find.text('ابدأ اللعبة'));
     await fixedPumps(tester);
     await flushFontCallbacks(tester);
     await capture360(tester, 'arc_bomb_tennis_play');
@@ -2497,7 +2497,7 @@ void main() {
     await pumpSmall(tester, const KnockoutArenaGame());
     await flushFontCallbacks(tester);
     await capture360(tester, 'arc_knockout_arena_intro');
-    await tapIf(tester, find.text('ابدأ اللعبة 🚀'));
+    await tapIf(tester, find.text('ابدأ اللعبة'));
     await fixedPumps(tester);
     await flushFontCallbacks(tester);
     await capture360(tester, 'arc_knockout_arena_play');
@@ -2508,7 +2508,7 @@ void main() {
     await pumpSmall(tester, const VanishingFloorGame());
     await flushFontCallbacks(tester);
     await capture360(tester, 'arc_vanishing_floor_intro');
-    await tapIf(tester, find.text('ابدأ اللعبة 🚀'));
+    await tapIf(tester, find.text('ابدأ اللعبة'));
     await fixedPumps(tester);
     await flushFontCallbacks(tester);
     await capture360(tester, 'arc_vanishing_floor_play');
@@ -2519,7 +2519,7 @@ void main() {
     await pumpSmall(tester, const SnowballFightGame());
     await flushFontCallbacks(tester);
     await capture360(tester, 'arc_snowball_fight_intro');
-    await tapIf(tester, find.text('ابدأ اللعبة 🚀'));
+    await tapIf(tester, find.text('ابدأ اللعبة'));
     await fixedPumps(tester);
     await flushFontCallbacks(tester);
     await capture360(tester, 'arc_snowball_fight_play');
@@ -2530,7 +2530,7 @@ void main() {
     await pumpSmall(tester, const TwinLanesGame());
     await flushFontCallbacks(tester);
     await capture360(tester, 'arc_twin_lanes_intro');
-    await tapIf(tester, find.text('ابدأ اللعبة 🚀'));
+    await tapIf(tester, find.text('ابدأ اللعبة'));
     await fixedPumps(tester);
     await flushFontCallbacks(tester);
     await capture360(tester, 'arc_twin_lanes_play');
@@ -2541,7 +2541,7 @@ void main() {
     await pumpSmall(tester, const LavaEscapeGame());
     await flushFontCallbacks(tester);
     await capture360(tester, 'arc_lava_escape_intro');
-    await tapIf(tester, find.text('ابدأ اللعبة 🚀'));
+    await tapIf(tester, find.text('ابدأ اللعبة'));
     await fixedPumps(tester);
     await flushFontCallbacks(tester);
     await capture360(tester, 'arc_lava_escape_play');
@@ -2552,7 +2552,7 @@ void main() {
     await pumpSmall(tester, const TankFightGame());
     await flushFontCallbacks(tester);
     await capture360(tester, 'arc_tank_fight_intro');
-    await tapIf(tester, find.text('ابدأ اللعبة 🚀'));
+    await tapIf(tester, find.text('ابدأ اللعبة'));
     await fixedPumps(tester);
     await flushFontCallbacks(tester);
     await capture360(tester, 'arc_tank_fight_play');
@@ -2563,7 +2563,7 @@ void main() {
     await pumpSmall(tester, const ReboundGame());
     await flushFontCallbacks(tester);
     await capture360(tester, 'arc_rebound_intro');
-    await tapIf(tester, find.text('ابدأ اللعبة 🚀'));
+    await tapIf(tester, find.text('ابدأ اللعبة'));
     await fixedPumps(tester);
     await flushFontCallbacks(tester);
     await capture360(tester, 'arc_rebound_play');
@@ -2574,7 +2574,7 @@ void main() {
     await pumpSmall(tester, const SwishShotGame());
     await flushFontCallbacks(tester);
     await capture360(tester, 'arc_swish_shot_intro');
-    await tapIf(tester, find.text('ابدأ اللعبة 🚀'));
+    await tapIf(tester, find.text('ابدأ اللعبة'));
     await fixedPumps(tester);
     await flushFontCallbacks(tester);
     await capture360(tester, 'arc_swish_shot_play');

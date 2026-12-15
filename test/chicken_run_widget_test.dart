@@ -35,9 +35,9 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
     await tester.runAsync(() => Future.delayed(const Duration(milliseconds: 500)));
     await tester.pump();
-    await tester.ensureVisible(find.text('ابدأ اللعبة 🚀'));
+    await tester.ensureVisible(find.text('ابدأ اللعبة'));
     await tester.pump(const Duration(milliseconds: 300));
-    await tester.tap(find.text('ابدأ اللعبة 🚀'), warnIfMissed: false);
+    await tester.tap(find.text('ابدأ اللعبة'), warnIfMissed: false);
     await tester.pump(const Duration(milliseconds: 300));
   }
 

@@ -51,7 +51,7 @@ void main() {
   for (final size in [const Size(412, 900), const Size(360, 640)]) {
     testWidgets('blocade 2P flow at ${size.width.toInt()}', (tester) async {
       await pump(tester, size.width, size.height);
-      await tester.tap(find.text('ابدأ اللعبة 🚀'));
+      await tester.tap(find.text('ابدأ اللعبة'));
       await tester.pump(const Duration(milliseconds: 400));
       await tester.tap(find.text('لاعبين ٢'));
       await tester.pump();

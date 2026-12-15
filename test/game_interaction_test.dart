@@ -161,7 +161,7 @@ void main() {
     testWidgets('scoring, round advance, winner screen, replay', (tester) async {
       await pumpGame(tester, const MostLikelyGame());
       await flushFontCallbacks(tester);
-      await tapText(tester, 'ابدأ اللعبة 🚀');
+      await tapText(tester, 'ابدأ اللعبة');
       await pickPlayersAndStart(tester);
 
       expect(find.text('الجولة 1 من 12'), findsOneWidget);
@@ -180,7 +180,7 @@ void main() {
       expect(find.text('منى — 0 نقطة'), findsOneWidget);
 
       await tapText(tester, 'العب تاني 🔄');
-      expect(find.text('ابدأ اللعبة 🚀'), findsOneWidget);
+      expect(find.text('ابدأ اللعبة'), findsOneWidget);
       await flushFontCallbacks(tester);
     });
   });
@@ -190,7 +190,7 @@ void main() {
         (tester) async {
       await pumpGame(tester, const EmojiGuessGame());
       await flushFontCallbacks(tester);
-      await tapText(tester, 'ابدأ اللعبة 🚀');
+      await tapText(tester, 'ابدأ اللعبة');
       await pickPlayersAndStart(tester);
 
       expect(find.text('الجولة 1 من 10'), findsOneWidget);
@@ -221,7 +221,7 @@ void main() {
         (tester) async {
       await pumpGame(tester, const TabooGame());
       await flushFontCallbacks(tester);
-      await tapText(tester, 'ابدأ اللعبة 🚀');
+      await tapText(tester, 'ابدأ اللعبة');
       await pickPlayersAndStart(tester);
 
       expect(find.text('الواصف: أحمد'), findsOneWidget);
@@ -297,7 +297,7 @@ void main() {
       addTearDown(tester.view.reset);
       await pumpGame(tester, const MemoryGame());
       await flushFontCallbacks(tester);
-      await tapText(tester, 'ابدأ اللعبة 🚀');
+      await tapText(tester, 'ابدأ اللعبة');
       await pickPlayersAndStart(tester, names);
     }
 
@@ -400,7 +400,7 @@ void main() {
       addTearDown(tester.view.reset);
       await pumpGame(tester, const MemoryGame());
       await flushFontCallbacks(tester);
-      await tapText(tester, 'ابدأ اللعبة 🚀');
+      await tapText(tester, 'ابدأ اللعبة');
       await pickPlayersAndStart(tester, ['أحمد', 'منى', 'كريم']);
       expect(debugBoardOf(tester).length, 24);
       final cells = find.descendant(
@@ -426,8 +426,8 @@ void main() {
       await pumpGame(tester, const WhoAmIGame());
       await flushFontCallbacks(tester);
       // Stage 1: intro. Stage 2: lobby. Both need game data loaded first.
-      await untilFound(tester, 'ابدأ اللعبة 🚀');
-      await tapText(tester, 'ابدأ اللعبة 🚀');
+      await untilFound(tester, 'ابدأ اللعبة');
+      await tapText(tester, 'ابدأ اللعبة');
       await untilFound(tester, 'اختار شلتك وابدأ!');
       await tapText(tester, 'اختار شلتك وابدأ!');
       await fixedPumps(tester, 6); // navigation to player selection
@@ -459,7 +459,7 @@ void main() {
         (tester) async {
       await pumpGame(tester, const PasswordGame());
       await flushFontCallbacks(tester);
-      await tapText(tester, 'ابدأ اللعبة 🚀');
+      await tapText(tester, 'ابدأ اللعبة');
       await pickPlayersAndStart(tester);
 
       // Round 1: أحمد is clue-giver (first player).
@@ -496,7 +496,7 @@ void main() {
       expect(find.text('أحمد: 1'), findsOneWidget);
 
       await tapText(tester, 'العب تاني');
-      expect(find.text('ابدأ اللعبة 🚀'), findsOneWidget);
+      expect(find.text('ابدأ اللعبة'), findsOneWidget);
       await flushFontCallbacks(tester);
     });
   });
@@ -506,7 +506,7 @@ void main() {
         (tester) async {
       await pumpGame(tester, const SpyGame());
       await flushFontCallbacks(tester);
-      await tapText(tester, 'ابدأ اللعبة 🚀');
+      await tapText(tester, 'ابدأ اللعبة');
       await pickPlayersAndStart(tester, ['أحمد', 'منى', 'كريم']);
 
       for (var round = 1; round <= 3; round++) {
@@ -532,7 +532,7 @@ void main() {
       final tie = find.textContaining('تعادل:').evaluate().isNotEmpty;
       expect(winner || tie, isTrue, reason: 'no final score screen');
       await tapText(tester, 'العب تاني');
-      expect(find.text('ابدأ اللعبة 🚀'), findsOneWidget);
+      expect(find.text('ابدأ اللعبة'), findsOneWidget);
       await flushFontCallbacks(tester);
     });
   });
@@ -542,7 +542,7 @@ void main() {
         (tester) async {
       await pumpGame(tester, const UndercoverGame(seed: 11));
       await flushFontCallbacks(tester);
-      await tapText(tester, 'ابدأ اللعبة 🚀');
+      await tapText(tester, 'ابدأ اللعبة');
       await pickPlayersAndStart(tester, ['أحمد', 'منى', 'كريم', 'سارة']);
 
       // Deal: 4 players peek their private card and pass.
@@ -584,7 +584,7 @@ void main() {
       expect(civWin || infilWin || whiteWin, isTrue,
           reason: 'no win screen after $guard vote rounds');
       await tapText(tester, 'العب تاني');
-      expect(find.text('ابدأ اللعبة 🚀'), findsOneWidget);
+      expect(find.text('ابدأ اللعبة'), findsOneWidget);
       await flushFontCallbacks(tester);
     });
   });
@@ -630,7 +630,7 @@ void main() {
               : ' $civWord ');
       await pumpGame(tester, const UndercoverGame(seed: 11));
       await flushFontCallbacks(tester);
-      await tapText(tester, 'ابدأ اللعبة 🚀');
+      await tapText(tester, 'ابدأ اللعبة');
       await pickPlayersAndStart(tester, names);
       await dealAll(tester);
       await voteOutMrWhite(tester, mwName);
@@ -649,7 +649,7 @@ void main() {
       final mwName = names[roles.indexOf(UndercoverGame.mrWhite)];
       await pumpGame(tester, const UndercoverGame(seed: 11));
       await flushFontCallbacks(tester);
-      await tapText(tester, 'ابدأ اللعبة 🚀');
+      await tapText(tester, 'ابدأ اللعبة');
       await pickPlayersAndStart(tester, names);
       await dealAll(tester);
       await voteOutMrWhite(tester, mwName);
@@ -695,7 +695,7 @@ void main() {
           (p) => p[0] == civWord)[1];
       await pumpGame(tester, const UndercoverGame(seed: 11));
       await flushFontCallbacks(tester);
-      await tapText(tester, 'ابدأ اللعبة 🚀');
+      await tapText(tester, 'ابدأ اللعبة');
       await pickPlayersAndStart(tester, names);
       for (var deal = 0; deal < names.length; deal++) {
         await tapText(tester, 'شوف كلمتك يا ${names[deal]}');
@@ -719,7 +719,7 @@ void main() {
         ..shuffle(Random(13));
       await pumpGame(tester, const ProverbGame());
       await flushFontCallbacks(tester);
-      await tapText(tester, 'ابدأ اللعبة 🚀');
+      await tapText(tester, 'ابدأ اللعبة');
       await pickPlayersAndStart(tester);
 
       // Round 1 (proverb order[0]): أحمد picks a WRONG option, منى steals.
@@ -747,7 +747,7 @@ void main() {
       expect(find.text('أحمد: 0'), findsOneWidget);
 
       await tapText(tester, 'العب تاني');
-      expect(find.text('ابدأ اللعبة 🚀'), findsOneWidget);
+      expect(find.text('ابدأ اللعبة'), findsOneWidget);
       await flushFontCallbacks(tester);
     });
   });
@@ -757,7 +757,7 @@ void main() {
         (tester) async {
       await pumpGame(tester, const WhoSaidGame());
       await flushFontCallbacks(tester);
-      await tapText(tester, 'ابدأ اللعبة 🚀');
+      await tapText(tester, 'ابدأ اللعبة');
       await pickPlayersAndStart(tester, ['أحمد', 'منى', 'كريم']);
 
       // Round 1: أحمد answers secretly; group identifies him correctly.
@@ -801,7 +801,7 @@ void main() {
       expect(find.text('كريم: 2'), findsOneWidget);
 
       await tapText(tester, 'العب تاني');
-      expect(find.text('ابدأ اللعبة 🚀'), findsOneWidget);
+      expect(find.text('ابدأ اللعبة'), findsOneWidget);
       await flushFontCallbacks(tester);
     });
   });
@@ -821,7 +821,7 @@ void main() {
         (tester) async {
       await pumpGame(tester, const MafiaGame(seed: 5));
       await flushFontCallbacks(tester);
-      await tapText(tester, 'ابدأ اللعبة 🚀');
+      await tapText(tester, 'ابدأ اللعبة');
       await pickPlayersAndStart(tester, names);
       for (var deal = 0; deal < names.length; deal++) {
         await tapText(tester, 'شوف دورك يا ${names[deal]}');
@@ -843,7 +843,7 @@ void main() {
         (tester) async {
       await pumpGame(tester, const MafiaGame(seed: 5));
       await flushFontCallbacks(tester);
-      await tapText(tester, 'ابدأ اللعبة 🚀');
+      await tapText(tester, 'ابدأ اللعبة');
       await pickPlayersAndStart(tester, names);
       await dealAllMafia(tester);
 
@@ -902,7 +902,7 @@ void main() {
       expect(villageWin || mafiaWin, isTrue,
           reason: 'no win screen after $guard steps');
       await tapText(tester, 'العب تاني');
-      expect(find.text('ابدأ اللعبة 🚀'), findsOneWidget);
+      expect(find.text('ابدأ اللعبة'), findsOneWidget);
       await flushFontCallbacks(tester);
     });
   });
@@ -921,7 +921,7 @@ void main() {
       const names = ['أحمد', 'منى', 'كريم'];
       await pumpGame(tester, const WouldRatherGame(seed: 9));
       await flushFontCallbacks(tester);
-      await tapText(tester, 'ابدأ اللعبة 🚀');
+      await tapText(tester, 'ابدأ اللعبة');
       await pickPlayersAndStart(tester, names);
 
       final q = WouldRatherGame.questions[seededOrder(9)[0]];
@@ -961,7 +961,7 @@ void main() {
       const names = ['أحمد', 'منى'];
       await pumpGame(tester, const WouldRatherGame(seed: 9));
       await flushFontCallbacks(tester);
-      await tapText(tester, 'ابدأ اللعبة 🚀');
+      await tapText(tester, 'ابدأ اللعبة');
       await pickPlayersAndStart(tester, names);
 
       for (var round = 1; round <= 6; round++) {
@@ -978,7 +978,7 @@ void main() {
       }
       expect(find.text('خلصت الأسئلة! 🎉'), findsOneWidget);
       await tapText(tester, 'العب تاني');
-      expect(find.text('ابدأ اللعبة 🚀'), findsOneWidget);
+      expect(find.text('ابدأ اللعبة'), findsOneWidget);
     });
 
     testWidgets('back navigation from game pops to caller', (tester) async {
@@ -1009,7 +1009,7 @@ void main() {
       await fixedPumps(tester);
       await tapText(tester, 'OPEN');
       await flushFontCallbacks(tester);
-      expect(find.text('ابدأ اللعبة 🚀'), findsOneWidget);
+      expect(find.text('ابدأ اللعبة'), findsOneWidget);
       final back = find.byIcon(Icons.arrow_back_rounded); // flat chrome back pops to caller
       expect(back, findsOneWidget);
       await tester.tap(back, warnIfMissed: false);
@@ -1033,7 +1033,7 @@ void main() {
       const names = ['أحمد', 'منى', 'كريم'];
       await pumpGame(tester, const NeverHaveIGame(seed: 13));
       await flushFontCallbacks(tester);
-      await tapText(tester, 'ابدأ اللعبة 🚀');
+      await tapText(tester, 'ابدأ اللعبة');
       await pickPlayersAndStart(tester, names);
 
       // First statement matches the seeded order; reader is أحمد.
@@ -1074,7 +1074,7 @@ void main() {
       expect(topAhmed < topMona && topMona < topKarim, isTrue);
 
       await tapText(tester, 'العب تاني');
-      expect(find.text('ابدأ اللعبة 🚀'), findsOneWidget);
+      expect(find.text('ابدأ اللعبة'), findsOneWidget);
     });
   });
   group('word story: rotation, single-word validation, accumulation, end',
@@ -1091,7 +1091,7 @@ void main() {
       const names = ['أحمد', 'منى'];
       await pumpGame(tester, const WordStoryGame());
       await flushFontCallbacks(tester);
-      await tapText(tester, 'ابدأ اللعبة 🚀');
+      await tapText(tester, 'ابدأ اللعبة');
       await pickPlayersAndStart(tester, names);
 
       // Rotation: أحمد then منى.
@@ -1122,7 +1122,7 @@ void main() {
           findsOneWidget);
 
       await tapText(tester, 'قصة جديدة');
-      expect(find.text('ابدأ اللعبة 🚀'), findsOneWidget);
+      expect(find.text('ابدأ اللعبة'), findsOneWidget);
     });
   });
 
@@ -1152,7 +1152,7 @@ void main() {
       addTearDown(tester.view.reset);
       await pumpGame(tester, const CodeNamesGame(seed: seed));
       await flushFontCallbacks(tester);
-      await tapText(tester, 'ابدأ اللعبة 🚀');
+      await tapText(tester, 'ابدأ اللعبة');
       await pickPlayersAndStart(
           tester, const ['أحمد', 'منى', 'كريم', 'سارة']);
     }
@@ -1262,7 +1262,7 @@ void main() {
       expect(find.byType(GridView), findsNothing);
       // Replay: full reset to intro, no key or clue left visible.
       await tapText(tester, 'العب تاني');
-      expect(find.text('ابدأ اللعبة 🚀'), findsOneWidget);
+      expect(find.text('ابدأ اللعبة'), findsOneWidget);
       expect(find.text('الخريطة السرية - أحمد بس! 🤫'), findsNothing);
       expect(find.textContaining('التلميح: حاجة'), findsNothing);
     });
@@ -1340,7 +1340,7 @@ void main() {
       await fixedPumps(tester);
       await tapText(tester, 'OPEN');
       await flushFontCallbacks(tester);
-      expect(find.text('ابدأ اللعبة 🚀'), findsOneWidget);
+      expect(find.text('ابدأ اللعبة'), findsOneWidget);
       final back = find.byIcon(Icons.arrow_back_rounded); // flat chrome back pops to caller
       expect(back, findsOneWidget);
       await tester.tap(back, warnIfMissed: false);

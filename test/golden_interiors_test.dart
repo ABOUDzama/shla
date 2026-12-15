@@ -133,7 +133,7 @@ void main() {
 
   /// Intro start -> select the 3 seeded players -> begin.
   Future<void> intoGameplay(WidgetTester tester) async {
-    await tester.tap(find.text('ابدأ اللعبة 🚀'));
+    await tester.tap(find.text('ابدأ اللعبة'));
     await fixedPumps(tester);
     for (final name in ['أحمد', 'منى', 'كريم']) {
       await tester.tap(find.text(name).first);
@@ -185,7 +185,7 @@ void main() {
 
   testWidgets('quiz interior', (tester) async {
     await pumpGame(tester, const QuizGame());
-    await tester.tap(find.text('ابدأ اللعبة 🚀'));
+    await tester.tap(find.text('ابدأ اللعبة'));
     await fixedPumps(tester);
     await tester.tap(find.text('ثقافة عامة'));
     await fixedPumps(tester);
@@ -215,7 +215,7 @@ void main() {
 
   testWidgets('xo interior', (tester) async {
     await pumpGame(tester, const TicTacToeGame());
-    final startBtn = find.text('ابدأ اللعبة 🚀');
+    final startBtn = find.text('ابدأ اللعبة');
     if (startBtn.evaluate().isNotEmpty) {
       await tester.tap(startBtn);
       await fixedPumps(tester);
@@ -265,7 +265,7 @@ void main() {
       await fixedPumps(tester);
     }
     // Who-am-I shows its intro card after selection; start into gameplay.
-    final startBtn = find.text('ابدأ اللعبة 🚀');
+    final startBtn = find.text('ابدأ اللعبة');
     if (startBtn.evaluate().isNotEmpty) {
       await tester.tap(startBtn);
       await fixedPumps(tester);

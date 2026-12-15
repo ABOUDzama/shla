@@ -50,7 +50,7 @@ void main() {
 
   Future<void> toArena(WidgetTester tester) async {
     await pumpGame(tester);
-    await tester.tap(find.text('ابدأ اللعبة 🚀'));
+    await tester.tap(find.text('ابدأ اللعبة'));
     await tester.pump(const Duration(milliseconds: 300));
     await tester.tap(find.text('2 لاعبين'));
     await tester.pump(const Duration(milliseconds: 300));
@@ -58,7 +58,7 @@ void main() {
 
   testWidgets('intro starts to the player picker', (tester) async {
     await pumpGame(tester);
-    await tester.tap(find.text('ابدأ اللعبة 🚀'));
+    await tester.tap(find.text('ابدأ اللعبة'));
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('كام لاعب؟ 🐧'), findsOneWidget);
     await end(tester);
@@ -102,7 +102,7 @@ void main() {
 
   testWidgets('1P vs bot offers bot and dummy choices', (tester) async {
     await pumpGame(tester);
-    await tester.tap(find.text('ابدأ اللعبة 🚀'));
+    await tester.tap(find.text('ابدأ اللعبة'));
     await tester.pump(const Duration(milliseconds: 300));
     await tester.tap(find.text('لاعب واحد'));
     await tester.pump(const Duration(milliseconds: 300));

@@ -140,7 +140,7 @@ void main() {
   Future<void> play(WidgetTester tester, String key, Widget game) async {
     await pumpSmall(tester, game);
     await flushFontCallbacks(tester);
-    await tapIf(tester, find.text('ابدأ اللعبة 🚀'));
+    await tapIf(tester, find.text('ابدأ اللعبة'));
     await flushFontCallbacks(tester);
     await capture(tester, '${key}_setup');
     // pick 2 players by any common label

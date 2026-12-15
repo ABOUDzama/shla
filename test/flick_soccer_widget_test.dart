@@ -71,7 +71,7 @@ void main() {
   testWidgets('2 humans: drag on your disc flicks it; only the current seat can pull', (tester) async {
     await open(tester);
     await capture(tester, 'flick_soccer_intro');
-    await tester.tap(find.text('ابدأ اللعبة 🚀'), warnIfMissed: false);
+    await tester.tap(find.text('ابدأ اللعبة'), warnIfMissed: false);
     await tester.pump(const Duration(milliseconds: 200));
     await tester.tap(find.text('2 لاعبين'));
     await tester.pump(const Duration(milliseconds: 200));
@@ -109,7 +109,7 @@ void main() {
 
   testWidgets('a goal on the board then the match win shows the friends victory', (tester) async {
     await open(tester);
-    await tester.tap(find.text('ابدأ اللعبة 🚀'), warnIfMissed: false);
+    await tester.tap(find.text('ابدأ اللعبة'), warnIfMissed: false);
     await tester.pump(const Duration(milliseconds: 200));
     await tester.tap(find.text('2 لاعبين'));
     await tester.pump(const Duration(milliseconds: 200));

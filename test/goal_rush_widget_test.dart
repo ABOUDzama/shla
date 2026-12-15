@@ -71,7 +71,7 @@ void main() {
   testWidgets('2 humans: holding the pad runs that runner only; release spins', (tester) async {
     await open(tester);
     await capture(tester, 'goal_rush_intro');
-    await tester.tap(find.text('ابدأ اللعبة 🚀'), warnIfMissed: false);
+    await tester.tap(find.text('ابدأ اللعبة'), warnIfMissed: false);
     await tester.pump(const Duration(milliseconds: 200));
     await tester.tap(find.text('2 لاعبين'));
     await tester.pump(const Duration(milliseconds: 200));
@@ -109,7 +109,7 @@ void main() {
 
   testWidgets('3 goals end the match with the friends victory', (tester) async {
     await open(tester);
-    await tester.tap(find.text('ابدأ اللعبة 🚀'), warnIfMissed: false);
+    await tester.tap(find.text('ابدأ اللعبة'), warnIfMissed: false);
     await tester.pump(const Duration(milliseconds: 200));
     await tester.tap(find.text('2 لاعبين'));
     await tester.pump(const Duration(milliseconds: 200));
