@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:shella/services/audio_service.dart';
 import 'package:shella/mascot/mascot_controller.dart';
 import 'package:shella/screens/home_screen.dart';
 import 'package:shella/services/settings_service.dart';
@@ -18,6 +19,7 @@ void main() {
   final boundaryKey = GlobalKey();
 
   setUpAll(() async {
+    AudioService.mutedForTests = true;
     GoogleFonts.config.allowRuntimeFetching = false;
     SharedPreferences.setMockInitialValues({});
     await SettingsService.init();

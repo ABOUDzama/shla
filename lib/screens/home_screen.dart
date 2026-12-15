@@ -470,7 +470,14 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               ),
             ),
             const SizedBox(width: Ds.s3),
-            Text('الباكات', style: Ds.cardTitle()),
+            Flexible(
+              child: Text(
+                'الباكات',
+                style: Ds.cardTitle(),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
             const SizedBox(width: Ds.s2),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
