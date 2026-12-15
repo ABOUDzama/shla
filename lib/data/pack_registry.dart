@@ -123,17 +123,17 @@ List<ContentPack> allContentPacks() {
     );
   }
 
-  // تحدي الـ٥ ثواني
+  // تحدي خمس ثواني
   add(
     gameId: 'five_seconds',
-    gameTitle: 'تحدي الـ٥ ثواني',
+    gameTitle: 'تحدي خمس ثواني',
     id: 'five_seconds_all',
     name: 'كل التحديات',
     icon: '⏱️',
     items: fiveSecondsData,
   );
 
-  // تحدي الـ٥ ثواني — باكات مواضيع من نفس المحتوى المتأكد منه
+  // تحدي خمس ثواني — باكات مواضيع من نفس المحتوى المتأكد منه
   for (final p in splitByTopic(
     items: fiveSecondsData,
     topics: fiveSecondsTopics,
@@ -142,7 +142,7 @@ List<ContentPack> allContentPacks() {
   ).values) {
     add(
       gameId: 'five_seconds',
-      gameTitle: 'تحدي الـ٥ ثواني',
+      gameTitle: 'تحدي خمس ثواني',
       id: 'five_seconds_${p['id']}',
       name: p['name'] as String,
       icon: p['icon'] as String,

@@ -33,7 +33,7 @@ const List<Map<String, dynamic>> batch4Packs = [
   },
   {
     'game': 'five_seconds',
-    'gameTitle': 'تحدي الـ٥ ثواني',
+    'gameTitle': 'تحدي خمس ثواني',
     'id': 'five_seconds_everyday',
     'name': 'مواقف يومية',
     'icon': '⏱️',

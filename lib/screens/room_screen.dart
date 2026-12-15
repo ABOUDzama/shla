@@ -1151,7 +1151,7 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
                                         : null,
                                   ),
                                   _GameCard(
-                                    title: 'تحدي الـ٥ ثواني',
+                                    title: 'تحدي خمس ثواني',
                                     art: _onlineCovers['five_seconds'],
                                     emoji: '⏱️',
                                     color: FlatColors.tilePastels[5],

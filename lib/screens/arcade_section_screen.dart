@@ -82,7 +82,7 @@ class ArcadeSectionScreen extends StatefulWidget {
     'قنبلة الحروف': 'assets/covers/letter_bomb.webp',
     'تحدي اللمس': 'assets/covers/touch_challenge.webp',
     'تحدي التوازن': 'assets/covers/balance.webp',
-    'تحدي الـ٥ ثواني': 'assets/covers/five_seconds.webp',
+    'تحدي خمس ثواني': 'assets/covers/five_seconds.webp',
     'إكس أو': 'assets/covers/xo.webp',
     'طلع الغريب': 'assets/covers/odd_one_out.webp',
     'أول حرف': 'assets/covers/first_letter.webp',
