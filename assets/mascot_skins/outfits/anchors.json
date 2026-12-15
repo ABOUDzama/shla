@@ -115,7 +115,11 @@
    "dy": -56,
    "width": 76,
    "floats": true,
-   "shadow": true
+   "shadow": true,
+   "off": [
+    0,
+    20
+   ]
   },
   "bandana": {
    "anchor": "crown",
