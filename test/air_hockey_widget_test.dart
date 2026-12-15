@@ -123,6 +123,10 @@ void main() {
     expect(match.winner, 0);
     expect(find.text('العبوا تاني'), findsOneWidget);
     await capture(tester, 'air_hockey_win');
+    // MascotController is a singleton and keeps a timer for the celebration
+    // pose; let it run out before tearing the tree down, or the binding reports
+    // a pending timer.
+    await tester.pump(const Duration(seconds: 6));
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(milliseconds: 1));
   });

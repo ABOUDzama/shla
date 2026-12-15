@@ -142,7 +142,7 @@ void main() {
     await tester.pump();
     await tester.tap(find.text('دوس على الزرار 👆'));
     await tester.pump();
-    await tester.tap(find.text('يلا ▶'));
+    await tester.tap(find.text('يلا'));
     await tester.pump();
     // watch the pattern play out, then the listening phase starts
     await tester.pump(const Duration(milliseconds: 3500));
