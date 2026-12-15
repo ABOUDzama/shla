@@ -41,7 +41,7 @@ void main() {
     // step just past the 25s mark so the nudge is read before its hold expires
     await tester.pump(const Duration(seconds: 2));
     expect(MascotController.instance.trigger, 'idle_nudge');
-    expect(MascotController.instance.state, MascotState.thinking);
+    expect(MascotController.instance.state, MascotState.sag);
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(seconds: 1));
     // a late system-fonts-changed message can schedule one more frame after

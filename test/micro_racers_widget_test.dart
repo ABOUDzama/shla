@@ -123,6 +123,9 @@ void main() {
     expect(match.winner, 0);
     await tester.pump(const Duration(milliseconds: 100));
     await capture(tester, 'micro_racers_finish');
+    // الماسكوت السنقلتون بيسيب تايمر احتفال شغال بعد نهاية الماتش؛ بنخليه
+    // يخلص قبل تدمير الشجرة عشان الـbinding ما يشتكيش من تايمر معلّق.
+    await tester.pump(const Duration(seconds: 6));
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(milliseconds: 1));
   });
