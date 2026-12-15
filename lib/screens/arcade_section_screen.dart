@@ -304,7 +304,7 @@ class _ArcadeSectionScreenState extends State<ArcadeSectionScreen> {
                 crossAxisCount: 2,
                 mainAxisSpacing: 12,
                 crossAxisSpacing: 12,
-                childAspectRatio: 0.86,
+                childAspectRatio: 0.92,
               ),
               delegate: SliverChildBuilderDelegate(
                 (context, i) => _ArcadeCard(
@@ -371,79 +371,93 @@ class _ArcadeCard extends StatelessWidget {
         // نفس لغة الهوم: سطح أبيض، حد رفيع، وظل راكد، وحواف من سلّم التصميم.
         decoration: Ds.card(radius: Ds.rLg),
         clipBehavior: Clip.antiAlias,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+        child: Stack(
+          fit: StackFit.expand,
           children: [
-            Expanded(
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                        colors: [
-                          Color.lerp(game.color, Colors.white, 0.45)!,
-                          Color.lerp(game.color, Colors.white, 0.7)!,
-                        ],
-                      ),
-                    ),
-                  ),
-                  if (cover != null)
-                    Image.asset(
-                      cover!,
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) => Center(
-                        child: Text(
-                          emoji,
-                          style: const TextStyle(
-                            fontSize: 46,
-                          ).copyWith(fontFamilyFallback: _emojiFallback),
-                        ),
-                      ),
-                    )
-                  else
-                    Center(
-                      child: Text(
-                        emoji,
-                        style: const TextStyle(
-                          fontSize: 46,
-                        ).copyWith(fontFamilyFallback: _emojiFallback),
-                      ),
-                    ),
-                  // جزيئات الثيم فوق غلاف اللعبة في كروت الأركيد.
-                  const Positioned.fill(child: ThemeFxLayer(count: 16, scale: 1.7)),
-                  if (cover == null)
-                    Positioned(
-                      top: 6,
-                      left: 6,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 7,
-                          vertical: 2,
-                        ),
-                        decoration: BoxDecoration(
-                          color: FlatColors.tileWhite,
-                          borderRadius: BorderRadius.circular(999),
-                          border: Border.all(color: FlatColors.border),
-                        ),
-                        child: Text(
-                          'غلاف مؤقت',
-                          style: GoogleFonts.cairo(
-                            fontSize: 9,
-                            fontWeight: FontWeight.w700,
-                            color: FlatColors.ink,
-                          ).copyWith(fontFamilyFallback: _emojiFallback),
-                        ),
-                      ),
-                    ),
-                ],
+            DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    Color.lerp(game.color, Colors.white, 0.45)!,
+                    Color.lerp(game.color, Colors.white, 0.7)!,
+                  ],
+                ),
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
+            if (cover != null)
+              Image.asset(
+                cover!,
+                fit: BoxFit.cover,
+                errorBuilder: (_, __, ___) => Center(
+                  child: Text(
+                    emoji,
+                    style: const TextStyle(fontSize: 46)
+                        .copyWith(fontFamilyFallback: _emojiFallback),
+                  ),
+                ),
+              )
+            else
+              Center(
+                child: Text(
+                  emoji,
+                  style: const TextStyle(fontSize: 46)
+                      .copyWith(fontFamilyFallback: _emojiFallback),
+                ),
+              ),
+            // جزيئات الثيم فوق غلاف اللعبة في كروت الأركيد.
+            const Positioned.fill(child: ThemeFxLayer(count: 16, scale: 1.7)),
+            // تعتيم سفلي عشان الاسم يبان على أي غلاف.
+            Positioned.fill(
+              child: IgnorePointer(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      stops: const <double>[0.42, 0.62, 1],
+                      colors: <Color>[
+                        Colors.transparent,
+                        FlatColors.ink.withValues(alpha: 0.18),
+                        FlatColors.ink.withValues(alpha: 0.82),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            if (cover == null)
+              Positioned(
+                top: 6,
+                left: 6,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 7,
+                    vertical: 2,
+                  ),
+                  decoration: BoxDecoration(
+                    color: FlatColors.tileWhite,
+                    borderRadius: BorderRadius.circular(999),
+                    border: Border.all(color: FlatColors.border),
+                  ),
+                  child: Text(
+                    'غلاف مؤقت',
+                    style: GoogleFonts.cairo(
+                      fontSize: 9,
+                      fontWeight: FontWeight.w700,
+                      color: FlatColors.ink,
+                    ).copyWith(fontFamilyFallback: _emojiFallback),
+                  ),
+                ),
+              ),
+            // الاسم وعدد اللاعبين على الغلاف نفسه: الكارت كله صورة.
+            Positioned(
+              left: 10,
+              right: 10,
+              bottom: 9,
               child: Column(
+                mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
@@ -453,7 +467,10 @@ class _ArcadeCard extends StatelessWidget {
                     style: GoogleFonts.cairo(
                       fontSize: 14,
                       fontWeight: FontWeight.w800,
-                      color: FlatColors.ink,
+                      color: Colors.white,
+                      shadows: const <Shadow>[
+                        Shadow(color: Color(0x66000000), blurRadius: 6),
+                      ],
                     ).copyWith(fontFamilyFallback: _emojiFallback),
                   ),
                   const SizedBox(height: 4),
@@ -467,9 +484,8 @@ class _ArcadeCard extends StatelessWidget {
                             vertical: 1,
                           ),
                           decoration: BoxDecoration(
-                            color: Color.lerp(game.color, Colors.white, 0.75),
+                            color: Colors.white.withValues(alpha: 0.92),
                             borderRadius: BorderRadius.circular(999),
-                            border: Border.all(color: FlatColors.border),
                           ),
                           child: Text(
                             counts.length == 1
