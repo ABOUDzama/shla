@@ -23,6 +23,7 @@ import 'package:shella/games/offline/rock_paper_scissors_game.dart';
 import 'package:shella/games/offline/guess_number_game.dart';
 import 'package:shella/games/offline/quick_math_game.dart';
 import 'package:shella/games/offline/quick_truth_game.dart';
+import 'package:shella/games/offline/number_order_game.dart';
 import 'package:shella/games/offline/gobblet_game.dart';
 import 'package:shella/games/offline/seega_game.dart';
 import 'package:shella/games/offline/domino_game.dart';
@@ -942,6 +943,42 @@ void main() {
     await tester.tap(find.text('ابدأ اللعبة'));
     await settle(tester, 6);
     await capture(tester, '/tmp/quick_truth.png');
+  });
+
+  testWidgets('number order grid after a few taps', (tester) async {
+    tester.view.physicalSize = const Size(390, 800);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    await SettingsService.init();
+    await SettingsService.setUserName('أحمد');
+    await tester.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: ThemeData(fontFamilyFallback: const ['Noto Color Emoji']),
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: RepaintBoundary(
+            key: boundaryKey,
+            child: const NumberOrderGame(),
+          ),
+        ),
+      ),
+    );
+    await settle(tester, 6);
+    await tester.tap(find.text('ابدأ اللعبة'));
+    await settle(tester, 6);
+    for (final n in <String>['1', '2', '3']) {
+      final finder = find.descendant(
+        of: find.byType(GridView),
+        matching: find.text(n),
+      );
+      if (finder.evaluate().isNotEmpty) {
+        await tester.tap(finder.first);
+        await settle(tester, 3);
+      }
+    }
+    await capture(tester, '/tmp/number_order.png');
   });
 
   testWidgets('share card renders and captures as a real PNG', (tester) async {

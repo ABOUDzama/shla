@@ -12,6 +12,7 @@ import '../games/offline/rock_paper_scissors_game.dart';
 import '../games/offline/guess_number_game.dart';
 import '../games/offline/quick_math_game.dart';
 import '../games/offline/quick_truth_game.dart';
+import '../games/offline/number_order_game.dart';
 import '../games/offline/first_letter_game.dart';
 import '../games/offline/opposite_day.dart';
 import '../games/offline/xo_game.dart';
@@ -201,6 +202,13 @@ class GameRegistry {
       icon: Icons.fact_check_rounded,
       color: FunkyColors.mint,
       screen: QuickTruthGame(),
+    ),
+    GameModel(
+      title: 'ترتيب الأرقام',
+      description: 'دوس على ١ لـ ١٦ بالترتيب بأسرع وقت',
+      icon: Icons.pin_rounded,
+      color: FunkyColors.sky,
+      screen: NumberOrderGame(),
     ),
     GameModel(
       title: 'طلع الغريب',
