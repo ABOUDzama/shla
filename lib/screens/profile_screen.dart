@@ -22,6 +22,7 @@ import '../data/user_packs.dart';
 import '../widgets/shla_coin.dart';
 import 'stats_screen.dart';
 import 'mascot_studio_screen.dart';
+import 'challenge_screen.dart';
 import '../services/mascot_name_service.dart';
 import '../mascot/farfoush_rig.dart';
 
@@ -127,6 +128,71 @@ class _ProfileScreenState extends State<ProfileScreen> {
         const SnackBar(content: Text('تم حفظ الملف الشخصي')),
       );
     }
+  }
+
+  /// كارت تحدي صاحبين: من غير سيرفر، كود بيتلزق.
+  Widget _challengeCard() {
+    return GestureDetector(
+      onTap: () {
+        HapticService.lightImpact();
+        Navigator.push(
+          context,
+          MaterialPageRoute<void>(builder: (_) => const ChallengeScreen()),
+        );
+      },
+      child: Container(
+        decoration: FlatDecor.card(radius: 22),
+        padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+        child: Row(
+          children: <Widget>[
+            Container(
+              width: 38,
+              height: 38,
+              decoration: BoxDecoration(
+                color: FlatColors.tilePastels[2].withValues(alpha: 0.4),
+                borderRadius: BorderRadius.circular(13),
+              ),
+              child: Icon(
+                Icons.sports_kabaddi_rounded,
+                size: 20,
+                color: FlatColors.ink,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(
+                    'تحدي صاحبين',
+                    textDirection: TextDirection.rtl,
+                    style: flatCairo(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w900,
+                      color: FlatColors.ink,
+                    ),
+                  ),
+                  Text(
+                    'ابعت كود، وهو يلزقه ويقارن نتايجكم',
+                    textDirection: TextDirection.rtl,
+                    style: flatCairo(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                      color: FlatColors.ink.withValues(alpha: 0.55),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Icon(
+              Icons.chevron_left_rounded,
+              color: FlatColors.ink.withValues(alpha: 0.5),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   /// كارت فرفوش: شكله الحالي واسمه، ودوسة تفتح الاستوديو للتخصيص.
@@ -683,6 +749,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
               _summaryCard(),
               const SizedBox(height: 12),
               _mascotCard(),
+              const SizedBox(height: 12),
+              _challengeCard(),
               const SizedBox(height: 24),
               _cosmeticsCard(),
               const SizedBox(height: 32),

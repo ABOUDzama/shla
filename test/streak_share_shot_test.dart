@@ -10,6 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shella/screens/home_screen.dart';
 import 'package:shella/screens/mascot_studio_screen.dart';
 import 'package:shella/screens/profile_screen.dart';
+import 'package:shella/screens/challenge_screen.dart';
 import 'package:shella/screens/settings_screen.dart';
 import 'package:shella/screens/stats_screen.dart';
 import 'package:shella/screens/streak_screen.dart';
@@ -17,6 +18,7 @@ import 'package:shella/mascot/mascot_controller.dart';
 import 'package:shella/mascot/mascot_lines.dart';
 import 'package:shella/services/audio_service.dart';
 import 'package:shella/games/offline/xo_game.dart';
+import 'package:shella/services/challenge_service.dart';
 import 'package:shella/services/mascot_name_service.dart';
 import 'package:shella/services/resume_service.dart';
 import 'package:shella/services/pet_sfx.dart';
@@ -404,6 +406,49 @@ void main() {
     );
     await settle(tester, 8);
     await capture(tester, '/tmp/settings_reminder.png');
+  });
+
+  testWidgets('challenge screen compares a pasted code', (tester) async {
+    tester.view.physicalSize = const Size(390, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    await SettingsService.init();
+    await SettingsService.setUserName('أحمد');
+    final now = DateTime.now().millisecondsSinceEpoch;
+    SharedPreferences.setMockInitialValues({
+      'match_results_v1': <String>[
+        '{"g":"إكس أو","w":"أحمد","p":[],"t":$now,"i":"1"}',
+        '{"g":"إكس أو","w":"سارة","p":[],"t":$now,"i":"2"}',
+      ],
+    });
+    final code = ChallengeService.encode(
+      Challenge(
+        game: 'إكس أو',
+        from: 'سارة',
+        wins: 4,
+        at: now,
+        id: 'demo',
+      ),
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: ThemeData(fontFamilyFallback: const ['Noto Color Emoji']),
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: RepaintBoundary(
+            key: boundaryKey,
+            child: const ChallengeScreen(),
+          ),
+        ),
+      ),
+    );
+    await settle(tester, 6);
+    await tester.enterText(find.byType(TextField), code);
+    await settle(tester, 2);
+    await tester.tap(find.text('افتح التحدي'));
+    await settle(tester, 6);
+    await capture(tester, '/tmp/challenge_screen.png');
   });
 
   testWidgets('share card renders and captures as a real PNG', (tester) async {
