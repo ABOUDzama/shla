@@ -22,6 +22,7 @@ import 'mascot/drifting_mascot.dart';
 import 'screens/home_screen.dart';
 import 'screens/splash_screen.dart';
 import 'screens/packs_screen.dart';
+import 'screens/pack_howto_screen.dart';
 import 'screens/pet_house_screen.dart';
 import 'screens/pet_messages_screen.dart';
 import 'screens/pet_games_screen.dart';
@@ -507,6 +508,8 @@ Future<void> main() async {
           ),
         ),
         'packs' => PacksScreen(initialGameTitle: game),
+        // شرح خطوات إضافة باك: ?s=pack-howto
+        'pack-howto' => const PackHowToScreen(),
         'xo' => const TicTacToeGame(
           debugSkipIntro: true,
           debugOpening: [4, 0, 8, 2],

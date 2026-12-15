@@ -8,6 +8,7 @@ import 'package:image_picker/image_picker.dart';
 
 import '../data/image_packs.dart';
 import 'image_tag_dialog.dart';
+import 'pack_howto_screen.dart';
 import '../data/user_packs.dart';
 import '../data/premium_packs.dart';
 import '../services/game_registry.dart';
@@ -246,6 +247,26 @@ class _PacksScreenState extends State<PacksScreen> {
                   ),
                 ),
               ],
+            ),
+          ),
+          const SizedBox(width: 6),
+          // شرح الخطوات — جنب زرار الإضافة بالظبط.
+          PressScale(
+            onTap: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const PackHowToScreen()),
+            ),
+            child: Container(
+              width: 30,
+              height: 30,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.18),
+                shape: BoxShape.circle,
+                border: Border.all(color: Colors.white.withValues(alpha: 0.35)),
+              ),
+              child: const Icon(Icons.help_outline_rounded,
+                  size: 17, color: Colors.white),
             ),
           ),
           const SizedBox(width: 8),
