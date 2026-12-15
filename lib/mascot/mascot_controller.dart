@@ -197,6 +197,12 @@ class MascotController extends ChangeNotifier {
   /// Nothing happening for a while on the home screen: sleepy sag.
   void onIdleNudge() => pulse(MascotState.sag, trigger: 'idle_nudge');
 
+  /// السلسلة اليومية شغالة: فرفوش يفرح مع اللاعب.
+  void onStreakAlive() => pulse(MascotState.happy, trigger: 'streak_alive');
+
+  /// السلسلة اتقطعت: فرفوش يزعل.
+  void onStreakBroken() => pulse(MascotState.sad, trigger: 'streak_broken');
+
   void onFriendJoined() => pulse(MascotState.happy, trigger: 'friend_joined');
 
   /// إجابة صح في أي لعبة: نطة فرح.

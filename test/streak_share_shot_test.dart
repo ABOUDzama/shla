@@ -1,0 +1,207 @@
+import 'dart:io';
+import 'dart:ui' as ui;
+
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:shella/screens/home_screen.dart';
+import 'package:shella/screens/streak_screen.dart';
+import 'package:shella/mascot/mascot_controller.dart';
+import 'package:shella/services/audio_service.dart';
+import 'package:shella/services/pet_wallet_service.dart';
+import 'package:shella/services/settings_service.dart';
+import 'package:shella/services/streak_service.dart';
+import 'package:shella/widgets/share_result_card.dart';
+
+/// Stills for the streak + share-card work. Writes /tmp/streak_*.png and the
+/// real generated card at /tmp/share_card_generated.png.
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  final boundaryKey = GlobalKey();
+
+  String day(int minus) {
+    final now = DateTime.now();
+    return StreakService.dayKey(
+      DateTime(now.year, now.month, now.day).subtract(Duration(days: minus)),
+    );
+  }
+
+  setUpAll(() async {
+    GoogleFonts.config.allowRuntimeFetching = false;
+    AudioService.mutedForTests = true;
+    for (final name in ['Regular', 'Medium', 'SemiBold', 'Bold', 'ExtraBold', 'Black']) {
+      final bytes = await File('assets/fonts/Cairo-$name.ttf').readAsBytes();
+      await (FontLoader('Cairo')
+            ..addFont(Future.value(ByteData.sublistView(bytes))))
+          .load();
+    }
+    for (final name in ['Bold', 'ExtraBold']) {
+      final bytes = await File('assets/fonts/Tajawal-$name.ttf').readAsBytes();
+      await (FontLoader('Tajawal')
+            ..addFont(Future.value(ByteData.sublistView(bytes))))
+          .load();
+    }
+    final icons = await File(
+      Platform.environment['HOME']! +
+          '/sdk/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf',
+    ).readAsBytes();
+    await (FontLoader('MaterialIcons')
+          ..addFont(Future.value(ByteData.sublistView(icons))))
+        .load();
+    final emoji = await File('test/fonts_NotoColorEmoji.ttf').readAsBytes();
+    await (FontLoader('Noto Color Emoji')
+          ..addFont(Future.value(ByteData.sublistView(emoji))))
+        .load();
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    for (final ch in ['xyz.luan/audioplayers.global', 'xyz.luan/audioplayers']) {
+      messenger.setMockMethodCallHandler(MethodChannel(ch), (c) async => null);
+    }
+  });
+
+  setUp(() {
+    SharedPreferences.setMockInitialValues({
+      'streak_days_v1': <String>[day(6), day(5), day(4), day(2), day(1), day(0)],
+      'streak_last_seen_v1': 2,
+      'streak_best_v1': 9,
+    });
+    PetWalletService.coins.value = 268;
+  });
+
+  Future<void> settle(WidgetTester tester, [int n = 4]) async {
+    for (var i = 0; i < n; i++) {
+      await tester.pump(const Duration(milliseconds: 120));
+    }
+  }
+
+  Future<void> capture(WidgetTester tester, String path) async {
+    for (var i = 0; i < 5; i++) {
+      await tester.runAsync(
+        () => Future.delayed(const Duration(milliseconds: 140)),
+      );
+      await settle(tester, 2);
+    }
+    await settle(tester, 3);
+    final boundary =
+        boundaryKey.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+    final image = await tester.runAsync(() => boundary.toImage(pixelRatio: 2));
+    final data = await tester.runAsync(
+      () => image!.toByteData(format: ui.ImageByteFormat.png),
+    );
+    File(path).writeAsBytesSync(data!.buffer.asUint8List());
+  }
+
+  testWidgets('home header with coins and streak', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    await SettingsService.init();
+    await tester.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: ThemeData(fontFamilyFallback: const ['Noto Color Emoji']),
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: RepaintBoundary(key: boundaryKey, child: const HomeScreen()),
+        ),
+      ),
+    );
+    await settle(tester, 8);
+    await capture(tester, '/tmp/streak_home.png');
+    // The mascot's streak reaction leaves a timer behind; clear it so the
+    // test ends clean instead of failing on a pending timer.
+    MascotController.instance.reset();
+    await tester.pump(const Duration(seconds: 4));
+  });
+
+  testWidgets('streak screen', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: ThemeData(fontFamilyFallback: const ['Noto Color Emoji']),
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: RepaintBoundary(
+            key: boundaryKey,
+            child: const StreakScreen(),
+          ),
+        ),
+      ),
+    );
+    await settle(tester, 6);
+    await capture(tester, '/tmp/streak_screen.png');
+  });
+
+  testWidgets('share card renders and captures as a real PNG', (tester) async {
+    tester.view.physicalSize = const Size(420, 560);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    final cardKey = GlobalKey();
+    await tester.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: ThemeData(fontFamilyFallback: const ['Noto Color Emoji']),
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: ColoredBox(
+            color: const Color(0xFFF3EEE2),
+            child: Center(
+              child: RepaintBoundary(
+                key: cardKey,
+                child: const ShareResultCard(
+                  gameTitle: 'إكس أو',
+                  resultText: 'أحمد كسب!',
+                  detail: '٣ جولات من ٥',
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await settle(tester, 6);
+    for (var i = 0; i < 4; i++) {
+      await tester.runAsync(
+        () => Future.delayed(const Duration(milliseconds: 140)),
+      );
+      await settle(tester, 2);
+    }
+    final bytes = await tester.runAsync(
+      () => captureBoundary(cardKey, pixelRatio: 3),
+    );
+    expect(bytes, isNotNull, reason: 'the card must produce PNG bytes');
+    File('/tmp/share_card_generated.png').writeAsBytesSync(bytes!);
+
+    // Same card on screen, for the report still.
+    await tester.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: ThemeData(fontFamilyFallback: const ['Noto Color Emoji']),
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: RepaintBoundary(
+            key: boundaryKey,
+            child: const ColoredBox(
+              color: Color(0xFFF3EEE2),
+              child: Center(
+                child: ShareResultCard(
+                  gameTitle: 'إكس أو',
+                  resultText: 'أحمد كسب!',
+                  detail: '٣ جولات من ٥',
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await settle(tester, 6);
+    await capture(tester, '/tmp/share_card_preview.png');
+  });
+}

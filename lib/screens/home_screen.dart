@@ -31,6 +31,11 @@ import '../mascot/farfoush_rig.dart';
 import 'pet_house_screen.dart';
 import '../mascot/mascot_perches.dart';
 import '../mascot/mascot_hero.dart';
+import '../services/pet_wallet_service.dart';
+import '../services/streak_service.dart';
+import '../widgets/pet_coin_pill.dart';
+import '../widgets/streak_chip.dart';
+import 'streak_screen.dart';
 import 'profile_screen.dart';
 import 'settings_screen.dart';
 import 'shellty_screen.dart';
@@ -187,6 +192,21 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     // هل الثيم الحالي عنده صورة خاصة ولا ترجع للصورة الأصلية.
     ThemeArt.preload().then((_) {
       if (mounted) setState(() {});
+    });
+    // السلسلة والعملات بيتقروا مع فتح الهوم عشان الكبسولتين يبقوا صح من
+    // أول فريم. ولو السلسلة كانت اتقطعت، فرفوش بيزعل بعد ما يسلّم.
+    PetWalletService.init();
+    StreakService.instance.load().then((_) {
+      if (!mounted) return;
+      final s = StreakService.instance;
+      Future<void>.delayed(const Duration(milliseconds: 1600), () {
+        if (!mounted) return;
+        if (s.justBroke) {
+          MascotController.instance.onStreakBroken();
+        } else if (s.alive) {
+          MascotController.instance.onStreakAlive();
+        }
+      });
     });
     // the mascot greets on open, once the first frame is on screen
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -667,6 +687,20 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                     ? 'اختاروا لعبتكم وشعّلوا الدنيا'
                     : 'أهلاً يا ${SettingsService.userName}',
                 style: Ds.caption(),
+              ),
+              const SizedBox(height: 6),
+              // العملات والسلسلة جنب بعض: الاتنين بيتحركوا مع اللعب،
+              // فمكانهم في نفس الصف اللي اللاعب بيبص له أول ما يفتح.
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  const PetCoinPill(compact: true),
+                  const SizedBox(width: 8),
+                  StreakChip(
+                    compact: true,
+                    onTap: () => _handleNavigation(const StreakScreen()),
+                  ),
+                ],
               ),
             ],
           ),

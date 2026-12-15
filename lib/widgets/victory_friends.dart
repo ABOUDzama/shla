@@ -7,6 +7,7 @@ import '../services/results_service.dart';
 import '../services/player_names.dart';
 import '../mascot/mascot_controller.dart';
 import '../mascot/farfoush_rig.dart';
+import 'share_result_card.dart';
 
 /// Light victory celebration: the Shla friends cheer the match winner.
 /// Shown only on match-over screens — never during gameplay.
@@ -199,6 +200,20 @@ class _VictoryFriendsState extends State<VictoryFriends> {
           end: const Offset(1, 1),
           duration: 300.ms,
         ),
+        // كارت النتيجة اللي بيتشارك: بياخد نفس اسم اللعبة اللي بيتسجل في
+        // الترتيب، فالصورة بتقول نفس اللي الشاشة بتقوله.
+        if (widget.gameTitle != null) ...<Widget>[
+          const SizedBox(height: 14),
+          ShareResultButton(
+            gameTitle: widget.gameTitle!,
+            resultText: '${widget.winnerName} كسب!',
+            detail: widget.players.isEmpty
+                ? null
+                : '${widget.players.length} لاعبين',
+            mood: 'party',
+            compact: true,
+          ),
+        ],
       ],
     );
   }

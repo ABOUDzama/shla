@@ -368,6 +368,7 @@ class _TicTacToeGameOnlineState extends State<TicTacToeGameOnline> {
           ),
           if (_showOverlay)
             GameResultOverlay(
+              gameTitle: 'إكس أو',
               isWin: _myMark != null && winner == _myMark,
               title: isDraw
                   ? 'تعادل!'

@@ -8,6 +8,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import '../theme/flat_theme.dart';
 import '../theme/theme_world.dart';
 import 'mascot_fx.dart';
+import 'share_result_card.dart';
 
 /// Full-screen win/lose celebration overlay shown over online games.
 class GameResultOverlay extends StatefulWidget {
@@ -16,12 +17,17 @@ class GameResultOverlay extends StatefulWidget {
   final String subtitle;
   final VoidCallback onDismiss;
 
+  /// اسم اللعبة اللي بيظهر على كارت المشاركة. لما يكون null (النداءات
+  /// القديمة) الزرار مايظهرش، بدل ما صورة تطلع باسم لعبة غلط.
+  final String? gameTitle;
+
   const GameResultOverlay({
     super.key,
     required this.isWin,
     required this.title,
     required this.subtitle,
     required this.onDismiss,
+    this.gameTitle,
   });
 
   @override
@@ -149,6 +155,15 @@ class _GameResultOverlayState extends State<GameResultOverlay> {
                     ),
                   ).animate().fadeIn(delay: 200.ms, duration: 400.ms),
                   const SizedBox(height: 36),
+                  if (widget.gameTitle != null) ...<Widget>[
+                    ShareResultButton(
+                      gameTitle: widget.gameTitle!,
+                      resultText: widget.title,
+                      detail: widget.subtitle,
+                      mood: isWin ? 'party' : 'sad',
+                    ),
+                    const SizedBox(height: 12),
+                  ],
                   ElevatedButton.icon(
                         onPressed: () {
                         AudioService.playClick();

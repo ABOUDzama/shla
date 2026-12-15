@@ -322,6 +322,7 @@ class _WhoAmIGameOnlineState extends State<WhoAmIGameOnline> {
             GameResultOverlay(
               isWin:
                   true, // In this game, a correct guess is a win for the team/subject
+              gameTitle: 'مين أنا؟',
               title: 'توقع صحيح!',
               subtitle: '$_winnerName عرف الإجابة بذكاء!',
               onDismiss: () => setState(() => _showOverlay = false),

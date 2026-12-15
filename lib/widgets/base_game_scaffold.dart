@@ -395,6 +395,7 @@ class _BaseGameScaffoldState extends State<BaseGameScaffold> {
           if (widget.showResultOverlay)
             GameResultOverlay(
               isWin: widget.isWin,
+              gameTitle: widget.gameName ?? widget.title,
               title:
                   widget.resultTitle ?? (widget.isWin ? 'مبروك!' : 'هارد لك!'),
               subtitle:

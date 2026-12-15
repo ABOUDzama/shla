@@ -1,89 +1,125 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-
+import 'package:shella/services/pet_wallet_service.dart';
 import 'package:shella/services/streak_service.dart';
+
+String day(int minus) {
+  final now = DateTime.now();
+  return StreakService.dayKey(
+    DateTime(now.year, now.month, now.day).subtract(Duration(days: minus)),
+  );
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  /// Seeds the prefs mock and resets the singleton so each test is isolated.
-  Future<StreakService> fresh(
-      {List<String> days = const [],
-      String todayDate = '',
-      int todayCount = 0}) async {
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+    PetWalletService.coins.value = PetWalletService.starterCoins;
+  });
+
+  test('three days in a row: streak 3, best 3, milestone reward paid once',
+      () async {
     SharedPreferences.setMockInitialValues({
-      'streak_days_v1': days,
-      'streak_today_date_v1': todayDate,
-      'streak_today_count_v1': todayCount,
+      'streak_days_v1': <String>[day(2), day(1)],
+      'streak_last_seen_v1': 2,
     });
     final s = StreakService.instance;
     await s.reset();
-    return s;
-  }
+    expect(s.streak, 2);
+    expect(s.alive, isTrue);
 
-  String key(DateTime t) => StreakService.dayKey(t);
-
-  test('empty history: streak 0, today 0', () async {
-    final s = await fresh();
-    expect(s.streak, 0);
-    expect(s.todayCount, 0);
-    expect(s.todayDone, false);
-  });
-
-  test('one round today: streak 1, today 1', () async {
-    final s = await fresh();
+    final before = PetWalletService.coins.value;
     await s.recordRound(DateTime.now());
-    expect(s.todayCount, 1);
-    expect(s.streak, 1);
-    expect(s.todayDone, false);
-  });
 
-  test('goal reached: todayDone true', () async {
-    final s = await fresh();
-    for (var i = 0; i < StreakService.dailyGoal; i++) {
-      await s.recordRound(DateTime.now());
-    }
-    expect(s.todayCount, StreakService.dailyGoal);
-    expect(s.todayDone, true);
-  });
-
-  test('consecutive days ending today', () async {
-    final now = DateTime.now();
-    final days = [
-      for (var i = 0; i < 5; i++) key(now.subtract(Duration(days: i))),
-      // gap, then an older day that must NOT count
-      key(now.subtract(const Duration(days: 7))),
-    ];
-    final s = await fresh(days: days, todayDate: key(now), todayCount: 1);
-    expect(s.streak, 5);
-  });
-
-  test('today unplayed: streak alive from yesterday', () async {
-    final now = DateTime.now();
-    final days = [
-      for (var i = 1; i <= 3; i++) key(now.subtract(Duration(days: i))),
-    ];
-    final s = await fresh(days: days);
     expect(s.streak, 3);
-    expect(s.todayCount, 0);
+    expect(s.best, 3);
+    expect(s.claimed(3), isTrue);
+    expect(
+      PetWalletService.coins.value,
+      before + StreakService.rewards[3]!,
+      reason: 'the 3-day milestone pays its coins the first time it is hit',
+    );
+
+    // Playing another round the same day must not pay the same milestone again.
+    await s.recordRound(DateTime.now());
+    expect(PetWalletService.coins.value, before + StreakService.rewards[3]!);
+    expect(s.streak, 3);
   });
 
-  test('today counter resets when stored date is yesterday', () async {
-    final now = DateTime.now();
-    final yesterday = now.subtract(const Duration(days: 1));
-    final s = await fresh(
-        days: [key(yesterday)], todayDate: key(yesterday), todayCount: 2);
-    expect(s.todayCount, 0, reason: 'stored count belongs to yesterday');
-    expect(s.streak, 1, reason: 'yesterday still keeps the streak alive');
+  test('a missed day breaks the streak and keeps the best', () async {
+    SharedPreferences.setMockInitialValues({
+      'streak_days_v1': <String>[day(4), day(3), day(2)],
+      'streak_last_seen_v1': 3,
+      'streak_best_v1': 3,
+    });
+    final s = StreakService.instance;
+    await s.reset();
+
+    expect(s.streak, 0, reason: 'yesterday and today are both unplayed');
+    expect(s.alive, isFalse);
+    expect(s.justBroke, isTrue);
+    expect(s.best, 3, reason: 'the record survives the break');
   });
 
-  test('gap longer than a day: streak broken', () async {
-    final now = DateTime.now();
-    final days = [
-      key(now.subtract(const Duration(days: 2))),
-      key(now.subtract(const Duration(days: 3))),
-    ];
-    final s = await fresh(days: days);
+  test('streak stays alive while today is still unplayed', () async {
+    SharedPreferences.setMockInitialValues({
+      'streak_days_v1': <String>[day(3), day(2), day(1)],
+      'streak_last_seen_v1': 3,
+    });
+    final s = StreakService.instance;
+    await s.reset();
+
+    expect(s.streak, 3);
+    expect(s.alive, isTrue);
+    expect(s.justBroke, isFalse);
+  });
+
+  test('a new run can earn the milestones again', () async {
+    SharedPreferences.setMockInitialValues({
+      'streak_days_v1': <String>[day(5), day(4), day(3)],
+      'streak_last_seen_v1': 3,
+      'streak_best_v1': 3,
+      'streak_claimed_v1': <String>['3'],
+      'streak_claimed_run_v1': day(5),
+    });
+    final s = StreakService.instance;
+    await s.reset();
     expect(s.streak, 0);
+    expect(s.claimed(3), isFalse, reason: 'the old run claims do not carry over');
+
+    final before = PetWalletService.coins.value;
+    await s.recordRound(DateTime.now());
+    expect(s.streak, 1);
+    expect(s.best, 3);
+
+    await s.recordRound(DateTime.now());
+    await s.recordRound(DateTime.now());
+    // Two more days cannot be faked here, so check the ladder state instead:
+    expect(s.nextMilestone, 3);
+    expect(PetWalletService.coins.value, before);
+  });
+
+  test('next milestone is the first unclaimed one', () async {
+    SharedPreferences.setMockInitialValues({
+      'streak_days_v1': <String>[day(4), day(3), day(2), day(1)],
+      'streak_last_seen_v1': 4,
+    });
+    final s = StreakService.instance;
+    await s.reset();
+    await s.recordRound(DateTime.now());
+    expect(s.streak, 5);
+    expect(s.nextMilestone, 7);
+  });
+
+  test('last seven days map matches the stored days', () async {
+    SharedPreferences.setMockInitialValues({
+      'streak_days_v1': <String>[day(6), day(3), day(0)],
+    });
+    final s = StreakService.instance;
+    await s.reset();
+    expect(s.lastSevenDays, <bool>[
+      true, false, false, true, false, false, true,
+    ]);
   });
 }
