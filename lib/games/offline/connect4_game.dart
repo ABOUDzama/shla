@@ -77,7 +77,7 @@ class _Connect4GameState extends State<Connect4Game> {
       backgroundColor: FlatColors.bg,
       body: _showIntro
           ? GameIntroWidget(
-              icon: '🔴',
+              icon: '🧱',
               title: _title,
               playersLabel: 'لاعبين على موبايل واحد',
               description:
