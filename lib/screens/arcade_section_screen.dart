@@ -175,6 +175,7 @@ class ArcadeSectionScreen extends StatefulWidget {
     'الارتداد': 'assets/covers/rebound.webp',
     'تصويب السلة': 'assets/covers/swish_shot.webp',
     'كورة اللمسة': 'assets/covers/touch_ball.webp',
+    'إيموجي إيه؟': 'assets/covers/which_emoji.webp',
     'تليفون الرسم': 'assets/covers/drawing_telephone.webp',
     'الرسام المزيف': 'assets/covers/fake_artist.webp',
     'أقنعهم': 'assets/covers/convince.webp',

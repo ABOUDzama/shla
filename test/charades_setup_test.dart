@@ -58,5 +58,11 @@ void main() {
 
     expect(startButton().onPressed, isNotNull,
         reason: 'بعد الدوس على الفئة الزرار لسه مقفول — باج حقيقي مش هارنس');
+    // خطوط جوجل بتبعت relayout من الـplatform channel بعد التحميل؛ بنخلي
+    // الوقت الحقيقي يمشي شوية عشان الرسالة توصل قبل تدمير الشجرة.
+    await tester.runAsync(() async {
+      await Future<void>.delayed(const Duration(milliseconds: 120));
+    });
+    await tester.pump();
   });
 }
