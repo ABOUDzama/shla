@@ -14,6 +14,7 @@ import 'package:shella/services/audio_service.dart';
 import 'package:shella/services/pet_wallet_service.dart';
 import 'package:shella/services/settings_service.dart';
 import 'package:shella/services/streak_service.dart';
+import 'package:shella/widgets/daily_box_card.dart';
 import 'package:shella/widgets/share_result_card.dart';
 
 /// Stills for the streak + share-card work. Writes /tmp/streak_*.png and the
@@ -115,6 +116,40 @@ void main() {
     // test ends clean instead of failing on a pending timer.
     MascotController.instance.reset();
     await tester.pump(const Duration(seconds: 4));
+  });
+
+  testWidgets('daily box card and sheet', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: ThemeData(fontFamilyFallback: const ['Noto Color Emoji']),
+        // الـRepaintBoundary حوالين الشجرة كلها عشان الشيت (اللي بيترسم في
+        // الـOverlay) يدخل في الصورة.
+        builder: (context, child) =>
+            RepaintBoundary(key: boundaryKey, child: child!),
+        home: const Directionality(
+          textDirection: TextDirection.rtl,
+          child: Scaffold(
+            body: Padding(
+              padding: EdgeInsets.all(16),
+              child: Align(
+                alignment: Alignment.topCenter,
+                child: DailyBoxCard(),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await settle(tester, 4);
+    await capture(tester, '/tmp/daily_box_card.png');
+
+    await tester.tap(find.byType(DailyBoxCard));
+    await settle(tester, 10);
+    await capture(tester, '/tmp/daily_box_sheet.png');
   });
 
   testWidgets('streak screen', (tester) async {

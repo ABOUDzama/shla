@@ -32,7 +32,9 @@ import 'pet_house_screen.dart';
 import '../mascot/mascot_perches.dart';
 import '../mascot/mascot_hero.dart';
 import '../services/pet_wallet_service.dart';
+import '../services/daily_box_service.dart';
 import '../services/streak_service.dart';
+import '../widgets/daily_box_card.dart';
 import '../widgets/pet_coin_pill.dart';
 import '../widgets/streak_chip.dart';
 import 'streak_screen.dart';
@@ -196,6 +198,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     // السلسلة والعملات بيتقروا مع فتح الهوم عشان الكبسولتين يبقوا صح من
     // أول فريم. ولو السلسلة كانت اتقطعت، فرفوش بيزعل بعد ما يسلّم.
     PetWalletService.init();
+    DailyBoxService.instance.load();
     StreakService.instance.load().then((_) {
       if (!mounted) return;
       final s = StreakService.instance;
@@ -347,6 +350,14 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                               .fadeIn(delay: 60.ms, duration: 300.ms)
                               .scale(
                                 begin: const Offset(0.97, 0.97),
+                                curve: Curves.easeOutCubic,
+                              ),
+                          const SizedBox(height: Ds.s3),
+                          const DailyBoxCard()
+                              .animate()
+                              .fadeIn(delay: 110.ms, duration: 280.ms)
+                              .slideY(
+                                begin: 0.1,
                                 curve: Curves.easeOutCubic,
                               ),
                           const SizedBox(height: Ds.s4),
