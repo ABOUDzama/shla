@@ -2,11 +2,15 @@
 ///
 /// Written by tool/game_cover_import.py; merged over kGameArt by
 /// kGameArtAll so every screen picks it up without edits.
+///
+/// File names are ASCII on purpose: an Arabic file name gets percent-encoded
+/// in the APK asset table while Image.asset looks up the raw path, so the
+/// cover silently falls back to the icon on device.
 const Map<String, String> kGameArtGenerated = <String, String>{
-  'الكلمة الناقصة': 'assets/covers/الكلمة_الناقصة.webp',
-  'ترتيب الأرقام': 'assets/covers/ترتيب_الأرقام.webp',
-  'حجر ورقة مقص': 'assets/covers/حجر_ورقة_مقص.webp',
-  'حساب سريع': 'assets/covers/حساب_سريع.webp',
-  'خمّن الرقم': 'assets/covers/خم_ن_الرقم.webp',
-  'صح ولا غلط': 'assets/covers/صح_ولا_غلط.webp',
+  'حجر ورقة مقص': 'assets/covers/rock_paper_scissors.webp',
+  'خمّن الرقم': 'assets/covers/guess_number.webp',
+  'حساب سريع': 'assets/covers/quick_math.webp',
+  'صح ولا غلط': 'assets/covers/true_or_false.webp',
+  'ترتيب الأرقام': 'assets/covers/number_order.webp',
+  'الكلمة الناقصة': 'assets/covers/missing_word.webp',
 };

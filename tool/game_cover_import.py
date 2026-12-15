@@ -22,8 +22,26 @@ OUT = os.path.join(ROOT, "assets", "covers")
 GEN = os.path.join(ROOT, "lib", "data", "game_art_generated.dart")
 
 
+# أسماء عربية في مسار الأصل بتتحوّل percent-encoded جوه الـAPK، وImage.asset
+# بيدوّر بالمسار الخام، فالغلاف بيقع على الأيقونة الافتراضية على الجهاز.
+# عشان كده السلاك بيبقى ASCII: بنستخدم ترجمة يدوية أو hash قصير.
+ASCII_SLUGS = {
+    "حجر ورقة مقص": "rock_paper_scissors",
+    "خمّن الرقم": "guess_number",
+    "حساب سريع": "quick_math",
+    "صح ولا غلط": "true_or_false",
+    "ترتيب الأرقام": "number_order",
+    "الكلمة الناقصة": "missing_word",
+}
+
+
 def slug(title: str) -> str:
-    return re.sub(r"[^\u0621-\u064A0-9A-Za-z]+", "_", title).strip("_") or "game"
+    if title in ASCII_SLUGS:
+        return ASCII_SLUGS[title]
+    ascii_only = re.sub(r"[^0-9A-Za-z]+", "_", title).strip("_")
+    if ascii_only:
+        return ascii_only
+    return "cover_" + str(abs(hash(title)) % 10**8)
 
 
 def write_gen(pairs: dict[str, str]) -> None:
