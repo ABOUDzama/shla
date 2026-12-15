@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../screens/global_player_selection_screen.dart';
 import '../../services/audio_service.dart';
 import '../../services/results_service.dart';
+import '../../services/resume_service.dart';
 import '../../theme/flat_theme.dart';
 import '../../theme/funky_theme.dart';
 import '../../widgets/game_intro_widget.dart';
@@ -36,6 +37,9 @@ class _CoupGameState extends State<CoupGame> {
   int _blockAsk = 0;
   final List<CoupRole> _keep = [];
 
+  /// مفتاح الاستكمال — لازم يطابق اسم اللعبة في الريجستري.
+  static const String _resumeKey = 'كوب';
+
   @override
   void initState() {
     super.initState();
@@ -45,11 +49,44 @@ class _CoupGameState extends State<CoupGame> {
       _engine.startGame(names);
       _showIntro = false;
       _started = true;
+    } else {
+      _restoreResume();
     }
+  }
+
+  /// ماتش متوقف بيرجع زي ما كان — التمريرة بتتطلب تاني عشان محدش يشوف
+  /// كارته بالغلط.
+  Future<void> _restoreResume() async {
+    final saved = await ResumeService.instance.loadGame(_resumeKey);
+    if (!mounted || saved == null) return;
+    final engine = CoupEngine.fromJson(saved);
+    if (engine == null || engine.phase == CoupPhase.gameOver) {
+      await ResumeService.instance.clear(_resumeKey);
+      return;
+    }
+    setState(() {
+      _engine = engine;
+      _started = true;
+      _showIntro = false;
+      _confirmedKey = null;
+      _picked = null;
+      _keep.clear();
+      _blockAsk = 0;
+    });
+  }
+
+  void _saveResume() {
+    if (!_started) return;
+    if (_engine.phase == CoupPhase.gameOver) {
+      ResumeService.instance.clear(_resumeKey);
+      return;
+    }
+    ResumeService.instance.save(_resumeKey, _engine.toJson());
   }
 
   void _start(List<String> names) {
     AudioService.playClick();
+    ResumeService.instance.clear(_resumeKey);
     setState(() {
       _engine = CoupEngine(seed: widget.seed + names.length)..startGame(names);
       _started = true;
@@ -107,6 +144,7 @@ class _CoupGameState extends State<CoupGame> {
       _keep.clear();
       _blockAsk = 0;
     });
+    _saveResume();
     if (_engine.phase == CoupPhase.gameOver) {
       ResultsService.instance.recordWin(
         game: CoupGame.gameTitle,

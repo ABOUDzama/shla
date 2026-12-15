@@ -28,6 +28,8 @@ import 'package:shella/games/offline/domino_game.dart';
 import 'package:shella/games/offline/domino_logic.dart';
 import 'package:shella/games/offline/ludo_game.dart';
 import 'package:shella/games/offline/ludo_logic.dart';
+import 'package:shella/games/offline/coup_game.dart';
+import 'package:shella/games/offline/coup_logic.dart';
 import 'package:shella/services/challenge_service.dart';
 import 'package:shella/services/invite_service.dart';
 import 'package:shella/services/mascot_name_service.dart';
@@ -752,6 +754,32 @@ void main() {
     );
     await settle(tester, 10);
     await capture(tester, '/tmp/ludo_resume.png');
+  });
+
+  testWidgets('coup resumes a saved match', (tester) async {
+    tester.view.physicalSize = const Size(390, 820);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    await ResumeService.instance.reset();
+    final engine = CoupEngine(seed: 4)
+      ..startGame(<String>['أحمد', 'سارة', 'كريم']);
+    await ResumeService.instance.save('كوب', engine.toJson());
+    await tester.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: ThemeData(fontFamilyFallback: const ['Noto Color Emoji']),
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: RepaintBoundary(
+            key: boundaryKey,
+            child: const CoupGame(),
+          ),
+        ),
+      ),
+    );
+    await settle(tester, 8);
+    await capture(tester, '/tmp/coup_resume.png');
   });
 
   testWidgets('share card renders and captures as a real PNG', (tester) async {

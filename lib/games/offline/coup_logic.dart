@@ -110,6 +110,110 @@ class CoupEngine {
   /// The player who must reveal an influence right now.
   String? influenceOwner;
 
+  /// حالة الماتش كـJSON — للاستكمال. الأسماء بس (مش أرقام) عشان تفضل
+  /// مقروءة وتتحمل لو ترتيب الـenum اتغير.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'p': <Map<String, dynamic>>[
+      for (final pl in players)
+        <String, dynamic>{
+          'n': pl.name,
+          'c': pl.coins,
+          'h': <String>[for (final r in pl.hand) r.name],
+          'r': <String>[for (final r in pl.revealed) r.name],
+        },
+    ],
+    'd': <String>[for (final r in deck) r.name],
+    't': _turn,
+    'ph': phase.name,
+    'an': actorName,
+    'ac': action?.name,
+    'tn': targetName,
+    'cr': claimedRole?.name,
+    'aq': askQueue,
+    'ba': beingAsked,
+    'br': blockRole?.name,
+    'bn': blockerName,
+    'ex': <String>[for (final r in exchangeDrawn) r.name],
+    'gw': gameWinner,
+    'io': influenceOwner,
+  };
+
+  /// بيرجّع null لو الحالة ناقصة أو فيها اسم دور/طور مش معروف.
+  static CoupEngine? fromJson(Map<String, dynamic> m) {
+    CoupRole? role(dynamic raw) {
+      if (raw is! String) return null;
+      for (final r in CoupRole.values) {
+        if (r.name == raw) return r;
+      }
+      return null;
+    }
+
+    try {
+      final rawPlayers = m['p'] as List;
+      if (rawPlayers.isEmpty) return null;
+      final engine = CoupEngine();
+      for (final raw in rawPlayers) {
+        final map = raw as Map<String, dynamic>;
+        final player = CoupPlayer(map['n'] as String);
+        player.coins = (map['c'] as num?)?.toInt() ?? 2;
+        for (final h in (map['h'] as List? ?? const <dynamic>[])) {
+          final r = role(h);
+          if (r == null) return null;
+          player.hand.add(r);
+        }
+        for (final r0 in (map['r'] as List? ?? const <dynamic>[])) {
+          final r = role(r0);
+          if (r == null) return null;
+          player.revealed.add(r);
+        }
+        engine.players.add(player);
+      }
+      for (final d in (m['d'] as List? ?? const <dynamic>[])) {
+        final r = role(d);
+        if (r == null) return null;
+        engine.deck.add(r);
+      }
+      final phaseName = m['ph'] as String?;
+      CoupPhase? parsedPhase;
+      for (final p in CoupPhase.values) {
+        if (p.name == phaseName) parsedPhase = p;
+      }
+      if (parsedPhase == null) return null;
+      engine.phase = parsedPhase;
+      final turn = (m['t'] as num?)?.toInt() ?? 0;
+      engine._turn = (turn < 0 || turn >= engine.players.length) ? 0 : turn;
+      engine.actorName = m['an'] as String?;
+      final actionName = m['ac'] as String?;
+      if (actionName != null) {
+        CoupAction? parsed;
+        for (final a in CoupAction.values) {
+          if (a.name == actionName) parsed = a;
+        }
+        if (parsed == null) return null;
+        engine.action = parsed;
+      }
+      engine.targetName = m['tn'] as String?;
+      engine.claimedRole = role(m['cr']);
+      engine.askQueue.addAll(
+        (m['aq'] as List? ?? const <dynamic>[]).map((e) => '$e'),
+      );
+      engine.beingAsked = m['ba'] as String?;
+      engine.blockRole = role(m['br']);
+      engine.blockerName = m['bn'] as String?;
+      engine.exchangeDrawn.addAll(
+        (m['ex'] as List? ?? const <dynamic>[]).map((e) {
+          final r = role(e);
+          return r;
+        }).whereType<CoupRole>(),
+      );
+      engine.gameWinner = m['gw'] as String?;
+      engine.influenceOwner = m['io'] as String?;
+      return engine;
+    } catch (_) {
+      return null;
+    }
+  }
+
   List<CoupPlayer> get alive => players.where((p) => !p.out).toList();
   CoupPlayer? byName(String? n) {
     if (n == null) return null;
