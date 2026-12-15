@@ -25,6 +25,10 @@ import 'package:shella/games/offline/quick_math_game.dart';
 import 'package:shella/games/offline/quick_truth_game.dart';
 import 'package:shella/games/offline/number_order_game.dart';
 import 'package:shella/games/offline/missing_letter_game.dart';
+import 'package:shella/games/offline/whack_mole_game.dart';
+import 'package:shella/games/offline/snake_arena_game.dart';
+import 'package:shella/games/offline/goal_rush_game.dart';
+import 'package:shella/games/offline/chicken_run_game.dart';
 import 'package:shella/games/offline/gobblet_game.dart';
 import 'package:shella/games/offline/seega_game.dart';
 import 'package:shella/games/offline/domino_game.dart';
@@ -1006,6 +1010,54 @@ void main() {
     await tester.tap(find.text('ابدأ اللعبة'));
     await settle(tester, 6);
     await capture(tester, '/tmp/missing_letter.png');
+  });
+
+  testWidgets('arcade games at 360', (tester) async {
+    tester.view.physicalSize = const Size(360, 760);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    await SettingsService.init();
+    final games = <String, Widget>{
+      'whack': const WhackMoleGame(),
+      'snake': const SnakeArenaGame(),
+      'goal': const GoalRushGame(),
+      'chicken': const ChickenRunGame(),
+    };
+    for (final entry in games.entries) {
+      SharedPreferences.setMockInitialValues(<String, Object>{});
+      await tester.pumpWidget(
+        MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: ThemeData(fontFamilyFallback: const ['Noto Color Emoji']),
+          home: Directionality(
+            textDirection: TextDirection.rtl,
+            child: RepaintBoundary(
+              key: boundaryKey,
+              child: entry.value,
+            ),
+          ),
+        ),
+      );
+      await settle(tester, 8);
+      final start = find.text('ابدأ اللعبة');
+      if (start.evaluate().isNotEmpty) {
+        await tester.tap(start.first);
+        await settle(tester, 10);
+      }
+      final solo = find.text('لاعب واحد');
+      if (solo.evaluate().isNotEmpty) {
+        await tester.tap(solo.first);
+        await settle(tester, 12);
+      }
+      final noBots = find.text('لا');
+      if (noBots.evaluate().isNotEmpty) {
+        await tester.tap(noBots.first);
+        await settle(tester, 14);
+      }
+      await capture(tester, '/tmp/arcade_${entry.key}_360.png');
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(const Duration(milliseconds: 100));
+    }
   });
 
   testWidgets('share card renders and captures as a real PNG', (tester) async {
