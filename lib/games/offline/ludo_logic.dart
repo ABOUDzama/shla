@@ -38,6 +38,52 @@ class LudoGame {
   /// Steps per token: tokens[player][tokenIndex].
   late final List<List<int>> tokens;
 
+  /// حالة الماتش كـJSON صغير — للاستكمال بعد ما اللعبة تتقفل.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'n': playerCount,
+    'b': botSeats.toList(),
+    't': tokens,
+    'c': currentPlayer,
+    'd': dice,
+    's': _sixes,
+    'w': winner,
+  };
+
+  /// بيرجّع null لو الحالة ناقصة أو مش مفهومة.
+  static LudoGame? fromJson(Map<String, dynamic> m) {
+    try {
+      final count = (m['n'] as num).toInt();
+      if (count < 2 || count > 4) return null;
+      final bots = <int>{
+        for (final b in (m['b'] as List? ?? const <dynamic>[]))
+          (b as num).toInt(),
+      }..removeWhere((seat) => seat < 0 || seat >= count);
+      final game = LudoGame(playerCount: count, botSeats: bots);
+      final rawTokens = m['t'] as List;
+      if (rawTokens.length != count) return null;
+      for (var p = 0; p < count; p++) {
+        final row = (rawTokens[p] as List)
+            .map((e) => (e as num).toInt())
+            .toList();
+        if (row.length != 4) return null;
+        if (row.any((v) => v < yard || v > finished)) return null;
+        game.tokens[p] = row;
+      }
+      final turn = (m['c'] as num?)?.toInt() ?? 0;
+      game.currentPlayer = (turn < 0 || turn >= count) ? 0 : turn;
+      final dice = (m['d'] as num?)?.toInt();
+      game.dice = (dice != null && dice >= 1 && dice <= 6) ? dice : null;
+      game._sixes = (m['s'] as num?)?.toInt() ?? 0;
+      final winner = (m['w'] as num?)?.toInt();
+      game.winner = (winner != null && winner >= 0 && winner < count)
+          ? winner
+          : null;
+      return game;
+    } catch (_) {
+      return null;
+    }
+  }
+
   int currentPlayer = 0;
 
   /// The rolled value, or null when the current player has not rolled yet.

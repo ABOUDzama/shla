@@ -9,6 +9,7 @@ import '../../widgets/offline_game_scaffold.dart';
 import '../../widgets/victory_friends.dart';
 import '../../services/player_names.dart';
 import '../../services/results_service.dart';
+import '../../services/resume_service.dart';
 import '../../services/arcade_juice.dart';
 import 'ludo_logic.dart';
 
@@ -67,6 +68,51 @@ class _LudoGameScreenState extends State<LudoGameScreen> {
   @visibleForTesting
   LudoGame get debugGame => _game;
 
+  /// مفتاح الاستكمال — لازم يطابق اسم اللعبة في الريجستري.
+  static const String _resumeKey = 'لودو';
+
+  @override
+  void initState() {
+    super.initState();
+    _restoreResume();
+  }
+
+  /// ماتش متوقف بيرجع على طول بدل شاشة اختيار اللاعبين.
+  Future<void> _restoreResume() async {
+    final saved = await ResumeService.instance.loadGame(_resumeKey);
+    if (!mounted || saved == null) return;
+    final raw = saved['g'];
+    final game = raw is Map<String, dynamic> ? LudoGame.fromJson(raw) : null;
+    if (game == null || game.isOver) {
+      await ResumeService.instance.clear(_resumeKey);
+      return;
+    }
+    setState(() {
+      _game = game;
+      _humans = (saved['h'] as int?) ?? game.playerCount;
+      _practice = (saved['pr'] as bool?) ?? false;
+      _phase = _LudoPhase.playing;
+      _showIntro = false;
+      _notice = '';
+      _shownRoll.clear();
+      _roundId = ResultsService.newRoundId();
+    });
+    _maybeBotTurn();
+  }
+
+  /// حفظ الماتش بعد كل رمية/نقلة، ومسحه أول ما يخلص.
+  void _saveResume() {
+    if (_game.isOver) {
+      ResumeService.instance.clear(_resumeKey);
+      return;
+    }
+    ResumeService.instance.save(_resumeKey, <String, dynamic>{
+      'g': _game.toJson(),
+      'h': _humans,
+      'pr': _practice,
+    });
+  }
+
   @override
   void dispose() {
     _botTimer?.cancel();
@@ -100,6 +146,7 @@ class _LudoGameScreenState extends State<LudoGameScreen> {
       _shownRoll.clear();
       _phase = _LudoPhase.playing;
     });
+    ResumeService.instance.clear(_resumeKey);
     _maybeBotTurn();
   }
 
@@ -160,9 +207,11 @@ class _LudoGameScreenState extends State<LudoGameScreen> {
     if (_game.isOver) {
       _botTimer?.cancel();
       _phase = _LudoPhase.over;
+      ResumeService.instance.clear(_resumeKey);
       _juiceEnd();
       return;
     }
+    _saveResume();
     _maybeBotTurn();
   }
 
@@ -191,6 +240,7 @@ class _LudoGameScreenState extends State<LudoGameScreen> {
         });
       }
     });
+    _saveResume();
   }
 
   void _humanMove(int tokenIndex) {

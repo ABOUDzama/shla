@@ -26,6 +26,8 @@ import 'package:shella/games/offline/gobblet_game.dart';
 import 'package:shella/games/offline/seega_game.dart';
 import 'package:shella/games/offline/domino_game.dart';
 import 'package:shella/games/offline/domino_logic.dart';
+import 'package:shella/games/offline/ludo_game.dart';
+import 'package:shella/games/offline/ludo_logic.dart';
 import 'package:shella/services/challenge_service.dart';
 import 'package:shella/services/invite_service.dart';
 import 'package:shella/services/mascot_name_service.dart';
@@ -715,6 +717,41 @@ void main() {
     );
     await settle(tester, 8);
     await capture(tester, '/tmp/domino_resume.png');
+  });
+
+  testWidgets('ludo resumes a saved match', (tester) async {
+    tester.view.physicalSize = const Size(390, 820);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    await ResumeService.instance.reset();
+    final game = LudoGame(playerCount: 4, botSeats: <int>{2, 3});
+    game.tokens[0][0] = 7;
+    game.tokens[0][1] = 19;
+    game.tokens[1][0] = 51;
+    game.tokens[2][2] = 30;
+    game.tokens[3][3] = LudoGame.finished;
+    game.currentPlayer = 0;
+    await ResumeService.instance.save('لودو', <String, dynamic>{
+      'g': game.toJson(),
+      'h': 2,
+      'pr': false,
+    });
+    await tester.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: ThemeData(fontFamilyFallback: const ['Noto Color Emoji']),
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: RepaintBoundary(
+            key: boundaryKey,
+            child: const LudoGameScreen(),
+          ),
+        ),
+      ),
+    );
+    await settle(tester, 10);
+    await capture(tester, '/tmp/ludo_resume.png');
   });
 
   testWidgets('share card renders and captures as a real PNG', (tester) async {
