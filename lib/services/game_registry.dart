@@ -9,6 +9,7 @@ import '../games/offline/five_seconds_game.dart';
 import '../games/offline/reverse_quiz.dart';
 import '../games/offline/odd_one_out.dart';
 import '../games/offline/rock_paper_scissors_game.dart';
+import '../games/offline/guess_number_game.dart';
 import '../games/offline/first_letter_game.dart';
 import '../games/offline/opposite_day.dart';
 import '../games/offline/xo_game.dart';
@@ -177,6 +178,13 @@ class GameRegistry {
       icon: Icons.back_hand,
       color: FunkyColors.sky,
       screen: RockPaperScissorsGame(),
+    ),
+    GameModel(
+      title: 'خمّن الرقم',
+      description: 'فرفوش اختار رقم — اعرف أقل محاولات',
+      icon: Icons.tag,
+      color: FunkyColors.lime,
+      screen: GuessNumberGame(),
     ),
     GameModel(
       title: 'طلع الغريب',

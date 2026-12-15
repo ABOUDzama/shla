@@ -20,6 +20,7 @@ import 'package:shella/mascot/mascot_lines.dart';
 import 'package:shella/services/audio_service.dart';
 import 'package:shella/games/offline/xo_game.dart';
 import 'package:shella/games/offline/rock_paper_scissors_game.dart';
+import 'package:shella/games/offline/guess_number_game.dart';
 import 'package:shella/services/challenge_service.dart';
 import 'package:shella/services/invite_service.dart';
 import 'package:shella/services/mascot_name_service.dart';
@@ -528,6 +529,38 @@ void main() {
       if (find.textContaining('تعادل').evaluate().isEmpty) break;
     }
     await capture(tester, '/tmp/rps_screen.png');
+  });
+
+  testWidgets('guess the number takes two guesses', (tester) async {
+    tester.view.physicalSize = const Size(390, 800);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    await SettingsService.init();
+    await SettingsService.setUserName('أحمد');
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    await tester.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: ThemeData(fontFamilyFallback: const ['Noto Color Emoji']),
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: RepaintBoundary(
+            key: boundaryKey,
+            child: const GuessNumberGame(),
+          ),
+        ),
+      ),
+    );
+    await settle(tester, 6);
+    await tester.tap(find.text('ابدأ اللعبة'));
+    await settle(tester, 6);
+    for (final guess in <String>['50', '75']) {
+      await tester.enterText(find.byType(TextField).first, guess);
+      await settle(tester, 2);
+      await tester.tap(find.text('خمّن'));
+      await settle(tester, 5);
+    }
+    await capture(tester, '/tmp/guess_screen.png');
   });
 
   testWidgets('share card renders and captures as a real PNG', (tester) async {
