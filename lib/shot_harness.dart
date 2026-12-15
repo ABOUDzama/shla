@@ -662,6 +662,17 @@ Future<void> main() async {
         'capgrid' => _FitGrid(frames: (Uri.base.queryParameters['frames'] ??
                 'rx_sleep,rx_eat,rx_sad')
             .split(','),),
+        'wardrobe' => _Wardrobe(
+            skin: skinParam,
+            frame: Uri.base.queryParameters['frame'] ?? 'fr_idle1',
+            per: int.tryParse(Uri.base.queryParameters['per'] ?? '') ?? 5,
+            ids: (Uri.base.queryParameters['items'] ?? '').isEmpty
+                ? kOutfits
+                    .where((o) => o.supportedOn(skinParam))
+                    .map((o) => o.id)
+                    .toList()
+                : Uri.base.queryParameters['items']!.split(','),
+          ),
         'worn' => _WornGrid(
             skin: skinParam,
             frame: Uri.base.queryParameters['frame'] ?? 'fr_idle1',
@@ -1191,4 +1202,67 @@ class _MiniShotState extends State<_MiniShot> {
 
   @override
   Widget build(BuildContext context) => PetMiniGameScreen(key: _key);
+}
+
+
+/// كل دولاب اللبس على جسم واحد في شوت واحد. الهارنس بس.
+class _Wardrobe extends StatelessWidget {
+  const _Wardrobe({
+    required this.skin,
+    required this.frame,
+    required this.per,
+    required this.ids,
+  });
+
+  final String skin;
+  final String frame;
+  final int per;
+  final List<String> ids;
+
+  @override
+  Widget build(BuildContext context) {
+    final w = MediaQuery.of(context).size.width;
+    final cell = (w - 16 - (per - 1) * 4) / per;
+    final rows = <Widget>[];
+    for (var i = 0; i < ids.length; i += per) {
+      final slice = ids.sublist(i, (i + per).clamp(0, ids.length));
+      rows.add(Row(
+        mainAxisAlignment: MainAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          for (final id in slice)
+            SizedBox(
+              width: cell,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  DressedMascot(
+                    size: cell,
+                    frame: frame,
+                    skin: skin,
+                    outfits: <String>[id],
+                  ),
+                  Text(
+                    id,
+                    style: const TextStyle(fontSize: 8),
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 6),
+                ],
+              ),
+            ),
+          for (var k = slice.length; k < per; k++) SizedBox(width: cell),
+        ],
+      ));
+    }
+    return Scaffold(
+      backgroundColor: const Color(0xFFFAF6EE),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(8, 6, 8, 6),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: rows),
+        ),
+      ),
+    );
+  }
 }
