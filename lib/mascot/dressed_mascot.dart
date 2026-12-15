@@ -132,9 +132,19 @@ class Landmarks {
   static Map<String, double>? debugScale;
 
   /// إزاحة الخانة فوق مكانها المخبوز، بالبكسل على كانفس ٣٨٤.
-  static Offset offsetFor(String id) {
+  static Offset offsetFor(String id, [String skin = '']) {
     final dbg = debugOff?[id];
     if (dbg != null) return dbg;
+    // إزاحة خاصة بجسم واحد: بعض الأجسام (البومة، الفينك، التمساح) راسها
+    // أو وسطها في مكان مختلف، فالقطعة محتاجة رقمها هي، والرقم العام يفضل
+    // لباقي الأجسام.
+    final byBody = rule(id)?['off_by_body'];
+    if (byBody is Map) {
+      final v = byBody[skin.isEmpty ? 'base' : skin];
+      if (v is List && v.length >= 2) {
+        return Offset((v[0] as num).toDouble(), (v[1] as num).toDouble());
+      }
+    }
     final v = rule(id)?['off'];
     if (v is List && v.length >= 2) {
       return Offset((v[0] as num).toDouble(), (v[1] as num).toDouble());
@@ -511,7 +521,7 @@ class WornLayer extends StatelessWidget {
     final anchor = Landmarks.anchorFor(outfit.id);
     final d = landmarkDelta(skin, frame, anchor) +
         (calibrate
-            ? Landmarks.offsetFor(outfit.id) +
+            ? Landmarks.offsetFor(outfit.id, skin) +
                 (fitDy != null
                     ? Offset(0, fitDy!)
                     : Landmarks.frameFitOffset(frame, outfit.slot))
