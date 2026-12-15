@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../mascot/farfoush_rig.dart';
+import '../mascot/mascot_controller.dart';
 import '../services/audio_service.dart';
+import '../services/pet_sfx.dart';
 import '../services/streak_service.dart';
 import '../theme/app_themes.dart';
 import '../theme/flat_theme.dart';
@@ -22,6 +24,13 @@ class _StreakScreenState extends State<StreakScreen> {
   void initState() {
     super.initState();
     _celebrate = StreakService.instance.consumePendingMilestone();
+    if (_celebrate != null) {
+      MascotController.instance.pulse(
+        MascotState.happy,
+        trigger: 'streak_milestone',
+      );
+      PetSfx.gulp();
+    }
   }
 
   @override

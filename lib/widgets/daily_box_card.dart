@@ -3,6 +3,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 
 import '../services/audio_service.dart';
 import '../services/daily_box_service.dart';
+import '../services/pet_sfx.dart';
 import '../services/streak_service.dart';
 import '../theme/app_themes.dart';
 import '../theme/flat_theme.dart';
@@ -202,6 +203,7 @@ class _DailyBoxSheetState extends State<_DailyBoxSheet> {
                 onTap: () async {
                   AudioService.playClick();
                   final coins = await box.claim();
+                  if (coins > 0) PetSfx.chirp();
                   if (!mounted) return;
                   setState(() => _won = coins);
                 },

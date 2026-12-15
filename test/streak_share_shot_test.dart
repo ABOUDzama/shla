@@ -13,6 +13,7 @@ import 'package:shella/screens/stats_screen.dart';
 import 'package:shella/screens/streak_screen.dart';
 import 'package:shella/mascot/mascot_controller.dart';
 import 'package:shella/services/audio_service.dart';
+import 'package:shella/services/pet_sfx.dart';
 import 'package:shella/services/pet_wallet_service.dart';
 import 'package:shella/services/settings_service.dart';
 import 'package:shella/services/streak_service.dart';
@@ -35,6 +36,8 @@ void main() {
   setUpAll(() async {
     GoogleFonts.config.allowRuntimeFetching = false;
     AudioService.mutedForTests = true;
+    // مشغّل الصوت مش موجود في التست، والكتم بيمنع إنشاء المشغّل أصلاً.
+    PetSfx.mutedForTests = true;
     for (final name in ['Regular', 'Medium', 'SemiBold', 'Bold', 'ExtraBold', 'Black']) {
       final bytes = await File('assets/fonts/Cairo-$name.ttf').readAsBytes();
       await (FontLoader('Cairo')
@@ -114,6 +117,13 @@ void main() {
     );
     await settle(tester, 8);
     await capture(tester, '/tmp/streak_home.png');
+    // فرفوش بيعلّق على السلسلة بسطر من بوله — الشوت ده بيوريه.
+    MascotController.instance.pulse(
+      MascotState.happy,
+      trigger: 'streak_alive',
+    );
+    await settle(tester, 8);
+    await capture(tester, '/tmp/mascot_streak_line.png');
     // The mascot's streak reaction leaves a timer behind; clear it so the
     // test ends clean instead of failing on a pending timer.
     MascotController.instance.reset();

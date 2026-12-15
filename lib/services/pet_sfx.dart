@@ -24,18 +24,22 @@ class PetSfx {
 
   static bool _muted = false;
 
+  /// للتستات: بيمنع لمس المشغّل خالص (مفيش بلوجن في بيئة التست).
+  static bool mutedForTests = false;
+
   /// كتم عام، عشان اللاعب يقفل الصوت من الإعدادات.
   static set muted(bool v) {
     _muted = v;
     if (v) {
-      _loop.stop();
+      // المشغّل ممكن يكون لسه ما اتعملش؛ لو الصوت مش متاح ده مش خطأ.
+      _loop.stop().catchError((_) {});
     }
   }
 
   static bool get muted => _muted;
 
   static Future<void> _play(String asset, {double volume = 1.0}) async {
-    if (_muted) return;
+    if (_muted || mutedForTests) return;
     try {
       await _oneShot.stop();
       await _oneShot.setVolume(volume);

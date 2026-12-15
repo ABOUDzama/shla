@@ -8,7 +8,9 @@ import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../mascot/farfoush_rig.dart';
+import '../mascot/mascot_controller.dart';
 import '../services/audio_service.dart';
+import '../services/pet_sfx.dart';
 import '../services/streak_service.dart';
 import '../theme/app_themes.dart';
 import '../theme/flat_theme.dart';
@@ -273,6 +275,9 @@ Future<void> openSharePreview(
   String mood = 'party',
 }) {
   final key = GlobalKey();
+  // فرفوش بيعلّق على المشاركة بنكتة من بوله، والصوت بيروح معاها.
+  MascotController.instance.pulse(MascotState.pop, trigger: 'share_card');
+  PetSfx.chirp();
   return showModalBottomSheet<void>(
     context: context,
     backgroundColor: Colors.transparent,

@@ -31,6 +31,7 @@ import '../mascot/farfoush_rig.dart';
 import 'pet_house_screen.dart';
 import '../mascot/mascot_perches.dart';
 import '../mascot/mascot_hero.dart';
+import '../services/pet_sfx.dart';
 import '../services/pet_wallet_service.dart';
 import '../services/daily_box_service.dart';
 import '../services/streak_service.dart';
@@ -207,8 +208,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         if (!mounted) return;
         if (s.justBroke) {
           MascotController.instance.onStreakBroken();
+          PetSfx.sad();
         } else if (s.alive) {
           MascotController.instance.onStreakAlive();
+          PetSfx.laugh();
         }
       });
     });
