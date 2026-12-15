@@ -34,6 +34,9 @@ class PacksScreen extends StatefulWidget {
 
 class _PacksScreenState extends State<PacksScreen> {
   Map<String, List<ContentPack>> _byGame = contentPacksByGame();
+
+  /// null = شبكة كروت الألعاب. معرّف لعبة = جوه باكات اللعبة دي بس.
+  String? _gameId;
   final TextEditingController _search = TextEditingController();
   String _level = 'الكل';
   String? _lastPackId;
@@ -86,64 +89,29 @@ class _PacksScreenState extends State<PacksScreen> {
       total += visible.length;
     }
 
+    // اللعبة اللي اتفتحت (لو فيه): الباكات بتاعتها بس.
+    MapEntry<String, List<ContentPack>>? open;
+    if (_gameId != null) {
+      for (final g in groups) {
+        if (g.key == _gameId) open = g;
+      }
+    }
+    final inside = open != null;
+
     return Scaffold(
       backgroundColor: FlatColors.bg,
       body: SafeArea(
         child: Column(
           children: [
-            _header(total),
-            _filters(),
+            _header(
+              inside ? open.value.length : total,
+              title: inside ? open.value.first.gameTitle : null,
+              onBack: inside ? () => setState(() => _gameId = null) : null,
+            ),
+            if (inside) _filters(),
             const SizedBox(height: 6),
             Expanded(
-              child: groups.isEmpty
-                  ? Center(
-                      child: SingleChildScrollView(
-                        child: Ds.emptyState(
-                          title: 'مفيش باك بالاسم ده',
-                          body: 'جرّب كلمة تانية، أو شيل الفلتر وشوف كل الباكات.',
-                          birdSize: 96,
-                        ),
-                      ),
-                    )
-                  : CustomScrollView(
-                      physics: const BouncingScrollPhysics(),
-                      slivers: [
-                        for (final g in groups) ...[
-                          // بانر اللعبة: غلافها كبير، اسمها، عدد باكاتها، وشريط
-                          // تقدم حقيقي (كام باك اتفتح من كام).
-                          SliverToBoxAdapter(
-                            child: Padding(
-                              padding: const EdgeInsets.fromLTRB(14, 8, 14, 8),
-                              child: _GameBanner(
-                                title: g.value.first.gameTitle,
-                                icon: g.value.first.icon,
-                                total: g.value.length,
-                                opened: PackProgressService.openedIn(
-                                  g.value.map((p) => p.id),
-                                ),
-                              ),
-                            ),
-                          ),
-                          SliverPadding(
-                            padding: const EdgeInsets.fromLTRB(14, 2, 14, 10),
-                            sliver: SliverGrid(
-                              gridDelegate:
-                                  const SliverGridDelegateWithFixedCrossAxisCount(
-                                    crossAxisCount: 2,
-                                    mainAxisSpacing: 10,
-                                    crossAxisSpacing: 10,
-                                    childAspectRatio: 1.55,
-                                  ),
-                              delegate: SliverChildBuilderDelegate(
-                                (context, i) => _packCard(g.value[i]),
-                                childCount: g.value.length,
-                              ),
-                            ),
-                          ),
-                        ],
-                        const SliverToBoxAdapter(child: SizedBox(height: 24)),
-                      ],
-                    ),
+              child: !inside ? _gamesGrid(groups) : _packsOf(open),
             ),
           ],
         ),
@@ -151,7 +119,82 @@ class _PacksScreenState extends State<PacksScreen> {
     );
   }
 
-  Widget _header(int total) {
+  /// شبكة كروت الألعاب: غلاف اللعبة، اسمها، عدد باكاتها، وشريط تقدّمها.
+  /// الباكات نفسها مابتظهرش هنا: تدوس على اللعبة تفتح باكاتها لوحدها.
+  Widget _gamesGrid(List<MapEntry<String, List<ContentPack>>> groups) {
+    if (groups.isEmpty) {
+      return Center(
+        child: SingleChildScrollView(
+          child: Ds.emptyState(
+            title: 'مفيش باك بالاسم ده',
+            body: 'جرّب كلمة تانية، أو شيل الفلتر وشوف كل الباكات.',
+            birdSize: 96,
+          ),
+        ),
+      );
+    }
+    return GridView.builder(
+      physics: const BouncingScrollPhysics(),
+      padding: const EdgeInsets.fromLTRB(14, 4, 14, 24),
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 2,
+        mainAxisSpacing: 12,
+        crossAxisSpacing: 12,
+        mainAxisExtent: 190,
+      ),
+      itemCount: groups.length,
+      itemBuilder: (context, i) {
+        final g = groups[i];
+        final opened = PackProgressService.openedIn(g.value.map((p) => p.id));
+        return _GameCard(
+          title: g.value.first.gameTitle,
+          icon: g.value.first.icon,
+          total: g.value.length,
+          opened: opened,
+          onTap: () => setState(() => _gameId = g.key),
+        );
+      },
+    );
+  }
+
+  /// باكات لعبة واحدة، ومعاها زر رجوع لكروت الألعاب (في الهيدر).
+  Widget _packsOf(MapEntry<String, List<ContentPack>> g) {
+    final opened = PackProgressService.openedIn(g.value.map((p) => p.id));
+    return CustomScrollView(
+      physics: const BouncingScrollPhysics(),
+      slivers: [
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(14, 2, 14, 8),
+            child: _GameBanner(
+              title: g.value.first.gameTitle,
+              icon: g.value.first.icon,
+              total: g.value.length,
+              opened: opened,
+            ),
+          ),
+        ),
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(14, 2, 14, 10),
+          sliver: SliverGrid(
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 2,
+              mainAxisSpacing: 10,
+              crossAxisSpacing: 10,
+              childAspectRatio: 1.55,
+            ),
+            delegate: SliverChildBuilderDelegate(
+              (context, i) => _packCard(g.value[i]),
+              childCount: g.value.length,
+            ),
+          ),
+        ),
+        const SliverToBoxAdapter(child: SizedBox(height: 24)),
+      ],
+    );
+  }
+
+  Widget _header(int total, {String? title, VoidCallback? onBack}) {
     // هيدر جديد: بانر من ألوان الثيم نفسه مع حركته، مش سطر عنوان.
     return Container(
       margin: const EdgeInsets.fromLTRB(10, 6, 10, 10),
@@ -179,20 +222,21 @@ class _PacksScreenState extends State<PacksScreen> {
         children: [
           IconButton(
             icon: const Icon(Icons.arrow_back, color: Colors.white),
-            onPressed: () => Navigator.pop(context),
+            onPressed: onBack ?? () => Navigator.pop(context),
           ),
           Expanded(
             child: Row(
               children: [
                 Flexible(
                   child: Text(
-                    'الباكات',
+                    title ?? 'الباكات',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: Ds.display().copyWith(color: Colors.white),
                   ),
                 ),
-                const SizedBox(width: 6),
+                if (title == null) const SizedBox(width: 6),
+                if (title == null)
                 Flexible(
                   child: Text(
                     arabicPacks(total),
@@ -534,7 +578,7 @@ class _PacksScreenState extends State<PacksScreen> {
       }
       if (out.length >= 3) break;
     }
-    var text = out.join(' · ');
+    var text = _arDigits(out.join(' · '));
     if (text.length > maxChars) {
       var cut = text.substring(0, maxChars);
       final sp = cut.lastIndexOf(' ');
@@ -543,6 +587,15 @@ class _PacksScreenState extends State<PacksScreen> {
       text = '${cut.trimRight().replaceAll(RegExp(r'[·،,\s]+$'), '')}.';
     }
     return text;
+  }
+
+  /// أرقام لاتينية جوه نص عربي بتقلب اتجاه السطر، فبتتحوّل عربي هنا.
+  static String _arDigits(String t) {
+    const map = <String, String>{
+      '0': '٠', '1': '١', '2': '٢', '3': '٣', '4': '٤',
+      '5': '٥', '6': '٦', '7': '٧', '8': '٨', '9': '٩',
+    };
+    return t.split('').map((c) => map[c] ?? c).join();
   }
 
   Widget _packCard(ContentPack pack) {
@@ -679,6 +732,18 @@ class _PacksScreenState extends State<PacksScreen> {
 /// بانر اللعبة أعلى باكاتها: غلافها، اسمها، عدد الباكات، وشريط تقدّم.
 /// الغلاف هو نفسه غلاف كارت اللعبة في الأركيد، فاللاعب يعرف اللعبة من صورتها
 /// قبل ما يقرا اسمها.
+/// غلاف اللعبة: مطابقة مباشرة، وبعدها مطابقة بتجاهل المسافات لأن أسماء
+/// الألعاب في السجل والباكات مش مكتوبة بنفس المسافات.
+String? _coverFor(String title) {
+  final direct = ArcadeSectionScreen.covers[title];
+  if (direct != null) return direct;
+  final norm = title.replaceAll(' ', '');
+  for (final e in ArcadeSectionScreen.covers.entries) {
+    if (e.key.replaceAll(' ', '') == norm) return e.value;
+  }
+  return null;
+}
+
 class _GameBanner extends StatelessWidget {
   const _GameBanner({
     required this.title,
@@ -694,7 +759,7 @@ class _GameBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cover = ArcadeSectionScreen.covers[title];
+    final cover = _coverFor(title);
     final pct = total == 0 ? 0 : (opened / total * 100).round();
     return ClipRRect(
       borderRadius: BorderRadius.circular(20),
@@ -839,3 +904,145 @@ class _GameBanner extends StatelessWidget {
 /// IDs لكل لعبة ليها محرر باك. الاختبار بيقارنها بلعبات الباكات عشان أي لعبة
 /// جديدة متعديش من غير محرر.
 List<String> packEditorGameIds() => _PacksScreenState.editorGameIds();
+
+/// كارت لعبة في شبكة الباكات: غلاف اللعبة، اسمها، عدد باكاتها، وتقدّمها.
+/// الكارت هو الباب الوحيد للباكات: مفيش باكات بتتعرض قبل ما تفتح لعبة.
+class _GameCard extends StatelessWidget {
+  const _GameCard({
+    required this.title,
+    required this.icon,
+    required this.total,
+    required this.opened,
+    required this.onTap,
+  });
+
+  final String title;
+  final String icon;
+  final int total;
+  final int opened;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final cover = _coverFor(title);
+    final pct = total == 0 ? 0 : (opened / total * 100).round();
+    return PressScale(
+      onTap: onTap,
+      child: Container(
+        decoration: FlatDecor.card(radius: 18),
+        clipBehavior: Clip.antiAlias,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            AspectRatio(
+              aspectRatio: 16 / 10,
+              child: Stack(
+                fit: StackFit.expand,
+                children: <Widget>[
+                  if (cover != null)
+                    Image.asset(
+                      cover,
+                      fit: BoxFit.cover,
+                      filterQuality: FilterQuality.high,
+                      errorBuilder: (_, _, _) => _ph(),
+                    )
+                  else
+                    _ph(),
+                  // شارة عدد الباكات فوق الغلاف.
+                  Positioned(
+                    top: 6,
+                    right: 6,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 7,
+                        vertical: 2,
+                      ),
+                      decoration: BoxDecoration(
+                        color: FlatColors.ink.withValues(alpha: 0.62),
+                        borderRadius: BorderRadius.circular(9),
+                      ),
+                      child: Text(
+                        arabicPacks(total),
+                        style: flatCairo(
+                          fontSize: 10,
+                          fontWeight: FontWeight.w900,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(10, 8, 10, 9),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      title,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: flatCairo(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w900,
+                        color: FlatColors.ink,
+                        height: 1.25,
+                      ),
+                    ),
+                    const Spacer(),
+                    Text(
+                      '${arabicDigits(opened)} من ${arabicDigits(total)} مفتوح',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: flatCairo(
+                        fontSize: 10,
+                        fontWeight: FontWeight.w700,
+                        color: FlatColors.ink.withValues(alpha: 0.55),
+                      ),
+                    ),
+                    const SizedBox(height: 5),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(5),
+                      child: LinearProgressIndicator(
+                        value: total == 0 ? 0 : opened / total,
+                        minHeight: 5,
+                        backgroundColor:
+                            FlatColors.ink.withValues(alpha: 0.10),
+                        valueColor:
+                            AlwaysStoppedAnimation<Color>(FlatColors.accent),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _ph() => DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: <Color>[
+              FlatColors.accent.withValues(alpha: 0.9),
+              FlatColors.ink.withValues(alpha: 0.85),
+            ],
+          ),
+        ),
+        child: Center(
+          child: Text(
+            icon,
+            style: const TextStyle(
+              fontSize: 34,
+              fontFamilyFallback: FunkyText.emojiFallback,
+            ),
+          ),
+        ),
+      );
+}
