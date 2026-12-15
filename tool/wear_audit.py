@@ -48,6 +48,15 @@ def between(m, t):
 
 
 def anchor_pt(m, anchor):
+    if anchor == 'beak':
+        # جداول القياس مفيهاش نقطة المنقار، فبنقدرها بين العين والزور:
+        # المنقار بيبتدي تحت العين على طول.
+        e, t = point(m, 'eye'), point(m, 'throat')
+        if not e or not t:
+            return None
+        return (e[0] + (t[0] - e[0]) * 0.45, e[1] + (t[1] - e[1]) * 0.45)
+    if anchor == 'shoulder':
+        return between(m, 0.18)
     if anchor == 'trunk':
         return between(m, TRUNK_T)
     if anchor == 'collar':
@@ -78,8 +87,10 @@ def main():
     # تحت المنقار مش على العين. القيم هنا بتغطي الحالات اللي الخانة لوحدها
     # مش كفاية فيها.
     target_override = {
-        'belt': ('waist', 12), 'duckring': ('waist', 18), 'sash': ('waist', 30),
-        'moustache': ('eye', 80), 'necktie': ('throat', 20),
+        'belt': ('waist', 12), 'sash': ('waist', 30),
+        'moustache': ('beak', 14), 'pharaoh': ('skull_top', 14),
+        'shawl': ('shoulder', 14), 'halo': ('skull_top', 30),
+        'necktie': ('throat', 20),
         'medal': ('throat', 20), 'goldchain': ('throat', 20),
         'bowtie': ('throat', 20), 'bowtie2': ('throat', 20),
     }
@@ -110,6 +121,11 @@ def main():
             if not a or not tgt:
                 continue
             off = rule.get('off') or [0, 0]
+            obb = rule.get('off_by_body')
+            if isinstance(obb, dict):
+                v = obb.get(skin or 'base')
+                if isinstance(v, list) and len(v) >= 2:
+                    off = v
             # نفس حساب الكود: إزاحة المرساة من جسم الأساس + الإزاحة المخبوزة.
             ab = anchor_pt(base, anchor)
             dd = ((a[0] - ab[0]) if ab else 0, (a[1] - ab[1]) if ab else 0)
@@ -124,14 +140,19 @@ def main():
                    for x, y in corners]
             x0 = min(q[0] for q in pts); x1 = max(q[0] for q in pts)
             y0 = min(q[1] for q in pts); y1 = max(q[1] for q in pts)
-            if iid in ('duckring',):
-                cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
-                dx = max(abs(cx - tgt[0]) - 20, 0)
-                dy = max(abs(cy - tgt[1]) - 20, 0)
-                gap = (dx * dx + dy * dy) ** 0.5
-                rows.append((gap if gap > tol else 0.0, skin or 'farfoush', iid,
-                             slot, round(x0), round(y0), round(x1), round(y1),
-                             round(tgt[0]), round(tgt[1])))
+            if iid == 'halo':
+                # الهالة لازم تعوم فوق الراس بمسافة بسيطة، مش تلمسه ومش تطير.
+                d = y0 - tgt[1] if y0 > tgt[1] else tgt[1] - y1
+                bad = 0.0
+                # الراس اللي واصلة لآخر الكادر (الجربوع) مينفعش الهالة تعوم
+                # فوقها بره الكادر، فالمسموح من -١٢ (تلمس الراس) لـ٤٠ فوقها.
+                if not (-12 <= d <= 40):
+                    bad = -12 - d if d < -12 else d - 40
+                if abs((x0 + x1) / 2 - tgt[0]) > 30:
+                    bad = max(bad, 31.0)
+                rows.append((bad, skin or 'farfoush', iid, slot, round(x0),
+                             round(y0), round(x1), round(y1), round(tgt[0]),
+                             round(tgt[1])))
                 continue
             dx = max(x0 - tgt[0], 0, tgt[0] - x1)
             dy = max(y0 - tgt[1], 0, tgt[1] - y1)

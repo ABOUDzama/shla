@@ -27,7 +27,7 @@ def main():
             skins.append(d)
     target_for = {'head': 'skull_top', 'face': 'eye', 'neck': 'neck',
                   'body': 'trunk', 'fun': 'waist'}
-    override = {'belt': 'waist', 'duckring': 'waist', 'sash': 'waist',
+    override = {'belt': 'waist', 'sash': 'waist',
                 'necktie': 'throat', 'medal': 'throat', 'goldchain': 'throat',
                 'bowtie': 'throat', 'bowtie2': 'throat'}
     # المسافة اللي الهالة المفروض تفضل عايمة بيها فوق الراس.
@@ -76,8 +76,6 @@ def main():
             dx = need[0] - off[0]
             dy = need[1] - off[1]
             if abs(dx) < tol and abs(dy) < tol:
-                continue
-            if iid == 'duckring':
                 continue
             out.setdefault(iid, {})[skin or 'base'] = [round(need[0], 1),
                                                        round(need[1], 1)]

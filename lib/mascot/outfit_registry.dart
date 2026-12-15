@@ -122,7 +122,6 @@ const List<Outfit> kOutfits = <Outfit>[
   Outfit('cardigan', 'كارديجان', slot: OutfitSlot.body),
   Outfit('quilt', 'فيست كويلت', slot: OutfitSlot.body),
   Outfit('belt', 'حزام', slot: OutfitSlot.body),
-  Outfit('duckring', 'عوامة بطة', slot: OutfitSlot.body),
   // حاجات بهلوانية
   Outfit('cape', 'برنس', slot: OutfitSlot.fun, behind: true),
   Outfit('backpack', 'شنطة ضهر', slot: OutfitSlot.fun, behind: true),

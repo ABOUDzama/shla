@@ -369,15 +369,6 @@
    "coversCrest": true,
    "shadow": true
   },
-  "duckring": {
-   "anchor": "chest",
-   "ref": "centre",
-   "dx": 0,
-   "dy": 0,
-   "width": 210,
-   "src": "/downloads/art_duckring.png",
-   "slot": "body"
-  },
   "pharaoh": {
    "anchor": "eye",
    "ref": "centre",

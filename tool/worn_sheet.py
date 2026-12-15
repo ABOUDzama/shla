@@ -32,7 +32,7 @@ GROUPS = [
     ("الرقبة والصدر", ["scarf", "trailscarf", "wingscarf", "bowtie", "bowtie2",
                         "medal", "goldchain", "necktie"]),
     ("الجسم", ["apron", "cape", "sash", "hoodie", "tuxedo", "jersey", "labcoat", "belt",
-               "backpack", "angelwings", "duckring"]),
+               "backpack", "angelwings"]),
 ]
 
 LABELS = {
@@ -41,7 +41,7 @@ LABELS = {
     "sunglasses2": "نضارة بيضا", "goggles": "نضارة سباحة", "vr": "هيدست",
     "eyepatch": "غطا عين", "crown": "تاج", "tophat": "قبعة",
     "gradcap": "طاقية تخرج", "wizard": "طاقية ساحر", "headphones": "هيدفون",
-    "moustache": "شنب", "propbeanie": "طاقية مروحة", "hoodie": "هودي", "tuxedo": "بدلة", "jersey": "تيشيرت فريق", "labcoat": "بالطو", "backpack": "شنطة ضهر", "angelwings": "أجنحة", "duckring": "عوامة بطة", "goldchain": "سلسلة", "necktie": "كرافة", "scarf": "سكارف", "trailscarf": "سكارف طويل",
+    "moustache": "شنب", "propbeanie": "طاقية مروحة", "hoodie": "هودي", "tuxedo": "بدلة", "jersey": "تيشيرت فريق", "labcoat": "بالطو", "backpack": "شنطة ضهر", "angelwings": "أجنحة", "goldchain": "سلسلة", "necktie": "كرافة", "scarf": "سكارف", "trailscarf": "سكارف طويل",
     "wingscarf": "سكارف طاير", "bowtie": "بابيون", "bowtie2": "بابيون أحمر",
     "medal": "ميدالية", "apron": "مرولة", "cape": "برنس", "sash": "وشاح", "belt": "حزام",
 }

@@ -638,7 +638,7 @@ class _StoreScreenState extends State<StoreScreen> {
       'apron', 'cape', 'sash', 'hoodie', 'tuxedo', 'jersey', 'labcoat', 'longcoat', 'poncho', 'bomber', 'trench', 'parka', 'raincoat', 'puffer', 'duffel', 'abaya', 'overalls', 'bathrobe', 'gown', 'galabeya', 'wizardrobe', 'kimono', 'haori', 'lonetunic', 'cardigan', 'quilt', 'belt',
     ]),
     MapEntry('حاجات بهلوانية', <String>[
-      'duckring', 'backpack', 'angelwings',
+      'backpack', 'angelwings',
     ]),
   ];
 
