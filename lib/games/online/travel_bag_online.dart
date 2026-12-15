@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import '../../services/raw_data_manager.dart';
 
 import '../../services/audio_service.dart';
 import '../../services/haptic_service.dart';
@@ -55,6 +56,20 @@ class _TravelBagOnlineState extends State<TravelBagOnline> {
     'مناديل',
     'مظلة',
   ];
+
+  /// الباك المختار من صفحة الباكات لو موجود، وإلا القايمة الأصلية.
+  static List<String> get itemsForGame {
+    final chosen = RawDataManager.chosenPackItems('travel_bag');
+    if (chosen == null) return items;
+    final out = <String>[];
+    for (final it in chosen) {
+      final t = (it['item'] ?? it['text'] ?? it['word'] ?? it['name'])
+          ?.toString()
+          .trim();
+      if (t != null && t.isNotEmpty) out.add(t);
+    }
+    return out.isEmpty ? items : out;
+  }
 
   final Random _rng = Random();
   String _phase = 'lobby'; // lobby, memorize, recall, results
@@ -180,7 +195,7 @@ class _TravelBagOnlineState extends State<TravelBagOnline> {
 
   void _hostStart() {
     if (!widget.isHost) return;
-    final pool = List<String>.from(items)..shuffle(_rng);
+    final pool = List<String>.from(itemsForGame)..shuffle(_rng);
     final bag = pool.take(8).toList();
     _bag = bag;
     _emit({'type': 'memorize', 'bag': bag, 'seconds': 10, 'round': _round});

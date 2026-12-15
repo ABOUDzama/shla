@@ -306,14 +306,17 @@ class _PacksScreenState extends State<PacksScreen> {
     {'id': 'codenames', 'title': 'كود نيمز', 'key': 'word', 'icon': '🕵️'},
     {'id': 'five_seconds', 'title': '٥ ثواني', 'key': 'question', 'icon': '⏱️'},
     {'id': 'never_have_i', 'title': 'أنا عمري ما', 'key': 'text', 'icon': '🙊'},
+    {'id': 'travel_bag', 'title': 'شنطة السفر', 'key': 'item', 'icon': '🧳'},
+    {'id': 'password', 'title': 'كلمة السر', 'key': 'word', 'icon': '🔑'},
+    {'id': 'bus_complete', 'title': 'أتوبيس كومبليت', 'key': 'category', 'icon': '🚌'},
   ];
 
   /// المؤشر: زوج على كل سطر.
-  static const Map<String, String> _pairGame = {
-    'id': 'wavelength',
-    'title': 'المؤشر',
-    'icon': '🎯',
-  };
+  static const List<Map<String, String>> _pairGames = [
+    {'id': 'wavelength', 'title': 'المؤشر', 'icon': '🎯'},
+    {'id': 'would_rather', 'title': 'لو خيروك', 'icon': '🤔'},
+    {'id': 'proverb', 'title': 'أكمل المثل', 'icon': '📜'},
+  ];
 
   /// باكات صور: بنختار صور من الجهاز وبتتنسخ جوه مخزن التطبيق.
   static const List<Map<String, String>> _imageGames = [
@@ -329,6 +332,7 @@ class _PacksScreenState extends State<PacksScreen> {
     {'id': 'ranking_challenge', 'title': 'تحدي الترتيب', 'icon': '📊'},
     {'id': 'who_am_i', 'title': 'مين أنا؟', 'icon': '🕵️'},
     {'id': 'truth_or_lie', 'title': 'صح ولا كدب', 'icon': '🤔'},
+    {'id': 'reactor_quiz', 'title': 'صح ولا غلط؟', 'icon': '⚡'},
   ];
 
   /// تصنيف + كلمات.
@@ -342,7 +346,7 @@ class _PacksScreenState extends State<PacksScreen> {
   static List<String> editorGameIds() => <String>[
         'quiz_game',
         for (final g in _lineGames) g['id']!,
-        _pairGame['id']!,
+        for (final g in _pairGames) g['id']!,
         for (final g in _imageGames) g['id']!,
         for (final g in _fieldGames) g['id']!,
         for (final g in _categoryGames) g['id']!,
@@ -368,7 +372,8 @@ class _PacksScreenState extends State<PacksScreen> {
                 DropdownMenuItem(value: 'quiz_game', child: Text('لعبة الأسئلة (سؤال | إجابة)', style: flatCairo(fontSize: 13, color: FlatColors.ink))),
                 for (final g in _lineGames)
                   DropdownMenuItem(value: g['id'], child: Text('${g['icon']} ${g['title']} (سطر لكل عنصر)', style: flatCairo(fontSize: 13, color: FlatColors.ink))),
-                DropdownMenuItem(value: _pairGame['id'], child: Text('${_pairGame['icon']} ${_pairGame['title']} (زوج | زوج)', style: flatCairo(fontSize: 13, color: FlatColors.ink))),
+                for (final g in _pairGames)
+                  DropdownMenuItem(value: g['id'], child: Text('${g['icon']} ${g['title']} (أ | ب)', style: flatCairo(fontSize: 13, color: FlatColors.ink))),
                 for (final g in _categoryGames)
                   DropdownMenuItem(value: g['id'], child: Text('${g['icon']} ${g['title']} (تصنيف | كلمة، كلمة)', style: flatCairo(fontSize: 13, color: FlatColors.ink))),
                 for (final g in _imageGames)
@@ -394,7 +399,7 @@ class _PacksScreenState extends State<PacksScreen> {
               decoration: InputDecoration(
                 hintText: gameId == 'quiz_game'
                     ? 'كل سطر: السؤال | الإجابة'
-                    : gameId == _pairGame['id']
+                    : _pairGames.any((g) => g['id'] == gameId)
                         ? 'كل سطر: حاجة | عكسها'
                         : gameId == 'truth_or_lie'
                         ? 'كل سطر: الجملة | صح أو غلط'
@@ -425,7 +430,7 @@ class _PacksScreenState extends State<PacksScreen> {
     try {
       if (gameId == 'quiz_game') {
         await UserPacks.addQuizPack(name: name.text, rawLines: body.text);
-      } else if (gameId == _pairGame['id']) {
+      } else if (_pairGames.any((g) => g['id'] == gameId)) {
         await UserPacks.addPairPack(name: name.text, rawLines: body.text);
       } else if (_imageGames.any((g) => g['id'] == gameId)) {
         final g = _imageGames.firstWhere((e) => e['id'] == gameId);

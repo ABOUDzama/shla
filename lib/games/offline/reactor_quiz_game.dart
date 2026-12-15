@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../services/raw_data_manager.dart';
 import 'dart:async';
 import 'dart:math';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -99,6 +100,7 @@ class _ReactorQuizGameState extends State<ReactorQuizGame> {
       _winners = [];
       _phase = _Phase.playing;
     });
+    _loadPackPrompts();
     _nextPrompt();
   }
 
@@ -148,7 +150,37 @@ class _ReactorQuizGameState extends State<ReactorQuizGame> {
     });
   }
 
+  /// أسئلة الباك المختار (لو المستخدم عمل باك صح/غلط)، مرتّبة عشوائي مرة واحدة.
+  List<(String, bool)>? _packPrompts;
+
+  void _loadPackPrompts() {
+    final chosen = RawDataManager.chosenPackItems('reactor_quiz');
+    if (chosen == null) {
+      _packPrompts = null;
+      return;
+    }
+    final out = <(String, bool)>[];
+    for (final it in chosen) {
+      final t = (it['statement'] ?? it['text'] ?? it['question'])
+          ?.toString()
+          .trim();
+      if (t == null || t.isEmpty) continue;
+      final raw = it['is_true'] ?? it['true'] ?? it['answer'];
+      final isTrue = raw is bool
+          ? raw
+          : (raw?.toString().trim() == 'صح' || raw?.toString().trim() == 'true');
+      out.add((t, isTrue));
+    }
+    out.shuffle(_random);
+    _packPrompts = out.isEmpty ? null : out;
+  }
+
   (String, bool) _generatePrompt() {
+    final pack = _packPrompts;
+    if (pack != null && pack.isNotEmpty) {
+      final next = pack.removeLast();
+      return next;
+    }
     final kind = _random.nextInt(4);
     int a, b, correct;
     String op;

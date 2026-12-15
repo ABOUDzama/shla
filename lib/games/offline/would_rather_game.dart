@@ -1,5 +1,6 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
+import '../../services/raw_data_manager.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../screens/global_player_selection_screen.dart';
@@ -106,6 +107,21 @@ class WouldRatherGame extends StatefulWidget {
     (a: 'تكون عندك حديقة كبيرة', b: 'تكون عندك بلكونة كبيرة'),
   ];
 
+  /// أسئلة الباك المختار (كل عنصر "أ | ب")، وإلا أسئلة التطبيق.
+  static List<({String a, String b})> get questionsForGame {
+    final chosen = RawDataManager.chosenPackItems('would_rather');
+    if (chosen == null) return questions;
+    final out = <({String a, String b})>[];
+    for (final it in chosen) {
+      final a = (it['a'] ?? it['left'] ?? it['text'])?.toString().trim();
+      final b = (it['b'] ?? it['right'] ?? it['other'])?.toString().trim();
+      if (a != null && a.isNotEmpty && b != null && b.isNotEmpty) {
+        out.add((a: a, b: b));
+      }
+    }
+    return out.isEmpty ? questions : out;
+  }
+
   /// Vote tally: who picked option A vs option B.
   static (List<String>, List<String>) tally(Map<String, int> votes) {
     final a = <String>[];
@@ -145,7 +161,7 @@ class _WouldRatherGameState extends State<WouldRatherGame> {
   int? _changeIndex;
 
   ({String a, String b}) get _current =>
-      WouldRatherGame.questions[_order[_round]];
+      WouldRatherGame.questionsForGame[_order[_round]];
 
   void _start(List<String> names) {
     setState(() {
@@ -154,9 +170,9 @@ class _WouldRatherGameState extends State<WouldRatherGame> {
       // stopped instead of showing the same questions again.
       _order = PoolDeck(
         key: 'would_rather.questions',
-        size: WouldRatherGame.questions.length,
+        size: WouldRatherGame.questionsForGame.length,
         random: _rng,
-      ).takeOrder(WouldRatherGame.questions.length);
+      ).takeOrder(WouldRatherGame.questionsForGame.length);
       _round = 0;
       _points.clear();
       for (final n in names) {

@@ -4,7 +4,7 @@
 `SettingsService.setSelectedPackFor(gameId, packId)` (خريطة gameId → packId)،
 وبيتقرأ من نقطة واحدة: `RawDataManager.chosenPackItems(gameId)`.
 
-## متسلّك: ١٧ من ١٧
+## متسلّك: ٢٣ لعبة
 
 | اللعبة | إزاي بتقرأ الباك | شكل العنصر |
 |---|---|---|
@@ -25,6 +25,13 @@
 | emoji_guess | chosenPackItems('emoji_guess') | answer + emojis |
 | taboo | chosenPackItems('taboo') | word + forbidden |
 | bluff | chosenPackItems('bluff') | asset + isReal + claim |
+| never_have_i | chosenPackItems('never_have_i') | text |
+| travel_bag | chosenPackItems('travel_bag') | item |
+| password | chosenPackItems('password') | word |
+| bus_complete | chosenPackItems('bus_complete') | category |
+| would_rather | chosenPackItems('would_rather') | a / b |
+| proverb | chosenPackItems('proverb') | start / end |
+| reactor_quiz | chosenPackItems('reactor_quiz') | statement + is_true |
 
 كل لعبة بترجع لداتا الأصلية لو مفيش باك مختار أو لو الباك مفيهوش عناصر
 بالشكل المطلوب، فمفيش لعبة بتفتح فاضية.

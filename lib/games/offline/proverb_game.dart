@@ -1,5 +1,6 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
+import '../../services/raw_data_manager.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../screens/global_player_selection_screen.dart';
@@ -73,6 +74,25 @@ class ProverbGame extends StatefulWidget {
     (start: 'اللي بيسأل...', end: 'ما يتوهش'),
   ];
 
+  /// أمثال الباك المختار (كل سطر "البداية | التكملة")، وإلا أمثال التطبيق.
+  static List<({String start, String end})> get proverbsForGame {
+    final chosen = RawDataManager.chosenPackItems('proverb');
+    if (chosen == null) return proverbs;
+    final out = <({String start, String end})>[];
+    for (final it in chosen) {
+      final a = (it['start'] ?? it['left'] ?? it['a'] ?? it['text'])
+          ?.toString()
+          .trim();
+      final b = (it['end'] ?? it['right'] ?? it['b'] ?? it['answer'])
+          ?.toString()
+          .trim();
+      if (a != null && a.isNotEmpty && b != null && b.isNotEmpty) {
+        out.add((start: a, end: b));
+      }
+    }
+    return out.isEmpty ? proverbs : out;
+  }
+
   @override
   State<ProverbGame> createState() => _ProverbGameState();
 }
@@ -97,7 +117,7 @@ class _ProverbGameState extends State<ProverbGame> {
       _started = true;
       _order
         ..clear()
-        ..addAll(List.generate(ProverbGame.proverbs.length, (i) => i))
+        ..addAll(List.generate(ProverbGame.proverbsForGame.length, (i) => i))
         ..shuffle(_rng);
       _roundsPlayed = 0;
       _turn = 0;
@@ -110,7 +130,7 @@ class _ProverbGameState extends State<ProverbGame> {
   int get _proverbIndex => _order[_roundsPlayed % _order.length];
 
   void _pick(String option) {
-    final correct = ProverbGame.proverbs[_proverbIndex].end;
+    final correct = ProverbGame.proverbsForGame[_proverbIndex].end;
     setState(() {
       _lastPick = option;
       if (option == correct) {
@@ -223,9 +243,9 @@ class _ProverbGameState extends State<ProverbGame> {
       );
     }
 
-    final proverb = ProverbGame.proverbs[_proverbIndex];
+    final proverb = ProverbGame.proverbsForGame[_proverbIndex];
     final options = ProverbGame.buildOptions(
-      ProverbGame.proverbs,
+      ProverbGame.proverbsForGame,
       _proverbIndex,
       _roundsPlayed + 5,
     );

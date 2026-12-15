@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math';
 import 'package:flutter/material.dart';
+import '../../services/raw_data_manager.dart';
 import '../../widgets/game_intro_widget.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -30,6 +31,20 @@ class BusCompleteGame extends StatefulWidget {
     'فيلم أو مسلسل',
     'حاجة في التلاجة',
   ];
+
+  /// تصنيفات الباك المختار لو موجود، وإلا التصنيفات الأصلية.
+  static List<String> get categoriesForGame {
+    final chosen = RawDataManager.chosenPackItems('bus_complete');
+    if (chosen == null) return allCategories;
+    final out = <String>[];
+    for (final it in chosen) {
+      final t = (it['category'] ?? it['text'] ?? it['name'] ?? it['word'])
+          ?.toString()
+          .trim();
+      if (t != null && t.isNotEmpty) out.add(t);
+    }
+    return out.isEmpty ? allCategories : out;
+  }
 
   static const List<String> letters = [
     'ا',
@@ -385,7 +400,7 @@ class _BusCompleteGameState extends State<BusCompleteGame> {
             spacing: 8,
             runSpacing: 8,
             children: [
-              for (final c in BusCompleteGame.allCategories)
+              for (final c in BusCompleteGame.categoriesForGame)
                 FilterChip(
                   label: Text(c, style: flatCairo(fontSize: 13)),
                   selected: _categories.contains(c),

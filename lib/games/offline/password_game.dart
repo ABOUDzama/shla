@@ -1,5 +1,6 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
+import '../../services/raw_data_manager.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../screens/global_player_selection_screen.dart';
@@ -54,6 +55,20 @@ class _PasswordGameState extends State<PasswordGame> {
     'ميزان', 'بخاخ',
   ];
 
+  /// كلمات الباك المختار لو المستخدم اختار باك، وإلا كلمات التطبيق.
+  static List<String> get wordsForGame {
+    final chosen = RawDataManager.chosenPackItems('password');
+    if (chosen == null) return _words;
+    final out = <String>[];
+    for (final it in chosen) {
+      final t = (it['word'] ?? it['text'] ?? it['item'] ?? it['name'])
+          ?.toString()
+          .trim();
+      if (t != null && t.isNotEmpty) out.add(t);
+    }
+    return out.isEmpty ? _words : out;
+  }
+
   final Random _rng = Random(7);
   bool _showIntro = true;
   bool _started = false;
@@ -80,9 +95,9 @@ class _PasswordGameState extends State<PasswordGame> {
 
   void _nextWord() {
     _word =
-        _words[PoolDeck(
+        wordsForGame[PoolDeck(
           key: 'password.words',
-          size: _words.length,
+          size: wordsForGame.length,
           random: _rng,
         ).next()];
     _wordRevealed = false;

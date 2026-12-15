@@ -155,10 +155,10 @@ class _ProverbOnlineState extends State<ProverbOnline> {
     if (!widget.isHost) return;
     int idx;
     do {
-      idx = _rng.nextInt(ProverbGame.proverbs.length);
-    } while (_used.contains(idx) && _used.length < ProverbGame.proverbs.length);
+      idx = _rng.nextInt(ProverbGame.proverbsForGame.length);
+    } while (_used.contains(idx) && _used.length < ProverbGame.proverbsForGame.length);
     _used.add(idx);
-    final p = ProverbGame.proverbs[idx];
+    final p = ProverbGame.proverbsForGame[idx];
     _answer = p.end;
     _winner = null;
     _emit({
