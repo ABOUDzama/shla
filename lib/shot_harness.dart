@@ -335,6 +335,8 @@ Future<void> main() async {
         'messages' => const PetMessagesScreen(),
         // ألعاب فرفوش: ?s=games
         'games' => const PetGamesScreen(),
+        // محل من غير رصيد مزروع: ?s=shop_real — لاختبار الاقتصاد الحقيقي.
+        'shop_real' => const PetShopScreen(),
         // لعبة الشلة: ?s=minigame&go=1 بتبدأ الجولة على طول للتصوير.
         'minigame' => _MiniShot(autostart: Uri.base.queryParameters['go'] == '1'),
         // محل الشلة: ?s=shop&tab=1 — رصيد جاهز وحاجات متباعة للتصوير.
