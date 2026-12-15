@@ -50,7 +50,7 @@ void main() {
     for (var i = 0; i < 6; i++) {
       await tester.pump(const Duration(milliseconds: 200));
     }
-    await tester.tap(find.text('ابدأ اللعبة 🚀'), warnIfMissed: false);
+    await tester.tap(find.text('ابدأ اللعبة'), warnIfMissed: false);
     await tester.pump(const Duration(milliseconds: 200));
   }
 
@@ -121,7 +121,7 @@ void main() {
     }
     await tester.pump(const Duration(milliseconds: 300));
     expect(match.winner, 0);
-    expect(find.text('العبوا تاني 🏒'), findsOneWidget);
+    expect(find.text('العبوا تاني'), findsOneWidget);
     await capture(tester, 'air_hockey_win');
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(milliseconds: 1));
