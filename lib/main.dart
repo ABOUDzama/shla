@@ -295,6 +295,9 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
           // 66 = ارتفاع البار، +18 فراغ، + الأمان السفلي، عشان فرفوش
           // ميقفش تحت البار ولا ينزل في السيف إيريا.
           bottomReserve: 66 + 18 + MediaQuery.of(context).viewPadding.bottom,
+          // شريط محجوز فوق البار السفلي: قايمة الهوم بتقصّر بنفس الرقم
+          // (kFloatingMascotBand) فمفيش محتوى بيدخل فيه أبداً.
+          bandHeight: kFloatingMascotBand,
           child: child!,
         ),
       ),

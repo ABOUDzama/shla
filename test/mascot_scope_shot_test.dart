@@ -102,6 +102,7 @@ void main() {
           key: boundaryKey,
           child: DriftingMascotLayer(
             bottomReserve: 84,
+            bandHeight: kFloatingMascotBand,
             child: const HomeScreen(),
           ),
         ),
@@ -117,8 +118,19 @@ void main() {
     await tester.pumpWidget(app());
     await settle(tester, rounds: 14);
     // ignore: avoid_print
-    print('SCOPE home depth=${floatingMascotRouteDepth.value} placed=${MascotPerches.lastPlaced.value}');
+    print('SCOPE home depth=${floatingMascotRouteDepth.value} allowed=${floatingMascotTabAllowed.value} hidden=${floatingMascotHidden.value} avoid=${MascotPerches.avoid.value.length} placed=${MascotPerches.lastPlaced.value} rects=${MascotPerches.avoid.value.map((r) => "${r.top.toInt()}..${r.bottom.toInt()}").toList()}');
     expect(drifting(''), findsOneWidget);
+    final placed = MascotPerches.lastPlaced.value!;
+    // الشريط المحجوز: من h-84-96 لـ h-84.
+    final bandTop = 720 - 84 - kFloatingMascotBand;
+    final bandBottom = 720 - 84;
+    // ignore: avoid_print
+    print('SCOPE band=$bandTop..$bandBottom placed=$placed');
+    expect(placed.top, greaterThanOrEqualTo(bandTop - 1));
+    expect(placed.bottom, lessThanOrEqualTo(bandBottom + 1));
+    for (final a in MascotPerches.avoid.value) {
+      expect(a.overlaps(placed), isFalse, reason: 'الطير غطى $a');
+    }
     await capture(tester, '1_home');
 
     // شاشة المتجر مفتوحة فوق الهوم: الطير لازم يختفي تماماً.
@@ -139,7 +151,7 @@ void main() {
     FarfoushRig.skin = 'penguin';
     await settle(tester, rounds: 8);
     // ignore: avoid_print
-    print('SCOPE skin=${FarfoushRig.skin} placed=${MascotPerches.lastPlaced.value}');
+    print('SCOPE skin=${FarfoushRig.skin} placed=${MascotPerches.lastPlaced.value} rects=${MascotPerches.avoid.value.map((r) => "${r.top.toInt()}..${r.bottom.toInt()}").toList()}');
     expect(drifting('penguin'), findsOneWidget);
     expect(drifting(''), findsNothing);
     await capture(tester, '3_skin_penguin');

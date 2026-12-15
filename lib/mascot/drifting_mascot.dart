@@ -10,6 +10,10 @@ import 'floating_mascot.dart';
 import 'mascot_controller.dart';
 import 'mascot_perches.dart';
 
+/// ارتفاع الشريط المحجوز تحت الهوم اللي فرفوش بيعوم جواه، فوق البار السفلي
+/// وفوق أي كارت. القايمة بتقصّر بنفس الرقم عشان مفيش محتوى يدخل الشريط.
+const double kFloatingMascotBand = 96;
+
 /// فرفوش الطاير فوق التطبيق كله.
 ///
 /// الدورة اللي هو بيعملها: يطير مسافة قصيرة، يقف على حافة كارت (أقدامه على
@@ -30,6 +34,10 @@ class DriftingMascotLayer extends StatefulWidget {
   /// ممنوع ينزل تحت الخط ده (البار السفلي والسيف إيريا).
   final double bottomReserve;
 
+  /// شريط محجوز فوق البار السفلي. لو أكبر من صفر، فرفوش بيتحرك جواه بس
+  /// (أفقي كامل، رأسي محدود)، فمستحيل يغطي كارت أو نص.
+  final double bandHeight;
+
   /// مكان ثابت للطير (للتصوير والاختبار بس): بيوقف دورة الطيران ويحطّه هنا،
   /// عشان لقطة تفاعل تبقى على إحداثيات معروفة. فاضي في التطبيق العادي.
   final Offset? fixedPos;
@@ -40,6 +48,7 @@ class DriftingMascotLayer extends StatefulWidget {
     this.size = 88,
     this.topReserve = 112,
     this.bottomReserve = 118,
+    this.bandHeight = 0,
     this.fixedPos,
   });
 
@@ -201,7 +210,10 @@ class _DriftingMascotLayerState extends State<DriftingMascotLayer>
                   avoid,
                   p0,
                   Size(widget.size, widget.size),
-                  minY: widget.topReserve,
+                  minY: widget.bandHeight > 0
+                      ? math.max(widget.topReserve,
+                          h - widget.bottomReserve - widget.bandHeight)
+                      : widget.topReserve,
                   maxY: h - widget.bottomReserve,
                   maxX: w,
                 ) ??
@@ -289,6 +301,23 @@ class _DriftingMascotLayerState extends State<DriftingMascotLayer>
       widget.topReserve,
       s.height - widget.bottomReserve - widget.size,
     );
+    if (widget.bandHeight > 0) {
+      // شريط محجوز: الطول بيتحدد بالشريط، والعرض كامل. مفيش وقوف على كروت.
+      _hovering = true;
+      final minY = math.max(
+        widget.topReserve,
+        s.height - widget.bottomReserve - widget.bandHeight,
+      );
+      final top = math.max(minY, maxY);
+      final avoid = MascotPerches.localAvoid(_origin);
+      for (var i = 0; i < 16; i++) {
+        final x = _edge + _rnd.nextDouble() * (maxX - _edge);
+        final y = minY + _rnd.nextDouble() * (top - minY);
+        final rect = Offset(x, y) & Size(widget.size, widget.size);
+        if (!avoid.any((r) => r.overlaps(rect))) return Offset(x, y);
+      }
+      return Offset(_edge + _rnd.nextDouble() * (maxX - _edge), top);
+    }
     final pts = MascotPerches.points.value;
     final edgeBias = _rnd.nextDouble() < 0.7 && pts.isNotEmpty;
     if (edgeBias) {
@@ -474,6 +503,11 @@ class _DriftingMascotLayerState extends State<DriftingMascotLayer>
       builder: (context, c) {
         final rb = context.findRenderObject() as RenderBox?;
         if (rb != null && rb.hasSize) _origin = rb.localToGlobal(Offset.zero);
+        // أول خط مسموح للطير: في وضع الشريط المحجوز هو سقف الشريط.
+        final double minY = widget.bandHeight > 0
+            ? math.max(widget.topReserve,
+                c.maxHeight - widget.bottomReserve - widget.bandHeight)
+            : widget.topReserve;
         if (widget.fixedPos != null) {
           _pos = widget.fixedPos;
         } else if (_pos == null && c.maxWidth > 0) {
@@ -484,7 +518,7 @@ class _DriftingMascotLayerState extends State<DriftingMascotLayer>
                 MascotPerches.localAvoid(_origin),
                 start,
                 Size(widget.size, widget.size),
-                minY: widget.topReserve,
+                minY: minY,
                 maxY: c.maxHeight - widget.bottomReserve,
                 maxX: c.maxWidth,
               ) ??
@@ -522,7 +556,7 @@ class _DriftingMascotLayerState extends State<DriftingMascotLayer>
                             localAvoid,
                             pos,
                             spot,
-                            minY: widget.topReserve,
+                            minY: minY,
                             maxY: c.maxHeight - widget.bottomReserve,
                             maxX: c.maxWidth,
                           ) ??
@@ -536,7 +570,7 @@ class _DriftingMascotLayerState extends State<DriftingMascotLayer>
                               ),
                             ),
                             spot,
-                            minY: widget.topReserve,
+                            minY: minY,
                             maxY: c.maxHeight - widget.bottomReserve,
                             maxX: c.maxWidth,
                           ));

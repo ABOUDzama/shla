@@ -29,6 +29,7 @@ import '../widgets/bottom_nav.dart';
 import '../mascot/mascot_controller.dart';
 import '../mascot/farfoush_rig.dart';
 import 'pet_house_screen.dart';
+import '../mascot/drifting_mascot.dart';
 import '../mascot/floating_mascot.dart';
 import '../mascot/mascot_perches.dart';
 import '../mascot/mascot_hero.dart';
@@ -75,6 +76,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   final GlobalKey _sectionKey = GlobalKey();
   final GlobalKey _packsKey = GlobalKey();
   final GlobalKey _dailyKey = GlobalKey();
+  final GlobalKey _feedKey = GlobalKey();
   final GlobalKey _resumeKey = GlobalKey();
   final List<GlobalKey> _perchKeys = List<GlobalKey>.generate(
     6,
@@ -338,15 +340,17 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                         },
                         child: Listener(
                           onPointerDown: (_) => _touch(),
-                          child: ListView(
+                          child: Padding(
+                        // +2 عشان الشريط يبدأ بالظبط عند آخر بكسل ظاهر من
+                        // القايمة (main بيحسب 84 والبار بيحجز 82).
+                        padding: EdgeInsets.only(
+                          bottom: ShlaBottomNav.reserve(context) + 2 + kFloatingMascotBand,
+                        ),
+                        child: ListView(
+                        key: _feedKey,
                         controller: _scroll,
                         physics: const BouncingScrollPhysics(),
-                        padding: EdgeInsets.fromLTRB(
-                          20,
-                          12,
-                          20,
-                          ShlaBottomNav.reserve(context) + 16,
-                        ),
+                        padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
                         children: [
                           KeyedSubtree(key: _headerKey, child: _buildHeader())
                               .animate()
@@ -462,6 +466,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                             ],
                           ),
                         ],
+                      ),
                       ),
                         ),
                       ),
@@ -661,6 +666,20 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       if (box == null || !box.hasSize) continue;
       final tl = box.localToGlobal(Offset.zero);
       avoid.add(tl & box.size);
+    }
+    // المناطق اللي بره الشاشة (كروت تحت السكرول) مش بتتحسب: الطير كان
+    // بيعتبرها حاجب فيختفي وهو مش محتاج.
+    final feedBox = _feedKey.currentContext?.findRenderObject() as RenderBox?;
+    if (feedBox != null && feedBox.hasSize) {
+      final viewport = feedBox.localToGlobal(Offset.zero) & feedBox.size;
+      final visible = <Rect>[];
+      for (final r in avoid) {
+        final cut = r.intersect(viewport);
+        if (cut.width > 1 && cut.height > 1) visible.add(cut);
+      }
+      avoid
+        ..clear()
+        ..addAll(visible);
     }
     if (avoid.isNotEmpty && !_sameRects(avoid, _avoidLast)) {
       _avoidLast = avoid;
