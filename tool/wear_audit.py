@@ -88,7 +88,7 @@ def main():
     # مش كفاية فيها.
     target_override = {
         'belt': ('waist', 12), 'sash': ('waist', 30),
-        'moustache': ('beak', 14), 'pharaoh': ('skull_top', 14),
+        'moustache': ('beak', 14), 'pharaoh': ('eye', 20),
         'shawl': ('shoulder', 14), 'halo': ('skull_top', 30),
         'necktie': ('throat', 20),
         'medal': ('throat', 20), 'goldchain': ('throat', 20),
