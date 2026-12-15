@@ -10,6 +10,7 @@ import '../games/offline/reverse_quiz.dart';
 import '../games/offline/odd_one_out.dart';
 import '../games/offline/rock_paper_scissors_game.dart';
 import '../games/offline/guess_number_game.dart';
+import '../games/offline/quick_math_game.dart';
 import '../games/offline/first_letter_game.dart';
 import '../games/offline/opposite_day.dart';
 import '../games/offline/xo_game.dart';
@@ -185,6 +186,13 @@ class GameRegistry {
       icon: Icons.tag,
       color: FunkyColors.lime,
       screen: GuessNumberGame(),
+    ),
+    GameModel(
+      title: 'حساب سريع',
+      description: '١٠ أسئلة — اختار الإجابة الصح',
+      icon: Icons.calculate,
+      color: FunkyColors.orange,
+      screen: QuickMathGame(),
     ),
     GameModel(
       title: 'طلع الغريب',

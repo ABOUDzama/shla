@@ -21,6 +21,7 @@ import 'package:shella/services/audio_service.dart';
 import 'package:shella/games/offline/xo_game.dart';
 import 'package:shella/games/offline/rock_paper_scissors_game.dart';
 import 'package:shella/games/offline/guess_number_game.dart';
+import 'package:shella/games/offline/quick_math_game.dart';
 import 'package:shella/services/challenge_service.dart';
 import 'package:shella/services/invite_service.dart';
 import 'package:shella/services/mascot_name_service.dart';
@@ -561,6 +562,40 @@ void main() {
       await settle(tester, 5);
     }
     await capture(tester, '/tmp/guess_screen.png');
+  });
+
+  testWidgets('quick math plays a full run', (tester) async {
+    tester.view.physicalSize = const Size(390, 800);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    await SettingsService.init();
+    await SettingsService.setUserName('أحمد');
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    await tester.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: ThemeData(fontFamilyFallback: const ['Noto Color Emoji']),
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: RepaintBoundary(
+            key: boundaryKey,
+            child: const QuickMathGame(),
+          ),
+        ),
+      ),
+    );
+    await settle(tester, 6);
+    await tester.tap(find.text('ابدأ اللعبة'));
+    await settle(tester, 6);
+    await capture(tester, '/tmp/quick_math.png');
+    // ١٠ جولات: بندوس على أول اختيار كل مرة لحد آخر السؤال.
+    for (var i = 0; i < 10; i++) {
+      await tester.tapAt(const Offset(120, 520));
+      await tester.pump(const Duration(milliseconds: 700));
+      await settle(tester, 2);
+    }
+    await settle(tester, 4);
+    await capture(tester, '/tmp/quick_math_end.png');
   });
 
   testWidgets('share card renders and captures as a real PNG', (tester) async {
