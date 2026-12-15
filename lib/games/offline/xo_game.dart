@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../services/results_service.dart';
+import '../../services/resume_service.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../widgets/offline_game_scaffold.dart';
@@ -39,6 +40,9 @@ class _TicTacToeGameState extends State<TicTacToeGame> {
   static const Color _xColor = Color(0xFFFF8A5C); // coral
   static const Color _oColor = Color(0xFF4D8DFF); // sky
 
+  /// مفتاح الاستكمال: نفس اسم اللعبة اللي بيتسجل في الترتيب.
+  static const String _resumeKey = 'إكس أو';
+
   List<String> board = List.filled(9, '');
   bool isXTurn = true;
   String? winner;
@@ -57,7 +61,40 @@ class _TicTacToeGameState extends State<TicTacToeGame> {
       _showIntro = false;
       SocketService().socket.on('game_move', _onGameMove);
       SocketService().socket.on('reset_game', _onResetGame);
+    } else {
+      _restoreResume();
     }
+  }
+
+  /// لو فيه ماتش متوقف، بنرجّعه زي ما كان بدل ما نبدأ من الأول.
+  Future<void> _restoreResume() async {
+    final saved = await ResumeService.instance.loadGame(_resumeKey);
+    if (!mounted || saved == null) return;
+    final cells = (saved['b'] as List?)?.map((e) => '$e').toList();
+    if (cells == null || cells.length != 9) return;
+    // ماتش خلص أو لسه فاضي مالوش لازمة يتفتح.
+    if (cells.every((c) => c.isEmpty)) {
+      await ResumeService.instance.clear(_resumeKey);
+      return;
+    }
+    setState(() {
+      board = cells;
+      isXTurn = (saved['x'] as bool?) ?? true;
+      _showIntro = false;
+    });
+  }
+
+  /// بيحفظ الماتش بعد كل نقلة، ويمسحه أول ما يخلص.
+  void _saveResume() {
+    if (widget.online) return;
+    if (winner != null || isDraw) {
+      ResumeService.instance.clear(_resumeKey);
+      return;
+    }
+    ResumeService.instance.save(_resumeKey, <String, dynamic>{
+      'b': board,
+      'x': isXTurn,
+    });
   }
 
   /// Test hook only: alternate X/O over the given cells.
@@ -121,6 +158,7 @@ class _TicTacToeGameState extends State<TicTacToeGame> {
       isXTurn = !isXTurn;
       _checkWinner();
     });
+    _saveResume();
 
     if (widget.online) {
       SocketService().socket.emit('game_move', {
@@ -146,6 +184,7 @@ class _TicTacToeGameState extends State<TicTacToeGame> {
           winningLine = line;
         });
         AudioService.playWinVoice();
+        if (!widget.online) ResumeService.instance.clear(_resumeKey);
 
         // Award points in ScoreService
         final scoreService = ScoreService();
@@ -170,10 +209,12 @@ class _TicTacToeGameState extends State<TicTacToeGame> {
         isDraw = true;
       });
       AudioService.playFailure();
+      if (!widget.online) ResumeService.instance.clear(_resumeKey);
     }
   }
 
   void _localReset() {
+    if (!widget.online) ResumeService.instance.clear(_resumeKey);
     setState(() {
       board = List.filled(9, '');
       isXTurn = true;

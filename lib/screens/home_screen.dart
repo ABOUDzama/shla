@@ -32,6 +32,8 @@ import 'pet_house_screen.dart';
 import '../mascot/mascot_perches.dart';
 import '../mascot/mascot_hero.dart';
 import '../services/pet_sfx.dart';
+import '../services/resume_service.dart';
+import '../services/audio_service.dart';
 import '../services/pet_wallet_service.dart';
 import '../services/daily_box_service.dart';
 import '../services/streak_service.dart';
@@ -200,6 +202,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     // أول فريم. ولو السلسلة كانت اتقطعت، فرفوش بيزعل بعد ما يسلّم.
     PetWalletService.init();
     DailyBoxService.instance.load();
+    ResumeService.instance.load();
     StreakService.instance.load().then((_) {
       if (!mounted) return;
       final s = StreakService.instance;
@@ -356,6 +359,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                                 curve: Curves.easeOutCubic,
                               ),
                           const SizedBox(height: Ds.s3),
+                          const _ResumeCard(),
                           const DailyBoxCard()
                               .animate()
                               .fadeIn(delay: 110.ms, duration: 280.ms)
@@ -1194,5 +1198,112 @@ class _FlatGameTile extends StatelessWidget {
         ).animate()
         .fadeIn(duration: 300.ms)
         .scale(begin: const Offset(0.96, 0.96), duration: 300.ms);
+  }
+}
+
+/// كارت «تابع من حيث وقفت»: بيظهر بس لما يكون فيه ماتش محفوظ فعلاً.
+/// الضغط بيفتح نفس اللعبة، واللعبة بترجع حالتها من ResumeService.
+class _ResumeCard extends StatelessWidget {
+  const _ResumeCard();
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: ResumeService.instance,
+      builder: (context, _) {
+        final resume = ResumeService.instance;
+        final title = resume.latestGame;
+        if (title == null) return const SizedBox.shrink();
+        final p = ThemeService.palette;
+        final at = resume.latestAt;
+        final when = at == null
+            ? ''
+            : (DateTime.now().difference(at).inMinutes < 60
+                  ? 'من شوية'
+                  : 'من ${DateTime.now().difference(at).inHours} ساعة');
+        return Padding(
+          padding: const EdgeInsets.only(bottom: Ds.s3),
+          child: GestureDetector(
+            onTap: () {
+              AudioService.playClick();
+              for (final g in GameRegistry.games) {
+                if (g.title == title) {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute<void>(builder: (_) => g.screen),
+                  );
+                  return;
+                }
+              }
+            },
+            child: Container(
+              padding: const EdgeInsets.symmetric(
+                horizontal: 14,
+                vertical: 12,
+              ),
+              decoration: BoxDecoration(
+                color: p.surface,
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: p.accent, width: 1.8),
+              ),
+              child: Row(
+                children: <Widget>[
+                  Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: p.accent.withValues(alpha: p.isDark ? 0.3 : 0.16),
+                      borderRadius: BorderRadius.circular(13),
+                    ),
+                    child: Icon(
+                      Icons.play_arrow_rounded,
+                      color: p.accent,
+                      size: 24,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Text(
+                          'تابع من حيث وقفت',
+                          style: flatCairo(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w800,
+                            color: p.ink.withValues(alpha: 0.55),
+                          ),
+                        ),
+                        Text(
+                          title,
+                          textDirection: TextDirection.rtl,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: flatCairo(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w900,
+                            color: p.ink,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (when.isNotEmpty)
+                    Text(
+                      when,
+                      style: flatCairo(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        color: p.ink.withValues(alpha: 0.45),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
   }
 }

@@ -15,7 +15,9 @@ import 'package:shella/screens/streak_screen.dart';
 import 'package:shella/mascot/mascot_controller.dart';
 import 'package:shella/mascot/mascot_lines.dart';
 import 'package:shella/services/audio_service.dart';
+import 'package:shella/games/offline/xo_game.dart';
 import 'package:shella/services/mascot_name_service.dart';
+import 'package:shella/services/resume_service.dart';
 import 'package:shella/services/pet_sfx.dart';
 import 'package:shella/services/pet_wallet_service.dart';
 import 'package:shella/services/settings_service.dart';
@@ -329,6 +331,56 @@ void main() {
     );
     await settle(tester, 8);
     await capture(tester, '/tmp/mascot_studio.png');
+  });
+
+  testWidgets('home resume card', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    await SettingsService.init();
+    await ResumeService.instance.save('إكس أو', <String, dynamic>{
+      'b': <String>['X', 'O', 'X', '', 'O', '', '', '', ''],
+      'x': true,
+    });
+    await tester.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: ThemeData(fontFamilyFallback: const ['Noto Color Emoji']),
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: RepaintBoundary(key: boundaryKey, child: const HomeScreen()),
+        ),
+      ),
+    );
+    await settle(tester, 10);
+    await capture(tester, '/tmp/home_resume_card.png');
+    MascotController.instance.reset();
+    await tester.pump(const Duration(seconds: 4));
+  });
+
+  testWidgets('xo resumes a saved board', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    await ResumeService.instance.save('إكس أو', <String, dynamic>{
+      'b': <String>['X', 'O', 'X', '', 'O', '', '', '', ''],
+      'x': true,
+    });
+    await tester.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: ThemeData(fontFamilyFallback: const ['Noto Color Emoji']),
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: RepaintBoundary(
+            key: boundaryKey,
+            child: const TicTacToeGame(debugSkipIntro: true),
+          ),
+        ),
+      ),
+    );
+    await settle(tester, 10);
+    await capture(tester, '/tmp/xo_resume.png');
   });
 
   testWidgets('share card renders and captures as a real PNG', (tester) async {
