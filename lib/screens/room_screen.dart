@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../data/online_game_meta.dart';
+import '../widgets/online_intro_gate.dart';
 import '../games/online/xo_game_online.dart';
 import '../games/online/seega_game_online.dart';
 import '../games/online/gobblet_game_online.dart';
@@ -755,9 +757,15 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
           }
           return;
       }
+      // «إزاي تلعب» قبل اللعبة نفسها — نفس اللي بتعمله الألعاب الأوفلاين.
       await Navigator.push(
         context,
-        MaterialPageRoute(builder: (_) => gameScreen!),
+        MaterialPageRoute(
+          builder: (_) => OnlineIntroGate(
+            gameId: gameName,
+            child: gameScreen!,
+          ),
+        ),
       );
 
       if (mounted) {

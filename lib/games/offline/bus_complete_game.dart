@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math';
 import 'package:flutter/material.dart';
+import '../../widgets/game_intro_widget.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import '../../widgets/offline_game_scaffold.dart';
@@ -123,6 +124,9 @@ class BusCompleteGame extends StatefulWidget {
 enum _Phase { setup, passDevice, playing, roundResults, gameOver }
 
 class _BusCompleteGameState extends State<BusCompleteGame> {
+  /// شاشة «إزاي تلعب» — مرة واحدة قبل ما اللعبة تبدأ.
+  bool _showIntro = true;
+
   _Phase _phase = _Phase.setup;
   final List<String> _players = [];
   final TextEditingController _nameCtrl = TextEditingController();
@@ -265,6 +269,21 @@ class _BusCompleteGameState extends State<BusCompleteGame> {
 
   @override
   Widget build(BuildContext context) {
+
+    if (_showIntro) {
+      return OfflineGameScaffold(
+        backgroundColor: FunkyColors.amber,
+        title: 'أتوبيس كومبليت',
+        showAi: false,
+        body: GameIntroWidget(
+          title: 'أتوبيس كومبليت',
+          icon: '🚌',
+          description:
+              'حرف واحد لكل جولة، وكل لاعب يملأ الاسم والحيوان والأكل والحاجة والبلاد قبل ما الوقت يخلص. أول واحد يخلص يقول «أتوبيس» ويوقف الجولة.',
+          onStart: () => setState(() => _showIntro = false),
+        ),
+      );
+    }
     return OfflineGameScaffold(
       title: 'أتوبيس كومبليت',
       backgroundColor: FunkyColors.amber,

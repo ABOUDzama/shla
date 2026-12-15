@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../widgets/game_intro_widget.dart';
 import 'dart:async';
 import 'dart:math';
 import '../../widgets/offline_game_scaffold.dart';
@@ -20,6 +21,9 @@ class TickTockBoom extends StatefulWidget {
 
 class _TickTockBoomState extends State<TickTockBoom>
     with TickerProviderStateMixin {
+  /// شاشة «إزاي تلعب» — مرة واحدة قبل ما اللعبة تبدأ.
+  bool _showIntro = true;
+
   bool isPlaying = false;
   String currentLetter = '';
   String currentCategory = '';
@@ -582,6 +586,21 @@ class _TickTockBoomState extends State<TickTockBoom>
 
   @override
   Widget build(BuildContext context) {
+
+    if (_showIntro) {
+      return OfflineGameScaffold(
+        backgroundColor: FunkyColors.magenta,
+        title: 'قنبلة الحروف',
+        showAi: false,
+        body: GameIntroWidget(
+          title: 'قنبلة الحروف',
+          icon: '💣',
+          description:
+              'قنبلة بتعد تنازلي في إيدك، ولازم تقول كلمة بالحرف اللي ظاهر وتعديها بسرعة قبل ما تنفجر.',
+          onStart: () => setState(() => _showIntro = false),
+        ),
+      );
+    }
     if (isLoadingData) {
       return OfflineGameScaffold(
         title: 'قنبلة الحروف',

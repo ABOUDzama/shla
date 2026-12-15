@@ -32,6 +32,9 @@ import 'services/pet_wallet_service.dart';
 import 'services/pet_messages_service.dart';
 import 'services/pet_house_service.dart';
 import 'widgets/base_game_scaffold.dart';
+import 'games/offline/bus_complete_game.dart';
+import 'games/offline/ranking_challenge_game.dart';
+import 'games/offline/tick_tock_boom.dart';
 import 'games/offline/xo_game.dart';
 import 'games/offline/touch_ball_game.dart';
 import 'games/offline/telestrations_game.dart';
@@ -43,6 +46,7 @@ import 'screens/store_screen.dart';
 import 'widgets/victory_friends.dart';
 import 'widgets/offline_game_scaffold.dart';
 import 'widgets/game_intro_widget.dart';
+import 'widgets/online_intro_gate.dart';
 import 'widgets/mascot_fx.dart';
 import 'screens/arcade_section_screen.dart';
 import 'screens/leaderboard_screen.dart';
@@ -662,6 +666,13 @@ Future<void> main() async {
         'capgrid' => _FitGrid(frames: (Uri.base.queryParameters['frames'] ??
                 'rx_sleep,rx_eat,rx_sad')
             .split(','),),
+        'intro-bus' => const BusCompleteGame(),
+        'intro-rank' => const RankingChallengeGame(),
+        'intro-boom' => const TickTockBoom(),
+        'online-intro' => OnlineIntroGate(
+            gameId: Uri.base.queryParameters['game'] ?? 'five_seconds',
+            child: const SizedBox.shrink(),
+          ),
         'wardrobe' => _Wardrobe(
             skin: skinParam,
             frame: Uri.base.queryParameters['frame'] ?? 'fr_idle1',

@@ -1,5 +1,6 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
+import '../../widgets/game_intro_widget.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import '../../widgets/offline_game_scaffold.dart';
@@ -39,6 +40,9 @@ class RankingChallengeGame extends StatefulWidget {
 enum _Phase { setup, passDevice, guessing, roundResults, gameOver }
 
 class _RankingChallengeGameState extends State<RankingChallengeGame> {
+  /// شاشة «إزاي تلعب» — مرة واحدة قبل ما اللعبة تبدأ.
+  bool _showIntro = true;
+
   _Phase _phase = _Phase.setup;
   final List<String> _players = [];
   final TextEditingController _nameCtrl = TextEditingController();
@@ -158,6 +162,21 @@ class _RankingChallengeGameState extends State<RankingChallengeGame> {
 
   @override
   Widget build(BuildContext context) {
+
+    if (_showIntro) {
+      return OfflineGameScaffold(
+        backgroundColor: FunkyColors.violet,
+        title: 'تحدي الترتيب',
+        showAi: false,
+        body: GameIntroWidget(
+          title: 'تحدي الترتيب',
+          icon: '📊',
+          description:
+              'بتطلعلك قايمة حاجات، ولازم ترتبها بالترتيب الصح قبل ما الوقت يخلص. الترتيب الغلط بياخد منك نقط.',
+          onStart: () => setState(() => _showIntro = false),
+        ),
+      );
+    }
     return OfflineGameScaffold(
       title: 'تحدي الترتيب',
       backgroundColor: FunkyColors.coral,
