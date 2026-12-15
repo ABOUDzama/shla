@@ -14,6 +14,13 @@ import '../services/socket_service.dart' as ss;
 import '../theme/app_themes.dart';
 import '../theme/theme_world.dart';
 import '../theme/flat_theme.dart';
+import '../services/pack_progress_service.dart';
+import '../services/pet_wallet_service.dart';
+import '../services/stats_service.dart';
+import '../services/streak_service.dart';
+import '../data/user_packs.dart';
+import '../widgets/shla_coin.dart';
+import 'stats_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -32,6 +39,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
     super.initState();
     _nameController.text = SettingsService.userName;
     _avatarBase64 = SettingsService.userAvatar;
+    // الأرقام في الملخص بتتقري من الخدمات المحلية، فبنحمّلها قبل العرض.
+    PetWalletService.init();
+    if (!UserPacks.isLoaded) UserPacks.load().then((_) => _refresh());
+    if (PackProgressService.opened.value.isEmpty) {
+      PackProgressService.init().then((_) => _refresh());
+    }
+    // الأرقام بتتحمّل بعد أول فريم، فبنعيد الرسم لما توصل.
+    StreakService.instance.load().then((_) => _refresh());
+  }
+
+  void _refresh() {
+    if (mounted) setState(() {});
   }
 
   Future<void> _openStore() async {
@@ -104,6 +123,125 @@ class _ProfileScreenState extends State<ProfileScreen> {
         const SnackBar(content: Text('تم حفظ الملف الشخصي')),
       );
     }
+  }
+
+  /// ملخص اللاعب: العملات، الباكات، أطول سلسلة، وزرار للإحصائيات.
+  /// الأرقام بتتقري من نفس الخدمات المحلية اللي بتغذّي شاشة الإحصائيات.
+  Widget _summaryCard() {
+    final stats = <Widget>[
+      _statPill(
+        icon: Icons.style_rounded,
+        value: '${UserPacks.packs.length + PackProgressService.opened.value.length}',
+        label: 'باكات',
+      ),
+      _statPill(
+        icon: Icons.local_fire_department_rounded,
+        value: '${StreakService.instance.best}',
+        label: 'أطول سلسلة',
+      ),
+      _statPill(
+        icon: Icons.calendar_month_rounded,
+        value: '${StreakService.instance.streak}',
+        label: 'السلسلة',
+      ),
+    ];
+    return Container(
+      decoration: FlatDecor.card(radius: 22),
+      padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
+      child: Column(
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              const ShlaCoin(size: 26),
+              const SizedBox(width: 8),
+              ValueListenableBuilder<int>(
+                valueListenable: PetWalletService.coins,
+                builder: (context, coins, _) => Text(
+                  '$coins',
+                  style: flatCairo(
+                    fontSize: 24,
+                    fontWeight: FontWeight.w900,
+                    color: FlatColors.ink,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 6),
+              Text(
+                'عملة',
+                textDirection: TextDirection.rtl,
+                style: flatCairo(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                  color: FlatColors.ink.withValues(alpha: 0.55),
+                ),
+              ),
+              const Spacer(),
+              PressScale(
+                onTap: () => Navigator.push(
+                  context,
+                  MaterialPageRoute<void>(
+                    builder: (_) => const StatsScreen(),
+                  ),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    Text(
+                      'إحصائياتي',
+                      style: flatCairo(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w900,
+                        color: FlatColors.ink,
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                    Icon(
+                      Icons.insights_rounded,
+                      size: 16,
+                      color: FlatColors.ink,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(children: stats),
+        ],
+      ),
+    );
+  }
+
+  Widget _statPill({
+    required IconData icon,
+    required String value,
+    required String label,
+  }) {
+    return Expanded(
+      child: Column(
+        children: <Widget>[
+          Icon(icon, size: 18, color: FlatColors.ink.withValues(alpha: 0.7)),
+          const SizedBox(height: 4),
+          Text(
+            value,
+            style: flatCairo(
+              fontSize: 17,
+              fontWeight: FontWeight.w900,
+              color: FlatColors.ink,
+            ),
+          ),
+          Text(
+            label,
+            textDirection: TextDirection.rtl,
+            style: flatCairo(
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+              color: FlatColors.ink.withValues(alpha: 0.55),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   /// الشكليات: الإطار واللقب. الاتنين بيتفتحوا مع الفتحة الواحدة، ولو
@@ -456,6 +594,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
               ).animate().fadeIn(delay: 200.ms).slideX(begin: 0.1, end: 0),
 
+              const SizedBox(height: 20),
+              _summaryCard(),
               const SizedBox(height: 24),
               _cosmeticsCard(),
               const SizedBox(height: 32),
