@@ -11,6 +11,7 @@ import '../games/offline/odd_one_out.dart';
 import '../games/offline/rock_paper_scissors_game.dart';
 import '../games/offline/guess_number_game.dart';
 import '../games/offline/quick_math_game.dart';
+import '../games/offline/quick_truth_game.dart';
 import '../games/offline/first_letter_game.dart';
 import '../games/offline/opposite_day.dart';
 import '../games/offline/xo_game.dart';
@@ -193,6 +194,13 @@ class GameRegistry {
       icon: Icons.calculate,
       color: FunkyColors.orange,
       screen: QuickMathGame(),
+    ),
+    GameModel(
+      title: 'صح ولا غلط',
+      description: 'جمل سريعة — ٣ أرواح وكل غلطة بتاكل واحدة',
+      icon: Icons.fact_check_rounded,
+      color: FunkyColors.mint,
+      screen: QuickTruthGame(),
     ),
     GameModel(
       title: 'طلع الغريب',

@@ -22,6 +22,7 @@ import 'package:shella/games/offline/xo_game.dart';
 import 'package:shella/games/offline/rock_paper_scissors_game.dart';
 import 'package:shella/games/offline/guess_number_game.dart';
 import 'package:shella/games/offline/quick_math_game.dart';
+import 'package:shella/games/offline/quick_truth_game.dart';
 import 'package:shella/games/offline/gobblet_game.dart';
 import 'package:shella/games/offline/seega_game.dart';
 import 'package:shella/games/offline/domino_game.dart';
@@ -872,6 +873,75 @@ void main() {
     await tester.tap(find.text('افتح التحدي'));
     await settle(tester, 8);
     await capture(tester, '/tmp/challenge_360.png');
+  });
+
+  testWidgets('profile and stats at 360', (tester) async {
+    tester.view.physicalSize = const Size(360, 1600);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    PetWalletService.seed(120);
+    await SettingsService.init();
+    await SettingsService.setUserName('أحمد');
+    await tester.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: ThemeData(fontFamilyFallback: const ['Noto Color Emoji']),
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: RepaintBoundary(
+            key: boundaryKey,
+            child: const ProfileScreen(),
+          ),
+        ),
+      ),
+    );
+    await settle(tester, 10);
+    await capture(tester, '/tmp/profile_360.png');
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(milliseconds: 100));
+
+    await tester.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: ThemeData(fontFamilyFallback: const ['Noto Color Emoji']),
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: RepaintBoundary(
+            key: boundaryKey,
+            child: const StatsScreen(),
+          ),
+        ),
+      ),
+    );
+    await settle(tester, 10);
+    await capture(tester, '/tmp/stats_360.png');
+  });
+
+  testWidgets('true or false statement screen', (tester) async {
+    tester.view.physicalSize = const Size(390, 800);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    await SettingsService.init();
+    await SettingsService.setUserName('أحمد');
+    await tester.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: ThemeData(fontFamilyFallback: const ['Noto Color Emoji']),
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: RepaintBoundary(
+            key: boundaryKey,
+            child: const QuickTruthGame(),
+          ),
+        ),
+      ),
+    );
+    await settle(tester, 6);
+    await tester.tap(find.text('ابدأ اللعبة'));
+    await settle(tester, 6);
+    await capture(tester, '/tmp/quick_truth.png');
   });
 
   testWidgets('share card renders and captures as a real PNG', (tester) async {
