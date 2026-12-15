@@ -15,6 +15,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'data/user_packs.dart';
 import 'mascot/dressed_mascot.dart';
 import 'mascot/farfoush_rig.dart';
+import 'mascot/frame_align.dart';
 import 'mascot/mascot_skin.dart';
 import 'mascot/outfit_registry.dart';
 import 'services/outfit_service.dart';
@@ -330,6 +331,8 @@ Future<void> main() async {
       WidgetsBinding.instance.rootElement?.visitChildren(visit);
     });
   }
+  // ?align=0 — الهارنس بس: يقفل تصحيح الفريمات عشان "قبل/بعد" من نفس البيلد.
+  if (Uri.base.queryParameters['align'] == '0') FrameAlign.enabled = false;
   runApp(
     MaterialApp(
       debugShowCheckedModeBanner: false,
@@ -686,6 +689,16 @@ Future<void> main() async {
             ),
           ),
         ),
+        'cycle' => _CycleGrid(
+            skin: skinParam,
+            frames: (Uri.base.queryParameters['frames'] ??
+                    'base,fl_up,fl_mid,fl_down,fr_idle1')
+                .split(',')
+                .where((e) => e.isNotEmpty)
+                .toList(),
+            outfits: outfitParam.split(',').where((e) => e.isNotEmpty).toList(),
+            per: int.tryParse(Uri.base.queryParameters['per'] ?? '') ?? 6,
+          ),
         'capgrid' => _FitGrid(frames: (Uri.base.queryParameters['frames'] ??
                 'rx_sleep,rx_eat,rx_sad')
             .split(','),),
@@ -1301,6 +1314,58 @@ class _Wardrobe extends StatelessWidget {
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(8, 6, 8, 6),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: rows),
+        ),
+      ),
+    );
+  }
+}
+
+/// دورة كاملة من فريمات جسم واحد في شوت واحد: الهارنس بس.
+/// بيستخدم DressedMascot عشان اللبس يتحرك مع الفريم في نفس التحويل.
+class _CycleGrid extends StatelessWidget {
+  const _CycleGrid({
+    required this.skin,
+    required this.frames,
+    required this.outfits,
+    required this.per,
+  });
+
+  final String skin;
+  final List<String> frames;
+  final List<String> outfits;
+  final int per;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: const Color(0xFFFAFAFA),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          child: Padding(
+            padding: const EdgeInsets.all(6),
+            child: Wrap(
+              spacing: 2,
+              runSpacing: 2,
+              children: <Widget>[
+                for (final f in frames)
+                  SizedBox(
+                    width: 128,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        DressedMascot(
+                          size: 124,
+                          frame: f,
+                          skin: skin,
+                          outfits: outfits,
+                        ),
+                        Text(f, style: const TextStyle(fontSize: 8)),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+          ),
         ),
       ),
     );

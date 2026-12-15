@@ -19,6 +19,7 @@ a hop or a snap.
 from __future__ import annotations
 
 import glob
+import json
 import os
 import sys
 
@@ -27,14 +28,38 @@ from PIL import Image
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SKINS = os.path.join(ROOT, "assets", "mascot_skins")
 BASE_RIG = os.path.join(ROOT, "assets", "mascot_rig", "frames")
+ALIGN_FILE = os.path.join(ROOT, "assets", "mascot_rig", "frames", "align.json")
+ALIGNED = "--aligned" in sys.argv   # measure what the app renders, not the raw files
+ALIGN = {}
+if ALIGNED and os.path.exists(ALIGN_FILE):
+    with open(ALIGN_FILE, "r", encoding="utf-8") as fh:
+        ALIGN = json.load(fh)
 
 JUMP = 6.0      # px between consecutive frames (on the 512 rig canvas)
 SIZE = 6.0      # percent change of the opaque area
 BASE = 5.0      # px the feet line may move
 
 
-def measure(path: str):
+def apply_align(im, skin: str, frame: str):
+    """Same transform the rig widget applies: scale about bottom-center, then
+    shift by dy*width. Frame and outfit share it, so measuring the frame here
+    matches what the player sees."""
+    entry = ALIGN.get(skin, {}).get(frame)
+    if not entry:
+        return im
+    scale, dy = entry[0], entry[1]
+    w, h = im.size
+    nw, nh = max(1, int(w * scale)), max(1, int(h * scale))
+    scaled = im.resize((nw, nh), Image.LANCZOS)
+    canvas = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    canvas.alpha_composite(scaled, ((w - nw) // 2, h - nh + int(dy * w)))
+    return canvas
+
+
+def measure(path: str, skin: str = ""):
     im = Image.open(path).convert("RGBA")
+    if ALIGNED:
+        im = apply_align(im, skin, os.path.basename(path)[:-5])
     alpha = im.getchannel("A")
     box = alpha.getbbox()
     if box is None:
@@ -80,7 +105,7 @@ def main() -> None:
             continue
         data = []
         for f in files:
-            m = measure(f)
+            m = measure(f, skin)
             if m is None:
                 print(f"{skin}: EMPTY FRAME {os.path.basename(f)}")
                 problems += 1

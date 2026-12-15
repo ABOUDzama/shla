@@ -19,6 +19,10 @@ class FrameAlign {
   static Map<String, Map<String, List<double>>>? _data;
   static bool _loaded = false;
 
+  /// سويتش للهارنس بس: بيقفل التصحيح عشان نقدر نصور "قبل" و"بعد" من نفس
+  /// البيلد. التطبيق نفسه مابيلمسوش أبدًا.
+  static bool enabled = true;
+
   static Future<void> preload() async {
     if (_loaded) return;
     _loaded = true;
@@ -45,6 +49,7 @@ class FrameAlign {
 
   /// (معامل التكبير، إزاحة رأسية كنسبة من الكانفس)
   static (double, double) forFrame(String skin, String frame) {
+    if (!enabled) return (1.0, 0.0);
     final d = _data;
     if (d == null) return (1.0, 0.0);
     final entry = d[skin]?[frame];
