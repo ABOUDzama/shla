@@ -8,6 +8,7 @@ import '../games/offline/five_seconds_game.dart';
 
 import '../games/offline/reverse_quiz.dart';
 import '../games/offline/odd_one_out.dart';
+import '../games/offline/rock_paper_scissors_game.dart';
 import '../games/offline/first_letter_game.dart';
 import '../games/offline/opposite_day.dart';
 import '../games/offline/xo_game.dart';
@@ -169,6 +170,13 @@ class GameRegistry {
       icon: Icons.swap_horiz,
       color: FunkyColors.mint,
       screen: ReverseQuiz(),
+    ),
+    GameModel(
+      title: 'حجر ورقة مقص',
+      description: 'أول واحد يكسب ٣ جولات ياخد المباراة',
+      icon: Icons.back_hand,
+      color: FunkyColors.sky,
+      screen: RockPaperScissorsGame(),
     ),
     GameModel(
       title: 'طلع الغريب',

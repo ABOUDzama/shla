@@ -19,6 +19,7 @@ import 'package:shella/mascot/mascot_controller.dart';
 import 'package:shella/mascot/mascot_lines.dart';
 import 'package:shella/services/audio_service.dart';
 import 'package:shella/games/offline/xo_game.dart';
+import 'package:shella/games/offline/rock_paper_scissors_game.dart';
 import 'package:shella/services/challenge_service.dart';
 import 'package:shella/services/invite_service.dart';
 import 'package:shella/services/mascot_name_service.dart';
@@ -492,6 +493,41 @@ void main() {
     await tester.tap(find.text('استخدم الكود'));
     await settle(tester, 6);
     await capture(tester, '/tmp/invite_screen.png');
+  });
+
+  testWidgets('rock paper scissors plays a round', (tester) async {
+    tester.view.physicalSize = const Size(390, 800);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    await SettingsService.init();
+    await SettingsService.setUserName('أحمد');
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    await tester.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: ThemeData(fontFamilyFallback: const ['Noto Color Emoji']),
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: RepaintBoundary(
+            key: boundaryKey,
+            child: const RockPaperScissorsGame(),
+          ),
+        ),
+      ),
+    );
+    await settle(tester, 6);
+    await tester.tap(find.text('ابدأ اللعبة'));
+    await settle(tester, 6);
+    // نلعب لحد ما تطلع جولة مش تعادل عشان الشوت يوضّح النتيجة.
+    for (var i = 0; i < 8; i++) {
+      await tester.tap(find.text('حجر').last);
+      await tester.runAsync(
+        () => Future.delayed(const Duration(milliseconds: 420)),
+      );
+      await settle(tester, 4);
+      if (find.textContaining('تعادل').evaluate().isEmpty) break;
+    }
+    await capture(tester, '/tmp/rps_screen.png');
   });
 
   testWidgets('share card renders and captures as a real PNG', (tester) async {
