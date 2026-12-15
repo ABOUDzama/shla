@@ -130,7 +130,7 @@ class _CheckersGameState extends State<CheckersGame> {
       backgroundColor: FlatColors.bg,
       body: _showIntro
           ? GameIntroWidget(
-              icon: '⚫',
+              icon: '🔴',
               title: _title,
               playersLabel: 'لاعبين على موبايل واحد',
               description:

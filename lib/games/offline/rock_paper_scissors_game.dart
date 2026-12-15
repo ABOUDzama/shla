@@ -106,7 +106,7 @@ class _RockPaperScissorsGameState extends State<RockPaperScissorsGame> {
           description:
               'اختار حجر أو ورقة أو مقص. أول واحد يكسب ٣ جولات ياخد المباراة، '
               'والتعادل مش بيتحسب.',
-          icon: '✂️',
+          icon: '✌️',
           onStart: () {
             AudioService.playClick();
             setState(() => _showIntro = false);

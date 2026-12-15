@@ -193,7 +193,7 @@ class _DominoGameState extends State<DominoGame> {
       backgroundColor: FlatColors.bg,
       body: _showIntro
           ? GameIntroWidget(
-              icon: '🁣',
+              icon: '🎲',
               title: _title,
               playersLabel: '٢ أو ٤ لاعبين على موبايل واحد',
               description:

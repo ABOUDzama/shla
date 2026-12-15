@@ -112,7 +112,7 @@ class _QuickMathGameState extends State<QuickMathGame> {
           description:
               '١٠ أسئلة جمع وطرح وضرب. اختار الإجابة الصح بسرعة — '
               '${QuickMathGame.passMark} صح من ١٠ تعدّي.',
-          icon: '✖️',
+          icon: '➕️',
           onStart: () {
             AudioService.playClick();
             setState(() => _showIntro = false);

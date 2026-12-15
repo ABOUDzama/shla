@@ -100,7 +100,7 @@ class _MissingLetterGameState extends State<MissingLetterGame> {
           description:
               'كلمة ناقصة حرف واحد. اختار الحرف الصح من ٤ — ١٠ كلمات و٣ أرواح، '
               'و٧ صح تعدّي.',
-          icon: '📝',
+          icon: '🔤',
           onStart: () {
             AudioService.playClick();
             setState(() => _showIntro = false);

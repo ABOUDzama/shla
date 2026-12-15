@@ -19,8 +19,9 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   final boundaryKey = GlobalKey();
   // Keep the repo clean: renders land in the system temp dir.
+  final sweepW = int.parse(Platform.environment['SHLA_W'] ?? '360');
   final outDir = Directory(
-    '${Directory.systemTemp.path}/shla_allgames',
+    '${Directory.systemTemp.path}/shla_allgames_$sweepW',
   );
 
   setUpAll(() async {
@@ -40,6 +41,12 @@ void main() {
       final loader = FontLoader('Cairo')
         ..addFont(Future.value(ByteData.sublistView(bytes)));
       await loader.load();
+    }
+    for (final f in ['Tajawal-Bold.ttf', 'Tajawal-ExtraBold.ttf']) {
+      final tb = await File('assets/fonts/$f').readAsBytes();
+      final tl = FontLoader('Tajawal')
+        ..addFont(Future.value(ByteData.sublistView(tb)));
+      await tl.load();
     }
     final icons = await File(
       Platform.environment['HOME']! +
@@ -85,7 +92,7 @@ void main() {
   String slug(String s) {
     final buf = StringBuffer();
     for (final r in s.runes) {
-      buf.write(r);
+      buf.write(String.fromCharCode(r));
     }
     return buf
         .toString()
@@ -94,7 +101,7 @@ void main() {
   }
 
   testWidgets('every registry game opens and paints', (tester) async {
-    tester.view.physicalSize = const Size(360, 720);
+    tester.view.physicalSize = Size(sweepW.toDouble(), sweepW == 360 ? 720 : 844);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
 
@@ -138,11 +145,19 @@ void main() {
             ),
           ),
         );
-        await settle(tester, 4);
+        await settle(tester, 2);
+        await tester.runAsync(() => Future.delayed(const Duration(milliseconds: 250)));
+        await settle(tester, 2);
         final err = tester.takeException();
         if (err != null) {
           failures.add('$label -> ${err.toString().split('\n').first}');
         } else {
+          final cta = find.text('ابدأ اللعبة');
+          if (cta.evaluate().isNotEmpty) {
+            final r = tester.getRect(cta.first);
+            // ignore: avoid_print
+            print('SHOTFIT ${g.title} bottom=${r.bottom.toStringAsFixed(0)} cut=${(r.bottom - tester.view.physicalSize.height).toStringAsFixed(0)}');
+          }
           final boundary = boundaryKey.currentContext!.findRenderObject()!
               as RenderRepaintBoundary;
           final image = await tester.runAsync(

@@ -612,7 +612,19 @@ class GameIntroWidget extends StatelessWidget {
   Widget _iconTile(Color accent) => Container(
     width: 150,
     height: 150,
-    decoration: FlatDecor.tile(accent, radius: 38),
+    decoration: BoxDecoration(
+      color: accent,
+      borderRadius: BorderRadius.circular(38),
+      // الحلقة البيضا والظل بيخلّوا التايل باين حتى لو لونه نفس لون الخلفية.
+      border: Border.all(color: Colors.white, width: 3),
+      boxShadow: [
+        BoxShadow(
+          color: Colors.black.withValues(alpha: 0.10),
+          blurRadius: 18,
+          offset: const Offset(0, 8),
+        ),
+      ],
+    ),
     child: Center(
       child: Text(
         icon,
@@ -641,9 +653,9 @@ class GameIntroWidget extends StatelessWidget {
         // so there is no dead band between the chips and the card: the hero
         // grows to fill it. Full bleed to the screen edges, rounded at the
         // bottom only, exactly as the top half of the intro.
-        final heroHeight = (constraints.maxHeight - 430).clamp(
-          240.0,
-          constraints.maxHeight * 0.66,
+        final heroHeight = (constraints.maxHeight - 466).clamp(
+          220.0,
+          constraints.maxHeight * 0.60,
         );
         return SingleChildScrollView(
           padding: EdgeInsets.zero,
@@ -738,7 +750,7 @@ class GameIntroWidget extends StatelessWidget {
                                 width: double.infinity,
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: 16,
-                                  vertical: 12,
+                                  vertical: 10,
                                 ),
                                 decoration: BoxDecoration(
                                   color: FlatColors.tilePastels[1].withValues(
@@ -784,9 +796,9 @@ class GameIntroWidget extends StatelessWidget {
                               Padding(
                                 padding: const EdgeInsets.fromLTRB(
                                   16,
-                                  14,
+                                  12,
                                   16,
-                                  16,
+                                  12,
                                 ),
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,

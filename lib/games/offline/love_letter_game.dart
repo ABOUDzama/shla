@@ -136,7 +136,7 @@ class _LoveLetterGameState extends State<LoveLetterGame> {
         showAi: false,
         body: GameIntroWidget(
           title: 'رسالة حب',
-          icon: '💌',
+          icon: '❤',
           description:
               '١٦ كارت و٢-٤ لاعبين: في دورك اسحب كارت وارمي واحد، وكل كارت ليه قوته (الحرس بيخمّن، الكاهن بيبص، البارون بيقارن...).\nالأميرة لو رميتها بتخرج، وآخر واحد صاحي أو صاحب أعلى كارت بياخد قلب.\nاللي يجمع القلوب المطلوبة (٧ في ٢ لاعبين، ٥ في ٣، ٤ في ٤) يكسب.',
           onStart: () => setState(() => _showIntro = false),

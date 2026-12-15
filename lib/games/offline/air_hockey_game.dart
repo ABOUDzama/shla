@@ -133,7 +133,7 @@ class _AirHockeyGameState extends State<AirHockeyGame> {
     child: Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        Text('كام لاعب؟ 🏒', style: _t(22, w: FontWeight.w900)),
+        Text('كام لاعب؟ 🥅', style: _t(22, w: FontWeight.w900)),
         const SizedBox(height: 8),
         Text(
           'لاعب واحد = تلعب ضد بوت 🤖',
@@ -276,8 +276,8 @@ class _AirHockeyGameState extends State<AirHockeyGame> {
           playersLabel: '١-٢ لاعبين',
           showBotsChip: true,
           description:
-              'اسحب المضرب في نصّك من الترابيزة واضرب القرص في جون الخصم. أول واحد يسجّل ${AirHockeyMatch.goalsToWin} يكسب، ولو الوقت خلص الأعلى سكور يكسب 🏒',
-          icon: '🏒',
+              'اسحب المضرب في نصّك من الترابيزة واضرب القرص في جون الخصم. أول واحد يسجّل ${AirHockeyMatch.goalsToWin} يكسب، ولو الوقت خلص الأعلى سكور يكسب 🥅',
+          icon: '🥅',
           onStart: () => setState(() => _showIntro = false),
         ),
       );

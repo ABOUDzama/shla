@@ -153,7 +153,7 @@ class _JustOneGameState extends State<JustOneGame> {
       return;
     }
     if (clue.contains(' ')) {
-      setState(() => _entryError = 'كلمة واحدة بس! 1️⃣');
+      setState(() => _entryError = 'كلمة واحدة بس! ١');
       return;
     }
     final currentTexts = _clues.map((c) => c['text']!).toList();
@@ -266,11 +266,11 @@ class _JustOneGameState extends State<JustOneGame> {
   Widget build(BuildContext context) {
     if (_showIntro) {
       return OfflineGameScaffold(
-        title: '1⃣ كلمة واحدة',
+        title: '١ كلمة واحدة',
         backgroundColor: FunkyColors.amber,
         body: GameIntroWidget(
-          title: '1⃣ كلمة واحدة',
-          icon: '1️⃣',
+          title: '١ كلمة واحدة',
+          icon: '١',
           description:
               'كلكم فريق واحد ضد ١٣ كلمة سرية؛ واحد يغمّض والباقي يكتبوا تلميح من كلمة واحدة في سرية.\nأي تلميحين متشابهين بيتلغوا الاتنين، والمغمّض عنده تخمين واحد.\nصح = كارت كسبتوه، غلط = الكارت واللي بعده ضاعوا.',
           onStart: () => setState(() => _showIntro = false),
@@ -339,7 +339,7 @@ class _JustOneGameState extends State<JustOneGame> {
 
   Widget _buildReveal() {
     return OfflineGameScaffold(
-      title: '1⃣ كلمة واحدة',
+      title: '١ كلمة واحدة',
       backgroundColor: FunkyColors.amber,
       body: Center(
         child: Padding(
@@ -476,7 +476,7 @@ class _JustOneGameState extends State<JustOneGame> {
         ? ' (تلميح رقم ${_clueSlot + 1} من 2)'
         : '';
     return OfflineGameScaffold(
-      title: '1⃣ كلمة واحدة',
+      title: '١ كلمة واحدة',
       backgroundColor: FunkyColors.amber,
       body: Center(
         child: Padding(
@@ -556,7 +556,7 @@ class _JustOneGameState extends State<JustOneGame> {
     final name = _clueGivers[_cluePassIndex];
     final slotText = _cluesPerWriter == 2 ? ' (${_clueSlot + 1}/2)' : '';
     return OfflineGameScaffold(
-      title: '1⃣ كلمة واحدة',
+      title: '١ كلمة واحدة',
       backgroundColor: FunkyColors.amber,
       body: SafeArea(
         child: SingleChildScrollView(
@@ -676,7 +676,7 @@ class _JustOneGameState extends State<JustOneGame> {
 
   Widget _buildCompare() {
     return OfflineGameScaffold(
-      title: '1⃣ كلمة واحدة',
+      title: '١ كلمة واحدة',
       backgroundColor: FunkyColors.amber,
       body: SafeArea(
         child: Padding(
@@ -825,7 +825,7 @@ class _JustOneGameState extends State<JustOneGame> {
 
   Widget _buildGuess() {
     return OfflineGameScaffold(
-      title: '1⃣ كلمة واحدة',
+      title: '١ كلمة واحدة',
       backgroundColor: FunkyColors.amber,
       body: SafeArea(
         child: Padding(
@@ -983,7 +983,7 @@ class _JustOneGameState extends State<JustOneGame> {
       _ => ('⏭️', 'اتخطّت.. كانت "$_mystery"', 'الكارت ده بس اللي راح'),
     };
     return OfflineGameScaffold(
-      title: '1⃣ كلمة واحدة',
+      title: '١ كلمة واحدة',
       backgroundColor: FunkyColors.amber,
       body: Center(
         child: Padding(
@@ -1061,7 +1061,7 @@ class _JustOneGameState extends State<JustOneGame> {
 
   Widget _buildGameOver() {
     return OfflineGameScaffold(
-      title: '1⃣ كلمة واحدة',
+      title: '١ كلمة واحدة',
       backgroundColor: FunkyColors.amber,
       body: SafeArea(
         child: Padding(
