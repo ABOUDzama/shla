@@ -495,10 +495,19 @@ class _DriftingMascotLayerState extends State<DriftingMascotLayer>
           children: [
             Positioned.fill(child: widget.child),
             if (pos != null)
-              ValueListenableBuilder<bool>(
-                valueListenable: floatingMascotHidden,
-                builder: (context, hidden, _) {
-                  if (hidden || !_ready) return const SizedBox.shrink();
+              ListenableBuilder(
+                listenable: Listenable.merge(<Listenable>[
+                  floatingMascotHidden,
+                  floatingMascotTabAllowed,
+                  floatingMascotRouteDepth,
+                ]),
+                builder: (context, _) {
+                  // مكانه المحدد: تاب الألعاب/الهوم بس، وأول ما تتفتح أي
+                  // شاشة فوقه بيختفي تماماً.
+                  final onScreen = floatingMascotTabAllowed.value &&
+                      floatingMascotRouteDepth.value <= 1 &&
+                      !floatingMascotHidden.value;
+                  if (!onScreen || !_ready) return const SizedBox.shrink();
                   // شبكة أمان أخيرة قبل الرسم: لو المكان الحالي بيقطع أي
                   // نص، بنرفعه لفوق لحد ما يبقى فاضي. الاختيار نفسه بيحاول
                   // يتجنب النصوص، وده بيمنع أي حالة شاذة توصل للشاشة.
@@ -605,13 +614,17 @@ class _DriftingMascotLayerState extends State<DriftingMascotLayer>
                                 clipBehavior: Clip.none,
                                 alignment: Alignment.center,
                                 children: [
-                                  FarfoushRig(
+                                  ValueListenableBuilder<String>(
+                                    valueListenable: FarfoushRig.skinNotifier,
+                                    builder: (context, skin, __) => FarfoushRig(
+                                    key: ValueKey<String>('drift_rig_$skin'),
                                     size: widget.size,
                                     flying: _flying || _hovering || _held,
                                     expression: _expr,
                                     blink: !_flying && !_held,
                               // ممسوك: فريمات الخوف (رفرفة + لوي + رفس +
                               // لحظة تجمّد) بدل الطيران الهادي.
+                                    ),
                                   ),
                                   if (_fx != null)
                                     Positioned.fill(

@@ -137,6 +137,45 @@ class _FloatingMascotState extends State<FloatingMascot>
 /// بيتقفل لما شاشة يكون فيها زرار سفلي، عشان فرفوش ميقفش على زرار أبداً.
 final ValueNotifier<bool> floatingMascotHidden = ValueNotifier<bool>(false);
 
+/// فرفوش العايم بيظهر في تابين بس (الهوم/الألعاب). أي تاب تاني (شلتي،
+/// أونلاين، بلوتوث، الكأس، الترتيب، ١٢٣٤) بيقفلها الشاشة نفسها.
+///
+/// الافتراضي مفتوح عشان الشاشات اللي بتحط الطبقة لوحدها في الاختبار/التصوير
+/// تفضل شغالة زي ما هي، والهوم هو اللي بيقفلها على التابات التانية.
+final ValueNotifier<bool> floatingMascotTabAllowed = ValueNotifier<bool>(true);
+
+/// عمق الـNavigator: ١ = الهوم لوحده. أي شاشة مفتوحة فوقه (كويز، إعدادات،
+/// متجر، شات، نافذة) بتخلي فرفوش يختفي، عشان مايبقاش عايم فوق شاشة مش بتاعته.
+final ValueNotifier<int> floatingMascotRouteDepth = ValueNotifier<int>(1);
+
+/// بيتسجّل في MaterialApp.builder ويعدّ الشاشات المفتوحة.
+class FloatingMascotRouteObserver extends NavigatorObserver {
+  int _depth = 0;
+
+  void _set(int v) {
+    _depth = v < 1 ? 1 : v;
+    floatingMascotRouteDepth.value = _depth;
+  }
+
+  @override
+  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    _set(_depth + 1);
+  }
+
+  @override
+  void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    _set(_depth - 1);
+  }
+
+  @override
+  void didRemove(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    _set(_depth - 1);
+  }
+
+  @override
+  void didReplace({Route<dynamic>? newRoute, Route<dynamic>? oldRoute}) {}
+}
+
 /// شاشات الألعاب فيها زرار سفلي، ففرفوش بيتخبى فيها بدل ما يقف على الزرار.
 class HidesFloatingMascot extends StatefulWidget {
   final Widget child;

@@ -280,6 +280,8 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
     return MaterialApp(
       scaffoldMessengerKey: scaffoldMessengerKey,
       navigatorKey: navigatorKey,
+      // فرفوش العايم بيختفي أول ما تتفتح أي شاشة فوق الهوم.
+      navigatorObservers: <NavigatorObserver>[FloatingMascotRouteObserver()],
       debugShowCheckedModeBanner: false,
       title: 'شِلَّة',
       // Global emoji fallback: explicit TextStyles (e.g. raw GoogleFonts.cairo

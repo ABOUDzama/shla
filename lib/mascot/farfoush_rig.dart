@@ -20,7 +20,13 @@ class FarfoushRig extends StatefulWidget {
   /// who has not picked a theme gets exactly what shipped before. The theme id
   /// is the only thing that selects a folder, and an unknown id falls back to
   /// the default through the image's errorBuilder rather than an empty box.
-  static String skin = '';
+  /// الشخصية المختارة كـnotifier: الطبقة العايمة فوق كل الشاشات مش بتتبني
+  /// من جديد لما الشكل يتغير، فلازم تسمع التغيير وتعيد رسم نفسها.
+  static final ValueNotifier<String> skinNotifier = ValueNotifier<String>('');
+
+  static String get skin => skinNotifier.value;
+
+  static set skin(String value) => skinNotifier.value = value;
 
   static String get defaultRoot => 'assets/mascot_rig';
 

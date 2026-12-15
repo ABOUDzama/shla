@@ -29,6 +29,7 @@ import '../widgets/bottom_nav.dart';
 import '../mascot/mascot_controller.dart';
 import '../mascot/farfoush_rig.dart';
 import 'pet_house_screen.dart';
+import '../mascot/floating_mascot.dart';
 import '../mascot/mascot_perches.dart';
 import '../mascot/mascot_hero.dart';
 import '../services/pet_sfx.dart';
@@ -73,6 +74,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   final GlobalKey _headerKey = GlobalKey();
   final GlobalKey _sectionKey = GlobalKey();
   final GlobalKey _packsKey = GlobalKey();
+  final GlobalKey _dailyKey = GlobalKey();
+  final GlobalKey _resumeKey = GlobalKey();
   final List<GlobalKey> _perchKeys = List<GlobalKey>.generate(
     6,
     (_) => GlobalKey(),
@@ -178,6 +181,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
   @override
   void dispose() {
+    floatingMascotTabAllowed.value = false;
     if (MascotPerches.remeasure == _publishPerches) {
       MascotPerches.remeasure = null;
     }
@@ -192,6 +196,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _syncMascotScope();
     _touch();
     // فهرس صور الثيمات بيتقري مرة واحدة؛ لازمة عشان صورة الهيرو تعرف
     // هل الثيم الحالي عنده صورة خاصة ولا ترجع للصورة الأصلية.
@@ -359,8 +364,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                                 curve: Curves.easeOutCubic,
                               ),
                           const SizedBox(height: Ds.s3),
-                          const _ResumeCard(),
-                          const DailyBoxCard()
+                          KeyedSubtree(key: _resumeKey, child: const _ResumeCard()),
+                          KeyedSubtree(key: _dailyKey, child: const DailyBoxCard())
                               .animate()
                               .fadeIn(delay: 110.ms, duration: 280.ms)
                               .slideY(
@@ -605,7 +610,14 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   List<Offset> _perchLast = const <Offset>[];
   List<Rect> _avoidLast = const <Rect>[];
 
+  /// فرفوش العايم مسموح في تاب الألعاب بس (ده تاب الهوم نفسه). أي تاب تاني
+  /// (شلتي، ١٢٣٤، الترتيب، الكأس، أونلاين، بلوتوث) بيقفله.
+  void _syncMascotScope() {
+    floatingMascotTabAllowed.value = _tab == 0;
+  }
+
   void _publishPerches({bool force = false}) {
+    _syncMascotScope();
     final now = DateTime.now().millisecondsSinceEpoch;
     if (!force && now - _perchStamp < 100) return;
     _perchStamp = now;
@@ -918,7 +930,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     return ShlaBottomNav(
       current: _tab,
       onSelect: (index) {
-        if (_tab != index) setState(() => _tab = index);
+        if (_tab == index) return;
+        setState(() => _tab = index);
+        _syncMascotScope();
       },
       destinations: const <ShlaNavDestination>[
         ShlaNavDestination(
