@@ -67,6 +67,13 @@ class PetGamesScreen extends StatelessWidget {
         build: () => const _BalloonGame(),
       ),
       _GameEntry(
+        title: 'طبطبة',
+        rule: 'نغمات بتنزل في ٤ خطوط: دوس على الخط لما النغمة توصل السطر.',
+        icon: Icons.music_note_rounded,
+        color: const Color(0xFF26A69A),
+        build: () => const _BeatGame(),
+      ),
+      _GameEntry(
         title: 'جرى فرفوش',
         rule: 'فرفوش بيجري: دوس تنقله فوق الصندوق، واجمع العملات. السرعة بتزيد.',
         icon: Icons.directions_run_rounded,
@@ -2264,7 +2271,8 @@ class _RunnerGameState extends State<_RunnerGame> with _GameShell {
       // العملات.
       _coinSpawn -= dt;
       if (_coinSpawn <= 0) {
-        _coins.add(_Coin(1.06, -0.10 - (_coinSpawn.abs() % 0.12)));
+        // العملة بتطفو فوق الكرتونة بمسافة، مش جواها.
+        _coins.add(_Coin(1.06, -0.27 - (_coinSpawn.abs() % 0.05)));
         _coinSpawn = 1.5 + (_spawn % 0.5);
       }
       for (final c in _coins) {
@@ -2421,6 +2429,321 @@ class _CoinDot extends StatelessWidget {
           center: Alignment(-0.35, -0.35),
         ),
         border: Border.all(color: const Color(0xFFB26A00), width: 2),
+      ),
+    );
+  }
+}
+
+// ---------------------------------------------------------------- طبطبة
+
+class _BeatNote {
+  _BeatNote(this.lane, this.y);
+  final int lane;
+  double y;
+  bool hit = false;
+}
+
+/// طبطبة: لعبة إيقاع. النغمات بتنزل في ٤ خطوط، واللاعب بيدوس على الخط لما
+/// النغمة توصل السطر. الصح +٢ وسلسلة، والغلط أو النغمة اللي تفوت بتخصم.
+class _BeatGame extends StatefulWidget {
+  const _BeatGame();
+
+  @override
+  State<_BeatGame> createState() => _BeatGameState();
+}
+
+class _BeatGameState extends State<_BeatGame> with _GameShell {
+  static const double _roundSeconds = 45;
+  static const double _line = 0.84;
+  static const List<Color> _laneColor = <Color>[
+    Color(0xFFEF5350),
+    Color(0xFFFFB300),
+    Color(0xFF26A69A),
+    Color(0xFF5C6BC0),
+  ];
+
+  Timer? _tick;
+  bool _started = false;
+  final List<_BeatNote> _notes = <_BeatNote>[];
+  final List<double> _flashAt = <double>[0, 0, 0, 0];
+  double _spawn = 0.6;
+  double _bounce = 0;
+  String _flash = '';
+  int _combo = 0;
+  int _bestCombo = 0;
+  int _hits = 0;
+  int _misses = 0;
+
+  @override
+  String get gameId => 'beat';
+
+  int get coins => coinsFor(bonus: _bestCombo >= 3 ? _bestCombo * 2 : 0);
+
+  /// النغمة بتوصل أسرع كل ما النقاط تزيد.
+  double get _fall => (0.42 + score * 0.004).clamp(0.42, 0.85);
+
+  @override
+  void dispose() {
+    _tick?.cancel();
+    super.dispose();
+  }
+
+  void _start() {
+    _tick?.cancel();
+    setState(() {
+      _started = true;
+      over = false;
+      score = 0;
+      _combo = 0;
+      _bestCombo = 0;
+      _hits = 0;
+      _misses = 0;
+      _spawn = 0.35;
+      _bounce = 0;
+      _flash = 'دوس على الخط لما النغمة توصل السطر';
+      _notes.clear();
+      timeLeft = _roundSeconds;
+    });
+    _tick = Timer.periodic(const Duration(milliseconds: 16), (t) {
+      if (!mounted) return;
+      if (timeLeft <= 0) {
+        t.cancel();
+        endGame();
+        return;
+      }
+      _step(0.016);
+    });
+  }
+
+  void _step(double dt) {
+    setState(() {
+      timeLeft = (timeLeft - dt).clamp(0, _roundSeconds);
+      if (_bounce > 0) _bounce = (_bounce - dt * 3).clamp(0, 1);
+      for (var i = 0; i < 4; i++) {
+        if (_flashAt[i] > 0) _flashAt[i] = (_flashAt[i] - dt * 3).clamp(0, 1);
+      }
+      _spawn -= dt;
+      if (_spawn <= 0) {
+        final lane = (_hits + _misses + _notes.length) % 4;
+        _notes.add(_BeatNote(lane, 0));
+        _spawn = (0.92 - score * 0.004).clamp(0.5, 0.92);
+      }
+      for (final n in _notes) {
+        n.y += _fall * dt;
+        if (!n.hit && n.y > _line + 0.10) {
+          n.hit = true;
+          _misses++;
+          score = (score - 1).clamp(0, 999);
+          _combo = 0;
+          _flash = 'فاتتك نغمة';
+        }
+      }
+      _notes.removeWhere((n) => n.y > 1.05);
+    });
+  }
+
+  void _tap(int lane) {
+    if (!_started || over) return;
+    _BeatNote? best;
+    var bestD = 1.0;
+    for (final n in _notes) {
+      if (n.hit || n.lane != lane) continue;
+      final d = (n.y - _line).abs();
+      if (d < bestD) {
+        bestD = d;
+        best = n;
+      }
+    }
+    if (best != null && bestD < 0.13) {
+      setState(() {
+        best!.hit = true;
+        _flashAt[lane] = 1;
+        _bounce = 1;
+        _hits++;
+        score += 2;
+        _combo++;
+        if (_combo > _bestCombo) _bestCombo = _combo;
+        _flash = _combo >= 3 ? 'إيقاع! سلسلة ×$_combo' : 'تمام! +2';
+      });
+      PetSfx.chirp();
+    } else {
+      setState(() {
+        score = (score - 1).clamp(0, 999);
+        _combo = 0;
+        timeLeft = (timeLeft - 1).clamp(0, _roundSeconds);
+        _flash = 'بدري أو متأخر';
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return shell(
+      title: 'طبطبة · $score',
+      hint: '٤ خطوط، والنغمات بتنزل عليهم. دوس على الخط لما النغمة توصل السطر '
+          'الأبيض: +٢ وسلسلة. اللمسة الغلط أو النغمة اللي تفوت بتخصم.',
+      onStart: _start,
+      started: _started,
+      coinsOverride: coins,
+      body: Column(
+        children: <Widget>[
+          const SizedBox(height: 56),
+          if (_started)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: LinearProgressIndicator(
+                  value: (timeLeft / _roundSeconds).clamp(0.0, 1.0),
+                  minHeight: 8,
+                  backgroundColor: Colors.white24,
+                  valueColor:
+                      const AlwaysStoppedAnimation<Color>(Color(0xFFFFC93C)),
+                ),
+              ),
+            ),
+          const SizedBox(height: 6),
+          if (_started)
+            Text(
+              _flash,
+              textAlign: TextAlign.center,
+              style: flatCairo(
+                fontSize: 14,
+                fontWeight: FontWeight.w900,
+                color: Colors.white,
+              ),
+            ),
+          const SizedBox(height: 6),
+          if (_started)
+            Transform.translate(
+              offset: Offset(0, -14 * _bounce),
+              child: const FarfoushRig(size: 92),
+            ),
+          const SizedBox(height: 4),
+          if (_started)
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 26),
+                child: Column(
+                  children: <Widget>[
+                    Expanded(
+                      child: LayoutBuilder(
+                        builder: (context, box) {
+                          final w = box.maxWidth;
+                          final h = box.maxHeight;
+                          final laneW = w / 4;
+                          return Stack(
+                            children: <Widget>[
+                              for (var i = 0; i < 4; i++)
+                                Positioned(
+                                  left: i * laneW + 4,
+                                  top: 0,
+                                  bottom: 0,
+                                  width: laneW - 8,
+                                  child: Container(
+                                    decoration: BoxDecoration(
+                                      color: Colors.white.withValues(
+                                          alpha: 0.10 + 0.25 * _flashAt[i]),
+                                      borderRadius: BorderRadius.circular(12),
+                                      border: Border.all(
+                                        color: _laneColor[i]
+                                            .withValues(alpha: 0.55),
+                                        width: 2,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              for (final n in _notes)
+                                if (!n.hit)
+                                  Positioned(
+                                    left: n.lane * laneW + 12,
+                                    top: n.y * h - 16,
+                                    width: laneW - 24,
+                                    height: 30,
+                                    child: Container(
+                                      decoration: BoxDecoration(
+                                        gradient: LinearGradient(
+                                          begin: Alignment.topCenter,
+                                          end: Alignment.bottomCenter,
+                                          colors: <Color>[
+                                            _laneColor[n.lane]
+                                                .withValues(alpha: 0.95),
+                                            _laneColor[n.lane],
+                                          ],
+                                        ),
+                                        borderRadius:
+                                            BorderRadius.circular(10),
+                                        boxShadow: <BoxShadow>[
+                                          BoxShadow(
+                                            color: _laneColor[n.lane]
+                                                .withValues(alpha: 0.45),
+                                            blurRadius: 10,
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                              Positioned(
+                                left: 0,
+                                right: 0,
+                                top: h * _line,
+                                child: Container(
+                                  height: 4,
+                                  decoration: BoxDecoration(
+                                    color: Colors.white,
+                                    borderRadius: BorderRadius.circular(3),
+                                    boxShadow: <BoxShadow>[
+                                      BoxShadow(
+                                        color: Colors.white
+                                            .withValues(alpha: 0.6),
+                                        blurRadius: 12,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ],
+                          );
+                        },
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Row(
+                      children: <Widget>[
+                        for (var i = 0; i < 4; i++) ...<Widget>[
+                          Expanded(
+                            child: GestureDetector(
+                              onTap: () => _tap(i),
+                              behavior: HitTestBehavior.opaque,
+                              child: Container(
+                                height: 56,
+                                alignment: Alignment.center,
+                                decoration: BoxDecoration(
+                                  color: _laneColor[i]
+                                      .withValues(alpha: 0.85 + 0.15 * _flashAt[i]),
+                                  borderRadius: BorderRadius.circular(14),
+                                  border: Border.all(
+                                    color: Colors.white
+                                        .withValues(alpha: 0.5),
+                                    width: 2,
+                                  ),
+                                ),
+                                child: const Icon(Icons.touch_app_rounded,
+                                    color: Colors.white, size: 24),
+                              ),
+                            ),
+                          ),
+                          if (i < 3) const SizedBox(width: 8),
+                        ],
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                  ],
+                ),
+              ),
+            ),
+          if (!_started) const Spacer(),
+        ],
       ),
     );
   }
