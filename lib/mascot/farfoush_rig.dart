@@ -104,7 +104,9 @@ class FarfoushRig extends StatefulWidget {
   /// العادية بدل ما يقف على طير تاني أو يطلع مربع فاضي. عشان الحيوان الجديد
   /// يشتغل بمجرد ما فريماته تتحط في مجلد `reactions` بتاعه.
   static const Map<String, String> _reactionFallback = <String, String>{
-    'tickle': 'laugh',
+    // الدغدغة ليها وش تاني غير الضحك (مندهش) عشان مايبقوش نفس الرد:
+    // دغدغة = وش مندهش + رعشة، ضحك = وش ضحك + تنطيط.
+    'tickle': 'wow',
     'laugh': 'laugh',
     'angry': 'angry',
     'sleep': 'sleepy',
@@ -163,7 +165,8 @@ class FarfoushRig extends StatefulWidget {
 }
 
 class _FarfoushRigState extends State<FarfoushRig>
-    with SingleTickerProviderStateMixin {
+    // اتنين كنترولر (نبضة الظهور + حركة الرد)، فمش SingleTicker.
+    with TickerProviderStateMixin {
   /// The idle loop, in order: chest lifted, then settling, then the weight
   /// shifting, then the low point of the breath. Four frames at 400ms.
   /// The neutral base frame is deliberately not in this list: its resting wing
@@ -212,6 +215,12 @@ class _FarfoushRigState extends State<FarfoushRig>
   static const Duration _blinkHold = Duration(milliseconds: 90);
 
   late final AnimationController _pop;
+
+  /// حركة الرد: الرد المرسوم لوحده بيبان كصورة تانية، فالجسم كله بيتحرك
+  /// معاه (ميل، تنطيط، رعشة) عشان الرد يتشاف من نظرة واحدة حتى في صورة
+  /// مصغّرة — مش فرق بكسل في العين.
+  late final AnimationController _rx;
+  late final Listenable _anim;
   Timer? _loop;
   Timer? _blinkTimer;
   Timer? _blinkOff;
@@ -235,6 +244,12 @@ class _FarfoushRigState extends State<FarfoushRig>
       vsync: this,
       duration: const Duration(milliseconds: 420),
     );
+    _rx = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 900),
+    );
+    _anim = Listenable.merge(<Listenable>[_pop, _rx]);
+    if (widget.reaction != null) _rx.repeat();
     if (widget.flying || widget.digging || (widget.idleMotion && _isIdle)) {
       _startLoop();
     }
@@ -265,6 +280,15 @@ class _FarfoushRigState extends State<FarfoushRig>
   @override
   void didUpdateWidget(FarfoushRig old) {
     super.didUpdateWidget(old);
+    if (old.reaction != widget.reaction) {
+      if (widget.reaction == null) {
+        _rx.stop();
+        _rx.value = 0;
+      } else {
+        _rx.value = 0;
+        _rx.repeat();
+      }
+    }
     if (old.expression != widget.expression) {
       _i = 0;
       if (widget.idleMotion && _isIdle) {
@@ -334,6 +358,7 @@ class _FarfoushRigState extends State<FarfoushRig>
     _blinkTimer?.cancel();
     _blinkOff?.cancel();
     _pop.dispose();
+    _rx.dispose();
     super.dispose();
   }
 
@@ -478,23 +503,58 @@ class _FarfoushRigState extends State<FarfoushRig>
     'wet': 0.9,
   };
 
+  /// (ميل, إزاحة أفقية, إزاحة رأسية, تكبير رأسي) لكل رد. الميل بالراديان
+  /// والقيم بيكسل على مقاس ١٦٠.
+  (double, double, double, double) _rxPose(double t) {
+    final k = widget.size / 160.0;
+    final w = math.sin(t * 2 * math.pi);
+    switch (widget.reaction) {
+      case 'tickle':
+        // دغدغة: رعشة سريعة يمين وشمال — مش نفس الضحك.
+        return (0.22 * w, 7 * k * w, -3 * k * w.abs(), 1.0);
+      case 'laugh':
+        // ضحك: ينط لفوق وينزل مع فتح البق.
+        return (-0.09, 0, -12 * k * w.abs(), 1 + 0.06 * w.abs());
+      case 'sad':
+        // زعل: يهبط ويميل ويدخل راسه في جسمه.
+        return (-0.13, 0, 13 * k, 0.93);
+      case 'angry':
+        // غضب: يرتعش ويتنفخ.
+        return (0.05 * w, 9 * k * w, 0, 1.04);
+      case 'sleep':
+      case 'sleepy':
+        // نوم: هدوء ونفس بطيء.
+        return (0, 0, 5 * k, 0.96 + 0.02 * w);
+      default:
+        return (0, 0, 0, 1.0);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return SizedBox(
       width: widget.size,
       height: widget.size,
       child: AnimatedBuilder(
-        animation: _pop,
+        animation: _anim,
         builder: (context, _) {
           final p = Curves.easeOut.transform(_pop.value);
           final pop = 1 + 0.075 * math.sin(math.pi * p);
-          return Transform.scale(
-            scale: pop,
-            alignment: Alignment.bottomCenter,
-            child: ValueListenableBuilder<Map<OutfitSlot, String>>(
-              valueListenable: OutfitService.worn,
-              builder: (context, slots, _) =>
-                  _dress(slots.values.toList()),
+          final pose = _rxPose(_rx.value);
+          return Transform.translate(
+            offset: Offset(pose.$2, pose.$3),
+            child: Transform.rotate(
+              angle: pose.$1,
+              alignment: Alignment.bottomCenter,
+              child: Transform.scale(
+                scale: pop * pose.$4,
+                alignment: Alignment.bottomCenter,
+                child: ValueListenableBuilder<Map<OutfitSlot, String>>(
+                  valueListenable: OutfitService.worn,
+                  builder: (context, slots, _) =>
+                      _dress(slots.values.toList()),
+                ),
+              ),
             ),
           );
         },
