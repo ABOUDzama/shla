@@ -212,6 +212,13 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
     }
     await settle(8);
+    for (final e in find.byType(Text).evaluate()) {
+      final t = (e.widget as Text).data ?? '';
+      if (t.startsWith('لقطت ')) {
+        // ignore: avoid_print
+        print('COUNTS $t');
+      }
+    }
     await shot('c3_result');
     // ignore: avoid_print
     print('best after round: ${PetBestService.best('catch')}');

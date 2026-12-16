@@ -2912,7 +2912,7 @@ class _CatchGameState extends State<_CatchGame> with _GameShell {
 
   int get coins => coinsFor(bonus: _bestCombo >= 3 ? _bestCombo * 2 : 0);
 
-  double get _fall => (0.40 + score * 0.006).clamp(0.40, 0.95);
+  double get _fall => (0.32 + score * 0.005).clamp(0.32, 0.78);
 
   PetFood get _wanted => PetFood.all[_want];
 
@@ -2969,11 +2969,11 @@ class _CatchGameState extends State<_CatchGame> with _GameShell {
       timeLeft = (timeLeft - dt).clamp(0, _roundSeconds);
       _spawn -= dt;
       if (_spawn <= 0) {
-        final type = _rnd.nextDouble() < 0.45
+        final type = _rnd.nextDouble() < 0.82
             ? _want
             : _rnd.nextInt(PetFood.all.length);
         _food.add(_FallingFood(0.10 + _rnd.nextDouble() * 0.80, type));
-        _spawn = (0.82 - score * 0.006).clamp(0.40, 0.82);
+        _spawn = (0.95 - score * 0.006).clamp(0.55, 0.95);
       }
       for (final f in _food) {
         f.y += _fall * dt;
@@ -2981,7 +2981,7 @@ class _CatchGameState extends State<_CatchGame> with _GameShell {
         final inBasket =
             f.y >= _basketLine &&
             f.y <= _basketLine + 0.12 &&
-            (f.x - _bx).abs() < 0.15;
+            (f.x - _bx).abs() < 0.13;
         if (inBasket) {
           f.done = true;
           if (f.type == _want) {
@@ -3013,6 +3013,9 @@ class _CatchGameState extends State<_CatchGame> with _GameShell {
     });
     if (got) PetSfx.chirp();
   }
+
+  /// الملعب ٦٢٪ من عرض الشاشة: بعرض الأوضة كلها السلّة مش بتلحق الأكل.
+  double _fieldWidth(BuildContext c) => MediaQuery.sizeOf(c).width * 0.62;
 
   void _move(double nx) {
     if (!_started || over) return;
@@ -3123,7 +3126,12 @@ class _CatchGameState extends State<_CatchGame> with _GameShell {
           if (_started)
             Expanded(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+                padding: EdgeInsets.fromLTRB(
+                  (MediaQuery.sizeOf(context).width - _fieldWidth(context)) / 2,
+                  0,
+                  (MediaQuery.sizeOf(context).width - _fieldWidth(context)) / 2,
+                  10,
+                ),
                 child: LayoutBuilder(
                   builder: (context, box) {
                     final w = box.maxWidth;
