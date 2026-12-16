@@ -125,6 +125,13 @@ class PetGamesScreen extends StatelessWidget {
         build: () => const _TowerGame(),
       ),
       _GameEntry(
+        title: 'الطبق الطاير',
+        rule: 'حرّك الطبق بإيدك والتقط الأكل اللي بينزل. الواقع عليه -١.',
+        icon: Icons.restaurant_rounded,
+        color: const Color(0xFFFFB74D),
+        build: () => const _PlateGame(),
+      ),
+      _GameEntry(
         title: 'قفزة الظل',
         rule: 'ظل الفرفوش بيتزحلق، دوس لما يعدّي على الدايرة. جوّاها +٢.',
         icon: Icons.blur_on_rounded,
@@ -4906,4 +4913,322 @@ class _ShadowPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_ShadowPainter old) => old.alpha != alpha;
+}
+
+/// الطبق الطاير: حرّك الطبق بإيدك والتقط الأكل اللي بينزل.
+class _PlateGame extends StatefulWidget {
+  const _PlateGame({super.key});
+
+  @override
+  State<_PlateGame> createState() => _PlateGameState();
+}
+
+class _FlyingFood {
+  _FlyingFood(this.id, this.food, this.x, this.speed);
+
+  final int id;
+  final PetFood food;
+  final double x;
+  double y = -0.08;
+  final double speed;
+}
+
+class _PlateGameState extends State<_PlateGame> with _GameShell {
+  static const double _roundSeconds = 40;
+
+  final math.Random _rnd = math.Random();
+  Timer? _tick;
+  bool _started = false;
+  double _px = 0.5;
+  double _spawnIn = 0;
+  double _spawnEvery = 0.95;
+  double _fieldW = 300;
+  int _combo = 0;
+  int _bestCombo = 0;
+  int _nextId = 0;
+  String _flash = '';
+  PetFood? _onPlate;
+  final List<_FlyingFood> _items = <_FlyingFood>[];
+
+  @override
+  String get gameId => 'plate';
+
+  int get coins => coinsFor(bonus: _bestCombo >= 3 ? _bestCombo : 0);
+
+  @override
+  void dispose() {
+    _tick?.cancel();
+    super.dispose();
+  }
+
+  void _start() {
+    _tick?.cancel();
+    setState(() {
+      _started = true;
+      over = false;
+      score = 0;
+      _combo = 0;
+      _bestCombo = 0;
+      timeLeft = _roundSeconds;
+      _px = 0.5;
+      _spawnIn = 0;
+      _spawnEvery = 0.95;
+      _flash = '';
+      _onPlate = null;
+      _items.clear();
+    });
+    _tick = Timer.periodic(const Duration(milliseconds: 20), (t) {
+      if (!mounted) return;
+      setState(() {
+        timeLeft = (timeLeft - 0.02).clamp(0.0, _roundSeconds);
+        final double progress = 1 - (timeLeft / _roundSeconds);
+        _spawnIn += 0.02;
+        if (_spawnIn >= _spawnEvery) {
+          _spawnIn = 0;
+          _spawnEvery = (0.95 - progress * 0.5).clamp(0.45, 1.0);
+          _items.add(
+            _FlyingFood(
+              _nextId++,
+              PetFood.all[_rnd.nextInt(PetFood.all.length)],
+              0.12 + _rnd.nextDouble() * 0.76,
+              0.30 + _rnd.nextDouble() * 0.16 + progress * 0.22,
+            ),
+          );
+        }
+        for (final _FlyingFood f in List<_FlyingFood>.of(_items)) {
+          f.y += f.speed * 0.02;
+          if (f.y >= 0.88) {
+            if ((f.x - _px).abs() < 0.13) {
+              _items.remove(f);
+              _onPlate = f.food;
+              score += 1;
+              _combo++;
+              if (_combo > _bestCombo) _bestCombo = _combo;
+              _flash = _combo >= 3 ? '+١ ×$_combo' : '+١';
+            } else if (f.y > 1.05) {
+              _items.remove(f);
+              score = (score - 1).clamp(0, 999);
+              _combo = 0;
+              _flash = 'فوتت';
+            }
+          }
+        }
+        if (timeLeft <= 0) {
+          t.cancel();
+          endGame();
+        }
+      });
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return shell(
+      title: 'الطبق الطاير · $score',
+      hint:
+          'الأكل بينزل من فوق. حرّك الطبق بإيدك يمين وشمال والتقطه قبل ما '
+          'يقع. كل لقمة +١، واللي يقع -١. الجولة ٤٠ ثانية والسرعة بتزيد.',
+      onStart: _start,
+      started: _started,
+      coinsOverride: coins,
+      body: Column(
+        children: <Widget>[
+          const SizedBox(height: 56),
+          if (_started)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: LinearProgressIndicator(
+                  value: (timeLeft / _roundSeconds).clamp(0.0, 1.0),
+                  minHeight: 8,
+                  backgroundColor: Colors.white24,
+                  valueColor: const AlwaysStoppedAnimation<Color>(
+                    Color(0xFFFFC93C),
+                  ),
+                ),
+              ),
+            ),
+          if (_started)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 10, 24, 0),
+              child: Row(
+                children: <Widget>[
+                  Text(
+                    'حرّك الطبق والتقط الأكل',
+                    style: flatCairo(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w900,
+                      color: Colors.white,
+                    ),
+                  ),
+                  const Spacer(),
+                  if (_flash.isNotEmpty)
+                    Text(
+                      _flash,
+                      style: flatCairo(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w800,
+                        color: const Color(0xFFFFE082),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(14, 8, 14, 4),
+              child: LayoutBuilder(
+                builder: (context, c) {
+                  _fieldW = c.maxWidth;
+                  return GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onHorizontalDragUpdate: (d) {
+                      if (!_started || over) return;
+                      setState(() {
+                        _px = (_px + d.delta.dx / c.maxWidth).clamp(0.10, 0.90);
+                      });
+                    },
+                    child: Stack(
+                      children: <Widget>[
+                        Positioned.fill(
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(18),
+                              gradient: LinearGradient(
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                                colors: <Color>[
+                                  Colors.black.withValues(alpha: 0.16),
+                                  Colors.black.withValues(alpha: 0.36),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                        for (final _FlyingFood f in _items)
+                          Positioned(
+                            left: f.x * c.maxWidth - 21,
+                            top: f.y * c.maxHeight - 21,
+                            child: PetFoodIcon(food: f.food, size: 42),
+                          ),
+                        // الأكل اللي اتلقط على الطبق
+                        if (_onPlate != null)
+                          Positioned(
+                            left: _px * c.maxWidth - 17,
+                            top: c.maxHeight * 0.88 - 38,
+                            child: PetFoodIcon(food: _onPlate!, size: 34),
+                          ),
+                        // الطبق
+                        Positioned(
+                          key: const ValueKey('plate'),
+                          left: _px * c.maxWidth - 58,
+                          top: c.maxHeight * 0.88 - 17,
+                          child: const _Plate(),
+                        ),
+                      ],
+                    ),
+                  );
+                },
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
+            child: Text(
+              _started ? 'اسحب الطبق بإيدك' : 'دوس «يلا نلعب» وابدأ',
+              textAlign: TextAlign.center,
+              style: flatCairo(
+                fontSize: 13,
+                fontWeight: FontWeight.w800,
+                color: Colors.white70,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// طبق سراميك بشكل بيت البيت: حد خارجي، حوض جوّاه، ولمعة.
+class _Plate extends StatelessWidget {
+  const _Plate();
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 116,
+      height: 42,
+      child: Stack(
+        children: <Widget>[
+          Positioned(
+            left: 10,
+            right: 10,
+            top: 20,
+            child: Container(
+              height: 12,
+              decoration: BoxDecoration(
+                color: Colors.black.withValues(alpha: 0.30),
+                borderRadius: const BorderRadius.all(Radius.elliptical(44, 6)),
+              ),
+            ),
+          ),
+          Positioned(
+            left: 0,
+            right: 0,
+            top: 2,
+            child: Container(
+              height: 36,
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: <Color>[Color(0xFFFFFFFF), Color(0xFFE3D2B4)],
+                ),
+                borderRadius: const BorderRadius.all(Radius.elliptical(58, 18)),
+                border: Border.all(color: const Color(0xFF8A5A2B), width: 3),
+                boxShadow: const <BoxShadow>[
+                  BoxShadow(
+                    color: Color(0x44000000),
+                    blurRadius: 9,
+                    offset: Offset(0, 5),
+                  ),
+                ],
+              ),
+              child: Center(
+                child: Container(
+                  height: 12,
+                  margin: const EdgeInsets.symmetric(horizontal: 16),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF6EBD6),
+                    borderRadius: const BorderRadius.all(
+                      Radius.elliptical(36, 6),
+                    ),
+                    border: Border.all(
+                      color: const Color(0xFFC6A576),
+                      width: 1.2,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          // لمعة صغيرة على الحرف
+          Positioned(
+            left: 26,
+            top: 7,
+            child: Container(
+              width: 26,
+              height: 5,
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.75),
+                borderRadius: const BorderRadius.all(Radius.elliptical(13, 3)),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
