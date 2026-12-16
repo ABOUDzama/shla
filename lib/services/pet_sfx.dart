@@ -19,8 +19,14 @@ class PetSfx {
   static const String _dry = 'audio/pet_dry.wav';
   static const String _gulp = 'audio/pet_gulp.wav';
 
-  static final AudioPlayer _oneShot = AudioPlayer()..setReleaseMode(ReleaseMode.stop);
-  static final AudioPlayer _loop = AudioPlayer()..setReleaseMode(ReleaseMode.loop);
+  // المشغّلات بتتبني أول صوت بس. بناؤها في تحميل الكلاس بيفتح ستريمات على
+  // قنوات المنصّة، وده بيكسر الاختبارات وبيتفتح من غير لازمة.
+  static AudioPlayer? _oneShotOrNull;
+  static AudioPlayer? _loopOrNull;
+  static AudioPlayer get _oneShot =>
+      _oneShotOrNull ??= (AudioPlayer()..setReleaseMode(ReleaseMode.stop));
+  static AudioPlayer get _loop =>
+      _loopOrNull ??= (AudioPlayer()..setReleaseMode(ReleaseMode.loop));
 
   static bool _muted = false;
 
@@ -32,7 +38,7 @@ class PetSfx {
     _muted = v;
     if (v) {
       // المشغّل ممكن يكون لسه ما اتعملش؛ لو الصوت مش متاح ده مش خطأ.
-      _loop.stop().catchError((_) {});
+      _loopOrNull?.stop().catchError((_) {});
     }
   }
 

@@ -75,7 +75,7 @@ class PetHouseScreen extends StatefulWidget {
 }
 
 class _PetHouseScreenState extends State<PetHouseScreen>
-    with SingleTickerProviderStateMixin {
+    with TickerProviderStateMixin {
   late PetRoom _room = widget.initialRoom ?? PetRoom.living;
 
   /// الرد المرسوم اللي بيتعرض دلوقتي، وnull معناه إنه واقف عادي.
@@ -266,13 +266,15 @@ class _PetHouseScreenState extends State<PetHouseScreen>
 
   @override
   void dispose() {
+    // التايمرات الأول: أي حاجة بعد كده ممكن ترمي (بلجنات صوت مثلًا)،
+    // ومش عايزين تايمر يفضل شغال بعد ما الشاشة تقفل.
     _messagesTimer?.cancel();
-    PetSfx.waterStop();
     _talkTimer?.cancel();
-    PetVoiceService.dispose();
     _reactionTimer?.cancel();
     _showerTimer?.cancel();
     _ticker?.cancel();
+    PetSfx.waterStop();
+    PetVoiceService.dispose();
     _dryCtrl.dispose();
     _biteCtrl.dispose();
     super.dispose();

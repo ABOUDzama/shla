@@ -66,6 +66,11 @@ class _DriftingMascotLayerState extends State<DriftingMascotLayer>
   /// عوم خفيف وهو واقف.
   late final AnimationController _bob;
 
+  /// حيوان أرضي: بيدفن رجليه في الأرض ويحفر نبضة قصيرة، وبعدها يقف
+  /// وينفّس، وبعدها يرجع يحفر — مش رفرفة مستمرة.
+  bool _digging = false;
+  Timer? _digTimer;
+
   Timer? _step;
 
   Offset? _pos;
@@ -188,6 +193,7 @@ class _DriftingMascotLayerState extends State<DriftingMascotLayer>
         _flyToNextPerch();
       }
     });
+    _startDigCycle();
     MascotController.instance.addListener(_onMascotState);
     if (widget.fixedPos == null) {
       // مهلة صغيرة: الصفحة اللي تحته بتنشر مناطق «ممنوع الوقوف عليها» في
@@ -260,11 +266,26 @@ class _DriftingMascotLayerState extends State<DriftingMascotLayer>
     });
   }
 
+  /// الحيوان الأرضي بيحفر شوية ويقف شوية، مش رفرفة مستمرة ومش تمثال واقف.
+  void _startDigCycle() {
+    _digTimer?.cancel();
+    _digTimer = Timer.periodic(const Duration(milliseconds: 1500), (t) {
+      if (!mounted) return;
+      if (!FarfoushRig.isGroundSkin(FarfoushRig.skin)) {
+        if (_digging) setState(() => _digging = false);
+        return;
+      }
+      if (_flying || _held) return;
+      setState(() => _digging = !_digging);
+    });
+  }
+
   @override
   void dispose() {
     MascotController.instance.removeListener(_onMascotState);
     _reactionTimer?.cancel();
     _step?.cancel();
+    _digTimer?.cancel();
     _leg.stop();
     _bob.stop();
     _punch.stop();
@@ -310,6 +331,10 @@ class _DriftingMascotLayerState extends State<DriftingMascotLayer>
         s.height - widget.bottomReserve - widget.bandHeight,
       );
       final top = math.max(minY, maxY);
+      if (FarfoushRig.isGroundSkin(FarfoushRig.skin)) {
+        // أرجله على خط الأرض في آخر الشريط، والحركة أفقية بس.
+        return Offset(_edge + _rnd.nextDouble() * (maxX - _edge), top);
+      }
       final avoid = MascotPerches.localAvoid(_origin);
       for (var i = 0; i < 16; i++) {
         final x = _edge + _rnd.nextDouble() * (maxX - _edge);
@@ -593,7 +618,12 @@ class _DriftingMascotLayerState extends State<DriftingMascotLayer>
                       : safePos!.dx;
                   final top = held != null
                       ? held.dy - widget.size / 2
-                      : safePos!.dy + (_flying || _held ? 0 : _bob.value * 4);
+                      : safePos!.dy +
+                          (_flying ||
+                                  _held ||
+                                  FarfoushRig.isGroundSkin(FarfoushRig.skin)
+                              ? 0
+                              : _bob.value * 4);
                   return Positioned(
                     left: left,
                     top: top,
@@ -680,9 +710,15 @@ class _DriftingMascotLayerState extends State<DriftingMascotLayer>
                                     builder: (context, skin, __) => FarfoushRig(
                                     key: ValueKey<String>('drift_rig_$skin'),
                                     size: widget.size,
-                                    flying: _flying || _hovering || _held,
+                                    // الحيوان الأرضي بيلعب نبضة الحفر وهو
+                                    // واقف على الأرض، مش بيرفرف في الهوا.
+                                    flying: FarfoushRig.isGroundSkin(skin)
+                                        ? (!_held && (_digging || _flying))
+                                        : _flying || _hovering || _held,
                                     expression: _expr,
-                                    blink: !_flying && !_held,
+                                    blink: !_flying &&
+                                        !_held &&
+                                        !FarfoushRig.isGroundSkin(skin),
                               // ممسوك: فريمات الخوف (رفرفة + لوي + رفس +
                               // لحظة تجمّد) بدل الطيران الهادي.
                                     ),

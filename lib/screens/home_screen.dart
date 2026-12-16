@@ -914,6 +914,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       button: true,
       label: 'بيت الحيوان',
       child: GestureDetector(
+        key: const ValueKey<String>('pet_house_button'),
         onTap: () => _handleNavigation(const PetHouseScreen()),
         behavior: HitTestBehavior.opaque,
         // لازم يتقرا زرار مش شخصية واقفة: دايرة أصغر، الحيوان جواها بمسافة

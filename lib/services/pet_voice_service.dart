@@ -10,9 +10,18 @@ import 'package:record/record.dart';
 /// ما يغيّر مدة التسجيل (Sonic على أندرويد)، عكس تسريع التشغيل اللي بيقصّر
 /// المدة كمان.
 class PetVoiceService {
-  static final AudioRecorder _recorder = AudioRecorder();
-  static final AudioPlayer _player = AudioPlayer();
+  // بلجنات الصوت بتتبني أول استخدام بس: بنائها في تحميل الكلاس بيفتح
+  // ستريمات على قنوات المنصّة، وده بيوقع في الاختبارات وبيبطّي أول فتح
+  // لبيت الحيوان من غير داعي.
+  static AudioRecorder? _recorderOrNull;
+  static AudioPlayer? _playerOrNull;
+  static AudioRecorder get _recorder => _recorderOrNull ??= AudioRecorder();
+  static AudioPlayer get _player => _playerOrNull ??= AudioPlayer();
   static String? _path;
+
+  /// في الاختبارات مفيش بلجنات صوت مركّبة، فإغلاق المشغّل بيرمي استثناء
+  /// مالوش علاقة بالتطبيق. نفس نمط AudioService.mutedForTests.
+  static bool mutedForTests = false;
   static bool _pitched = false;
 
   // ---- الاستماع المستمر ----
@@ -179,9 +188,12 @@ class PetVoiceService {
   }
 
   static Future<void> dispose() async {
+    if (mutedForTests) return;
     await stopAutoListen();
     await stopPlayback();
-    await _recorder.dispose();
-    await _player.dispose();
+    await _recorderOrNull?.dispose();
+    await _playerOrNull?.dispose();
+    _recorderOrNull = null;
+    _playerOrNull = null;
   }
 }

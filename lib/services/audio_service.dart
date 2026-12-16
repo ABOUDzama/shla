@@ -6,14 +6,18 @@ import 'settings_service.dart';
 /// Sounds are small synthesized WAVs bundled in assets/sounds/.
 /// Respects the user's sound setting and ducks while voice chat is active.
 class AudioService {
-  static final AudioPlayer _player = AudioPlayer();
+  // المشغّلات بتتبني أول صوت بس: بناؤها في تحميل الكلاس بيفتح ستريمات على
+  // قنوات المنصّة، وده بيوقع في الاختبارات وبيكلّف وقت في أول فتح.
+  static AudioPlayer? _playerOrNull;
+  static AudioPlayer get _player => _playerOrNull ??= AudioPlayer();
 
   /// Dedicated player for UI clicks: clicks are the most frequent sound
   /// and used to cut off game sounds (win/success/...) because _play()
   /// stops the shared player first. Clicks now play on their own player,
   /// so a tap can no longer silence a result sound, and vice versa.
   /// Public API is unchanged.
-  static final AudioPlayer _clickPlayer = AudioPlayer();
+  static AudioPlayer? _clickPlayerOrNull;
+  static AudioPlayer get _clickPlayer => _clickPlayerOrNull ??= AudioPlayer();
   static bool _communicationMode = false;
 
   /// Widget tests set this to skip platform sound calls entirely; the
@@ -66,10 +70,10 @@ class AudioService {
   static Future<void> stopAll() async {
     if (mutedForTests) return;
     try {
-      await _player.stop();
+      await _playerOrNull?.stop();
     } catch (_) {}
     try {
-      await _clickPlayer.stop();
+      await _clickPlayerOrNull?.stop();
     } catch (_) {}
   }
 
@@ -78,10 +82,9 @@ class AudioService {
 
   /// Pool for rapid beat sounds (rhythm game): round-robin players so a new
   /// beat never cuts the previous one off the way the shared player does.
-  static final List<AudioPlayer> _beatPool = List.generate(
-    4,
-    (_) => AudioPlayer(),
-  );
+  static List<AudioPlayer>? _beatPoolOrNull;
+  static List<AudioPlayer> get _beatPool =>
+      _beatPoolOrNull ??= List<AudioPlayer>.generate(4, (_) => AudioPlayer());
   static int _beatCursor = 0;
 
   /// Short drum hit. [accent] is the louder downbeat variant.

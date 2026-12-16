@@ -16,6 +16,15 @@ import 'outfit_registry.dart';
 /// there is no joint. The motion is the frame sequence; the only thing code
 /// does is choose the frame and, on a reaction, scale the whole image.
 class FarfoushRig extends StatefulWidget {
+  /// الشخصيات اللي بتمشي على الأرض (مش طير). نبضتها (fl_*) حفر/مشي،
+  /// وأرجلها لازم تفضل على الأرض — مش رفرفة في الهوا.
+  static const Set<String> groundSkins = <String>{
+    'goat', 'donkey', 'crocodile', 'chameleon', 'jerboa', 'hedgehog',
+    'fennec', 'pharaoh',
+  };
+
+  static bool isGroundSkin(String s) => groundSkins.contains(s);
+
   /// Which mascot skin to draw. Empty means the default blue bird, so anyone
   /// who has not picked a theme gets exactly what shipped before. The theme id
   /// is the only thing that selects a folder, and an unknown id falls back to
@@ -183,11 +192,9 @@ class _FarfoushRigState extends State<FarfoushRig>
   /// The characters that walk the ground. Their action beat is slower than a
   /// wing beat: a paw has to lift, come down and push the soil before the next
   /// one starts, otherwise the dig reads as a twitch.
-  static const Set<String> _ground = <String>{
-    'goat', 'donkey', 'crocodile', 'chameleon', 'jerboa', 'hedgehog',
-    'fennec', 'pharaoh',
-  };
+  static const Set<String> _ground = FarfoushRig.groundSkins;
   static const Duration _groundHold = Duration(milliseconds: 175);
+
   static const Duration _blinkHold = Duration(milliseconds: 90);
 
   late final AnimationController _pop;
