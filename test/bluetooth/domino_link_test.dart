@@ -40,8 +40,10 @@ void main() {
       e.apply(0, _firstPlay(e, 0));
       final m = DominoLinkEngine()..loadView(e.view(1));
       expect(m.viewSeat, 1);
-      expect(m.myHand(1).map((t) => '$t').join(),
-          e.myHand(1).map((t) => '$t').join());
+      expect(
+        m.myHand(1).map((t) => '$t').join(),
+        e.myHand(1).map((t) => '$t').join(),
+      );
       expect(m.game.handOf(1).length, 6);
       expect(m.game.handOf(1).every((t) => t.a == -1), isTrue);
       expect(m.game.chain.length, 1);
@@ -77,8 +79,11 @@ void main() {
       var moves = 0;
       while (!e.over && moves++ < 200) {
         final seat = e.turnSeat;
-        expect(e.game.hasPlay(seat + 1), isTrue,
-            reason: 'auto pass skips players with no move');
+        expect(
+          e.game.hasPlay(seat + 1),
+          isTrue,
+          reason: 'auto pass skips players with no move',
+        );
         expect(e.apply(seat, _firstPlay(e, seat)), isTrue);
       }
       expect(e.over, isTrue);

@@ -17,6 +17,10 @@ class StarNode implements LinkTransport {
   final _c = StreamController<LinkEvent>.broadcast();
   bool hosting = false;
   String name = '';
+
+  /// Test: this phone is gone for good (app closed, walked away). It never
+  /// answers discovery again, so its seat really does stay empty.
+  bool dead = false;
   final Set<String> connected = {};
   final Set<String> _acceptedHere = {};
 
@@ -29,6 +33,7 @@ class StarNode implements LinkTransport {
 
   @override
   Future<bool> startHosting(String n) async {
+    if (dead) return false;
     hosting = true;
     name = n;
     return true;
@@ -36,6 +41,7 @@ class StarNode implements LinkTransport {
 
   @override
   Future<bool> startDiscovery(String n) async {
+    if (dead) return false;
     name = n;
     for (final h in net.nodes.values.where((x) => x.hosting)) {
       _emit(EndpointFound(h.id, h.name));
@@ -50,6 +56,7 @@ class StarNode implements LinkTransport {
 
   @override
   Future<bool> connect(String myName, String endpointId) async {
+    if (dead) return false;
     final h = net.nodes[endpointId];
     if (h == null || !h.hosting) return false;
     name = myName;
@@ -60,6 +67,7 @@ class StarNode implements LinkTransport {
 
   @override
   Future<bool> accept(String endpointId) async {
+    if (dead) return false;
     _acceptedHere.add(endpointId);
     final o = net.nodes[endpointId]!;
     if (o._acceptedHere.contains(id)) {
@@ -91,7 +99,14 @@ class StarNode implements LinkTransport {
     o._emit(LinkDisconnected(id));
   }
 
-  /// Test: this phone goes out of range.
+  /// Test: the app on this phone closed. Unlike [drop] it never comes back.
+  void gone() {
+    dead = true;
+    hosting = false;
+    drop();
+  }
+
+  /// Test: this phone goes out of range (it may come back by itself).
   void drop() {
     for (final e in connected.toList()) {
       final o = net.nodes[e]!;

@@ -6,10 +6,18 @@ import 'package:shella/bluetooth/link_protocol.dart';
 import 'package:shella/bluetooth/link_session.dart';
 import 'package:shella/bluetooth/xo_link_game.dart';
 
-Future<(LinkSession, LinkSession, FakeLink)> pair({int guestVersion = kLinkProtocolVersion}) async {
+Future<(LinkSession, LinkSession, FakeLink)> pair({
+  int guestVersion = kLinkProtocolVersion,
+  Duration window = const Duration(seconds: 30),
+}) async {
   final l = FakeLink();
-  final host = LinkSession(l.a, myName: 'Aboud');
-  final guest = LinkSession(l.b, myName: 'Friend', protocolVersion: guestVersion);
+  final host = LinkSession(l.a, myName: 'Aboud', reconnectWindow: window);
+  final guest = LinkSession(
+    l.b,
+    myName: 'Friend',
+    protocolVersion: guestVersion,
+    reconnectWindow: window,
+  );
   await host.host();
   await guest.search();
   await settle();
@@ -78,13 +86,18 @@ void main() {
   });
 
   test('disconnect mid-game is reported on both sides', () async {
-    final (host, guest, l) = await pair();
+    // نافذة رجوع قصيرة: الموبايلين قفلوا خالص فمفيش حد يرد.
+    final (host, guest, l) = await pair(
+      window: const Duration(milliseconds: 40),
+    );
     await guest.join(guest.rooms.single);
     await settle();
-    l.a.dropLink();
-    await settle();
+    l.a.kill();
+    l.b.kill();
+    await Future<void>.delayed(const Duration(milliseconds: 120));
     expect(host.state, LinkState.disconnected);
     expect(guest.state, LinkState.disconnected);
+    expect(host.droppedReason, 'lost');
   });
 
   test('leave() notifies the other phone', () async {
@@ -108,12 +121,18 @@ void main() {
     await settle();
     await l.a.send('B', Uint8List.fromList([1, 2, 3])); // garbage
     await settle();
-    expect(got, [{'a': 2}]);
+    expect(got, [
+      {'a': 2},
+    ]);
   });
 
   test('big avatar is not sent, small avatar is', () async {
     final l = FakeLink();
-    final host = LinkSession(l.a, myName: 'H', myAvatar: 'x' * (kMaxAvatarChars + 1));
+    final host = LinkSession(
+      l.a,
+      myName: 'H',
+      myAvatar: 'x' * (kMaxAvatarChars + 1),
+    );
     final guest = LinkSession(l.b, myName: 'G', myAvatar: 'small');
     await host.host();
     await guest.search();
@@ -127,22 +146,27 @@ void main() {
     Future<(XoLinkGame, XoLinkGame, FakeLink)> ready() async {
       final (host, guest, l) = await pair();
       await guest.join(guest.rooms.single);
-    await settle();
+      await settle();
       final h = XoLinkGame(host);
       final g = XoLinkGame(guest);
       await h.start();
-    await settle();
+      await settle();
       return (h, g, l);
     }
 
     test('full game: host wins, both boards identical', () async {
       final (h, g, _) = await ready();
       expect(g.started, isTrue);
-      await h.tap(0); await settle();
-      await g.tap(3); await settle();
-      await h.tap(1); await settle();
-      await g.tap(4); await settle();
-      await h.tap(2); await settle();
+      await h.tap(0);
+      await settle();
+      await g.tap(3);
+      await settle();
+      await h.tap(1);
+      await settle();
+      await g.tap(4);
+      await settle();
+      await h.tap(2);
+      await settle();
       expect(h.engine.winner, 'X');
       expect(g.engine.winner, 'X');
       expect(g.engine.board, h.engine.board);
@@ -151,22 +175,28 @@ void main() {
 
     test('guest cannot move out of turn or on a taken cell', () async {
       final (h, g, _) = await ready();
-      await g.tap(5); await settle(); // host's turn: ignored locally
+      await g.tap(5);
+      await settle(); // host's turn: ignored locally
       expect(h.engine.board.every((c) => c == ''), isTrue);
-      await h.tap(0); await settle();
-      await g.tap(0); await settle(); // taken
+      await h.tap(0);
+      await settle();
+      await g.tap(0);
+      await settle(); // taken
       expect(g.engine.board[0], 'X');
       expect(h.engine.turnSeat, 1);
     });
 
-    test('forged out-of-turn move from the guest is rejected by host', () async {
-      final (h, g, l) = await ready();
-      // guest bypasses its own checks and sends a move on host's turn
-      await g.session.sendGame({'g': 'xo', 'a': 'move', 'i': 4});
-      await settle();
-      expect(h.engine.board[4], '');
-      expect(g.engine.board[4], '');
-    });
+    test(
+      'forged out-of-turn move from the guest is rejected by host',
+      () async {
+        final (h, g, l) = await ready();
+        // guest bypasses its own checks and sends a move on host's turn
+        await g.session.sendGame({'g': 'xo', 'a': 'move', 'i': 4});
+        await settle();
+        expect(h.engine.board[4], '');
+        expect(g.engine.board[4], '');
+      },
+    );
 
     test('draw and rematch', () async {
       final (h, g, _) = await ready();
@@ -178,7 +208,7 @@ void main() {
       expect(h.engine.isDraw, isTrue);
       expect(g.engine.isDraw, isTrue);
       await h.start();
-    await settle();
+      await settle();
       expect(g.engine.board.every((c) => c == ''), isTrue);
       expect(g.myTurn, isFalse);
       expect(h.myTurn, isTrue);

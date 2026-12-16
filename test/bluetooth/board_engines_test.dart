@@ -24,7 +24,8 @@ Future<(LinkSession, LinkSession, FakeLink)> readyPair() async {
 
 void main() {
   group('LudoEngine (pure)', () {
-    LudoEngine fresh([int seed = 1]) => LudoEngine()..begin(Random(seed), ['A', 'B']);
+    LudoEngine fresh([int seed = 1]) =>
+        LudoEngine()..begin(Random(seed), ['A', 'B']);
 
     test('only the current player can roll; cannot roll twice', () {
       final e = fresh();
@@ -71,7 +72,10 @@ void main() {
       }
       expect(e.over, isTrue);
       expect(e.winner, isNotNull);
-      expect(e.game.tokens[e.winner!].every((t) => t == LudoGame.finished), isTrue);
+      expect(
+        e.game.tokens[e.winner!].every((t) => t == LudoGame.finished),
+        isTrue,
+      );
       expect(e.apply(e.winner!, {'a': 'roll'}), isFalse);
     });
     test('view round trip keeps the board', () {
@@ -79,7 +83,8 @@ void main() {
       for (var i = 0; i < 30; i++) {
         final cur = e.current;
         if (e.dice == null) e.apply(cur, {'a': 'roll'});
-        if (e.dice != null) e.apply(cur, {'a': 'move', 't': e.game.chooseBotMove()});
+        if (e.dice != null)
+          e.apply(cur, {'a': 'move', 't': e.game.chooseBotMove()});
       }
       final m = LudoEngine()..loadView(e.view(1));
       expect(m.game.tokens, e.game.tokens);
@@ -91,7 +96,13 @@ void main() {
       final m = LudoEngine()..loadView({'tokens': 'x', 'cur': 9, 'dice': 'q'});
       expect(m.current, 0);
       expect(m.dice, isNull);
-      final n = LudoEngine()..loadView({'tokens': [[99, 1, 1, 1], [1, 1, 1, 1]]});
+      final n = LudoEngine()
+        ..loadView({
+          'tokens': [
+            [99, 1, 1, 1],
+            [1, 1, 1, 1],
+          ],
+        });
       expect(n.game.tokens[0][0], -1);
     });
   });
@@ -115,8 +126,14 @@ void main() {
       final e = fresh();
       expect(e.apply(0, {'a': 'wall', 'r': 3, 'c': 3, 'h': true}), isTrue);
       expect(e.game.wallsLeft[0], 9);
-      expect(e.apply(1, {'a': 'wall', 'r': 3, 'c': 3, 'h': true}), isFalse); // same spot
-      expect(e.apply(1, {'a': 'wall', 'r': 9, 'c': 3, 'h': true}), isFalse); // outside
+      expect(
+        e.apply(1, {'a': 'wall', 'r': 3, 'c': 3, 'h': true}),
+        isFalse,
+      ); // same spot
+      expect(
+        e.apply(1, {'a': 'wall', 'r': 9, 'c': 3, 'h': true}),
+        isFalse,
+      ); // outside
       expect(e.apply(1, {'a': 'wall', 'r': 3, 'c': 'x', 'h': true}), isFalse);
     });
     test('pure race: bottom pawn wins by walking straight up', () {
@@ -143,7 +160,8 @@ void main() {
         final moves = e.game.legalMoves(s);
         if (rng.nextDouble() < 0.3 && e.game.wallsLeft[s] > 0) {
           final w = Wall(rng.nextInt(8), rng.nextInt(8), rng.nextBool());
-          if (e.apply(s, {'a': 'wall', 'r': w.r, 'c': w.c, 'h': w.horizontal})) continue;
+          if (e.apply(s, {'a': 'wall', 'r': w.r, 'c': w.c, 'h': w.horizontal}))
+            continue;
         }
         final m = moves[rng.nextInt(moves.length)];
         expect(e.apply(s, {'a': 'move', 'r': m.r, 'c': m.c}), isTrue);
@@ -161,49 +179,66 @@ void main() {
       expect(m.winner, e.winner);
     });
     test('garbage view tolerated', () {
-      final m = BlocadeEngine()..loadView({'pawns': 5, 'placed': [[1]], 'walls': 'x'});
+      final m = BlocadeEngine()
+        ..loadView({
+          'pawns': 5,
+          'placed': [
+            [1],
+          ],
+          'walls': 'x',
+        });
       expect(m.game.pawns.length, 2);
     });
   });
 
   group('over the fake link', () {
-    test('Ludo: host rolls for both, guest moves its own, mirrors match', () async {
-      final (h, g, _) = await readyPair();
-      final hc = LinkGameController(h, LudoEngine(), rng: Random(4));
-      final gc = LinkGameController(g, LudoEngine());
-      await hc.start();
-      await tick();
-      var steps = 0;
-      while (!hc.engine.over && steps++ < 4000) {
-        final cur = hc.engine.current;
-        final c = cur == 0 ? hc : gc;
-        if (hc.engine.dice == null) {
-          await c.act({'a': 'roll'});
-        } else {
-          await c.act({'a': 'move', 't': hc.engine.game.chooseBotMove()});
+    test(
+      'Ludo: host rolls for both, guest moves its own, mirrors match',
+      () async {
+        final (h, g, _) = await readyPair();
+        final hc = LinkGameController(h, LudoEngine(), rng: Random(4));
+        final gc = LinkGameController(g, LudoEngine());
+        await hc.start();
+        await tick();
+        var steps = 0;
+        while (!hc.engine.over && steps++ < 4000) {
+          final cur = hc.engine.current;
+          final c = cur == 0 ? hc : gc;
+          if (hc.engine.dice == null) {
+            await c.act({'a': 'roll'});
+          } else {
+            await c.act({'a': 'move', 't': hc.engine.game.chooseBotMove()});
+          }
+          await tick();
+          await tick();
+          expect(
+            gc.engine.game.tokens,
+            hc.engine.game.tokens,
+            reason: 'step $steps',
+          );
+          expect(gc.engine.current, hc.engine.current);
         }
-        await tick();
-        await tick();
-        expect(gc.engine.game.tokens, hc.engine.game.tokens, reason: 'step $steps');
-        expect(gc.engine.current, hc.engine.current);
-      }
-      expect(hc.engine.over, isTrue);
-      expect(gc.engine.winner, hc.engine.winner);
-    });
+        expect(hc.engine.over, isTrue);
+        expect(gc.engine.winner, hc.engine.winner);
+      },
+    );
 
-    test('Ludo: guest cannot roll on the host\'s turn nor move host tokens', () async {
-      final (h, g, _) = await readyPair();
-      final hc = LinkGameController(h, LudoEngine(), rng: Random(4));
-      final gc = LinkGameController(g, LudoEngine());
-      await hc.start();
-      await tick();
-      expect(hc.engine.current, 0);
-      await gc.act({'a': 'roll'});
-      await tick();
-      await tick();
-      expect(hc.engine.dice, isNull);
-      expect(hc.engine.rollSeq, 0);
-    });
+    test(
+      'Ludo: guest cannot roll on the host\'s turn nor move host tokens',
+      () async {
+        final (h, g, _) = await readyPair();
+        final hc = LinkGameController(h, LudoEngine(), rng: Random(4));
+        final gc = LinkGameController(g, LudoEngine());
+        await hc.start();
+        await tick();
+        expect(hc.engine.current, 0);
+        await gc.act({'a': 'roll'});
+        await tick();
+        await tick();
+        expect(hc.engine.dice, isNull);
+        expect(hc.engine.rollSeq, 0);
+      },
+    );
 
     test('Blocade: moves and walls both directions, mirrors match', () async {
       final (h, g, _) = await readyPair();

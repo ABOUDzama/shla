@@ -26,6 +26,10 @@ class FakeTransport implements LinkTransport {
 
   /// Test knobs
   bool failStart = false;
+
+  /// Test: the app on this phone closed. It never answers again, so the other
+  /// side's automatic reconnect really does run out of time.
+  bool dead = false;
   bool rejectConnections = false;
   bool dropData = false;
 
@@ -38,7 +42,7 @@ class FakeTransport implements LinkTransport {
 
   @override
   Future<bool> startHosting(String name) async {
-    if (failStart) return false;
+    if (failStart || dead) return false;
     hosting = true;
     _name = name;
     if (other.discovering) other._emit(EndpointFound(id, name));
@@ -47,7 +51,7 @@ class FakeTransport implements LinkTransport {
 
   @override
   Future<bool> startDiscovery(String name) async {
-    if (failStart) return false;
+    if (failStart || dead) return false;
     discovering = true;
     _name = name;
     if (other.hosting) _emit(EndpointFound(other.id, other._name));
@@ -64,7 +68,7 @@ class FakeTransport implements LinkTransport {
 
   @override
   Future<bool> connect(String myName, String endpointId) async {
-    if (!other.hosting) return false;
+    if (dead || !other.hosting) return false;
     _emit(ConnectionInitiated(other.id, other._name, '1234'));
     other._emit(ConnectionInitiated(id, myName, '1234'));
     return true;
@@ -80,6 +84,7 @@ class FakeTransport implements LinkTransport {
 
   @override
   Future<bool> accept(String endpointId) async {
+    if (dead) return false;
     _acceptedHere = true;
     other._acceptedThere = true;
     if (rejectConnections || other.rejectConnections) {
@@ -109,6 +114,14 @@ class FakeTransport implements LinkTransport {
     if (!connected) return;
     connected = other.connected = false;
     other._emit(LinkDisconnected(id));
+  }
+
+  /// Test: the app closed on this phone. Unlike [dropLink] it never returns.
+  void kill() {
+    dead = true;
+    hosting = false;
+    discovering = false;
+    dropLink();
   }
 
   /// Test: simulate the radio dying (out of range / Bluetooth turned off).

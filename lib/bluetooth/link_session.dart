@@ -65,6 +65,12 @@ class LinkSession extends ChangeNotifier {
 
   Timer? _reconnectTimer;
   String? _lastPeerName;
+  bool _wasReady = false;
+  int _reconnectTries = 0;
+
+  /// Most times a dropped room is retried before it is called off. A room
+  /// that keeps dropping every few seconds is not coming back.
+  static const int maxReconnectTries = 8;
   final _resumed = StreamController<void>.broadcast();
 
   /// Fires when a dropped room is back: the host re-sends the table, the
@@ -166,9 +172,9 @@ class LinkSession extends ChangeNotifier {
         if (e.id != peerEndpoint) return;
         peerEndpoint = null;
         if (_state == LinkState.versionMismatch) return;
-        final wasLive =
-            _state == LinkState.ready || _state == LinkState.handshaking;
-        if (!wasLive) {
+        // Only a room that was actually playing is worth chasing: a refusal
+        // during the first handshake stays a plain failure.
+        if (!_wasReady) {
           _set(LinkState.failed);
           return;
         }
@@ -221,6 +227,8 @@ class LinkSession extends ChangeNotifier {
     final back = _reconnectTimer != null || _state == LinkState.reconnecting;
     _stopRetry();
     droppedReason = null;
+    _wasReady = true;
+    _reconnectTries = 0;
     _set(LinkState.ready);
     if (back && !_disposed) _resumed.add(null);
   }
@@ -242,6 +250,13 @@ class LinkSession extends ChangeNotifier {
   /// Host advertises again, guest looks for the room again.
   Future<void> _retryScan() async {
     if (_disposed || _state != LinkState.reconnecting) return;
+    if (_reconnectTries++ >= maxReconnectTries) {
+      _stopRetry();
+      await transport.stopDiscovery();
+      await transport.stopHosting();
+      _set(LinkState.disconnected);
+      return;
+    }
     if (isHost) {
       await transport.startHosting(myName);
     } else {
@@ -283,6 +298,7 @@ class LinkSession extends ChangeNotifier {
   Future<void> leave() async {
     _stopRetry();
     droppedReason = null;
+    _wasReady = false;
     final id = peerEndpoint;
     if (id != null) {
       await _send(const LinkMessage('bye'));

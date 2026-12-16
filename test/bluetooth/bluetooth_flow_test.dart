@@ -19,18 +19,25 @@ class FakePlatform implements BtPlatform {
   List<Permission> lastAsked = [];
   bool settingsOpened = false;
   bool throwOnSdk = false;
-  FakePlatform({this.sdk = 34, this.grant = true, this.permanent = false, this.btOn = true});
+  FakePlatform({
+    this.sdk = 34,
+    this.grant = true,
+    this.permanent = false,
+    this.btOn = true,
+  });
   @override
   Future<int> sdkInt() async {
     if (throwOnSdk) throw StateError('no plugin');
     return sdk;
   }
+
   @override
   Future<bool> request(List<Permission> p) async {
     requests++;
     lastAsked = p;
     return grant;
   }
+
   @override
   Future<bool> anyPermanentlyDenied(List<Permission> p) async => permanent;
   @override
@@ -43,19 +50,38 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(() async {
     GoogleFonts.config.allowRuntimeFetching = false;
-    for (final name in ['Regular', 'Medium', 'SemiBold', 'Bold', 'ExtraBold', 'Black']) {
+    for (final name in [
+      'Regular',
+      'Medium',
+      'SemiBold',
+      'Bold',
+      'ExtraBold',
+      'Black',
+    ]) {
       final bytes = await File('assets/fonts/Cairo-$name.ttf').readAsBytes();
-      final loader = FontLoader('Cairo')..addFont(Future.value(ByteData.sublistView(bytes)));
+      final loader = FontLoader('Cairo')
+        ..addFont(Future.value(ByteData.sublistView(bytes)));
       await loader.load();
     }
-    final emojiBytes = await File('test/fonts_NotoColorEmoji.ttf').readAsBytes();
-    final l = FontLoader('Noto Color Emoji')..addFont(Future.value(ByteData.sublistView(emojiBytes)));
+    final emojiBytes = await File(
+      'test/fonts_NotoColorEmoji.ttf',
+    ).readAsBytes();
+    final l = FontLoader('Noto Color Emoji')
+      ..addFont(Future.value(ByteData.sublistView(emojiBytes)));
     await l.load();
   });
   group('permission flow (logic)', () {
     test('Android 14: scan/advertise/connect + nearby wifi, no location', () {
       final p = requiredPermissions(34);
-      expect(p, containsAll([Permission.bluetoothScan, Permission.bluetoothAdvertise, Permission.bluetoothConnect, Permission.nearbyWifiDevices]));
+      expect(
+        p,
+        containsAll([
+          Permission.bluetoothScan,
+          Permission.bluetoothAdvertise,
+          Permission.bluetoothConnect,
+          Permission.nearbyWifiDevices,
+        ]),
+      );
       expect(p, isNot(contains(Permission.locationWhenInUse)));
     });
     test('Android 12: bt trio + location, no nearby wifi', () {
@@ -69,18 +95,32 @@ void main() {
     });
     test('gate results', () async {
       expect(await BtPermissionFlow(FakePlatform()).check(), BtGate.ok);
-      expect(await BtPermissionFlow(FakePlatform(grant: false)).check(), BtGate.permissionDenied);
-      expect(await BtPermissionFlow(FakePlatform(grant: false, permanent: true)).check(), BtGate.permanentlyDenied);
-      expect(await BtPermissionFlow(FakePlatform(btOn: false)).check(), BtGate.bluetoothOff);
+      expect(
+        await BtPermissionFlow(FakePlatform(grant: false)).check(),
+        BtGate.permissionDenied,
+      );
+      expect(
+        await BtPermissionFlow(
+          FakePlatform(grant: false, permanent: true),
+        ).check(),
+        BtGate.permanentlyDenied,
+      );
+      expect(
+        await BtPermissionFlow(FakePlatform(btOn: false)).check(),
+        BtGate.bluetoothOff,
+      );
     });
     test('platform plugin failure -> unsupported, no crash', () async {
       final f = FakePlatform()..throwOnSdk = true;
       expect(await BtPermissionFlow(f).check(), BtGate.unsupported);
     });
-    test('permission is asked before the Bluetooth switch is checked', () async {
-      final f = FakePlatform(grant: false, btOn: false);
-      expect(await BtPermissionFlow(f).check(), BtGate.permissionDenied);
-    });
+    test(
+      'permission is asked before the Bluetooth switch is checked',
+      () async {
+        final f = FakePlatform(grant: false, btOn: false);
+        expect(await BtPermissionFlow(f).check(), BtGate.permissionDenied);
+      },
+    );
   });
 
   group('screens', () {
@@ -94,15 +134,27 @@ void main() {
       await t.pump(const Duration(milliseconds: 50));
     }
 
-    testWidgets('warm-up (absorbs the test binding font-change callback)', (t) async {
+    testWidgets('warm-up (absorbs the test binding font-change callback)', (
+      t,
+    ) async {
       await t.pumpWidget(const MaterialApp(home: Text('x')));
-      await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 500)));
+      await t.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 500)),
+      );
       await t.pump(const Duration(milliseconds: 300));
     });
 
-    testWidgets('permission denied shows explanation + retry that re-asks', (t) async {
+    testWidgets('permission denied shows explanation + retry that re-asks', (
+      t,
+    ) async {
       final f = FakePlatform(grant: false);
-      await pumpScreen(t, BluetoothScreen(platform: f, transportFactory: () => FakeTransport('x')));
+      await pumpScreen(
+        t,
+        BluetoothScreen(
+          platform: f,
+          transportFactory: () => FakeTransport('x'),
+        ),
+      );
       expect(find.text('محتاجين صلاحية'), findsOneWidget);
       expect(find.byKey(const Key('bt_host')), findsNothing);
       f.grant = true;
@@ -110,21 +162,37 @@ void main() {
       await t.pump(const Duration(milliseconds: 50));
       expect(find.byKey(const Key('bt_host')), findsOneWidget);
       expect(f.requests, 2);
-      await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
+      await t.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 300)),
+      );
       await t.pump(const Duration(milliseconds: 200));
     });
 
     testWidgets('permanently denied offers app settings', (t) async {
       final f = FakePlatform(grant: false, permanent: true);
-      await pumpScreen(t, BluetoothScreen(platform: f, transportFactory: () => FakeTransport('x')));
+      await pumpScreen(
+        t,
+        BluetoothScreen(
+          platform: f,
+          transportFactory: () => FakeTransport('x'),
+        ),
+      );
       expect(find.text('الصلاحية مرفوضة'), findsOneWidget);
       await t.tap(find.byKey(const Key('bt_settings')));
       expect(f.settingsOpened, isTrue);
     });
 
-    testWidgets('Bluetooth off shows turn-on message, retry works once on', (t) async {
+    testWidgets('Bluetooth off shows turn-on message, retry works once on', (
+      t,
+    ) async {
       final f = FakePlatform(btOn: false);
-      await pumpScreen(t, BluetoothScreen(platform: f, transportFactory: () => FakeTransport('x')));
+      await pumpScreen(
+        t,
+        BluetoothScreen(
+          platform: f,
+          transportFactory: () => FakeTransport('x'),
+        ),
+      );
       expect(find.text('البلوتوث مقفول'), findsOneWidget);
       f.btOn = true;
       await t.tap(find.byKey(const Key('bt_retry')));
@@ -136,8 +204,14 @@ void main() {
       final link = FakeLink();
       await t.binding.setSurfaceSize(const Size(800, 1600));
       addTearDown(() => t.binding.setSurfaceSize(null));
-      final hostW = BluetoothScreen(platform: FakePlatform(), transportFactory: () => link.a);
-      final guestW = BluetoothScreen(platform: FakePlatform(), transportFactory: () => link.b);
+      final hostW = BluetoothScreen(
+        platform: FakePlatform(),
+        transportFactory: () => link.a,
+      );
+      final guestW = BluetoothScreen(
+        platform: FakePlatform(),
+        transportFactory: () => link.b,
+      );
 
       Future<void> settle() async {
         for (var i = 0; i < 5; i++) {
@@ -146,12 +220,32 @@ void main() {
       }
 
       // Both screens side by side in one tree.
-      await t.pumpWidget(MaterialApp(
-        home: Row(children: [
-          Expanded(child: Directionality(textDirection: TextDirection.rtl, child: Navigator(onGenerateRoute: (_) => MaterialPageRoute(builder: (_) => hostW)))),
-          Expanded(child: Directionality(textDirection: TextDirection.rtl, child: Navigator(onGenerateRoute: (_) => MaterialPageRoute(builder: (_) => guestW)))),
-        ]),
-      ));
+      await t.pumpWidget(
+        MaterialApp(
+          home: Row(
+            children: [
+              Expanded(
+                child: Directionality(
+                  textDirection: TextDirection.rtl,
+                  child: Navigator(
+                    onGenerateRoute: (_) =>
+                        MaterialPageRoute(builder: (_) => hostW),
+                  ),
+                ),
+              ),
+              Expanded(
+                child: Directionality(
+                  textDirection: TextDirection.rtl,
+                  child: Navigator(
+                    onGenerateRoute: (_) =>
+                        MaterialPageRoute(builder: (_) => guestW),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
       await settle();
       final hostHostBtn = find.byKey(const Key('bt_host'));
       final guestJoinBtn = find.byKey(const Key('bt_join'));
@@ -163,7 +257,10 @@ void main() {
       expect(find.byKey(const Key('bt_room_A')), findsOneWidget);
       await t.tap(find.byKey(const Key('bt_room_A')));
       await settle();
-      expect(find.text('اتوصلت مع Aboud'), findsNWidgets(2)); // same profile name on both fake phones
+      expect(
+        find.text('اتوصلت مع Aboud'),
+        findsNWidgets(2),
+      ); // same profile name on both fake phones
       await t.tap(find.byKey(const Key('bt_start_xo')).first);
       await settle();
       expect(find.byKey(const Key('bt_status')), findsNWidgets(2));
@@ -173,6 +270,7 @@ void main() {
         await t.tap(cell(i, side), warnIfMissed: false);
         await settle();
       }
+
       await mv(0, 0);
       await mv(3, 1);
       await mv(1, 0);
@@ -181,10 +279,13 @@ void main() {
       expect(find.text('كسبت!'), findsOneWidget);
       expect(find.text('خسرت'), findsOneWidget);
 
-      // Disconnect mid-session: both see the notice.
+      // A dropped line comes back by itself: no «الاتصال اتقطع» notice, and
+      // the result is still on both phones.
       link.a.dropLink();
       await settle();
-      expect(find.text('الاتصال اتقطع'), findsNWidgets(2));
+      expect(find.text('الاتصال اتقطع'), findsNothing);
+      expect(find.text('كسبت!'), findsOneWidget);
+      expect(find.text('خسرت'), findsOneWidget);
       // سيب أي شغل async حقيقي (إشعار تغيير الخطوط) يخلص الأول
       await t.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 200)),

@@ -17,7 +17,13 @@ void main() {
   });
   test('row win, no moves after', () {
     final e = XoEngine();
-    for (final m in [[0, 0], [1, 3], [0, 1], [1, 4], [0, 2]]) {
+    for (final m in [
+      [0, 0],
+      [1, 3],
+      [0, 1],
+      [1, 4],
+      [0, 2],
+    ]) {
       expect(e.play(m[0], m[1]), isTrue);
     }
     expect(e.winner, 'X');
@@ -35,7 +41,9 @@ void main() {
     expect(e.isDraw, isTrue);
   });
   test('json round trip, garbage tolerated', () {
-    final e = XoEngine()..play(0, 0)..play(1, 4);
+    final e = XoEngine()
+      ..play(0, 0)
+      ..play(1, 4);
     final f = XoEngine()..loadJson(e.toJson());
     expect(f.board, e.board);
     expect(f.xTurn, e.xTurn);

@@ -10,10 +10,12 @@ import 'package:shella/games/offline/password_game.dart';
 
 Future<void> settle() => Future<void>.delayed(const Duration(milliseconds: 20));
 
-Future<(LinkSession, LinkSession, FakeLink)> readyPair() async {
+Future<(LinkSession, LinkSession, FakeLink)> readyPair({
+  Duration window = const Duration(seconds: 30),
+}) async {
   final l = FakeLink();
-  final h = LinkSession(l.a, myName: 'Aboud');
-  final g = LinkSession(l.b, myName: 'Sara');
+  final h = LinkSession(l.a, myName: 'Aboud', reconnectWindow: window);
+  final g = LinkSession(l.b, myName: 'Sara', reconnectWindow: window);
   await h.host();
   await g.search();
   await settle();
@@ -168,35 +170,41 @@ void main() {
       expect(gc.engine.scores, [0, 0]);
     });
 
-    test('NeverHaveI: each phone confesses for itself, game to the end', () async {
-      final (h, g, _) = await readyPair();
-      final hc = LinkGameController(h, NeverHaveEngine(), rng: Random(2));
-      final gc = LinkGameController(g, NeverHaveEngine());
-      await hc.start();
-      await settle();
-      expect(gc.engine.statement, hc.engine.statement);
-      await gc.act({'a': 'toggle'});
-      await settle();
-      expect(hc.engine.confessions, [0, 1]);
-      expect(gc.engine.confessions, [0, 1]);
-      await hc.act({'a': 'toggle'});
-      await settle();
-      expect(gc.engine.confessedNow, {0, 1});
-      for (var t = 0; t < 6; t++) {
-        await (t.isEven ? hc : gc).act({'a': 'next', 'turn': t});
+    test(
+      'NeverHaveI: each phone confesses for itself, game to the end',
+      () async {
+        final (h, g, _) = await readyPair();
+        final hc = LinkGameController(h, NeverHaveEngine(), rng: Random(2));
+        final gc = LinkGameController(g, NeverHaveEngine());
+        await hc.start();
         await settle();
-      }
-      expect(hc.engine.over, isTrue);
-      expect(gc.engine.over, isTrue);
-      expect(gc.engine.winners, hc.engine.winners);
-    });
+        expect(gc.engine.statement, hc.engine.statement);
+        await gc.act({'a': 'toggle'});
+        await settle();
+        expect(hc.engine.confessions, [0, 1]);
+        expect(gc.engine.confessions, [0, 1]);
+        await hc.act({'a': 'toggle'});
+        await settle();
+        expect(gc.engine.confessedNow, {0, 1});
+        for (var t = 0; t < 6; t++) {
+          await (t.isEven ? hc : gc).act({'a': 'next', 'turn': t});
+          await settle();
+        }
+        expect(hc.engine.over, isTrue);
+        expect(gc.engine.over, isTrue);
+        expect(gc.engine.winners, hc.engine.winners);
+      },
+    );
 
     test('disconnect mid-game is visible to the controller session', () async {
-      final (h, g, l) = await readyPair();
+      final (h, g, l) = await readyPair(
+        window: const Duration(milliseconds: 40),
+      );
       final hc = LinkGameController(h, NeverHaveEngine(), rng: Random(2));
       await hc.start();
-      l.a.dropLink();
-      await settle();
+      l.a.kill();
+      l.b.kill();
+      await Future<void>.delayed(const Duration(milliseconds: 120));
       expect(h.state, LinkState.disconnected);
       expect(g.state, LinkState.disconnected);
     });

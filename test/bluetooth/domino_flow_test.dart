@@ -16,8 +16,12 @@ class FakePlatform implements BtPlatform {
   bool grant;
   bool permanent;
   bool btOn;
-  FakePlatform(
-      {this.sdk = 34, this.grant = true, this.permanent = false, this.btOn = true});
+  FakePlatform({
+    this.sdk = 34,
+    this.grant = true,
+    this.permanent = false,
+    this.btOn = true,
+  });
   @override
   Future<int> sdkInt() async => sdk;
   @override
@@ -46,14 +50,16 @@ void main() {
       'SemiBold',
       'Bold',
       'ExtraBold',
-      'Black'
+      'Black',
     ]) {
       final bytes = await File('assets/fonts/Cairo-$name.ttf').readAsBytes();
       final loader = FontLoader('Cairo')
         ..addFont(Future.value(ByteData.sublistView(bytes)));
       await loader.load();
     }
-    final emojiBytes = await File('test/fonts_NotoColorEmoji.ttf').readAsBytes();
+    final emojiBytes = await File(
+      'test/fonts_NotoColorEmoji.ttf',
+    ).readAsBytes();
     final l = FontLoader('Noto Color Emoji')
       ..addFont(Future.value(ByteData.sublistView(emojiBytes)));
     await l.load();
@@ -68,26 +74,40 @@ void main() {
     Future<void> connect(WidgetTester t, FakeLink link) async {
       await t.binding.setSurfaceSize(const Size(900, 1700));
       addTearDown(() => t.binding.setSurfaceSize(null));
-      final hostW =
-          BluetoothScreen(platform: FakePlatform(), transportFactory: () => link.a);
-      final guestW =
-          BluetoothScreen(platform: FakePlatform(), transportFactory: () => link.b);
-      await t.pumpWidget(MaterialApp(
-        home: Row(children: [
-          Expanded(
-              child: Directionality(
+      final hostW = BluetoothScreen(
+        platform: FakePlatform(),
+        transportFactory: () => link.a,
+      );
+      final guestW = BluetoothScreen(
+        platform: FakePlatform(),
+        transportFactory: () => link.b,
+      );
+      await t.pumpWidget(
+        MaterialApp(
+          home: Row(
+            children: [
+              Expanded(
+                child: Directionality(
                   textDirection: TextDirection.rtl,
                   child: Navigator(
-                      onGenerateRoute: (_) =>
-                          MaterialPageRoute(builder: (_) => hostW)))),
-          Expanded(
-              child: Directionality(
+                    onGenerateRoute: (_) =>
+                        MaterialPageRoute(builder: (_) => hostW),
+                  ),
+                ),
+              ),
+              Expanded(
+                child: Directionality(
                   textDirection: TextDirection.rtl,
                   child: Navigator(
-                      onGenerateRoute: (_) =>
-                          MaterialPageRoute(builder: (_) => guestW)))),
-        ]),
-      ));
+                    onGenerateRoute: (_) =>
+                        MaterialPageRoute(builder: (_) => guestW),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
       await settle(t);
       await t.tap(find.byKey(const Key('bt_host')).first);
       await settle(t);
@@ -99,12 +119,14 @@ void main() {
 
     Future<void> finish(WidgetTester t) async {
       await t.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 300)));
+        () => Future<void>.delayed(const Duration(milliseconds: 300)),
+      );
       await t.pump(const Duration(milliseconds: 200));
     }
 
-    testWidgets('the card is there, each phone deals its own seven stones',
-        (t) async {
+    testWidgets('the card is there, each phone deals its own seven stones', (
+      t,
+    ) async {
       await connect(t, FakeLink());
       expect(find.byKey(const Key('bt_start_domino')), findsNWidgets(2));
       await t.tap(find.byKey(const Key('bt_start_domino')).first);
@@ -119,15 +141,18 @@ void main() {
       await finish(t);
     });
 
-    testWidgets('host plays, both phones see the table and the turn moves',
-        (t) async {
+    testWidgets('host plays, both phones see the table and the turn moves', (
+      t,
+    ) async {
       await connect(t, FakeLink());
       await t.tap(find.byKey(const Key('bt_start_domino')).first);
       await settle(t);
 
       // The guest tapping its own stone out of turn does nothing.
-      await t.tap(find.byKey(const Key('bt_domino_tile_0')).last,
-          warnIfMissed: false);
+      await t.tap(
+        find.byKey(const Key('bt_domino_tile_0')).last,
+        warnIfMissed: false,
+      );
       await settle(t);
       expect(find.byType(DominoChain), findsNothing);
 

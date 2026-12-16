@@ -29,7 +29,8 @@ void main() {
   group('Gobblet', () {
     GobbletEngine f() => GobbletEngine()..begin(Random(1), ['A', 'B']);
     bool put(GobbletEngine e, int seat, int size, int r, int c) =>
-        e.apply(seat, {'a': 'pick', 's': size}) && e.apply(seat, {'a': 'tap', 'r': r, 'c': c});
+        e.apply(seat, {'a': 'pick', 's': size}) &&
+        e.apply(seat, {'a': 'tap', 'r': r, 'c': c});
 
     test('turns, hand counts, cannot place without picking', () {
       final e = f();
@@ -106,7 +107,11 @@ void main() {
         }
         expect(e.over, isTrue);
       }
-      expect(stuck, 0, reason: 'pass rule: a mover is never left without a legal move');
+      expect(
+        stuck,
+        0,
+        reason: 'pass rule: a mover is never left without a legal move',
+      );
     });
   });
 
@@ -139,7 +144,10 @@ void main() {
       expect(e.apply(0, {'a': 'tap', 'i': 1}), isFalse); // not own
       expect(e.apply(0, {'a': 'tap', 'i': 0}), isTrue); // select
       expect(e.selected, 0);
-      expect(e.apply(0, {'a': 'tap', 'i': 4}), isFalse); // diagonal, not adjacent
+      expect(
+        e.apply(0, {'a': 'tap', 'i': 4}),
+        isFalse,
+      ); // diagonal, not adjacent
       expect(e.apply(0, {'a': 'tap', 'i': 6}), isFalse); // far
       expect(e.board[0], 1);
     });
@@ -153,7 +161,8 @@ void main() {
   });
 
   group('Memory', () {
-    MemoryEngine f([int seed = 1]) => MemoryEngine()..begin(Random(seed), ['A', 'B']);
+    MemoryEngine f([int seed = 1]) =>
+        MemoryEngine()..begin(Random(seed), ['A', 'B']);
     test('guest view never contains hidden faces', () {
       final e = f();
       final v = e.view(1);
@@ -165,12 +174,18 @@ void main() {
     test('match scores and keeps the turn; mismatch waits then passes', () {
       final e = f();
       final faces = e.debugFaces;
-      int pairOf(int i) => [for (var j = 0; j < 16; j++) if (j != i && faces[j] == faces[i]) j].single;
+      int pairOf(int i) => [
+        for (var j = 0; j < 16; j++)
+          if (j != i && faces[j] == faces[i]) j,
+      ].single;
       e.apply(0, {'a': 'flip', 'i': 0});
       e.apply(0, {'a': 'flip', 'i': pairOf(0)});
       expect(e.scores, [1, 0]);
       expect(e.turn, 0);
-      final other = [for (var j = 0; j < 16; j++) if (!e.matched[j]) j];
+      final other = [
+        for (var j = 0; j < 16; j++)
+          if (!e.matched[j]) j,
+      ];
       final a = other.first;
       final b = other.firstWhere((j) => faces[j] != faces[a]);
       e.apply(0, {'a': 'flip', 'i': a});
@@ -188,7 +203,10 @@ void main() {
       var guard = 0;
       while (!e.over && guard++ < 100) {
         final i = e.matched.indexOf(false);
-        final j = [for (var k = 0; k < 16; k++) if (k != i && faces[k] == faces[i]) k].single;
+        final j = [
+          for (var k = 0; k < 16; k++)
+            if (k != i && faces[k] == faces[i]) k,
+        ].single;
         e.apply(e.turn, {'a': 'flip', 'i': i});
         e.apply(e.turn, {'a': 'flip', 'i': j});
       }
@@ -220,7 +238,10 @@ void main() {
     test('view never carries the sore tooth; mirror matches', () {
       final e = CrocEngine()..begin(Random(2), ['A', 'B']);
       expect(e.view(1).containsKey('sore'), isFalse);
-      e.apply(0, {'a': 'pull', 't': e.game.standing.firstWhere((t) => t != e.game.soreTooth)});
+      e.apply(0, {
+        'a': 'pull',
+        't': e.game.standing.firstWhere((t) => t != e.game.soreTooth),
+      });
       final m = CrocEngine()..loadView(e.view(1));
       expect(m.game.pulled, e.game.pulled);
       expect(m.current, e.current);
@@ -281,7 +302,13 @@ void main() {
       final gc = LinkGameController(g, GobbletEngine());
       await hc.start();
       await tick();
-      final moves = [(0, 0, 0, 0), (1, 0, 1, 0), (0, 0, 0, 1), (1, 0, 1, 1), (0, 0, 0, 2)];
+      final moves = [
+        (0, 0, 0, 0),
+        (1, 0, 1, 0),
+        (0, 0, 0, 1),
+        (1, 0, 1, 1),
+        (0, 0, 0, 2),
+      ];
       for (final (seat, size, r, c) in moves) {
         final ctl = seat == 0 ? hc : gc;
         await ctl.act({'a': 'pick', 's': size});
@@ -307,7 +334,10 @@ void main() {
       var guard = 0;
       while (!hc.engine.over && guard++ < 50) {
         final i = hc.engine.matched.indexOf(false);
-        final j = [for (var k = 0; k < 16; k++) if (k != i && faces[k] == faces[i]) k].single;
+        final j = [
+          for (var k = 0; k < 16; k++)
+            if (k != i && faces[k] == faces[i]) k,
+        ].single;
         final ctl = hc.engine.turn == 0 ? hc : gc;
         await ctl.act({'a': 'flip', 'i': i});
         await tick();
@@ -378,19 +408,42 @@ void main() {
     test('PassRule gobblet', () {
       expect(PassRule.gobbletCanMove([1, 0, 0], List.filled(9, 1)), isFalse);
       expect(PassRule.gobbletCanMove([0, 0, 1], List.filled(9, 1)), isTrue);
-      expect(PassRule.gobbletCanMove([1, 0, 0], [1, 1, 1, 1, 1, 1, 1, 1, 0]), isTrue);
+      expect(
+        PassRule.gobbletCanMove([1, 0, 0], [1, 1, 1, 1, 1, 1, 1, 1, 0]),
+        isTrue,
+      );
     });
     test('PassRule seega', () {
-      expect(PassRule.seegaCanMove([2, 2, 1, 1, 0, 1, 0, 0, 0], 2, false), isTrue);
-      expect(PassRule.seegaCanMove([2, 2, 1, 1, 1, 1, 0, 0, 0], 2, false), isFalse);
-      expect(PassRule.seegaCanMove([2, 2, 1, 1, 1, 1, 0, 0, 0], 1, false), isTrue);
+      expect(
+        PassRule.seegaCanMove([2, 2, 1, 1, 0, 1, 0, 0, 0], 2, false),
+        isTrue,
+      );
+      expect(
+        PassRule.seegaCanMove([2, 2, 1, 1, 1, 1, 0, 0, 0], 2, false),
+        isFalse,
+      );
+      expect(
+        PassRule.seegaCanMove([2, 2, 1, 1, 1, 1, 0, 0, 0], 1, false),
+        isTrue,
+      );
       expect(PassRule.seegaCanMove(List.filled(9, 1), 1, true), isFalse);
     });
     test('gobblet: stuck opponent is skipped and the view carries it', () {
       final e = GobbletEngine()..begin(Random(1), ['A', 'B']);
-      e.board = [for (var r = 0; r < 3; r++) [for (var c = 0; c < 3; c++) <int>[([1, 3, 4, 6].contains(r * 3 + c) ? 10 : 20) + 1]]];
+      e.board = [
+        for (var r = 0; r < 3; r++)
+          [
+            for (var c = 0; c < 3; c++)
+              <int>[
+                ([1, 3, 4, 6].contains(r * 3 + c) ? 10 : 20) + 1,
+              ],
+          ],
+      ];
       e.board[2][2] = <int>[];
-      e.inventory = [[1, 0, 1], [2, 0, 0]];
+      e.inventory = [
+        [1, 0, 1],
+        [2, 0, 0],
+      ];
       expect(e.apply(0, {'a': 'pick', 's': 0}), isTrue);
       expect(e.apply(0, {'a': 'tap', 'r': 2, 'c': 2}), isTrue);
       expect(e.over, isFalse);
@@ -404,9 +457,20 @@ void main() {
     });
     test('gobblet: both stuck is a draw', () {
       final e = GobbletEngine()..begin(Random(1), ['A', 'B']);
-      e.board = [for (var r = 0; r < 3; r++) [for (var c = 0; c < 3; c++) <int>[([1, 3, 4, 6].contains(r * 3 + c) ? 10 : 20) + 1]]];
+      e.board = [
+        for (var r = 0; r < 3; r++)
+          [
+            for (var c = 0; c < 3; c++)
+              <int>[
+                ([1, 3, 4, 6].contains(r * 3 + c) ? 10 : 20) + 1,
+              ],
+          ],
+      ];
       e.board[2][2] = <int>[];
-      e.inventory = [[1, 0, 0], [2, 0, 0]];
+      e.inventory = [
+        [1, 0, 0],
+        [2, 0, 0],
+      ];
       e.apply(0, {'a': 'pick', 's': 0});
       e.apply(0, {'a': 'tap', 'r': 2, 'c': 2});
       expect(e.over, isTrue);
