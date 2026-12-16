@@ -25,6 +25,7 @@ const List<(String, List<String>)> kPlan = <(String, List<String>)>[
   ('flamingo', <String>['', 'cape', 'halo']),
   ('goat', <String>['', 'halo']),
   ('pharaoh', <String>['', 'cap']),
+  ('rooster', <String>['', 'bowtie', 'necktie']),
 ];
 
 const double kCell = 200;

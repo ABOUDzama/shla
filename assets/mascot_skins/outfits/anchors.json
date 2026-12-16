@@ -69,7 +69,10 @@
     0,
     -9
    ],
-   "scale": 0.94
+   "scale": 0.94,
+   "scale_by_body": {
+    "pharaoh": 1.35
+   }
   },
   "earmuffs": {
    "anchor": "skull_top",
@@ -253,7 +256,12 @@
    "dx": -4,
    "dy": -17,
    "width": 230,
-   "behind": true
+   "behind": true,
+   "scale_by_body": {
+    "parrot": 1.5,
+    "peacock": 1.9,
+    "rooster": 1.35
+   }
   },
   "sash": {
    "anchor": "throat",
