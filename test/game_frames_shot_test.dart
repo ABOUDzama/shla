@@ -178,6 +178,18 @@ void main() {
       for (var f = 0; f < frames; f++) {
         await tester.pump(Duration(milliseconds: stepMs));
         if (f % 25 == 0) await restart();
+        if ((Platform.environment['SHLA_THROW'] ?? '0') == '1' && f % 6 == 1) {
+          // رمية موجّهة: من تحت (ناحية لاعبنا) لفوق ناحية الخصم.
+          final g = await tester.startGesture(Offset(w * 0.5, h * 0.82));
+          for (var st = 1; st <= 3; st++) {
+            await g.moveTo(Offset(
+                w * 0.5 + (rnd.nextDouble() - 0.5) * w * 0.25,
+                h * 0.82 - h * 0.62 * st / 3));
+            await tester.pump(const Duration(milliseconds: 16));
+          }
+          await g.up();
+          await tester.pump(const Duration(milliseconds: 40));
+        }
         if (swipeOn && f % 9 == 2) {
           await swipe();
           await tester.pump(const Duration(milliseconds: 40));
