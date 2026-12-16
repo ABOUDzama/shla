@@ -185,6 +185,11 @@ void main() {
       link.a.dropLink();
       await settle();
       expect(find.text('الاتصال اتقطع'), findsNWidgets(2));
+      // سيب أي شغل async حقيقي (إشعار تغيير الخطوط) يخلص الأول
+      await t.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 200)),
+      );
+      await t.pump(const Duration(milliseconds: 120));
     });
   });
 }
