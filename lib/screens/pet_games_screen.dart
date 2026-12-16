@@ -125,6 +125,13 @@ class PetGamesScreen extends StatelessWidget {
         build: () => const _TowerGame(),
       ),
       _GameEntry(
+        title: 'فقاعات فرفوش',
+        rule: 'فقاعات صابون بتطلع. دوس عليها تفرقعها قبل ما تفلت من فوق.',
+        icon: Icons.bubble_chart_rounded,
+        color: const Color(0xFF4FC3F7),
+        build: () => const _BubbleGame(),
+      ),
+      _GameEntry(
         title: 'لمبة الحظ',
         rule: 'نور بيلف على اللمبات. دوس لما يبقى على الخضرا. +٣.',
         icon: Icons.lightbulb_rounded,
@@ -5657,6 +5664,279 @@ class _PointerPainter extends CustomPainter {
         ..color = const Color(0xFF8A5A2B)
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1.6,
+    );
+  }
+
+  @override
+  bool shouldRepaint(CustomPainter oldDelegate) => false;
+}
+
+/// فقاعات فرفوش: فقاعات صابون بتطلع، دوس عليها تفرقعها قبل ما تفلت.
+class _BubbleGame extends StatefulWidget {
+  const _BubbleGame({super.key});
+
+  @override
+  State<_BubbleGame> createState() => _BubbleGameState();
+}
+
+class _Bubble {
+  _Bubble(this.id, this.x, this.y, this.r, this.speed, this.phase);
+
+  final int id;
+  final double x;
+  double y;
+  final double r;
+  final double speed;
+  final double phase;
+}
+
+class _BubbleGameState extends State<_BubbleGame> with _GameShell {
+  static const double _roundSeconds = 40;
+
+  final math.Random _rnd = math.Random();
+  Timer? _tick;
+  bool _started = false;
+  double _spawnIn = 0;
+  double _spawnEvery = 0.85;
+  int _nextId = 0;
+  int _combo = 0;
+  int _bestCombo = 0;
+  String _flash = '';
+  final List<_Bubble> _bubbles = <_Bubble>[];
+
+  @override
+  String get gameId => 'bubble';
+
+  int get coins => coinsFor(bonus: _bestCombo >= 3 ? _bestCombo : 0);
+
+  @override
+  void dispose() {
+    _tick?.cancel();
+    super.dispose();
+  }
+
+  void _start() {
+    _tick?.cancel();
+    setState(() {
+      _started = true;
+      over = false;
+      score = 0;
+      _combo = 0;
+      _bestCombo = 0;
+      timeLeft = _roundSeconds;
+      _spawnIn = 0;
+      _spawnEvery = 0.85;
+      _flash = '';
+      _bubbles.clear();
+    });
+    _tick = Timer.periodic(const Duration(milliseconds: 20), (t) {
+      if (!mounted) return;
+      setState(() {
+        timeLeft = (timeLeft - 0.02).clamp(0.0, _roundSeconds);
+        final double progress = 1 - (timeLeft / _roundSeconds);
+        _spawnIn += 0.02;
+        if (_spawnIn >= _spawnEvery) {
+          _spawnIn = 0;
+          _spawnEvery = (0.85 - progress * 0.45).clamp(0.4, 0.9);
+          final double r = 22 + _rnd.nextDouble() * 16;
+          _bubbles.add(
+            _Bubble(
+              _nextId++,
+              0.14 + _rnd.nextDouble() * 0.72,
+              1.05,
+              r,
+              0.20 + _rnd.nextDouble() * 0.10 + progress * 0.16,
+              _rnd.nextDouble() * math.pi * 2,
+            ),
+          );
+        }
+        for (final _Bubble b in List<_Bubble>.of(_bubbles)) {
+          b.y -= b.speed * 0.02;
+          if (b.y < -0.10) {
+            _bubbles.remove(b);
+            score = (score - 1).clamp(0, 999);
+            _combo = 0;
+            _flash = 'فاتت';
+          }
+        }
+        if (timeLeft <= 0) {
+          t.cancel();
+          endGame();
+        }
+      });
+    });
+  }
+
+  void _pop(_Bubble b) {
+    if (!_started || over) return;
+    setState(() {
+      _bubbles.remove(b);
+      score += 1;
+      _combo++;
+      if (_combo > _bestCombo) _bestCombo = _combo;
+      _flash = _combo >= 3 ? '×$_combo' : '+١';
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return shell(
+      title: 'فقاعات فرفوش · $score',
+      hint:
+          'فقاعات صابون بتطلع من تحت. دوس على الفقاعة تفرقعها قبل ما تفلت '
+          'من فوق. كل فقاعة +١، واللي تفلت -١. الجولة ٤٠ ثانية وبتزيد.',
+      onStart: _start,
+      started: _started,
+      coinsOverride: coins,
+      body: Column(
+        children: <Widget>[
+          const SizedBox(height: 56),
+          if (_started)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: LinearProgressIndicator(
+                  value: (timeLeft / _roundSeconds).clamp(0.0, 1.0),
+                  minHeight: 8,
+                  backgroundColor: Colors.white24,
+                  valueColor: const AlwaysStoppedAnimation<Color>(
+                    Color(0xFFFFC93C),
+                  ),
+                ),
+              ),
+            ),
+          if (_started)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 10, 24, 0),
+              child: Row(
+                children: <Widget>[
+                  Text(
+                    'دوس على الفقاعة قبل ما تفلت',
+                    style: flatCairo(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w900,
+                      color: Colors.white,
+                    ),
+                  ),
+                  const Spacer(),
+                  if (_flash.isNotEmpty)
+                    Text(
+                      _flash,
+                      style: flatCairo(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w800,
+                        color: const Color(0xFFFFE082),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(14, 8, 14, 4),
+              child: LayoutBuilder(
+                builder: (context, c) {
+                  return Stack(
+                    children: <Widget>[
+                      Positioned.fill(
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(18),
+                            gradient: LinearGradient(
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                              colors: <Color>[
+                                Colors.black.withValues(alpha: 0.16),
+                                Colors.black.withValues(alpha: 0.34),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                      for (final _Bubble b in _bubbles)
+                        Positioned(
+                          left:
+                              (b.x + math.sin(b.phase + b.y * 6) * 0.02) *
+                                  c.maxWidth -
+                              b.r,
+                          top: b.y * c.maxHeight - b.r,
+                          child: GestureDetector(
+                            key: ValueKey<String>('bubble_${b.id}'),
+                            behavior: HitTestBehavior.opaque,
+                            onTap: () => _pop(b),
+                            child: CustomPaint(
+                              size: Size(b.r * 2, b.r * 2),
+                              painter: _BubblePainter(),
+                            ),
+                          ),
+                        ),
+                    ],
+                  );
+                },
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
+            child: Text(
+              _started ? 'دوس على الفقاعة' : 'دوس «يلا نلعب» وابدأ',
+              textAlign: TextAlign.center,
+              style: flatCairo(
+                fontSize: 13,
+                fontWeight: FontWeight.w800,
+                color: Colors.white70,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// فقاعة صابون: جسم شفاف، حد أبيض، ولمعة.
+class _BubblePainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final Rect r = Offset.zero & size;
+    final Offset c = r.center;
+    final double rad = size.width / 2;
+    canvas.drawCircle(
+      c,
+      rad,
+      Paint()
+        ..shader = const RadialGradient(
+          center: Alignment(-0.35, -0.35),
+          colors: <Color>[
+            Color(0x99FFFFFF),
+            Color(0x557FC8E8),
+            Color(0x3380D0F0),
+          ],
+        ).createShader(r),
+    );
+    canvas.drawCircle(
+      c,
+      rad - 1.5,
+      Paint()
+        ..color = Colors.white.withValues(alpha: 0.85)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.2,
+    );
+    // لمعة
+    canvas.drawOval(
+      Rect.fromCenter(
+        center: Offset(c.dx - rad * 0.34, c.dy - rad * 0.40),
+        width: rad * 0.72,
+        height: rad * 0.46,
+      ),
+      Paint()..color = Colors.white.withValues(alpha: 0.9),
+    );
+    // بقعة لون تحت
+    canvas.drawCircle(
+      Offset(c.dx + rad * 0.34, c.dy + rad * 0.42),
+      rad * 0.18,
+      Paint()..color = const Color(0x88FFE082),
     );
   }
 
