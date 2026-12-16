@@ -125,6 +125,13 @@ class PetGamesScreen extends StatelessWidget {
         build: () => const _TowerGame(),
       ),
       _GameEntry(
+        title: 'قفزة الظل',
+        rule: 'ظل الفرفوش بيتزحلق، دوس لما يعدّي على الدايرة. جوّاها +٢.',
+        icon: Icons.blur_on_rounded,
+        color: const Color(0xFF8D6E63),
+        build: () => const _ShadowGame(),
+      ),
+      _GameEntry(
         title: 'نفخ الريشة',
         rule:
             'دوس وافضل ماسك تنفخ، والريشة تفضل في الهوا. النص الدهبي بنقطتين.',
@@ -4570,6 +4577,289 @@ class _CountingBird extends StatelessWidget {
           Icons.flutter_dash,
           size: side * 0.7,
           color: const Color(0xFF66BB6A),
+        ),
+      ),
+    );
+  }
+}
+
+/// قفزة الظل: ظل الفرفوش بيتزحلق على الأرض، دوس لما يعدّي على الدايرة.
+class _ShadowGame extends StatefulWidget {
+  const _ShadowGame({super.key});
+
+  @override
+  State<_ShadowGame> createState() => _ShadowGameState();
+}
+
+class _ShadowGameState extends State<_ShadowGame> with _GameShell {
+  static const double _roundSeconds = 40;
+
+  final math.Random _rnd = math.Random();
+  Timer? _tick;
+  bool _started = false;
+  double _x = 0.08;
+  double _dir = 1;
+  double _speed = 0.32;
+  double _target = 0.5;
+  bool _frozen = false;
+  int _perfect = 0;
+  String _flash = '';
+  int? _lastGain;
+
+  @override
+  String get gameId => 'shadow';
+
+  int get coins => coinsFor(bonus: _perfect * 2);
+
+  @override
+  void dispose() {
+    _tick?.cancel();
+    super.dispose();
+  }
+
+  void _start() {
+    _tick?.cancel();
+    setState(() {
+      _started = true;
+      over = false;
+      score = 0;
+      _perfect = 0;
+      timeLeft = _roundSeconds;
+      _x = 0.08;
+      _dir = 1;
+      _speed = 0.32;
+      _target = 0.3 + _rnd.nextDouble() * 0.4;
+      _frozen = false;
+      _flash = '';
+      _lastGain = null;
+    });
+    _tick = Timer.periodic(const Duration(milliseconds: 20), (t) {
+      if (!mounted) return;
+      setState(() {
+        timeLeft = (timeLeft - 0.02).clamp(0.0, _roundSeconds);
+        if (!_frozen) {
+          _x += _speed * 0.02 * _dir;
+          if (_x > 0.94) {
+            _x = 0.94;
+            _dir = -1;
+          }
+          if (_x < 0.06) {
+            _x = 0.06;
+            _dir = 1;
+          }
+        }
+        if (timeLeft <= 0) {
+          t.cancel();
+          endGame();
+        }
+      });
+    });
+  }
+
+  void _tap() {
+    if (!_started || over || _frozen) return;
+    final double d = (_x - _target).abs();
+    setState(() {
+      _frozen = true;
+      if (d < 0.05) {
+        score += 2;
+        _perfect++;
+        _lastGain = 2;
+        _flash = 'ظبطتها! +٢';
+      } else if (d < 0.11) {
+        score += 1;
+        _lastGain = 1;
+        _flash = 'قريبة +١';
+      } else {
+        score = (score - 1).clamp(0, 999);
+        _lastGain = -1;
+        _flash = 'بعيدة';
+      }
+    });
+    Future<void>.delayed(const Duration(milliseconds: 520), () {
+      if (!mounted || over) return;
+      setState(() {
+        _frozen = false;
+        _flash = '';
+        _lastGain = null;
+        _target = 0.18 + _rnd.nextDouble() * 0.64;
+        _speed = (_speed + 0.035).clamp(0.32, 1.1);
+        _dir = _x > 0.5 ? -1 : 1;
+      });
+    });
+  }
+
+  Color get _ringColor {
+    if (_lastGain == null) return const Color(0xFFFFC93C);
+    if (_lastGain! > 0) return const Color(0xFF7CB342);
+    return const Color(0xFFE57373);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return shell(
+      title: 'قفزة الظل · $score',
+      hint:
+          'ظل الفرفوش بيتزحلق على الأرض. دوس في أي حتة لما الظل يعدّي على '
+          'الدايرة الدهبي. جوّه الدايرة = +٢، قريب = +١، بعيد = -١. '
+          'الجولة ٤٠ ثانية والسرعة بتزيد.',
+      onStart: _start,
+      started: _started,
+      coinsOverride: coins,
+      body: Column(
+        children: <Widget>[
+          const SizedBox(height: 56),
+          if (_started)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: LinearProgressIndicator(
+                  value: (timeLeft / _roundSeconds).clamp(0.0, 1.0),
+                  minHeight: 8,
+                  backgroundColor: Colors.white24,
+                  valueColor: const AlwaysStoppedAnimation<Color>(
+                    Color(0xFFFFC93C),
+                  ),
+                ),
+              ),
+            ),
+          if (_started)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 10, 24, 0),
+              child: Row(
+                children: <Widget>[
+                  Text(
+                    'دوس لما الظل يبقى على الدايرة',
+                    style: flatCairo(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w900,
+                      color: Colors.white,
+                    ),
+                  ),
+                  const Spacer(),
+                  if (_flash.isNotEmpty)
+                    Text(
+                      _flash,
+                      style: flatCairo(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w800,
+                        color: const Color(0xFFFFE082),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(14, 8, 14, 4),
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: _tap,
+                child: LayoutBuilder(
+                  builder: (context, c) {
+                    final double floorY = c.maxHeight * 0.78;
+                    final double ringW = c.maxWidth * 0.22;
+                    return Stack(
+                      children: <Widget>[
+                        Positioned.fill(
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(18),
+                              gradient: LinearGradient(
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                                colors: <Color>[
+                                  Colors.black.withValues(alpha: 0.16),
+                                  Colors.black.withValues(alpha: 0.38),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                        // خط الأرض
+                        Positioned(
+                          left: 0,
+                          right: 0,
+                          top: floorY,
+                          child: Container(
+                            height: 2,
+                            color: Colors.white.withValues(alpha: 0.16),
+                          ),
+                        ),
+                        // الدايرة الهدف
+                        Positioned(
+                          key: const ValueKey('ring'),
+                          left: _target * c.maxWidth - ringW / 2,
+                          top: floorY - ringW * 0.30,
+                          child: Container(
+                            width: ringW,
+                            height: ringW * 0.60,
+                            decoration: BoxDecoration(
+                              color: _ringColor.withValues(alpha: 0.16),
+                              borderRadius: BorderRadius.all(
+                                Radius.elliptical(ringW / 2, ringW * 0.30),
+                              ),
+                              border: Border.all(color: _ringColor, width: 3),
+                            ),
+                          ),
+                        ),
+                        // ظل الفرفوش
+                        Positioned(
+                          key: const ValueKey('shadow'),
+                          left: _x * c.maxWidth - 37,
+                          top: floorY - 12,
+                          child: _BirdShadow(frozen: _frozen),
+                        ),
+                        if (!_started) const SizedBox.shrink(),
+                      ],
+                    );
+                  },
+                ),
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
+            child: Text(
+              _started ? 'دوس في أي حتة في الملعب' : 'دوس «يلا نلعب» وابدأ',
+              textAlign: TextAlign.center,
+              style: flatCairo(
+                fontSize: 13,
+                fontWeight: FontWeight.w800,
+                color: Colors.white70,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// ظل بيضاوي ناعم بشكل فرفوش، بيتحرك مع الأرض.
+class _BirdShadow extends StatelessWidget {
+  const _BirdShadow({required this.frozen});
+
+  final bool frozen;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 74,
+      height: 42,
+      child: Transform.scale(
+        scaleY: 0.52,
+        child: ColorFiltered(
+          colorFilter: ColorFilter.mode(
+            Colors.black.withValues(alpha: frozen ? 0.72 : 0.5),
+            BlendMode.srcIn,
+          ),
+          child: Image.asset(
+            'assets/mascot_rig/frames/base.webp',
+            fit: BoxFit.contain,
+            filterQuality: FilterQuality.high,
+          ),
         ),
       ),
     );
