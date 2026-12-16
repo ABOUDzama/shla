@@ -52,7 +52,13 @@ class _MascotStudioScreenState extends State<MascotStudioScreen> {
 
   String _skin = '';
   final TextEditingController _nameCtl = TextEditingController();
-  final Set<String> _outfits = <String>{};
+
+  /// اللي متلبس دلوقتي: قطعة واحدة بالكتير في كل خانة، فاختيار قطعة جديدة في
+  /// نفس الخانة بيستبدل القديمة بدل ما يتراكموا فوق بعض.
+  final Map<OutfitSlot, String> _worn = <OutfitSlot, String>{};
+
+  /// التاب المفتوح في الخزانة: null يعني تاب الشكل (شكل الطير نفسه).
+  OutfitSlot? _slotTab;
   double _zoom = 1.0;
   _Act _act = _Act.idle;
   int _frameIndex = 0;
@@ -63,7 +69,7 @@ class _MascotStudioScreenState extends State<MascotStudioScreen> {
   @override
   void initState() {
     super.initState();
-    _outfits.addAll(OutfitService.ids);
+    _worn.addAll(OutfitService.worn.value);
     _startLoop();
     _loadSkin();
     // الاسم بيتحمّل مع الشاشة، والتعديل بيحفظ نفسه على طول.
@@ -118,13 +124,38 @@ class _MascotStudioScreenState extends State<MascotStudioScreen> {
     _startLoop();
   }
 
-  void _toggleOutfit(String id) {
+  /// دوسة على قطعة: تلبسها في خانتها (وتقلع اللي كان فيها)، ودوسة تانية على
+  /// نفس القطعة تقلعها. مستحيل تتراكم قطعتين في نفس الخانة.
+  void _wearOutfit(Outfit o) {
     AudioService.playClick();
     setState(() {
-      if (!_outfits.remove(id)) _outfits.add(id);
+      if (_worn[o.slot] == o.id) {
+        _worn.remove(o.slot);
+      } else {
+        _worn[o.slot] = o.id;
+      }
       _saved = false;
     });
   }
+
+  int _slotCount(OutfitSlot slot) =>
+      kOutfits.where((o) => o.slot == slot).length;
+
+  static String _slotLabel(OutfitSlot slot) => switch (slot) {
+        OutfitSlot.head => 'الراس',
+        OutfitSlot.face => 'الوش',
+        OutfitSlot.neck => 'الرقبة',
+        OutfitSlot.body => 'الجسم',
+        OutfitSlot.fun => 'إضافات',
+      };
+
+  static IconData _slotIcon(OutfitSlot slot) => switch (slot) {
+        OutfitSlot.head => Icons.emoji_emotions_rounded,
+        OutfitSlot.face => Icons.visibility_rounded,
+        OutfitSlot.neck => Icons.diamond_rounded,
+        OutfitSlot.body => Icons.checkroom_rounded,
+        OutfitSlot.fun => Icons.auto_awesome_rounded,
+      };
 
   Future<void> _saveName(String value) async {
     final ok = await MascotNameService.set(value);
@@ -142,11 +173,7 @@ class _MascotStudioScreenState extends State<MascotStudioScreen> {
     await MascotSkin.set(_skin);
     // الخدمة بتلبّس خانة واحدة في المرة، فبنمشي على الفرق بين اللي متلبس
     // واللي في الاستوديو: نقلع اللي مش مختار وألبس الجديد.
-    final target = <OutfitSlot, String>{};
-    for (final id in _outfits) {
-      final o = outfitById(id);
-      if (o != null) target[o.slot] = o.id;
-    }
+    final target = Map<OutfitSlot, String>.from(_worn);
     for (final entry in OutfitService.worn.value.entries.toList()) {
       if (target[entry.key] != entry.value) {
         final current = outfitById(entry.value);
@@ -304,7 +331,7 @@ class _MascotStudioScreenState extends State<MascotStudioScreen> {
                           // نفس لمسة الشاشة الرئيسية: ضرب، دوخة، مسك وسحب،
                           // وإفلات بيرجّعه لمكانه على المسرح.
                           child: MascotTouch(
-                            size: 210,
+                            size: 236,
                             onHoldChanged: (held) {
                               // النسخة اللي وافق عليها المستخدم: وهو ماسك
                               // الحركة بتقف بجناح مفتوح، ولما يسيب ترجع.
@@ -315,10 +342,10 @@ class _MascotStudioScreenState extends State<MascotStudioScreen> {
                               }
                             },
                             child: DressedMascot(
-                              size: 210,
+                              size: 236,
                               frame: frame,
                               skin: _skin.isEmpty ? null : _skin,
-                              outfits: _outfits.toList(),
+                              outfits: _worn.values.toList(),
                             ),
                           ),
                         ),
@@ -368,7 +395,14 @@ class _MascotStudioScreenState extends State<MascotStudioScreen> {
     );
   }
 
+  /// الخزانة: تاب واحد مفتوح في المرة. تاب الشكل بيوري أشكال الطير، وباقي
+  /// التابات كل واحد بيوري قطع خانته بس (راس/وش/رقبة/جسم/إضافات)، فمفيش
+  /// شريط واحد فيه ٦٠ قطعة زي الأول.
   Widget _controls(List<String> skins) {
+    final slot = _slotTab;
+    final items = slot == null
+        ? const <Outfit>[]
+        : kOutfits.where((o) => o.slot == slot).toList();
     return Container(
       padding: const EdgeInsets.fromLTRB(12, 10, 12, 8),
       decoration: BoxDecoration(
@@ -415,113 +449,217 @@ class _MascotStudioScreenState extends State<MascotStudioScreen> {
               ),
             ],
           ),
-          const SizedBox(height: 4),
-          SizedBox(
-            height: 62,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              physics: const BouncingScrollPhysics(),
-              itemCount: skins.length,
-              separatorBuilder: (_, __) => const SizedBox(width: 8),
-              itemBuilder: (context, i) {
-                final id = skins[i];
-                final selected = id == _skin;
-                return GestureDetector(
+          const SizedBox(height: 8),
+          // تابات الخزانة: ٦ تابات بأيقونة واسم، كلها باينة في صف واحد من غير
+          // سحب — الطفل يشوف كل الأقسام قدامه على طول.
+          Row(
+            children: [
+              Expanded(
+                child: _tabChip(
+                  label: 'الشكل',
+                  icon: Icons.palette_rounded,
+                  selected: slot == null,
                   onTap: () {
                     AudioService.playClick();
-                    setState(() {
-                      _skin = id;
-                      _saved = false;
-                    });
+                    setState(() => _slotTab = null);
                   },
-                  child: Container(
-                    width: 56,
-                    decoration: BoxDecoration(
-                      color: selected
-                          ? FlatColors.accent.withValues(alpha: 0.22)
-                          : FlatColors.bg,
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(
-                        color: selected ? FlatColors.ink : FlatColors.border,
-                        width: selected ? 2 : 1.5,
-                      ),
-                    ),
-                    child: Center(
-                      child: DressedMascot(
-                        size: 44,
-                        frame: 'fr_idle1',
-                        skin: id,
-                        outfits: const <String>[],
-                      ),
-                    ),
+                ),
+              ),
+              for (final s in OutfitSlot.values) ...[
+                const SizedBox(width: 5),
+                Expanded(
+                  child: _tabChip(
+                    label: _slotLabel(s),
+                    icon: _slotIcon(s),
+                    selected: slot == s,
+                    onTap: () {
+                      AudioService.playClick();
+                      setState(() => _slotTab = s);
+                    },
                   ),
-                );
-              },
-            ),
+                ),
+              ],
+            ],
           ),
-          const SizedBox(height: 6),
-          Text(
-            'القطع (${kOutfits.length})',
-            style: FlatDecor.body(
-              size: 12.5,
-              color: FlatColors.ink.withValues(alpha: 0.7),
-            ),
-          ),
-          const SizedBox(height: 4),
+          const SizedBox(height: 8),
           SizedBox(
-            height: 78,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              physics: const BouncingScrollPhysics(),
-              itemCount: kOutfits.length,
-              separatorBuilder: (_, __) => const SizedBox(width: 8),
-              itemBuilder: (context, i) {
-                final o = kOutfits[i];
-                final on = _outfits.contains(o.id);
-                return GestureDetector(
-                  onTap: () => _toggleOutfit(o.id),
-                  child: Column(
-                    children: [
-                      Container(
-                        width: 54,
-                        height: 54,
-                        decoration: BoxDecoration(
-                          color: on
-                              ? FlatColors.accent.withValues(alpha: 0.22)
-                              : FlatColors.bg,
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(
-                            color: on ? FlatColors.ink : FlatColors.border,
-                            width: on ? 2 : 1.5,
-                          ),
-                        ),
-                        padding: const EdgeInsets.all(5),
-                        child: Image.asset(
-                          o.icon,
-                          fit: BoxFit.contain,
-                          errorBuilder: (_, __, ___) =>
-                              const Icon(Icons.checkroom_rounded, size: 18),
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      SizedBox(
-                        width: 56,
-                        child: Text(
-                          o.label,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          textAlign: TextAlign.center,
-                          style: FlatDecor.body(size: 10.5),
-                        ),
-                      ),
-                    ],
-                  ),
-                );
-              },
+            height: 86,
+            child: slot == null
+                ? _skinRail(skins)
+                : _outfitRail(items),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            slot == null
+                ? 'شكل الطير · ${skins.length} شكل'
+                : '${_slotLabel(slot)} · ${items.length} قطعة · قطعة واحدة في الخانة',
+            style: FlatDecor.body(
+              size: 12,
+              color: FlatColors.ink.withValues(alpha: 0.65),
             ),
           ),
         ],
       ),
+    );
+  }
+
+  Widget _tabChip({
+    required String label,
+    required IconData icon,
+    required bool selected,
+    required VoidCallback onTap,
+  }) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        height: 42,
+        decoration: BoxDecoration(
+          color: selected ? FlatColors.accent : FlatColors.bg,
+          borderRadius: BorderRadius.circular(13),
+          border: Border.all(
+            color: selected ? FlatColors.ink : FlatColors.border,
+            width: selected ? 2 : 1.5,
+          ),
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(icon, size: 16, color: FlatColors.ink),
+            const SizedBox(height: 1),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                label,
+                maxLines: 1,
+                softWrap: false,
+                style: FlatDecor.body(size: 10.5, color: FlatColors.ink).copyWith(
+                  fontWeight: selected ? FontWeight.w900 : FontWeight.w700,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _skinRail(List<String> skins) {
+    return ListView.separated(
+      scrollDirection: Axis.horizontal,
+      physics: const BouncingScrollPhysics(),
+      itemCount: skins.length,
+      separatorBuilder: (_, __) => const SizedBox(width: 8),
+      itemBuilder: (context, i) {
+        final id = skins[i];
+        final selected = id == _skin;
+        return GestureDetector(
+          onTap: () {
+            AudioService.playClick();
+            setState(() {
+              _skin = id;
+              _saved = false;
+            });
+          },
+          child: Container(
+            width: 64,
+            decoration: BoxDecoration(
+              color: selected
+                  ? FlatColors.accent.withValues(alpha: 0.22)
+                  : FlatColors.bg,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(
+                color: selected ? FlatColors.ink : FlatColors.border,
+                width: selected ? 2 : 1.5,
+              ),
+            ),
+            child: Center(
+              child: DressedMascot(
+                size: 52,
+                frame: 'fr_idle1',
+                skin: id,
+                outfits: const <String>[],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  /// صف قطع الخانة المفتوحة. القطعة المتلبسة محاطة بلون الثيم وعليها علامة.
+  Widget _outfitRail(List<Outfit> items) {
+    return ListView.separated(
+      scrollDirection: Axis.horizontal,
+      physics: const BouncingScrollPhysics(),
+      itemCount: items.length,
+      separatorBuilder: (_, __) => const SizedBox(width: 8),
+      itemBuilder: (context, i) {
+        final o = items[i];
+        final on = _worn[o.slot] == o.id;
+        return GestureDetector(
+          onTap: () => _wearOutfit(o),
+          child: Column(
+            children: [
+              Stack(
+                children: [
+                  Container(
+                    width: 62,
+                    height: 62,
+                    decoration: BoxDecoration(
+                      color: on
+                          ? FlatColors.accent.withValues(alpha: 0.24)
+                          : FlatColors.bg,
+                      borderRadius: BorderRadius.circular(15),
+                      border: Border.all(
+                        color: on ? FlatColors.ink : FlatColors.border,
+                        width: on ? 2.4 : 1.5,
+                      ),
+                    ),
+                    padding: const EdgeInsets.all(6),
+                    child: Image.asset(
+                      o.icon,
+                      fit: BoxFit.contain,
+                      errorBuilder: (_, __, ___) =>
+                          const Icon(Icons.checkroom_rounded, size: 18),
+                    ),
+                  ),
+                  if (on)
+                    Positioned(
+                      top: 3,
+                      left: 3,
+                      child: Container(
+                        width: 16,
+                        height: 16,
+                        decoration: BoxDecoration(
+                          color: FlatColors.ink,
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Icon(
+                          Icons.check_rounded,
+                          size: 11,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 2),
+              SizedBox(
+                width: 64,
+                child: Text(
+                  o.label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
+                  style: FlatDecor.body(size: 10.5).copyWith(
+                    fontWeight: on ? FontWeight.w800 : FontWeight.w400,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 

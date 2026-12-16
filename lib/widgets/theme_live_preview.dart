@@ -184,28 +184,33 @@ class ThemeLivePreview extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 10),
-              // شريط التنقّل
+              // شريط التنقّل: نفس منطق الشريط الحقيقي في التطبيق — تايلز
+              // بلسان سفلي غامق، والتاب المتحدد مليان بلون الثيم. الكبسولة
+              // نفسها بحد من لون النص عشان تبان في كل الثيمات، مش حد باهت
+              // بيختفي في الفاتح ولا نقط رمادية سايبة.
               Container(
-                padding: const EdgeInsets.symmetric(vertical: 6),
+                padding: const EdgeInsets.fromLTRB(5, 5, 5, 5),
                 decoration: BoxDecoration(
                   color: p.surface,
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: p.border, width: 1.4),
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(
+                    color: p.ink.withValues(alpha: 0.9),
+                    width: 2,
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: p.ink.withValues(alpha: 0.18),
+                      offset: const Offset(0, 3),
+                      blurRadius: 0,
+                    ),
+                  ],
                 ),
                 child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                   children: [
-                    for (var i = 0; i < 4; i++)
-                      Container(
-                        width: 22,
-                        height: 22,
-                        decoration: BoxDecoration(
-                          color: i == 0
-                              ? p.accent
-                              : p.ink.withValues(alpha: 0.14),
-                          borderRadius: BorderRadius.circular(7),
-                        ),
-                      ),
+                    for (var i = 0; i < 4; i++) ...[
+                      if (i > 0) const SizedBox(width: 5),
+                      Expanded(child: _navTile(p, active: i == 0)),
+                    ],
                   ],
                 ),
               ),
@@ -215,6 +220,40 @@ class ThemeLivePreview extends StatelessWidget {
         ],
       ),
     );
+  }
+  /// تايل واحد من شريط التنقّل: مربع بحواف، ولسان سفلي أغمق بيدي إحساس الزرار
+  /// المضغوط، ونقطة جواه بدل مربع فاضي.
+  Widget _navTile(ShlaPalette p, {required bool active}) {
+    final fill = active ? p.accent : p.bg;
+    final lip = active
+        ? _darken(p.accent, 0.16)
+        : p.ink.withValues(alpha: 0.22);
+    final dot = active
+        ? p.onTile.withValues(alpha: 0.82)
+        : p.ink.withValues(alpha: 0.42);
+    return Container(
+      height: 24,
+      decoration: BoxDecoration(
+        color: fill,
+        borderRadius: BorderRadius.circular(9),
+        border: Border(bottom: BorderSide(color: lip, width: active ? 2 : 3)),
+      ),
+      child: Center(
+        child: Container(
+          width: 9,
+          height: 9,
+          decoration: BoxDecoration(
+            color: dot,
+            borderRadius: BorderRadius.circular(3),
+          ),
+        ),
+      ),
+    );
+  }
+
+  static Color _darken(Color c, double amount) {
+    final h = HSLColor.fromColor(c);
+    return h.withLightness((h.lightness - amount).clamp(0.0, 1.0)).toColor();
   }
 }
 

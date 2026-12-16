@@ -1103,6 +1103,97 @@ const ShlaTheme kThemeFunky = ShlaTheme('funky', 'فانكي', 'ألوان بت�
   buttonStyle: ShlaButtonStyle.funky,
 ));
 
+/// تلات ثيمات على روح الفانكي: ألوان صارخة بتتخانق مع بعض، حد غامق تخين، وظل
+/// ناشف من غير تمويه. مش إعادة تلوين لثيم قديم — كل واحد منهم لوحة وحركة
+/// وشكل زرار مختلف، زي الفانكي.
+///
+/// ليمون: أساس أخضر ليموني مع بمبي صارخ، إحساس فقاعات وصيف.
+const ShlaTheme kThemeLemon = ShlaTheme('lemon', 'ليمون', 'حمضيات وبمبي', 'أسطوري', ShlaPalette(
+  bg: Color(0xFFF4FFD9),
+  bg2: Color(0xFFE6FFC0),
+  ink: Color(0xFF14331A),
+  border: Color(0xFF1B4A22),
+  surface: Color(0xFFFFFFFF),
+  heroA: Color(0xFF57C400),
+  heroB: Color(0xFF0B7A3B),
+  accent: Color(0xFFFF2E88),
+  onTile: Color(0xFF14331A),
+  mintDark: Color(0xFF0B7A3B),
+  playerRed: Color(0xFFE8462E),
+  playerBlue: Color(0xFF1F6BFF),
+  mafia: Color(0xFFFF3B5C),
+  doctor: Color(0xFF12B76A),
+  detective: Color(0xFF1F6BFF),
+  villager: Color(0xFF7A3BFF),
+  night: Color(0xFF123A22),
+  day: Color(0xFFFFD400),
+  tilePastels: [
+    Color(0xFFA8E600), Color(0xFFFF2E88), Color(0xFF00C2A8), Color(0xFFFFC61A), Color(0xFF7A3BFF), Color(0xFF2ECC71),
+  ],
+  isDark: false,
+  cardStyle: ShlaCardStyle.pill,
+  fx: ShlaFx.bubbles,
+  buttonStyle: ShlaButtonStyle.funky,
+));
+
+/// ستيكر: ورق أبيض وخط أسود تخين وألوان أقلام ماركر، إحساس كوميكس.
+const ShlaTheme kThemeSticker = ShlaTheme('sticker', 'ستيكر', 'خط أسود وألوان ماركر', 'أسطوري', ShlaPalette(
+  bg: Color(0xFFFFFFFF),
+  bg2: Color(0xFFF3F3F3),
+  ink: Color(0xFF111111),
+  border: Color(0xFF111111),
+  surface: Color(0xFFFFFFFF),
+  heroA: Color(0xFFFF3B30),
+  heroB: Color(0xFFFFB800),
+  accent: Color(0xFF0A84FF),
+  onTile: Color(0xFF111111),
+  mintDark: Color(0xFF128A4A),
+  playerRed: Color(0xFFFF3B30),
+  playerBlue: Color(0xFF0A84FF),
+  mafia: Color(0xFFFF2D55),
+  doctor: Color(0xFF34C759),
+  detective: Color(0xFF0A84FF),
+  villager: Color(0xFFAF52DE),
+  night: Color(0xFF1C1C1E),
+  day: Color(0xFFFFD60A),
+  tilePastels: [
+    Color(0xFFFF3B30), Color(0xFFFFD60A), Color(0xFF0A84FF), Color(0xFF34C759), Color(0xFFAF52DE), Color(0xFFFF9500),
+  ],
+  isDark: false,
+  cardStyle: ShlaCardStyle.funky,
+  fx: ShlaFx.sparkle,
+  buttonStyle: ShlaButtonStyle.block,
+));
+
+/// كرنفال: أحمر قرمزي وكحلي غامق وذهبي، إحساس علم مهرجان وأعلام بتترفرف.
+const ShlaTheme kThemeCarnival = ShlaTheme('carnival', 'كرنفال', 'علم وألوان بتترفرف', 'أسطوري', ShlaPalette(
+  bg: Color(0xFFFFF3E2),
+  bg2: Color(0xFFFFE6C7),
+  ink: Color(0xFF2B0B14),
+  border: Color(0xFF4A0D1E),
+  surface: Color(0xFFFFFFFF),
+  heroA: Color(0xFFD6143C),
+  heroB: Color(0xFF3B1B8F),
+  accent: Color(0xFFFFB703),
+  onTile: Color(0xFF2B0B14),
+  mintDark: Color(0xFF00796B),
+  playerRed: Color(0xFFD6143C),
+  playerBlue: Color(0xFF2E4BD6),
+  mafia: Color(0xFFE63946),
+  doctor: Color(0xFF00A6A6),
+  detective: Color(0xFF2E4BD6),
+  villager: Color(0xFF6A4BC4),
+  night: Color(0xFF2A0A2E),
+  day: Color(0xFFFFB703),
+  tilePastels: [
+    Color(0xFFD6143C), Color(0xFFFFB703), Color(0xFF00A6A6), Color(0xFF6A4BC4), Color(0xFFFF6B35), Color(0xFF8BC34A),
+  ],
+  isDark: false,
+  cardStyle: ShlaCardStyle.ticket,
+  fx: ShlaFx.confetti,
+  buttonStyle: ShlaButtonStyle.funky,
+));
+
 // ── الدفعة الجديدة ────────────────────────────────────────────────────────────
 const ShlaTheme kThemeGlass = ShlaTheme('glass', 'شفاف', 'زجاج على ضوء', 'أسطوري', ShlaPalette(
   bg: Color(0xFFEDF3F8),
@@ -1275,6 +1366,7 @@ const ShlaTheme kThemeStars = ShlaTheme('stars', 'نجوم', 'سما ليل', '�
 const List<ShlaTheme> kThemes = [
   kThemeCream,
   kThemeFunky,
+  kThemeLemon, kThemeSticker, kThemeCarnival,
   kThemeCandy,
   kThemeSepia, kThemeArctic, kThemeDune, kThemeCyber, kThemeBamboo, kThemePaper, kThemeInk, kThemeCoral, kThemeEmber, kThemeMilkyway, kThemeMonsoon,
   kThemeNight,
