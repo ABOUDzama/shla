@@ -216,13 +216,14 @@ mixin _GameShell<T extends StatefulWidget> on State<T> {
 
   Future<void> endGame() async {
     if (over) return;
-    setState(() => over = true);
-    final (b, rec) = await PetBestService.record(gameId, score);
-    if (!mounted) return;
+    final before = PetBestService.values[gameId] ?? best;
+    final isRecord = score > before;
     setState(() {
-      best = b;
-      newRecord = rec && score > 0;
+      over = true;
+      best = isRecord ? score : before;
+      newRecord = isRecord && score > 0;
     });
+    await PetBestService.record(gameId, score);
   }
 
   Future<void> claim(int coins) async {

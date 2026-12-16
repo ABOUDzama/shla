@@ -80,12 +80,17 @@ class _PetMiniGameScreenState extends State<PetMiniGameScreen>
 
   /// نهاية الجولة: نسجّل أفضل نتيجة قبل ما نعرض الكارت.
   Future<void> _record() async {
-    final (b, rec) = await PetBestService.record('catch', _score);
-    if (!mounted) return;
-    setState(() {
-      _best = b;
-      _newRecord = rec && _score > 0;
-    });
+    // الكارت بيتحدّث من قيمة الذاكرة على طول، والتخزين يمشي في الخلفية:
+    // الـawait على التخزين كان بيخلي «أفضل نتيجة» تفضل صفر لحظة عرض الكارت.
+    final before = PetBestService.values['catch'] ?? 0;
+    final isRecord = _score > before;
+    if (mounted) {
+      setState(() {
+        _best = isRecord ? _score : before;
+        _newRecord = isRecord && _score > 0;
+      });
+    }
+    await PetBestService.record('catch', _score);
   }
 
   void _start() {
