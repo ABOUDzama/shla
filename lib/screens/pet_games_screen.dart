@@ -125,6 +125,13 @@ class PetGamesScreen extends StatelessWidget {
         build: () => const _TowerGame(),
       ),
       _GameEntry(
+        title: 'لمبة الحظ',
+        rule: 'نور بيلف على اللمبات. دوس لما يبقى على الخضرا. +٣.',
+        icon: Icons.lightbulb_rounded,
+        color: const Color(0xFF66BB6A),
+        build: () => const _LampGame(),
+      ),
+      _GameEntry(
         title: 'الطبق الطاير',
         rule: 'حرّك الطبق بإيدك والتقط الأكل اللي بينزل. الواقع عليه -١.',
         icon: Icons.restaurant_rounded,
@@ -5300,6 +5307,357 @@ class _PawPainter extends CustomPainter {
     canvas.drawRRect(palm, fill);
     canvas.drawRRect(palm, line);
     canvas.drawCircle(Offset(w * 0.50, h * 0.68), w * 0.15, pad);
+  }
+
+  @override
+  bool shouldRepaint(CustomPainter oldDelegate) => false;
+}
+
+/// لمبة الحظ: مؤشّر نور بيلف على لمبات، دوس لما يبقى على اللمبة الخضرا.
+class _LampGame extends StatefulWidget {
+  const _LampGame({super.key});
+
+  @override
+  State<_LampGame> createState() => _LampGameState();
+}
+
+class _LampGameState extends State<_LampGame> with _GameShell {
+  static const double _roundSeconds = 40;
+  static const int _bulbs = 7;
+
+  final math.Random _rnd = math.Random();
+  Timer? _tick;
+  Timer? _hold;
+  bool _started = false;
+  double _x = 0;
+  double _dir = 1;
+  double _speed = 0.55;
+  int _target = 3;
+  bool _frozen = false;
+  int? _landed;
+  String _flash = '';
+
+  @override
+  String get gameId => 'lamp';
+
+  int get coins => coinsFor(bonus: score >= 15 ? 5 : 0);
+
+  int get _idx => (_x * _bulbs).floor().clamp(0, _bulbs - 1);
+
+  @override
+  void dispose() {
+    _tick?.cancel();
+    _hold?.cancel();
+    super.dispose();
+  }
+
+  void _start() {
+    _tick?.cancel();
+    _hold?.cancel();
+    setState(() {
+      _started = true;
+      over = false;
+      score = 0;
+      timeLeft = _roundSeconds;
+      _x = 0;
+      _dir = 1;
+      _speed = 0.55;
+      _target = _rnd.nextInt(_bulbs);
+      _frozen = false;
+      _landed = null;
+      _flash = '';
+    });
+    _tick = Timer.periodic(const Duration(milliseconds: 20), (t) {
+      if (!mounted) return;
+      setState(() {
+        timeLeft = (timeLeft - 0.02).clamp(0.0, _roundSeconds);
+        if (!_frozen) {
+          _x += _speed * 0.02 * _dir;
+          if (_x > 1) {
+            _x = 1;
+            _dir = -1;
+          }
+          if (_x < 0) {
+            _x = 0;
+            _dir = 1;
+          }
+        }
+        if (timeLeft <= 0) {
+          t.cancel();
+          endGame();
+        }
+      });
+    });
+  }
+
+  void _stop() {
+    if (!_started || over || _frozen) return;
+    final int idx = _idx;
+    final int diff = (idx - _target).abs();
+    setState(() {
+      _frozen = true;
+      _landed = idx;
+      if (diff == 0) {
+        score += 3;
+        _flash = 'حظك حلو! +٣';
+      } else if (diff == 1) {
+        score += 1;
+        _flash = 'على الحرف +١';
+      } else {
+        score = (score - 1).clamp(0, 999);
+        _flash = 'مش هنا';
+      }
+    });
+    _hold?.cancel();
+    _hold = Timer(const Duration(milliseconds: 620), () {
+      if (!mounted || over) return;
+      setState(() {
+        _frozen = false;
+        _landed = null;
+        _flash = '';
+        _target = _rnd.nextInt(_bulbs);
+        _speed = (_speed + 0.07).clamp(0.55, 1.9);
+      });
+    });
+  }
+
+  Color _bulbColor(int i) {
+    if (_landed == null) {
+      return i == _target ? const Color(0xFF66BB6A) : const Color(0xFF6B5B48);
+    }
+    if (i == _target) return const Color(0xFF66BB6A);
+    if (i == _landed) return const Color(0xFFE57373);
+    return const Color(0xFF6B5B48);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return shell(
+      title: 'لمبة الحظ · $score',
+      hint:
+          'مؤشّر النور بيلف على اللمبات. دوس في أي حتة لما يبقى على اللمبة '
+          'الخضرا. على اللمبة = +٣، على اللي جنبها = +١، وغير كده = -١. '
+          'الجولة ٤٠ ثانية والنور بيسرّع.',
+      onStart: _start,
+      started: _started,
+      coinsOverride: coins,
+      body: Column(
+        children: <Widget>[
+          const SizedBox(height: 56),
+          if (_started)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: LinearProgressIndicator(
+                  value: (timeLeft / _roundSeconds).clamp(0.0, 1.0),
+                  minHeight: 8,
+                  backgroundColor: Colors.white24,
+                  valueColor: const AlwaysStoppedAnimation<Color>(
+                    Color(0xFFFFC93C),
+                  ),
+                ),
+              ),
+            ),
+          if (_started)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 10, 24, 0),
+              child: Row(
+                children: <Widget>[
+                  Text(
+                    'دوس لما النور يبقى على الخضرا',
+                    style: flatCairo(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w900,
+                      color: Colors.white,
+                    ),
+                  ),
+                  const Spacer(),
+                  if (_flash.isNotEmpty)
+                    Text(
+                      _flash,
+                      style: flatCairo(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w800,
+                        color: const Color(0xFFFFE082),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(14, 8, 14, 4),
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: _stop,
+                child: LayoutBuilder(
+                  builder: (context, c) {
+                    final double rowTop = c.maxHeight * 0.50;
+                    return Stack(
+                      children: <Widget>[
+                        Positioned.fill(
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(18),
+                              gradient: LinearGradient(
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                                colors: <Color>[
+                                  Colors.black.withValues(alpha: 0.16),
+                                  Colors.black.withValues(alpha: 0.38),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                        // مؤشّر النور
+                        Positioned(
+                          key: const ValueKey('lamp_beam'),
+                          left: _x * c.maxWidth - 14,
+                          top: rowTop - 34,
+                          child: CustomPaint(
+                            size: const Size(28, 22),
+                            painter: _PointerPainter(),
+                          ),
+                        ),
+                        // رف اللمبات
+                        Positioned(
+                          left: 8,
+                          right: 8,
+                          top: rowTop,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 8,
+                            ),
+                            decoration: BoxDecoration(
+                              gradient: const LinearGradient(
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                                colors: <Color>[
+                                  Color(0xFF8D6E63),
+                                  Color(0xFF4E342E),
+                                ],
+                              ),
+                              borderRadius: BorderRadius.circular(14),
+                              border: Border.all(
+                                color: const Color(0xFF3E2723),
+                                width: 2,
+                              ),
+                              boxShadow: const <BoxShadow>[
+                                BoxShadow(
+                                  color: Color(0x55000000),
+                                  blurRadius: 12,
+                                  offset: Offset(0, 6),
+                                ),
+                              ],
+                            ),
+                            child: Row(
+                              children: <Widget>[
+                                for (int i = 0; i < _bulbs; i++)
+                                  Expanded(
+                                    child: Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 2.5,
+                                      ),
+                                      child: Container(
+                                        key: i == _target
+                                            ? const ValueKey('lamp_target')
+                                            : null,
+                                        height: 54,
+                                        decoration: BoxDecoration(
+                                          color: const Color(0xFF33251A),
+                                          borderRadius: BorderRadius.circular(
+                                            12,
+                                          ),
+                                          border: Border.all(
+                                            color: i == _idx
+                                                ? Colors.white
+                                                : Colors.black.withValues(
+                                                    alpha: 0.5,
+                                                  ),
+                                            width: i == _idx ? 2.6 : 1.2,
+                                          ),
+                                        ),
+                                        child: Center(
+                                          child: Container(
+                                            width: 32,
+                                            height: 32,
+                                            decoration: BoxDecoration(
+                                              shape: BoxShape.circle,
+                                              color: _bulbColor(i),
+                                              boxShadow: <BoxShadow>[
+                                                BoxShadow(
+                                                  color: _bulbColor(
+                                                    i,
+                                                  ).withValues(alpha: 0.85),
+                                                  blurRadius: i == _target
+                                                      ? 20
+                                                      : 9,
+                                                  spreadRadius: i == _target
+                                                      ? 4
+                                                      : 0,
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    );
+                  },
+                ),
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
+            child: Text(
+              _started ? 'دوس في أي حتة في الملعب' : 'دوس «يلا نلعب» وابدأ',
+              textAlign: TextAlign.center,
+              style: flatCairo(
+                fontSize: 13,
+                fontWeight: FontWeight.w800,
+                color: Colors.white70,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// مؤشّر مثلث نور، بيحدّد اللمبة اللي تحته.
+class _PointerPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final Path p = Path()
+      ..moveTo(0, 0)
+      ..lineTo(size.width, 0)
+      ..lineTo(size.width / 2, size.height)
+      ..close();
+    canvas.drawPath(
+      p,
+      Paint()
+        ..color = const Color(0xFFFFF59D).withValues(alpha: 0.6)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6),
+    );
+    canvas.drawPath(p, Paint()..color = const Color(0xFFFFE082));
+    canvas.drawPath(
+      p,
+      Paint()
+        ..color = const Color(0xFF8A5A2B)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.6,
+    );
   }
 
   @override
