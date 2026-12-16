@@ -58,6 +58,13 @@ class PetGamesScreen extends StatelessWidget {
         color: const Color(0xFF9575CD),
         build: () => const _HideGame(),
       ),
+      _GameEntry(
+        title: 'بالون',
+        rule: 'فرقع البالونات الملوّنة، وسيب البالون الغامق يطير — فرقعته بتخصم.',
+        icon: Icons.bubble_chart_rounded,
+        color: const Color(0xFF4FC3F7),
+        build: () => const _BalloonGame(),
+      ),
     ];
     return Scaffold(
       backgroundColor: FlatColors.bg,
@@ -1240,6 +1247,206 @@ class _HideGameState extends State<_HideGame> with _GameShell {
             ),
           const Spacer(),
         ],
+      ),
+    );
+  }
+}
+
+// ---------------------------------------------------------------- بالون
+
+class _BalloonGame extends StatefulWidget {
+  const _BalloonGame();
+
+  @override
+  State<_BalloonGame> createState() => _BalloonGameState();
+}
+
+class _Balloon {
+  _Balloon(this.x, this.y, this.speed, this.bad, this.color, this.size);
+  double x;
+  double y;
+  final double speed;
+  final bool bad;
+  final Color color;
+  final double size;
+}
+
+/// بالونات بتطلع لفوق: فرقع الملوّن، وابعد عن الغامق. كل ما الوقت يعدي
+/// البالونات تطلع أسرع وأكتر، وفرقعة الغامق بتخصم نقطتين.
+class _BalloonGameState extends State<_BalloonGame> with _GameShell {
+  static const double _roundSeconds = 22;
+  static const List<Color> _good = <Color>[
+    Color(0xFFFF7BA9), Color(0xFF7ED957), Color(0xFF6EC6FF),
+    Color(0xFFFFC93C), Color(0xFFB388FF),
+  ];
+
+  final math.Random _rnd = math.Random();
+  final List<_Balloon> _balloons = <_Balloon>[];
+  Timer? _tick;
+  bool _started = false;
+  double _clock = 0;
+  double _every = 0.75;
+  int _combo = 0;
+  int _bestCombo = 0;
+  String _flash = '';
+
+  @override
+  String get gameId => 'balloon';
+
+  int get coins => coinsFor(bonus: _bestCombo >= 3 ? _bestCombo : 0);
+
+  @override
+  void dispose() {
+    _tick?.cancel();
+    super.dispose();
+  }
+
+  void _start() {
+    _tick?.cancel();
+    setState(() {
+      _started = true;
+      over = false;
+      score = 0;
+      _combo = 0;
+      _bestCombo = 0;
+      _balloons.clear();
+      _clock = 0;
+      _every = 0.75;
+      timeLeft = _roundSeconds;
+      _flash = '';
+    });
+    _tick = Timer.periodic(const Duration(milliseconds: 60), (t) {
+      if (!mounted) return;
+      setState(() {
+        final dt = 0.06;
+        timeLeft = (timeLeft - dt).clamp(0, _roundSeconds);
+        if (timeLeft <= 0) {
+          t.cancel();
+          endGame();
+          return;
+        }
+        final p = 1 - (timeLeft / _roundSeconds);
+        _every = 0.75 - 0.4 * p;
+        _clock += dt;
+        if (_clock >= _every) {
+          _clock = 0;
+          final bad = _rnd.nextInt(5) == 0;
+          _balloons.add(
+            _Balloon(
+              0.1 + _rnd.nextDouble() * 0.8,
+              1.05,
+              0.26 + _rnd.nextDouble() * 0.14 + 0.25 * p,
+              bad,
+              bad ? const Color(0xFF37474F) : _good[_rnd.nextInt(_good.length)],
+              46 + _rnd.nextDouble() * 12,
+            ),
+          );
+        }
+        for (final b in _balloons) {
+          b.y -= b.speed * dt;
+        }
+        // بالون ملوّن طلع من الشاشة = فرصة فايتة، والغامق اللي طار = صح.
+        final gone = _balloons.where((b) => b.y < -0.1).toList();
+        if (gone.isNotEmpty) {
+          final missedGood = gone.where((b) => !b.bad).length;
+          _balloons.removeWhere((b) => b.y < -0.1);
+          if (missedGood > 0) {
+            _combo = 0;
+            score = (score - missedGood).clamp(0, 999);
+          }
+        }
+      });
+    });
+  }
+
+  void _pop(_Balloon b) {
+    if (over) return;
+    setState(() {
+      _balloons.remove(b);
+      if (b.bad) {
+        score = (score - 2).clamp(0, 999);
+        _combo = 0;
+        _flash = 'البالون الغامق! -2';
+      } else {
+        score++;
+        _combo++;
+        if (_combo > _bestCombo) _bestCombo = _combo;
+        _flash = _combo >= 3 ? 'سلسلة ×$_combo' : '+1';
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return shell(
+      title: 'بالون · $score',
+      hint: 'فرقع البالونات الملوّنة وهي طالعة، وسيب البالون الغامق يطير. '
+          'فرقعته بتخصم نقطتين، والبالون الملوّن اللي يفوت بيخصم نقطة.',
+      onStart: _start,
+      started: _started,
+      coinsOverride: coins,
+      body: LayoutBuilder(
+        builder: (context, box) => Stack(
+          children: <Widget>[
+            const SizedBox(height: 56),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 56, 24, 0),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: LinearProgressIndicator(
+                  value: (timeLeft / _roundSeconds).clamp(0.0, 1.0),
+                  minHeight: 8,
+                  backgroundColor: Colors.white24,
+                  valueColor:
+                      const AlwaysStoppedAnimation<Color>(Color(0xFFFFC93C)),
+                ),
+              ),
+            ),
+            for (final b in _balloons)
+              Positioned(
+                left: b.x * box.maxWidth - b.size / 2,
+                top: b.y * (box.maxHeight - 70),
+                child: GestureDetector(
+                  onTap: () => _pop(b),
+                  child: Container(
+                    width: b.size,
+                    height: b.size * 1.18,
+                    decoration: BoxDecoration(
+                      color: b.color,
+                      borderRadius: BorderRadius.circular(b.size),
+                      border: Border.all(
+                        color: Colors.white.withValues(alpha: 0.55),
+                        width: 2,
+                      ),
+                    ),
+                    child: Align(
+                      alignment: const Alignment(-0.35, -0.45),
+                      child: Container(
+                        width: b.size * 0.22,
+                        height: b.size * 0.3,
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.45),
+                          borderRadius: BorderRadius.circular(b.size),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            if (_flash.isNotEmpty)
+              Align(
+                alignment: const Alignment(0, -0.75),
+                child: Text(
+                  _flash,
+                  style: flatCairo(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w900,
+                    color: Colors.white,
+                  ),
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }
