@@ -133,6 +133,13 @@ void main() {
     await settle(10);
     await shot('ru0_open');
 
+    await tester.runAsync(() async {
+      final ctx = tester.element(find.byType(PetGamesScreen));
+      await precacheImage(
+          const AssetImage('assets/pet_house/crate_wood.webp'), ctx);
+    });
+    await settle(4);
+
     final play = find.text('يلا نلعب');
     if (play.evaluate().isNotEmpty) {
       await tester.tap(play.first, warnIfMissed: false);

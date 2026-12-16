@@ -2384,26 +2384,19 @@ class _RunnerGameState extends State<_RunnerGame> with _GameShell {
   }
 
   Widget _crate(double size) {
-    return Container(
-      width: size * 0.8,
+    return Image.asset(
+      'assets/pet_house/crate_wood.webp',
+      width: size,
       height: size,
-      decoration: BoxDecoration(
-        color: const Color(0xFF8D6E63),
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: const Color(0xFF4E342E), width: 3),
-        boxShadow: <BoxShadow>[
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.2),
-            blurRadius: 6,
-            offset: const Offset(0, 3),
-          ),
-        ],
-      ),
-      child: Center(
-        child: Container(
-          width: size * 0.5,
-          height: 3,
-          color: const Color(0xFF4E342E),
+      fit: BoxFit.contain,
+      filterQuality: FilterQuality.high,
+      errorBuilder: (_, _, _) => Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          color: const Color(0xFF8D6E63),
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(color: const Color(0xFF4E342E), width: 3),
         ),
       ),
     );
