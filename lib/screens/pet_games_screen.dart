@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import '../mascot/farfoush_rig.dart';
 import '../services/pet_house_service.dart';
 import '../services/pet_sfx.dart';
+import '../services/pet_best_service.dart';
 import '../services/pet_wallet_service.dart';
 import '../theme/design_system.dart';
 import '../theme/flat_theme.dart';
@@ -188,9 +189,33 @@ mixin _GameShell<T extends StatefulWidget> on State<T> {
   bool over = false;
   double timeLeft = 0;
 
-  void endGame() {
+  /// مفتاح الجيم في سجل أفضل النتائج.
+  String get gameId;
+
+  /// أفضل نتيجة محفوظة، وهل الجولة دي كسرتها.
+  int best = 0;
+  bool newRecord = false;
+
+  @override
+  void initState() {
+    super.initState();
+    PetBestService.ensureLoaded(gameId).then((_) {
+      if (mounted) setState(() => best = PetBestService.best(gameId));
+    });
+  }
+
+  /// مكافأة مش ثابتة: النقاط + بونص الكومبو، والجولة الصعبة بتدي أكتر.
+  int coinsFor({int bonus = 0}) => score + bonus;
+
+  Future<void> endGame() async {
     if (over) return;
     setState(() => over = true);
+    final (b, rec) = await PetBestService.record(gameId, score);
+    if (!mounted) return;
+    setState(() {
+      best = b;
+      newRecord = rec && score > 0;
+    });
   }
 
   Future<void> claim(int coins) async {
@@ -391,7 +416,40 @@ mixin _GameShell<T extends StatefulWidget> on State<T> {
                 ),
               ],
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 6),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: <Widget>[
+                if (newRecord) ...<Widget>[
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 9, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFFFF1C9),
+                      borderRadius: BorderRadius.circular(9),
+                    ),
+                    child: Text(
+                      'نتيجة جديدة!',
+                      style: flatCairo(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w900,
+                        color: const Color(0xFF8A5B00),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                ],
+                Text(
+                  'أفضل نتيجة: $best',
+                  style: flatCairo(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w800,
+                    color: FlatColors.ink.withValues(alpha: 0.6),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
             SizedBox(
               width: double.infinity,
               height: 48,
@@ -449,6 +507,16 @@ class _TickleGameState extends State<_TickleGame>
   Alignment _spot = const Alignment(0, 0.1);
   double _scale = 1;
 
+  /// اتلمس في مكانه الحالي؟ لو لأ، الحركة اللي بعدها بتتحسب فايتة.
+  bool _touched = false;
+  int _combo = 0;
+  int _bestCombo = 0;
+
+  @override
+  String get gameId => 'tickle';
+
+  int get coins => coinsFor(bonus: _bestCombo >= 3 ? _bestCombo ~/ 3 : 0);
+
   @override
   void dispose() {
     _tick?.cancel();
@@ -475,6 +543,7 @@ class _TickleGameState extends State<_TickleGame>
         }
       });
     });
+    _touched = false;
     _move();
   }
 
@@ -482,6 +551,12 @@ class _TickleGameState extends State<_TickleGame>
     Future<void>.delayed(Duration(milliseconds: 700 + _rnd.nextInt(500)), () {
       if (!mounted || over || !_started) return;
       setState(() {
+        // مكانش لحق يلمسه؟ دي حركة فايتة: النقاط تنقص والسلسلة تتصفر.
+        if (!_touched && score > 0) {
+          score--;
+          _combo = 0;
+        }
+        _touched = false;
         _spot = Alignment(
           -0.7 + _rnd.nextDouble() * 1.4,
           -0.35 + _rnd.nextDouble() * 1.0,
@@ -496,6 +571,9 @@ class _TickleGameState extends State<_TickleGame>
     if (over) return;
     setState(() {
       score++;
+      _touched = true;
+      _combo++;
+      if (_combo > _bestCombo) _bestCombo = _combo;
       _spot = Alignment(
         -0.7 + _rnd.nextDouble() * 1.4,
         -0.35 + _rnd.nextDouble() * 1.0,
@@ -511,6 +589,7 @@ class _TickleGameState extends State<_TickleGame>
       hint: 'فرفوش بيظهر في حتة جديدة. دوس عليه بسرعة قبل ما يختفي، كل دغدغة عملة.',
       onStart: _start,
       started: _started,
+      coinsOverride: coins,
       body: Stack(
         children: <Widget>[
           if (_started && !over)
@@ -558,29 +637,64 @@ class _ColorGame extends StatefulWidget {
 }
 
 class _ColorGameState extends State<_ColorGame> with _GameShell {
+  /// اللعبة بتصعب بالوقت: أول ٤ ألوان، وبعد شوية ٥، وبعدين ٦.
   static const List<(String, Color)> _colors = <(String, Color)>[
     ('أحمر', Color(0xFFE53935)),
     ('أزرق', Color(0xFF1E88E5)),
     ('أخضر', Color(0xFF43A047)),
     ('أصفر', Color(0xFFFDD835)),
+    ('برتقالي', Color(0xFFFB8C00)),
+    ('بنفسجي', Color(0xFF8E24AA)),
   ];
 
+  static const double _roundSeconds = 25;
+
   final math.Random _rnd = math.Random();
+  Timer? _tick;
   bool _started = false;
   int _ask = 0;
-  int _round = 0;
-  int _right = 0;
+  int _combo = 0;
+  int _bestCombo = 0;
   String _flash = '';
 
+  @override
+  String get gameId => 'color';
+
+  @override
+  void dispose() {
+    _tick?.cancel();
+    super.dispose();
+  }
+
+  /// عدد الألوان الظاهرة حسب الوقت اللي فات.
+  int get _shown {
+    final p = 1 - (timeLeft / _roundSeconds);
+    return p < 0.4 ? 4 : (p < 0.75 ? 5 : 6);
+  }
+
+  int get coins => coinsFor(bonus: _bestCombo >= 3 ? _bestCombo ~/ 2 : 0);
+
   void _start() {
+    _tick?.cancel();
     setState(() {
       _started = true;
       over = false;
       score = 0;
-      _right = 0;
-      _round = 0;
+      _combo = 0;
+      _bestCombo = 0;
+      timeLeft = _roundSeconds;
       _ask = _rnd.nextInt(4);
       _flash = '';
+    });
+    _tick = Timer.periodic(const Duration(milliseconds: 100), (t) {
+      if (!mounted) return;
+      setState(() {
+        timeLeft = (timeLeft - 0.1).clamp(0, _roundSeconds);
+        if (timeLeft <= 0) {
+          t.cancel();
+          endGame();
+        }
+      });
     });
   }
 
@@ -588,32 +702,50 @@ class _ColorGameState extends State<_ColorGame> with _GameShell {
     if (!_started || over) return;
     final bool correct = i == _ask;
     setState(() {
-      _round++;
       if (correct) {
         score++;
-        _right++;
-        _flash = 'صح! +1';
+        _combo++;
+        if (_combo > _bestCombo) _bestCombo = _combo;
+        _flash = _combo >= 3 ? 'صح! سلسلة ×$_combo' : 'صح! +1';
       } else {
+        // الغلط بيخصم: الوقت بيمشي والنقاط بتنقص، مش مجرد رسالة.
+        score = (score - 1).clamp(0, 999);
+        _combo = 0;
         _flash = 'غلط — كان ${_colors[_ask].$1}';
+        timeLeft = (timeLeft - 1).clamp(0, _roundSeconds);
       }
-      _ask = _rnd.nextInt(4);
+      _ask = _rnd.nextInt(_shown);
     });
-    if (_round >= 8) {
-      Future<void>.delayed(const Duration(milliseconds: 420), () {
-        if (mounted) endGame();
-      });
-    }
   }
 
   @override
   Widget build(BuildContext context) {
     return shell(
-      title: 'خمّن اللون · ${_round}/8',
-      hint: 'فرفوش بيطلب لون، دوس على اللون الصح. ٨ أسئلة، كل واحدة عملة.',
+      title: 'خمّن اللون · ${score}',
+      hint: 'فرفوش بيطلب لون، دوس على اللون الصح قبل ما الوقت يخلص. '
+          'كل ما الوقت يعدي الألوان بتزيد، والغلط بياخد ثانية ونقطة.',
       onStart: _start,
       started: _started,
+      coinsOverride: coins,
       body: Column(
         children: <Widget>[
+          const SizedBox(height: 56),
+          if (_started) ...[
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: LinearProgressIndicator(
+                  value: (timeLeft / _roundSeconds).clamp(0.0, 1.0),
+                  minHeight: 8,
+                  backgroundColor: Colors.white24,
+                  valueColor:
+                      const AlwaysStoppedAnimation<Color>(Color(0xFFFFC93C)),
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+          ],
           const Spacer(),
           if (_started)
             Padding(
@@ -648,11 +780,11 @@ class _ColorGameState extends State<_ColorGame> with _GameShell {
                   const SizedBox(height: 14),
                   GridView.count(
                     shrinkWrap: true,
-                    crossAxisCount: 2,
+                    crossAxisCount: _shown <= 4 ? 2 : 3,
                     mainAxisSpacing: 12,
                     crossAxisSpacing: 12,
                     children: <Widget>[
-                      for (var i = 0; i < _colors.length; i++)
+                      for (var i = 0; i < _shown; i++)
                         GestureDetector(
                           onTap: () => _tap(i),
                           child: Container(
@@ -688,32 +820,75 @@ class _OrderGame extends StatefulWidget {
 }
 
 class _OrderGameState extends State<_OrderGame> with _GameShell {
+  static const double _roundSeconds = 30;
+
+  /// كل ما الوقت يعدي بيبقى فيه أكل أكتر في الشاشة، والفرصة أقل.
+  static const double _setSeconds = 6;
+
   final math.Random _rnd = math.Random();
+  Timer? _tick;
   bool _started = false;
-  int _round = 0;
+  double _setLeft = _setSeconds;
   List<PetFood> _items = <PetFood>[];
   final List<int> _picked = <int>[];
   String _flash = '';
+  int _combo = 0;
+  int _bestCombo = 0;
+
+  @override
+  String get gameId => 'order';
+
+  int get coins => coinsFor(bonus: _bestCombo >= 2 ? _bestCombo * 2 : 0);
+
+  @override
+  void dispose() {
+    _tick?.cancel();
+    super.dispose();
+  }
 
   void _start() {
+    _tick?.cancel();
     setState(() {
       _started = true;
       over = false;
       score = 0;
-      _round = 0;
+      _combo = 0;
+      _bestCombo = 0;
+      timeLeft = _roundSeconds;
+      _setLeft = _setSeconds;
       _flash = '';
       _deal();
     });
+    _tick = Timer.periodic(const Duration(milliseconds: 100), (t) {
+      if (!mounted) return;
+      setState(() {
+        timeLeft = (timeLeft - 0.1).clamp(0, _roundSeconds);
+        _setLeft -= 0.1;
+        if (timeLeft <= 0) {
+          t.cancel();
+          endGame();
+          return;
+        }
+        // الوقت بتاع الطقم خلص؟ خسارة صغيرة وطقم جديد.
+        if (_setLeft <= 0) {
+          score = (score - 1).clamp(0, 999);
+          _combo = 0;
+          _flash = 'الوقت خلص — ركّز أسرع';
+          _deal();
+        }
+      });
+    });
   }
+
+  /// كام قطعة في الشاشة: ٣ في الأول، وبعد ١٢ ثانية ٤.
+  int get _size => timeLeft > _roundSeconds - 12 ? 3 : 4;
 
   /// الترتيب من الأصغر للأكبر، والاختيار من الأكل اللي عندنا.
   void _deal() {
-    final list = <PetFood>[...PetFood.all];
-    list.shuffle(_rnd);
-    // بنعكس الترتيب عشوائياً عشان ما يبقاش دايماً بنفس الشكل.
-    if (_rnd.nextBool()) list.setAll(0, list.reversed.toList());
-    _items = list;
+    final list = <PetFood>[...PetFood.all]..shuffle(_rnd);
+    _items = list.take(_size).toList();
     _picked.clear();
+    _setLeft = _setSeconds;
   }
 
   void _tap(int i) {
@@ -726,19 +901,18 @@ class _OrderGameState extends State<_OrderGame> with _GameShell {
         _picked.add(i);
         if (_picked.length == _items.length) {
           score += 2;
-          _round++;
-          _flash = 'تمام! +2';
-          if (_round >= 3) {
-            Future<void>.delayed(const Duration(milliseconds: 420), () {
-              if (mounted) endGame();
-            });
-          } else {
-            _deal();
-          }
+          _combo++;
+          if (_combo > _bestCombo) _bestCombo = _combo;
+          _flash = _combo >= 2 ? 'تمام! سلسلة ×$_combo' : 'تمام! +2';
+          _deal();
         }
       } else {
+        // الغلط بيكلف: نقطة وباقي الوقت في الطقم يتصفّر.
+        score = (score - 1).clamp(0, 999);
+        _combo = 0;
         _flash = 'مش الترتيب — ابدأ من الأصغر';
         _picked.clear();
+        _setLeft = (_setLeft / 2).clamp(1.0, _setSeconds);
       }
     });
   }
@@ -746,12 +920,46 @@ class _OrderGameState extends State<_OrderGame> with _GameShell {
   @override
   Widget build(BuildContext context) {
     return shell(
-      title: 'رتّب الأكل · $_round/3',
-      hint: 'دوس على الأكل بالترتيب من الأصغر للأكبر. كل ترتيب صح بيدّي عملتين.',
+      title: 'رتّب الأكل · $score',
+      hint: 'دوس على الأكل بالترتيب من الأصغر للأكبر قبل ما وقت الطقم يخلص. '
+          'كل ترتيب صح بيدّي عملتين، والغلط بياخد نقطة ونص الوقت.',
       onStart: _start,
       started: _started,
+      coinsOverride: coins,
       body: Column(
         children: <Widget>[
+          const SizedBox(height: 56),
+          if (_started) ...[
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24),
+              child: Column(
+                children: <Widget>[
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(8),
+                    child: LinearProgressIndicator(
+                      value: (timeLeft / _roundSeconds).clamp(0.0, 1.0),
+                      minHeight: 8,
+                      backgroundColor: Colors.white24,
+                      valueColor: const AlwaysStoppedAnimation<Color>(
+                          Color(0xFFFFC93C)),
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(8),
+                    child: LinearProgressIndicator(
+                      value: (_setLeft / _setSeconds).clamp(0.0, 1.0),
+                      minHeight: 6,
+                      backgroundColor: Colors.white12,
+                      valueColor: const AlwaysStoppedAnimation<Color>(
+                          Color(0xFF7ED957)),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 12),
+          ],
           const Spacer(),
           if (_started)
             Padding(

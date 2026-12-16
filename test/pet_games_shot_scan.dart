@@ -28,6 +28,12 @@ void main() {
             ..addFont(Future<ByteData>.value(ByteData.sublistView(bytes))))
           .load();
     }
+    for (final f in <String>['Tajawal-Bold.ttf', 'Tajawal-ExtraBold.ttf']) {
+      final tb = await File('assets/fonts/$f').readAsBytes();
+      await (FontLoader('Tajawal')
+            ..addFont(Future<ByteData>.value(ByteData.sublistView(tb))))
+          .load();
+    }
     final icons = await File(
             '${Platform.environment['HOME']}/sdk/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf')
         .readAsBytes();
@@ -85,12 +91,13 @@ void main() {
     }
 
     await tester.pumpWidget(
-      MaterialApp(
-        debugShowCheckedModeBanner: false,
-        theme: ThemeData(fontFamilyFallback: const <String>['Noto Color Emoji']),
-        home: RepaintBoundary(
-          key: key,
-          child: const Directionality(
+      RepaintBoundary(
+        key: key,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme:
+              ThemeData(fontFamilyFallback: const <String>['Noto Color Emoji']),
+          home: const Directionality(
             textDirection: TextDirection.rtl,
             child: PetGamesScreen(),
           ),
@@ -111,14 +118,36 @@ void main() {
       await tester.tap(f.first, warnIfMissed: false);
       await settle(10);
       await shot('g${i + 1}_open');
-      await tester.tapAt(const Offset(180, 300));
+      final play = find.text('يلا نلعب');
+      if (play.evaluate().isNotEmpty) {
+        await tester.tap(play.first, warnIfMissed: false);
+      }
       await settle(8);
       await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 1200)));
-      await settle(6);
+          () => Future<void>.delayed(const Duration(milliseconds: 600)));
+      await settle(4);
       await shot('g${i + 1}_play');
-      await tester.pageBack();
-      await settle(8);
+      // الوقت يخلص عشان كارت النتيجة يبان.
+      for (var k = 0; k < 34; k++) {
+        await tester.pump(const Duration(seconds: 1));
+      }
+      await settle(6);
+      await shot('g${i + 1}_result');
+      // نفس الكارت بعد ثانية ونص: لو الخط بيتحل بعد أول رسم، الفرق هيبان.
+      await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 1500)));
+      await settle(6);
+      await shot('g${i + 1}_result_late');
+      final claim = find.text('خد العملات');
+      if (claim.evaluate().isNotEmpty) {
+        await tester.tap(claim.first, warnIfMissed: false);
+      } else {
+        final close = find.byIcon(Icons.close_rounded);
+        if (close.evaluate().isNotEmpty) {
+          await tester.tap(close.first, warnIfMissed: false);
+        }
+      }
+      await settle(10);
     }
 
     await tester.pumpWidget(const SizedBox.shrink());

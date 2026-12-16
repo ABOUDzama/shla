@@ -6,6 +6,7 @@ import 'package:flutter/scheduler.dart';
 
 import '../mascot/farfoush_rig.dart';
 import '../services/pet_house_service.dart';
+import '../services/pet_best_service.dart';
 import '../services/pet_wallet_service.dart';
 import '../theme/design_system.dart';
 import '../theme/flat_theme.dart';
@@ -55,14 +56,36 @@ class _PetMiniGameScreenState extends State<PetMiniGameScreen>
   int _score = 0;
   int _combo = 0;
   int _bestCombo = 0;
+
+  /// أفضل نتيجة محفوظة، وهل الجولة دي كسرتها.
+  int _best = 0;
+  bool _newRecord = false;
   bool _over = false;
   bool _started = false;
   bool _munch = false;
 
   @override
+  void initState() {
+    super.initState();
+    PetBestService.ensureLoaded('catch').then((_) {
+      if (mounted) setState(() => _best = PetBestService.best('catch'));
+    });
+  }
+
+  @override
   void dispose() {
     _ticker?.dispose();
     super.dispose();
+  }
+
+  /// نهاية الجولة: نسجّل أفضل نتيجة قبل ما نعرض الكارت.
+  Future<void> _record() async {
+    final (b, rec) = await PetBestService.record('catch', _score);
+    if (!mounted) return;
+    setState(() {
+      _best = b;
+      _newRecord = rec && _score > 0;
+    });
   }
 
   void _start() {
@@ -98,6 +121,7 @@ class _PetMiniGameScreenState extends State<PetMiniGameScreen>
         _treats.clear();
         _pops.clear();
         _ticker?.stop();
+        _record();
         return;
       }
       // اللعبة بتتسارع: الأكل ينزل أسرع وبيظهر أكتر.
@@ -123,7 +147,9 @@ class _PetMiniGameScreenState extends State<PetMiniGameScreen>
       final lost = _treats.where((t) => t.y > 1.02).toList();
       if (lost.isNotEmpty) {
         _treats.removeWhere((t) => t.y > 1.02);
-        if (lost.isNotEmpty) _combo = 0;
+        // فايتة = خسارة حقيقية: نقطة بتنقص والسلسلة تتصفر.
+        _combo = 0;
+        _score = (_score - lost.length).clamp(0, 999);
       }
       _pops.removeWhere((p) => p.life <= 0);
       for (final p in _pops) {
@@ -413,6 +439,39 @@ class _PetMiniGameScreenState extends State<PetMiniGameScreen>
                 fontSize: 30,
                 fontWeight: FontWeight.w900,
                 color: const Color(0xFF1E9E52),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 6),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: <Widget>[
+            if (_newRecord) ...<Widget>[
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFFF1C9),
+                  borderRadius: BorderRadius.circular(9),
+                ),
+                child: Text(
+                  'نتيجة جديدة!',
+                  style: flatCairo(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w900,
+                    color: const Color(0xFF8A5B00),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+            ],
+            Text(
+              'أفضل نتيجة: $_best',
+              style: flatCairo(
+                fontSize: 12.5,
+                fontWeight: FontWeight.w800,
+                color: FlatColors.ink.withValues(alpha: 0.6),
               ),
             ),
           ],
