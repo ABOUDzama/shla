@@ -105,6 +105,52 @@ void main() {
         await tester.pump(const Duration(milliseconds: 400));
         await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
       }
+      // خطوات زيادة بلصق أسماء الأزرار: ألعاب زي جري الفراخ وحرب البطاريق
+      // سؤالها «تتحدى مين؟» بإجابة مختلفة عن «اه».
+      final extra = Platform.environment['SHLA_EXTRA'] ?? '';
+      if (extra.isNotEmpty) {
+        for (final label in extra.split('|')) {
+          final f = find.text(label);
+          if (f.evaluate().isEmpty) {
+            // ignore: avoid_print
+            print('FRAMES $tag $title no_label=$label');
+            continue;
+          }
+          await tester.tap(f.first, warnIfMissed: false);
+          for (var i = 0; i < 8; i++) {
+            await tester.pump(const Duration(milliseconds: 150));
+          }
+          await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 250)));
+        }
+      }
+      // جولة خلصت أثناء التسخين: نبدأ واحدة جديدة قبل التصوير.
+      Future<void> restart() async {
+        for (final label in <String>['العبوا تاني', 'العب تاني', 'تاني']) {
+          final f = find.text(label);
+          if (f.evaluate().isEmpty) continue;
+          await tester.tap(f.first, warnIfMissed: false);
+          for (var i = 0; i < 6; i++) {
+            await tester.pump(const Duration(milliseconds: 120));
+          }
+          return;
+        }
+      }
+
+      await restart();
+      // مشي في شاشات الاختيار بالزرار الأول نفسه (FilledButton) بدل مطابقة
+      // نص فيها إيموجي: «لاعب واحد» → «بوت يرمي كمان» → اللعب.
+      if ((Platform.environment['SHLA_BUTTONS'] ?? '0') == '1') {
+        for (var k = 0; k < 4; k++) {
+          final b = find.byType(FilledButton);
+          if (b.evaluate().isEmpty) break;
+          await tester.tap(b.first, warnIfMissed: false);
+          for (var i = 0; i < 8; i++) {
+            await tester.pump(const Duration(milliseconds: 140));
+          }
+          await tester.runAsync(
+              () => Future<void>.delayed(const Duration(milliseconds: 250)));
+        }
+      }
       tester.takeException();
       // ignore: avoid_print
       print('FRAMES $tag $title warmed');
@@ -131,6 +177,7 @@ void main() {
       var ok = 0;
       for (var f = 0; f < frames; f++) {
         await tester.pump(Duration(milliseconds: stepMs));
+        if (f % 25 == 0) await restart();
         if (swipeOn && f % 9 == 2) {
           await swipe();
           await tester.pump(const Duration(milliseconds: 40));
