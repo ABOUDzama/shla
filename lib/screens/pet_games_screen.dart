@@ -67,6 +67,13 @@ class PetGamesScreen extends StatelessWidget {
         build: () => const _BalloonGame(),
       ),
       _GameEntry(
+        title: 'جرى فرفوش',
+        rule: 'فرفوش بيجري: دوس تنقله فوق الصندوق، واجمع العملات. السرعة بتزيد.',
+        icon: Icons.directions_run_rounded,
+        color: const Color(0xFF7E57C2),
+        build: () => const _RunnerGame(),
+      ),
+      _GameEntry(
         title: 'قفزة الحبل',
         rule: 'دوس لما الحبل يوصل رجل فرفوش — بدري أو متأخر بيخبطه.',
         icon: Icons.sports_gymnastics_rounded,
@@ -2130,4 +2137,298 @@ class _RopePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_RopePainter old) => old.phase != phase;
+}
+
+// ---------------------------------------------------------------- جرى فرفوش
+
+class _RunnerGame extends StatefulWidget {
+  const _RunnerGame();
+
+  @override
+  State<_RunnerGame> createState() => _RunnerGameState();
+}
+
+class _Obs {
+  _Obs(this.x);
+  double x;
+  bool passed = false;
+}
+
+class _Coin {
+  _Coin(this.x, this.y);
+  double x;
+  double y;
+}
+
+/// جرى فرفوش: عدّاء لا نهائي. الصندوق بييجي من اليمين، والنقرة بتنطّ فرفوش
+/// فوقه. العملات في الهوا، والسرعة بتزيد كل ما النقاط تزيد.
+class _RunnerGameState extends State<_RunnerGame> with _GameShell {
+  static const double _roundSeconds = 45;
+  static const double _ground = 0.0;
+
+  Timer? _tick;
+  bool _started = false;
+  double _y = 0; // 0 = على الأرض، بالسالب = فوق
+  double _vy = 0;
+  final List<_Obs> _obs = <_Obs>[];
+  final List<_Coin> _coins = <_Coin>[];
+  double _spawn = 1.0;
+  double _coinSpawn = 1.6;
+  double _hurt = 0;
+  int _combo = 0;
+  int _bestCombo = 0;
+  int _jumps = 0;
+
+  @override
+  String get gameId => 'runner';
+
+  int get coins => coinsFor(bonus: _bestCombo >= 3 ? _bestCombo : 0);
+
+  /// السرعة بتزيد مع النقاط (٠.٤٨ في الثانية لحد ١.٠).
+  double get _speed => (0.48 + score * 0.006).clamp(0.48, 1.0);
+
+  @override
+  void dispose() {
+    _tick?.cancel();
+    super.dispose();
+  }
+
+  void _start() {
+    _tick?.cancel();
+    setState(() {
+      _started = true;
+      over = false;
+      score = 0;
+      _combo = 0;
+      _bestCombo = 0;
+      _jumps = 0;
+      _y = 0;
+      _vy = 0;
+      _hurt = 0;
+      _spawn = 0.9;
+      _coinSpawn = 1.4;
+      _obs.clear();
+      _coins.clear();
+      timeLeft = _roundSeconds;
+    });
+    _tick = Timer.periodic(const Duration(milliseconds: 16), (t) {
+      if (!mounted) return;
+      if (timeLeft <= 0) {
+        t.cancel();
+        endGame();
+        return;
+      }
+      _step(0.016);
+    });
+  }
+
+  void _step(double dt) {
+    setState(() {
+      timeLeft = (timeLeft - dt).clamp(0, _roundSeconds);
+      // الجاذبية والنطة.
+      _vy += 4.6 * dt;
+      _y = (_y + _vy * dt).clamp(-0.34, 0.0);
+      if (_y >= 0) {
+        _y = 0;
+        _vy = 0;
+      }
+      if (_hurt > 0) _hurt = (_hurt - dt).clamp(0, 1);
+
+      // الصندوق.
+      _spawn -= dt;
+      if (_spawn <= 0) {
+        _obs.add(_Obs(1.08));
+        _spawn = (1.35 - score * 0.004).clamp(0.85, 1.35);
+      }
+      for (final o in _obs) {
+        o.x -= _speed * dt;
+        if (!o.passed && o.x < 0.16) {
+          o.passed = true;
+          if (_hurt <= 0) {
+            score += 1;
+            _combo++;
+            if (_combo > _bestCombo) _bestCombo = _combo;
+          }
+        }
+        // خبط: الصندوق عند فرفوش وهو واطي.
+        if (_hurt <= 0 && o.x > 0.10 && o.x < 0.26 && _y > -0.13) {
+          _hurt = 0.6;
+          score = (score - 1).clamp(0, 999);
+          _combo = 0;
+          timeLeft = (timeLeft - 2).clamp(0, _roundSeconds);
+          PetSfx.sad();
+        }
+      }
+      _obs.removeWhere((o) => o.x < -0.15);
+
+      // العملات.
+      _coinSpawn -= dt;
+      if (_coinSpawn <= 0) {
+        _coins.add(_Coin(1.06, -0.10 - (_coinSpawn.abs() % 0.12)));
+        _coinSpawn = 1.5 + (_spawn % 0.5);
+      }
+      for (final c in _coins) {
+        c.x -= _speed * dt;
+        final near = (c.x - 0.18).abs() < 0.07;
+        final high = (_y - c.y).abs() < 0.16;
+        if (near && high) {
+          c.x = -9;
+          score += 2;
+          PetSfx.chirp();
+        }
+      }
+      _coins.removeWhere((c) => c.x < -0.15);
+    });
+  }
+
+  void _jump() {
+    if (!_started || over) return;
+    if (_y >= -0.001) {
+      setState(() {
+        _vy = -1.05;
+        _jumps++;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return shell(
+      title: 'جرى فرفوش · $score',
+      hint: 'دوس في أي حتة عشان فرفوش ينط فوق الصندوق. العملات في الهوا: '
+          'كل عملة +٢، والصندوق اللي تعديه +١. الخبطة بتخصم نقطة وثانيتين، '
+          'والسرعة بتزيد كل ما تجمع.',
+      onStart: _start,
+      started: _started,
+      coinsOverride: coins,
+      body: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTapDown: (_) => _jump(),
+        child: Column(
+          children: <Widget>[
+            const SizedBox(height: 56),
+            if (_started)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 24),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: LinearProgressIndicator(
+                    value: (timeLeft / _roundSeconds).clamp(0.0, 1.0),
+                    minHeight: 8,
+                    backgroundColor: Colors.white24,
+                    valueColor:
+                        const AlwaysStoppedAnimation<Color>(Color(0xFFFFC93C)),
+                  ),
+                ),
+              ),
+            const Spacer(),
+            if (_started)
+              SizedBox(
+                height: 300,
+                child: LayoutBuilder(
+                  builder: (context, box) {
+                    final h = box.maxHeight;
+                    final w = box.maxWidth;
+                    const laneBottom = 0.88;
+                    return Stack(
+                      children: <Widget>[
+                        // الأرض.
+                        Positioned(
+                          left: 0,
+                          right: 0,
+                          top: h * laneBottom,
+                          child: Container(height: 4, color: Colors.white70),
+                        ),
+                        for (final o in _obs)
+                          Positioned(
+                            left: o.x * w,
+                            top: h * laneBottom - 62,
+                            child: _crate(62),
+                          ),
+                        for (final c in _coins)
+                          Positioned(
+                            left: c.x * w,
+                            top: h * laneBottom + c.y * h - 18,
+                            child: const _CoinDot(size: 30),
+                          ),
+                        Positioned(
+                          left: 0.10 * w,
+                          top: h * laneBottom - 96 + _y * h * 2.4,
+                          child: Opacity(
+                            opacity: _hurt > 0 ? 0.55 : 1,
+                            child: FarfoushRig(
+                              size: 96,
+                              flying: _y < -0.02,
+                            ),
+                          ),
+                        ),
+                      ],
+                    );
+                  },
+                ),
+              ),
+            if (_started)
+              Text(
+                'نطات: $_jumps',
+                style: flatCairo(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w800,
+                  color: Colors.white.withValues(alpha: 0.85),
+                ),
+              ),
+            const SizedBox(height: 18),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _crate(double size) {
+    return Container(
+      width: size * 0.8,
+      height: size,
+      decoration: BoxDecoration(
+        color: const Color(0xFF8D6E63),
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: const Color(0xFF4E342E), width: 3),
+        boxShadow: <BoxShadow>[
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.2),
+            blurRadius: 6,
+            offset: const Offset(0, 3),
+          ),
+        ],
+      ),
+      child: Center(
+        child: Container(
+          width: size * 0.5,
+          height: 3,
+          color: const Color(0xFF4E342E),
+        ),
+      ),
+    );
+  }
+}
+
+/// عملة الشلة في اللعبة.
+class _CoinDot extends StatelessWidget {
+  const _CoinDot({required this.size});
+
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        gradient: const RadialGradient(
+          colors: <Color>[Color(0xFFFFE082), Color(0xFFF9A825)],
+          center: Alignment(-0.35, -0.35),
+        ),
+        border: Border.all(color: const Color(0xFFB26A00), width: 2),
+      ),
+    );
+  }
 }
