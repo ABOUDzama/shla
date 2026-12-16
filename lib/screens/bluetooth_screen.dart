@@ -768,11 +768,19 @@ class _BluetoothScreenState extends State<BluetoothScreen>
           'نسخة التطبيق مختلفة',
           'لازم الموبايلين يكون عليهم نفس نسخة شلة. حدّث التطبيق على الموبايل الأقدم وجرّب تاني.',
         );
+      case LinkState.reconnecting:
+        inner = _status(
+          Icons.sync_rounded,
+          'بنحاول نوصل تاني',
+          'الخط قطع. سيبوا الموبايلين قريبين من بعض لحظة، بنحاول نرجّع الغرفة زي ما هي.',
+        );
       case LinkState.disconnected:
         inner = _status(
           Icons.link_off_rounded,
-          'الاتصال اتقطع',
-          'ابعدوا عن بعض أو البلوتوث اتقفل. ارجع وادخل تاني.',
+          s.droppedReason == 'hostLeft' ? 'الغرفة قفلت' : 'الاتصال اتقطع',
+          s.droppedReason == 'hostLeft'
+              ? 'الهوست خرج من الغرفة، فالغرفة قفلت. اعملوا غرفة جديدة من الأول.'
+              : 'ابعدوا عن بعض أو البلوتوث اتقفل، وجهّزنا كذا مرة نوصل تاني وما نفعش. ارجع وادخل تاني.',
         );
       case LinkState.failed:
         inner = _status(

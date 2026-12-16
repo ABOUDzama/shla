@@ -11,7 +11,8 @@ enum LinkState {
   handshaking, // connected, exchanging hello
   ready, // both sides verified, same version
   versionMismatch,
-  disconnected, // lost after being ready
+  reconnecting, // the radio dropped; we are trying to bring the friend back
+  disconnected, // lost after being ready, and the retry window is over
   failed, // could not connect / rejected
 }
 
@@ -40,6 +41,7 @@ class LinkSession extends ChangeNotifier {
     required this.myName,
     this.myAvatar,
     this.protocolVersion = kLinkProtocolVersion,
+    this.reconnectWindow = const Duration(seconds: 30),
   }) {
     _sub = transport.events.listen(_onEvent);
   }
@@ -53,6 +55,21 @@ class LinkSession extends ChangeNotifier {
   int? peerVersion;
   final List<FoundRoom> rooms = [];
   bool _disposed = false;
+
+  /// How long a dropped room keeps trying to come back before it gives up.
+  final Duration reconnectWindow;
+
+  /// Why the room ended, once it did: 'hostLeft' when the host said goodbye,
+  /// 'lost' when the radio just dropped. Null while everything is fine.
+  String? droppedReason;
+
+  Timer? _reconnectTimer;
+  String? _lastPeerName;
+  final _resumed = StreamController<void>.broadcast();
+
+  /// Fires when a dropped room is back: the host re-sends the table, the
+  /// guest waits for it.
+  Stream<void> get resumed => _resumed.stream;
 
   final _game = StreamController<Map<String, dynamic>>.broadcast();
 
@@ -112,6 +129,12 @@ class LinkSession extends ChangeNotifier {
           rooms.add(FoundRoom(e.id, e.name));
           notifyListeners();
         }
+        // The friend came back: go straight to them.
+        if (_state == LinkState.reconnecting &&
+            !isHost &&
+            (_lastPeerName == null || e.name == _lastPeerName)) {
+          join(FoundRoom(e.id, e.name));
+        }
       case EndpointLost():
         rooms.removeWhere((r) => r.id == e.id);
         notifyListeners();
@@ -133,16 +156,32 @@ class LinkSession extends ChangeNotifier {
         if (!isHost) _send(LinkMessage('hello', _hello()));
       case LinkFailed():
         if (peerEndpoint == e.id) peerEndpoint = null;
-        _set(LinkState.failed);
+        // A retry that did not land leaves the window open; try again.
+        if (_state == LinkState.reconnecting) {
+          _retryScan();
+        } else {
+          _set(LinkState.failed);
+        }
       case LinkDisconnected():
         if (e.id != peerEndpoint) return;
         peerEndpoint = null;
         if (_state == LinkState.versionMismatch) return;
-        _set(
-          _state == LinkState.ready || _state == LinkState.handshaking
-              ? LinkState.disconnected
-              : LinkState.failed,
-        );
+        final wasLive =
+            _state == LinkState.ready || _state == LinkState.handshaking;
+        if (!wasLive) {
+          _set(LinkState.failed);
+          return;
+        }
+        _lastPeerName = peer?.name ?? _lastPeerName;
+        peer = null;
+        // The host said goodbye before the radio went: no point chasing it.
+        droppedReason ??= 'lost';
+        if (droppedReason == 'hostLeft') {
+          _stopRetry();
+          _set(LinkState.disconnected);
+        } else {
+          _beginReconnect();
+        }
       case LinkData():
         if (e.id != peerEndpoint) return;
         _onData(LinkMessage.decode(e.bytes));
@@ -161,6 +200,8 @@ class LinkSession extends ChangeNotifier {
       case 'game':
         if (_state == LinkState.ready) _game.add(m.body);
       case 'bye':
+        // The other phone is leaving on purpose; remember why.
+        droppedReason = 'hostLeft';
         break;
     }
   }
@@ -177,7 +218,40 @@ class LinkSession extends ChangeNotifier {
     final a = m.body['avatar'];
     peer = LinkPeer('${m.body['name'] ?? ''}', a is String ? a : null);
     if (reply) _send(LinkMessage('welcome', _hello()));
+    final back = _reconnectTimer != null || _state == LinkState.reconnecting;
+    _stopRetry();
+    droppedReason = null;
     _set(LinkState.ready);
+    if (back && !_disposed) _resumed.add(null);
+  }
+
+  /// Keeps trying for [reconnectWindow] to put the two phones back together.
+  void _beginReconnect() {
+    _set(LinkState.reconnecting);
+    _reconnectTimer?.cancel();
+    _reconnectTimer = Timer(reconnectWindow, () async {
+      if (_disposed || _state != LinkState.reconnecting) return;
+      _reconnectTimer = null;
+      await transport.stopDiscovery();
+      await transport.stopHosting();
+      _set(LinkState.disconnected);
+    });
+    _retryScan();
+  }
+
+  /// Host advertises again, guest looks for the room again.
+  Future<void> _retryScan() async {
+    if (_disposed || _state != LinkState.reconnecting) return;
+    if (isHost) {
+      await transport.startHosting(myName);
+    } else {
+      await transport.startDiscovery(myName);
+    }
+  }
+
+  void _stopRetry() {
+    _reconnectTimer?.cancel();
+    _reconnectTimer = null;
   }
 
   /// Stops advertising and discovery while the app is not in front of the
@@ -207,6 +281,8 @@ class LinkSession extends ChangeNotifier {
   }
 
   Future<void> leave() async {
+    _stopRetry();
+    droppedReason = null;
     final id = peerEndpoint;
     if (id != null) {
       await _send(const LinkMessage('bye'));
@@ -221,8 +297,10 @@ class LinkSession extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    _stopRetry();
     _sub.cancel();
     _game.close();
+    _resumed.close();
     transport.shutdown();
     super.dispose();
   }

@@ -25,6 +25,7 @@ class LinkGameController<E extends LinkEngine> extends ChangeNotifier
   final Random rng;
   List<int>? Function()? poolOrder; // optional persisted-deck order (host)
   late final StreamSubscription<Map<String, dynamic>> _sub;
+  late final StreamSubscription<void> _resumeSub;
   @override
   bool started = false;
   int _seat = 1;
@@ -32,6 +33,11 @@ class LinkGameController<E extends LinkEngine> extends ChangeNotifier
   LinkGameController(this.session, this.engine, {Random? rng, this.poolOrder})
     : rng = rng ?? Random() {
     _sub = session.gameMessages.listen(_onMsg);
+    // The friend came back after a drop: the host pushes the table again so
+    // the guest is not left on a stale board.
+    _resumeSub = session.resumed.listen((_) {
+      if (session.isHost && started) _broadcast();
+    });
   }
 
   @override
@@ -98,6 +104,7 @@ class LinkGameController<E extends LinkEngine> extends ChangeNotifier
   @override
   void dispose() {
     _sub.cancel();
+    _resumeSub.cancel();
     super.dispose();
   }
 }
