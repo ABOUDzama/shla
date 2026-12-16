@@ -4943,11 +4943,12 @@ class _PlateGameState extends State<_PlateGame> with _GameShell {
   double _spawnIn = 0;
   double _spawnEvery = 0.95;
   double _fieldW = 300;
+  double _catchLine = 0.80;
   int _combo = 0;
   int _bestCombo = 0;
   int _nextId = 0;
   String _flash = '';
-  PetFood? _onPlate;
+  final List<PetFood> _pile = <PetFood>[];
   final List<_FlyingFood> _items = <_FlyingFood>[];
 
   @override
@@ -4974,7 +4975,7 @@ class _PlateGameState extends State<_PlateGame> with _GameShell {
       _spawnIn = 0;
       _spawnEvery = 0.95;
       _flash = '';
-      _onPlate = null;
+      _pile.clear();
       _items.clear();
     });
     _tick = Timer.periodic(const Duration(milliseconds: 20), (t) {
@@ -4997,15 +4998,16 @@ class _PlateGameState extends State<_PlateGame> with _GameShell {
         }
         for (final _FlyingFood f in List<_FlyingFood>.of(_items)) {
           f.y += f.speed * 0.02;
-          if (f.y >= 0.88) {
+          if (f.y >= _catchLine) {
             if ((f.x - _px).abs() < 0.13) {
               _items.remove(f);
-              _onPlate = f.food;
+              _pile.add(f.food);
+              if (_pile.length > 4) _pile.removeAt(0);
               score += 1;
               _combo++;
               if (_combo > _bestCombo) _bestCombo = _combo;
               _flash = _combo >= 3 ? '+١ ×$_combo' : '+١';
-            } else if (f.y > 1.05) {
+            } else if (f.y > _catchLine + 0.14) {
               _items.remove(f);
               score = (score - 1).clamp(0, 999);
               _combo = 0;
@@ -5081,6 +5083,8 @@ class _PlateGameState extends State<_PlateGame> with _GameShell {
               child: LayoutBuilder(
                 builder: (context, c) {
                   _fieldW = c.maxWidth;
+                  final double plateY = c.maxHeight * 0.80;
+                  _catchLine = plateY / c.maxHeight;
                   return GestureDetector(
                     behavior: HitTestBehavior.opaque,
                     onHorizontalDragUpdate: (d) {
@@ -5112,20 +5116,33 @@ class _PlateGameState extends State<_PlateGame> with _GameShell {
                             top: f.y * c.maxHeight - 21,
                             child: PetFoodIcon(food: f.food, size: 42),
                           ),
-                        // الأكل اللي اتلقط على الطبق
-                        if (_onPlate != null)
+                        // الأكل اللي اتلقط، مترصّ على الطبق
+                        for (int i = 0; i < _pile.length; i++)
                           Positioned(
-                            left: _px * c.maxWidth - 17,
-                            top: c.maxHeight * 0.88 - 38,
-                            child: PetFoodIcon(food: _onPlate!, size: 34),
+                            left:
+                                _px * c.maxWidth -
+                                (_pile.length * 22) / 2 +
+                                i * 22,
+                            top: plateY - 32,
+                            child: PetFoodIcon(food: _pile[i], size: 34),
                           ),
-                        // الطبق
+                        // الطبق والكفوف
                         Positioned(
                           key: const ValueKey('plate'),
-                          left: _px * c.maxWidth - 58,
-                          top: c.maxHeight * 0.88 - 17,
+                          left: _px * c.maxWidth - 70,
+                          top: plateY - 26,
                           child: const _Plate(),
                         ),
+                        // الأكل اللي اتلقط، مترصّ جوّه الطبق
+                        for (int i = 0; i < _pile.length; i++)
+                          Positioned(
+                            left:
+                                _px * c.maxWidth -
+                                (_pile.length * 22) / 2 +
+                                i * 22,
+                            top: plateY - 24,
+                            child: PetFoodIcon(food: _pile[i], size: 34),
+                          ),
                       ],
                     ),
                   );
@@ -5151,79 +5168,98 @@ class _PlateGameState extends State<_PlateGame> with _GameShell {
   }
 }
 
-/// طبق سراميك بشكل بيت البيت: حد خارجي، حوض جوّاه، ولمعة.
+/// طبق سراميك بحجم أكبر، ماسكه كفوف فرفوش من تحت.
 class _Plate extends StatelessWidget {
   const _Plate();
 
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      width: 116,
-      height: 42,
+      width: 140,
+      height: 92,
       child: Stack(
         children: <Widget>[
+          // ظل تحت الطبق
           Positioned(
-            left: 10,
-            right: 10,
-            top: 20,
+            left: 18,
+            right: 18,
+            top: 54,
             child: Container(
-              height: 12,
+              height: 14,
               decoration: BoxDecoration(
-                color: Colors.black.withValues(alpha: 0.30),
-                borderRadius: const BorderRadius.all(Radius.elliptical(44, 6)),
+                color: Colors.black.withValues(alpha: 0.32),
+                borderRadius: const BorderRadius.all(Radius.elliptical(52, 7)),
               ),
             ),
           ),
+          // كفوف الفرفوش
+          Positioned(
+            left: 18,
+            top: 34,
+            child: CustomPaint(
+              size: const Size(42, 42),
+              painter: _PawPainter(),
+            ),
+          ),
+          Positioned(
+            right: 18,
+            top: 34,
+            child: CustomPaint(
+              size: const Size(42, 42),
+              painter: _PawPainter(),
+            ),
+          ),
+          // الطبق
           Positioned(
             left: 0,
             right: 0,
-            top: 2,
+            top: 8,
             child: Container(
-              height: 36,
+              height: 46,
               decoration: BoxDecoration(
                 gradient: const LinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   colors: <Color>[Color(0xFFFFFFFF), Color(0xFFE3D2B4)],
                 ),
-                borderRadius: const BorderRadius.all(Radius.elliptical(58, 18)),
+                borderRadius: const BorderRadius.all(Radius.elliptical(70, 23)),
                 border: Border.all(color: const Color(0xFF8A5A2B), width: 3),
                 boxShadow: const <BoxShadow>[
                   BoxShadow(
-                    color: Color(0x44000000),
-                    blurRadius: 9,
-                    offset: Offset(0, 5),
+                    color: Color(0x55000000),
+                    blurRadius: 10,
+                    offset: Offset(0, 6),
                   ),
                 ],
               ),
               child: Center(
                 child: Container(
-                  height: 12,
-                  margin: const EdgeInsets.symmetric(horizontal: 16),
+                  height: 26,
+                  margin: const EdgeInsets.symmetric(horizontal: 22),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF6EBD6),
+                    color: const Color(0xFFF1E2C4),
                     borderRadius: const BorderRadius.all(
-                      Radius.elliptical(36, 6),
+                      Radius.elliptical(48, 13),
                     ),
                     border: Border.all(
-                      color: const Color(0xFFC6A576),
-                      width: 1.2,
+                      color: const Color(0xFFB98F5B),
+                      width: 1.8,
                     ),
                   ),
                 ),
               ),
             ),
           ),
-          // لمعة صغيرة على الحرف
+          // لمعة على الحرف
           Positioned(
-            left: 26,
-            top: 7,
+            left: 30,
+            top: 12,
             child: Container(
-              width: 26,
-              height: 5,
+              width: 34,
+              height: 6,
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.75),
-                borderRadius: const BorderRadius.all(Radius.elliptical(13, 3)),
+                color: Colors.white.withValues(alpha: 0.8),
+                borderRadius: const BorderRadius.all(Radius.elliptical(17, 3)),
               ),
             ),
           ),
@@ -5231,4 +5267,41 @@ class _Plate extends StatelessWidget {
       ),
     );
   }
+}
+
+/// كف فرفوش صغير: كف مستدير وثلاث صوابع باينة.
+class _PawPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final Paint fill = Paint()..color = const Color(0xFF5FA8D3);
+    final Paint line = Paint()
+      ..color = const Color(0xFF2C6E8F)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.5;
+    final Paint pad = Paint()..color = const Color(0xFFA6D8F0);
+    final double w = size.width;
+    final double h = size.height;
+
+    // الصوابع
+    final List<Offset> toes = <Offset>[
+      Offset(w * 0.24, h * 0.30),
+      Offset(w * 0.50, h * 0.20),
+      Offset(w * 0.76, h * 0.30),
+    ];
+    for (final Offset t in toes) {
+      canvas.drawCircle(t, w * 0.115, fill);
+      canvas.drawCircle(t, w * 0.115, line);
+    }
+    // الكف
+    final RRect palm = RRect.fromRectAndRadius(
+      Rect.fromLTWH(w * 0.12, h * 0.40, w * 0.76, h * 0.52),
+      Radius.circular(w * 0.30),
+    );
+    canvas.drawRRect(palm, fill);
+    canvas.drawRRect(palm, line);
+    canvas.drawCircle(Offset(w * 0.50, h * 0.68), w * 0.15, pad);
+  }
+
+  @override
+  bool shouldRepaint(CustomPainter oldDelegate) => false;
 }
