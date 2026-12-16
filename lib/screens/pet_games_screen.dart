@@ -61,7 +61,8 @@ class PetGamesScreen extends StatelessWidget {
       ),
       _GameEntry(
         title: 'بالون',
-        rule: 'فرقع البالونات الملوّنة، وسيب البالون الغامق يطير — فرقعته بتخصم.',
+        rule:
+            'فرقع البالونات الملوّنة، وسيب البالون الغامق يطير — فرقعته بتخصم.',
         icon: Icons.bubble_chart_rounded,
         color: const Color(0xFF4FC3F7),
         build: () => const _BalloonGame(),
@@ -75,7 +76,8 @@ class PetGamesScreen extends StatelessWidget {
       ),
       _GameEntry(
         title: 'جرى فرفوش',
-        rule: 'فرفوش بيجري: دوس تنقله فوق الصندوق، واجمع العملات. السرعة بتزيد.',
+        rule:
+            'فرفوش بيجري: دوس تنقله فوق الصندوق، واجمع العملات. السرعة بتزيد.',
         icon: Icons.directions_run_rounded,
         color: const Color(0xFF7E57C2),
         build: () => const _RunnerGame(),
@@ -93,6 +95,13 @@ class PetGamesScreen extends StatelessWidget {
         icon: Icons.mood_rounded,
         color: const Color(0xFFFFB300),
         build: () => const _MoodGame(),
+      ),
+      _GameEntry(
+        title: 'لمّة الأكل',
+        rule: 'فرفوش بيطلب أكل: حرّك السلّة والتقط المطلوب بس قبل ما يقع.',
+        icon: Icons.shopping_basket_rounded,
+        color: const Color(0xFFFFA726),
+        build: () => const _CatchGame(),
       ),
       _GameEntry(
         title: 'ذاكرة الأكل',
@@ -153,9 +162,9 @@ class PetGamesScreen extends StatelessWidget {
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: () async {
-        await Navigator.of(context).push(
-          MaterialPageRoute<void>(builder: (_) => g.build()),
-        );
+        await Navigator.of(
+          context,
+        ).push(MaterialPageRoute<void>(builder: (_) => g.build()));
       },
       child: Container(
         padding: const EdgeInsets.all(14),
@@ -208,8 +217,11 @@ class PetGamesScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 8),
-            const Icon(Icons.play_circle_fill_rounded,
-                size: 34, color: Color(0xFFFFB300)),
+            const Icon(
+              Icons.play_circle_fill_rounded,
+              size: 34,
+              color: Color(0xFFFFB300),
+            ),
           ],
         ),
       ),
@@ -310,7 +322,12 @@ mixin _GameShell<T extends StatefulWidget> on State<T> {
               children: <Widget>[
                 body,
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(Ds.gutter, 8, Ds.gutter, 0),
+                  padding: const EdgeInsets.fromLTRB(
+                    Ds.gutter,
+                    8,
+                    Ds.gutter,
+                    0,
+                  ),
                   child: Row(
                     children: <Widget>[
                       GestureDetector(
@@ -339,7 +356,9 @@ mixin _GameShell<T extends StatefulWidget> on State<T> {
                       ),
                       Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 12, vertical: 6),
+                          horizontal: 12,
+                          vertical: 6,
+                        ),
                         decoration: BoxDecoration(
                           color: Colors.white.withValues(alpha: 0.92),
                           borderRadius: BorderRadius.circular(12),
@@ -474,7 +493,9 @@ mixin _GameShell<T extends StatefulWidget> on State<T> {
                 if (newRecord) ...<Widget>[
                   Container(
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 9, vertical: 3),
+                      horizontal: 9,
+                      vertical: 3,
+                    ),
                     decoration: BoxDecoration(
                       color: const Color(0xFFFFF1C9),
                       borderRadius: BorderRadius.circular(9),
@@ -637,7 +658,8 @@ class _TickleGameState extends State<_TickleGame>
   Widget build(BuildContext context) {
     return shell(
       title: 'دغدغة · ${_left.toStringAsFixed(0)}ث',
-      hint: 'فرفوش بيظهر في حتة جديدة. دوس عليه بسرعة قبل ما يختفي، كل دغدغة عملة.',
+      hint:
+          'فرفوش بيظهر في حتة جديدة. دوس عليه بسرعة قبل ما يختفي، كل دغدغة عملة.',
       onStart: _start,
       started: _started,
       coinsOverride: coins,
@@ -651,7 +673,11 @@ class _TickleGameState extends State<_TickleGame>
                 behavior: HitTestBehavior.opaque,
                 child: Transform.scale(
                   scale: _scale,
-                  child: const FarfoushRig(size: 150, idleMotion: true, blink: true),
+                  child: const FarfoushRig(
+                    size: 150,
+                    idleMotion: true,
+                    blink: true,
+                  ),
                 ),
               ),
             ),
@@ -666,8 +692,9 @@ class _TickleGameState extends State<_TickleGame>
                     value: (_left / 15).clamp(0.0, 1.0),
                     minHeight: 8,
                     backgroundColor: Colors.white24,
-                    valueColor:
-                        const AlwaysStoppedAnimation<Color>(Color(0xFFFFC93C)),
+                    valueColor: const AlwaysStoppedAnimation<Color>(
+                      Color(0xFFFFC93C),
+                    ),
                   ),
                 ),
               ),
@@ -773,7 +800,8 @@ class _ColorGameState extends State<_ColorGame> with _GameShell {
   Widget build(BuildContext context) {
     return shell(
       title: 'خمّن اللون · ${score}',
-      hint: 'فرفوش بيطلب لون، دوس على اللون الصح قبل ما الوقت يخلص. '
+      hint:
+          'فرفوش بيطلب لون، دوس على اللون الصح قبل ما الوقت يخلص. '
           'كل ما الوقت يعدي الألوان بتزيد، والغلط بياخد ثانية ونقطة.',
       onStart: _start,
       started: _started,
@@ -790,8 +818,9 @@ class _ColorGameState extends State<_ColorGame> with _GameShell {
                   value: (timeLeft / _roundSeconds).clamp(0.0, 1.0),
                   minHeight: 8,
                   backgroundColor: Colors.white24,
-                  valueColor:
-                      const AlwaysStoppedAnimation<Color>(Color(0xFFFFC93C)),
+                  valueColor: const AlwaysStoppedAnimation<Color>(
+                    Color(0xFFFFC93C),
+                  ),
                 ),
               ),
             ),
@@ -805,7 +834,9 @@ class _ColorGameState extends State<_ColorGame> with _GameShell {
                 children: <Widget>[
                   Container(
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 18, vertical: 12),
+                      horizontal: 18,
+                      vertical: 12,
+                    ),
                     decoration: BoxDecoration(
                       color: Colors.white.withValues(alpha: 0.94),
                       borderRadius: BorderRadius.circular(18),
@@ -972,7 +1003,8 @@ class _OrderGameState extends State<_OrderGame> with _GameShell {
   Widget build(BuildContext context) {
     return shell(
       title: 'رتّب الأكل · $score',
-      hint: 'دوس على الأكل بالترتيب من الأصغر للأكبر قبل ما وقت الطقم يخلص. '
+      hint:
+          'دوس على الأكل بالترتيب من الأصغر للأكبر قبل ما وقت الطقم يخلص. '
           'كل ترتيب صح بيدّي عملتين، والغلط بياخد نقطة ونص الوقت.',
       onStart: _start,
       started: _started,
@@ -992,7 +1024,8 @@ class _OrderGameState extends State<_OrderGame> with _GameShell {
                       minHeight: 8,
                       backgroundColor: Colors.white24,
                       valueColor: const AlwaysStoppedAnimation<Color>(
-                          Color(0xFFFFC93C)),
+                        Color(0xFFFFC93C),
+                      ),
                     ),
                   ),
                   const SizedBox(height: 6),
@@ -1003,7 +1036,8 @@ class _OrderGameState extends State<_OrderGame> with _GameShell {
                       minHeight: 6,
                       backgroundColor: Colors.white12,
                       valueColor: const AlwaysStoppedAnimation<Color>(
-                          Color(0xFF7ED957)),
+                        Color(0xFF7ED957),
+                      ),
                     ),
                   ),
                 ],
@@ -1043,10 +1077,7 @@ class _OrderGameState extends State<_OrderGame> with _GameShell {
                                 borderRadius: BorderRadius.circular(18),
                               ),
                               child: Center(
-                                child: PetFoodIcon(
-                                  food: _items[i],
-                                  size: 52,
-                                ),
+                                child: PetFoodIcon(food: _items[i], size: 52),
                               ),
                             ),
                           ),
@@ -1196,7 +1227,8 @@ class _HideGameState extends State<_HideGame> with _GameShell {
   Widget build(BuildContext context) {
     return shell(
       title: 'الغميضة · $score',
-      hint: 'فرفوش بيستخبى ورا صندوق، الصناديق بتتلخبط، ودوس على اللي هو وراه. '
+      hint:
+          'فرفوش بيستخبى ورا صندوق، الصناديق بتتلخبط، ودوس على اللي هو وراه. '
           'كل مرة تلاقيه بتاخد عملتين، والغلط بياخد نقطة وثانية.',
       onStart: _start,
       started: _started,
@@ -1213,8 +1245,9 @@ class _HideGameState extends State<_HideGame> with _GameShell {
                   value: (timeLeft / _roundSeconds).clamp(0.0, 1.0),
                   minHeight: 8,
                   backgroundColor: Colors.white24,
-                  valueColor:
-                      const AlwaysStoppedAnimation<Color>(Color(0xFFFFC93C)),
+                  valueColor: const AlwaysStoppedAnimation<Color>(
+                    Color(0xFFFFC93C),
+                  ),
                 ),
               ),
             ),
@@ -1312,8 +1345,11 @@ class _Balloon {
 class _BalloonGameState extends State<_BalloonGame> with _GameShell {
   static const double _roundSeconds = 22;
   static const List<Color> _good = <Color>[
-    Color(0xFFFF7BA9), Color(0xFF7ED957), Color(0xFF6EC6FF),
-    Color(0xFFFFC93C), Color(0xFFB388FF),
+    Color(0xFFFF7BA9),
+    Color(0xFF7ED957),
+    Color(0xFF6EC6FF),
+    Color(0xFFFFC93C),
+    Color(0xFFB388FF),
   ];
 
   final math.Random _rnd = math.Random();
@@ -1416,7 +1452,8 @@ class _BalloonGameState extends State<_BalloonGame> with _GameShell {
   Widget build(BuildContext context) {
     return shell(
       title: 'بالون · $score',
-      hint: 'فرقع البالونات الملوّنة وهي طالعة، وسيب البالون الغامق يطير. '
+      hint:
+          'فرقع البالونات الملوّنة وهي طالعة، وسيب البالون الغامق يطير. '
           'فرقعته بتخصم نقطتين، والبالون الملوّن اللي يفوت بيخصم نقطة.',
       onStart: _start,
       started: _started,
@@ -1433,8 +1470,9 @@ class _BalloonGameState extends State<_BalloonGame> with _GameShell {
                   value: (timeLeft / _roundSeconds).clamp(0.0, 1.0),
                   minHeight: 8,
                   backgroundColor: Colors.white24,
-                  valueColor:
-                      const AlwaysStoppedAnimation<Color>(Color(0xFFFFC93C)),
+                  valueColor: const AlwaysStoppedAnimation<Color>(
+                    Color(0xFFFFC93C),
+                  ),
                 ),
               ),
             ),
@@ -1654,7 +1692,8 @@ class _MemoryGameState extends State<_MemoryGame> with _GameShell {
   Widget build(BuildContext context) {
     return shell(
       title: 'ذاكرة الأكل · $score',
-      hint: 'اقلّب كارتين: لو نفس الأكل بيفضلوا مفتوحين وتاخد ٣. '
+      hint:
+          'اقلّب كارتين: لو نفس الأكل بيفضلوا مفتوحين وتاخد ٣. '
           'لو مختلفين بيتقفلوا تاني وتخسر نقطة وثانيتين. اللوحة كلها = ٦ بونص.',
       onStart: _start,
       started: _started,
@@ -1671,8 +1710,9 @@ class _MemoryGameState extends State<_MemoryGame> with _GameShell {
                   value: (timeLeft / _roundSeconds).clamp(0.0, 1.0),
                   minHeight: 8,
                   backgroundColor: Colors.white24,
-                  valueColor:
-                      const AlwaysStoppedAnimation<Color>(Color(0xFFFFC93C)),
+                  valueColor: const AlwaysStoppedAnimation<Color>(
+                    Color(0xFFFFC93C),
+                  ),
                 ),
               ),
             ),
@@ -1799,10 +1839,8 @@ class _MoodGameState extends State<_MoodGame> with _GameShell {
     final keys = _moods.keys.toList()..shuffle(_rnd);
     _mood = keys.first;
     final others = keys.skip(1).take(3).toList()..shuffle(_rnd);
-    _options = <String>[
-      _moods[_mood]!,
-      for (final k in others) _moods[k]!,
-    ]..shuffle(_rnd);
+    _options = <String>[_moods[_mood]!, for (final k in others) _moods[k]!]
+      ..shuffle(_rnd);
     _asked++;
   }
 
@@ -1832,7 +1870,8 @@ class _MoodGameState extends State<_MoodGame> with _GameShell {
   Widget build(BuildContext context) {
     return shell(
       title: 'مزاج فرفوش · $score',
-      hint: 'وش فرفوش بيتغيّر كل مرة. دوس على المزاج اللي شايفه: زعلان، عصبي، '
+      hint:
+          'وش فرفوش بيتغيّر كل مرة. دوس على المزاج اللي شايفه: زعلان، عصبي، '
           'نايم، أو مبسوط. الصح نقطتين، والغلط بيخصم نقطة وثانيتين.',
       onStart: _start,
       started: _started,
@@ -1849,8 +1888,9 @@ class _MoodGameState extends State<_MoodGame> with _GameShell {
                   value: (timeLeft / _roundSeconds).clamp(0.0, 1.0),
                   minHeight: 8,
                   backgroundColor: Colors.white24,
-                  valueColor:
-                      const AlwaysStoppedAnimation<Color>(Color(0xFFFFC93C)),
+                  valueColor: const AlwaysStoppedAnimation<Color>(
+                    Color(0xFFFFC93C),
+                  ),
                 ),
               ),
             ),
@@ -1866,11 +1906,7 @@ class _MoodGameState extends State<_MoodGame> with _GameShell {
               ),
             ),
           const Spacer(),
-          if (_started)
-            FarfoushRig(
-              size: 190,
-              reaction: _mood,
-            ),
+          if (_started) FarfoushRig(size: 190, reaction: _mood),
           const Spacer(),
           if (_started)
             Padding(
@@ -1882,9 +1918,7 @@ class _MoodGameState extends State<_MoodGame> with _GameShell {
                     Row(
                       children: <Widget>[
                         for (var c = 0; c < 2; c++) ...<Widget>[
-                          Expanded(
-                            child: _moodButton(_options[r * 2 + c]),
-                          ),
+                          Expanded(child: _moodButton(_options[r * 2 + c])),
                           if (c == 0) const SizedBox(width: 12),
                         ],
                       ],
@@ -2035,7 +2069,8 @@ class _RopeGameState extends State<_RopeGame> with _GameShell {
   Widget build(BuildContext context) {
     return shell(
       title: 'قفزة الحبل · $score',
-      hint: 'الحبل بيلف حوالين فرفوش. دوس في أي حتة لما يوصل رجله: +٢. '
+      hint:
+          'الحبل بيلف حوالين فرفوش. دوس في أي حتة لما يوصل رجله: +٢. '
           'القفزة البدري أو المتأخرة بتخسرك نقطة ووقت، ولو الحبل عدى من غير '
           'قفزة بيخبطه.',
       onStart: _start,
@@ -2056,8 +2091,9 @@ class _RopeGameState extends State<_RopeGame> with _GameShell {
                     value: (timeLeft / _roundSeconds).clamp(0.0, 1.0),
                     minHeight: 8,
                     backgroundColor: Colors.white24,
-                    valueColor:
-                        const AlwaysStoppedAnimation<Color>(Color(0xFFFFC93C)),
+                    valueColor: const AlwaysStoppedAnimation<Color>(
+                      Color(0xFFFFC93C),
+                    ),
                   ),
                 ),
               ),
@@ -2303,7 +2339,8 @@ class _RunnerGameState extends State<_RunnerGame> with _GameShell {
   Widget build(BuildContext context) {
     return shell(
       title: 'جرى فرفوش · $score',
-      hint: 'دوس في أي حتة عشان فرفوش ينط فوق الصندوق. العملات في الهوا: '
+      hint:
+          'دوس في أي حتة عشان فرفوش ينط فوق الصندوق. العملات في الهوا: '
           'كل عملة +٢، والصندوق اللي تعديه +١. الخبطة بتخصم نقطة وثانيتين، '
           'والسرعة بتزيد كل ما تجمع.',
       onStart: _start,
@@ -2324,8 +2361,9 @@ class _RunnerGameState extends State<_RunnerGame> with _GameShell {
                     value: (timeLeft / _roundSeconds).clamp(0.0, 1.0),
                     minHeight: 8,
                     backgroundColor: Colors.white24,
-                    valueColor:
-                        const AlwaysStoppedAnimation<Color>(Color(0xFFFFC93C)),
+                    valueColor: const AlwaysStoppedAnimation<Color>(
+                      Color(0xFFFFC93C),
+                    ),
                   ),
                 ),
               ),
@@ -2364,10 +2402,7 @@ class _RunnerGameState extends State<_RunnerGame> with _GameShell {
                           top: h * laneBottom - 96 + _y * h * 2.4,
                           child: Opacity(
                             opacity: _hurt > 0 ? 0.55 : 1,
-                            child: FarfoushRig(
-                              size: 96,
-                              flying: _y < -0.02,
-                            ),
+                            child: FarfoushRig(size: 96, flying: _y < -0.02),
                           ),
                         ),
                       ],
@@ -2580,7 +2615,8 @@ class _BeatGameState extends State<_BeatGame> with _GameShell {
   Widget build(BuildContext context) {
     return shell(
       title: 'طبطبة · $score',
-      hint: '٤ خطوط، والنغمات بتنزل عليهم. دوس على الخط لما النغمة توصل السطر '
+      hint:
+          '٤ خطوط، والنغمات بتنزل عليهم. دوس على الخط لما النغمة توصل السطر '
           'الأبيض: +٢ وسلسلة. اللمسة الغلط أو النغمة اللي تفوت بتخصم.',
       onStart: _start,
       started: _started,
@@ -2597,8 +2633,9 @@ class _BeatGameState extends State<_BeatGame> with _GameShell {
                   value: (timeLeft / _roundSeconds).clamp(0.0, 1.0),
                   minHeight: 8,
                   backgroundColor: Colors.white24,
-                  valueColor:
-                      const AlwaysStoppedAnimation<Color>(Color(0xFFFFC93C)),
+                  valueColor: const AlwaysStoppedAnimation<Color>(
+                    Color(0xFFFFC93C),
+                  ),
                 ),
               ),
             ),
@@ -2643,11 +2680,13 @@ class _BeatGameState extends State<_BeatGame> with _GameShell {
                                   child: Container(
                                     decoration: BoxDecoration(
                                       color: Colors.white.withValues(
-                                          alpha: 0.10 + 0.25 * _flashAt[i]),
+                                        alpha: 0.10 + 0.25 * _flashAt[i],
+                                      ),
                                       borderRadius: BorderRadius.circular(12),
                                       border: Border.all(
-                                        color: _laneColor[i]
-                                            .withValues(alpha: 0.55),
+                                        color: _laneColor[i].withValues(
+                                          alpha: 0.55,
+                                        ),
                                         width: 2,
                                       ),
                                     ),
@@ -2666,13 +2705,13 @@ class _BeatGameState extends State<_BeatGame> with _GameShell {
                                           begin: Alignment.topCenter,
                                           end: Alignment.bottomCenter,
                                           colors: <Color>[
-                                            _laneColor[n.lane]
-                                                .withValues(alpha: 0.95),
+                                            _laneColor[n.lane].withValues(
+                                              alpha: 0.95,
+                                            ),
                                             _laneColor[n.lane],
                                           ],
                                         ),
-                                        borderRadius:
-                                            BorderRadius.circular(10),
+                                        borderRadius: BorderRadius.circular(10),
                                         boxShadow: <BoxShadow>[
                                           BoxShadow(
                                             color: _laneColor[n.lane]
@@ -2694,8 +2733,9 @@ class _BeatGameState extends State<_BeatGame> with _GameShell {
                                     borderRadius: BorderRadius.circular(3),
                                     boxShadow: <BoxShadow>[
                                       BoxShadow(
-                                        color: Colors.white
-                                            .withValues(alpha: 0.6),
+                                        color: Colors.white.withValues(
+                                          alpha: 0.6,
+                                        ),
                                         blurRadius: 12,
                                       ),
                                     ],
@@ -2719,17 +2759,20 @@ class _BeatGameState extends State<_BeatGame> with _GameShell {
                                 height: 56,
                                 alignment: Alignment.center,
                                 decoration: BoxDecoration(
-                                  color: _laneColor[i]
-                                      .withValues(alpha: 0.85 + 0.15 * _flashAt[i]),
+                                  color: _laneColor[i].withValues(
+                                    alpha: 0.85 + 0.15 * _flashAt[i],
+                                  ),
                                   borderRadius: BorderRadius.circular(14),
                                   border: Border.all(
-                                    color: Colors.white
-                                        .withValues(alpha: 0.5),
+                                    color: Colors.white.withValues(alpha: 0.5),
                                     width: 2,
                                   ),
                                 ),
-                                child: const Icon(Icons.touch_app_rounded,
-                                    color: Colors.white, size: 24),
+                                child: const Icon(
+                                  Icons.touch_app_rounded,
+                                  color: Colors.white,
+                                  size: 24,
+                                ),
                               ),
                             ),
                           ),
@@ -2739,6 +2782,412 @@ class _BeatGameState extends State<_BeatGame> with _GameShell {
                     ),
                     const SizedBox(height: 10),
                   ],
+                ),
+              ),
+            ),
+          if (!_started) const Spacer(),
+        ],
+      ),
+    );
+  }
+}
+
+class _FallingFood {
+  _FallingFood(this.x, this.type);
+
+  double x;
+  double y = -0.1;
+  final int type;
+  bool done = false;
+}
+
+/// سلّة مرسومة بستايل البيت: خشب بحواف وضل، مش مستطيل فلات.
+class _BasketPainter extends CustomPainter {
+  const _BasketPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+    final body = Path()
+      ..moveTo(4, h * 0.22)
+      ..lineTo(w - 4, h * 0.22)
+      ..lineTo(w - 14, h - 2)
+      ..lineTo(14, h - 2)
+      ..close();
+    canvas.drawPath(
+      body,
+      Paint()
+        ..shader = const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: <Color>[Color(0xFFC08A4E), Color(0xFF8A5A2E)],
+        ).createShader(Rect.fromLTWH(0, 0, w, h)),
+    );
+    final weave = Paint()
+      ..color = const Color(0xFF6B421F).withValues(alpha: 0.55)
+      ..strokeWidth = 1.6
+      ..style = PaintingStyle.stroke;
+    for (var i = 1; i <= 3; i++) {
+      final y = h * 0.22 + (h * 0.78) * (i / 4);
+      final inset = 4 + (w * 0.02) * i;
+      canvas.drawLine(Offset(inset, y), Offset(w - inset, y), weave);
+    }
+    for (var i = 1; i <= 5; i++) {
+      final x = w * (i / 6);
+      canvas.drawLine(
+        Offset(x, h * 0.24),
+        Offset(w / 2 + (x - w / 2) * 0.86, h - 4),
+        weave,
+      );
+    }
+    final rim = RRect.fromRectAndRadius(
+      Rect.fromLTWH(0, 0, w, h * 0.26),
+      Radius.circular(h * 0.13),
+    );
+    canvas.drawRRect(
+      rim,
+      Paint()
+        ..shader = const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: <Color>[Color(0xFFD9A063), Color(0xFFA9703C)],
+        ).createShader(Rect.fromLTWH(0, 0, w, h * 0.26)),
+    );
+    canvas.drawRRect(
+      rim,
+      Paint()
+        ..color = const Color(0xFF5E3A1C).withValues(alpha: 0.7)
+        ..strokeWidth = 2
+        ..style = PaintingStyle.stroke,
+    );
+    canvas.drawPath(
+      body,
+      Paint()
+        ..color = const Color(0xFF5E3A1C).withValues(alpha: 0.7)
+        ..strokeWidth = 2
+        ..style = PaintingStyle.stroke,
+    );
+    canvas.drawOval(
+      Rect.fromLTWH(w * 0.08, h * 0.94, w * 0.84, h * 0.12),
+      Paint()
+        ..color = Colors.black.withValues(alpha: 0.22)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4),
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _BasketPainter oldDelegate) => false;
+}
+
+/// لمّة الأكل: فرفوش بيطلب أكل معيّن، والسلّة بتتحرك باللمس أو بالسحب.
+/// اللي يلقط المطلوب +٢ وسلسلة، والغلط بيخصم، والوقت ٤٥ ثانية.
+class _CatchGame extends StatefulWidget {
+  const _CatchGame();
+
+  @override
+  State<_CatchGame> createState() => _CatchGameState();
+}
+
+class _CatchGameState extends State<_CatchGame> with _GameShell {
+  static const double _roundSeconds = 45;
+  static const double _basketLine = 0.86;
+
+  final math.Random _rnd = math.Random();
+  Timer? _tick;
+  bool _started = false;
+  double _bx = 0.5;
+  final List<_FallingFood> _food = <_FallingFood>[];
+  double _spawn = 0.6;
+  String _flash = '';
+  int _combo = 0;
+  int _bestCombo = 0;
+  int _caught = 0;
+  int _wrong = 0;
+  int _want = 0;
+  int _wantLeft = 4;
+
+  @override
+  String get gameId => 'catch';
+
+  int get coins => coinsFor(bonus: _bestCombo >= 3 ? _bestCombo * 2 : 0);
+
+  double get _fall => (0.40 + score * 0.006).clamp(0.40, 0.95);
+
+  PetFood get _wanted => PetFood.all[_want];
+
+  bool _precached = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_precached) return;
+    _precached = true;
+    for (final f in PetFood.all) {
+      precacheImage(AssetImage(f.image), context);
+    }
+  }
+
+  @override
+  void dispose() {
+    _tick?.cancel();
+    super.dispose();
+  }
+
+  void _start() {
+    _tick?.cancel();
+    setState(() {
+      _started = true;
+      over = false;
+      score = 0;
+      _combo = 0;
+      _bestCombo = 0;
+      _caught = 0;
+      _wrong = 0;
+      _bx = 0.5;
+      _want = _rnd.nextInt(PetFood.all.length);
+      _wantLeft = 4;
+      _spawn = 0.3;
+      _flash = 'حرّك السلّة والتقط ${_wanted.name}';
+      _food.clear();
+      timeLeft = _roundSeconds;
+    });
+    _tick = Timer.periodic(const Duration(milliseconds: 16), (t) {
+      if (!mounted) return;
+      if (timeLeft <= 0) {
+        t.cancel();
+        endGame();
+        return;
+      }
+      _step(0.016);
+    });
+  }
+
+  void _step(double dt) {
+    var got = false;
+    setState(() {
+      timeLeft = (timeLeft - dt).clamp(0, _roundSeconds);
+      _spawn -= dt;
+      if (_spawn <= 0) {
+        final type = _rnd.nextDouble() < 0.45
+            ? _want
+            : _rnd.nextInt(PetFood.all.length);
+        _food.add(_FallingFood(0.10 + _rnd.nextDouble() * 0.80, type));
+        _spawn = (0.82 - score * 0.006).clamp(0.40, 0.82);
+      }
+      for (final f in _food) {
+        f.y += _fall * dt;
+        if (f.done) continue;
+        final inBasket =
+            f.y >= _basketLine &&
+            f.y <= _basketLine + 0.12 &&
+            (f.x - _bx).abs() < 0.15;
+        if (inBasket) {
+          f.done = true;
+          if (f.type == _want) {
+            score += 2;
+            _caught++;
+            _combo++;
+            got = true;
+            if (_combo > _bestCombo) _bestCombo = _combo;
+            _flash = _combo >= 3 ? 'سلسلة ×$_combo' : 'لقمة! +2';
+            _wantLeft--;
+            if (_wantLeft <= 0) {
+              _want =
+                  (_want + 1 + _rnd.nextInt(PetFood.all.length - 1)) %
+                  PetFood.all.length;
+              _wantLeft = 4;
+              _flash = 'طلب جديد: ${_wanted.name}';
+            }
+          } else {
+            score = (score - 1).clamp(0, 999);
+            _wrong++;
+            _combo = 0;
+            _flash = 'مش المطلوب — عايز ${_wanted.name}';
+          }
+        } else if (f.y > 1.06) {
+          f.done = true;
+        }
+      }
+      _food.removeWhere((f) => f.done || f.y > 1.1);
+    });
+    if (got) PetSfx.chirp();
+  }
+
+  void _move(double nx) {
+    if (!_started || over) return;
+    setState(() => _bx = nx.clamp(0.12, 0.88));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return shell(
+      title: 'لمّة الأكل · $score',
+      hint:
+          'فرفوش بيطلب أكل. حرّك السلّة باللمس أو بالسحب والتقط المطلوب بس: '
+          'الطلب +٢ وسلسلة، والغلط بيخصم، وكل ٤ لقطات بيطلب حاجة جديدة.',
+      onStart: _start,
+      started: _started,
+      coinsOverride: coins,
+      body: Column(
+        children: <Widget>[
+          const SizedBox(height: 56),
+          if (_started)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: LinearProgressIndicator(
+                  value: (timeLeft / _roundSeconds).clamp(0.0, 1.0),
+                  minHeight: 8,
+                  backgroundColor: Colors.white24,
+                  valueColor: const AlwaysStoppedAnimation<Color>(
+                    Color(0xFFFFC93C),
+                  ),
+                ),
+              ),
+            ),
+          const SizedBox(height: 6),
+          if (_started)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: <Widget>[
+                  const FarfoushRig(size: 56),
+                  const SizedBox(width: 8),
+                  Container(
+                    padding: const EdgeInsets.fromLTRB(10, 6, 10, 6),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.92),
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(
+                        color: const Color(0xFFC08A4E),
+                        width: 2,
+                      ),
+                    ),
+                    child: Row(
+                      children: <Widget>[
+                        PetFoodIcon(food: _wanted, size: 34),
+                        const SizedBox(width: 6),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: <Widget>[
+                            Text(
+                              'عايز ${_wanted.name}',
+                              style: flatCairo(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w900,
+                                color: FlatColors.ink,
+                              ),
+                            ),
+                            Text(
+                              'فاضل $_wantLeft',
+                              style: flatCairo(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                                color: FlatColors.ink.withValues(alpha: 0.55),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          const SizedBox(height: 4),
+          if (_started)
+            Text(
+              _flash,
+              textAlign: TextAlign.center,
+              style: flatCairo(
+                fontSize: 14,
+                fontWeight: FontWeight.w900,
+                color: Colors.white,
+              ),
+            ),
+          if (_started)
+            Text(
+              'لقطت $_caught · غلط $_wrong',
+              textAlign: TextAlign.center,
+              style: flatCairo(
+                fontSize: 11,
+                fontWeight: FontWeight.w700,
+                color: Colors.white.withValues(alpha: 0.8),
+              ),
+            ),
+          const SizedBox(height: 6),
+          if (_started)
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+                child: LayoutBuilder(
+                  builder: (context, box) {
+                    final w = box.maxWidth;
+                    final h = box.maxHeight;
+                    return Container(
+                      decoration: BoxDecoration(
+                        color: Colors.black.withValues(alpha: 0.14),
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(
+                          color: Colors.white.withValues(alpha: 0.14),
+                          width: 1.4,
+                        ),
+                      ),
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTapDown: (d) => _move(d.localPosition.dx / w),
+                        onHorizontalDragUpdate: (d) =>
+                            _move(d.localPosition.dx / w),
+                        child: Stack(
+                          children: <Widget>[
+                            Positioned(
+                              left: 0,
+                              right: 0,
+                              bottom: 0,
+                              height: 26,
+                              child: DecoratedBox(
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(8),
+                                  gradient: LinearGradient(
+                                    begin: Alignment.topCenter,
+                                    end: Alignment.bottomCenter,
+                                    colors: <Color>[
+                                      Colors.white.withValues(alpha: 0.06),
+                                      Colors.black.withValues(alpha: 0.38),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                            for (final f in _food)
+                              Positioned(
+                                left: f.x * w - 24,
+                                top: f.y * h - 24,
+                                width: 48,
+                                height: 48,
+                                child: PetFoodIcon(
+                                  food: PetFood.all[f.type],
+                                  size: 48,
+                                ),
+                              ),
+                            Positioned(
+                              left: _bx * w - 55,
+                              top: h * _basketLine - 10,
+                              width: 110,
+                              height: 56,
+                              child: const CustomPaint(
+                                painter: _BasketPainter(),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  },
                 ),
               ),
             ),
