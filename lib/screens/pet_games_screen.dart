@@ -111,6 +111,13 @@ class PetGamesScreen extends StatelessWidget {
         build: () => const _AimGame(),
       ),
       _GameEntry(
+        title: 'عدّ الفرفوشات',
+        rule: 'الفرفوشات بتظهر لحظة، عدّهم ودوس على الرقم الصح.',
+        icon: Icons.plus_one_rounded,
+        color: const Color(0xFF9FA8DA),
+        build: () => const _CountGame(),
+      ),
+      _GameEntry(
         title: 'برج الصناديق',
         rule: 'دوس تسقّط الصندوق فوق اللي تحته. كل ما البرج يطول بيضيق.',
         icon: Icons.layers_rounded,
@@ -119,7 +126,8 @@ class PetGamesScreen extends StatelessWidget {
       ),
       _GameEntry(
         title: 'نفخ الريشة',
-        rule: 'دوس وافضل ماسك تنفخ، والريشة تفضل في الهوا. النص الدهبي بنقطتين.',
+        rule:
+            'دوس وافضل ماسك تنفخ، والريشة تفضل في الهوا. النص الدهبي بنقطتين.',
         icon: Icons.air_rounded,
         color: const Color(0xFF9CCC65),
         build: () => const _FeatherGame(),
@@ -3881,12 +3889,7 @@ class _FeatherPainter extends CustomPainter {
         final Path p = Path()..moveTo(size.width * 0.5 - amp * 3, yy);
         for (var s = 1; s <= 6; s++) {
           final double dx = size.width * 0.5 - amp * 3 + s * amp;
-          p.quadraticBezierTo(
-            dx - amp / 2,
-            yy + (s.isEven ? -8 : 8),
-            dx,
-            yy,
-          );
+          p.quadraticBezierTo(dx - amp / 2, yy + (s.isEven ? -8 : 8), dx, yy);
         }
         canvas.drawPath(p, wind);
       }
@@ -3935,10 +3938,7 @@ class _FeatherPainter extends CustomPainter {
     canvas.restore();
 
     if (!started) {
-      canvas.drawRect(
-        area,
-        Paint()..color = const Color(0x66000000),
-      );
+      canvas.drawRect(area, Paint()..color = const Color(0x66000000));
     }
   }
 
@@ -4161,6 +4161,24 @@ class _TowerPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    // ستارة خفيفة تحت: الترابيزة والنبات يفضلوا ورا البرج مش قصاده.
+    canvas.drawRect(
+      Rect.fromLTWH(0, size.height * 0.34, size.width, size.height * 0.66),
+      Paint()
+        ..shader =
+            const LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: <Color>[Color(0x00000000), Color(0x66000000)],
+            ).createShader(
+              Rect.fromLTWH(
+                0,
+                size.height * 0.34,
+                size.width,
+                size.height * 0.66,
+              ),
+            ),
+    );
     final double bh = math.min(size.height * 0.088, 54);
     final double baseY = size.height * 0.88;
 
@@ -4227,27 +4245,333 @@ class _TowerPainter extends CustomPainter {
 
     for (var i = 0; i < stack.length; i++) {
       final _TowerBox b = stack[i];
-      crate(b.x * size.width, b.w * size.width, baseY - i * bh,
-          perfect: b.perfect);
+      crate(
+        b.x * size.width,
+        b.w * size.width,
+        baseY - i * bh,
+        perfect: b.perfect,
+      );
     }
     if (started) {
-      crate(movingX * size.width, movingW * size.width,
-          baseY - stack.length * bh);
+      crate(
+        movingX * size.width,
+        movingW * size.width,
+        baseY - stack.length * bh,
+      );
     }
     // أرضية خشب
     canvas.drawRect(
       Rect.fromLTWH(0, baseY, size.width, size.height - baseY),
       Paint()
-        ..shader = const LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: <Color>[Color(0xFF7A4E2B), Color(0xFF4A2C15)],
-        ).createShader(
-            Rect.fromLTWH(0, baseY, size.width, size.height - baseY)),
+        ..shader =
+            const LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: <Color>[Color(0xFF7A4E2B), Color(0xFF4A2C15)],
+            ).createShader(
+              Rect.fromLTWH(0, baseY, size.width, size.height - baseY),
+            ),
     );
   }
 
   @override
   bool shouldRepaint(_TowerPainter old) =>
       old.movingX != movingX || old.stack.length != stack.length;
+}
+
+// ---------------------------------------------------------------- عدّ الفرفوشات
+/// عدّ الفرفوشات: دوسة واحدة — الفرفوشات بتظهر لحظة، عدّهم ودوس على الرقم.
+class _CountGame extends StatefulWidget {
+  const _CountGame({super.key});
+
+  @override
+  State<_CountGame> createState() => _CountGameState();
+}
+
+class _CountGameState extends State<_CountGame> with _GameShell {
+  static const double _roundSeconds = 45;
+
+  final math.Random _rnd = math.Random();
+  Timer? _tick;
+  Timer? _hide;
+  bool _started = false;
+  int _count = 0;
+  List<Offset> _spots = <Offset>[];
+  List<int> _options = <int>[];
+  bool _showing = false;
+  int _streak = 0;
+  String _flash = '';
+  int? _picked;
+
+  @override
+  String get gameId => 'count';
+
+  int get coins => coinsFor(bonus: _streak >= 3 ? _streak : 0);
+
+  @override
+  void dispose() {
+    _tick?.cancel();
+    _hide?.cancel();
+    super.dispose();
+  }
+
+  void _start() {
+    _tick?.cancel();
+    setState(() {
+      _started = true;
+      over = false;
+      score = 0;
+      _streak = 0;
+      timeLeft = _roundSeconds;
+      _flash = '';
+      _picked = null;
+    });
+    _tick = Timer.periodic(const Duration(milliseconds: 100), (t) {
+      if (!mounted) return;
+      setState(() {
+        timeLeft = (timeLeft - 0.1).clamp(0.0, _roundSeconds);
+        if (timeLeft <= 0) {
+          t.cancel();
+          endGame();
+        }
+      });
+    });
+    _nextRound();
+  }
+
+  void _nextRound() {
+    final double progress = 1 - (timeLeft / _roundSeconds);
+    final int maxN = progress < 0.34 ? 5 : (progress < 0.7 ? 7 : 9);
+    final int n = 3 + _rnd.nextInt(maxN - 2);
+    final List<Offset> spots = <Offset>[];
+    var guard = 0;
+    while (spots.length < n && guard < 400) {
+      guard++;
+      final Offset p = Offset(
+        0.12 + _rnd.nextDouble() * 0.76,
+        0.14 + _rnd.nextDouble() * 0.70,
+      );
+      if (spots.every((q) => (q - p).distance > 0.17)) spots.add(p);
+    }
+    final Set<int> opts = <int>{n};
+    while (opts.length < 3) {
+      final int c = n + _rnd.nextInt(5) - 2;
+      if (c > 0) opts.add(c);
+    }
+    final List<int> options = opts.toList()..shuffle(_rnd);
+    setState(() {
+      _count = n;
+      _spots = spots;
+      _options = options;
+      _showing = true;
+      _picked = null;
+      _flash = '';
+    });
+    _hide?.cancel();
+    _hide = Timer(const Duration(milliseconds: 1800), () {
+      if (mounted && !over) setState(() => _showing = false);
+    });
+  }
+
+  void _pick(int v) {
+    if (!_started || over || _showing || _picked != null) return;
+    final bool right = v == _count;
+    setState(() {
+      _picked = v;
+      if (right) {
+        score += 2;
+        _streak++;
+        _flash = _streak >= 2 ? 'صح! سلسلة ×$_streak' : 'صح! +٢';
+      } else {
+        score = (score - 1).clamp(0, 999);
+        _streak = 0;
+        _flash = 'كانوا $_count';
+      }
+    });
+    Future<void>.delayed(const Duration(milliseconds: 700), () {
+      if (mounted && !over) _nextRound();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return shell(
+      title: 'عدّ الفرفوشات · $score',
+      hint:
+          'الفرفوشات بتظهر لحظة وتختفي. عدّهم بسرعة ودوس على الرقم الصح. '
+          'صح = +٢، والغلط بيخصم نقطة. الجولة ٤٥ ثانية والعدد بيكبر.',
+      onStart: _start,
+      started: _started,
+      coinsOverride: coins,
+      body: Column(
+        children: <Widget>[
+          const SizedBox(height: 56),
+          if (_started)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: LinearProgressIndicator(
+                  value: (timeLeft / _roundSeconds).clamp(0.0, 1.0),
+                  minHeight: 8,
+                  backgroundColor: Colors.white24,
+                  valueColor: const AlwaysStoppedAnimation<Color>(
+                    Color(0xFFFFC93C),
+                  ),
+                ),
+              ),
+            ),
+          if (_started)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 10, 24, 0),
+              child: Row(
+                children: <Widget>[
+                  Text(
+                    _showing
+                        ? 'عدّهم بسرعة!'
+                        : (_picked != null ? 'شوف العدد' : 'كام واحد؟'),
+                    style: flatCairo(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w900,
+                      color: Colors.white,
+                    ),
+                  ),
+                  const Spacer(),
+                  if (_flash.isNotEmpty)
+                    Text(
+                      _flash,
+                      style: flatCairo(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w800,
+                        color: const Color(0xFFFFE082),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(14, 8, 14, 4),
+              child: LayoutBuilder(
+                builder: (context, c) {
+                  final double side = math.min(c.maxWidth, c.maxHeight);
+                  return Stack(
+                    children: <Widget>[
+                      Positioned.fill(
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(18),
+                            gradient: LinearGradient(
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                              colors: <Color>[
+                                Colors.black.withValues(alpha: 0.18),
+                                Colors.black.withValues(alpha: 0.34),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                      for (final Offset p in _spots)
+                        if (_showing || _picked != null)
+                          Positioned(
+                            left: p.dx * c.maxWidth - 39,
+                            top: p.dy * c.maxHeight - 39,
+                            child: _CountingBird(side: 78),
+                          ),
+                    ],
+                  );
+                },
+              ),
+            ),
+          ),
+          if (_started)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 0, 24, 10),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: <Widget>[
+                  for (final int v in _options)
+                    GestureDetector(
+                      onTap: () => _pick(v),
+                      child: Container(
+                        width: 86,
+                        height: 54,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: _picked == null
+                              ? Colors.white.withValues(alpha: 0.94)
+                              : (v == _count
+                                    ? const Color(0xFF7CB342)
+                                    : (_picked == v
+                                          ? const Color(0xFFE57373)
+                                          : Colors.white.withValues(
+                                              alpha: 0.94,
+                                            ))),
+                          borderRadius: BorderRadius.circular(14),
+                          boxShadow: const <BoxShadow>[
+                            BoxShadow(
+                              color: Color(0x33000000),
+                              blurRadius: 6,
+                              offset: Offset(0, 3),
+                            ),
+                          ],
+                        ),
+                        child: Text(
+                          '$v',
+                          style: flatCairo(
+                            fontSize: 24,
+                            fontWeight: FontWeight.w900,
+                            color:
+                                _picked != null && (v == _count || _picked == v)
+                                ? Colors.white
+                                : const Color(0xFF2A2A2A),
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
+            child: Text(
+              _started ? 'دوس على العدد الصح' : 'دوس «يلا نلعب» وابدأ',
+              textAlign: TextAlign.center,
+              style: flatCairo(
+                fontSize: 13,
+                fontWeight: FontWeight.w800,
+                color: Colors.white70,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// فرفوش صغير للعدّ: نفس فريمات اللعبة الحقيقية، بظل خفيف.
+class _CountingBird extends StatelessWidget {
+  const _CountingBird({required this.side});
+
+  final double side;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: side,
+      height: side,
+      child: Image.asset(
+        'assets/mascot_rig/frames/base.webp',
+        fit: BoxFit.contain,
+        filterQuality: FilterQuality.high,
+        errorBuilder: (_, __, ___) => Icon(
+          Icons.flutter_dash,
+          size: side * 0.7,
+          color: const Color(0xFF66BB6A),
+        ),
+      ),
+    );
+  }
 }
