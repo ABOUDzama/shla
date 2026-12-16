@@ -1087,13 +1087,19 @@ class _PetHouseScreenState extends State<PetHouseScreen>
                 // بيتخفي بس بيفضل في الشجرة عشان النقرة تصحّيه.
                 opacity: _room == PetRoom.bedroom && _inBed ? 0.0 : 1.0,
                 child: Align(
-                  alignment: _inBed
+                  // السرير مكانه في أوضة النوم بس. في أي غرفة تانية بينام
+                  // مكانه على الأرض (كان بيتزح لفوق في الركن كأنه طاير).
+                  alignment: _inBed && _room == PetRoom.bedroom
                       ? const Alignment(0.60, -0.60)
                       : Alignment.center,
                   child: Transform.translate(
-                    offset: _inBed ? _bedOffset : Offset.zero,
+                    offset: _inBed && _room == PetRoom.bedroom
+                        ? _bedOffset
+                        : Offset.zero,
                     child: Transform.scale(
-                      scale: _inBed ? 0.62 : 1.0,
+                      scale: _inBed && _room == PetRoom.bedroom
+                          ? 0.62
+                          : (_inBed ? 0.9 : 1.0),
                       alignment: Alignment.center,
                       child: Stack(
                         alignment: Alignment.bottomCenter,
@@ -1103,12 +1109,15 @@ class _PetHouseScreenState extends State<PetHouseScreen>
                           // النوم اللي الغطا فيها مرسوم جوه الأرت.
                           if (_inBed && _room != PetRoom.bedroom)
                             Positioned(
-                              bottom: 44,
+                              // الغطا كان عريض لدرجة إنه كان بيغطي فرفوش
+                              // كله ويبان كارت أبيض. صغّرناه ينزل على نص
+                              // جسمه ويسيب راسه وظهره باينين.
+                              bottom: 26,
                               child: Transform.rotate(
                                 angle: -0.05,
                                 child: Container(
-                                  width: 176,
-                                  height: 62,
+                                  width: 138,
+                                  height: 46,
                                   decoration: const BoxDecoration(
                                     color: Color(0xFFF2E3C4),
                                     borderRadius: BorderRadius.only(
