@@ -66,6 +66,13 @@ class PetGamesScreen extends StatelessWidget {
         color: const Color(0xFF4FC3F7),
         build: () => const _BalloonGame(),
       ),
+      _GameEntry(
+        title: 'ذاكرة الأكل',
+        rule: 'اقلّب الكروت ولاقي الأكل المتشابه. الغلطة بتخصم وقت ونقطة.',
+        icon: Icons.grid_view_rounded,
+        color: const Color(0xFF4DB6AC),
+        build: () => const _MemoryGame(),
+      ),
     ];
     return Scaffold(
       backgroundColor: FlatColors.bg,
@@ -1448,6 +1455,234 @@ class _BalloonGameState extends State<_BalloonGame> with _GameShell {
               ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+// ---------------------------------------------------------------- ذاكرة الأكل
+
+class _MemoryGame extends StatefulWidget {
+  const _MemoryGame();
+
+  @override
+  State<_MemoryGame> createState() => _MemoryGameState();
+}
+
+/// ذاكرة الأكل: ٦ أكلات، ١٢ كارت مقلوب. الكارتين المتشابهين بيفضلوا مفتوحين،
+/// والغلط بيخصم نقطة ووقت. لو اللوحة كلها اتفتحت، لوحة جديدة + بونص.
+class _MemoryGameState extends State<_MemoryGame> with _GameShell {
+  static const double _roundSeconds = 45;
+  static const int _pairs = 6;
+
+  final math.Random _rnd = math.Random();
+  Timer? _tick;
+  Timer? _flipBack;
+  bool _started = false;
+  List<PetFood> _cards = <PetFood>[];
+  final Set<int> _open = <int>{};
+  final Set<int> _done = <int>{};
+  String _flash = '';
+  int _boards = 0;
+  int _combo = 0;
+  int _bestCombo = 0;
+
+  @override
+  String get gameId => 'memory';
+
+  int get coins => coinsFor(bonus: _bestCombo >= 2 ? _bestCombo * 2 : 0);
+
+  @override
+  void dispose() {
+    _tick?.cancel();
+    _flipBack?.cancel();
+    super.dispose();
+  }
+
+  void _start() {
+    _tick?.cancel();
+    _flipBack?.cancel();
+    setState(() {
+      _started = true;
+      over = false;
+      score = 0;
+      _boards = 0;
+      _combo = 0;
+      _bestCombo = 0;
+      timeLeft = _roundSeconds;
+      _flash = 'لاقي الأكل المتشابه';
+      _deal();
+    });
+    _tick = Timer.periodic(const Duration(milliseconds: 100), (t) {
+      if (!mounted) return;
+      setState(() {
+        timeLeft = (timeLeft - 0.1).clamp(0, _roundSeconds);
+        if (timeLeft <= 0) {
+          t.cancel();
+          _flipBack?.cancel();
+          endGame();
+        }
+      });
+    });
+  }
+
+  void _deal() {
+    final list = <PetFood>[...PetFood.all]..shuffle(_rnd);
+    final pick = list.take(_pairs).toList();
+    _cards = <PetFood>[...pick, ...pick]..shuffle(_rnd);
+    _open.clear();
+    _done.clear();
+  }
+
+  void _flip(int i) {
+    if (!_started || over) return;
+    if (_done.contains(i) || _open.contains(i)) return;
+    if (_open.length >= 2) return;
+    setState(() => _open.add(i));
+    if (_open.length < 2) return;
+    final a = _open.first;
+    final b = _open.last;
+    if (_cards[a].id == _cards[b].id) {
+      _flipBack?.cancel();
+      setState(() {
+        _done.addAll(<int>[a, b]);
+        _open.clear();
+        score += 3;
+        _combo++;
+        if (_combo > _bestCombo) _bestCombo = _combo;
+        _flash = _combo >= 2 ? 'تمام! سلسلة ×$_combo' : 'تمام! +3';
+      });
+      PetSfx.chirp();
+      if (_done.length == _cards.length) {
+        setState(() {
+          _boards++;
+          score += 6;
+          timeLeft = (timeLeft + 6).clamp(0, _roundSeconds);
+          _flash = 'لوحة كاملة! +6';
+          _deal();
+        });
+      }
+    } else {
+      _flipBack?.cancel();
+      _flipBack = Timer(const Duration(milliseconds: 650), () {
+        if (!mounted) return;
+        setState(() {
+          _open.clear();
+          score = (score - 1).clamp(0, 999);
+          timeLeft = (timeLeft - 2).clamp(0, _roundSeconds);
+          _combo = 0;
+          _flash = 'مش نفس الأكل — خصم نقطة وثانيتين';
+        });
+      });
+    }
+  }
+
+  Widget _card(int i) {
+    final face = _open.contains(i) || _done.contains(i);
+    final done = _done.contains(i);
+    return GestureDetector(
+      key: ValueKey<String>('mem_card_$i'),
+      onTap: () => _flip(i),
+      behavior: HitTestBehavior.opaque,
+      child: AnimatedOpacity(
+        duration: const Duration(milliseconds: 180),
+        opacity: done ? 0.62 : 1,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 160),
+          width: 86,
+          height: 96,
+          decoration: BoxDecoration(
+            color: face
+                ? Colors.white.withValues(alpha: 0.95)
+                : const Color(0xFF8D6E63).withValues(alpha: 0.92),
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color: Colors.white.withValues(alpha: face ? 0.95 : 0.4),
+              width: 2,
+            ),
+            boxShadow: <BoxShadow>[
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.18),
+                blurRadius: 8,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
+          child: Center(
+            child: face
+                ? PetFoodIcon(food: _cards[i], size: 60)
+                : Icon(
+                    Icons.pets_rounded,
+                    size: 30,
+                    color: Colors.white.withValues(alpha: 0.7),
+                  ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return shell(
+      title: 'ذاكرة الأكل · $score',
+      hint: 'اقلّب كارتين: لو نفس الأكل بيفضلوا مفتوحين وتاخد ٣. '
+          'لو مختلفين بيتقفلوا تاني وتخسر نقطة وثانيتين. اللوحة كلها = ٦ بونص.',
+      onStart: _start,
+      started: _started,
+      coinsOverride: coins,
+      body: Column(
+        children: <Widget>[
+          const SizedBox(height: 56),
+          if (_started)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: LinearProgressIndicator(
+                  value: (timeLeft / _roundSeconds).clamp(0.0, 1.0),
+                  minHeight: 8,
+                  backgroundColor: Colors.white24,
+                  valueColor:
+                      const AlwaysStoppedAnimation<Color>(Color(0xFFFFC93C)),
+                ),
+              ),
+            ),
+          const SizedBox(height: 10),
+          if (_started)
+            Text(
+              _flash,
+              textAlign: TextAlign.center,
+              style: flatCairo(
+                fontSize: 14,
+                fontWeight: FontWeight.w900,
+                color: Colors.white,
+              ),
+            ),
+          const Spacer(),
+          if (_started)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  for (var r = 0; r < 4; r++) ...<Widget>[
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: <Widget>[
+                        for (var c = 0; c < 3; c++) ...<Widget>[
+                          _card(r * 3 + c),
+                          if (c < 2) const SizedBox(width: 12),
+                        ],
+                      ],
+                    ),
+                    if (r < 3) const SizedBox(height: 12),
+                  ],
+                ],
+              ),
+            ),
+          const Spacer(),
+        ],
       ),
     );
   }

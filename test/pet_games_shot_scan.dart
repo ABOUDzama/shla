@@ -116,7 +116,15 @@ void main() {
     await settle(4);
     await shot('g0_list');
 
-    const titles = <String>['فرفوش جعان', 'دغدغة', 'خمّن اللون', 'رتّب الأكل'];
+    const titles = <String>[
+      'فرفوش جعان',
+      'دغدغة',
+      'خمّن اللون',
+      'رتّب الأكل',
+      'الغميضة',
+      'بالون',
+      'ذاكرة الأكل',
+    ];
     for (var i = 0; i < titles.length; i++) {
       final f = find.text(titles[i]);
       if (f.evaluate().isEmpty) {

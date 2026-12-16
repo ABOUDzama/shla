@@ -737,10 +737,11 @@ class _PetHouseScreenState extends State<PetHouseScreen>
                 ),
                 Text(
                   _hint(needs: PetHouseService.needs.value),
-                  maxLines: 1,
+                  maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: flatCairo(
-                    fontSize: 12,
+                    fontSize: 11.5,
+                    height: 1.2,
                     fontWeight: FontWeight.w700,
                     color: FlatColors.ink.withValues(alpha: 0.6),
                   ),
