@@ -138,9 +138,6 @@ class _MascotStudioScreenState extends State<MascotStudioScreen> {
     });
   }
 
-  int _slotCount(OutfitSlot slot) =>
-      kOutfits.where((o) => o.slot == slot).length;
-
   static String _slotLabel(OutfitSlot slot) => switch (slot) {
         OutfitSlot.head => 'الراس',
         OutfitSlot.face => 'الوش',
@@ -170,6 +167,9 @@ class _MascotStudioScreenState extends State<MascotStudioScreen> {
   Future<void> _save() async {
     AudioService.playSuccess();
     setState(() => _saving = true);
+    // الزرار الأساسي بيحفظ كل حاجة مع بعض: الاسم والشكل واللبس. مفيش زرار
+    // اسم لوحده، عشان الطفل مايبقاش قصاده زرارين حفظ.
+    await _saveName(_nameCtl.text);
     await MascotSkin.set(_skin);
     // الخدمة بتلبّس خانة واحدة في المرة، فبنمشي على الفرق بين اللي متلبس
     // واللي في الاستوديو: نقلع اللي مش مختار وألبس الجديد.
@@ -226,12 +226,7 @@ class _MascotStudioScreenState extends State<MascotStudioScreen> {
                         ),
                       ),
                     ),
-                    _roundButton(
-                      icon: _saved
-                          ? Icons.check_rounded
-                          : Icons.save_alt_rounded,
-                      onTap: _saving || _saved ? () {} : _save,
-                    ),
+                    _saveButton(),
                   ],
                 ),
               ),
@@ -273,28 +268,6 @@ class _MascotStudioScreenState extends State<MascotStudioScreen> {
                           onChanged: (v) {
                             if (v.trim().isNotEmpty) _saved = false;
                           },
-                        ),
-                      ),
-                      const SizedBox(width: 6),
-                      GestureDetector(
-                        onTap: () => _saveName(_nameCtl.text),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 6,
-                          ),
-                          decoration: BoxDecoration(
-                            color: p.accent.withValues(alpha: 0.16),
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Text(
-                            'حفظ الاسم',
-                            style: flatCairo(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w900,
-                              color: p.accent,
-                            ),
-                          ),
                         ),
                       ),
                     ],
@@ -374,6 +347,45 @@ class _MascotStudioScreenState extends State<MascotStudioScreen> {
               _controls(skins),
             ],
           ),
+        ),
+      ),
+    );
+  }
+
+  /// زرار الحفظ الأساسي في الشاشة: كبير، مكتوب عليه «حفظ»، بشكل زرار
+  /// التطبيق الأساسي (تعبئة + لسان سفلي). التنزيل مش موجود في الاستوديو
+  /// أصلاً — كان أيقونة الحفظ القديمة اللي شكلها سهم تنزيل.
+  Widget _saveButton() {
+    final p = ThemeService.current.value.p;
+    final done = _saved;
+    return GestureDetector(
+      onTap: _saving || done ? () {} : _save,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        height: 44,
+        padding: const EdgeInsets.symmetric(horizontal: 14),
+        decoration: FlatDecor.button(
+          done ? p.mintDark : p.accent,
+          radius: 15,
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              done ? Icons.check_rounded : Icons.save_rounded,
+              size: 19,
+              color: done ? Colors.white : p.onTile,
+            ),
+            const SizedBox(width: 6),
+            Text(
+              done ? 'اتحفظ' : 'حفظ',
+              style: flatCairo(
+                fontSize: 15,
+                fontWeight: FontWeight.w900,
+                color: done ? Colors.white : p.onTile,
+              ),
+            ),
+          ],
         ),
       ),
     );
