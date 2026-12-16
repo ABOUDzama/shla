@@ -111,6 +111,13 @@ class PetGamesScreen extends StatelessWidget {
         build: () => const _AimGame(),
       ),
       _GameEntry(
+        title: 'نفخ الريشة',
+        rule: 'دوس وافضل ماسك تنفخ، والريشة تفضل في الهوا. النص الدهبي بنقطتين.',
+        icon: Icons.air_rounded,
+        color: const Color(0xFF9CCC65),
+        build: () => const _FeatherGame(),
+      ),
+      _GameEntry(
         title: 'ذاكرة الأكل',
         rule: 'اقلّب الكروت ولاقي الأكل المتشابه. الغلطة بتخصم وقت ونقطة.',
         icon: Icons.grid_view_rounded,
@@ -3607,4 +3614,328 @@ class _AimGameState extends State<_AimGame> with _GameShell {
       ),
     );
   }
+}
+
+// ---------------------------------------------------------------- نفخ الريشة
+/// نفخ الريشة: حركة واحدة — دوس وافضل ماسك، والريشة تفضل طايرة.
+/// الجولة ٤٠ ثانية، والنقط بتزيد وهي في النص الدهبي (ضعف).
+class _FeatherGame extends StatefulWidget {
+  const _FeatherGame({super.key});
+
+  @override
+  State<_FeatherGame> createState() => _FeatherGameState();
+}
+
+class _FeatherGameState extends State<_FeatherGame> with _GameShell {
+  static const double _roundSeconds = 40;
+
+  final math.Random _rnd = math.Random();
+  Timer? _tick;
+  bool _started = false;
+  bool _holding = false;
+  double _x = 0.5;
+  double _y = 0.34;
+  double _vx = 0;
+  double _vy = 0.08;
+  double _scoreF = 0;
+  int _lives = 3;
+  String _flash = '';
+
+  @override
+  String get gameId => 'feather';
+
+  int get coins => coinsFor(bonus: _lives > 0 ? _lives * 2 : 0);
+
+  @override
+  void dispose() {
+    _tick?.cancel();
+    super.dispose();
+  }
+
+  void _start() {
+    _tick?.cancel();
+    setState(() {
+      _started = true;
+      over = false;
+      score = 0;
+      _scoreF = 0;
+      timeLeft = _roundSeconds;
+      _lives = 3;
+      _x = 0.5;
+      _y = 0.44;
+      _vx = 0;
+      _vy = 0.05;
+      _holding = false;
+      _flash = '';
+    });
+    _tick = Timer.periodic(const Duration(milliseconds: 50), (t) {
+      if (!mounted) return;
+      setState(() {
+        const double dt = 0.05;
+        timeLeft = (timeLeft - dt).clamp(0.0, _roundSeconds);
+        _vy += 0.33 * dt;
+        if (_holding) {
+          _vy -= 1.12 * dt;
+          _vx += (_rnd.nextDouble() - 0.5) * 0.9 * dt;
+        }
+        _vx = (_vx * 0.99).clamp(-0.34, 0.34);
+        _x += _vx * dt;
+        _y += _vy * dt;
+        if (_x < 0.13) {
+          _x = 0.13;
+          _vx = -_vx * 0.6;
+        } else if (_x > 0.87) {
+          _x = 0.87;
+          _vx = -_vx * 0.6;
+        }
+        if (_y < 0.10) {
+          _y = 0.10;
+          _vy = 0.06;
+        }
+        if (_flash.isNotEmpty && _y < 0.5) _flash = '';
+        if (_y < 0.90) {
+          final bool golden = _y > 0.34 && _y < 0.66;
+          _scoreF += dt * (golden ? 2 : 1);
+          score = _scoreF.floor();
+        } else {
+          _lives--;
+          _flash = _lives > 0 ? 'وقعت! فاضل $_lives' : 'خلصت المحاولات';
+          _x = 0.5;
+          _y = 0.44;
+          _vx = 0;
+          _vy = -0.18;
+          if (_lives <= 0) {
+            t.cancel();
+            endGame();
+          }
+        }
+        if (timeLeft <= 0) {
+          t.cancel();
+          endGame();
+        }
+      });
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return shell(
+      title: 'نفخ الريشة · $score',
+      hint:
+          'دوس وافضل ماسك عشان تنفخ، والريشة تفضل في الهوا. كل ثانية وهي طايرة '
+          'بنقطة، ولما تبقى في النص الدهبي بنقطتين. وقعت ٣ مرات تخلص الجولة.',
+      onStart: _start,
+      started: _started,
+      coinsOverride: coins,
+      body: Column(
+        children: <Widget>[
+          const SizedBox(height: 56),
+          if (_started)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: LinearProgressIndicator(
+                  value: (timeLeft / _roundSeconds).clamp(0.0, 1.0),
+                  minHeight: 8,
+                  backgroundColor: Colors.white24,
+                  valueColor: const AlwaysStoppedAnimation<Color>(
+                    Color(0xFFFFC93C),
+                  ),
+                ),
+              ),
+            ),
+          if (_started)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 10, 24, 0),
+              child: Row(
+                children: <Widget>[
+                  for (var i = 0; i < 3; i++)
+                    Padding(
+                      padding: const EdgeInsetsDirectional.only(end: 4),
+                      child: Icon(
+                        i < _lives
+                            ? Icons.favorite_rounded
+                            : Icons.favorite_border_rounded,
+                        size: 18,
+                        color: i < _lives
+                            ? const Color(0xFFFF6B6B)
+                            : Colors.white38,
+                      ),
+                    ),
+                  const Spacer(),
+                  if (_flash.isNotEmpty)
+                    Text(
+                      _flash,
+                      style: flatCairo(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w800,
+                        color: Colors.white,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          Expanded(
+            child: Listener(
+              onPointerDown: (_) {
+                if (!_started || over) return;
+                setState(() => _holding = true);
+              },
+              onPointerUp: (_) => setState(() => _holding = false),
+              onPointerCancel: (_) => setState(() => _holding = false),
+              child: LayoutBuilder(
+                builder: (context, c) => CustomPaint(
+                  size: Size(c.maxWidth, c.maxHeight),
+                  painter: _FeatherPainter(
+                    x: _x,
+                    y: _y,
+                    vx: _vx,
+                    holding: _holding,
+                    t: timeLeft,
+                    started: _started,
+                  ),
+                ),
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(24, 0, 24, 18),
+            child: Text(
+              _started
+                  ? (_holding ? 'نفس… سيب بالراحة' : 'دوس وامسك عشان تنفخ')
+                  : 'دوس «يلا نلعب» وابدأ',
+              textAlign: TextAlign.center,
+              style: flatCairo(
+                fontSize: 13,
+                fontWeight: FontWeight.w800,
+                color: Colors.white70,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// ريشة مرسومة بإيد: قصب منحني، بارب، وظل خفيف. مع دوّامات نفس وقت الضغط.
+class _FeatherPainter extends CustomPainter {
+  _FeatherPainter({
+    required this.x,
+    required this.y,
+    required this.vx,
+    required this.holding,
+    required this.t,
+    required this.started,
+  });
+
+  final double x;
+  final double y;
+  final double vx;
+  final bool holding;
+  final double t;
+  final bool started;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final Rect area = Offset.zero & size;
+    // شريط النص الدهبي: مكان النقط المضاعفة.
+    final double top = size.height * 0.34;
+    final double bot = size.height * 0.66;
+    final Paint band = Paint()
+      ..shader = const LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: <Color>[
+          Color(0x00FFC93C),
+          Color(0x33FFC93C),
+          Color(0x00FFC93C),
+        ],
+      ).createShader(Rect.fromLTRB(0, top, size.width, bot));
+    canvas.drawRect(Rect.fromLTRB(0, top, size.width, bot), band);
+    final Paint line = Paint()
+      ..color = const Color(0x55FFC93C)
+      ..strokeWidth = 1.4
+      ..style = PaintingStyle.stroke;
+    canvas.drawLine(Offset(0, top), Offset(size.width, top), line);
+    canvas.drawLine(Offset(0, bot), Offset(size.width, bot), line);
+
+    // دوّامات نفس وقت الضغط.
+    if (holding) {
+      final Paint wind = Paint()
+        ..color = const Color(0x55FFFFFF)
+        ..strokeWidth = 2.4
+        ..style = PaintingStyle.stroke
+        ..strokeCap = StrokeCap.round;
+      for (var i = 0; i < 4; i++) {
+        final double yy = size.height * (0.92 - i * 0.07) - (t * 40 % 20);
+        final double amp = 10 + i * 3.0;
+        final Path p = Path()..moveTo(size.width * 0.5 - amp * 3, yy);
+        for (var s = 1; s <= 6; s++) {
+          final double dx = size.width * 0.5 - amp * 3 + s * amp;
+          p.quadraticBezierTo(
+            dx - amp / 2,
+            yy + (s.isEven ? -8 : 8),
+            dx,
+            yy,
+          );
+        }
+        canvas.drawPath(p, wind);
+      }
+    }
+
+    // الريشة.
+    final Offset c = Offset(size.width * x, size.height * y);
+    final double tilt = (vx * 1.6).clamp(-0.5, 0.5);
+    canvas.save();
+    canvas.translate(c.dx, c.dy);
+    canvas.rotate(tilt);
+    const double L = 64;
+    const double W = 19;
+    final Path feather = Path()
+      ..moveTo(0, -L)
+      ..cubicTo(W, -L * 0.55, W * 0.8, L * 0.15, 0, L)
+      ..cubicTo(-W * 0.8, L * 0.15, -W, -L * 0.55, 0, -L);
+    canvas.drawShadow(feather, const Color(0x66000000), 4, false);
+    canvas.drawPath(
+      feather,
+      Paint()
+        ..shader = const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: <Color>[
+            Color(0xFFFFFEF8),
+            Color(0xFFF6E7C4),
+            Color(0xFFC9A567),
+          ],
+        ).createShader(Rect.fromLTWH(-W, -L, W * 2, L * 2)),
+    );
+    final Paint barb = Paint()
+      ..color = const Color(0x66A8895C)
+      ..strokeWidth = 1
+      ..strokeCap = StrokeCap.round;
+    for (var i = -3; i <= 3; i++) {
+      final double yy = i * (L / 5);
+      canvas.drawLine(Offset(0, yy), Offset(W * 0.72, yy - 4), barb);
+      canvas.drawLine(Offset(0, yy), Offset(-W * 0.72, yy - 4), barb);
+    }
+    final Paint spine = Paint()
+      ..color = const Color(0xFFB99A63)
+      ..strokeWidth = 2
+      ..strokeCap = StrokeCap.round;
+    canvas.drawLine(const Offset(0, -L), const Offset(0, L), spine);
+    canvas.restore();
+
+    if (!started) {
+      canvas.drawRect(
+        area,
+        Paint()..color = const Color(0x66000000),
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_FeatherPainter old) =>
+      old.x != x || old.y != y || old.holding != holding || old.t != t;
 }
