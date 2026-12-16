@@ -67,6 +67,13 @@ class PetGamesScreen extends StatelessWidget {
         build: () => const _BalloonGame(),
       ),
       _GameEntry(
+        title: 'قفزة الحبل',
+        rule: 'دوس لما الحبل يوصل رجل فرفوش — بدري أو متأخر بيخبطه.',
+        icon: Icons.sports_gymnastics_rounded,
+        color: const Color(0xFFEF5350),
+        build: () => const _RopeGame(),
+      ),
+      _GameEntry(
         title: 'مزاج فرفوش',
         rule: 'بص على وش فرفوش ودوس على المزاج الصح قبل ما الوقت يخلص.',
         icon: Icons.mood_rounded,
@@ -1905,4 +1912,222 @@ class _MoodGameState extends State<_MoodGame> with _GameShell {
       ),
     );
   }
+}
+
+// ---------------------------------------------------------------- قفزة الحبل
+
+class _RopeGame extends StatefulWidget {
+  const _RopeGame();
+
+  @override
+  State<_RopeGame> createState() => _RopeGameState();
+}
+
+/// قفزة الحبل: الحبل بيلف حوالين فرفوش. اللاعب يدوس لما الحبل يوصل رجله،
+/// والبدري أو المتأخر بيسيب الحبل يخبطه. الحبل بيسرّع كل ما النقاط تزيد.
+class _RopeGameState extends State<_RopeGame> with _GameShell {
+  static const double _roundSeconds = 45;
+
+  Timer? _tick;
+  bool _started = false;
+  double _phase = 0;
+  double _jumpT = 0;
+  bool _jumpedThisPass = false;
+  String _flash = '';
+  int _combo = 0;
+  int _bestCombo = 0;
+  int _jumps = 0;
+
+  @override
+  String get gameId => 'rope';
+
+  int get coins => coinsFor(bonus: _bestCombo >= 2 ? _bestCombo * 2 : 0);
+
+  /// اللفة الكاملة بقت أسرع مع النقاط.
+  double get _period => (1.55 - score * 0.02).clamp(0.7, 1.55);
+
+  @override
+  void dispose() {
+    _tick?.cancel();
+    super.dispose();
+  }
+
+  void _start() {
+    _tick?.cancel();
+    setState(() {
+      _started = true;
+      over = false;
+      score = 0;
+      _combo = 0;
+      _bestCombo = 0;
+      _jumps = 0;
+      _phase = 0;
+      _jumpT = 0;
+      _jumpedThisPass = false;
+      timeLeft = _roundSeconds;
+      _flash = 'استنى الحبل يوصل رجله ودوس';
+    });
+    _tick = Timer.periodic(const Duration(milliseconds: 16), (t) {
+      if (!mounted) return;
+      if (timeLeft <= 0) {
+        t.cancel();
+        endGame();
+        return;
+      }
+      setState(() {
+        timeLeft = (timeLeft - 0.016).clamp(0, _roundSeconds);
+        _phase += 0.016 / _period;
+        if (_jumpT > 0) _jumpT = (_jumpT - 0.055).clamp(0.0, 1.0);
+        if (_phase >= 1) {
+          _phase -= 1;
+          // عدت لفة ومفيش قفزة: الحبل خبطه.
+          if (!_jumpedThisPass) {
+            score = (score - 1).clamp(0, 999);
+            _combo = 0;
+            timeLeft = (timeLeft - 1.5).clamp(0, _roundSeconds);
+            _flash = 'الحبل خبطك — اقفز في الوقت';
+          }
+          _jumpedThisPass = false;
+        }
+      });
+    });
+  }
+
+  void _jump() {
+    if (!_started || over) return;
+    final off = (_phase - 0.5).abs();
+    if (off < 0.14) {
+      setState(() {
+        _jumpT = 1;
+        _jumpedThisPass = true;
+        _jumps++;
+        score += 2;
+        _combo++;
+        if (_combo > _bestCombo) _bestCombo = _combo;
+        _flash = _combo >= 2 ? 'قفزة صح! سلسلة ×$_combo' : 'قفزة صح! +2';
+      });
+      PetSfx.chirp();
+    } else {
+      setState(() {
+        score = (score - 1).clamp(0, 999);
+        _combo = 0;
+        timeLeft = (timeLeft - 1.5).clamp(0, _roundSeconds);
+        _flash = off < 0.5 ? 'بدري شوية — استنى الحبل' : 'متأخر — دوس أسرع';
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return shell(
+      title: 'قفزة الحبل · $score',
+      hint: 'الحبل بيلف حوالين فرفوش. دوس في أي حتة لما يوصل رجله: +٢. '
+          'القفزة البدري أو المتأخرة بتخسرك نقطة ووقت، ولو الحبل عدى من غير '
+          'قفزة بيخبطه.',
+      onStart: _start,
+      started: _started,
+      coinsOverride: coins,
+      body: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTapDown: (_) => _jump(),
+        child: Column(
+          children: <Widget>[
+            const SizedBox(height: 56),
+            if (_started)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 24),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: LinearProgressIndicator(
+                    value: (timeLeft / _roundSeconds).clamp(0.0, 1.0),
+                    minHeight: 8,
+                    backgroundColor: Colors.white24,
+                    valueColor:
+                        const AlwaysStoppedAnimation<Color>(Color(0xFFFFC93C)),
+                  ),
+                ),
+              ),
+            const SizedBox(height: 8),
+            if (_started)
+              Text(
+                _flash,
+                textAlign: TextAlign.center,
+                style: flatCairo(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w900,
+                  color: Colors.white,
+                ),
+              ),
+            const Spacer(),
+            if (_started)
+              SizedBox(
+                width: 280,
+                height: 280,
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: <Widget>[
+                    CustomPaint(
+                      size: const Size(280, 280),
+                      painter: _RopePainter(_phase),
+                    ),
+                    Transform.translate(
+                      offset: Offset(0, -46 * _jumpT),
+                      child: const FarfoushRig(size: 150),
+                    ),
+                  ],
+                ),
+              ),
+            const Spacer(),
+            if (_started)
+              Text(
+                'قفزات: $_jumps',
+                style: flatCairo(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w800,
+                  color: Colors.white.withValues(alpha: 0.85),
+                ),
+              ),
+            const Spacer(),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// الحبل: قوس بيتلف حوالين رجل فرفوش، واللمسة الصح لما القوس يبقى تحته.
+class _RopePainter extends CustomPainter {
+  _RopePainter(this.phase);
+
+  final double phase;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = Offset(size.width / 2, size.height * 0.56);
+    final radius = size.width * 0.4;
+    final paint = Paint()
+      ..color = const Color(0xFF4E342E)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 7
+      ..strokeCap = StrokeCap.round;
+
+    canvas.save();
+    canvas.translate(center.dx, center.dy);
+    canvas.rotate(phase * 2 * math.pi);
+    // القوس بيبان أملس من فوق ومن تحت، فالشكل بيقرأ كحبل بيلف.
+    final rect = Rect.fromCenter(
+      center: Offset.zero,
+      width: radius * 2,
+      height: radius * 0.7,
+    );
+    canvas.drawArc(rect, math.pi, math.pi, false, paint);
+    canvas.restore();
+
+    // مقبضين صغيرين على الجنبين.
+    final handle = Paint()..color = const Color(0xFF3E2723);
+    canvas.drawCircle(center, 6, handle);
+  }
+
+  @override
+  bool shouldRepaint(_RopePainter old) => old.phase != phase;
 }
