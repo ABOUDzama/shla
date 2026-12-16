@@ -7,6 +7,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import '../mascot/dressed_mascot.dart';
 import '../mascot/farfoush_rig.dart';
 import '../services/pet_house_service.dart';
+import '../widgets/pet_food_icon.dart';
 import '../services/pet_shop_service.dart';
 import '../services/pet_sfx.dart';
 import '../services/pet_voice_service.dart';
@@ -870,7 +871,7 @@ class _PetHouseScreenState extends State<PetHouseScreen>
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: <Widget>[
-                      Text(food.emoji, style: const TextStyle(fontSize: 44)),
+                      PetFoodIcon(food: food, size: 64),
                       if (t > 0.65)
                         Row(
                           mainAxisSize: MainAxisSize.min,
@@ -1367,22 +1368,21 @@ class _PetHouseScreenState extends State<PetHouseScreen>
                           ),
                         if (_fridgeOpen)
                           // الأكل على رفوف التلاجة المفتوحة: بيتسحب من رفّه.
-                          for (final e in <(PetFood, double)>[
-                            (PetFood.all[0], -0.55),
-                            (PetFood.all[1], -0.48),
-                            (PetFood.all[2], -0.41),
-                            (PetFood.all[3], -0.33),
-                          ])
+                          for (var i = 0; i < PetFood.all.length; i++)
                             Align(
-                              alignment: Alignment(0.80, e.$2),
+                              alignment: Alignment(
+                                0.66 + 0.25 * (i % 2),
+                                -0.56 + 0.145 * (i ~/ 2),
+                              ),
                               child: Draggable<PetFood>(
-                                data: e.$1,
-                                feedback: _foodChip(e.$1, 56, lifted: true),
+                                data: PetFood.all[i],
+                                feedback:
+                                    _foodChip(PetFood.all[i], 60, lifted: true),
                                 childWhenDragging: const SizedBox(
-                                  width: 38,
-                                  height: 38,
+                                  width: 46,
+                                  height: 46,
                                 ),
-                                child: _foodGhost(38),
+                                child: _foodChip(PetFood.all[i], 46),
                               ),
                             ),
                       ],
@@ -1615,22 +1615,6 @@ class _PetHouseScreenState extends State<PetHouseScreen>
     );
   }
 
-  /// حلقة شفافة فوق الأكل المرسوم على رف التلاجة: اللاعب بيمسك الأكل اللي
-  /// شايفه في الأرت، والحلقة بس بتقول إنه بيتسحب.
-  Widget _foodGhost(double size) {
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        border: Border.all(
-          color: FlatColors.tileWhite.withValues(alpha: 0.85),
-          width: 2,
-        ),
-      ),
-    );
-  }
-
   /// الغطا: مربع قماش بلون السرير.
   Widget _blanketChip(double size, {bool lifted = false}) {
     return Container(
@@ -1688,7 +1672,7 @@ class _PetHouseScreenState extends State<PetHouseScreen>
               ]
             : null,
       ),
-      child: Text(f.emoji, style: TextStyle(fontSize: size * 0.52)),
+      child: PetFoodIcon(food: f, size: size * 0.68),
     );
   }
 
@@ -1956,7 +1940,7 @@ class _FridgeSheet extends StatelessWidget {
                       ),
                       child: Column(
                         children: <Widget>[
-                          Text(f.emoji, style: const TextStyle(fontSize: 26)),
+                          PetFoodIcon(food: f, size: 34),
                           const SizedBox(height: 4),
                           Text(
                             f.name,

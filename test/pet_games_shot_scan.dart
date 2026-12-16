@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shella/screens/pet_games_screen.dart';
+import 'package:shella/services/pet_house_service.dart';
 import 'package:shella/services/audio_service.dart';
 import 'package:shella/services/settings_service.dart';
 
@@ -105,6 +106,14 @@ void main() {
       ),
     );
     await settle(12);
+    // أرت الأكل لازم يتحمّل قبل الشوت، وإلا بيتطلع دوائر فاضية.
+    await tester.runAsync(() async {
+      final ctx = tester.element(find.byType(PetGamesScreen));
+      for (final f in PetFood.all) {
+        await precacheImage(AssetImage(f.image), ctx);
+      }
+    });
+    await settle(4);
     await shot('g0_list');
 
     const titles = <String>['فرفوش جعان', 'دغدغة', 'خمّن اللون', 'رتّب الأكل'];

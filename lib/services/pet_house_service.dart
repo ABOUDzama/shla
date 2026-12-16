@@ -136,6 +136,9 @@ class PetFood {
   final String name;
   final String emoji;
 
+  /// أرت الأكل اللي في البيت — نفس ستايل غرف البيت، بخلفية شفافة.
+  String get image => 'assets/pet_house/food_$id.webp';
+
   /// قد إيه بيملا الجوع (٠–١٠٠).
   final double fill;
 
@@ -147,6 +150,8 @@ class PetFood {
     PetFood('apple', 'تفاحة', '🍎', 18, joy: 2),
     PetFood('carrot', 'جزر', '🥕', 16, joy: 1),
     PetFood('cake', 'تورتة', '🍰', 22, joy: 8),
+    PetFood('banana', 'موزة', '🍌', 20, joy: 3),
+    PetFood('milk', 'لبن', '🥛', 12, joy: 4),
   ];
 
   static PetFood? byId(String id) {

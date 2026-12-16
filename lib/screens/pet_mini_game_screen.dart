@@ -6,6 +6,7 @@ import 'package:flutter/scheduler.dart';
 
 import '../mascot/farfoush_rig.dart';
 import '../services/pet_house_service.dart';
+import '../widgets/pet_food_icon.dart';
 import '../services/pet_best_service.dart';
 import '../services/pet_wallet_service.dart';
 import '../theme/design_system.dart';
@@ -324,10 +325,7 @@ class _PetMiniGameScreenState extends State<PetMiniGameScreen>
                 ],
               ),
               child: Center(
-                child: Text(
-                  t.food.emoji,
-                  style: TextStyle(fontSize: t.size * 0.56),
-                ),
+                child: PetFoodIcon(food: t.food, size: t.size * 0.74),
               ),
             ),
           ),

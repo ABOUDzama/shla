@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import '../mascot/farfoush_rig.dart';
 import '../services/pet_house_service.dart';
+import '../widgets/pet_food_icon.dart';
 import '../services/pet_sfx.dart';
 import '../services/pet_best_service.dart';
 import '../services/pet_wallet_service.dart';
@@ -1007,9 +1008,9 @@ class _OrderGameState extends State<_OrderGame> with _GameShell {
                                 borderRadius: BorderRadius.circular(18),
                               ),
                               child: Center(
-                                child: Text(
-                                  _items[i].emoji,
-                                  style: const TextStyle(fontSize: 34),
+                                child: PetFoodIcon(
+                                  food: _items[i],
+                                  size: 52,
                                 ),
                               ),
                             ),

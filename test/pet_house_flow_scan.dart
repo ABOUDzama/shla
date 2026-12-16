@@ -110,6 +110,14 @@ void main() {
         ),
       );
       await settle(12);
+      // أرت الأكل بيتحمّل هنا، وإلا الصور بتطلع دوائر فاضية في الشوت.
+      await tester.runAsync(() async {
+        final ctx = tester.element(find.byType(PetHouseScreen));
+        for (final f in PetFood.all) {
+          await precacheImage(AssetImage(f.image), ctx);
+        }
+      });
+      await settle(4);
       await tester.runAsync(
           () => Future<void>.delayed(const Duration(milliseconds: 500)));
       await settle(4);
