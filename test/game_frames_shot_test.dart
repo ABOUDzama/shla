@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -10,6 +11,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shella/services/audio_service.dart';
 import 'package:shella/services/game_registry.dart';
 import 'package:shella/services/settings_service.dart';
+import 'package:shella/shot_harness.dart';
 
 /// فريمات متتابعة من لعبة شغالة فعلاً (مش صورة ثابتة): بنعمل pump للعبة
 /// وهي بتحرك نفسها، وبنحفظ الفريمات عشان تتحوّل فيديو.
@@ -64,7 +66,9 @@ void main() {
   });
 
   testWidgets('game frames', (tester) async {
-    tester.view.physicalSize = const Size(360, 640);
+    final w = double.tryParse(Platform.environment['SHLA_W'] ?? '360') ?? 360;
+    final h = double.tryParse(Platform.environment['SHLA_H'] ?? '640') ?? 640;
+    tester.view.physicalSize = Size(w, h);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
 
@@ -81,7 +85,10 @@ void main() {
           theme: ThemeData(fontFamilyFallback: const ['Noto Color Emoji']),
           home: RepaintBoundary(
             key: boundaryKey,
-            child: Directionality(textDirection: TextDirection.rtl, child: g.screen),
+            child: Directionality(
+              textDirection: TextDirection.rtl,
+              child: autoTapForShots(g.screen),
+            ),
           ),
         ),
       );
@@ -90,19 +97,29 @@ void main() {
         await tester.pump(const Duration(milliseconds: 120));
       }
       await tester.runAsync(() => Future.delayed(const Duration(milliseconds: 700)));
-      // صفحة التعريف لازم تتعدّى الأول: بنبدأ اللعبة نفسها.
-      final start = find.text('ابدأ اللعبة');
-      if (start.evaluate().isNotEmpty) {
-        await tester.tap(start.first);
-        for (var i = 0; i < 10; i++) {
-          await tester.pump(const Duration(milliseconds: 120));
-        }
-        await tester.runAsync(() => Future.delayed(const Duration(milliseconds: 400)));
+      // الدوس التلقائي بيعدّي شاشات الإعداد (ابدأ اللعبة → لاعب واحد →
+      // أه/يلا) لحد ما اللعب الحقيقي يبدأ: بنسيب له وقت قبل التصوير.
+      for (var i = 0; i < 30; i++) {
+        await tester.pump(const Duration(milliseconds: 400));
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
       }
+      tester.takeException();
+      // ignore: avoid_print
+      print('FRAMES $tag $title warmed');
 
+      // لعب حقيقي: دوسات عشوائية في منطقة اللعب كل شوية، عشان الألعاب اللي
+      // مستنية لمسة (مضرب الهوكي، برج التكديس) تتحرك بدل ما تفضل واقفة.
+      final tapOn = (Platform.environment['SHLA_TAPS'] ?? '1') == '1';
+      final rnd = math.Random(7);
       var ok = 0;
       for (var f = 0; f < frames; f++) {
         await tester.pump(Duration(milliseconds: stepMs));
+        if (tapOn && f % 12 == 4) {
+          final dx = 30 + rnd.nextDouble() * (w - 60);
+          final dy = h * 0.40 + rnd.nextDouble() * (h * 0.45);
+          await tester.tapAt(Offset(dx, dy));
+          await tester.pump(const Duration(milliseconds: 40));
+        }
         tester.takeException();
         final ctx = boundaryKey.currentContext;
         if (ctx == null) break;

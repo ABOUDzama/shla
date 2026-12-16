@@ -1115,6 +1115,10 @@ class _AutoTapHostState extends State<_AutoTapHost> {
   }
 }
 
+/// للهارنسات التانية (فريمات البرومو): نفس الدوس التلقائي على أزرار البدء
+/// لحد ما اللعبة تبدأ فعلاً، بدل ما كل هارنس يكرر منطقه.
+Widget autoTapForShots(Widget child) => _AutoTapHost(child: child);
+
 Widget _autoTapWrap(Widget child) =>
     kAutoTapStart ? _AutoTapHost(child: child) : child;
 
