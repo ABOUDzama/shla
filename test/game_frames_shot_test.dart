@@ -26,7 +26,9 @@ void main() {
   final frames = int.tryParse(Platform.environment['SHLA_FRAMES'] ?? '24') ?? 24;
   final stepMs = int.tryParse(Platform.environment['SHLA_STEP'] ?? '70') ?? 70;
   final scale = double.tryParse(Platform.environment['SHLA_SCALE'] ?? '2.5') ?? 2.5;
-  final outDir = Directory('${Directory.systemTemp.path}/promo2/$tag');
+  // الفريمات بتتكتب في الهوم مش /tmp: /tmp بيتمسح مع ريستارت الساندبوكس.
+  final outDir = Directory(
+      '${Platform.environment['HOME']}/promoframes/$tag');
 
   setUpAll(() async {
     GoogleFonts.config.allowRuntimeFetching = false;
@@ -110,10 +112,29 @@ void main() {
       // لعب حقيقي: دوسات عشوائية في منطقة اللعب كل شوية، عشان الألعاب اللي
       // مستنية لمسة (مضرب الهوكي، برج التكديس) تتحرك بدل ما تفضل واقفة.
       final tapOn = (Platform.environment['SHLA_TAPS'] ?? '1') == '1';
+      final swipeOn = (Platform.environment['SHLA_SWIPES'] ?? '1') == '1';
       final rnd = math.Random(7);
+      // سحب بإصبع حقيقي (down → move ×4 → up): الألعاب اللي مضربها بيتسحب
+      // زي الهوكي مش بتتحرك بالدوس خالص.
+      Future<void> swipe() async {
+        final x1 = 40 + rnd.nextDouble() * (w - 80);
+        final y1 = h * 0.35 + rnd.nextDouble() * (h * 0.50);
+        final x2 = (x1 + (rnd.nextDouble() - 0.5) * w * 0.7).clamp(20.0, w - 20);
+        final y2 = (y1 + (rnd.nextDouble() - 0.5) * h * 0.4).clamp(h * 0.30, h - 40);
+        final g = await tester.startGesture(Offset(x1, y1));
+        for (var s = 1; s <= 4; s++) {
+          await g.moveTo(Offset(x1 + (x2 - x1) * s / 4, y1 + (y2 - y1) * s / 4));
+          await tester.pump(const Duration(milliseconds: 16));
+        }
+        await g.up();
+      }
       var ok = 0;
       for (var f = 0; f < frames; f++) {
         await tester.pump(Duration(milliseconds: stepMs));
+        if (swipeOn && f % 9 == 2) {
+          await swipe();
+          await tester.pump(const Duration(milliseconds: 40));
+        }
         if (tapOn && f % 12 == 4) {
           final dx = 30 + rnd.nextDouble() * (w - 60);
           final dy = h * 0.40 + rnd.nextDouble() * (h * 0.45);
