@@ -104,6 +104,13 @@ class PetGamesScreen extends StatelessWidget {
         build: () => const _CatchGame(),
       ),
       _GameEntry(
+        title: 'دقة التصويب',
+        rule: 'هدف بيتحرك وخط تصويب بيتحرك: دوس ارمي لما الخط يبقى على الهدف.',
+        icon: Icons.my_location_rounded,
+        color: const Color(0xFFE57373),
+        build: () => const _AimGame(),
+      ),
+      _GameEntry(
         title: 'ذاكرة الأكل',
         rule: 'اقلّب الكروت ولاقي الأكل المتشابه. الغلطة بتخصم وقت ونقطة.',
         icon: Icons.grid_view_rounded,
@@ -3003,7 +3010,7 @@ class _CatchGameState extends State<_CatchGame> with _GameShell {
             score = (score - 1).clamp(0, 999);
             _wrong++;
             _combo = 0;
-            _flash = 'مش المطلوب — عايز ${_wanted.name}';
+            _flash = 'غلط! المطلوب: ${_wanted.name}';
           }
         } else if (f.y > 1.06) {
           f.done = true;
@@ -3189,6 +3196,416 @@ class _CatchGameState extends State<_CatchGame> with _GameShell {
                               height: 56,
                               child: const CustomPaint(
                                 painter: _BasketPainter(),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ),
+          if (!_started) const Spacer(),
+        ],
+      ),
+    );
+  }
+}
+
+class _DartMark {
+  _DartMark(this.x, this.y, this.points);
+
+  final double x;
+  final double y;
+  final int points;
+  double life = 1;
+}
+
+/// هدف مرسوم بستايل البيت: حلقات على حامل خشب.
+class _TargetPainter extends CustomPainter {
+  const _TargetPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final c = Offset(size.width / 2, size.width / 2);
+    final r = size.width / 2;
+    // حامل خشب تحت الهدف: الهدف مش معلّق في الهوا.
+    final postTop = size.width - 12;
+    canvas.drawRect(
+      Rect.fromLTWH(size.width / 2 - 7, postTop, 14, size.height - postTop - 6),
+      Paint()
+        ..shader =
+            const LinearGradient(
+              begin: Alignment.centerLeft,
+              end: Alignment.centerRight,
+              colors: <Color>[
+                Color(0xFF8A5A2E),
+                Color(0xFFC08A4E),
+                Color(0xFF7A4E28),
+              ],
+            ).createShader(
+              Rect.fromLTWH(
+                size.width / 2 - 7,
+                postTop,
+                14,
+                size.height - postTop - 6,
+              ),
+            ),
+    );
+    canvas.drawOval(
+      Rect.fromLTWH(size.width * 0.18, size.height - 12, size.width * 0.64, 12),
+      Paint()..color = const Color(0xFF7A4E28),
+    );
+    final rings = <Color>[
+      const Color(0xFFB94A3C),
+      const Color(0xFFF3E3C3),
+      const Color(0xFFB94A3C),
+      const Color(0xFFF3E3C3),
+      const Color(0xFFC0451F),
+    ];
+    for (var i = 0; i < rings.length; i++) {
+      final rr = r * (1 - i * 0.19);
+      canvas.drawCircle(
+        c.translate(0, 0),
+        rr,
+        Paint()
+          ..shader = RadialGradient(
+            colors: <Color>[
+              rings[i],
+              Color.lerp(rings[i], const Color(0xFF3E2723), 0.18)!,
+            ],
+          ).createShader(Rect.fromCircle(center: c, radius: rr)),
+      );
+    }
+    canvas.drawCircle(
+      c,
+      r,
+      Paint()
+        ..color = const Color(0xFF3E2723).withValues(alpha: 0.75)
+        ..strokeWidth = 3
+        ..style = PaintingStyle.stroke,
+    );
+    // ضل خفيف تحت الهدف
+    canvas.drawOval(
+      Rect.fromLTWH(
+        size.width * 0.1,
+        size.height * 0.94,
+        size.width * 0.8,
+        size.height * 0.1,
+      ),
+      Paint()
+        ..color = Colors.black.withValues(alpha: 0.22)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5),
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _TargetPainter oldDelegate) => false;
+}
+
+/// دقة التصويب: هدف بيتحرك يمين وشمال، وخط تصويب بيتحرك بسرعة تانية.
+/// دوس «ارمي» لما الخط يبقى على الهدف: النص +١٠، والقريب +٥، والطرف +٢.
+class _AimGame extends StatefulWidget {
+  const _AimGame();
+
+  @override
+  State<_AimGame> createState() => _AimGameState();
+}
+
+class _AimGameState extends State<_AimGame> with _GameShell {
+  static const double _roundSeconds = 45;
+
+  Timer? _tick;
+  bool _started = false;
+  double _tx = 0.5;
+  double _tv = 0.5;
+  double _ax = 0.2;
+  double _av = 0.75;
+  final List<_DartMark> _marks = <_DartMark>[];
+  int _shots = 0;
+  int _hits = 0;
+  int _bulls = 0;
+  String _flash = '';
+
+  @override
+  String get gameId => 'aim';
+
+  int get coins => coinsFor(bonus: _bulls >= 3 ? _bulls * 2 : 0);
+
+  @override
+  void dispose() {
+    _tick?.cancel();
+    super.dispose();
+  }
+
+  void _start() {
+    _tick?.cancel();
+    setState(() {
+      _started = true;
+      over = false;
+      score = 0;
+      _shots = 0;
+      _hits = 0;
+      _bulls = 0;
+      _tx = 0.5;
+      _tv = 0.45;
+      _ax = 0.15;
+      _av = 0.7;
+      _flash = 'استنى الخط ما يبقى على الهدف ودوس ارمي';
+      _marks.clear();
+      timeLeft = _roundSeconds;
+    });
+    _tick = Timer.periodic(const Duration(milliseconds: 16), (t) {
+      if (!mounted) return;
+      if (timeLeft <= 0) {
+        t.cancel();
+        endGame();
+        return;
+      }
+      _step(0.016);
+    });
+  }
+
+  void _step(double dt) {
+    setState(() {
+      timeLeft = (timeLeft - dt).clamp(0, _roundSeconds);
+      _tx += _tv * dt;
+      if (_tx > 0.86) {
+        _tx = 0.86;
+        _tv = -_tv;
+      } else if (_tx < 0.14) {
+        _tx = 0.14;
+        _tv = -_tv;
+      }
+      _ax += _av * dt;
+      if (_ax > 0.95) {
+        _ax = 0.95;
+        _av = -_av;
+      } else if (_ax < 0.05) {
+        _ax = 0.05;
+        _av = -_av;
+      }
+      for (final m in _marks) {
+        m.life = (m.life - dt * 0.8).clamp(0, 1);
+      }
+      _marks.removeWhere((m) => m.life <= 0);
+    });
+  }
+
+  void _fire() {
+    if (!_started || over) return;
+    final d = (_ax - _tx).abs();
+    final pts = d < 0.035
+        ? 10
+        : d < 0.075
+        ? 5
+        : d < 0.13
+        ? 2
+        : 0;
+    setState(() {
+      _shots++;
+      score += pts;
+      if (pts > 0) {
+        _hits++;
+        _marks.add(_DartMark(_ax, 0.42, pts));
+      }
+      if (pts == 10) {
+        _bulls++;
+        _flash = 'في النص! +10';
+      } else if (pts == 5) {
+        _flash = 'قريب! +5';
+      } else if (pts == 2) {
+        _flash = 'على الطرف +2';
+      } else {
+        _flash = 'برّه الهدف';
+      }
+      _tv = (_tv.abs() + 0.04) * (_tv.isNegative ? -1 : 1);
+      _av = (_av.abs() + 0.05) * (_av.isNegative ? -1 : 1);
+    });
+    if (pts > 0) PetSfx.chirp();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return shell(
+      title: 'دقة التصويب · $score',
+      hint:
+          'الهدف بيتحرك، وخط التصويب بيتحرك بسرعة تانية. دوس «ارمي» لما الخط '
+          'يعدّي على نص الهدف: النص +١٠، القريب +٥، الطرف +٢.',
+      onStart: _start,
+      started: _started,
+      coinsOverride: coins,
+      body: Column(
+        children: <Widget>[
+          const SizedBox(height: 56),
+          if (_started)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: LinearProgressIndicator(
+                  value: (timeLeft / _roundSeconds).clamp(0.0, 1.0),
+                  minHeight: 8,
+                  backgroundColor: Colors.white24,
+                  valueColor: const AlwaysStoppedAnimation<Color>(
+                    Color(0xFFFFC93C),
+                  ),
+                ),
+              ),
+            ),
+          const SizedBox(height: 6),
+          if (_started)
+            Text(
+              _flash,
+              textAlign: TextAlign.center,
+              style: flatCairo(
+                fontSize: 15,
+                fontWeight: FontWeight.w900,
+                color: Colors.white,
+              ),
+            ),
+          if (_started)
+            Text(
+              'رميات $_shots · أصابت $_hits · نص الهدف $_bulls',
+              textAlign: TextAlign.center,
+              style: flatCairo(
+                fontSize: 11,
+                fontWeight: FontWeight.w700,
+                color: Colors.white.withValues(alpha: 0.8),
+              ),
+            ),
+          const SizedBox(height: 8),
+          if (_started)
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(14, 0, 14, 10),
+                child: LayoutBuilder(
+                  builder: (context, box) {
+                    final w = box.maxWidth;
+                    final h = box.maxHeight;
+                    return GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: _fire,
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: Colors.black.withValues(alpha: 0.14),
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(
+                            color: Colors.white.withValues(alpha: 0.14),
+                            width: 1.4,
+                          ),
+                        ),
+                        child: Stack(
+                          children: <Widget>[
+                            Positioned(
+                              left: _tx * w - 55,
+                              top: h * 0.42 - 55,
+                              width: 110,
+                              height: 170,
+                              child: const CustomPaint(
+                                painter: _TargetPainter(),
+                              ),
+                            ),
+                            for (final m in _marks)
+                              Positioned(
+                                left: m.x * w - 16,
+                                top: m.y * h - 16,
+                                width: 32,
+                                height: 32,
+                                child: Opacity(
+                                  opacity: m.life,
+                                  child: Container(
+                                    alignment: Alignment.center,
+                                    decoration: BoxDecoration(
+                                      color: Colors.white.withValues(
+                                        alpha: 0.92,
+                                      ),
+                                      shape: BoxShape.circle,
+                                      border: Border.all(
+                                        color: const Color(0xFFB94A3C),
+                                        width: 2,
+                                      ),
+                                    ),
+                                    child: Text(
+                                      '+${m.points}',
+                                      style: flatCairo(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w900,
+                                        color: const Color(0xFFB94A3C),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            Positioned(
+                              left: _ax * w - 2,
+                              top: 0,
+                              bottom: 0,
+                              width: 4,
+                              child: Container(
+                                decoration: BoxDecoration(
+                                  gradient: LinearGradient(
+                                    begin: Alignment.topCenter,
+                                    end: Alignment.bottomCenter,
+                                    colors: <Color>[
+                                      Colors.white.withValues(alpha: 0.1),
+                                      Colors.white.withValues(alpha: 0.95),
+                                      Colors.white.withValues(alpha: 0.1),
+                                    ],
+                                  ),
+                                  boxShadow: <BoxShadow>[
+                                    BoxShadow(
+                                      color: Colors.white.withValues(
+                                        alpha: 0.5,
+                                      ),
+                                      blurRadius: 10,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                            Positioned(
+                              left: 0,
+                              right: 0,
+                              bottom: 6,
+                              child: Center(
+                                child: GestureDetector(
+                                  onTap: _fire,
+                                  behavior: HitTestBehavior.opaque,
+                                  child: Container(
+                                    height: 54,
+                                    width: 190,
+                                    alignment: Alignment.center,
+                                    decoration: BoxDecoration(
+                                      color: const Color(0xFFFFB300),
+                                      borderRadius: BorderRadius.circular(16),
+                                      border: Border.all(
+                                        color: Colors.white.withValues(
+                                          alpha: 0.7,
+                                        ),
+                                        width: 2,
+                                      ),
+                                      boxShadow: <BoxShadow>[
+                                        BoxShadow(
+                                          color: Colors.black.withValues(
+                                            alpha: 0.25,
+                                          ),
+                                          blurRadius: 12,
+                                          offset: const Offset(0, 4),
+                                        ),
+                                      ],
+                                    ),
+                                    child: Text(
+                                      'ارمي',
+                                      style: flatCairo(
+                                        fontSize: 20,
+                                        fontWeight: FontWeight.w900,
+                                        color: const Color(0xFF3E2723),
+                                      ),
+                                    ),
+                                  ),
+                                ),
                               ),
                             ),
                           ],

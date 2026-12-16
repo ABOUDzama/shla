@@ -159,55 +159,114 @@ void main() {
       return null;
     }
 
-    var catches = 0;
+    var toastShot = 0;
     var moves = 0;
+    var waits = 0;
     for (var i = 0; i < 2400; i++) {
       final want = wantName();
       final bk = basket();
       if (want != null && bk != null) {
-        PetFoodIcon? lowest;
-        double lowY = -1;
+        // كل الأكل اللي في الملعب: نوعه ومكانه على الشاشة.
+        final items = <(String, Offset)>[];
         for (final e in find.byType(PetFoodIcon).evaluate()) {
           final icon = e.widget as PetFoodIcon;
-          if (icon.food.name != want) continue;
           final box = e.renderObject! as RenderBox;
-          final c = box.localToGlobal(box.size.center(Offset.zero));
-          if (c.dy > lowY) {
-            lowY = c.dy;
-            lowest = icon;
-          }
-          if (c.dy > bk.top - 6) {
-            // السلّة تحت الأكل: حرّكها تحته.
-            final dx = c.dx;
-            await tester.tapAt(Offset(dx, bk.top - 60));
-            moves++;
-            await tester.pump(const Duration(milliseconds: 16));
-            break;
-          }
+          items.add((
+            icon.food.name,
+            box.localToGlobal(box.size.center(Offset.zero)),
+          ));
         }
-        if (lowest != null && lowY > 300 && lowY < bk.top - 6) {
-          final box = find
-              .byWidgetPredicate((w) =>
-                  w is PetFoodIcon && w.food.name == want && w.size == 48)
-              .evaluate();
-          if (box.isNotEmpty) {
-            final b = box.first.renderObject! as RenderBox;
-            final c = b.localToGlobal(b.size.center(Offset.zero));
-            await tester.tapAt(Offset(c.dx, bk.top - 60));
+        (String, Offset)? target;
+        for (final it in items) {
+          if (it.$1 != want) continue;
+          if (target == null || it.$2.dy > target.$2.dy) target = it;
+        }
+        if (target != null) {
+          final tx = target.$2.dx;
+          // لو أكل غلط قريب من نفس المكان ونازل قريب من السلّة، بلاش نتحرك.
+          final unsafe = items.any((it) =>
+              it.$1 != want &&
+              (it.$2.dx - tx).abs() < 34 &&
+              it.$2.dy > bk.top - 70);
+          if (unsafe) {
+            // نستنى، بس نبعّد السلّة عن أي أكل غلط نازل عليها.
+            waits++;
+            final danger = items
+                .where((it) => it.$1 != want && it.$2.dy > bk.top - 200)
+                .toList();
+            if (danger.isNotEmpty) {
+              final fieldL = 360 * 0.19 + 26;
+              final fieldR = 360 * 0.81 - 26;
+              var bestX = bk.center.dx;
+              var bestGap = -1.0;
+              for (var k = 0; k <= 10; k++) {
+                final cx = fieldL + (fieldR - fieldL) * k / 10;
+                var gap = 1e9;
+                for (final d in danger) {
+                  final g = (d.$2.dx - cx).abs();
+                  if (g < gap) gap = g;
+                }
+                if (gap > bestGap) {
+                  bestGap = gap;
+                  bestX = cx;
+                }
+              }
+              if ((bestX - bk.center.dx).abs() > 6) {
+                await tester.tapAt(Offset(bestX, bk.top - 60));
+                moves++;
+              }
+            }
+          } else {
+            await tester.tapAt(Offset(tx, bk.top - 60));
             moves++;
           }
         }
       }
       await tester.pump(const Duration(milliseconds: 16));
-      if (i % 40 == 0) {
-        final prefs = await SharedPreferences.getInstance();
-        final v = prefs.getInt('pet_best_catch') ?? 0;
-        if (v > catches) catches = v;
-      }
       if (i == 700) await shot('c2_mid', frames: 2);
+      if (toastShot == 0) {
+        for (final e in find.byType(Text).evaluate()) {
+          final t = (e.widget as Text).data ?? '';
+          if (t.startsWith('غلط! المطلوب')) {
+            toastShot = 1;
+            // نوقف المطاردة شوية ونبعّد السلّة عن أي أكل، عشان التوست يفضل
+            // على الشاشة لحد ما الصورة تتاخد.
+            final bk2 = basket();
+            if (bk2 != null) {
+              final items2 = <Offset>[];
+              for (final ic in find.byType(PetFoodIcon).evaluate()) {
+                final box = ic.renderObject! as RenderBox;
+                items2.add(box.localToGlobal(box.size.center(Offset.zero)));
+              }
+              final fieldL = 360 * 0.19 + 26;
+              final fieldR = 360 * 0.81 - 26;
+              var bestX = bk2.center.dx;
+              var bestGap = -1.0;
+              for (var k = 0; k <= 10; k++) {
+                final cx = fieldL + (fieldR - fieldL) * k / 10;
+                var gap = 1e9;
+                for (final d in items2) {
+                  final g = (d.dx - cx).abs();
+                  if (g < gap) gap = g;
+                }
+                if (gap > bestGap) {
+                  bestGap = gap;
+                  bestX = cx;
+                }
+              }
+              await tester.tapAt(Offset(bestX, bk2.top - 60));
+            }
+            for (var f = 0; f < 4; f++) {
+              await tester.pump(const Duration(milliseconds: 16));
+            }
+            await shot('c_toast', frames: 1);
+            break;
+          }
+        }
+      }
     }
     // ignore: avoid_print
-    print('moves issued: $moves');
+    print('moves issued: $moves waits: $waits');
     for (var k = 0; k < 50; k++) {
       await tester.pump(const Duration(seconds: 1));
     }
