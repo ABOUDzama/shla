@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:flutter_timezone/flutter_timezone.dart';
+import 'package:timezone/data/latest.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
 /// إشعارات فرفوش على الموبايل نفسه — زي توم المتكلم: رسالة من فرفوش تيجي
@@ -9,8 +11,26 @@ class PetNotifyService {
   static final FlutterLocalNotificationsPlugin _plugin =
       FlutterLocalNotificationsPlugin();
 
-  static const String _channelId = 'farfoush_messages';
+  // v2: قناة جديدة عن قصد. أندرويد مابيسمحش بتغيير أهمية قناة موجودة، فلو
+  // غيّرنا أهمية قناة قديمة الإعداد مش هيتطبق على الأجهزة اللي عندها القناة.
+  static const String _channelId = 'farfoush_messages_v2';
   static const String _channelName = 'رسايل فرفوش';
+
+  /// إعدادات الإشعار الموحّدة: بانر فوق الشاشة + صوت + اهتزاز + نص كبير.
+  static AndroidNotificationDetails _details(String? subText) =>
+      AndroidNotificationDetails(
+        _channelId,
+        _channelName,
+        channelDescription: 'رسايل فرفوش لما يحتاج حاجة',
+        importance: Importance.high,
+        priority: Priority.high,
+        playSound: true,
+        enableVibration: true,
+        icon: 'ic_stat_farfoush',
+        styleInformation: BigTextStyleInformation(''),
+        groupKey: 'com.shla.farfoush',
+        subText: subText,
+      );
 
   static bool _ready = false;
 
@@ -19,8 +39,9 @@ class PetNotifyService {
 
   static Future<void> init() async {
     if (kIsWeb) return;
+    // أيقونة الإشعار لازم تكون أبيض على شفاف، مش أيقونة التطبيق الملونة.
     const AndroidInitializationSettings android =
-        AndroidInitializationSettings('@mipmap/ic_launcher');
+        AndroidInitializationSettings('ic_stat_farfoush');
     const InitializationSettings settings =
         InitializationSettings(android: android);
     try {
@@ -41,9 +62,15 @@ class PetNotifyService {
           _channelId,
           _channelName,
           description: 'رسايل فرفوش لما يحتاج حاجة',
-          importance: Importance.defaultImportance,
+          importance: Importance.high,
+          playSound: true,
+          enableVibration: true,
+          showBadge: true,
         ),
       );
+      // المنطقة الزمنية: من غيرها tz.local بيفضل UTC والمواعيد بتتأخر ساعتين
+      // في مصر وبتضيع خالص في مناطق تانية.
+      await ensureLocalTimeZone();
       await androidPlugin?.requestNotificationsPermission();
       _ready = true;
     } catch (e) {
@@ -60,24 +87,27 @@ class PetNotifyService {
     required String payload,
   }) async {
     if (!_ready || kIsWeb) return false;
-    const NotificationDetails details = NotificationDetails(
-      android: AndroidNotificationDetails(
-        _channelId,
-        _channelName,
-        channelDescription: 'رسايل فرفوش لما يحتاج حاجة',
-        importance: Importance.defaultImportance,
-        priority: Priority.defaultPriority,
-      ),
-    );
+    await ensureLocalTimeZone();
+    final NotificationDetails details =
+        NotificationDetails(android: _details('تذكير'));
     try {
       final when = tz.TZDateTime.from(at, tz.local);
+      // دقيق لو النظام سامح، وإلا نكمل غير دقيق بدل ما الجدولة تفشل.
+      var mode = AndroidScheduleMode.inexactAllowWhileIdle;
+      final android = _plugin.resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin>();
+      try {
+        final bool canExact =
+            (await android?.canScheduleExactNotifications()) ?? false;
+        if (canExact) mode = AndroidScheduleMode.exactAllowWhileIdle;
+      } catch (_) {}
       await _plugin.zonedSchedule(
         id: id,
         title: title,
         body: body,
         scheduledDate: when,
         notificationDetails: details,
-        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+        androidScheduleMode: mode,
         payload: payload,
       );
       return true;
@@ -97,6 +127,27 @@ class PetNotifyService {
     }
   }
 
+  /// بيجهّز tz.local على منطقة الجهاز الحقيقية (بما فيها التوقيت الصيفي).
+  /// بيتنده قبل أي جدولة، ومرة واحدة كفاية.
+  static bool _tzReady = false;
+  static Future<void> ensureLocalTimeZone() async {
+    if (_tzReady || kIsWeb) return;
+    tzdata.initializeTimeZones();
+    try {
+      final String name = (await FlutterTimezone.getLocalTimezone()).identifier;
+      tz.setLocalLocation(tz.getLocation(name));
+      _tzReady = true;
+    } catch (e) {
+      // لو فشل: أقصى حاجة إننا نكمل بإزاحة الجهاز الحالية بدل UTC.
+      final int off = DateTime.now().timeZoneOffset.inHours;
+      final String etc =
+          off == 0 ? 'UTC' : 'Etc/GMT${off > 0 ? '-' : '+'}${off.abs()}';
+      tz.setLocalLocation(tz.getLocation(etc));
+      _tzReady = true;
+      debugPrint('PetNotifyService tz fallback: $e');
+    }
+  }
+
   /// إظهار إشعار واحد. الـpayload هو الأوضة اللي تتفتح: room:kitchen وهكذا.
   static Future<void> show({
     required int id,
@@ -105,15 +156,8 @@ class PetNotifyService {
     required String payload,
   }) async {
     if (!_ready || kIsWeb) return;
-    const NotificationDetails details = NotificationDetails(
-      android: AndroidNotificationDetails(
-        _channelId,
-        _channelName,
-        channelDescription: 'رسايل فرفوش لما يحتاج حاجة',
-        importance: Importance.defaultImportance,
-        priority: Priority.defaultPriority,
-      ),
-    );
+    final NotificationDetails details =
+        NotificationDetails(android: _details('فرفوش'));
     try {
       await _plugin.show(
         id: id,

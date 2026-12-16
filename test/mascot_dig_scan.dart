@@ -157,6 +157,52 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
   });
 
+  testWidgets('dig cycle burst: 60 frames at 100ms', (tester) async {
+    tester.view.physicalSize = const Size(400, 800);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    FarfoushRig.skin = 'crocodile';
+    final burst = Directory('${outDir.path}/burst');
+    if (!burst.existsSync()) burst.createSync(recursive: true);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: ThemeData(fontFamilyFallback: const <String>['Noto Color Emoji']),
+        home: RepaintBoundary(
+          key: boundaryKey,
+          child: const Directionality(
+            textDirection: TextDirection.rtl,
+            child: PetHouseScreen(),
+          ),
+        ),
+      ),
+    );
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 900)));
+    for (var i = 0; i < 12; i++) {
+      await tester.pump(const Duration(milliseconds: 200));
+    }
+    for (var f = 0; f < 60; f++) {
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 90)));
+      final flying =
+          tester.widgetList<FarfoushRig>(find.byType(FarfoushRig)).any((r) => r.flying);
+      final b = boundaryKey.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+      final layer = b.debugLayer! as OffsetLayer;
+      final image =
+          await tester.runAsync(() => layer.toImage(b.paintBounds, pixelRatio: 2.0));
+      final data = await tester
+          .runAsync(() => image!.toByteData(format: ui.ImageByteFormat.png));
+      File('${burst.path}/b${f.toString().padLeft(3, '0')}_${flying ? 'dig' : 'stand'}.png')
+          .writeAsBytesSync(data!.buffer.asUint8List());
+    }
+    // ignore: avoid_print
+    print('BURST done');
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 1));
+  });
+
   testWidgets('mascot scope: home and 1234 only, free flight', (tester) async {
     tester.view.physicalSize = const Size(360, 720);
     tester.view.devicePixelRatio = 1.0;
