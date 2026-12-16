@@ -25,6 +25,9 @@ class FarfoushRig extends StatefulWidget {
 
   static bool isGroundSkin(String s) => groundSkins.contains(s);
 
+  /// الأجسام اللي عندها فريمات حفر مرسومة باسم dg_* (زقزوق الأزرق).
+  static const Set<String> digArtSkins = <String>{''};
+
   /// Which mascot skin to draw. Empty means the default blue bird, so anyone
   /// who has not picked a theme gets exactly what shipped before. The theme id
   /// is the only thing that selects a folder, and an unknown id falls back to
@@ -87,6 +90,10 @@ class FarfoushRig extends StatefulWidget {
   /// In the air: plays the flap cycle instead of the standing loop.
   final bool flying;
 
+  /// على الأرض بيحفر (زقزوق): فريمات الحفر بدل الرفرفة. الحيوانات الأرضية
+  /// بتحفر بفريماتها (fl_*) وده بيتظبط برّه.
+  final bool digging;
+
   /// A drawn reaction frame (بيت الحيوان): tickle / laugh / angry / sleep /
   /// eat / sad. These are whole-body renders generated from the character's
   /// own base frame, so they are drawn on their own and never mixed with the
@@ -141,6 +148,7 @@ class FarfoushRig extends StatefulWidget {
     this.blink = true,
     this.popToken = 0,
     this.flying = false,
+    this.digging = false,
     this.crestHidden = false,
     this.reaction,
     this.landmarkFrame,
@@ -195,6 +203,12 @@ class _FarfoushRigState extends State<FarfoushRig>
   static const Set<String> _ground = FarfoushRig.groundSkins;
   static const Duration _groundHold = Duration(milliseconds: 175);
 
+  /// فريمات حفر زقزوق (الطير الأزرق): ينزل براسه، المنقار في الأرض (مرتين)،
+  /// وبعدها يرفع راسه والتراب بيتطاير. مرسومة من فريمه الأساسي.
+  static const List<String> _dig = <String>['dg_1', 'dg_2', 'dg_2', 'dg_3'];
+
+  static const Duration _digHold = Duration(milliseconds: 260);
+
   static const Duration _blinkHold = Duration(milliseconds: 90);
 
   late final AnimationController _pop;
@@ -221,11 +235,15 @@ class _FarfoushRigState extends State<FarfoushRig>
       vsync: this,
       duration: const Duration(milliseconds: 420),
     );
-    if (widget.flying || (widget.idleMotion && _isIdle)) _startLoop();
+    if (widget.flying || widget.digging || (widget.idleMotion && _isIdle)) {
+      _startLoop();
+    }
     if (widget.blink) _scheduleBlink();
   }
 
-  List<String> get _frames => widget.flying ? _flight : _idle;
+  List<String> get _frames => widget.digging
+      ? _dig
+      : (widget.flying ? _flight : _idle);
 
   void _startLoop() {
     _loop?.cancel();
@@ -234,8 +252,10 @@ class _FarfoushRigState extends State<FarfoushRig>
 
   void _tick() {
     final bool slow = widget.flying && _ground.contains(FarfoushRig.skin);
-    final base = widget.flying ? (slow ? _groundHold : _flightHold) : _hold;
-    _loop = Timer(widget.flying ? base : _hold, () {
+    final Duration beat = widget.digging
+        ? _digHold
+        : (widget.flying ? (slow ? _groundHold : _flightHold) : _hold);
+    _loop = Timer(beat, () {
       if (_disposed || !mounted) return;
       setState(() => _i = (_i + 1) % _frames.length);
       _tick();
@@ -255,6 +275,14 @@ class _FarfoushRigState extends State<FarfoushRig>
       _kick();
     }
     if (old.popToken != widget.popToken) _kick();
+    if (old.digging != widget.digging) {
+      _i = 0;
+      if (widget.digging) {
+        _startLoop();
+      } else if (!widget.flying && !(widget.idleMotion && _isIdle)) {
+        _loop?.cancel();
+      }
+    }
     if (old.flying != widget.flying) {
       _i = 0;
       if (widget.flying || (widget.idleMotion && _isIdle)) {
@@ -310,6 +338,9 @@ class _FarfoushRigState extends State<FarfoushRig>
   }
 
   String get _frame {
+    if (widget.digging && FarfoushRig.digArtSkins.contains(FarfoushRig.skin)) {
+      return _dig[_i % _dig.length];
+    }
     if (widget.flying) return _flight[_i % _flight.length];
     if (_blinking && _isIdle) return 'fr_blink';
     if (_isIdle) return _idle[_i % _idle.length];

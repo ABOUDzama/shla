@@ -13,20 +13,28 @@ class PetNotifyService {
 
   // v2: قناة جديدة عن قصد. أندرويد مابيسمحش بتغيير أهمية قناة موجودة، فلو
   // غيّرنا أهمية قناة قديمة الإعداد مش هيتطبق على الأجهزة اللي عندها القناة.
-  static const String _channelId = 'farfoush_messages_v2';
-  static const String _channelName = 'رسايل فرفوش';
+  // v3: اسم القناة بقى «شلة» (عبود سمّى التطبيق)، وصوت مخصص. أندرويد
+  // مابيعدّلش قناة موجودة، فأي تغيير في الاسم أو الصوت لازم قناة جديدة.
+  static const String _channelId = 'shla_notifications_v3';
+  static const String _channelName = 'شلة';
+  static const String _channelDesc = 'إشعارات شلة وتذكيراتها';
+  static const AndroidNotificationSound _sound =
+      RawResourceAndroidNotificationSound('shla_notify');
 
   /// إعدادات الإشعار الموحّدة: بانر فوق الشاشة + صوت + اهتزاز + نص كبير.
   static AndroidNotificationDetails _details(String? subText) =>
       AndroidNotificationDetails(
         _channelId,
         _channelName,
-        channelDescription: 'رسايل فرفوش لما يحتاج حاجة',
+        channelDescription: _channelDesc,
         importance: Importance.high,
         priority: Priority.high,
         playSound: true,
+        sound: _sound,
         enableVibration: true,
+        // السيلويت الأبيض في شريط الحالة + أيقونة التطبيق الملوّنة جوه الإشعار.
         icon: 'ic_stat_farfoush',
+        largeIcon: const DrawableResourceAndroidBitmap('@mipmap/ic_launcher'),
         styleInformation: BigTextStyleInformation(''),
         groupKey: 'com.shla.farfoush',
         subText: subText,
@@ -61,9 +69,10 @@ class PetNotifyService {
         const AndroidNotificationChannel(
           _channelId,
           _channelName,
-          description: 'رسايل فرفوش لما يحتاج حاجة',
+          description: _channelDesc,
           importance: Importance.high,
           playSound: true,
+          sound: _sound,
           enableVibration: true,
           showBadge: true,
         ),

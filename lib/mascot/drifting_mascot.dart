@@ -72,6 +72,8 @@ class _DriftingMascotLayerState extends State<DriftingMascotLayer>
   /// وينفّس، وبعدها يرجع يحفر — مش رفرفة مستمرة.
   bool _digging = false;
   Timer? _digTimer;
+  int _hopsSinceDig = 0;
+  int _hopsUntilDig = 3;
 
   Timer? _step;
 
@@ -79,6 +81,9 @@ class _DriftingMascotLayerState extends State<DriftingMascotLayer>
   Offset _from = Offset.zero;
   Offset _to = Offset.zero;
   bool _flying = false;
+
+  /// الرحلة الحالية بتنتهي بحفرة على الأرض مش بوقوف على كارت.
+  bool _nextIsDig = false;
   bool _mirror = false;
   /// طاير في مكانه (في الهوا مش على حافة كارت) وهو بيعمل حركات.
   bool _hovering = false;
@@ -165,7 +170,12 @@ class _DriftingMascotLayerState extends State<DriftingMascotLayer>
     _leg.addStatusListener((status) {
       if (status != AnimationStatus.completed) return;
       setState(() => _flying = false);
-      _perform();
+      if (_nextIsDig) {
+        _nextIsDig = false;
+        _startDigging();
+      } else {
+        _perform();
+      }
     });
     _bob = AnimationController(
       vsync: this,
@@ -272,6 +282,7 @@ class _DriftingMascotLayerState extends State<DriftingMascotLayer>
     MascotController.instance.removeListener(_onMascotState);
     _reactionTimer?.cancel();
     _step?.cancel();
+    _digTimer?.cancel();
     _leg.stop();
     _bob.stop();
     _punch.stop();
@@ -425,9 +436,63 @@ class _DriftingMascotLayerState extends State<DriftingMascotLayer>
           setState(() => _expr = 'idle');
           _step = Timer(const Duration(milliseconds: 900), () {
             if (!mounted) return;
-            _flyToNextPerch();
+            _hopsSinceDig++;
+            if (_hopsSinceDig >= _hopsUntilDig) {
+              _digOnGround();
+            } else {
+              _flyToNextPerch();
+            }
           });
         });
+      });
+    });
+  }
+
+  /// نقطة الأرض: آخر مساحة المحتوى فوق البار السفلي، أرجله على الخط.
+  Offset _groundSpot() {
+    final s = _screen;
+    final maxX = math.max(_edge, s.width - widget.size - _edge);
+    final y = s.height - widget.bottomReserve - widget.size;
+    final avoid = MascotPerches.localAvoid(_origin);
+    for (var i = 0; i < 12; i++) {
+      final x = _edge + _rnd.nextDouble() * (maxX - _edge);
+      final rect = Offset(x, y) & Size(widget.size, widget.size);
+      if (!avoid.any((r) => r.overlaps(rect))) return Offset(x, y);
+    }
+    return Offset(_edge + _rnd.nextDouble() * (maxX - _edge), y);
+  }
+
+  /// ينزل على الأرض ويحفر نبضتين، وبعدها يطير تاني.
+  void _digOnGround() {
+    _step?.cancel();
+    final target = _groundSpot();
+    _from = _pos ?? target;
+    _to = target;
+    _mirror = _to.dx < _from.dx;
+    _nextIsDig = true;
+    _leg.duration = Duration(
+      milliseconds: (700 + (_to - _from).distance * 1.1).clamp(700, 1600).round(),
+    );
+    setState(() {
+      _flying = true;
+      _hovering = false;
+      _expr = 'idle';
+    });
+    _leg.forward(from: 0);
+  }
+
+  void _startDigging() {
+    _hopsSinceDig = 0;
+    _hopsUntilDig = 2 + _rnd.nextInt(3);
+    setState(() => _digging = true);
+    final hold = 2400 + _rnd.nextInt(800);
+    _digTimer = Timer(Duration(milliseconds: hold), () {
+      if (!mounted) return;
+      setState(() => _digging = false);
+      // لحظة صغيرة على الأرض قبل ما يطير.
+      _digTimer = Timer(const Duration(milliseconds: 260), () {
+        if (!mounted) return;
+        _flyToNextPerch();
       });
     });
   }
@@ -562,7 +627,10 @@ class _DriftingMascotLayerState extends State<DriftingMascotLayer>
                   // تانية (تحت على اليمين) قبل ما نفكر نستخبى. الاستخباء آخر
                   // حل: الطير الغايب أسوأ من الطير اللي اتحرك شوية.
                   final spot = Size(widget.size, widget.size);
-                  final safePos = _held
+                  // وهو نازل يحفر (أو بيحفر) مفيش «مكان ممنوع»: عبود عايزه
+                  // يعدّي على الكروت وينزل على الأرض زي ما هو.
+                  final onGround = _digging || _nextIsDig;
+                  final safePos = (_held || onGround)
                       ? pos
                       : (MascotPerches.nudgeClearIn(
                             localAvoid,
@@ -703,9 +771,14 @@ class _DriftingMascotLayerState extends State<DriftingMascotLayer>
                                     // واقف على الأرض، مش بيرفرف في الهوا.
                                     // الحيوان الأرضي بيحفر وهو واقف على حافة
                                     // كارت بس؛ وهو عايم في الهوا بيقف عادي.
-                                    flying: FarfoushRig.isGroundSkin(skin)
-                                        ? (!_held && (_flying || _digging))
-                                        : _flying || _hovering || _held,
+                                    // على الأرض: فريمات الحفر (زقزوق) أو حفر
+                                    // الحيوان الأرضي (fl_*) — مش رفرفة.
+                                    digging: _digging,
+                                    flying: _digging
+                                        ? false
+                                        : (FarfoushRig.isGroundSkin(skin)
+                                            ? (!_held && _flying)
+                                            : _flying || _hovering || _held),
                                     expression: _expr,
                                     blink: !_flying &&
                                         !_held &&
