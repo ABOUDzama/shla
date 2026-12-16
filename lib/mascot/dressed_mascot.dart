@@ -163,6 +163,26 @@ class Landmarks {
     return v is num && v.isFinite && v > 0 ? v.toDouble() : 1.0;
   }
 
+  /// قطعة بتترسم ورا الجسم عادةً، بس على جسم معين لازم تترسم قدامه
+  /// (الكيب على الطاووس: الذيل بيغطيه كله وهو ورا).
+  static bool forceFront(String id, String skin) {
+    final r = rule(id);
+    final byBody = r?['front_by_body'];
+    if (byBody is! List) return false;
+    return byBody.contains(skin.isEmpty ? 'base' : skin);
+  }
+
+  /// قص اللبس من تحت على جسم معين (مثال: الكيب على الطاووس بيطلع
+  /// ستارة لو ماسبش مقاسه). القيمة بتضرب الطول بس، والمرساة بتفضل في
+  /// مكانها فالطرف اللي تحت هو اللي بيقصر.
+  static double squashFor(String id, String skin) {
+    final r = rule(id);
+    final byBody = r?['squash_by_body'];
+    final fitted = byBody is Map ? byBody[skin.isEmpty ? 'base' : skin] : null;
+    final v = fitted ?? r?['squash'];
+    return v is num && v.isFinite && v > 0 ? v.toDouble() : 1.0;
+  }
+
   /// مقاس اللبس لكل فريم على حدة. مقاس واحد من فريم الوقوف بيكبر الطاقية على
   /// راس مرسومة أصغر (الزعل) فتنزل على عينه، ويصغّرها على راس أكبر. الأرقام
   /// في `assets/mascot_rig/frames/frame_fit.json`، ومفتاح `head` بيغطي
@@ -400,8 +420,12 @@ class _DressedMascotState extends State<DressedMascot> {
         .whereType<Outfit>()
         .where((o) => o.supportedOn(skin))
         .toList()..sort((a, b) => a.slot.index.compareTo(b.slot.index));
-    final behind = items.where((o) => o.behind).toList();
-    final front = items.where((o) => !o.behind).toList();
+    final behind = items
+        .where((o) => o.behind && !Landmarks.forceFront(o.id, skin))
+        .toList();
+    final front = items
+        .where((o) => !o.behind || Landmarks.forceFront(o.id, skin))
+        .toList();
     final crestHidden = items.any((o) => o.coversCrest);
 
     // One garment, drawn on the character: the generated picture is the whole
@@ -530,6 +554,7 @@ class WornLayer extends StatelessWidget {
         ? Landmarks.scaleFor(outfit.id, skin) *
             (fitScale ?? Landmarks.frameFit(frame, outfit.slot))
         : 1.0;
+    final scY = calibrate ? Landmarks.squashFor(outfit.id, skin) : 1.0;
     final a = anchorPoint(skin, frame, anchor) ?? const Offset(192, 192);
     // Opt in item by item; the alternate silhouettes have not
     // been visually checked and do not all use the same coat layer.
@@ -573,7 +598,7 @@ class WornLayer extends StatelessWidget {
         ..translate(d.dx * s, d.dy * s)
         ..translate(px, py)
         ..rotateZ(roll)
-        ..scale(sc, sc)
+        ..scale(sc, sc * scY)
         ..translate(-px, -py),
       child: art,
     );

@@ -479,8 +479,12 @@ class _FarfoushRigState extends State<FarfoushRig>
             fitRot: widget.fitRot,
           ),
         );
-    final back = worn.where((o) => o.behind).toList();
-    final front = worn.where((o) => !o.behind).toList()
+    final back = worn
+        .where((o) => o.behind && !Landmarks.forceFront(o.id, skin0))
+        .toList();
+    final front = worn
+        .where((o) => !o.behind || Landmarks.forceFront(o.id, skin0))
+        .toList()
       ..sort((a, b) => a.slot.index.compareTo(b.slot.index));
     return aligned(
       Stack(

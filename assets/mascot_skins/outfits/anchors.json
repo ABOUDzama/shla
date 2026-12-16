@@ -258,10 +258,16 @@
    "width": 230,
    "behind": true,
    "scale_by_body": {
-    "parrot": 1.5,
-    "peacock": 1.9,
+    "parrot": 1.45,
+    "peacock": 1.4,
     "rooster": 1.35
-   }
+   },
+   "squash_by_body": {
+    "peacock": 0.78
+   },
+   "front_by_body": [
+    "peacock"
+   ]
   },
   "sash": {
    "anchor": "throat",
