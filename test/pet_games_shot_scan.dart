@@ -124,6 +124,7 @@ void main() {
       'الغميضة',
       'بالون',
       'ذاكرة الأكل',
+      'مزاج فرفوش',
     ];
     for (var i = 0; i < titles.length; i++) {
       final f = find.text(titles[i]);

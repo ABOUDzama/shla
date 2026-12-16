@@ -67,6 +67,13 @@ class PetGamesScreen extends StatelessWidget {
         build: () => const _BalloonGame(),
       ),
       _GameEntry(
+        title: 'مزاج فرفوش',
+        rule: 'بص على وش فرفوش ودوس على المزاج الصح قبل ما الوقت يخلص.',
+        icon: Icons.mood_rounded,
+        color: const Color(0xFFFFB300),
+        build: () => const _MoodGame(),
+      ),
+      _GameEntry(
         title: 'ذاكرة الأكل',
         rule: 'اقلّب الكروت ولاقي الأكل المتشابه. الغلطة بتخصم وقت ونقطة.',
         icon: Icons.grid_view_rounded,
@@ -1683,6 +1690,218 @@ class _MemoryGameState extends State<_MemoryGame> with _GameShell {
             ),
           const Spacer(),
         ],
+      ),
+    );
+  }
+}
+
+// ---------------------------------------------------------------- مزاج فرفوش
+
+class _MoodGame extends StatefulWidget {
+  const _MoodGame();
+
+  @override
+  State<_MoodGame> createState() => _MoodGameState();
+}
+
+/// مزاج فرفوش: وش فرفوش بيتغيّر، واللاعب يدوس على المزاج الصح من أربعة.
+/// الصح بيدي نقطتين، والغلط بيخصم نقطة وثانيتين من الوقت.
+class _MoodGameState extends State<_MoodGame> with _GameShell {
+  static const double _roundSeconds = 40;
+
+  /// فريمات الردود المرسومة ← اسم المزاج اللي اللاعب يشوفه.
+  static const Map<String, String> _moods = <String, String>{
+    'sad': 'زعلان',
+    'angry': 'عصبي',
+    'sleep': 'نايم',
+    'laugh': 'مبسوط',
+  };
+
+  final math.Random _rnd = math.Random();
+  Timer? _tick;
+  bool _started = false;
+  String _mood = 'laugh';
+  List<String> _options = <String>[];
+  String _flash = '';
+  int _combo = 0;
+  int _bestCombo = 0;
+  int _asked = 0;
+
+  @override
+  String get gameId => 'mood';
+
+  int get coins => coinsFor(bonus: _bestCombo >= 2 ? _bestCombo * 2 : 0);
+
+  /// فريمات الأوضاع الأربعة بتتحمّل قبل أول سؤال، عشان الوش مايغيبش لحظة.
+  bool _preloaded = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_preloaded) return;
+    _preloaded = true;
+    FarfoushRig.preloadReactions(context, _moods.keys.toList());
+  }
+
+  @override
+  void dispose() {
+    _tick?.cancel();
+    super.dispose();
+  }
+
+  void _start() {
+    _tick?.cancel();
+    setState(() {
+      _started = true;
+      over = false;
+      score = 0;
+      _combo = 0;
+      _bestCombo = 0;
+      _asked = 0;
+      timeLeft = _roundSeconds;
+      _flash = 'بص على الوش واختار المزاج';
+      _next();
+    });
+    _tick = Timer.periodic(const Duration(milliseconds: 100), (t) {
+      if (!mounted) return;
+      setState(() {
+        timeLeft = (timeLeft - 0.1).clamp(0, _roundSeconds);
+        if (timeLeft <= 0) {
+          t.cancel();
+          endGame();
+        }
+      });
+    });
+  }
+
+  void _next() {
+    final keys = _moods.keys.toList()..shuffle(_rnd);
+    _mood = keys.first;
+    final others = keys.skip(1).take(3).toList()..shuffle(_rnd);
+    _options = <String>[
+      _moods[_mood]!,
+      for (final k in others) _moods[k]!,
+    ]..shuffle(_rnd);
+    _asked++;
+  }
+
+  void _pick(String label) {
+    if (!_started || over) return;
+    final right = _moods[_mood]!;
+    if (label == right) {
+      setState(() {
+        score += 2;
+        _combo++;
+        if (_combo > _bestCombo) _bestCombo = _combo;
+        _flash = _combo >= 2 ? 'صح! سلسلة ×$_combo' : 'صح! +2';
+        _next();
+      });
+      PetSfx.chirp();
+    } else {
+      setState(() {
+        score = (score - 1).clamp(0, 999);
+        _combo = 0;
+        timeLeft = (timeLeft - 2).clamp(0, _roundSeconds);
+        _flash = 'لأ — ده «$right»';
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return shell(
+      title: 'مزاج فرفوش · $score',
+      hint: 'وش فرفوش بيتغيّر كل مرة. دوس على المزاج اللي شايفه: زعلان، عصبي، '
+          'نايم، أو مبسوط. الصح نقطتين، والغلط بيخصم نقطة وثانيتين.',
+      onStart: _start,
+      started: _started,
+      coinsOverride: coins,
+      body: Column(
+        children: <Widget>[
+          const SizedBox(height: 56),
+          if (_started)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: LinearProgressIndicator(
+                  value: (timeLeft / _roundSeconds).clamp(0.0, 1.0),
+                  minHeight: 8,
+                  backgroundColor: Colors.white24,
+                  valueColor:
+                      const AlwaysStoppedAnimation<Color>(Color(0xFFFFC93C)),
+                ),
+              ),
+            ),
+          const SizedBox(height: 8),
+          if (_started)
+            Text(
+              _flash,
+              textAlign: TextAlign.center,
+              style: flatCairo(
+                fontSize: 14,
+                fontWeight: FontWeight.w900,
+                color: Colors.white,
+              ),
+            ),
+          const Spacer(),
+          if (_started)
+            FarfoushRig(
+              size: 190,
+              reaction: _mood,
+            ),
+          const Spacer(),
+          if (_started)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 22),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  for (var r = 0; r < 2; r++) ...<Widget>[
+                    Row(
+                      children: <Widget>[
+                        for (var c = 0; c < 2; c++) ...<Widget>[
+                          Expanded(
+                            child: _moodButton(_options[r * 2 + c]),
+                          ),
+                          if (c == 0) const SizedBox(width: 12),
+                        ],
+                      ],
+                    ),
+                    if (r == 0) const SizedBox(height: 12),
+                  ],
+                ],
+              ),
+            ),
+          const Spacer(),
+        ],
+      ),
+    );
+  }
+
+  Widget _moodButton(String label) {
+    return GestureDetector(
+      onTap: () => _pick(label),
+      behavior: HitTestBehavior.opaque,
+      child: Container(
+        height: 58,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: 0.94),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: Colors.white.withValues(alpha: 0.6),
+            width: 2,
+          ),
+        ),
+        child: Text(
+          label,
+          style: flatCairo(
+            fontSize: 17,
+            fontWeight: FontWeight.w900,
+            color: FlatColors.ink,
+          ),
+        ),
       ),
     );
   }
