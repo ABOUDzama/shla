@@ -111,6 +111,13 @@ class PetGamesScreen extends StatelessWidget {
         build: () => const _AimGame(),
       ),
       _GameEntry(
+        title: 'برج الصناديق',
+        rule: 'دوس تسقّط الصندوق فوق اللي تحته. كل ما البرج يطول بيضيق.',
+        icon: Icons.layers_rounded,
+        color: const Color(0xFFBCAAA4),
+        build: () => const _TowerGame(),
+      ),
+      _GameEntry(
         title: 'نفخ الريشة',
         rule: 'دوس وافضل ماسك تنفخ، والريشة تفضل في الهوا. النص الدهبي بنقطتين.',
         icon: Icons.air_rounded,
@@ -3938,4 +3945,309 @@ class _FeatherPainter extends CustomPainter {
   @override
   bool shouldRepaint(_FeatherPainter old) =>
       old.x != x || old.y != y || old.holding != holding || old.t != t;
+}
+
+// ---------------------------------------------------------------- برج الصناديق
+/// برج الصناديق: دوسة واحدة — الصندوق بيتحرك، دوس وهو فوق اللي تحته.
+/// الجزء اللي بيطلع برّه بيقع، ولو مفيش تداخل خلصت الجولة. النقط = طول البرج.
+class _TowerGame extends StatefulWidget {
+  const _TowerGame({super.key});
+
+  @override
+  State<_TowerGame> createState() => _TowerGameState();
+}
+
+class _TowerBox {
+  _TowerBox(this.x, this.w, {this.perfect = false});
+
+  double x;
+  double w;
+  bool perfect;
+}
+
+class _TowerGameState extends State<_TowerGame> with _GameShell {
+  static const double _roundSeconds = 40;
+
+  final math.Random _rnd = math.Random();
+  Timer? _tick;
+  bool _started = false;
+  final List<_TowerBox> _stack = <_TowerBox>[];
+  double _mx = 0;
+  double _mw = 0.46;
+  int _dir = 1;
+  double _speed = 0.42;
+  int _perfect = 0;
+  String _flash = '';
+
+  @override
+  String get gameId => 'tower';
+
+  int get coins => coinsFor(bonus: _perfect * 2);
+
+  @override
+  void dispose() {
+    _tick?.cancel();
+    super.dispose();
+  }
+
+  void _start() {
+    _tick?.cancel();
+    setState(() {
+      _started = true;
+      over = false;
+      score = 0;
+      _perfect = 0;
+      timeLeft = _roundSeconds;
+      _stack
+        ..clear()
+        ..add(_TowerBox(0.27, 0.46));
+      _mx = 0;
+      _mw = 0.46;
+      _dir = 1;
+      _speed = 0.42;
+      _flash = '';
+    });
+    _tick = Timer.periodic(const Duration(milliseconds: 30), (t) {
+      if (!mounted) return;
+      setState(() {
+        timeLeft = (timeLeft - 0.03).clamp(0.0, _roundSeconds);
+        _mx += _dir * _speed * 0.03;
+        if (_mx <= 0) {
+          _mx = 0;
+          _dir = 1;
+        } else if (_mx + _mw >= 1) {
+          _mx = 1 - _mw;
+          _dir = -1;
+        }
+        if (timeLeft <= 0) {
+          t.cancel();
+          endGame();
+        }
+      });
+    });
+  }
+
+  void _drop() {
+    if (!_started || over) return;
+    final _TowerBox below = _stack.last;
+    final double left = math.max(_mx, below.x);
+    final double right = math.min(_mx + _mw, below.x + below.w);
+    final double overlap = right - left;
+    if (overlap <= 0.02) {
+      setState(() => _flash = 'طاحت!');
+      _tick?.cancel();
+      endGame();
+      return;
+    }
+    final bool perfect = (overlap - _mw).abs() < 0.035;
+    setState(() {
+      _stack.add(_TowerBox(left, overlap, perfect: perfect));
+      score += perfect ? 2 : 1;
+      if (perfect) {
+        _perfect++;
+        _flash = 'تمام! +٢';
+      } else {
+        _flash = '';
+      }
+      _mw = overlap;
+      _mx = _mx < 0.5 ? 0 : 1 - _mw;
+      _dir = _mx == 0 ? 1 : -1;
+      _speed = (_speed + 0.03).clamp(0.42, 1.1);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return shell(
+      title: 'برج الصناديق · $score',
+      hint:
+          'الصندوق بيتحرك يمين وشمال، دوس وهو فوق اللي تحته. الجزء اللي يطلع برّه '
+          'بيقع والبرج بيضيق، ولو مبقاش فيه تداخل تخلص الجولة. فوق بعضه بالظبط = +٢.',
+      onStart: _start,
+      started: _started,
+      coinsOverride: coins,
+      body: Column(
+        children: <Widget>[
+          const SizedBox(height: 56),
+          if (_started)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: LinearProgressIndicator(
+                  value: (timeLeft / _roundSeconds).clamp(0.0, 1.0),
+                  minHeight: 8,
+                  backgroundColor: Colors.white24,
+                  valueColor: const AlwaysStoppedAnimation<Color>(
+                    Color(0xFFFFC93C),
+                  ),
+                ),
+              ),
+            ),
+          if (_started)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 10, 24, 0),
+              child: Row(
+                children: <Widget>[
+                  Text(
+                    'الطول ${_stack.length}',
+                    style: flatCairo(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w800,
+                      color: Colors.white,
+                    ),
+                  ),
+                  const Spacer(),
+                  if (_flash.isNotEmpty)
+                    Text(
+                      _flash,
+                      style: flatCairo(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w900,
+                        color: const Color(0xFFFFE082),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          Expanded(
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTapDown: (_) => _drop(),
+              child: LayoutBuilder(
+                builder: (context, c) => CustomPaint(
+                  size: Size(c.maxWidth, c.maxHeight),
+                  painter: _TowerPainter(
+                    stack: List<_TowerBox>.of(_stack),
+                    movingX: _mx,
+                    movingW: _mw,
+                    started: _started,
+                  ),
+                ),
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(24, 0, 24, 18),
+            child: Text(
+              _started ? 'دوس تسقّط الصندوق' : 'دوس «يلا نلعب» وابدأ',
+              textAlign: TextAlign.center,
+              style: flatCairo(
+                fontSize: 13,
+                fontWeight: FontWeight.w800,
+                color: Colors.white70,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// صناديق خشب مرسومة: تدرّج دافي، حواف غامقة، وخط فاتح على الوش.
+class _TowerPainter extends CustomPainter {
+  _TowerPainter({
+    required this.stack,
+    required this.movingX,
+    required this.movingW,
+    required this.started,
+  });
+
+  final List<_TowerBox> stack;
+  final double movingX;
+  final double movingW;
+  final bool started;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final double bh = math.min(size.height * 0.088, 54);
+    final double baseY = size.height * 0.88;
+
+    void crate(double left, double w, double y, {bool perfect = false}) {
+      final Rect r = Rect.fromLTWH(left, y - bh, w, bh - 3);
+      final RRect rr = RRect.fromRectAndRadius(r, const Radius.circular(6));
+      canvas.drawShadow(
+        Path()..addRRect(rr),
+        const Color(0x77000000),
+        5,
+        false,
+      );
+      canvas.drawRRect(
+        rr,
+        Paint()
+          ..shader = const LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: <Color>[
+              Color(0xFFE8A75C),
+              Color(0xFFBE7C3A),
+              Color(0xFF7C4A22),
+            ],
+          ).createShader(r),
+      );
+      final Paint edge = Paint()
+        ..color = const Color(0xFF6B4220)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.6;
+      canvas.drawRRect(rr, edge);
+      // حرف فاتح فوق (شكل الصندوق) وخط خشب.
+      canvas.drawLine(
+        Offset(r.left + 3, r.top + 2.5),
+        Offset(r.right - 3, r.top + 2.5),
+        Paint()
+          ..color = const Color(0x88FFE9C9)
+          ..strokeWidth = 2,
+      );
+      canvas.drawLine(
+        Offset(r.left + r.width * 0.5, r.top + 5),
+        Offset(r.left + r.width * 0.5, r.bottom - 4),
+        Paint()
+          ..color = const Color(0x22703F17)
+          ..strokeWidth = 1.2,
+      );
+      // خط الوش الفاتح
+      canvas.drawLine(
+        Offset(r.left + 6, r.top + r.height * 0.34),
+        Offset(r.right - 6, r.top + r.height * 0.34),
+        Paint()
+          ..color = const Color(0x55FFF3DC)
+          ..strokeWidth = 1.4,
+      );
+      if (perfect) {
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(r.deflate(1.5), const Radius.circular(5)),
+          Paint()
+            ..color = const Color(0xFFFFD54F)
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 2,
+        );
+      }
+    }
+
+    for (var i = 0; i < stack.length; i++) {
+      final _TowerBox b = stack[i];
+      crate(b.x * size.width, b.w * size.width, baseY - i * bh,
+          perfect: b.perfect);
+    }
+    if (started) {
+      crate(movingX * size.width, movingW * size.width,
+          baseY - stack.length * bh);
+    }
+    // أرضية خشب
+    canvas.drawRect(
+      Rect.fromLTWH(0, baseY, size.width, size.height - baseY),
+      Paint()
+        ..shader = const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: <Color>[Color(0xFF7A4E2B), Color(0xFF4A2C15)],
+        ).createShader(
+            Rect.fromLTWH(0, baseY, size.width, size.height - baseY)),
+    );
+  }
+
+  @override
+  bool shouldRepaint(_TowerPainter old) =>
+      old.movingX != movingX || old.stack.length != stack.length;
 }

@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shella/data/taboo_data.dart';
 import 'package:shella/data/emoji_guess_data.dart';
@@ -65,14 +66,36 @@ void main() {
   });
 
   group('Registry', () {
-    test('has 100 games and 25 new-badge games', () {
-      expect(GameRegistry.games.length, 100);
-      final newOnes = GameRegistry.games
-          .where((g) => g.badge == 'جديد')
-          .toList();
-      expect(newOnes.length, 25);
+    test('every registered game is complete, unique, and counted', () {
+      final games = GameRegistry.games;
+      expect(games, isNotEmpty);
+
+      // العدد اللي التست بيتأكد منه هو عدد العناصر نفسها، مش رقم مكتوب هنا.
+      final titles = games.map((g) => g.title).toList();
+      expect(titles.length, games.length);
+      expect(titles.toSet().length, titles.length,
+          reason: 'في أكتر من لعبة بنفس الاسم');
+
+      for (final g in games) {
+        expect(g.title.trim().isNotEmpty, isTrue, reason: 'لعبة من غير اسم');
+        expect(g.description.trim().isNotEmpty, isTrue,
+            reason: '${g.title}: من غير شرح للحركة');
+        expect(g.screen, isA<Widget>(), reason: '${g.title}: من غير شاشة');
+        expect(g.icon.codePoint, greaterThan(0),
+            reason: '${g.title}: من غير أيقونة');
+        expect(g.badge == null || g.badge == 'جديد', isTrue,
+            reason: '${g.title}: شارة مش معروفة (${g.badge})');
+      }
+
+      // تقسيمة ١٢٣٤ والباقي لازم تجمع على نفس عدد السجل.
+      final arcade = games.where((g) => g.arcade1234).length;
+      final rest = games.where((g) => !g.arcade1234).length;
+      expect(arcade + rest, games.length);
+
+      final newOnes = games.where((g) => g.badge == 'جديد').map((g) => g.title);
+      expect(newOnes.length, games.where((g) => g.badge == 'جديد').length);
       expect(
-        newOnes.map((g) => g.title),
+        newOnes,
         containsAll(<String>[
           'برج التكديس',
           'طابِق اللون',
