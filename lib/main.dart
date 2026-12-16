@@ -74,6 +74,21 @@ void main() async {
       );
   GoogleFonts.config.allowRuntimeFetching =
       false; // Cairo bundled in assets/fonts
+  // بنستنى أوزان Cairo تتحمّل قبل أول رسم. من غير كده أول نص بيترسم بأي وزن
+  // جديد بيطلع مربعات فاضية لحظة واحدة (الخط بيتحل بشكل غير متزامن).
+  await _startupStep('fonts', () async {
+    await GoogleFonts.pendingFonts(<TextStyle>[
+      for (final w in <FontWeight>[
+        FontWeight.w400,
+        FontWeight.w500,
+        FontWeight.w600,
+        FontWeight.w700,
+        FontWeight.w800,
+        FontWeight.w900,
+      ])
+        GoogleFonts.cairo(fontWeight: w),
+    ]);
+  });
   await _startupStep('settings', SettingsService.init);
   await _startupStep('ugc', UgcService.init);
   await _startupStep('unlock', UnlockService.init);

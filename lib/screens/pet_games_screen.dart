@@ -51,6 +51,13 @@ class PetGamesScreen extends StatelessWidget {
         color: const Color(0xFF81C784),
         build: () => const _OrderGame(),
       ),
+      _GameEntry(
+        title: 'الغميضة',
+        rule: 'فرفوش بيستخبى ورا واحد، شوفه وهو بيدخل ودوس على مكانه.',
+        icon: Icons.visibility_off_rounded,
+        color: const Color(0xFF9575CD),
+        build: () => const _HideGame(),
+      ),
     ];
     return Scaffold(
       backgroundColor: FlatColors.bg,
@@ -997,6 +1004,231 @@ class _OrderGameState extends State<_OrderGame> with _GameShell {
                                   style: const TextStyle(fontSize: 34),
                                 ),
                               ),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          const Spacer(),
+        ],
+      ),
+    );
+  }
+}
+
+// ---------------------------------------------------------------- الغميضة
+
+class _HideGame extends StatefulWidget {
+  const _HideGame();
+
+  @override
+  State<_HideGame> createState() => _HideGameState();
+}
+
+/// فرفوش بيستخبى ورا واحد من الصناديق، الصناديق تتلخبط، واللاعب يدوس على
+/// مكانه. الصعوبة بتيجي من عدد الصناديق ومن عدد اللخبطات.
+class _HideGameState extends State<_HideGame> with _GameShell {
+  static const double _roundSeconds = 24;
+
+  final math.Random _rnd = math.Random();
+  Timer? _tick;
+  Timer? _beat;
+  bool _started = false;
+  int _spots = 3;
+  int _hidden = 1;
+  bool _showPet = true;
+  bool _locked = true;
+  int _combo = 0;
+  int _bestCombo = 0;
+  String _flash = '';
+
+  @override
+  String get gameId => 'hide';
+
+  int get coins => coinsFor(bonus: _bestCombo >= 2 ? _bestCombo : 0);
+
+  @override
+  void dispose() {
+    _tick?.cancel();
+    _beat?.cancel();
+    super.dispose();
+  }
+
+  /// عدد الصناديق حسب الوقت: ٣ في الأول، ٤، وبعدين ٥.
+  int get _wantSpots {
+    final p = 1 - (timeLeft / _roundSeconds);
+    return p < 0.4 ? 3 : (p < 0.75 ? 4 : 5);
+  }
+
+  void _start() {
+    _tick?.cancel();
+    _beat?.cancel();
+    setState(() {
+      _started = true;
+      over = false;
+      score = 0;
+      _combo = 0;
+      _bestCombo = 0;
+      timeLeft = _roundSeconds;
+      _spots = 3;
+      _flash = '';
+    });
+    _tick = Timer.periodic(const Duration(milliseconds: 100), (t) {
+      if (!mounted) return;
+      setState(() {
+        timeLeft = (timeLeft - 0.1).clamp(0, _roundSeconds);
+        if (timeLeft <= 0) {
+          t.cancel();
+          endGame();
+        }
+      });
+    });
+    _nextRound();
+  }
+
+  void _nextRound() {
+    _beat?.cancel();
+    setState(() {
+      _spots = _wantSpots;
+      _hidden = _rnd.nextInt(_spots);
+      _showPet = true;
+      _locked = true;
+      _flash = '';
+    });
+    // يشوفه مكانه، وبعدها يستخبى وتتلخبط الصناديق.
+    _beat = Timer(const Duration(milliseconds: 1100), () {
+      if (!mounted || over) return;
+      setState(() => _showPet = false);
+      _shuffle(2 + (_spots - 3));
+    });
+  }
+
+  void _shuffle(int swaps) {
+    if (swaps <= 0) {
+      setState(() => _locked = false);
+      return;
+    }
+    setState(() {
+      final a = _rnd.nextInt(_spots);
+      var b = _rnd.nextInt(_spots);
+      while (b == a) {
+        b = _rnd.nextInt(_spots);
+      }
+      if (_hidden == a) {
+        _hidden = b;
+      } else if (_hidden == b) {
+        _hidden = a;
+      }
+    });
+    _beat = Timer(const Duration(milliseconds: 340), () => _shuffle(swaps - 1));
+  }
+
+  void _tap(int i) {
+    if (!_started || over || _locked) return;
+    setState(() {
+      if (i == _hidden) {
+        score += 2;
+        _combo++;
+        if (_combo > _bestCombo) _bestCombo = _combo;
+        _flash = _combo >= 2 ? 'لقيتة! سلسلة ×$_combo' : 'لقيتة! +2';
+        _showPet = true;
+      } else {
+        // غلط: نقطة وثانية من الوقت، والجولة تتكرر.
+        score = (score - 1).clamp(0, 999);
+        _combo = 0;
+        timeLeft = (timeLeft - 1).clamp(0, _roundSeconds);
+        _flash = 'مش هنا';
+      }
+    });
+    Future<void>.delayed(const Duration(milliseconds: 550), () {
+      if (mounted && !over) _nextRound();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return shell(
+      title: 'الغميضة · $score',
+      hint: 'فرفوش بيستخبى ورا صندوق، الصناديق بتتلخبط، ودوس على اللي هو وراه. '
+          'كل مرة تلاقيه بتاخد عملتين، والغلط بياخد نقطة وثانية.',
+      onStart: _start,
+      started: _started,
+      coinsOverride: coins,
+      body: Column(
+        children: <Widget>[
+          const SizedBox(height: 56),
+          if (_started)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: LinearProgressIndicator(
+                  value: (timeLeft / _roundSeconds).clamp(0.0, 1.0),
+                  minHeight: 8,
+                  backgroundColor: Colors.white24,
+                  valueColor:
+                      const AlwaysStoppedAnimation<Color>(Color(0xFFFFC93C)),
+                ),
+              ),
+            ),
+          const Spacer(),
+          if (_started)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Column(
+                children: <Widget>[
+                  Text(
+                    _flash.isEmpty ? 'استنى يشوفه…' : _flash,
+                    style: flatCairo(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w900,
+                      color: Colors.white,
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    children: <Widget>[
+                      for (var i = 0; i < _spots; i++)
+                        GestureDetector(
+                          onTap: () => _tap(i),
+                          child: SizedBox(
+                            width: 74,
+                            height: 92,
+                            child: Stack(
+                              alignment: Alignment.bottomCenter,
+                              children: <Widget>[
+                                if (_showPet && i == _hidden)
+                                  Positioned(
+                                    bottom: 52,
+                                    child: FarfoushRig(
+                                      size: 44,
+                                      idleMotion: false,
+                                      blink: false,
+                                      reaction: _locked ? 'tickle' : null,
+                                    ),
+                                  ),
+                                Container(
+                                  width: 70,
+                                  height: 62,
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFFB98A5A),
+                                    borderRadius: BorderRadius.circular(14),
+                                    border: Border.all(
+                                      color: const Color(0xFF7A5636),
+                                      width: 3,
+                                    ),
+                                  ),
+                                  child: Icon(
+                                    Icons.crop_square_rounded,
+                                    color: Colors.white.withValues(alpha: 0.35),
+                                    size: 26,
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
                         ),

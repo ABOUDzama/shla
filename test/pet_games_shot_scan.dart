@@ -127,6 +127,28 @@ void main() {
           () => Future<void>.delayed(const Duration(milliseconds: 600)));
       await settle(4);
       await shot('g${i + 1}_play');
+      // نلعب فعلاً: لمسات على أماكن الأكل عشان العدّاد يتحرك.
+      if (i == 0) {
+        // ندوس على الأكل نفسه: أي GestureDetector مقاسه زي دايرة الأكل.
+        for (var k = 0; k < 40; k++) {
+          final gds = find.byType(GestureDetector).evaluate().toList();
+          Offset? hit;
+          for (final e in gds) {
+            final box = e.renderObject as RenderBox?;
+            if (box == null || !box.hasSize) continue;
+            final sz = box.size;
+            if (sz.width > 40 && sz.width < 90 && sz.height == sz.width) {
+              hit = box.localToGlobal(sz.center(Offset.zero));
+              break;
+            }
+          }
+          if (hit != null) {
+            await tester.tapAt(hit);
+          }
+          await tester.pump(const Duration(milliseconds: 150));
+        }
+        await shot('g1_scored');
+      }
       // الوقت يخلص عشان كارت النتيجة يبان.
       for (var k = 0; k < 34; k++) {
         await tester.pump(const Duration(seconds: 1));
