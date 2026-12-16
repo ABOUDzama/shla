@@ -155,7 +155,7 @@ void main() {
     double? targetX() {
       for (final e in find.byType(Positioned).evaluate()) {
         final p = e.widget as Positioned;
-        if (p.width == 110 && p.height == 170 && p.left != null) {
+        if (p.width == 110 && p.height == 110 && p.left != null) {
           final box = e.renderObject! as RenderBox;
           return box.localToGlobal(box.size.center(Offset.zero)).dx;
         }

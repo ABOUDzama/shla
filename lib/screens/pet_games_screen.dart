@@ -3230,32 +3230,18 @@ class _TargetPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final c = Offset(size.width / 2, size.width / 2);
     final r = size.width / 2;
-    // حامل خشب تحت الهدف: الهدف مش معلّق في الهوا.
-    final postTop = size.width - 12;
-    canvas.drawRect(
-      Rect.fromLTWH(size.width / 2 - 7, postTop, 14, size.height - postTop - 6),
+    // الهدف معلّق على الحيطة بحبل ومسمار، مش حامل جوه الترابيزة.
+    canvas.drawLine(
+      Offset(size.width / 2, 0),
+      Offset(size.width / 2, 14),
       Paint()
-        ..shader =
-            const LinearGradient(
-              begin: Alignment.centerLeft,
-              end: Alignment.centerRight,
-              colors: <Color>[
-                Color(0xFF8A5A2E),
-                Color(0xFFC08A4E),
-                Color(0xFF7A4E28),
-              ],
-            ).createShader(
-              Rect.fromLTWH(
-                size.width / 2 - 7,
-                postTop,
-                14,
-                size.height - postTop - 6,
-              ),
-            ),
+        ..color = const Color(0xFF6B421F)
+        ..strokeWidth = 2.4,
     );
-    canvas.drawOval(
-      Rect.fromLTWH(size.width * 0.18, size.height - 12, size.width * 0.64, 12),
-      Paint()..color = const Color(0xFF7A4E28),
+    canvas.drawCircle(
+      Offset(size.width / 2, 4),
+      4,
+      Paint()..color = const Color(0xFF3E2723),
     );
     final rings = <Color>[
       const Color(0xFFB94A3C),
@@ -3408,7 +3394,7 @@ class _AimGameState extends State<_AimGame> with _GameShell {
       score += pts;
       if (pts > 0) {
         _hits++;
-        _marks.add(_DartMark(_ax, 0.42, pts));
+        _marks.add(_DartMark(_ax, 0.26, pts));
       }
       if (pts == 10) {
         _bulls++;
@@ -3500,9 +3486,9 @@ class _AimGameState extends State<_AimGame> with _GameShell {
                           children: <Widget>[
                             Positioned(
                               left: _tx * w - 55,
-                              top: h * 0.42 - 55,
+                              top: h * 0.26 - 55,
                               width: 110,
-                              height: 170,
+                              height: 110,
                               child: const CustomPaint(
                                 painter: _TargetPainter(),
                               ),
