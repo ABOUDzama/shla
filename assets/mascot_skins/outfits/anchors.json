@@ -560,9 +560,7 @@
    "slot": "body",
    "torso_roll": true,
    "base_only": true,
-   "scale_by_body": {
-    "base": 1.0
-   }
+   "shape_fit": true
   },
   "poncho": {
    "anchor": "collar",
@@ -574,9 +572,7 @@
    "slot": "body",
    "torso_roll": true,
    "base_only": true,
-   "scale_by_body": {
-    "base": 1.0
-   }
+   "shape_fit": true
   },
   "bomber": {
    "anchor": "collar",
@@ -588,9 +584,7 @@
    "slot": "body",
    "torso_roll": true,
    "base_only": true,
-   "scale_by_body": {
-    "base": 1.0
-   }
+   "shape_fit": true
   },
   "trench": {
    "anchor": "collar",
@@ -602,9 +596,7 @@
    "slot": "body",
    "torso_roll": true,
    "base_only": true,
-   "scale_by_body": {
-    "base": 1.0
-   }
+   "shape_fit": true
   },
   "parka": {
    "anchor": "collar",
@@ -616,9 +608,7 @@
    "slot": "body",
    "torso_roll": true,
    "base_only": true,
-   "scale_by_body": {
-    "base": 1.0
-   }
+   "shape_fit": true
   },
   "raincoat": {
    "anchor": "collar",
@@ -630,9 +620,7 @@
    "slot": "body",
    "torso_roll": true,
    "base_only": true,
-   "scale_by_body": {
-    "base": 1.0
-   }
+   "shape_fit": true
   },
   "puffer": {
    "anchor": "collar",
@@ -644,9 +632,7 @@
    "slot": "body",
    "torso_roll": true,
    "base_only": true,
-   "scale_by_body": {
-    "base": 1.0
-   }
+   "shape_fit": true
   },
   "duffel": {
    "anchor": "collar",
@@ -658,9 +644,7 @@
    "slot": "body",
    "torso_roll": true,
    "base_only": true,
-   "scale_by_body": {
-    "base": 1.0
-   }
+   "shape_fit": true
   },
   "abaya": {
    "anchor": "collar",
@@ -670,11 +654,9 @@
    "slot": "body",
    "torso_roll": true,
    "base_only": true,
-   "scale_by_body": {
-    "base": 1.0
-   },
    "width": 190,
-   "height": 152
+   "height": 152,
+   "shape_fit": true
   },
   "overalls": {
    "anchor": "collar",
@@ -684,11 +666,9 @@
    "slot": "body",
    "torso_roll": true,
    "base_only": true,
-   "scale_by_body": {
-    "base": 1.0
-   },
    "width": 160,
-   "height": 145
+   "height": 145,
+   "shape_fit": true
   },
   "shawl": {
    "anchor": "collar",
@@ -707,11 +687,9 @@
    "slot": "body",
    "torso_roll": true,
    "base_only": true,
-   "scale_by_body": {
-    "base": 1.0
-   },
    "width": 190,
-   "height": 152
+   "height": 152,
+   "shape_fit": true
   },
   "gown": {
    "anchor": "collar",
@@ -721,11 +699,9 @@
    "slot": "body",
    "torso_roll": true,
    "base_only": true,
-   "scale_by_body": {
-    "base": 1.0
-   },
    "width": 190,
-   "height": 152
+   "height": 152,
+   "shape_fit": true
   },
   "galabeya": {
    "anchor": "collar",
@@ -735,11 +711,9 @@
    "slot": "body",
    "torso_roll": true,
    "base_only": true,
-   "scale_by_body": {
-    "base": 1.0
-   },
    "width": 190,
-   "height": 152
+   "height": 152,
+   "shape_fit": true
   },
   "wizardrobe": {
    "anchor": "collar",
@@ -749,11 +723,9 @@
    "slot": "body",
    "torso_roll": true,
    "base_only": true,
-   "scale_by_body": {
-    "base": 1.0
-   },
    "width": 190,
-   "height": 152
+   "height": 152,
+   "shape_fit": true
   },
   "kimono": {
    "anchor": "collar",
@@ -763,11 +735,9 @@
    "slot": "body",
    "torso_roll": true,
    "base_only": true,
-   "scale_by_body": {
-    "base": 1.0
-   },
    "width": 190,
-   "height": 152
+   "height": 152,
+   "shape_fit": true
   },
   "haori": {
    "anchor": "collar",
@@ -777,11 +747,9 @@
    "slot": "body",
    "torso_roll": true,
    "base_only": true,
-   "scale_by_body": {
-    "base": 1.0
-   },
    "width": 190,
-   "height": 152
+   "height": 152,
+   "shape_fit": true
   },
   "lonetunic": {
    "anchor": "collar",
@@ -791,11 +759,9 @@
    "slot": "body",
    "torso_roll": true,
    "base_only": true,
-   "scale_by_body": {
-    "base": 1.0
-   },
    "width": 190,
-   "height": 152
+   "height": 152,
+   "shape_fit": true
   },
   "cardigan": {
    "anchor": "collar",
@@ -805,11 +771,9 @@
    "slot": "body",
    "torso_roll": true,
    "base_only": true,
-   "scale_by_body": {
-    "base": 1.0
-   },
    "width": 190,
-   "height": 152
+   "height": 152,
+   "shape_fit": true
   },
   "quilt": {
    "anchor": "collar",
@@ -819,11 +783,9 @@
    "slot": "body",
    "torso_roll": true,
    "base_only": true,
-   "scale_by_body": {
-    "base": 1.0
-   },
    "width": 190,
-   "height": 152
+   "height": 152,
+   "shape_fit": true
   }
  },
  "forms": {

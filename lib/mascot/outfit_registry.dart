@@ -50,10 +50,17 @@ class Outfit {
     'winter': <String>{'goldchain', 'necktie', 'medal', 'wingscarf'},
   };
 
-  static const _baseOnly = {'longcoat', 'poncho', 'bomber', 'trench', 'parka', 'raincoat', 'puffer', 'duffel', 'abaya', 'overalls', 'bathrobe', 'gown', 'galabeya', 'wizardrobe', 'kimono', 'haori', 'lonetunic', 'cardigan', 'quilt'};
+  /// كان فيه هنا ١٩ قطعة مقفولة على الطير الأزرق. القطع دي هدوم جسم كامل
+  /// وبقت مفتوحة لكل الحيوانات، ومقاسها بيتظبط بالصنف (body_shapes.json).
+  /// القايمة فضلت عشان أي قطعة تطلع مستحيلة على شكل معين تتقفل للشكل ده
+  /// لوحده في `unsupported`، مش للكل.
+  static const _baseOnly = <String>{};
+
+  /// الهارنس بس: بيسمح بتجربة القطعة على كل الأجسام قبل ما نقرر.
+  static bool allowAllFormsForTests = false;
 
   bool supportedOn(String form) =>
-      (form.isEmpty || !_baseOnly.contains(id)) &&
+      (form.isEmpty || !_baseOnly.contains(id) || allowAllFormsForTests) &&
       !(Outfit.unsupported[form]?.contains(id) ?? false);
 }
 

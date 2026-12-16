@@ -153,12 +153,37 @@ class Landmarks {
   }
 
   /// مقياس الخانة بالنسبة لجسم الفريم. مش كل خانة مرسومة على عرض الجسم ده.
+  /// أصناف شكل الجسم: القطع اللي عليها `shape_fit` (١٩ قطعة هدوم جسم كامل)
+  /// بتاخد مقاس صنفها بدل مقاسها الأساسي، فالفيت بيتظبط مرة واحدة لكل شكل
+  /// جسم مش لكل حيوان. الحيوان اللي مش هنا بياخد مقاسه الأساسي، وأي حيوان
+  /// جديد بيتضاف لصنفه أو يتعمل له صنف خامس.
+  static const Map<String, double> _shapeScale = <String, double>{
+    // رفيع وطويل: جسمه أضيق من الهدوم
+    'flamingo': 0.80, 'hoopoe': 0.80, 'donkey': 0.80, 'goat': 0.80, 'fennec': 0.85,
+    // عريض أو أجنحته مفتوحة
+    'crocodile': 1.0, 'penguin': 1.0, 'duck': 1.0, 'toucan': 1.0,
+    'rooster': 1.0, 'owl': 1.0, 'parrot': 1.0, 'hummingbird': 1.0,
+    'pelican': 1.0, 'hedgehog': 1.0, 'chameleon': 1.0,
+    // ديل بارز
+    'jerboa': 1.0, 'peacock': 1.0,
+    // زي الطير الأزرق
+    'pharaoh': 1.0, 'ember': 1.0, 'honey': 1.0, 'ramadan': 1.0,
+    'rose': 1.0, 'violet': 1.0, 'winter': 1.0,
+  };
+
+  static double? shapeScaleFor(String skin) =>
+      _shapeScale[skin.isEmpty ? 'base' : skin];
+
   static double scaleFor(String id, String skin) {
     final dbg = debugScale?[id];
     if (dbg != null) return dbg;
     final r = rule(id);
     final byBody = r?['scale_by_body'];
     final fitted = byBody is Map ? byBody[skin.isEmpty ? 'base' : skin] : null;
+    if (fitted == null && r?['shape_fit'] == true) {
+      final byShape = shapeScaleFor(skin);
+      if (byShape != null) return byShape;
+    }
     final v = fitted ?? r?['scale'];
     return v is num && v.isFinite && v > 0 ? v.toDouble() : 1.0;
   }
