@@ -358,10 +358,8 @@ class _BluetoothScreenState extends State<BluetoothScreen>
   }
 
   /// ٢١ rather than 21: the rest of the screen counts in Arabic numerals.
-  static String _arabicNum(int n) => '$n'
-      .split('')
-      .map((c) => '٠١٢٣٤٥٦٧٨٩'[int.parse(c)])
-      .join();
+  static String _arabicNum(int n) =>
+      '$n'.split('').map((c) => '٠١٢٣٤٥٦٧٨٩'[int.parse(c)]).join();
 
   /// The games the Bluetooth section can play, with the same covers the
   /// home grid uses.
@@ -393,6 +391,17 @@ class _BluetoothScreenState extends State<BluetoothScreen>
     ('connect4', 'أربعة في صف', 'assets/tiles/connect4.webp'),
     ('checkers', 'الضامة', 'assets/tiles/checkers.webp'),
   ];
+
+  /// الجاسوس محتاج ٣ موبايلات على الأقل، فبيدخل من الغرفة الجماعية
+  /// بدل ما يبدأ لعبة موبايلين ناقصة.
+  Future<void> _openGroupRoom() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) =>
+            BluetoothGroupPicker(transportFactory: widget.transportFactory),
+      ),
+    );
+  }
 
   void _needRoom() {
     ScaffoldMessenger.of(context).showSnackBar(
@@ -458,7 +467,10 @@ class _BluetoothScreenState extends State<BluetoothScreen>
                 key: const Key('bt_host_domino4'),
               ),
               const SizedBox(height: 4),
-              Text('${_arabicNum(_catalogue.length)} لعبة على البلوتوث', style: FlatDecor.title(size: 16)),
+              Text(
+                '${_arabicNum(_catalogue.length)} لعبة على البلوتوث',
+                style: FlatDecor.title(size: 16),
+              ),
               const SizedBox(height: 8),
             ],
           ),
@@ -699,8 +711,9 @@ class _BluetoothScreenState extends State<BluetoothScreen>
                     'bt_start_spy',
                     'الجاسوس',
                     'assets/tiles/spy.webp',
-                    _ctl['spy']!.start,
+                    _openGroupRoom,
                     s.isHost,
+                    needsPlayers: 3,
                   ),
                   _gameCard(
                     'bt_start_travel_bag',
@@ -780,8 +793,9 @@ class _BluetoothScreenState extends State<BluetoothScreen>
     String title,
     String cover,
     Future<void> Function() go,
-    bool enabled,
-  ) {
+    bool enabled, {
+    int? needsPlayers,
+  }) {
     return GestureDetector(
       key: Key(key),
       onTap: enabled ? () => go() : null,
@@ -797,20 +811,44 @@ class _BluetoothScreenState extends State<BluetoothScreen>
           child: Column(
             children: [
               Expanded(
-                child: SizedBox(
-                  width: double.infinity,
-                  child: Image.asset(
-                    cover,
-                    fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) => Container(
-                      color: const Color(0xFFEDEBFF),
-                      child: const Icon(
-                        Icons.sports_esports_rounded,
-                        size: 44,
-                        color: Color(0xFF6C5CE7),
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: <Widget>[
+                    Image.asset(
+                      cover,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, __, ___) => Container(
+                        color: const Color(0xFFEDEBFF),
+                        child: const Icon(
+                          Icons.sports_esports_rounded,
+                          size: 44,
+                          color: Color(0xFF6C5CE7),
+                        ),
                       ),
                     ),
-                  ),
+                    if (needsPlayers != null)
+                      Positioned(
+                        top: 6,
+                        right: 6,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 7,
+                            vertical: 3,
+                          ),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFFF8A3D),
+                            borderRadius: BorderRadius.circular(9),
+                          ),
+                          child: Text(
+                            'محتاج ${_arabicNum(needsPlayers)} موبايلات',
+                            style: FlatDecor.title(
+                              size: 9,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
                 ),
               ),
               Padding(
@@ -838,7 +876,9 @@ class _BluetoothScreenState extends State<BluetoothScreen>
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      'لاعبين اتنين · بلوتوث',
+                      needsPlayers == null
+                          ? 'لاعبين اتنين · بلوتوث'
+                          : 'غرفة جماعية · بلوتوث',
                       style: FlatDecor.body(size: 10),
                     ),
                   ],
@@ -943,9 +983,7 @@ class _BluetoothScreenState extends State<BluetoothScreen>
       'truth_or_lie' => TruthOrLieLinkView(
         c as LinkGameController<TruthOrLieEngine>,
       ),
-      'auction' => AuctionLinkView(
-        c as LinkGameController<AuctionEngine>,
-      ),
+      'auction' => AuctionLinkView(c as LinkGameController<AuctionEngine>),
       'secret_number' => SecretNumberLinkView(
         c as LinkGameController<SecretNumberEngine>,
       ),
