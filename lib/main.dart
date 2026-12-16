@@ -295,9 +295,9 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
           // 66 = ارتفاع البار، +18 فراغ، + الأمان السفلي، عشان فرفوش
           // ميقفش تحت البار ولا ينزل في السيف إيريا.
           bottomReserve: 66 + 18 + MediaQuery.of(context).viewPadding.bottom,
-          // شريط محجوز فوق البار السفلي: قايمة الهوم بتقصّر بنفس الرقم
-          // (kFloatingMascotBand) فمفيش محتوى بيدخل فيه أبداً.
-          bandHeight: kFloatingMascotBand,
+          // قرار عبود (١٦ ديسمبر): مفيش شريط محجوز — فرفوش بيطير حر ويعدّي
+          // على الكروت عادي، وبيظهر في الرئيسية وألعاب ١٢٣٤ بس.
+          bandHeight: 0,
           child: child!,
         ),
       ),

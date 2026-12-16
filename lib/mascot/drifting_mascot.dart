@@ -699,8 +699,10 @@ class _DriftingMascotLayerState extends State<DriftingMascotLayer>
                                     size: widget.size,
                                     // الحيوان الأرضي بيلعب نبضة الحفر وهو
                                     // واقف على الأرض، مش بيرفرف في الهوا.
+                                    // الحيوان الأرضي بيحفر وهو واقف على حافة
+                                    // كارت بس؛ وهو عايم في الهوا بيقف عادي.
                                     flying: FarfoushRig.isGroundSkin(skin)
-                                        ? (!_held && (_digging || _flying))
+                                        ? (!_held && (_flying || _digging))
                                         : _flying || _hovering || _held,
                                     expression: _expr,
                                     blink: !_flying &&

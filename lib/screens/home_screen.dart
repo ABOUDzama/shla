@@ -344,7 +344,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                         // +2 عشان الشريط يبدأ بالظبط عند آخر بكسل ظاهر من
                         // القايمة (main بيحسب 84 والبار بيحجز 82).
                         padding: EdgeInsets.only(
-                          bottom: ShlaBottomNav.reserve(context) + 2 + kFloatingMascotBand,
+                          bottom: ShlaBottomNav.reserve(context) + 2,
                         ),
                         child: ListView(
                         key: _feedKey,
@@ -618,7 +618,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   /// فرفوش العايم مسموح في تاب الألعاب بس (ده تاب الهوم نفسه). أي تاب تاني
   /// (شلتي، ١٢٣٤، الترتيب، الكأس، أونلاين، بلوتوث) بيقفله.
   void _syncMascotScope() {
-    floatingMascotTabAllowed.value = _tab == 0;
+    // قرار عبود (١٦ ديسمبر): فرفوش في الرئيسية (الألعاب) وألعاب ١٢٣٤ بس.
+    floatingMascotTabAllowed.value = _tab == 0 || _tab == 2;
   }
 
   void _publishPerches({bool force = false}) {

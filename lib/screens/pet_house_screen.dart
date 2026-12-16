@@ -155,6 +155,10 @@ class _PetHouseScreenState extends State<PetHouseScreen>
 
   Timer? _ticker;
 
+  /// حيوان أرضي في البيت: بيحفر شوية على الأرض، وبعدها يقف وينفّس.
+  bool _digging = false;
+  Timer? _digTimer;
+
   @override
   void initState() {
     super.initState();
@@ -237,6 +241,7 @@ class _PetHouseScreenState extends State<PetHouseScreen>
     // استماع مستمر زي توم: بيفضل سامع، وأول ما يسكت اللاعب بيردّد اللي قاله.
     WidgetsBinding.instance.addPostFrameCallback((_) => _listenLoop());
     // الاحتياجات بتقل وهي مفتوحة، زي ما بتقل وهي مقفولة.
+    _startDigCycle();
     _ticker = Timer.periodic(const Duration(seconds: 20), (_) {
       PetHouseService.tick();
       if (!mounted) return;
@@ -264,6 +269,31 @@ class _PetHouseScreenState extends State<PetHouseScreen>
     });
   }
 
+  /// نبضة الحفر: ١.٢ ثانية حفر و٤ ثواني وقوف، وبتتسلّح بس للحيوانات الأرضية
+  /// اللي عندها فريمات حفر (fl_*) مرسومة. الطير مش بيدخل هنا خالص.
+  void _startDigCycle() {
+    if (!FarfoushRig.isGroundSkin(FarfoushRig.skin)) return;
+    _digTimer?.cancel();
+    _digTimer = Timer(const Duration(seconds: 4), () {
+      if (!mounted) return;
+      _dig();
+    });
+  }
+
+  void _dig() {
+    if (!FarfoushRig.isGroundSkin(FarfoushRig.skin)) return;
+    if (_lightsOff || _talking || _recording || _shower || _reaction != null) {
+      _startDigCycle();
+      return;
+    }
+    setState(() => _digging = true);
+    _digTimer = Timer(const Duration(milliseconds: 1200), () {
+      if (!mounted) return;
+      setState(() => _digging = false);
+      _startDigCycle();
+    });
+  }
+
   @override
   void dispose() {
     // التايمرات الأول: أي حاجة بعد كده ممكن ترمي (بلجنات صوت مثلًا)،
@@ -273,6 +303,7 @@ class _PetHouseScreenState extends State<PetHouseScreen>
     _reactionTimer?.cancel();
     _showerTimer?.cancel();
     _ticker?.cancel();
+    _digTimer?.cancel();
     PetSfx.waterStop();
     PetVoiceService.dispose();
     _dryCtrl.dispose();
@@ -1477,6 +1508,8 @@ class _PetHouseScreenState extends State<PetHouseScreen>
                     size: size,
                     dirt: _dirtLevel(needs),
                     reaction: _lightsOff ? 'sleep' : (_wet ? 'wet' : _reaction),
+                    // نبضة الحفر بتشتغل على الأرض في البيت (fl_*) بدل الرفرفة.
+                    flying: _digging,
                     idleMotion: _reaction == null && !_lightsOff,
                     blink: !_lightsOff,
                   ),
