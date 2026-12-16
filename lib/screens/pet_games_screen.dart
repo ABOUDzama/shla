@@ -4661,12 +4661,12 @@ class _ShadowGameState extends State<_ShadowGame> with _GameShell {
     final double d = (_x - _target).abs();
     setState(() {
       _frozen = true;
-      if (d < 0.05) {
+      if (d < 0.09) {
         score += 2;
         _perfect++;
         _lastGain = 2;
         _flash = 'ظبطتها! +٢';
-      } else if (d < 0.11) {
+      } else if (d < 0.20) {
         score += 1;
         _lastGain = 1;
         _flash = 'قريبة +١';
@@ -4759,7 +4759,7 @@ class _ShadowGameState extends State<_ShadowGame> with _GameShell {
                 child: LayoutBuilder(
                   builder: (context, c) {
                     final double floorY = c.maxHeight * 0.78;
-                    final double ringW = c.maxWidth * 0.22;
+                    final double ringW = c.maxWidth * 0.46;
                     return Stack(
                       children: <Widget>[
                         Positioned.fill(
@@ -4775,16 +4775,6 @@ class _ShadowGameState extends State<_ShadowGame> with _GameShell {
                                 ],
                               ),
                             ),
-                          ),
-                        ),
-                        // خط الأرض
-                        Positioned(
-                          left: 0,
-                          right: 0,
-                          top: floorY,
-                          child: Container(
-                            height: 2,
-                            color: Colors.white.withValues(alpha: 0.16),
                           ),
                         ),
                         // الدايرة الهدف
@@ -4807,8 +4797,8 @@ class _ShadowGameState extends State<_ShadowGame> with _GameShell {
                         // ظل الفرفوش
                         Positioned(
                           key: const ValueKey('shadow'),
-                          left: _x * c.maxWidth - 37,
-                          top: floorY - 12,
+                          left: _x * c.maxWidth - 60,
+                          top: floorY - 52,
                           child: _BirdShadow(frozen: _frozen),
                         ),
                         if (!_started) const SizedBox.shrink(),
@@ -4837,7 +4827,7 @@ class _ShadowGameState extends State<_ShadowGame> with _GameShell {
   }
 }
 
-/// ظل بيضاوي ناعم بشكل فرفوش، بيتحرك مع الأرض.
+/// ظل فرفوش مرسوم بإيدنا: جسم، راس بوَدنين، ديل، ورجلين — بحجم فرفوش حقيقي.
 class _BirdShadow extends StatelessWidget {
   const _BirdShadow({required this.frozen});
 
@@ -4846,22 +4836,74 @@ class _BirdShadow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      width: 74,
-      height: 42,
-      child: Transform.scale(
-        scaleY: 0.52,
-        child: ColorFiltered(
-          colorFilter: ColorFilter.mode(
-            Colors.black.withValues(alpha: frozen ? 0.72 : 0.5),
-            BlendMode.srcIn,
-          ),
-          child: Image.asset(
-            'assets/mascot_rig/frames/base.webp',
-            fit: BoxFit.contain,
-            filterQuality: FilterQuality.high,
-          ),
-        ),
-      ),
+      width: 120,
+      height: 104,
+      child: CustomPaint(painter: _ShadowPainter(alpha: frozen ? 0.62 : 0.40)),
     );
   }
+}
+
+class _ShadowPainter extends CustomPainter {
+  _ShadowPainter({required this.alpha});
+
+  final double alpha;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final Paint p = Paint()
+      ..color = Colors.black.withValues(alpha: alpha)
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.3)
+      ..isAntiAlias = true;
+
+    final double w = size.width;
+    final double h = size.height;
+    canvas.translate(w * 0.05, 0);
+
+    // الجسم
+    final Rect body = Rect.fromCenter(
+      center: Offset(w * 0.44, h * 0.58),
+      width: w * 0.56,
+      height: h * 0.44,
+    );
+    canvas.drawOval(body, p);
+
+    // الراس
+    final Offset head = Offset(w * 0.74, h * 0.40);
+    canvas.drawCircle(head, w * 0.16, p);
+
+    // ودن فرفوش (مثلثين)
+    final Path ears = Path()
+      ..moveTo(w * 0.63, h * 0.30)
+      ..lineTo(w * 0.66, h * 0.06)
+      ..lineTo(w * 0.75, h * 0.26)
+      ..close()
+      ..moveTo(w * 0.77, h * 0.25)
+      ..lineTo(w * 0.84, h * 0.05)
+      ..lineTo(w * 0.88, h * 0.30)
+      ..close();
+    canvas.drawPath(ears, p);
+
+    // الديل
+    final Path tail = Path()
+      ..moveTo(w * 0.22, h * 0.54)
+      ..quadraticBezierTo(w * 0.02, h * 0.40, w * 0.06, h * 0.20)
+      ..quadraticBezierTo(w * 0.18, h * 0.34, w * 0.26, h * 0.44)
+      ..close();
+    canvas.drawPath(tail, p);
+
+    // الرجلين
+    final RRect legL = RRect.fromRectAndRadius(
+      Rect.fromLTWH(w * 0.32, h * 0.72, w * 0.10, h * 0.26),
+      Radius.circular(w * 0.05),
+    );
+    final RRect legR = RRect.fromRectAndRadius(
+      Rect.fromLTWH(w * 0.52, h * 0.72, w * 0.10, h * 0.26),
+      Radius.circular(w * 0.05),
+    );
+    canvas.drawRRect(legL, p);
+    canvas.drawRRect(legR, p);
+  }
+
+  @override
+  bool shouldRepaint(_ShadowPainter old) => old.alpha != alpha;
 }

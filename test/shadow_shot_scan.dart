@@ -171,6 +171,15 @@ void main() {
     }
     // ignore: avoid_print
     print('ALIGNED $aligned');
+    if (shadow.evaluate().isNotEmpty && ring.evaluate().isNotEmpty) {
+      final Rect sr = tester.getRect(shadow);
+      final Rect rr = tester.getRect(ring);
+      // ignore: avoid_print
+      print(
+        'RECTS ${sr.left},${sr.top},${sr.right},${sr.bottom} '
+        '${rr.left},${rr.top},${rr.right},${rr.bottom}',
+      );
+    }
     await tester.tapAt(tester.getCenter(ring));
     for (var i = 0; i < 2; i++) {
       await tester.pump(const Duration(milliseconds: 80));
