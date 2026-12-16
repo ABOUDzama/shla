@@ -1,5 +1,7 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'farfoush_rig.dart';
+
 /// Which mascot skin the app should draw.
 ///
 /// One stored id, one folder, one fallback. If nothing is stored the default
@@ -29,5 +31,9 @@ class MascotSkin {
     } else {
       await prefs.remove(key);
     }
+    // الشكل المختار لازم يتغير في التطبيق كله على طول، مش بعد ما يقفل
+    // ويفتح: الاستوديو بيحفظ الشكل هنا، و`FarfoushRig.skin` هو اللي البيت
+    // والشاشات التانية بترسمه.
+    FarfoushRig.skin = available.contains(id) ? id : '';
   }
 }

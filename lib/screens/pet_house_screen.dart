@@ -159,6 +159,19 @@ class _PetHouseScreenState extends State<PetHouseScreen>
   @override
   void initState() {
     super.initState();
+    // صور الغرف (والنسخ الليلية/التلاجة المفتوحة) بتتحمّل أول مرة تظهر،
+    // فكانت بتلمع فاضية لحظة عند فتح التلاجة أو إطفاء النور. بنحمّلها كلها
+    // مرة واحدة مع فتح البيت.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      for (final a in <String>[
+        ..._roomArt.values,
+        'assets/pet_house/room_bedroom_sleep.webp',
+        'assets/pet_house/room_kitchen_open.webp',
+      ]) {
+        precacheImage(AssetImage(a), context);
+      }
+    });
     final f = widget.initialFood;
     if (f != null) _food = PetFood.byId(f);
     _wet = widget.initialWet;
@@ -1305,18 +1318,42 @@ class _PetHouseScreenState extends State<PetHouseScreen>
                                         color: FlatColors.ink,
                                       ),
                                       const SizedBox(width: 3),
-                                      Text(
-                                        'اسحب الباب',
-                                        style: flatCairo(
-                                          fontSize: 10,
-                                          fontWeight: FontWeight.w900,
-                                          color: FlatColors.ink,
+                                      // الشيب ده جوه باب التلاجة اللي عرضه
+                                      // ٣٤٪ من الشاشة، فالنص لازم يصغر مش
+                                      // يطلع بره الحد (كان بيعمل overflow ٢٨px).
+                                      Flexible(
+                                        child: FittedBox(
+                                          fit: BoxFit.scaleDown,
+                                          child: Text(
+                                            'اسحب الباب',
+                                            maxLines: 1,
+                                            softWrap: false,
+                                            style: flatCairo(
+                                              fontSize: 10,
+                                              fontWeight: FontWeight.w900,
+                                              color: FlatColors.ink,
+                                            ),
+                                          ),
                                         ),
                                       ),
                                     ],
                                   ),
                                 ),
                               ),
+                            ),
+                          ),
+                        // الباب المفتوح: نقرة على حرف الباب تقفله. المنطقة دي
+                        // بتتحط قبل الأكل عشان الأكل يفضل فوقها وينسحب، مش
+                        // العكس (كان الأكل مستخبي تحتها ومستحيل يتسحب منها).
+                        if (_fridgeOpen)
+                          Positioned(
+                            right: 0,
+                            top: h * 0.14,
+                            width: w * 0.14,
+                            height: h * 0.38,
+                            child: GestureDetector(
+                              behavior: HitTestBehavior.opaque,
+                              onTap: () => setState(() => _fridgeOpen = false),
                             ),
                           ),
                         if (_fridgeOpen)
@@ -1339,18 +1376,6 @@ class _PetHouseScreenState extends State<PetHouseScreen>
                                 child: _foodGhost(38),
                               ),
                             ),
-                        if (_fridgeOpen)
-                          // الباب المفتوح نفسه: نقرة عليه تقفله.
-                          Positioned(
-                            right: 0,
-                            top: h * 0.14,
-                            width: w * 0.22,
-                            height: h * 0.38,
-                            child: GestureDetector(
-                              behavior: HitTestBehavior.opaque,
-                              onTap: () => setState(() => _fridgeOpen = false),
-                            ),
-                          ),
                       ],
                     );
                   },
