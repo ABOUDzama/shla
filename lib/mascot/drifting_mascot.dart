@@ -193,7 +193,6 @@ class _DriftingMascotLayerState extends State<DriftingMascotLayer>
         _flyToNextPerch();
       }
     });
-    _startDigCycle();
     MascotController.instance.addListener(_onMascotState);
     if (widget.fixedPos == null) {
       // مهلة صغيرة: الصفحة اللي تحته بتنشر مناطق «ممنوع الوقوف عليها» في
@@ -266,26 +265,11 @@ class _DriftingMascotLayerState extends State<DriftingMascotLayer>
     });
   }
 
-  /// الحيوان الأرضي بيحفر شوية ويقف شوية، مش رفرفة مستمرة ومش تمثال واقف.
-  void _startDigCycle() {
-    _digTimer?.cancel();
-    _digTimer = Timer.periodic(const Duration(milliseconds: 1500), (t) {
-      if (!mounted) return;
-      if (!FarfoushRig.isGroundSkin(FarfoushRig.skin)) {
-        if (_digging) setState(() => _digging = false);
-        return;
-      }
-      if (_flying || _held) return;
-      setState(() => _digging = !_digging);
-    });
-  }
-
   @override
   void dispose() {
     MascotController.instance.removeListener(_onMascotState);
     _reactionTimer?.cancel();
     _step?.cancel();
-    _digTimer?.cancel();
     _leg.stop();
     _bob.stop();
     _punch.stop();
@@ -705,7 +689,10 @@ class _DriftingMascotLayerState extends State<DriftingMascotLayer>
                                       ),
                                     ),
                                   ),
-                                  ValueListenableBuilder<String>(
+                                  AnimatedBuilder(
+                                    animation: _bob,
+                                    builder: (context, _) =>
+                                    ValueListenableBuilder<String>(
                                     valueListenable: FarfoushRig.skinNotifier,
                                     builder: (context, skin, __) => FarfoushRig(
                                     key: ValueKey<String>('drift_rig_$skin'),
@@ -722,7 +709,7 @@ class _DriftingMascotLayerState extends State<DriftingMascotLayer>
                               // ممسوك: فريمات الخوف (رفرفة + لوي + رفس +
                               // لحظة تجمّد) بدل الطيران الهادي.
                                     ),
-                                  ),
+                                  )),
                                   if (_fx != null)
                                     Positioned.fill(
                                       child: IgnorePointer(
