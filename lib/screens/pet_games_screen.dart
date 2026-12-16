@@ -5208,19 +5208,25 @@ class _Plate extends StatelessWidget {
           ),
           // كفوف الفرفوش
           Positioned(
-            left: 18,
-            top: 34,
-            child: CustomPaint(
-              size: const Size(42, 42),
-              painter: _PawPainter(),
+            left: 14,
+            top: 30,
+            child: Transform.rotate(
+              angle: -0.16,
+              child: CustomPaint(
+                size: const Size(48, 48),
+                painter: _PawPainter(),
+              ),
             ),
           ),
           Positioned(
-            right: 18,
-            top: 34,
-            child: CustomPaint(
-              size: const Size(42, 42),
-              painter: _PawPainter(),
+            right: 14,
+            top: 30,
+            child: Transform.rotate(
+              angle: 0.16,
+              child: CustomPaint(
+                size: const Size(48, 48),
+                painter: _PawPainter(),
+              ),
             ),
           ),
           // الطبق
@@ -5283,37 +5289,69 @@ class _Plate extends StatelessWidget {
   }
 }
 
-/// كف فرفوش صغير: كف مستدير وثلاث صوابع باينة.
+/// كف فرفوش حقيقي: دراع، كف، وتلات صوابع بوسادات ومخالب.
 class _PawPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
-    final Paint fill = Paint()..color = const Color(0xFF5FA8D3);
-    final Paint line = Paint()
-      ..color = const Color(0xFF2C6E8F)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.5;
-    final Paint pad = Paint()..color = const Color(0xFFA6D8F0);
     final double w = size.width;
     final double h = size.height;
+    final Paint fur = Paint()..color = const Color(0xFF5FA8D3);
+    final Paint furDark = Paint()..color = const Color(0xFF4A93BD);
+    final Paint outline = Paint()
+      ..color = const Color(0xFF21536B)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.7;
+    final Paint pad = Paint()..color = const Color(0xFFF7C6D9);
+
+    // الدراع
+    final RRect arm = RRect.fromRectAndRadius(
+      Rect.fromLTWH(w * 0.30, h * 0.52, w * 0.40, h * 0.52),
+      Radius.circular(w * 0.20),
+    );
+    canvas.drawRRect(arm, furDark);
+    canvas.drawRRect(arm, outline);
 
     // الصوابع
-    final List<Offset> toes = <Offset>[
-      Offset(w * 0.24, h * 0.30),
-      Offset(w * 0.50, h * 0.20),
-      Offset(w * 0.76, h * 0.30),
-    ];
-    for (final Offset t in toes) {
-      canvas.drawCircle(t, w * 0.115, fill);
-      canvas.drawCircle(t, w * 0.115, line);
+    final List<double> toeX = <double>[0.20, 0.50, 0.80];
+    for (final double tx in toeX) {
+      final Offset c = Offset(w * tx, h * 0.30);
+      canvas.drawCircle(c, w * 0.125, fur);
+      canvas.drawCircle(c, w * 0.125, outline);
+      // وسادة الصبع
+      canvas.drawCircle(Offset(c.dx, c.dy + h * 0.02), w * 0.055, pad);
     }
+
     // الكف
     final RRect palm = RRect.fromRectAndRadius(
-      Rect.fromLTWH(w * 0.12, h * 0.40, w * 0.76, h * 0.52),
-      Radius.circular(w * 0.30),
+      Rect.fromLTWH(w * 0.08, h * 0.34, w * 0.84, h * 0.42),
+      Radius.circular(w * 0.24),
     );
-    canvas.drawRRect(palm, fill);
-    canvas.drawRRect(palm, line);
-    canvas.drawCircle(Offset(w * 0.50, h * 0.68), w * 0.15, pad);
+    canvas.drawRRect(palm, fur);
+    canvas.drawRRect(palm, outline);
+    // وسادة الكف الكبيرة
+    canvas.drawOval(
+      Rect.fromCenter(
+        center: Offset(w * 0.50, h * 0.56),
+        width: w * 0.42,
+        height: h * 0.26,
+      ),
+      pad,
+    );
+    // خطوط بين الصوابع
+    final Paint crease = Paint()
+      ..color = const Color(0xFF21536B).withValues(alpha: 0.55)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.2;
+    canvas.drawLine(
+      Offset(w * 0.36, h * 0.36),
+      Offset(w * 0.36, h * 0.46),
+      crease,
+    );
+    canvas.drawLine(
+      Offset(w * 0.64, h * 0.36),
+      Offset(w * 0.64, h * 0.46),
+      crease,
+    );
   }
 
   @override
@@ -5680,7 +5718,7 @@ class _BubbleGame extends StatefulWidget {
 }
 
 class _Bubble {
-  _Bubble(this.id, this.x, this.y, this.r, this.speed, this.phase);
+  _Bubble(this.id, this.x, this.y, this.r, this.speed, this.phase, this.tint);
 
   final int id;
   final double x;
@@ -5688,6 +5726,18 @@ class _Bubble {
   final double r;
   final double speed;
   final double phase;
+  final Color tint;
+}
+
+/// شرارة فرقعة: بتكبر وتخبو مكان الفقاعة.
+class _Pop {
+  _Pop(this.x, this.y, this.r, this.tint);
+
+  final double x;
+  final double y;
+  final double r;
+  final Color tint;
+  double t = 0;
 }
 
 class _BubbleGameState extends State<_BubbleGame> with _GameShell {
@@ -5703,6 +5753,15 @@ class _BubbleGameState extends State<_BubbleGame> with _GameShell {
   int _bestCombo = 0;
   String _flash = '';
   final List<_Bubble> _bubbles = <_Bubble>[];
+  final List<_Pop> _pops = <_Pop>[];
+
+  static const List<Color> _tints = <Color>[
+    Color(0xFF80D8FF),
+    Color(0xFFFFB4D2),
+    Color(0xFFB9F6CA),
+    Color(0xFFD1C4E9),
+    Color(0xFFFFF176),
+  ];
 
   @override
   String get gameId => 'bubble';
@@ -5728,6 +5787,7 @@ class _BubbleGameState extends State<_BubbleGame> with _GameShell {
       _spawnEvery = 0.85;
       _flash = '';
       _bubbles.clear();
+      _pops.clear();
     });
     _tick = Timer.periodic(const Duration(milliseconds: 20), (t) {
       if (!mounted) return;
@@ -5747,8 +5807,13 @@ class _BubbleGameState extends State<_BubbleGame> with _GameShell {
               r,
               0.20 + _rnd.nextDouble() * 0.10 + progress * 0.16,
               _rnd.nextDouble() * math.pi * 2,
+              _tints[_rnd.nextInt(_tints.length)],
             ),
           );
+        }
+        for (final _Pop pp in List<_Pop>.of(_pops)) {
+          pp.t += 0.05;
+          if (pp.t >= 1) _pops.remove(pp);
         }
         for (final _Bubble b in List<_Bubble>.of(_bubbles)) {
           b.y -= b.speed * 0.02;
@@ -5771,6 +5836,7 @@ class _BubbleGameState extends State<_BubbleGame> with _GameShell {
     if (!_started || over) return;
     setState(() {
       _bubbles.remove(b);
+      _pops.add(_Pop(b.x, b.y, b.r, b.tint));
       score += 1;
       _combo++;
       if (_combo > _bestCombo) _bestCombo = _combo;
@@ -5867,7 +5933,19 @@ class _BubbleGameState extends State<_BubbleGame> with _GameShell {
                             onTap: () => _pop(b),
                             child: CustomPaint(
                               size: Size(b.r * 2, b.r * 2),
-                              painter: _BubblePainter(),
+                              painter: _BubblePainter(tint: b.tint),
+                            ),
+                          ),
+                        ),
+                      // شرارات الفرقعة
+                      for (final _Pop pp in _pops)
+                        Positioned(
+                          left: pp.x * c.maxWidth - 40,
+                          top: pp.y * c.maxHeight - 40,
+                          child: IgnorePointer(
+                            child: CustomPaint(
+                              size: const Size(80, 80),
+                              painter: _PopPainter(t: pp.t, tint: pp.tint),
                             ),
                           ),
                         ),
@@ -5895,8 +5973,12 @@ class _BubbleGameState extends State<_BubbleGame> with _GameShell {
   }
 }
 
-/// فقاعة صابون: جسم شفاف، حد أبيض، ولمعة.
+/// فقاعة صابون: جسم شفاف بلون، حد أبيض، ولمعة.
 class _BubblePainter extends CustomPainter {
+  _BubblePainter({required this.tint});
+
+  final Color tint;
+
   @override
   void paint(Canvas canvas, Size size) {
     final Rect r = Offset.zero & size;
@@ -5906,12 +5988,12 @@ class _BubblePainter extends CustomPainter {
       c,
       rad,
       Paint()
-        ..shader = const RadialGradient(
-          center: Alignment(-0.35, -0.35),
+        ..shader = RadialGradient(
+          center: const Alignment(-0.35, -0.35),
           colors: <Color>[
-            Color(0x99FFFFFF),
-            Color(0x557FC8E8),
-            Color(0x3380D0F0),
+            Colors.white.withValues(alpha: 0.85),
+            tint.withValues(alpha: 0.45),
+            tint.withValues(alpha: 0.30),
           ],
         ).createShader(r),
     );
@@ -5923,23 +6005,58 @@ class _BubblePainter extends CustomPainter {
         ..style = PaintingStyle.stroke
         ..strokeWidth = 2.2,
     );
-    // لمعة
     canvas.drawOval(
       Rect.fromCenter(
         center: Offset(c.dx - rad * 0.34, c.dy - rad * 0.40),
         width: rad * 0.72,
         height: rad * 0.46,
       ),
-      Paint()..color = Colors.white.withValues(alpha: 0.9),
+      Paint()..color = Colors.white.withValues(alpha: 0.92),
     );
-    // بقعة لون تحت
     canvas.drawCircle(
       Offset(c.dx + rad * 0.34, c.dy + rad * 0.42),
-      rad * 0.18,
-      Paint()..color = const Color(0x88FFE082),
+      rad * 0.16,
+      Paint()..color = tint.withValues(alpha: 0.75),
     );
   }
 
   @override
-  bool shouldRepaint(CustomPainter oldDelegate) => false;
+  bool shouldRepaint(_BubblePainter old) => old.tint != tint;
+}
+
+/// شرارة الفرقعة: حلقة بتكبر ودواير صغيرة بتتطاير.
+class _PopPainter extends CustomPainter {
+  _PopPainter({required this.t, required this.tint});
+
+  final double t;
+  final Color tint;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final Offset c = size.center(Offset.zero);
+    final double fade = (1 - t).clamp(0.0, 1.0);
+    canvas.drawCircle(
+      c,
+      size.width * 0.18 + size.width * 0.32 * t,
+      Paint()
+        ..color = Colors.white.withValues(alpha: 0.55 * fade)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.5 * fade,
+    );
+    for (int i = 0; i < 7; i++) {
+      final double a = (math.pi * 2 / 7) * i + t * 1.2;
+      final double d = size.width * (0.10 + 0.36 * t);
+      canvas.drawCircle(
+        c + Offset(math.cos(a) * d, math.sin(a) * d),
+        3.4 * fade + 1.2,
+        Paint()
+          ..color = (i.isEven ? tint : Colors.white).withValues(
+            alpha: 0.85 * fade,
+          ),
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_PopPainter old) => old.t != t;
 }
