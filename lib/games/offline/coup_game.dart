@@ -164,8 +164,11 @@ class _CoupGameState extends State<CoupGame> {
         body: GameIntroWidget(
           title: 'كوب',
           icon: '🃏',
+          playersLabel: '٢-٦ لاعبين',
           description:
-              'كل واحد معاه كارتين مخفيين و٢ عملة، وفي دورك حركة واحدة: دخل، معونة، ضريبة، اغتيال، سرقة، تبديل، أو انقلاب بـ٧ عملات.\nأي حد يقدر يتحداك أو يحجب حركتك بكارت، واللي يتكشف غلط أو يخسر تأثيره بيقلب كارته.\nآخر واحد فاضل يكسب.',
+              'كارتين مخفيين و٢ عملة لكل لاعب، وحركة واحدة في دورك. '
+              'اللي يتكشف كدبه بيقلب كارت، وآخر واحد فاضل ياخد الكوب. '
+              'القوانين كاملة جوه اللعب من زرار 📖.',
           onStart: () => setState(() => _showIntro = false),
         ),
       );
@@ -317,6 +320,12 @@ class _CoupGameState extends State<CoupGame> {
       title: 'كوب',
       backgroundColor: FunkyColors.violet,
       showAi: false,
+      actions: [
+        OfflineGameScaffold.chromeButton(
+          icon: Icons.menu_book_rounded,
+          onTap: _showRules,
+        ),
+      ],
       body: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(16, 10, 16, 24),
         child: Column(
@@ -402,6 +411,20 @@ class _CoupGameState extends State<CoupGame> {
           ],
         ),
       ),
+    );
+  }
+
+  /// شرح اللعبة بالتفصيل — بيتفتح من زرار الكتاب في شريط اللعب، لأن
+  /// «كوب» أول مرة بتبان ملخبطة وحد شافها قال إنها مش مفهومة خالص.
+  void _showRules() {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: FlatColors.bg,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (ctx) => const CoupRulesSheet(),
     );
   }
 
@@ -824,6 +847,108 @@ class _CoupGameState extends State<CoupGame> {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// شرح «كوب» بالتفصيل كصفحة مستقلة: بتنزل من تحت في اللعب، وبتتقدر
+/// تتعرض لوحدها في التستات والصور.
+class CoupRulesSheet extends StatelessWidget {
+  const CoupRulesSheet({super.key});
+
+  TextStyle _title() => flatCairo(
+    fontSize: 22,
+    fontWeight: FontWeight.w900,
+    color: FlatColors.ink,
+  );
+  TextStyle _head() => flatCairo(
+    fontSize: 17,
+    fontWeight: FontWeight.w900,
+    color: FlatColors.ink,
+  );
+  TextStyle _body() =>
+      flatCairo(fontSize: 14, color: FlatColors.ink.withValues(alpha: 0.85));
+
+  @override
+  Widget build(BuildContext context) {
+    return DraggableScrollableSheet(
+      expand: false,
+      initialChildSize: 0.85,
+      maxChildSize: 0.95,
+      builder: (ctx, scroll) => ListView(
+        controller: scroll,
+        padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
+        children: [
+          Center(
+            child: Container(
+              width: 44,
+              height: 5,
+              decoration: BoxDecoration(
+                color: FlatColors.border,
+                borderRadius: BorderRadius.circular(4),
+              ),
+            ),
+          ),
+          const SizedBox(height: 16),
+          Text('كوب — القوانين بالتفصيل', style: _title()),
+          const SizedBox(height: 10),
+          Text(
+            'الهدف: تفضل آخر لاعب عنده كارت تأثير. كل لاعب بيبدأ بكارتين '
+            'مخفيين (تأثيره) و٢ عملة. اللي يخسر كل تأثيره بيخرج.',
+            style: _body(),
+          ),
+          const SizedBox(height: 18),
+          Text('الكروت الخمسة وإيه اللي بتعمله', style: _head()),
+          const SizedBox(height: 8),
+          for (final r in CoupRole.values)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Text('• ${r.label}: ${r.rule}', style: _body()),
+            ),
+          const SizedBox(height: 18),
+          Text('الحركات في دورك (واحدة بس)', style: _head()),
+          const SizedBox(height: 8),
+          for (final a in CoupAction.values)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Text(
+                '• ${a.label}${a.cost > 0 ? ' (${a.cost} عملات)' : ''}: ${a.rule}',
+                style: _body(),
+              ),
+            ),
+          const SizedBox(height: 18),
+          Text('«تحدي» يعني إيه؟', style: _head()),
+          const SizedBox(height: 8),
+          Text(
+            'لو حد قال «ضريبة» يعني بيدّعي إن معاه الدوق. تقدر تقوله '
+            '«تحدي!» — لو الكارت معاه فعلًا، انت اللي بتقلب كارت وبتخسر '
+            'تأثير. ولو مكنش معاه، هو اللي بيقلب كارت وحركته بتتلغي. '
+            'اللي بيكدب بيتكشف، واللي بيتحدى غلط بيتعاقب.',
+            style: _body(),
+          ),
+          const SizedBox(height: 18),
+          Text('«حجب» يعني إيه؟', style: _head()),
+          const SizedBox(height: 8),
+          Text(
+            'في حركات ينفع تتحجب: المعونة الخارجية (بالحجب بالدوق)، '
+            'السرقة (بالكابتن أو السفير)، والاغتيال (بالكونتيسة). '
+            'الحجب برضه بينفع يتحداه صاحب الحركة: لو اللي حجب مش معاه '
+            'الكارت، بيقلب كارت وحركته الأصلية بتعدي.',
+            style: _body(),
+          ),
+          const SizedBox(height: 18),
+          Text('أول مرة؟ امشي كده', style: _head()),
+          const SizedBox(height: 8),
+          Text(
+            '١) خد «دخل» أول دورين واجمع عملات.\n'
+            '٢) لما توصل ٧ عملات اعمل «انقلاب» — مفيش تحدي ولا حجب، '
+            'وبيشيل تأثير لاعب مضمون.\n'
+            '٣) متدّعيش كارت مش معاك على لاعب شاطر، ومتتحداش إلا لو '
+            'متأكد إنه بيكدب.',
+            style: _body(),
+          ),
+        ],
       ),
     );
   }
