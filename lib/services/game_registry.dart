@@ -22,6 +22,7 @@ import '../games/offline/who_am_i_game.dart';
 import '../games/offline/word_chain_game.dart';
 import '../games/offline/truth_or_dare_game.dart';
 
+import '../games/offline/word_match_game.dart';
 import '../games/offline/coup_game.dart';
 import '../games/offline/hangman_game.dart';
 import '../games/offline/connect4_game.dart';
@@ -264,6 +265,13 @@ class GameRegistry {
       icon: Icons.style_rounded,
       color: FunkyColors.violet,
       screen: const CoupGame(),
+    ),
+    GameModel(
+      title: 'كلمتك وكلمتي',
+      description: 'موضوع مصري، كل واحد يكتب كلمة في سرية، والنقط للتوافق!',
+      icon: Icons.forum_rounded,
+      color: FunkyColors.sky,
+      screen: const WordMatchGame(),
     ),
     GameModel(
       title: 'ارسم وخمّن',
