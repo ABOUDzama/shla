@@ -22,6 +22,7 @@ import '../games/offline/who_am_i_game.dart';
 import '../games/offline/word_chain_game.dart';
 import '../games/offline/truth_or_dare_game.dart';
 
+import '../games/offline/film_charades_game.dart';
 import '../games/offline/word_match_game.dart';
 import '../games/offline/coup_game.dart';
 import '../games/offline/hangman_game.dart';
@@ -286,6 +287,14 @@ class GameRegistry {
       icon: Icons.theater_comedy,
       color: FunkyColors.violet,
       screen: CharadesGame(),
+    ),
+    GameModel(
+      title: 'تمثيل بالأفلام',
+      description:
+          'مثّل اسم فيلم بصمت والباقي يخمّن — أفلام مصرية وأجنبية حقيقية.',
+      icon: Icons.movie_creation_rounded,
+      color: FunkyColors.violet,
+      screen: const FilmCharadesGame(),
     ),
     GameModel(
       title: 'حقيقة أو هبد',

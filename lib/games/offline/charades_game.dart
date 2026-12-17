@@ -14,10 +14,26 @@ import '../../theme/flat_theme.dart';
 import '../../services/pool_deck.dart';
 
 class CharadesGame extends StatefulWidget {
-  const CharadesGame({super.key, this.debugCategories, this.debugSkipIntro = false});
+  const CharadesGame({
+    super.key,
+    this.debugCategories,
+    this.debugSkipIntro = false,
+    this.title = 'تمثيل صامت',
+    this.fixedCategories,
+    this.introDescription,
+  });
 
   /// فئات جاهزة للاختبارات بس (بتتخطى تحميل البيانات). متستخدمة في الإنتاج.
   final Map<String, List<String>>? debugCategories;
+
+  /// اسم اللعبة زي ما يظهر في الشاشة (لعبة الأفلام بتستخدم نفس المحرّك).
+  final String title;
+
+  /// فئات جاهزة في الكود (مش من البيانات) — للعبة الأفلام.
+  final Map<String, List<String>>? fixedCategories;
+
+  /// شرح مختلف على الإنترو، لو اللعبة نسخة تانية.
+  final String? introDescription;
 
   /// تعدّي شاشة الإنترو في الاختبارات بس.
   final bool debugSkipIntro;
@@ -408,6 +424,16 @@ class _CharadesGameState extends State<CharadesGame> {
   }
 
   Future<void> _loadGameData() async {
+    final fixed = widget.fixedCategories;
+    if (fixed != null && fixed.isNotEmpty) {
+      if (mounted) {
+        setState(() {
+          categoryWords = fixed;
+          isLoadingData = false;
+        });
+      }
+      return;
+    }
     final rawData = await RawDataManager.getGameData('charades_game', {});
 
     // Parse the data (ensure it matches the required format)
@@ -560,24 +586,23 @@ class _CharadesGameState extends State<CharadesGame> {
   Widget build(BuildContext context) {
     if (isLoadingData || categoryWords.isEmpty) {
       return OfflineGameScaffold(
-        title: 'تمثيل صامت',
+        title: widget.title,
         backgroundColor: FunkyColors.violet,
         showAi: false,
-        body: Center(
-          child: CircularProgressIndicator(color: FlatColors.ink),
-        ),
+        body: Center(child: CircularProgressIndicator(color: FlatColors.ink)),
       );
     }
 
     if (_showIntro) {
       return OfflineGameScaffold(
-        title: 'تمثيل صامت',
+        title: widget.title,
         backgroundColor: FunkyColors.violet,
         showAi: false,
         body: GameIntroWidget(
-          title: 'تمثيل صامت',
+          title: widget.title,
           icon: '🤫',
           description:
+              widget.introDescription ??
               'اللعبة اللي بتبين مواهب التمثيل اللي جواك! مثّل الكلمة لفريقك من غير ما تنطق ولا حرف.. أسرع فريق يجمع نقط هو الكسبان!',
           onStart: () => setState(() => _showIntro = false),
         ),
@@ -586,7 +611,7 @@ class _CharadesGameState extends State<CharadesGame> {
 
     if (!_started) {
       return OfflineGameScaffold(
-        title: 'تمثيل صامت',
+        title: widget.title,
         backgroundColor: FunkyColors.violet,
         showAi: false,
         body: Center(
@@ -596,11 +621,15 @@ class _CharadesGameState extends State<CharadesGame> {
               children: [
                 const Text(
                   '🎭',
-                  style: TextStyle(fontSize: 90),
+                  style: TextStyle(
+                    fontSize: 90,
+                    fontFamilyFallback: <String>['Noto Color Emoji'],
+                  ),
                 ).animate().scale(),
                 const SizedBox(height: 12),
                 Text(
-                  'تمثيل صامت!',
+                  widget.title,
+                  textAlign: TextAlign.center,
                   style: flatCairo(
                     fontSize: 32,
                     fontWeight: FontWeight.w900,
@@ -609,7 +638,9 @@ class _CharadesGameState extends State<CharadesGame> {
                 ).animate().fadeIn(),
                 const SizedBox(height: 8),
                 Text(
-                  'مثّل الكلمة من غير ما تتكلم!\nفريقك يخمّن في 60 ثانية 🤫',
+                  widget.fixedCategories == null
+                      ? 'مثّل الكلمة من غير ما تتكلم!\nفريقك يخمّن في 60 ثانية 🤫'
+                      : 'مثّل اسم الفيلم من غير ما تتكلم!\nفريقك يخمّن في 60 ثانية 🎬',
                   textAlign: TextAlign.center,
                   style: flatCairo(
                     fontSize: 15,
@@ -677,7 +708,7 @@ class _CharadesGameState extends State<CharadesGame> {
                                 context,
                                 MaterialPageRoute(
                                   builder: (context) => GlobalPlayerSelectionScreen(
-                                    gameTitle: 'تمثيل صامت',
+                                    gameTitle: widget.title,
                                     minPlayers: 2,
                                     onStartGame: (ctx, selectedPlayers) {
                                       Navigator.pop(ctx);
@@ -720,7 +751,10 @@ class _CharadesGameState extends State<CharadesGame> {
                           fontWeight: FontWeight.w900,
                         ),
                       ),
-                      style: flatPrimaryButtonStyle(FlatColors.tilePastels[1], fg: FlatColors.ink),
+                      style: flatPrimaryButtonStyle(
+                        FlatColors.tilePastels[1],
+                        fg: FlatColors.ink,
+                      ),
                     )
                     .animate(
                       target: _selectedCategories.isNotEmpty ? 1 : 0,
@@ -747,7 +781,7 @@ class _CharadesGameState extends State<CharadesGame> {
           .map(_playerName)
           .join(' و ');
       return OfflineGameScaffold(
-        title: 'تمثيل صامت',
+        title: widget.title,
         backgroundColor: FunkyColors.violet,
         showAi: false,
         body: Center(
@@ -819,8 +853,12 @@ class _CharadesGameState extends State<CharadesGame> {
                     style: flatCairo(fontSize: 18, fontWeight: FontWeight.bold),
                   ),
                   style: ElevatedButton.styleFrom(
-            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
-            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
+                    disabledBackgroundColor: FlatColors.ink.withValues(
+                      alpha: 0.14,
+                    ),
+                    disabledForegroundColor: FlatColors.ink.withValues(
+                      alpha: 0.45,
+                    ),
                     backgroundColor: FlatColors.tilePastels[1],
                     foregroundColor: FlatColors.ink,
                     elevation: 0,
@@ -841,7 +879,7 @@ class _CharadesGameState extends State<CharadesGame> {
     }
 
     return OfflineGameScaffold(
-      title: 'تمثيل صامت',
+      title: widget.title,
       backgroundColor: FunkyColors.violet,
       showAi: false,
       body: SafeArea(
@@ -944,8 +982,12 @@ class _CharadesGameState extends State<CharadesGame> {
                           ),
                         ),
                         style: ElevatedButton.styleFrom(
-            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
-            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
+                          disabledBackgroundColor: FlatColors.ink.withValues(
+                            alpha: 0.14,
+                          ),
+                          disabledForegroundColor: FlatColors.ink.withValues(
+                            alpha: 0.45,
+                          ),
                           elevation: 0,
                           backgroundColor: FlatColors.tilePastels[1],
                           foregroundColor: FlatColors.ink,
@@ -1178,8 +1220,12 @@ class _CharadesGameState extends State<CharadesGame> {
                             ),
                           ),
                           style: ElevatedButton.styleFrom(
-            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
-            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
+                            disabledBackgroundColor: FlatColors.ink.withValues(
+                              alpha: 0.14,
+                            ),
+                            disabledForegroundColor: FlatColors.ink.withValues(
+                              alpha: 0.45,
+                            ),
                             elevation: 0,
                             backgroundColor: FlatColors.tilePastels[1],
                             foregroundColor: FlatColors.ink,
@@ -1204,8 +1250,12 @@ class _CharadesGameState extends State<CharadesGame> {
                             ),
                           ),
                           style: ElevatedButton.styleFrom(
-            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
-            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
+                            disabledBackgroundColor: FlatColors.ink.withValues(
+                              alpha: 0.14,
+                            ),
+                            disabledForegroundColor: FlatColors.ink.withValues(
+                              alpha: 0.45,
+                            ),
                             elevation: 0,
                             backgroundColor: FlatColors.tilePastels[1],
                             foregroundColor: FlatColors.ink,

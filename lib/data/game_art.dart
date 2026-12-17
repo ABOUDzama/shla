@@ -34,6 +34,7 @@ const Map<String, String> kGameArt = {
     'إيموجي إيه؟': 'assets/tiles/emoji_guess.webp',
     'ارسم وخمّن': 'assets/tiles/draw.webp',
     'تمثيل صامت': 'assets/tiles/charades.webp',
+    'تمثيل بالأفلام': 'assets/tiles/charades.webp',
     'حقيقة أو هبد': 'assets/tiles/truth_cap.webp',
     'كوب': 'assets/tiles/coup.webp',
     'صراحة ولا جرأة': 'assets/tiles/truth_dare.webp',

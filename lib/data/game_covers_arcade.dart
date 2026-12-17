@@ -18,6 +18,7 @@ const Map<String, String> kArcadeCovers = {
     'كوب': 'assets/covers/cup_pong.webp',
     'ارسم وخمّن': 'assets/covers/draw_guess.webp',
     'تمثيل صامت': 'assets/covers/charades.webp',
+    'تمثيل بالأفلام': 'assets/covers/charades.webp',
     'حقيقة أو هبد': 'assets/covers/truth_or_nonsense.webp',
     'تحدي الترتيب': 'assets/covers/order_challenge.webp',
     'أتوبيس كومبليت': 'assets/covers/bus_complete.webp',
