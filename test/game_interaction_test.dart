@@ -543,6 +543,8 @@ void main() {
       await flushFontCallbacks(tester);
       await tapText(tester, 'ابدأ اللعبة');
       await pickPlayersAndStart(tester, ['أحمد', 'منى', 'كريم', 'سارة']);
+      // إعداد الأدوار: الشلة تأكد العدد الافتراضي
+      await tapText(tester, 'وزّع الكروت');
 
       // Deal: 4 players peek their private card and pass.
       const names = ['أحمد', 'منى', 'كريم', 'سارة'];
@@ -551,6 +553,8 @@ void main() {
         await tapText(
             tester, deal == 3 ? 'ابدأ الوصف' : 'اللاعب اللي بعده');
       }
+      // ترتيب الكلام قبل التصويت
+      await tapText(tester, 'خلصنا الكلام — نبدأ التصويت');
 
       // Vote rounds until a win screen: each voter taps the first candidate;
       // handle ousted reveal and the Mr. White crack attempt on the way.
@@ -600,11 +604,13 @@ void main() {
     }
 
     Future<void> dealAll(WidgetTester tester) async {
+      await tapText(tester, 'وزّع الكروت'); // تأكيد إعداد الأدوار
       for (var deal = 0; deal < names.length; deal++) {
         await tapText(tester, 'شوف كلمتك يا ${names[deal]}');
         await tapText(tester,
             deal == names.length - 1 ? 'ابدأ الوصف' : 'اللاعب اللي بعده');
       }
+      await tapText(tester, 'خلصنا الكلام — نبدأ التصويت');
     }
 
     Future<void> voteOutMrWhite(WidgetTester tester, String mwName) async {
@@ -696,6 +702,7 @@ void main() {
       await flushFontCallbacks(tester);
       await tapText(tester, 'ابدأ اللعبة');
       await pickPlayersAndStart(tester, names);
+      await tapText(tester, 'وزّع الكروت');
       for (var deal = 0; deal < names.length; deal++) {
         await tapText(tester, 'شوف كلمتك يا ${names[deal]}');
         // A word (or the Mr. White no-word notice) is visible only now.

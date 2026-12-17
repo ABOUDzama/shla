@@ -2150,10 +2150,30 @@ void main() {
     tester.takeException(); // known harness-only debugSize assert
     await fixedPumps(tester);
     await flushFontCallbacks(tester);
+    // شاشة إعداد الأدوار (أندر كافر / مستر وايت)
+    for (var i = 0; i < 6; i++) {
+      await tester.pump(const Duration(milliseconds: 150));
+    }
+    await capture360(tester, 'uc_config');
+    await tapIf(tester, find.text('وزّع الكروت'));
+    await fixedPumps(tester);
+    await flushFontCallbacks(tester);
     await tapIf(tester, find.text('شوف كلمتك يا أحمد'));
     await fixedPumps(tester);
     await flushFontCallbacks(tester);
     await capture360(tester, 'undercover');
+    expectNoOverflow(tester);
+    // كمّل التوزيع لحد ترتيب الكلام
+    for (final n in ['منى', 'كريم', 'سارة']) {
+      await tapIf(tester, find.textContaining('اللاعب اللي بعده'));
+      await fixedPumps(tester);
+      await tapIf(tester, find.text('شوف كلمتك يا $n'));
+      await fixedPumps(tester);
+    }
+    await tapIf(tester, find.text('ابدأ الوصف'));
+    await fixedPumps(tester);
+    await flushFontCallbacks(tester);
+    await capture360(tester, 'uc_order');
     expectNoOverflow(tester);
   });
 

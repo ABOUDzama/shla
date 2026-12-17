@@ -205,6 +205,12 @@ class _UndercoverGameState extends State<UndercoverGame> {
   String? _ucWord;
   final Set<int> _usedPairs = {};
 
+  // إعدادات الأدوار (بتتظبط قبل التوزيع).
+  int _ucCount = 1;
+  int _mwCount = 0;
+  bool _showOrder = false;
+  late List<String> _speakOrder;
+
   // Deal phase (pass-and-play private reveal).
   int _dealIndex = 0;
   bool _cardRevealed = false;
@@ -222,8 +228,21 @@ class _UndercoverGameState extends State<UndercoverGame> {
   List<String> get _alive =>
       _names.where((n) => !_ousted.contains(n)).toList(growable: false);
 
+  /// أدوار اللعبة على حسب اختيار الشلة: عدد الأندر كافر ومستر وايت.
+  List<String> _rolesForConfig(int playerCount) {
+    final mw = _mwCount.clamp(0, playerCount - 2);
+    final uc = _ucCount.clamp(1, playerCount - mw - 1);
+    final roles = <String>[
+      for (var i = 0; i < uc; i++) UndercoverGame.undercover,
+      for (var i = 0; i < mw; i++) UndercoverGame.mrWhite,
+      for (var i = 0; i < playerCount - uc - mw; i++) UndercoverGame.civilian,
+    ];
+    roles.shuffle(_rng);
+    return roles;
+  }
+
   void _start(List<String> names) {
-    final roles = UndercoverGame.rolesFor(names.length, _rng);
+    final roles = _rolesForConfig(names.length);
     final available = <int>[
       for (var i = 0; i < UndercoverGame.wordPairs.length; i++)
         if (!_usedPairs.contains(i)) i,
@@ -250,9 +269,17 @@ class _UndercoverGameState extends State<UndercoverGame> {
     });
   }
 
-  void _beginVoting() {
+  void _beginOrder() {
     setState(() {
       _dealIndex = _alive.length; // closes the deal phase
+      _speakOrder = List<String>.from(_alive)..shuffle(_rng);
+      _showOrder = true;
+    });
+  }
+
+  void _beginVoting() {
+    setState(() {
+      _showOrder = false;
       _voteIndex = 0;
       _votes.clear();
     });
@@ -362,9 +389,11 @@ class _UndercoverGameState extends State<UndercoverGame> {
       return GlobalPlayerSelectionScreen(
         gameTitle: 'أندر كافر',
         minPlayers: 4,
-        onStartGame: (ctx, selected) => _start(selected),
+        onStartGame: (ctx, selected) => _startWithConfig(ctx, selected),
       );
     }
+
+    if (_showOrder) return _buildOrder();
 
     if (_winnerSide != null) return _buildWin();
 
@@ -503,7 +532,7 @@ class _UndercoverGameState extends State<UndercoverGame> {
                       _cardRevealed = false;
                     });
                   } else {
-                    _beginVoting();
+                    _beginOrder();
                   }
                 }
               : null,
@@ -629,6 +658,252 @@ class _UndercoverGameState extends State<UndercoverGame> {
   }
 
   String _roleTextWithRole(String role) => _roleText(role);
+
+  /// شاشة إعداد الأدوار: الشلة تختار عايزة أندر كافر ولا لأ، وماستر وايت
+  /// ولا لأ، وعددهم — قبل ما الكروت تتوزع.
+  Future<void> _startWithConfig(BuildContext ctx, List<String> names) async {
+    var uc = 1;
+    var mw = names.length >= 6 ? 1 : 0;
+    final maxUc = names.length - 2;
+    final go = await showModalBottomSheet<bool>(
+      context: ctx,
+      isScrollControlled: true,
+      backgroundColor: FlatColors.bg,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (sheetCtx) => StatefulBuilder(
+        builder: (sheetCtx, setSheet) {
+          Widget stepper(
+            String label,
+            int value,
+            int min,
+            int max,
+            ValueChanged<int> onChanged,
+          ) {
+            return Padding(
+              padding: const EdgeInsets.symmetric(vertical: 10),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      label,
+                      style: flatCairo(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w900,
+                        color: FlatColors.ink,
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    key: Key('uc_minus_$label'),
+                    onPressed: value > min ? () => onChanged(value - 1) : null,
+                    icon: const Icon(Icons.remove_circle_outline),
+                  ),
+                  Text(
+                    '$value',
+                    style: flatCairo(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w900,
+                      color: FlatColors.ink,
+                    ),
+                  ),
+                  IconButton(
+                    key: Key('uc_plus_$label'),
+                    onPressed: value < max ? () => onChanged(value + 1) : null,
+                    icon: const Icon(Icons.add_circle_outline),
+                  ),
+                ],
+              ),
+            );
+          }
+
+          return SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    'مين المتسللين؟',
+                    textAlign: TextAlign.center,
+                    style: flatCairo(
+                      fontSize: 22,
+                      fontWeight: FontWeight.w900,
+                      color: FlatColors.ink,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    '${names.length} لاعبين. اختاروا عدد الأندر كافر ومستر وايت '
+                    'قبل التوزيع.',
+                    textAlign: TextAlign.center,
+                    style: flatCairo(fontSize: 13, color: FlatColors.ink),
+                  ),
+                  const SizedBox(height: 8),
+                  stepper(
+                    'أندر كافر 🥷',
+                    uc,
+                    1,
+                    maxUc,
+                    (v) => setSheet(() => uc = v),
+                  ),
+                  stepper(
+                    'مستر وايت 🤍',
+                    mw,
+                    0,
+                    2,
+                    (v) => setSheet(() => mw = v),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    'المدنيين: ${names.length - uc - mw}',
+                    textAlign: TextAlign.center,
+                    style: flatCairo(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w800,
+                      color: FlatColors.ink.withValues(alpha: 0.7),
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  FilledButton(
+                    key: const Key('uc_config_start'),
+                    onPressed: () {
+                      if (names.length - uc - mw < 2) return;
+                      setState(() {
+                        _ucCount = uc;
+                        _mwCount = mw;
+                      });
+                      Navigator.of(sheetCtx).pop(true);
+                    },
+                    style: FilledButton.styleFrom(
+                      backgroundColor: FunkyColors.violet,
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                    ),
+                    child: Text(
+                      'وزّع الكروت',
+                      style: flatCairo(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w900,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
+    if (go == true && mounted) _start(names);
+  }
+
+  /// ترتيب الكلام: مين أول واحد يقول كلمة عن كلمته، ومين بعده، لحد آخر واحد.
+  Widget _buildOrder() {
+    return OfflineGameScaffold(
+      title: 'أندر كافر',
+      backgroundColor: FunkyColors.violet,
+      showAi: false,
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              'دور الكلام',
+              textAlign: TextAlign.center,
+              style: flatCairo(
+                fontSize: 24,
+                fontWeight: FontWeight.w900,
+                color: FlatColors.ink,
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              'كل واحد يقول كلمة واحدة تصف كلمته، بالترتيب ده. '
+              'ممنوع تقول الكلمة نفسها أو حاجة تحرقها.',
+              textAlign: TextAlign.center,
+              style: flatCairo(fontSize: 14, color: FlatColors.ink),
+            ),
+            const SizedBox(height: 16),
+            for (var i = 0; i < _speakOrder.length; i++)
+              Container(
+                key: Key('uc_order_$i'),
+                margin: const EdgeInsets.only(bottom: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 12,
+                ),
+                decoration: BoxDecoration(
+                  color: FlatColors.tileWhite,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: FlatColors.border),
+                ),
+                child: Row(
+                  children: [
+                    Text(
+                      '${i + 1}',
+                      style: flatCairo(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w900,
+                        color: FunkyColors.violet,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Text(
+                      _speakOrder[i],
+                      style: flatCairo(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w900,
+                        color: FlatColors.ink,
+                      ),
+                    ),
+                    const Spacer(),
+                    if (i == 0)
+                      Text(
+                        'يبدأ',
+                        style: flatCairo(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w800,
+                          color: FlatColors.mintDark,
+                        ),
+                      )
+                    else if (i == _speakOrder.length - 1)
+                      Text(
+                        'يقفل',
+                        style: flatCairo(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w800,
+                          color: FlatColors.ink.withValues(alpha: 0.6),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            const SizedBox(height: 12),
+            FilledButton(
+              key: const Key('uc_order_vote'),
+              onPressed: _beginVoting,
+              style: FilledButton.styleFrom(
+                backgroundColor: FunkyColors.violet,
+                padding: const EdgeInsets.symmetric(vertical: 14),
+              ),
+              child: Text(
+                'خلصنا الكلام — نبدأ التصويت',
+                style: flatCairo(
+                  fontSize: 17,
+                  fontWeight: FontWeight.w900,
+                  color: Colors.white,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 
   Widget _buildMrWhiteGuess() {
     return OfflineGameScaffold(
