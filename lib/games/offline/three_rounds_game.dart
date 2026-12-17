@@ -7,6 +7,7 @@ import '../../widgets/offline_game_scaffold.dart';
 import '../../widgets/game_intro_widget.dart';
 import '../../services/audio_service.dart';
 import '../../data/heads_up_data.dart';
+import '../../data/three_rounds_words.dart';
 import '../../theme/funky_theme.dart';
 import '../../theme/flat_theme.dart';
 
@@ -87,7 +88,8 @@ class _ThreeRoundsGameState extends State<ThreeRoundsGame> {
   }
 
   void _buildDeck() {
-    final pool = <String>{};
+    // بنك «ثلاث جولات» المصري بيتخلط مع كروت التمثيل عشان الدك يتنوع.
+    final pool = <String>{...kThreeRoundsWords};
     for (final cat in headsUpCategories) {
       for (final w in (cat['words'] as List).cast<String>()) {
         pool.add(w);
@@ -188,7 +190,8 @@ class _ThreeRoundsGameState extends State<ThreeRoundsGame> {
     _round++;
     // Rebuild the deck from the SAME cards (official: all names go back).
     _buildDeckFromCurrent();
-    setState(() => _phase = _TPhase.carryChoice);
+    // قوانين الجولة الجديدة بتظهر الأول، وبعدها قرار الوقت الباقي.
+    setState(() => _phase = _TPhase.roundIntro);
   }
 
   late List<String> _fameCards = [];
@@ -377,54 +380,17 @@ class _ThreeRoundsGameState extends State<ThreeRoundsGame> {
   Widget _buildRoundIntro() {
     final info = _roundInfo[_round]!;
     return _scaffold(
-      Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Container(
-                padding: const EdgeInsets.all(24),
-                decoration: BoxDecoration(
-                  color: FlatColors.tileWhite,
-                  borderRadius: BorderRadius.circular(24),
-                  border: Border.all(color: FlatColors.ink, width: 2.5),
-                ),
-                child: Column(
-                  children: [
-                    Text(
-                      info.$1,
-                      style: flatCairo(
-                        fontSize: 26,
-                        fontWeight: FontWeight.w900,
-                        color: FlatColors.ink,
-                      ),
-                      textDirection: TextDirection.rtl,
-                    ),
-                    const SizedBox(height: 12),
-                    Text(
-                      info.$2,
-                      textAlign: TextAlign.center,
-                      style: flatCairo(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                        color: FlatColors.ink,
-                        height: 1.7,
-                      ),
-                      textDirection: TextDirection.rtl,
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 24),
-              _bigButton('فهمنا! يلا', () {
-                AudioService.playClick();
-                setState(() => _phase = _TPhase.turnReady);
-                _pendingSeconds = null;
-              }),
-            ],
-          ),
-        ),
+      RoundRulesCard(
+        title: info.$1,
+        rules: info.$2,
+        onStart: () {
+          AudioService.playClick();
+          setState(
+            () =>
+                _phase = _round == 1 ? _TPhase.turnReady : _TPhase.carryChoice,
+          );
+          _pendingSeconds = null;
+        },
       ),
     );
   }
@@ -699,9 +665,7 @@ class _ThreeRoundsGameState extends State<ThreeRoundsGame> {
               ),
               const SizedBox(height: 24),
               _bigButton(
-                _round >= 3
-                    ? 'النتيجة النهائية!'
-                    : 'الجولة ${_round + 1} ⏭️',
+                _round >= 3 ? 'النتيجة النهائية!' : 'الجولة ${_round + 1} ⏭️',
                 () {
                   AudioService.playClick();
                   _nextRound();
@@ -826,8 +790,8 @@ class _ThreeRoundsGameState extends State<ThreeRoundsGame> {
       child: ElevatedButton(
         onPressed: onTap,
         style: ElevatedButton.styleFrom(
-            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
-            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
+          disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+          disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
           backgroundColor: color ?? FlatColors.mintDark,
           foregroundColor: Colors.white,
           padding: const EdgeInsets.symmetric(vertical: 16),
@@ -849,8 +813,8 @@ class _ThreeRoundsGameState extends State<ThreeRoundsGame> {
     return ElevatedButton(
       onPressed: onTap,
       style: ElevatedButton.styleFrom(
-            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
-            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
+        disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
+        disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
         backgroundColor: color,
         foregroundColor: Colors.white,
         padding: const EdgeInsets.symmetric(vertical: 18),
@@ -864,6 +828,88 @@ class _ThreeRoundsGameState extends State<ThreeRoundsGame> {
         label,
         style: flatCairo(fontSize: 18, fontWeight: FontWeight.w900),
         textDirection: TextDirection.rtl,
+      ),
+    );
+  }
+}
+
+/// كارت قوانين الجولة — بين كل جولة واللي بعدها: اسم الجولة وقوانينها،
+/// وزرار واحد «فهمنا! يلا». مستقل عشان يتصور ويتست لوحده.
+class RoundRulesCard extends StatelessWidget {
+  const RoundRulesCard({
+    super.key,
+    required this.title,
+    required this.rules,
+    required this.onStart,
+  });
+
+  final String title;
+  final String rules;
+  final VoidCallback onStart;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              padding: const EdgeInsets.all(24),
+              decoration: BoxDecoration(
+                color: FlatColors.tileWhite,
+                borderRadius: BorderRadius.circular(24),
+                border: Border.all(color: FlatColors.ink, width: 2.5),
+              ),
+              child: Column(
+                children: [
+                  Text(
+                    title,
+                    style: flatCairo(
+                      fontSize: 26,
+                      fontWeight: FontWeight.w900,
+                      color: FlatColors.ink,
+                    ),
+                    textDirection: TextDirection.rtl,
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    rules,
+                    textAlign: TextAlign.center,
+                    style: flatCairo(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                      color: FlatColors.ink,
+                      height: 1.7,
+                    ),
+                    textDirection: TextDirection.rtl,
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 24),
+            FilledButton(
+              key: const Key('tr_rules_go'),
+              onPressed: onStart,
+              style: FilledButton.styleFrom(
+                backgroundColor: FlatColors.mintDark,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 36,
+                  vertical: 16,
+                ),
+              ),
+              child: Text(
+                'فهمنا! يلا 💪',
+                style: flatCairo(
+                  fontSize: 20,
+                  fontWeight: FontWeight.w900,
+                  color: Colors.white,
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

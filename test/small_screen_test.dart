@@ -975,6 +975,7 @@ void main() {
     await flushFontCallbacks(tester);
     // Round 1 intro
     await capture360(tester, 'tr_round1');
+    await capture360(tester, 'tr_rules');
     expectNoOverflow(tester);
     await tapIf(tester, find.text('فهمنا! يلا 💪'));
     await fixedPumps(tester);
