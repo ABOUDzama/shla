@@ -42,7 +42,13 @@ class DrawingPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(DrawingPainter old) => old.points.length != points.length;
+  bool shouldRepaint(DrawingPainter old) {
+    // القائمة بتتعدّل في مكانها (add) فالـpainter القديم والجديد بيشاوروا
+    // على نفس الليستة: أي مقارنة بالطول بترجع «مفيش تغيير» والرسمة مش
+    // بتظهر غير بعد التسليم. CustomPaint أصلاً مبيتعاد رسمه غير لما
+    // الويدجت تتبني تاني، فالأصح إننا نرسم دايمًا.
+    return true;
+  }
 }
 
 // ─── Game ──────────────────────────────────────────────────────────
@@ -604,11 +610,7 @@ class _PictionaryGameState extends State<PictionaryGame> {
                 ),
                 child: Row(
                   children: [
-                    Icon(
-                      Icons.line_weight,
-                      color: FlatColors.ink,
-                      size: 18,
-                    ),
+                    Icon(Icons.line_weight, color: FlatColors.ink, size: 18),
                     Expanded(
                       child: Slider(
                         value: _strokeWidth,
@@ -633,8 +635,12 @@ class _PictionaryGameState extends State<PictionaryGame> {
                     style: flatCairo(fontWeight: FontWeight.w900, fontSize: 15),
                   ),
                   style: ElevatedButton.styleFrom(
-            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
-            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
+                    disabledBackgroundColor: FlatColors.ink.withValues(
+                      alpha: 0.14,
+                    ),
+                    disabledForegroundColor: FlatColors.ink.withValues(
+                      alpha: 0.45,
+                    ),
                     elevation: 0,
                     backgroundColor: FlatColors.mintDark,
                     foregroundColor: Colors.white,
@@ -714,17 +720,11 @@ class _PictionaryGameState extends State<PictionaryGame> {
                   fillColor: Colors.white,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(16),
-                    borderSide: BorderSide(
-                      color: FlatColors.border,
-                      width: 2,
-                    ),
+                    borderSide: BorderSide(color: FlatColors.border, width: 2),
                   ),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(16),
-                    borderSide: BorderSide(
-                      color: FlatColors.border,
-                      width: 2,
-                    ),
+                    borderSide: BorderSide(color: FlatColors.border, width: 2),
                   ),
                   contentPadding: const EdgeInsets.symmetric(
                     horizontal: 20,
@@ -745,8 +745,12 @@ class _PictionaryGameState extends State<PictionaryGame> {
                   style: flatCairo(fontSize: 18, fontWeight: FontWeight.w900),
                 ),
                 style: ElevatedButton.styleFrom(
-            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
-            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
+                  disabledBackgroundColor: FlatColors.ink.withValues(
+                    alpha: 0.14,
+                  ),
+                  disabledForegroundColor: FlatColors.ink.withValues(
+                    alpha: 0.45,
+                  ),
                   elevation: 0,
                   backgroundColor: FlatColors.day,
                   foregroundColor: FlatColors.ink,
@@ -873,8 +877,10 @@ class _PictionaryGameState extends State<PictionaryGame> {
                               ),
                             ),
                             style: ElevatedButton.styleFrom(
-            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
-            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
+                              disabledBackgroundColor: FlatColors.ink
+                                  .withValues(alpha: 0.14),
+                              disabledForegroundColor: FlatColors.ink
+                                  .withValues(alpha: 0.45),
                               elevation: 0,
                               backgroundColor: FlatColors.mintDark,
                               foregroundColor: Colors.white,
@@ -899,8 +905,10 @@ class _PictionaryGameState extends State<PictionaryGame> {
                               ),
                             ),
                             style: ElevatedButton.styleFrom(
-            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
-            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
+                              disabledBackgroundColor: FlatColors.ink
+                                  .withValues(alpha: 0.14),
+                              disabledForegroundColor: FlatColors.ink
+                                  .withValues(alpha: 0.45),
                               elevation: 0,
                               backgroundColor: FlatColors.mafia,
                               foregroundColor: Colors.white,
