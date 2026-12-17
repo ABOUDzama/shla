@@ -11,7 +11,6 @@ import 'package:socket_io_client/socket_io_client.dart' as sio;
 
 import 'package:shella/games/online/heads_up_game_online.dart';
 import 'package:shella/games/online/just_one_game_online.dart';
-import 'package:shella/games/online/mafia_game_online.dart';
 import 'package:shella/games/online/psych_game_online.dart';
 import 'package:shella/games/online/spy_game_online.dart';
 import 'package:shella/games/online/undercover_game_online.dart';
@@ -44,12 +43,6 @@ void main() {
       roomPlayers: [],
     ),
     'undercover': () => UndercoverGameOnline(
-      isHost: true,
-      roomCode: '12345',
-      playerName: 'أحمد',
-      roomPlayers: players,
-    ),
-    'mafia': () => MafiaGameOnline(
       isHost: true,
       roomCode: '12345',
       playerName: 'أحمد',

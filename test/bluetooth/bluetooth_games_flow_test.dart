@@ -603,27 +603,6 @@ void main() {
       await finish(t);
     });
 
-    testWidgets(
-      'الخدعة: both write a lie, the options appear, the truth does not',
-      (t) async {
-        await connect(t, FakeLink(), h: 3600);
-        await t.tap(find.byKey(const Key('bt_start_bluff')).first);
-        await settle(t);
-        expect(find.byKey(const Key('bl_input')), findsNWidgets(2));
-        await t.enterText(find.byKey(const Key('bl_input')).first, 'خدعة أولى');
-        await t.tap(find.byKey(const Key('bl_send')).first);
-        await settle(t);
-        expect(find.byKey(const Key('bl_mine')), findsOneWidget);
-        expect(find.byKey(const Key('bl_opt_0')), findsNothing);
-        await t.enterText(find.byKey(const Key('bl_input')).last, 'خدعة تانية');
-        await t.tap(find.byKey(const Key('bl_send')).last);
-        await settle(t);
-        expect(find.byKey(const Key('bl_opt_0')), findsNWidgets(2));
-        expect(find.byKey(const Key('bl_truth')), findsNothing);
-        await finish(t);
-      },
-    );
-
     testWidgets('شنطة السفر: the bag hides on the phone whose turn it is', (
       t,
     ) async {

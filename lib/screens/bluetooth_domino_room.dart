@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../bluetooth/auction_engine.dart';
-import '../bluetooth/bluff_engine.dart';
 import '../bluetooth/bus_complete_engine.dart';
 import '../bluetooth/first_letter_engine.dart';
 import '../bluetooth/link_engine.dart';
@@ -132,15 +131,6 @@ final List<GroupGameSpec> kGroupGames = [
     maxPlayers: 4,
     make: (h) => _mk(h, FirstLetterEngine()),
     view: (c) => FirstLetterLinkView(c as SeatedLinkGame<FirstLetterEngine>),
-  ),
-  GroupGameSpec(
-    id: 'bluff',
-    title: 'الخدعة',
-    cover: 'assets/tiles/truth_lie.webp',
-    minPlayers: 2,
-    maxPlayers: 4,
-    make: (h) => _mk(h, BluffEngine()),
-    view: (c) => BluffLinkView(c as SeatedLinkGame<BluffEngine>),
   ),
   GroupGameSpec(
     id: 'spy',

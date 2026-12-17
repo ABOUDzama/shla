@@ -10,7 +10,6 @@ import 'package:shella/bluetooth/link_session.dart';
 import 'package:shella/bluetooth/most_likely_engine.dart';
 import 'package:shella/bluetooth/ranking_engine.dart';
 import 'package:shella/bluetooth/auction_engine.dart';
-import 'package:shella/bluetooth/bluff_engine.dart';
 import 'package:shella/bluetooth/first_letter_engine.dart';
 import 'package:shella/bluetooth/secret_number_engine.dart';
 import 'package:shella/bluetooth/spy_engine.dart';
@@ -296,39 +295,6 @@ void main() {
         }
         for (var s = 0; s < n; s++) {
           expect(r.phone(s).engine.over, isTrue);
-        }
-      },
-    );
-
-    test(
-      'bluff, $n phones: nobody sees the truth before the vote closes',
-      () async {
-        final r = Room(BluffEngine.new);
-        await r.open(guestCount);
-        await r.host.start();
-        await settle();
-        for (var s = 0; s < n; s++) {
-          await r.phone(s).act({'a': 'fake', 'round': 0, 'text': 'خدعة$s'});
-          await settle();
-          for (var g = 1; g < n; g++) {
-            expect(r.phone(g).engine.truthText, isEmpty);
-            if (s < n - 1) expect(r.phone(g).engine.options, isEmpty);
-          }
-        }
-        final ti = r.host.engine.options.indexOf(r.host.engine.truthText);
-        expect(ti, greaterThanOrEqualTo(0));
-        for (var g = 1; g < n; g++) {
-          expect(r.phone(g).engine.options.length, n + 1);
-          expect(r.phone(g).engine.truthText, isEmpty);
-        }
-        for (var s = 0; s < n; s++) {
-          await r.phone(s).act({'a': 'vote', 'round': 0, 'pick': ti});
-          await settle();
-        }
-        for (var s = 0; s < n; s++) {
-          expect(r.phone(s).engine.phase, 'results');
-          expect(r.phone(s).engine.scores[s], 2);
-          expect(r.phone(s).engine.truthText, r.host.engine.truthText);
         }
       },
     );

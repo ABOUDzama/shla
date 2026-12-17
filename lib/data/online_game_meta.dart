@@ -14,7 +14,6 @@ const Map<String, OnlineGameMeta> kOnlineGameMeta = <String, OnlineGameMeta>{
   'gobblet': OnlineGameMeta('جوبلت', '🔴🔵'),
   'codenames': OnlineGameMeta('كود نيمز', '🕵️'),
   'spy': OnlineGameMeta('الجاسوس', '🕵️'),
-  'mafia': OnlineGameMeta('مافيا', '🔫'),
   'undercover': OnlineGameMeta('أندر كافر', '🥷'),
   'wavelength': OnlineGameMeta('المؤشر', '📶'),
   'heads_up': OnlineGameMeta('خمّنها', '🤔'),
@@ -48,11 +47,9 @@ const Map<String, OnlineGameMeta> kOnlineGameMeta = <String, OnlineGameMeta>{
   'three_rounds': OnlineGameMeta('ثلاث جولات', '⏱️'),
   'fake_artist': OnlineGameMeta('الرسام المزيف', '🖌️'),
   'reactor_quiz': OnlineGameMeta('صح ولا غلط؟', '⚡'),
-  'love_letter': OnlineGameMeta('رسالة حب', '💌'),
   'blocade': OnlineGameMeta('بلوكيد', '🧱'),
   'domino': OnlineGameMeta('دومينو', '🁣'),
   'ludo': OnlineGameMeta('لودو', '🎲'),
-  'bluff': OnlineGameMeta('حقيقي ولا خدعة', '🤥'),
   'password': OnlineGameMeta('كلمة السر', '🔑'),
   'travel_bag': OnlineGameMeta('شنطة السفر', '🧳'),
   'word_story': OnlineGameMeta('كلمة بكلمة', '📖'),
@@ -78,11 +75,6 @@ const Map<String, List<String>> kOnlineGameSteps = <String, List<String>>{
 'كل لاعب عنده قطع بيحاول يوصّلها للناحية التانية.',
     'القطع بتحاصر قطع الخصم وتمنعها تتحرك.',
     'اللي يمنع الخصم من أي حركة أو يوصل قطعه الأول بيكسب.',
-  ],
-  'bluff': <String>[
-'الكروت بتتوزع، واللاعب بيعلن رقم بيلعب عليه.',
-    'ممكن تعلن الحقيقة، وممكن تبلّف — والباقي بيقرروا يصدّقوا ولا يشكّوا.',
-    'اللي بيتكشف بيلف ياخد الكروت، واللي يخلص كروته الأول بيكسب.',
   ],
   'bus_complete': <String>[
 'بيظهر حرف، وكل لاعب يملأ الخانات: اسم، حيوان، أكل، حاجة، بلاد.',
@@ -145,21 +137,10 @@ const Map<String, List<String>> kOnlineGameSteps = <String, List<String>>{
     'التلميحات اللي بتتشابه بتتشال، والباقي بس اللي بيوصل للخمّن.',
     'الفريق بيكسب لما يخمّن الكلمة من التلميحات المتفق عليها.',
   ],
-  'love_letter': <String>[
-'كل لاعب معاه كروت، وهدفه يوصل رسالته للأميرة.',
-    'تلعب كارت في دورك وتنفذ اللي مكتوب عليه.',
-    'آخر لاعب فاضل أو اللي يوصل الأميرة بيكسب الجولة.',
-  ],
   'ludo': <String>[
 'كل لاعب عنده ٤ قطع في البيت.',
     'الزهر بيرمي وبيحرك القطعة، ولازم ٦ عشان القطعة تطلع.',
     'اللي يوصل قطعه كلها للنهاية الأول بيكسب.',
-  ],
-  'mafia': <String>[
-'الأدوار بتتوزع سرًا: مافيا، دكتور، محقق، وباقي اللاعبين مواطنين.',
-    'بالليل المافيا بتختار ضحية، والدكتور بيحمي واحد، والمحقق بيسأل عن لاعب.',
-    'بالنهار الكل بيتناقش ويصوّت مين يشيلوه من اللعبة.',
-    'المافيا بتكسب لما عددهم يساوي عدد المواطنين، والمواطنين بيكسبوا لما يشيلوا المافيا كلها.',
   ],
   'memory_match': <String>[
 'الكروت مقلوبة، وكل لاعب يقلب كرتين في دوره.',

@@ -15,13 +15,11 @@ import 'package:shella/games/online/who_said_online.dart';
 import 'package:shella/games/online/word_story_online.dart';
 import 'package:shella/games/online/travel_bag_online.dart';
 import 'package:shella/games/online/pair_quiz_online.dart';
-import 'package:shella/games/online/love_letter_online.dart';
 import 'package:shella/games/online/password_online.dart';
 import 'package:shella/games/online/fake_artist_online.dart';
 import 'package:shella/games/online/reactor_quiz_online.dart';
 import 'package:shella/games/online/three_rounds_online.dart';
 import 'package:shella/games/online/wink_murder_online.dart';
-import 'package:shella/games/online/bluff_online.dart';
 import 'package:shella/games/online/ai_real_online.dart';
 import 'package:shella/games/online/ghost_word_online.dart';
 import 'package:shella/games/online/first_letter_game_online.dart';
@@ -121,8 +119,6 @@ void main() {
             isHost: h, roomCode: '12345', roomPlayers: roomPlayers),
         'password': (h) => PasswordOnline(
             isHost: h, roomCode: '12345', roomPlayers: roomPlayers),
-        'bluff': (h) => BluffOnline(
-            isHost: h, roomCode: '12345', roomPlayers: roomPlayers),
         'ai_real': (h) => AiRealOnline(
             isHost: h, roomCode: '12345', roomPlayers: roomPlayers),
         'ghost_word': (h) => GhostWordOnline(
@@ -136,8 +132,6 @@ void main() {
         'fake_artist': (h) => FakeArtistOnline(
             isHost: h, roomCode: '12345', roomPlayers: roomPlayers),
         'reactor_quiz': (h) => ReactorQuizOnline(
-            isHost: h, roomCode: '12345', roomPlayers: roomPlayers),
-        'love_letter': (h) => LoveLetterOnline(
             isHost: h, roomCode: '12345', roomPlayers: roomPlayers),
         'blocade': (h) => BlocadeOnline(
             isHost: h, roomCode: '12345', roomPlayers: roomPlayers),

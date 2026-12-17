@@ -22,7 +22,6 @@ import '../games/online/pictionary_game_online.dart';
 import '../games/online/codenames_game_online.dart';
 import '../games/online/spy_game_online.dart';
 import '../games/online/undercover_game_online.dart';
-import '../games/online/mafia_game_online.dart';
 import '../games/online/wavelength_game_online.dart';
 import '../games/online/heads_up_game_online.dart';
 import '../games/online/just_one_game_online.dart';
@@ -37,11 +36,9 @@ import '../games/online/wink_murder_online.dart';
 import '../games/online/three_rounds_online.dart';
 import '../games/online/fake_artist_online.dart';
 import '../games/online/reactor_quiz_online.dart';
-import '../games/online/love_letter_online.dart';
 import '../games/online/blocade_online.dart';
 import '../games/online/domino_online.dart';
 import '../games/online/ludo_online.dart';
-import '../games/online/bluff_online.dart';
 import '../games/online/password_online.dart';
 import '../games/online/travel_bag_online.dart';
 import '../games/online/word_story_online.dart';
@@ -73,7 +70,6 @@ const Map<String, String> _onlineCovers = {
   'gobblet': 'assets/tiles/goblet.webp',
   'codenames': 'assets/tiles/codenames.webp',
   'spy': 'assets/tiles/spy.webp',
-  'mafia': 'assets/tiles/mafia.webp',
   'undercover': 'assets/tiles/undercover.webp',
   'wavelength': 'assets/tiles/wavelength.webp',
   'heads_up': 'assets/tiles/heads_up.webp',
@@ -113,7 +109,6 @@ const Map<String, String> _onlineCovers = {
   'three_rounds': 'assets/tiles/three_rounds.webp',
   'fake_artist': 'assets/tiles/fake_artist.webp',
   'reactor_quiz': 'assets/tiles/reactor_quiz.webp',
-  'love_letter': 'assets/tiles/love_letter.webp',
   'blocade': 'assets/tiles/blocade.webp',
   'ludo': 'assets/tiles/ludo.webp',
   'domino': 'assets/tiles/domino.webp',
@@ -461,14 +456,6 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
             roomPlayers: _players,
           );
           break;
-        case 'mafia':
-          gameScreen = MafiaGameOnline(
-            isHost: widget.isHost,
-            roomCode: widget.roomCode,
-            playerName: widget.playerName,
-            roomPlayers: _players,
-          );
-          break;
         case 'undercover':
           gameScreen = UndercoverGameOnline(
             isHost: widget.isHost,
@@ -565,14 +552,6 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
             roomPlayers: _players,
           );
           break;
-        case 'love_letter':
-          gameScreen = LoveLetterOnline(
-            isHost: widget.isHost,
-            roomCode: widget.roomCode,
-            playerName: widget.playerName,
-            roomPlayers: _players,
-          );
-          break;
         case 'blocade':
           gameScreen = BlocadeOnline(
             isHost: widget.isHost,
@@ -591,14 +570,6 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
           break;
         case 'ludo':
           gameScreen = LudoOnline(
-            isHost: widget.isHost,
-            roomCode: widget.roomCode,
-            playerName: widget.playerName,
-            roomPlayers: _players,
-          );
-          break;
-        case 'bluff':
-          gameScreen = BluffOnline(
             isHost: widget.isHost,
             roomCode: widget.roomCode,
             playerName: widget.playerName,
@@ -1088,15 +1059,6 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
                                         : null,
                                   ),
                                   _GameCard(
-                                    title: 'مافيا',
-                                    art: _onlineCovers['mafia'],
-                                    emoji: '🔫',
-                                    color: FlatColors.tilePastels[3],
-                                    onTap: (isReady && widget.isHost)
-                                        ? () => _selectGame('mafia')
-                                        : null,
-                                  ),
-                                  _GameCard(
                                     title: 'أندر كافر',
                                     art: _onlineCovers['undercover'],
                                     emoji: '🥷',
@@ -1391,15 +1353,6 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
                                     color: FlatColors.tilePastels[5],
                                     onTap: (isReady && widget.isHost)
                                         ? () => _selectGame('reactor_quiz')
-                                        : null,
-                                  ),
-                                  _GameCard(
-                                    title: 'رسالة حب',
-                                    art: _onlineCovers['love_letter'],
-                                    emoji: '💌',
-                                    color: FlatColors.tilePastels[3],
-                                    onTap: (isReady && widget.isHost)
-                                        ? () => _selectGame('love_letter')
                                         : null,
                                   ),
                                   _GameCard(

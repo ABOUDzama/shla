@@ -23,7 +23,6 @@ import '../games/offline/word_chain_game.dart';
 import '../games/offline/truth_or_dare_game.dart';
 
 import '../games/offline/coup_game.dart';
-import '../games/offline/love_letter_game.dart';
 import '../games/offline/hangman_game.dart';
 import '../games/offline/connect4_game.dart';
 import '../games/offline/checkers_game.dart';
@@ -45,7 +44,6 @@ import '../games/offline/emoji_guess_game.dart';
 import '../games/offline/password_game.dart';
 import '../games/offline/spy_game.dart';
 import '../games/offline/undercover_game.dart';
-import '../games/offline/mafia_game.dart';
 import '../games/offline/would_rather_game.dart';
 import '../games/offline/word_story_game.dart';
 import '../games/offline/never_have_i_game.dart';
@@ -106,7 +104,6 @@ import '../games/offline/three_rounds_game.dart';
 import '../games/offline/fake_artist_game.dart';
 import '../games/offline/pair_quiz_game.dart';
 import '../games/offline/codenames_game.dart';
-import '../games/offline/bluff_game.dart';
 import '../games/offline/ai_real_game.dart';
 import '../games/offline/touch_ball_game.dart';
 import '../theme/funky_theme.dart';
@@ -269,14 +266,6 @@ class GameRegistry {
       screen: const CoupGame(),
     ),
     GameModel(
-      title: 'رسالة حب',
-      description:
-          'اسحب كارت وارمي واحد، وخمّن واقنع وخبّي كارته.. آخر واحد صاحي ياخد القلب 💗',
-      icon: Icons.favorite_rounded,
-      color: FunkyColors.pink,
-      screen: const LoveLetterGame(),
-    ),
-    GameModel(
       title: 'ارسم وخمّن',
       description: 'ارسم بصباعك والثاني يخمّن!',
       icon: Icons.brush,
@@ -338,13 +327,6 @@ class GameRegistry {
       icon: Icons.grid_on,
       color: FunkyColors.sky,
       screen: CodenamesGame(),
-    ),
-    GameModel(
-      title: 'حقيقي ولا خدعة',
-      description: 'صورة قدام الشلة.. حقيقية ولا متلعبة؟ صوّتوا في سرية!',
-      icon: Icons.image_search,
-      color: FunkyColors.cyan,
-      screen: BluffGame(),
     ),
     GameModel(
       title: 'حقيقي ولا AI',
@@ -443,13 +425,6 @@ class GameRegistry {
       icon: Icons.groups_rounded,
       color: FunkyColors.violet,
       screen: UndercoverGame(),
-    ),
-    GameModel(
-      title: 'مافيا',
-      description: 'مافيا خفية بينكم.. ليلًا بتقتل ونهارًا القرية بتحقق!',
-      icon: Icons.nightlight_round,
-      color: FunkyColors.pink,
-      screen: MafiaGame(),
     ),
     GameModel(
       title: 'لو خيروك',

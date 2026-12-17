@@ -1,11 +1,9 @@
 import 'package:flutter/material.dart';
 
 import 'package:shella/games/online/ai_real_online.dart';
-import 'package:shella/games/online/bluff_online.dart';
 import 'package:shella/games/online/blocade_online.dart';
 import 'package:shella/games/online/fake_artist_online.dart';
 import 'package:shella/games/online/ghost_word_online.dart';
-import 'package:shella/games/online/love_letter_online.dart';
 import 'package:shella/games/online/ludo_online.dart';
 import 'package:shella/games/online/never_have_i_online.dart';
 import 'package:shella/games/online/pair_quiz_online.dart';
@@ -64,12 +62,6 @@ Widget buildLiveGame(
           roomCode: roomCode,
           playerName: playerName,
           roomPlayers: roomPlayers);
-    case 'bluff':
-      return BluffOnline(
-          isHost: isHost,
-          roomCode: roomCode,
-          playerName: playerName,
-          roomPlayers: roomPlayers);
     case 'ai_real':
       return AiRealOnline(
           isHost: isHost,
@@ -108,12 +100,6 @@ Widget buildLiveGame(
           roomPlayers: roomPlayers);
     case 'reactor_quiz':
       return ReactorQuizOnline(
-          isHost: isHost,
-          roomCode: roomCode,
-          playerName: playerName,
-          roomPlayers: roomPlayers);
-    case 'love_letter':
-      return LoveLetterOnline(
           isHost: isHost,
           roomCode: roomCode,
           playerName: playerName,

@@ -6,7 +6,6 @@ import 'package:shella/bluetooth/connect4_link_engine.dart';
 import 'package:shella/bluetooth/most_likely_engine.dart';
 import 'package:shella/bluetooth/ranking_engine.dart';
 import 'package:shella/bluetooth/auction_engine.dart';
-import 'package:shella/bluetooth/bluff_engine.dart';
 import 'package:shella/bluetooth/first_letter_engine.dart';
 import 'package:shella/bluetooth/secret_number_engine.dart';
 import 'package:shella/bluetooth/spy_engine.dart';
@@ -365,50 +364,6 @@ void main() {
         expect(e.round, 1);
       },
     );
-
-    test('bluff $n players: lies stay hidden, the truth is scored', () {
-      final e = BluffEngine()..begin(Random(8), names);
-      expect(e.phase, 'write');
-      for (var s = 0; s < n; s++) {
-        expect(e.apply(s, {'a': 'fake', 'round': 0, 'text': 'خدعة$s'}), isTrue);
-        if (s < n - 1) {
-          final g = mirror(e, BluffEngine(), n - 1);
-          expect(
-            g.options,
-            isEmpty,
-            reason: 'no options before everyone wrote',
-          );
-        }
-      }
-      expect(e.phase, 'vote');
-      expect(e.options.length, n + 1, reason: 'the lies and the truth');
-      // A phone sees the mixed options but never the answer itself.
-      final g = mirror(e, BluffEngine(), n - 1);
-      expect(g.truthText, isEmpty);
-      expect(g.options.length, n + 1);
-      final ti = e.options.indexOf(e.truthText);
-      expect(ti, greaterThanOrEqualTo(0));
-      // Nobody can vote their own lie.
-      final ownLie = e.options.indexOf('خدعة1');
-      expect(e.apply(1, {'a': 'vote', 'round': 0, 'pick': ownLie}), isFalse);
-      for (var s = 0; s < n; s++) {
-        expect(e.apply(s, {'a': 'vote', 'round': 0, 'pick': ti}), isTrue);
-      }
-      expect(e.phase, 'results');
-      expect(
-        e.scores.every((v) => v == 2),
-        isTrue,
-        reason: 'everyone found it',
-      );
-      expect(
-        e.apply(1, {'a': 'next', 'round': 0}),
-        isFalse,
-        reason: 'host only',
-      );
-      expect(e.apply(0, {'a': 'next', 'round': 0}), isTrue);
-      expect(e.round, 1);
-      expect(e.phase, 'write');
-    });
   }
 
   for (final n in [3, 4]) {
@@ -479,28 +434,6 @@ void main() {
     expect(e.phase, 'results');
     expect(e.winner, -1);
     expect(e.scores, [0, 0, 0]);
-  });
-
-  test('bluff: a lie that fools people scores its author', () {
-    final e = BluffEngine()..begin(Random(3), ['A', 'B', 'C']);
-    e.apply(0, {'a': 'fake', 'round': 0, 'text': 'خدعة ألف'});
-    e.apply(1, {'a': 'fake', 'round': 0, 'text': 'خدعة باء'});
-    e.apply(2, {'a': 'fake', 'round': 0, 'text': 'خدعة جيم'});
-    final ti = e.options.indexOf(e.truthText);
-    final lie = e.options.indexOf('خدعة باء');
-    e.apply(0, {'a': 'vote', 'round': 0, 'pick': lie});
-    e.apply(1, {'a': 'vote', 'round': 0, 'pick': ti});
-    e.apply(2, {'a': 'vote', 'round': 0, 'pick': lie});
-    expect(e.phase, 'results');
-    expect(
-      e.scores[1],
-      4,
-      reason: 'found the truth +2, and two players voted the lie +2',
-    );
-    expect(e.scores[0], 0);
-    // The answer itself cannot be typed in as a lie.
-    final f = BluffEngine()..begin(Random(3), ['A', 'B']);
-    expect(f.apply(0, {'a': 'fake', 'round': 0, 'text': f.truthText}), isFalse);
   });
 
   test('word story: the host can take back the last word, a guest cannot', () {

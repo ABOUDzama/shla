@@ -19,7 +19,6 @@ import '../bluetooth/connect4_link_engine.dart';
 import '../bluetooth/ranking_engine.dart';
 import '../bluetooth/would_rather_engine.dart';
 import '../bluetooth/auction_engine.dart';
-import '../bluetooth/bluff_engine.dart';
 import '../bluetooth/first_letter_engine.dart';
 import '../bluetooth/most_likely_engine.dart';
 import '../bluetooth/secret_number_engine.dart';
@@ -181,7 +180,6 @@ class _BluetoothScreenState extends State<BluetoothScreen>
       reg(WordStoryEngine());
       reg(WordChainEngine());
       reg(FirstLetterEngine());
-      reg(BluffEngine());
       reg(SpyEngine());
       reg(TravelBagEngine());
       reg(TruthOrLieEngine());
@@ -382,7 +380,6 @@ class _BluetoothScreenState extends State<BluetoothScreen>
     ('word_story', 'كلمة بكلمة', 'assets/tiles/story.webp'),
     ('word_chain', 'سلسلة الكلمات', 'assets/tiles/word_chain.webp'),
     ('first_letter', 'أول حرف', 'assets/tiles/first_letter.webp'),
-    ('bluff', 'الخدعة', 'assets/tiles/truth_lie.webp'),
     ('spy', 'الجاسوس', 'assets/tiles/spy.webp'),
     ('travel_bag', 'شنطة السفر', 'assets/tiles/travel_bag.webp'),
     ('truth_or_lie', 'حقيقة أو هبد', 'assets/tiles/truth_cap.webp'),
@@ -701,13 +698,6 @@ class _BluetoothScreenState extends State<BluetoothScreen>
                     s.isHost,
                   ),
                   _gameCard(
-                    'bt_start_bluff',
-                    'الخدعة',
-                    'assets/tiles/truth_lie.webp',
-                    _ctl['bluff']!.start,
-                    s.isHost,
-                  ),
-                  _gameCard(
                     'bt_start_spy',
                     'الجاسوس',
                     'assets/tiles/spy.webp',
@@ -983,7 +973,6 @@ class _BluetoothScreenState extends State<BluetoothScreen>
       'first_letter' => FirstLetterLinkView(
         c as LinkGameController<FirstLetterEngine>,
       ),
-      'bluff' => BluffLinkView(c as LinkGameController<BluffEngine>),
       'spy' => SpyLinkView(c as LinkGameController<SpyEngine>),
       'travel_bag' => TravelBagLinkView(
         c as LinkGameController<TravelBagEngine>,

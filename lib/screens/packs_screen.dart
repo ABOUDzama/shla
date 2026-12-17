@@ -320,7 +320,6 @@ class _PacksScreenState extends State<PacksScreen> {
 
   /// باكات صور: بنختار صور من الجهاز وبتتنسخ جوه مخزن التطبيق.
   static const List<Map<String, String>> _imageGames = [
-    {'id': 'bluff', 'title': 'حقيقي ولا خدعة', 'icon': '🖼️'},
     {'id': 'ai_real', 'title': 'حقيقي ولا AI', 'icon': '🤖'},
   ];
 

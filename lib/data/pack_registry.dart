@@ -1,5 +1,4 @@
 import 'ai_real_data.dart';
-import 'bluff_data.dart';
 import 'codenames_data.dart';
 import 'emoji_guess_data.dart';
 import 'fake_artist_data.dart';
@@ -472,16 +471,6 @@ List<ContentPack> allContentPacks() {
     name: 'كل الصور',
     icon: '📷',
     items: aiRealItems,
-  );
-
-  // حقيقي ولا خدعة
-  add(
-    gameId: 'bluff',
-    gameTitle: 'حقيقي ولا خدعة',
-    id: 'bluff_all',
-    name: 'كل الصور',
-    icon: '🖼️',
-    items: bluffItems,
   );
 
   // الدفعة التالتة — محتوى جديد بالكامل، كل باك جاهز بشكله النهائي.

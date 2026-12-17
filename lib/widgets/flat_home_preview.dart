@@ -9,7 +9,6 @@ class FlatHomePreview extends StatelessWidget {
   const FlatHomePreview({super.key});
 
   static final _tiles = <(String, String, Color, String?)>[
-    ('مافيا', '🔫', FlatColors.mafia, 'جديد'),
     ('أندر كافر', '🥷', Color(0xFF9B7EDE), 'جديد'),
     ('الجاسوس', '🕵', FlatColors.detective, null),
     ('كلمة السر', '🔑', FlatColors.day, null),
