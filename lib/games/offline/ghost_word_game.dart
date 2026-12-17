@@ -80,8 +80,13 @@ class GhostWordGame extends StatefulWidget {
     return t;
   }
 
+  /// أقل عدد حروف لكلمة تتحسب «كلمة كاملة». كان ٣، وده كان بيخلي اللاعب
+  /// التالت في أي شلة تلاتة يخسر كل جولة بالظبط (حرف + حرف + حرف = كلمة).
+  /// بقى ٤، فالسلسلة بتطول والغلط بيبقى قرار مش نصيب.
+  static const int minWordLength = 4;
+
   static bool isCompleteWord(String fragment, Set<String> words) {
-    if (fragment.length < 3) return false;
+    if (fragment.length < minWordLength) return false;
     final n = norm(fragment);
     return words.any((w) => norm(w) == n);
   }
@@ -89,7 +94,7 @@ class GhostWordGame extends StatefulWidget {
   static bool startsWithFragment(String word, String fragment) {
     final w = norm(word);
     final f = norm(fragment);
-    return w.length >= 3 && w.startsWith(f) && w != f;
+    return w.length >= minWordLength && w.startsWith(f) && w != f;
   }
 
   @override
@@ -248,7 +253,11 @@ class _GhostWordGameState extends State<GhostWordGame> {
           title: 'كلمة عالحبل',
           icon: '👻',
           description:
-              'كل واحد يضيف حرف واحد، وخليها دايمًا بداية كلمة حقيقية.\nاللي يكمّل كلمة (٣ حروف أو أكتر) يخسر الجولة، وتقدر تتحدى اللي قبلك لو شاكك.\nالخسران بيجمع حروف «الشبح»، واللي يكملها يطير.',
+              'كل واحد يضيف حرف واحد، وخليها دايمًا بداية كلمة حقيقية.\n'
+              'اللي يكمّل كلمة (٤ حروف أو أكتر) يخسر الجولة — الكلمات القصيرة '
+              'زي «بيت» مش بتخلص الجولة، عشان محدش يخسر بحرفين وتلاتة.\n'
+              'وتقدر تتحدى اللي قبلك لو شاكك إن مفيش كلمة بتبدأ بالحروف دي.\n'
+              'الخسران بيجمع حروف «الشبح»، واللي يكملها يطير.',
           onStart: () => setState(() => _showIntro = false),
         ),
       );
@@ -361,13 +370,14 @@ class _GhostWordGameState extends State<GhostWordGame> {
                           ? _claimCompleteWord
                           : null,
                       style: OutlinedButton.styleFrom(
-            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
-            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
-                        foregroundColor: FlatColors.mafia,
-                        side: BorderSide(
-                          color: FlatColors.mafia,
-                          width: 2,
+                        disabledBackgroundColor: FlatColors.ink.withValues(
+                          alpha: 0.14,
                         ),
+                        disabledForegroundColor: FlatColors.ink.withValues(
+                          alpha: 0.45,
+                        ),
+                        foregroundColor: FlatColors.mafia,
+                        side: BorderSide(color: FlatColors.mafia, width: 2),
                         padding: const EdgeInsets.symmetric(vertical: 12),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(16),
@@ -387,13 +397,14 @@ class _GhostWordGameState extends State<GhostWordGame> {
                     child: OutlinedButton(
                       onPressed: _fragment.isNotEmpty ? _openChallenge : null,
                       style: OutlinedButton.styleFrom(
-            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
-            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
-                        foregroundColor: FlatColors.detective,
-                        side: BorderSide(
-                          color: FlatColors.detective,
-                          width: 2,
+                        disabledBackgroundColor: FlatColors.ink.withValues(
+                          alpha: 0.14,
                         ),
+                        disabledForegroundColor: FlatColors.ink.withValues(
+                          alpha: 0.45,
+                        ),
+                        foregroundColor: FlatColors.detective,
+                        side: BorderSide(color: FlatColors.detective, width: 2),
                         padding: const EdgeInsets.symmetric(vertical: 12),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(16),
@@ -514,17 +525,11 @@ class _GhostWordGameState extends State<GhostWordGame> {
                   fillColor: Colors.white,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(20),
-                    borderSide: BorderSide(
-                      color: FlatColors.ink,
-                      width: 2,
-                    ),
+                    borderSide: BorderSide(color: FlatColors.ink, width: 2),
                   ),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(20),
-                    borderSide: BorderSide(
-                      color: FlatColors.ink,
-                      width: 2,
-                    ),
+                    borderSide: BorderSide(color: FlatColors.ink, width: 2),
                   ),
                 ),
                 onSubmitted: (_) => _submitChallengeWord(),
@@ -546,8 +551,12 @@ class _GhostWordGameState extends State<GhostWordGame> {
               ElevatedButton(
                 onPressed: _submitChallengeWord,
                 style: ElevatedButton.styleFrom(
-            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
-            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
+                  disabledBackgroundColor: FlatColors.ink.withValues(
+                    alpha: 0.14,
+                  ),
+                  disabledForegroundColor: FlatColors.ink.withValues(
+                    alpha: 0.45,
+                  ),
                   backgroundColor: FlatColors.mintDark,
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(vertical: 16),
@@ -619,8 +628,12 @@ class _GhostWordGameState extends State<GhostWordGame> {
                     child: ElevatedButton(
                       onPressed: () => _challengeVote(realWord: false),
                       style: ElevatedButton.styleFrom(
-            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
-            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
+                        disabledBackgroundColor: FlatColors.ink.withValues(
+                          alpha: 0.14,
+                        ),
+                        disabledForegroundColor: FlatColors.ink.withValues(
+                          alpha: 0.45,
+                        ),
                         backgroundColor: FlatColors.mafia,
                         foregroundColor: Colors.white,
                         padding: const EdgeInsets.symmetric(vertical: 18),
@@ -643,8 +656,12 @@ class _GhostWordGameState extends State<GhostWordGame> {
                     child: ElevatedButton(
                       onPressed: () => _challengeVote(realWord: true),
                       style: ElevatedButton.styleFrom(
-            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
-            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
+                        disabledBackgroundColor: FlatColors.ink.withValues(
+                          alpha: 0.14,
+                        ),
+                        disabledForegroundColor: FlatColors.ink.withValues(
+                          alpha: 0.45,
+                        ),
                         backgroundColor: FlatColors.mintDark,
                         foregroundColor: Colors.white,
                         padding: const EdgeInsets.symmetric(vertical: 18),
@@ -740,8 +757,12 @@ class _GhostWordGameState extends State<GhostWordGame> {
               ElevatedButton(
                 onPressed: _nextRound,
                 style: ElevatedButton.styleFrom(
-            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
-            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
+                  disabledBackgroundColor: FlatColors.ink.withValues(
+                    alpha: 0.14,
+                  ),
+                  disabledForegroundColor: FlatColors.ink.withValues(
+                    alpha: 0.45,
+                  ),
                   backgroundColor: FlatColors.mintDark,
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(
@@ -754,9 +775,7 @@ class _GhostWordGameState extends State<GhostWordGame> {
                   elevation: 0,
                 ),
                 child: Text(
-                  _alive.length <= 1
-                      ? 'النتيجة النهائية'
-                      : 'الجولة الجاية',
+                  _alive.length <= 1 ? 'النتيجة النهائية' : 'الجولة الجاية',
                   style: flatCairo(fontSize: 20, fontWeight: FontWeight.w900),
                 ),
               ),
@@ -810,8 +829,12 @@ class _GhostWordGameState extends State<GhostWordGame> {
                   style: flatCairo(fontSize: 20, fontWeight: FontWeight.w900),
                 ),
                 style: ElevatedButton.styleFrom(
-            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
-            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
+                  disabledBackgroundColor: FlatColors.ink.withValues(
+                    alpha: 0.14,
+                  ),
+                  disabledForegroundColor: FlatColors.ink.withValues(
+                    alpha: 0.45,
+                  ),
                   backgroundColor: FlatColors.mintDark,
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(
