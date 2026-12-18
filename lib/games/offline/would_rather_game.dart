@@ -146,7 +146,6 @@ class _WouldRatherGameState extends State<WouldRatherGame> {
   // Voting phase.
   bool _voteStarted = false;
   int _voterIndex = 0;
-  bool _gateOpen = false;
   final Map<String, int> _votes = {};
   bool _revealed = false;
 
@@ -188,7 +187,6 @@ class _WouldRatherGameState extends State<WouldRatherGame> {
   void _resetRound() {
     _voteStarted = false;
     _voterIndex = 0;
-    _gateOpen = false;
     _votes.clear();
     _revealed = false;
     _changeIndex = null;
@@ -202,13 +200,11 @@ class _WouldRatherGameState extends State<WouldRatherGame> {
       _votes[_names[_changeIndex!]] = pick;
       setState(() {
         _changeIndex = null;
-        _gateOpen = false;
       });
       return;
     }
     _votes[_names[_voterIndex]] = pick;
     setState(() {
-      _gateOpen = false;
       if (_voterIndex + 1 < _names.length) {
         _voterIndex++;
       } else {
@@ -259,7 +255,9 @@ class _WouldRatherGameState extends State<WouldRatherGame> {
     }
 
     if (_round >= _order.length ||
-        (_round > 0 && _round >= _names.length * 3)) {
+        // ماتش أقصر: سؤالين لكل لاعب بدل تلاتة، وبحد أقصى ٨ أسئلة —
+        // عشان اللعبة متبقاش طويلة واللاعبين ميزهقوش.
+        (_round > 0 && (_round >= _names.length * 2 || _round >= 8))) {
       return _buildEnd();
     }
 
@@ -319,7 +317,6 @@ class _WouldRatherGameState extends State<WouldRatherGame> {
           icon: Icons.how_to_vote_rounded,
           onPressed: () => setState(() {
             _voteStarted = true;
-            _gateOpen = false;
           }),
         ),
       ],
@@ -328,68 +325,8 @@ class _WouldRatherGameState extends State<WouldRatherGame> {
 
   Widget _buildVote() {
     final voter = _names[_voterIndex];
-    if (!_gateOpen) {
-      // Concealment gate between voters.
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          _roundLabel(),
-          const SizedBox(height: 20),
-          Expanded(
-            child: Container(
-              decoration: FlatDecor.card(radius: 26),
-              child: Center(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    const Text('🤫', style: TextStyle(fontSize: 56)),
-                    const SizedBox(height: 16),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 24),
-                      child: FunkyButton(
-                        label: 'صوّت يا $voter',
-                        accent: FlatColors.tilePastels[4],
-                        icon: Icons.visibility_rounded,
-                        onPressed: () => setState(() => _gateOpen = true),
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    Text(
-                      'بس $voter اللي يشوف اختياره!',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: flatCairo(
-                        fontSize: 13,
-                        color: FlatColors.ink.withValues(alpha: 0.7),
-                      ),
-                    ),
-                    if (_voterIndex > 0) ...[
-                      const SizedBox(height: 12),
-                      TextButton.icon(
-                        onPressed: () => setState(() {
-                          _changeIndex = _voterIndex - 1;
-                          _gateOpen = true;
-                        }),
-                        icon: const Icon(Icons.edit_rounded, size: 18),
-                        label: Text(
-                          'غيّر صوت اللي قبلك 🔄',
-                          style: flatCairo(
-                            fontSize: 13,
-                            fontWeight: FontWeight.bold,
-                            color: FlatColors.ink.withValues(alpha: 0.7),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ],
-      );
-    }
-
+    // مفيش شاشة «صوّت يا فلان» بين كل واحد والتاني: اللاعب بيدخل صوته على
+    // طول والموبايل بيعدي، فالخطوات بقت نص (٣ شاشات بدل ٦ لشلة تلاتة).
     final changing = _changeIndex != null;
     final voteFor = changing ? _names[_changeIndex!] : voter;
     final currentPick = _votes[voteFor];

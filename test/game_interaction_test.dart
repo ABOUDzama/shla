@@ -1192,47 +1192,41 @@ void main() {
       random: Random(seed),
     ).takeOrder(WouldRatherGame.questions.length);
 
-    testWidgets(
-      'per-player gate hides options between voters, reveal tally correct',
-      (tester) async {
-        const names = ['أحمد', 'منى', 'كريم'];
-        await pumpGame(tester, const WouldRatherGame(seed: 9));
-        await flushFontCallbacks(tester);
-        await tapText(tester, 'ابدأ اللعبة');
-        await pickPlayersAndStart(tester, names);
+    testWidgets('voting is one screen per player, reveal tally correct', (
+      tester,
+    ) async {
+      const names = ['أحمد', 'منى', 'كريم'];
+      await pumpGame(tester, const WouldRatherGame(seed: 9));
+      await flushFontCallbacks(tester);
+      await tapText(tester, 'ابدأ اللعبة');
+      await pickPlayersAndStart(tester, names);
 
-        final q = WouldRatherGame.questions[seededOrder(9)[0]];
-        expect(find.text('السؤال 1'), findsOneWidget);
-        expect(find.text(q.a), findsOneWidget);
-        expect(find.text(q.b), findsOneWidget);
+      final q = WouldRatherGame.questions[seededOrder(9)[0]];
+      expect(find.text('السؤال 1'), findsOneWidget);
+      expect(find.text(q.a), findsOneWidget);
+      expect(find.text(q.b), findsOneWidget);
 
-        await tapText(tester, 'ابدأ التصويت ⚖️');
-        // Gate for أحمد: options concealed before he opens his gate.
-        expect(find.text(q.a), findsNothing);
-        expect(find.text(q.b), findsNothing);
-        await tapText(tester, 'صوّت يا أحمد');
-        expect(find.text(q.a), findsOneWidget);
-        await tapText(tester, q.a); // أحمد -> A
-        // Concealed again for منى.
-        expect(find.text(q.a), findsNothing);
-        expect(find.text(q.b), findsNothing);
-        await tapText(tester, 'صوّت يا منى');
-        await tapText(tester, q.b); // منى -> B
-        await tapText(tester, 'صوّت يا كريم');
-        await tapText(tester, q.a); // كريم -> A
+      await tapText(tester, 'ابدأ التصويت');
+      // مفيش شاشة تسليم بين كل صوت والتاني: اللاعب بيصوّت على طول.
+      expect(find.textContaining('يا أحمد'), findsOneWidget);
+      expect(find.text(q.a), findsOneWidget);
+      await tapText(tester, q.a); // أحمد -> A
+      expect(find.textContaining('يا منى'), findsOneWidget);
+      await tapText(tester, q.b); // منى -> B
+      expect(find.textContaining('يا كريم'), findsOneWidget);
+      await tapText(tester, q.a); // كريم -> A
 
-        // Reveal: exact tallies and team membership.
-        expect(find.text('2 صوت'), findsOneWidget);
-        expect(find.text('1 صوت'), findsOneWidget);
-        expect(find.text('أحمد، كريم'), findsOneWidget);
-        expect(find.text('الأغلبية مع الاختيار الأول 🔥'), findsOneWidget);
+      // Reveal: exact tallies and team membership.
+      expect(find.text('2 صوت'), findsOneWidget);
+      expect(find.text('1 صوت'), findsOneWidget);
+      expect(find.text('أحمد، كريم'), findsOneWidget);
+      expect(find.text('الأغلبية مع الاختيار الأول 🔥'), findsOneWidget);
 
-        await tapText(tester, 'السؤال اللي بعده ⏭');
-        expect(find.text('السؤال 2'), findsOneWidget);
-        // New round resets: question visible again, no stale reveal.
-        expect(find.text('أحمد، كريم'), findsNothing);
-      },
-    );
+      await tapText(tester, 'السؤال اللي بعده ⏭');
+      expect(find.text('السؤال 2'), findsOneWidget);
+      // New round resets: question visible again, no stale reveal.
+      expect(find.text('أحمد، كريم'), findsNothing);
+    });
 
     testWidgets('full session ends after names*3 rounds, replay resets', (
       tester,
@@ -1243,18 +1237,23 @@ void main() {
       await tapText(tester, 'ابدأ اللعبة');
       await pickPlayersAndStart(tester, names);
 
-      for (var round = 1; round <= 6; round++) {
+      // الماتش بقى أقصر: سؤالين لكل لاعب — بنلف لحد ما اللعبة تخلص.
+      var round = 0;
+      while (find.text('السؤال ${round + 1}').evaluate().isNotEmpty &&
+          round < 8) {
+        round++;
         expect(find.text('السؤال $round'), findsOneWidget);
-        await tapText(tester, 'ابدأ التصويت ⚖️');
+        await tapText(tester, 'ابدأ التصويت');
         for (final name in names) {
-          await tapText(tester, 'صوّت يا $name');
-          // Vote for whichever option is on top (A) every time.
+          // اللاعب بيصوّت على طول من غير شاشة تسليم
+          expect(find.textContaining('يا $name'), findsOneWidget);
           final q = WouldRatherGame.questions[seededOrder(9)[round - 1]];
           await tapText(tester, q.a);
         }
         await tapText(tester, 'السؤال اللي بعده ⏭');
       }
-      expect(find.text('خلصت الأسئلة! 🎉'), findsOneWidget);
+      expect(round, greaterThanOrEqualTo(4), reason: 'ماتش مش قصير أوي');
+      expect(find.text('خلصت الأسئلة!'), findsOneWidget);
       await tapText(tester, 'العب تاني');
       expect(find.text('ابدأ اللعبة'), findsOneWidget);
     });
