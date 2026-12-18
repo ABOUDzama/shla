@@ -35,7 +35,9 @@ class _MostLikelyGameState extends State<MostLikelyGame> {
     final pack = RawDataManager.chosenPackItems('most_likely');
     if (pack == null || pack.isEmpty) return mostLikelyPrompts;
     final out = pack
-        .map((e) => (e['question'] ?? e['text'] ?? e['prompt'] ?? '').toString())
+        .map(
+          (e) => (e['question'] ?? e['text'] ?? e['prompt'] ?? '').toString(),
+        )
         .where((e) => e.isNotEmpty)
         .toList();
     return out.isEmpty ? mostLikelyPrompts : out;
@@ -101,58 +103,71 @@ class _MostLikelyGameState extends State<MostLikelyGame> {
       return OfflineGameScaffold(
         title: 'مين فينا؟',
         backgroundColor: FunkyColors.lime,
-        body: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Text('🏆', style: TextStyle(fontSize: 80))
-                    .animate(onPlay: (c) => c.repeat(reverse: true))
-                    .scale(
-                      duration: 800.ms,
-                      begin: const Offset(1, 1),
-                      end: const Offset(1.15, 1.15),
+        body: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            children: [
+              Expanded(
+                child: ListView(
+                  children: [
+                    const Text(
+                          '🏆',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 80,
+                            fontFamilyFallback: ['Noto Color Emoji'],
+                          ),
+                        )
+                        .animate(onPlay: (c) => c.repeat(reverse: true))
+                        .scale(
+                          duration: 800.ms,
+                          begin: const Offset(1, 1),
+                          end: const Offset(1.15, 1.15),
+                        ),
+                    const SizedBox(height: 16),
+                    Text(
+                      'المتهم الأول في الشلة:',
+                      style: FunkyText.title(size: 24, color: FlatColors.ink),
                     ),
-                const SizedBox(height: 16),
-                Text(
-                  'المتهم الأول في الشلة:',
-                  style: FunkyText.title(size: 24, color: FlatColors.ink),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  sorted.isEmpty
-                      ? '—'
-                      : bestScore == 0
-                      ? 'تعادل! محدش جاب ولا نقطة'
-                      : topNames,
-                  textAlign: TextAlign.center,
-                  style: FunkyText.headline(
-                    size: 40,
-                    color: FlatColors.tilePastels[3],
-                  ),
-                ).animate().fadeIn(duration: 500.ms).slideY(begin: 0.3),
-                const SizedBox(height: 24),
-                ...sorted.map(
-                  (p) => Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 4),
-                    child: Text(
-                      '${p['name']} — ${p['score']} نقطة',
-                      style: FunkyText.body(size: 18, color: FlatColors.ink),
+                    const SizedBox(height: 8),
+                    Text(
+                      sorted.isEmpty
+                          ? '—'
+                          : bestScore == 0
+                          ? 'تعادل! محدش جاب ولا نقطة'
+                          : topNames,
+                      textAlign: TextAlign.center,
+                      style: FunkyText.headline(
+                        size: 40,
+                        color: FlatColors.tilePastels[3],
+                      ),
+                    ).animate().fadeIn(duration: 500.ms).slideY(begin: 0.3),
+                    const SizedBox(height: 24),
+                    ...sorted.map(
+                      (p) => Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 4),
+                        child: Text(
+                          '${p['name']} — ${p['score']} نقطة',
+                          style: FunkyText.body(
+                            size: 18,
+                            color: FlatColors.ink,
+                          ),
+                        ),
+                      ),
                     ),
-                  ),
+                  ],
                 ),
-                const SizedBox(height: 24),
-                FunkyButton(
-                  label: 'العب تاني',
-                  accent: FlatColors.tilePastels[2],
-                  onPressed: () => setState(() {
-                    _started = false;
-                    _showIntro = true;
-                  }),
-                ),
-              ],
-            ),
+              ),
+              const SizedBox(height: 12),
+              FunkyButton(
+                label: 'العب تاني',
+                accent: FlatColors.tilePastels[2],
+                onPressed: () => setState(() {
+                  _started = false;
+                  _showIntro = true;
+                }),
+              ),
+            ],
           ),
         ),
       );

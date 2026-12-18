@@ -6,6 +6,7 @@ import '../../widgets/offline_game_scaffold.dart';
 import '../../widgets/game_intro_widget.dart';
 import '../../theme/funky_theme.dart';
 import '../../theme/flat_theme.dart';
+import '../../data/word_story_themes.dart';
 import '../../services/audio_service.dart';
 
 /// قصة كلمة بكلمة (one-word story): the classic gathering game where the
@@ -17,7 +18,8 @@ class WordStoryGame extends StatefulWidget {
   const WordStoryGame({super.key});
 
   /// Every player adds this many words before the story closes.
-  static const int wordsPerPlayer = 5;
+  /// ٣ بدل ٥: القصة تخلص وهي لسه حلوة ومحدش يزهق.
+  static const int wordsPerPlayer = 3;
 
   /// Classic story openers the group can start from (rotated per session).
   static const List<String> openers = [
@@ -69,6 +71,10 @@ class _WordStoryGameState extends State<WordStoryGame> {
 
   List<String> _names = [];
   String _opener = WordStoryGame.openers.first;
+
+  /// المكان/الموقف المصري اللي القصة بتحصل فيه — بيتغيّر كل ماتش.
+  String _theme = kWordStoryThemes.first;
+  int _themeIndex = 0;
   final List<String> _words = [];
   int _openerIndex = 0;
   final TextEditingController _controller = TextEditingController();
@@ -82,6 +88,8 @@ class _WordStoryGameState extends State<WordStoryGame> {
       _names = names;
       _openerIndex = (_openerIndex + 1) % WordStoryGame.openers.length;
       _opener = WordStoryGame.openers[_openerIndex];
+      _themeIndex = (_themeIndex + 1) % kWordStoryThemes.length;
+      _theme = kWordStoryThemes[_themeIndex];
       _words.clear();
       _controller.clear();
       _entryError = null;
@@ -171,21 +179,53 @@ class _WordStoryGameState extends State<WordStoryGame> {
                 color: FlatColors.ink.withValues(alpha: 0.75),
               ).copyWith(fontFamilyFallback: const ['Noto Color Emoji']),
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 4),
+            Text(
+              'اكتب كلمة واحدة تكمّل بيها القصة — كلمة ${_words.length + 1} من '
+              '${_names.length * WordStoryGame.wordsPerPlayer}',
+              textAlign: TextAlign.center,
+              style: flatCairo(
+                fontSize: 13,
+                color: FlatColors.ink.withValues(alpha: 0.65),
+              ),
+            ),
+            const SizedBox(height: 12),
             Expanded(
               child: Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(20),
                 decoration: FlatDecor.card(radius: 26),
                 child: SingleChildScrollView(
-                  child: Text(
-                    '$_opener ${_words.join(' ')}',
-                    style: flatCairo(
-                      fontSize: 20,
-                      fontWeight: FontWeight.w800,
-                      color: FlatColors.ink,
-                      height: 1.8,
-                    ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 6,
+                        ),
+                        decoration: FlatDecor.tag(),
+                        child: Text(
+                          _theme,
+                          textAlign: TextAlign.center,
+                          style: flatCairo(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w800,
+                            color: FlatColors.mintDark,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      Text(
+                        '$_opener ${_words.join(' ')}',
+                        style: flatCairo(
+                          fontSize: 20,
+                          fontWeight: FontWeight.w800,
+                          color: FlatColors.ink,
+                          height: 1.8,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
@@ -269,14 +309,36 @@ class _WordStoryGameState extends State<WordStoryGame> {
                 padding: const EdgeInsets.all(20),
                 decoration: FlatDecor.card(radius: 26),
                 child: SingleChildScrollView(
-                  child: Text(
-                    story,
-                    style: flatCairo(
-                      fontSize: 20,
-                      fontWeight: FontWeight.w800,
-                      color: FlatColors.ink,
-                      height: 1.9,
-                    ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 6,
+                        ),
+                        decoration: FlatDecor.tag(),
+                        child: Text(
+                          _theme,
+                          textAlign: TextAlign.center,
+                          style: flatCairo(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w800,
+                            color: FlatColors.mintDark,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      Text(
+                        story,
+                        style: flatCairo(
+                          fontSize: 20,
+                          fontWeight: FontWeight.w800,
+                          color: FlatColors.ink,
+                          height: 1.9,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),

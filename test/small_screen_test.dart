@@ -1785,6 +1785,24 @@ void main() {
     expectNoOverflow(tester);
   });
 
+  testWidgets('small screen: word story theme', (tester) async {
+    await pumpSmall(tester, const WordStoryGame());
+    await fixedPumps(tester);
+    await flushFontCallbacks(tester);
+    await intoGameplay(tester);
+    await fixedPumps(tester);
+    await flushFontCallbacks(tester);
+    for (final w in ['قطة', 'كلت', 'كشري']) {
+      await tester.enterText(find.byType(TextField), w);
+      await fixedPumps(tester, 2);
+      await tapIf(tester, find.text('ضيف الكلمة ✍'));
+      await fixedPumps(tester);
+    }
+    await flushFontCallbacks(tester);
+    await capture360(tester, 'story_theme');
+    expectNoOverflow(tester);
+  });
+
   testWidgets('small screen: never have i secret + reveal', (tester) async {
     await pumpSmall(tester, const NeverHaveIGame(seed: 13));
     await fixedPumps(tester);

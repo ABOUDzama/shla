@@ -191,7 +191,7 @@ void main() {
       expect(find.text('أحمد — 12 نقطة'), findsOneWidget);
       expect(find.text('منى — 0 نقطة'), findsOneWidget);
 
-      await tapText(tester, 'العب تاني 🔄');
+      await tapText(tester, 'العب تاني');
       expect(find.text('ابدأ اللعبة'), findsOneWidget);
       await flushFontCallbacks(tester);
     });
@@ -1302,9 +1302,9 @@ void main() {
       await tester.tap(find.byKey(const Key('nhi_ready')));
       await tester.pump(const Duration(milliseconds: 200));
       if (did) {
-        await tapText(tester, 'عملتها ✓');
+        await tapText(tester, 'عملتها');
       } else {
-        await tapText(tester, 'معملتهاش ✗');
+        await tapText(tester, 'معملتهاش');
       }
       await tester.pump(const Duration(milliseconds: 120));
     }
@@ -1333,7 +1333,7 @@ void main() {
         expect(find.text('أحمد +١'), findsOneWidget);
         expect(find.text('منى +١'), findsNothing);
 
-        await tapText(tester, 'الجملة اللي بعدها ⏭');
+        await tapText(tester, 'الجملة اللي بعدها');
         expect(find.textContaining('الجملة 2 من 3'), findsOneWidget);
 
         // Two more statements, nobody confesses.
@@ -1343,11 +1343,11 @@ void main() {
           }
           expect(find.textContaining('محدش عملها'), findsOneWidget);
           if (st < 3) {
-            await tapText(tester, 'الجملة اللي بعدها ⏭');
+            await tapText(tester, 'الجملة اللي بعدها');
           }
         }
 
-        await tapText(tester, 'شوفوا النتيجة 🏆');
+        await tapText(tester, 'شوفوا النتيجة');
         expect(find.text('نتيجة الاعترافات! 🎉'), findsOneWidget);
         expect(find.text('أحمد: 1 اعتراف'), findsOneWidget);
         // باقي السطور تحت الطيّة في الليستة، ننزل لها الأول.
@@ -1395,26 +1395,14 @@ void main() {
         expect(find.textContaining('الدور على: منى'), findsOneWidget);
         expect(find.textContaining('في يوم من الأيام قطة'), findsOneWidget);
 
-        // Play out the remaining 9 words (2 players x 5 total).
-        final words = [
-          'كلت',
-          'كشري',
-          'ورقصت',
-          'في',
-          'المطبخ',
-          'مع',
-          'بطة',
-          'وضحكت',
-          'جدا',
-        ];
+        // باقي ٥ كلمات (٢ لاعب × ٣ = ٦).
+        final words = ['كلت', 'كشري', 'ورقصت', 'في', 'المطبخ'];
         for (var i = 0; i < words.length; i++) {
           await typeWord(tester, words[i]);
         }
         expect(find.text('قصتكم جاهزة! 🎉'), findsOneWidget);
         expect(
-          find.textContaining(
-            'في يوم من الأيام قطة كلت كشري ورقصت في المطبخ مع بطة وضحكت جدا',
-          ),
+          find.textContaining('في يوم من الأيام قطة كلت كشري ورقصت في المطبخ'),
           findsOneWidget,
         );
 

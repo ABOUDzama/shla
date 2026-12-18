@@ -325,7 +325,7 @@ class _NeverHaveIGameState extends State<NeverHaveIGame> {
             const SizedBox(height: 12),
             FunkyButton(
               key: const Key('nhi_did'),
-              label: 'عملتها ✓',
+              label: 'عملتها',
               accent: FlatColors.mintDark,
               icon: Icons.check_rounded,
               onPressed: () => _answer(true),
@@ -333,7 +333,7 @@ class _NeverHaveIGameState extends State<NeverHaveIGame> {
             const SizedBox(height: 12),
             FunkyButton(
               key: const Key('nhi_didnt'),
-              label: 'معملتهاش ✗',
+              label: 'معملتهاش',
               accent: FlatColors.tilePastels[5],
               icon: Icons.close_rounded,
               onPressed: () => _answer(false),
@@ -425,8 +425,8 @@ class _NeverHaveIGameState extends State<NeverHaveIGame> {
             FunkyButton(
               key: const Key('nhi_next'),
               label: _statement + 1 >= _maxStatements
-                  ? 'شوفوا النتيجة 🏆'
-                  : 'الجملة اللي بعدها ⏭',
+                  ? 'شوفوا النتيجة'
+                  : 'الجملة اللي بعدها',
               accent: FlatColors.tilePastels[5],
               icon: Icons.arrow_forward_rounded,
               onPressed: _nextStatement,
