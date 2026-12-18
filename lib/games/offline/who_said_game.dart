@@ -194,7 +194,12 @@ class _WhoSaidGameState extends State<WhoSaidGame> {
   int _roundsPlayed = 0;
 
   // Per-round state.
-  int get _answererIndex => _roundsPlayed; // each player answers once, in order
+  /// ترتيب المجاوبين عشوائي، مش بترتيب الجلوس — عشان محدش يعرف دوره.
+  late List<int> _answerOrder;
+  int _passIdx = 0;
+  bool _iAmAnswerer = false;
+
+  int get _answererIndex => _answerOrder[_roundsPlayed % _players.length];
   bool _questionRevealed = false;
   String? _chosenAnswer;
 
@@ -212,9 +217,12 @@ class _WhoSaidGameState extends State<WhoSaidGame> {
         ..clear()
         ..addAll(List.generate(WhoSaidGame.questions.length, (i) => i))
         ..shuffle(_rng);
+      _answerOrder = List<int>.generate(names.length, (i) => i)..shuffle(_rng);
       _roundsPlayed = 0;
       _questionRevealed = false;
       _chosenAnswer = null;
+      _passIdx = 0;
+      _iAmAnswerer = false;
     });
   }
 
@@ -238,6 +246,8 @@ class _WhoSaidGameState extends State<WhoSaidGame> {
       }
       _roundsPlayed++;
       _questionRevealed = false;
+      _passIdx = 0;
+      _iAmAnswerer = false;
       _chosenAnswer = null;
     });
   }
@@ -253,7 +263,10 @@ class _WhoSaidGameState extends State<WhoSaidGame> {
           title: 'مين قالها؟',
           icon: '🗣️',
           description:
-              'واحد يجاوب سؤال في سرية من 3 اختيارات.. والشلة تشوف السؤال والإجابة وتخمن مين اللي جاوبها!',
+              'الموبايل بيلف على الكل في سرية: كل واحد يمسكه ويبص لوحده، '
+              'وواحد بس فيكم هيلاقي سؤال يجاوب عليه من 3 اختيارات. '
+              'بعد كده الشلة تشوف السؤال والإجابة وتخمّن مين اللي جاوبها — '
+              'واللي يخدعهم ياخد أكتر نقط.',
           onStart: () => setState(() => _showIntro = false),
         ),
       );
@@ -327,7 +340,92 @@ class _WhoSaidGameState extends State<WhoSaidGame> {
 
     final answerer = _players[_answererIndex];
 
-    // Secret answering phase: pass the phone to the answerer.
+    // الموبايل بيلف على الكل في سرية: كل واحد يمسك الموبايل ويبص لوحده،
+    // واللي عليه الدور بس هو اللي بيشوف السؤال — فالكل مش عارف مين جاوب.
+    if (_chosenAnswer == null && !_iAmAnswerer) {
+      final me = _players[_passIdx];
+      return OfflineGameScaffold(
+        title: 'مين قالها؟',
+        backgroundColor: FunkyColors.mint,
+        showAi: false,
+        body: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Text('📱', style: TextStyle(fontSize: 56)),
+              const SizedBox(height: 14),
+              Text(
+                'ادّي الموبايل لـ ${me['name']}',
+                textAlign: TextAlign.center,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: flatCairo(
+                  fontSize: 24,
+                  fontWeight: FontWeight.w900,
+                  color: FlatColors.ink,
+                ),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                'والباقي ميبصّش.. كل واحد هيشوف حاجة لوحده',
+                textAlign: TextAlign.center,
+                style: flatCairo(
+                  fontSize: 14,
+                  color: FlatColors.ink.withValues(alpha: 0.7),
+                ),
+              ),
+              const SizedBox(height: 20),
+              FilledButton(
+                key: const Key('ws_im_here'),
+                onPressed: () {
+                  AudioService.playClick();
+                  setState(() {
+                    if (_passIdx == _answererIndex) {
+                      _iAmAnswerer = true;
+                    } else {
+                      // مش دوره: الموبايل يعدي للي بعده على طول
+                      _passIdx = (_passIdx + 1) % _players.length;
+                    }
+                  });
+                },
+                style: FilledButton.styleFrom(
+                  backgroundColor: FunkyColors.mint,
+                  padding: const EdgeInsets.symmetric(vertical: 16),
+                ),
+                child: Text(
+                  'أنا ${me['name']}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: flatCairo(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w900,
+                    color: Colors.white,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 10),
+              TextButton(
+                key: const Key('ws_pass'),
+                onPressed: () {
+                  setState(() {
+                    _passIdx = (_passIdx + 1) % _players.length;
+                    _iAmAnswerer = false;
+                  });
+                },
+                child: Text(
+                  'لسه مش دوري، عدّي',
+                  style: flatCairo(fontSize: 14, color: FlatColors.ink),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    // Secret answering phase: the answerer alone sees the question.
     if (_chosenAnswer == null) {
       return OfflineGameScaffold(
         title: 'مين قالها؟',
@@ -348,7 +446,7 @@ class _WhoSaidGameState extends State<WhoSaidGame> {
               ),
               const SizedBox(height: 8),
               Text(
-                'ادّي الموبايل لـ ${answerer['name']}',
+                'إنت اللي هتجاوب 🤫',
                 textAlign: TextAlign.center,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -420,7 +518,7 @@ class _WhoSaidGameState extends State<WhoSaidGame> {
                               ),
                               const SizedBox(height: 12),
                               Text(
-                                'بس ${answerer['name']} اللي يشوف!',
+                                'محدش تاني هيشوف',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: flatCairo(

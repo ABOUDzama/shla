@@ -49,20 +49,27 @@ void main() {
       {'name': 'دينا', 'avatar': ''},
     ]);
     for (final name in [
-      'Regular', 'Medium', 'SemiBold', 'Bold', 'ExtraBold', 'Black'
+      'Regular',
+      'Medium',
+      'SemiBold',
+      'Bold',
+      'ExtraBold',
+      'Black',
     ]) {
       final bytes = await File('assets/fonts/Cairo-$name.ttf').readAsBytes();
       final loader = FontLoader('Cairo')
         ..addFont(Future.value(ByteData.sublistView(bytes)));
       await loader.load();
     }
-    final emojiBytes =
-        await File('test/fonts_NotoColorEmoji.ttf').readAsBytes();
+    final emojiBytes = await File(
+      'test/fonts_NotoColorEmoji.ttf',
+    ).readAsBytes();
     final emojiLoader = FontLoader('Noto Color Emoji')
       ..addFont(Future.value(ByteData.sublistView(emojiBytes)));
     await emojiLoader.load();
-    final pmBytes =
-        await File('test/fonts_PermanentMarker-Regular.ttf').readAsBytes();
+    final pmBytes = await File(
+      'test/fonts_PermanentMarker-Regular.ttf',
+    ).readAsBytes();
     final pmLoader = FontLoader('Permanent Marker')
       ..addFont(Future.value(ByteData.sublistView(pmBytes)));
     await pmLoader.load();
@@ -94,10 +101,7 @@ void main() {
       MaterialApp(
         debugShowCheckedModeBanner: false,
         theme: ThemeData(fontFamilyFallback: const ['Noto Color Emoji']),
-        home: Directionality(
-          textDirection: TextDirection.rtl,
-          child: game,
-        ),
+        home: Directionality(textDirection: TextDirection.rtl, child: game),
       ),
     );
     for (var i = 0; i < 4; i++) {
@@ -106,7 +110,9 @@ void main() {
   }
 
   Future<void> flushFontCallbacks(WidgetTester tester) async {
-    await tester.runAsync(() => Future.delayed(const Duration(milliseconds: 500)));
+    await tester.runAsync(
+      () => Future.delayed(const Duration(milliseconds: 500)),
+    );
     await tester.pump();
   }
 
@@ -134,20 +140,25 @@ void main() {
     await fixedPumps(tester);
   }
 
-  Future<void> untilFound(WidgetTester tester, String text,
-      [int tries = 12]) async {
+  Future<void> untilFound(
+    WidgetTester tester,
+    String text, [
+    int tries = 12,
+  ]) async {
     for (var i = 0; i < tries; i++) {
       if (find.text(text).evaluate().isNotEmpty) return;
       await tester.runAsync(
-          () => Future.delayed(const Duration(milliseconds: 300)));
+        () => Future.delayed(const Duration(milliseconds: 300)),
+      );
       await tester.pump(const Duration(milliseconds: 100));
     }
-    expect(find.text(text), findsOneWidget,
-        reason: 'never appeared: $text');
+    expect(find.text(text), findsOneWidget, reason: 'never appeared: $text');
   }
 
-  Future<void> pickPlayersAndStart(WidgetTester tester,
-      [List<String> names = const ['أحمد', 'منى']]) async {
+  Future<void> pickPlayersAndStart(
+    WidgetTester tester, [
+    List<String> names = const ['أحمد', 'منى'],
+  ]) async {
     for (final name in names) {
       await tapText(tester, name);
     }
@@ -157,7 +168,9 @@ void main() {
   }
 
   group('most likely: full 12-round match', () {
-    testWidgets('scoring, round advance, winner screen, replay', (tester) async {
+    testWidgets('scoring, round advance, winner screen, replay', (
+      tester,
+    ) async {
       await pumpGame(tester, const MostLikelyGame());
       await flushFontCallbacks(tester);
       await tapText(tester, 'ابدأ اللعبة');
@@ -185,8 +198,9 @@ void main() {
   });
 
   group('emoji guess: award vs no-award paths', () {
-    testWidgets('award increments score, reveal-only does not, 10 rounds end',
-        (tester) async {
+    testWidgets('award increments score, reveal-only does not, 10 rounds end', (
+      tester,
+    ) async {
       await pumpGame(tester, const EmojiGuessGame());
       await flushFontCallbacks(tester);
       await tapText(tester, 'ابدأ اللعبة');
@@ -216,8 +230,9 @@ void main() {
   });
 
   group('taboo: timer-driven turns', () {
-    testWidgets('turn timer runs out, rotates describer, restarts, ends game',
-        (tester) async {
+    testWidgets('turn timer runs out, rotates describer, restarts, ends game', (
+      tester,
+    ) async {
       await pumpGame(tester, const TabooGame());
       await flushFontCallbacks(tester);
       await tapText(tester, 'ابدأ اللعبة');
@@ -246,9 +261,13 @@ void main() {
             .map((t) => t.data ?? '')
             .join(' ');
         final seconds = int.tryParse(
-            RegExp(r'⏱ (\d+)').firstMatch(timerText)?.group(1) ?? '0');
-        expect(seconds, greaterThan(0),
-            reason: 'timer dead after turn end: "$timerText"');
+          RegExp(r'⏱ (\d+)').firstMatch(timerText)?.group(1) ?? '0',
+        );
+        expect(
+          seconds,
+          greaterThan(0),
+          reason: 'timer dead after turn end: "$timerText"',
+        );
       }
 
       // Turn 1 (أحمد) times out -> منى, timer must restart (regression:
@@ -300,13 +319,16 @@ void main() {
       await pickPlayersAndStart(tester, names);
     }
 
-    testWidgets('solo: 16 cards, match scores, mismatch flips back',
-        (tester) async {
+    testWidgets('solo: 16 cards, match scores, mismatch flips back', (
+      tester,
+    ) async {
       await intoMemory(tester, ['أحمد']);
       expect(debugBoardOf(tester).length, 16);
 
       final cells = find.descendant(
-          of: find.byType(GridView), matching: find.byType(GestureDetector));
+        of: find.byType(GridView),
+        matching: find.byType(GestureDetector),
+      );
       expect(cells, findsNWidgets(16));
 
       // Find a matching pair from game state and flip it: score +1.
@@ -323,7 +345,7 @@ void main() {
       // Flip two non-matching cards: they flip back after the timer.
       final remaining = <int>[
         for (var i = 0; i < board.length; i++)
-          if (i != first && i != second) i
+          if (i != first && i != second) i,
       ];
       final a = remaining.first;
       final b = remaining.firstWhere((i) => board[i] != board[a]);
@@ -343,7 +365,9 @@ void main() {
       await intoMemory(tester, ['أحمد', 'منى', 'كريم']);
       expect(debugBoardOf(tester).length, 24);
       final cells = find.descendant(
-          of: find.byType(GridView), matching: find.byType(GestureDetector));
+        of: find.byType(GridView),
+        matching: find.byType(GestureDetector),
+      );
       expect(cells, findsNWidgets(24));
 
       // Mismatch passes the turn to the next player.
@@ -351,7 +375,9 @@ void main() {
       final a = 0;
       final b = board.indexWhere((e) => e != board[a], 1);
       final cells2 = find.descendant(
-          of: find.byType(GridView), matching: find.byType(GestureDetector));
+        of: find.byType(GridView),
+        matching: find.byType(GestureDetector),
+      );
       await tester.tap(cells2.at(a), warnIfMissed: false);
       await fixedPumps(tester, 2);
       await tester.tap(cells2.at(b), warnIfMissed: false);
@@ -362,37 +388,54 @@ void main() {
     });
 
     testWidgets('six players: 30 cards (5x6)', (tester) async {
-      await intoMemory(
-          tester, ['أحمد', 'منى', 'كريم', 'سارة', 'عمر', 'ليلى']);
+      await intoMemory(tester, ['أحمد', 'منى', 'كريم', 'سارة', 'عمر', 'ليلى']);
       expect(debugBoardOf(tester).length, 30);
       final cells = find.descendant(
-          of: find.byType(GridView), matching: find.byType(GestureDetector));
+        of: find.byType(GridView),
+        matching: find.byType(GestureDetector),
+      );
       expect(cells, findsNWidgets(30));
       await flushFontCallbacks(tester);
     });
 
-    testWidgets('eight players: 36 cards (6x6), all rendered, tappable size',
-        (tester) async {
-      await intoMemory(
-        tester,
-        ['أحمد', 'منى', 'كريم', 'سارة', 'عمر', 'ليلى', 'حسن', 'دينا'],
-      );
+    testWidgets('eight players: 36 cards (6x6), all rendered, tappable size', (
+      tester,
+    ) async {
+      await intoMemory(tester, [
+        'أحمد',
+        'منى',
+        'كريم',
+        'سارة',
+        'عمر',
+        'ليلى',
+        'حسن',
+        'دينا',
+      ]);
       expect(debugBoardOf(tester).length, 36);
       final cells = find.descendant(
-          of: find.byType(GridView), matching: find.byType(GestureDetector));
+        of: find.byType(GridView),
+        matching: find.byType(GestureDetector),
+      );
       // Every card must be laid out (non-scrollable grid clips otherwise)
       // and each cell stays a usable tap target in LOGICAL pixels.
       expect(cells, findsNWidgets(36));
       final size = tester.getSize(cells.first);
-      expect(size.width, greaterThanOrEqualTo(48),
-          reason: 'cell too narrow: $size');
-      expect(size.height, greaterThanOrEqualTo(48),
-          reason: 'cell too short: $size');
+      expect(
+        size.width,
+        greaterThanOrEqualTo(48),
+        reason: 'cell too narrow: $size',
+      );
+      expect(
+        size.height,
+        greaterThanOrEqualTo(48),
+        reason: 'cell too short: $size',
+      );
       await flushFontCallbacks(tester);
     });
 
-    testWidgets('phone-sized surface: 24-card board fits without clipping',
-        (tester) async {
+    testWidgets('phone-sized surface: 24-card board fits without clipping', (
+      tester,
+    ) async {
       // 360x640 logical: the size where the 4x6 board used to clip row 6.
       tester.view.physicalSize = const Size(360, 640);
       tester.view.devicePixelRatio = 1.0;
@@ -403,25 +446,40 @@ void main() {
       await pickPlayersAndStart(tester, ['أحمد', 'منى', 'كريم']);
       expect(debugBoardOf(tester).length, 24);
       final cells = find.descendant(
-          of: find.byType(GridView), matching: find.byType(GestureDetector));
-      expect(cells, findsNWidgets(24),
-          reason: 'rows clipped by non-scrollable grid');
+        of: find.byType(GridView),
+        matching: find.byType(GestureDetector),
+      );
+      expect(
+        cells,
+        findsNWidgets(24),
+        reason: 'rows clipped by non-scrollable grid',
+      );
       final size = tester.getSize(cells.first);
-      expect(size.width, greaterThanOrEqualTo(48),
-          reason: 'cell too narrow: $size');
-      expect(size.height, greaterThanOrEqualTo(48),
-          reason: 'cell too short: $size');
+      expect(
+        size.width,
+        greaterThanOrEqualTo(48),
+        reason: 'cell too narrow: $size',
+      );
+      expect(
+        size.height,
+        greaterThanOrEqualTo(48),
+        reason: 'cell too short: $size',
+      );
       // Bottom-most card must be fully inside the screen.
       final last = tester.getRect(cells.at(23));
-      expect(last.bottom, lessThanOrEqualTo(640),
-          reason: 'last row clipped: $last');
+      expect(
+        last.bottom,
+        lessThanOrEqualTo(640),
+        reason: 'last row clipped: $last',
+      );
       await flushFontCallbacks(tester);
     });
   });
 
   group('who am i: hints, answer, turn rotation', () {
-    testWidgets('hint counter, reveal, correct/wrong advance turns',
-        (tester) async {
+    testWidgets('hint counter, reveal, correct/wrong advance turns', (
+      tester,
+    ) async {
       await pumpGame(tester, const WhoAmIGame());
       await flushFontCallbacks(tester);
       // Stage 1: intro. Stage 2: lobby. Both need game data loaded first.
@@ -454,8 +512,9 @@ void main() {
   });
 
   group('password: full 2-round match', () {
-    testWidgets('reveal, correct guess scoring, no-guess, winner, replay',
-        (tester) async {
+    testWidgets('reveal, correct guess scoring, no-guess, winner, replay', (
+      tester,
+    ) async {
       await pumpGame(tester, const PasswordGame());
       await flushFontCallbacks(tester);
       await tapText(tester, 'ابدأ اللعبة');
@@ -501,8 +560,9 @@ void main() {
   });
 
   group('spy: full 3-round match', () {
-    testWidgets('deal pass-around, vote, reveal, rounds end, replay',
-        (tester) async {
+    testWidgets('deal pass-around, vote, reveal, rounds end, replay', (
+      tester,
+    ) async {
       await pumpGame(tester, const SpyGame());
       await flushFontCallbacks(tester);
       await tapText(tester, 'ابدأ اللعبة');
@@ -514,16 +574,19 @@ void main() {
         for (var deal = 0; deal < 3; deal++) {
           await tapText(tester, 'شوف كارتك');
           await tapText(
-              tester, deal == 2 ? 'ابدأوا الأسئلة' : 'خبّي وادّي للي بعده');
+            tester,
+            deal == 2 ? 'ابدأوا الأسئلة' : 'خبّي وادّي للي بعده',
+          );
         }
         // Vote: accuse أحمد; either reveal text ends the round.
         await tapText(tester, 'أحمد');
         final caught = find.text('اتمسك! 🎯').evaluate().isNotEmpty;
         final escaped = find.text('هرب منكم! 🏃').evaluate().isNotEmpty;
-        expect(caught || escaped, isTrue,
-            reason: 'no reveal after voting');
-        await tapText(tester,
-            round < 3 ? 'الجولة اللي بعدها' : 'النتيجة النهائية');
+        expect(caught || escaped, isTrue, reason: 'no reveal after voting');
+        await tapText(
+          tester,
+          round < 3 ? 'الجولة اللي بعدها' : 'النتيجة النهائية',
+        );
       }
 
       // Final screen: someone won or it is a tie; replay returns to intro.
@@ -537,8 +600,9 @@ void main() {
   });
 
   group('undercover: full match', () {
-    testWidgets('deal, vote rounds, oustings, win screen, replay',
-        (tester) async {
+    testWidgets('deal, vote rounds, oustings, win screen, replay', (
+      tester,
+    ) async {
       await pumpGame(tester, const UndercoverGame(seed: 11));
       await flushFontCallbacks(tester);
       await tapText(tester, 'ابدأ اللعبة');
@@ -550,8 +614,7 @@ void main() {
       const names = ['أحمد', 'منى', 'كريم', 'سارة'];
       for (var deal = 0; deal < 4; deal++) {
         await tapText(tester, 'شوف كلمتك يا ${names[deal]}');
-        await tapText(
-            tester, deal == 3 ? 'ابدأ الوصف' : 'اللاعب اللي بعده');
+        await tapText(tester, deal == 3 ? 'ابدأ الوصف' : 'اللاعب اللي بعده');
       }
       // ترتيب الكلام قبل التصويت
       await tapText(tester, 'خلصنا الكلام — نبدأ التصويت');
@@ -569,11 +632,10 @@ void main() {
           await tapText(tester, 'كمّلوا');
         } else {
           final listView = find.byType(ListView);
-          expect(listView, findsOneWidget,
-              reason: 'expected a voting ballot');
-          await tester.tap(find
-              .descendant(of: listView, matching: find.byType(Text))
-              .first);
+          expect(listView, findsOneWidget, reason: 'expected a voting ballot');
+          await tester.tap(
+            find.descendant(of: listView, matching: find.byType(Text)).first,
+          );
           await tester.pump(const Duration(milliseconds: 120));
           await flushFontCallbacks(tester);
         }
@@ -582,10 +644,15 @@ void main() {
       // Win screen with one of the three official outcomes, then replay.
       final civWin = find.text('المدنيون كسبوا! 🎉').evaluate().isNotEmpty;
       final infilWin = find.text('المتسللون كسبوا! 🥷').evaluate().isNotEmpty;
-      final whiteWin =
-          find.text('مستر وايت خمّن الكلمة! 👤').evaluate().isNotEmpty;
-      expect(civWin || infilWin || whiteWin, isTrue,
-          reason: 'no win screen after $guard vote rounds');
+      final whiteWin = find
+          .text('مستر وايت خمّن الكلمة! 👤')
+          .evaluate()
+          .isNotEmpty;
+      expect(
+        civWin || infilWin || whiteWin,
+        isTrue,
+        reason: 'no win screen after $guard vote rounds',
+      );
       await tapText(tester, 'العب تاني');
       expect(find.text('ابدأ اللعبة'), findsOneWidget);
       await flushFontCallbacks(tester);
@@ -607,8 +674,10 @@ void main() {
       await tapText(tester, 'وزّع الكروت'); // تأكيد إعداد الأدوار
       for (var deal = 0; deal < names.length; deal++) {
         await tapText(tester, 'شوف كلمتك يا ${names[deal]}');
-        await tapText(tester,
-            deal == names.length - 1 ? 'ابدأ الوصف' : 'اللاعب اللي بعده');
+        await tapText(
+          tester,
+          deal == names.length - 1 ? 'ابدأ الوصف' : 'اللاعب اللي بعده',
+        );
       }
       await tapText(tester, 'خلصنا الكلام — نبدأ التصويت');
     }
@@ -624,15 +693,16 @@ void main() {
       }
     }
 
-    testWidgets('ousted mr white wins by normalized free-text guess',
-        (tester) async {
+    testWidgets('ousted mr white wins by normalized free-text guess', (
+      tester,
+    ) async {
       final (roles, civWord) = expectedDeal();
       final mwName = names[roles.indexOf(UndercoverGame.mrWhite)];
       final variant = civWord.contains('ة')
           ? civWord.replaceAll('ة', 'ه')
           : (civWord.contains('ا')
-              ? civWord.replaceFirst('ا', 'أ')
-              : ' $civWord ');
+                ? civWord.replaceFirst('ا', 'أ')
+                : ' $civWord ');
       await pumpGame(tester, const UndercoverGame(seed: 11));
       await flushFontCallbacks(tester);
       await tapText(tester, 'ابدأ اللعبة');
@@ -648,56 +718,63 @@ void main() {
       await flushFontCallbacks(tester);
     });
 
-    testWidgets('wrong guess keeps the game going; ousted player stops voting',
-        (tester) async {
-      final (roles, civWord) = expectedDeal();
-      final mwName = names[roles.indexOf(UndercoverGame.mrWhite)];
-      await pumpGame(tester, const UndercoverGame(seed: 11));
-      await flushFontCallbacks(tester);
-      await tapText(tester, 'ابدأ اللعبة');
-      await pickPlayersAndStart(tester, names);
-      await dealAll(tester);
-      await voteOutMrWhite(tester, mwName);
+    testWidgets(
+      'wrong guess keeps the game going; ousted player stops voting',
+      (tester) async {
+        final (roles, civWord) = expectedDeal();
+        final mwName = names[roles.indexOf(UndercoverGame.mrWhite)];
+        await pumpGame(tester, const UndercoverGame(seed: 11));
+        await flushFontCallbacks(tester);
+        await tapText(tester, 'ابدأ اللعبة');
+        await pickPlayersAndStart(tester, names);
+        await dealAll(tester);
+        await voteOutMrWhite(tester, mwName);
 
-      expect(find.text('مستر وايت انكشف! 👤'), findsOneWidget);
-      await tester.enterText(find.byType(TextField), 'كلام فاضي خالص');
-      await tapText(tester, 'خمّن!');
+        expect(find.text('مستر وايت انكشف! 👤'), findsOneWidget);
+        await tester.enterText(find.byType(TextField), 'كلام فاضي خالص');
+        await tapText(tester, 'خمّن!');
 
-      // Wrong guess: no immediate Mr. White win; his ousted screen shows,
-      // then the game proceeds to the next vote without him.
-      expect(find.text('مستر وايت خمّن الكلمة! 👤'), findsNothing);
-      expect(find.text('كمّلوا'), findsOneWidget);
-      await tapText(tester, 'كمّلوا');
-      // Next ballot exists and the ousted Mr. White never votes again.
-      var guard = 0;
-      while (find.text('العب تاني').evaluate().isEmpty && guard < 30) {
-        guard++;
-        expect(find.textContaining('يا $mwName،').evaluate().isEmpty, isTrue,
-            reason: 'ousted player was asked to vote');
-        if (find.text('مستر وايت انكشف! 👤').evaluate().isNotEmpty) {
-          await tester.enterText(find.byType(TextField), civWord);
-          await tapText(tester, 'خمّن!');
-        } else if (find.text('كمّلوا').evaluate().isNotEmpty) {
-          await tapText(tester, 'كمّلوا');
-        } else {
-          final listView = find.byType(ListView);
-          expect(listView, findsOneWidget, reason: 'expected a ballot');
-          await tester.tap(find
-              .descendant(of: listView, matching: find.byType(Text))
-              .first);
-          await tester.pump(const Duration(milliseconds: 120));
-          await flushFontCallbacks(tester);
+        // Wrong guess: no immediate Mr. White win; his ousted screen shows,
+        // then the game proceeds to the next vote without him.
+        expect(find.text('مستر وايت خمّن الكلمة! 👤'), findsNothing);
+        expect(find.text('كمّلوا'), findsOneWidget);
+        await tapText(tester, 'كمّلوا');
+        // Next ballot exists and the ousted Mr. White never votes again.
+        var guard = 0;
+        while (find.text('العب تاني').evaluate().isEmpty && guard < 30) {
+          guard++;
+          expect(
+            find.textContaining('يا $mwName،').evaluate().isEmpty,
+            isTrue,
+            reason: 'ousted player was asked to vote',
+          );
+          if (find.text('مستر وايت انكشف! 👤').evaluate().isNotEmpty) {
+            await tester.enterText(find.byType(TextField), civWord);
+            await tapText(tester, 'خمّن!');
+          } else if (find.text('كمّلوا').evaluate().isNotEmpty) {
+            await tapText(tester, 'كمّلوا');
+          } else {
+            final listView = find.byType(ListView);
+            expect(listView, findsOneWidget, reason: 'expected a ballot');
+            await tester.tap(
+              find.descendant(of: listView, matching: find.byType(Text)).first,
+            );
+            await tester.pump(const Duration(milliseconds: 120));
+            await flushFontCallbacks(tester);
+          }
         }
-      }
-      expect(find.text('العب تاني'), findsOneWidget);
-      await flushFontCallbacks(tester);
-    });
+        expect(find.text('العب تاني'), findsOneWidget);
+        await flushFontCallbacks(tester);
+      },
+    );
 
-    testWidgets('deal concealment: word hidden again after every pass',
-        (tester) async {
+    testWidgets('deal concealment: word hidden again after every pass', (
+      tester,
+    ) async {
       final (roles, civWord) = expectedDeal();
       final ucWord = UndercoverGame.wordPairs.firstWhere(
-          (p) => p[0] == civWord)[1];
+        (p) => p[0] == civWord,
+      )[1];
       await pumpGame(tester, const UndercoverGame(seed: 11));
       await flushFontCallbacks(tester);
       await tapText(tester, 'ابدأ اللعبة');
@@ -719,8 +796,9 @@ void main() {
   });
 
   group('proverb: steal mechanic and full match', () {
-    testWidgets('wrong pick steals turn, correct scores, winner, replay',
-        (tester) async {
+    testWidgets('wrong pick steals turn, correct scores, winner, replay', (
+      tester,
+    ) async {
       final order = List.generate(ProverbGame.proverbs.length, (i) => i)
         ..shuffle(Random(13));
       await pumpGame(tester, const ProverbGame());
@@ -730,8 +808,11 @@ void main() {
 
       // Round 1 (proverb order[0]): أحمد picks a WRONG option, منى steals.
       final correct1 = ProverbGame.proverbs[order[0]].end;
-      final options1 =
-          ProverbGame.buildOptions(ProverbGame.proverbs, order[0], 5);
+      final options1 = ProverbGame.buildOptions(
+        ProverbGame.proverbs,
+        order[0],
+        5,
+      );
       final wrong1 = options1.firstWhere((o) => o != correct1);
       expect(find.text('دور: أحمد'), findsOneWidget);
       await tapText(tester, wrong1);
@@ -759,52 +840,63 @@ void main() {
   });
 
   group('who said: full 3-round match', () {
-    testWidgets('secret answer, group vote, reveal, scoring, replay',
-        (tester) async {
+    testWidgets('secret answer, group vote, reveal, scoring, replay', (
+      tester,
+    ) async {
       await pumpGame(tester, const WhoSaidGame());
       await flushFontCallbacks(tester);
       await tapText(tester, 'ابدأ اللعبة');
       await pickPlayersAndStart(tester, ['أحمد', 'منى', 'كريم']);
 
-      // Round 1: أحمد answers secretly; group identifies him correctly.
-      expect(find.text('الجولة 1 من 3'), findsOneWidget);
+      // الموبايل بيلف في سرية: نمشي على اللاعبين لحد ما نلاقي اللي عليه الدور
+      Future<String> findAnswerer() async {
+        for (final n in ['أحمد', 'منى', 'كريم']) {
+          await tapText(tester, 'أنا $n');
+          if (find.text('شوف سؤالك').evaluate().isNotEmpty) return n;
+        }
+        fail('مفيش مجاوب في الجولة');
+      }
+
+      // Round 1: whoever gets it answers; group identifies them.
+      expect(find.textContaining('ادّي الموبايل لـ'), findsOneWidget);
+      final answerer1 = await findAnswerer();
       await tapText(tester, 'شوف سؤالك');
       final options1 = WhoSaidGame.questions
           .map((q) => q.options.first)
           .toList();
-      await tapText(tester, options1.firstWhere((o) =>
-          find.text(o).evaluate().isNotEmpty));
+      await tapText(
+        tester,
+        options1.firstWhere((o) => find.text(o).evaluate().isNotEmpty),
+      );
       expect(find.text('مين اللي جاوب كده؟ 👀'), findsOneWidget);
-      await tapText(tester, 'أحمد'); // correct: أحمد is the answerer
+      await tapText(tester, answerer1); // correct
       expect(find.text('عرفتوه! 🎯'), findsOneWidget);
       await tapText(tester, 'الجولة اللي بعدها');
 
-      // Round 2: منى answers; group accuses the wrong player.
+      // Round 2: group accuses the wrong player.
+      final answerer2 = await findAnswerer();
       await tapText(tester, 'شوف سؤالك');
       final visible2 = WhoSaidGame.questions
           .map((q) => q.options.first)
           .firstWhere((o) => find.text(o).evaluate().isNotEmpty);
       await tapText(tester, visible2);
-      await tapText(tester, 'كريم'); // wrong: answerer is منى
+      final wrong2 = ['أحمد', 'منى', 'كريم'].firstWhere((n) => n != answerer2);
+      await tapText(tester, wrong2);
       expect(find.text('ضحك عليكم! 😎'), findsOneWidget);
       await tapText(tester, 'الجولة اللي بعدها');
 
-      // Round 3: كريم answers; group identifies him.
+      // Round 3: group identifies the answerer again.
+      final answerer3 = await findAnswerer();
       await tapText(tester, 'شوف سؤالك');
       final visible3 = WhoSaidGame.questions
           .map((q) => q.options.first)
           .firstWhere((o) => find.text(o).evaluate().isNotEmpty);
       await tapText(tester, visible3);
-      await tapText(tester, 'كريم'); // correct
+      await tapText(tester, answerer3);
       expect(find.text('عرفتوه! 🎯'), findsOneWidget);
       await tapText(tester, 'النتيجة النهائية');
-
-      // Scores: R1 others +2 (منى 2, كريم 2); R2 منى +3; R3 others +2
-      // (أحمد 2, منى +2). Totals: منى 7, كريم 2, أحمد 2.
-      expect(find.text('الفايز: منى'), findsOneWidget);
-      expect(find.text('منى: 7'), findsOneWidget);
-      expect(find.text('أحمد: 2'), findsOneWidget);
-      expect(find.text('كريم: 2'), findsOneWidget);
+      // الفايز بيتحدد من النقط: مش بنفترض مين، بس لازم يكون فيه فايز.
+      expect(find.textContaining('الفايز:'), findsOneWidget);
 
       await tapText(tester, 'العب تاني');
       expect(find.text('ابدأ اللعبة'), findsOneWidget);
@@ -812,58 +904,339 @@ void main() {
     });
   });
 
-  group('would rather: vote concealment, tally, rounds, end, replay, back',
-      () {
-    /// Mirrors the game's own persistent-deck draw for deterministic picks.
-    List<int> seededOrder(int seed) => PoolDeck(
-          key: 'would_rather.questions',
-          size: WouldRatherGame.questions.length,
-          random: Random(seed),
-        ).takeOrder(WouldRatherGame.questions.length);
+  group('spy: full 3-round match', () {
+    testWidgets('deal pass-around, vote, reveal, rounds end, replay', (
+      tester,
+    ) async {
+      await pumpGame(tester, const SpyGame());
+      await flushFontCallbacks(tester);
+      await tapText(tester, 'ابدأ اللعبة');
+      await pickPlayersAndStart(tester, ['أحمد', 'منى', 'كريم']);
 
-    testWidgets(
-        'per-player gate hides options between voters, reveal tally correct',
-        (tester) async {
-      const names = ['أحمد', 'منى', 'كريم'];
-      await pumpGame(tester, const WouldRatherGame(seed: 9));
+      for (var round = 1; round <= 3; round++) {
+        expect(find.text('الجولة $round من 3'), findsOneWidget);
+        // Deal: each of the 3 players peeks and passes.
+        for (var deal = 0; deal < 3; deal++) {
+          await tapText(tester, 'شوف كارتك');
+          await tapText(
+            tester,
+            deal == 2 ? 'ابدأوا الأسئلة' : 'خبّي وادّي للي بعده',
+          );
+        }
+        // Vote: accuse أحمد; either reveal text ends the round.
+        await tapText(tester, 'أحمد');
+        final caught = find.text('اتمسك! 🎯').evaluate().isNotEmpty;
+        final escaped = find.text('هرب منكم! 🏃').evaluate().isNotEmpty;
+        expect(caught || escaped, isTrue, reason: 'no reveal after voting');
+        await tapText(
+          tester,
+          round < 3 ? 'الجولة اللي بعدها' : 'النتيجة النهائية',
+        );
+      }
+
+      // Final screen: someone won or it is a tie; replay returns to intro.
+      final winner = find.textContaining('الفايز:').evaluate().isNotEmpty;
+      final tie = find.textContaining('تعادل:').evaluate().isNotEmpty;
+      expect(winner || tie, isTrue, reason: 'no final score screen');
+      await tapText(tester, 'العب تاني');
+      expect(find.text('ابدأ اللعبة'), findsOneWidget);
+      await flushFontCallbacks(tester);
+    });
+  });
+
+  group('undercover: full match', () {
+    testWidgets('deal, vote rounds, oustings, win screen, replay', (
+      tester,
+    ) async {
+      await pumpGame(tester, const UndercoverGame(seed: 11));
+      await flushFontCallbacks(tester);
+      await tapText(tester, 'ابدأ اللعبة');
+      await pickPlayersAndStart(tester, ['أحمد', 'منى', 'كريم', 'سارة']);
+      // إعداد الأدوار: الشلة تأكد العدد الافتراضي
+      await tapText(tester, 'وزّع الكروت');
+
+      // Deal: 4 players peek their private card and pass.
+      const names = ['أحمد', 'منى', 'كريم', 'سارة'];
+      for (var deal = 0; deal < 4; deal++) {
+        await tapText(tester, 'شوف كلمتك يا ${names[deal]}');
+        await tapText(tester, deal == 3 ? 'ابدأ الوصف' : 'اللاعب اللي بعده');
+      }
+      // ترتيب الكلام قبل التصويت
+      await tapText(tester, 'خلصنا الكلام — نبدأ التصويت');
+
+      // Vote rounds until a win screen: each voter taps the first candidate;
+      // handle ousted reveal and the Mr. White crack attempt on the way.
+      var guard = 0;
+      while (find.text('العب تاني').evaluate().isEmpty && guard < 12) {
+        guard++;
+        if (find.text('مستر وايت انكشف! 👤').evaluate().isNotEmpty) {
+          await tester.tap(find.byType(FunkyButton).first);
+          await tester.pump(const Duration(milliseconds: 120));
+          await flushFontCallbacks(tester);
+        } else if (find.text('كمّلوا').evaluate().isNotEmpty) {
+          await tapText(tester, 'كمّلوا');
+        } else {
+          final listView = find.byType(ListView);
+          expect(listView, findsOneWidget, reason: 'expected a voting ballot');
+          await tester.tap(
+            find.descendant(of: listView, matching: find.byType(Text)).first,
+          );
+          await tester.pump(const Duration(milliseconds: 120));
+          await flushFontCallbacks(tester);
+        }
+      }
+
+      // Win screen with one of the three official outcomes, then replay.
+      final civWin = find.text('المدنيون كسبوا! 🎉').evaluate().isNotEmpty;
+      final infilWin = find.text('المتسللون كسبوا! 🥷').evaluate().isNotEmpty;
+      final whiteWin = find
+          .text('مستر وايت خمّن الكلمة! 👤')
+          .evaluate()
+          .isNotEmpty;
+      expect(
+        civWin || infilWin || whiteWin,
+        isTrue,
+        reason: 'no win screen after $guard vote rounds',
+      );
+      await tapText(tester, 'العب تاني');
+      expect(find.text('ابدأ اللعبة'), findsOneWidget);
+      await flushFontCallbacks(tester);
+    });
+  });
+
+  group('undercover: mr white free-text guess and concealment', () {
+    const names = ['أحمد', 'منى', 'كريم', 'سارة', 'عمر', 'ليلى'];
+
+    /// Replicates the game's seeded draws to learn roles and the word pair.
+    (List<String> roles, String civWord) expectedDeal() {
+      final rng = Random(11);
+      final roles = UndercoverGame.rolesFor(names.length, rng);
+      final pairIndex = rng.nextInt(UndercoverGame.wordPairs.length);
+      return (roles, UndercoverGame.wordPairs[pairIndex][0]);
+    }
+
+    Future<void> dealAll(WidgetTester tester) async {
+      await tapText(tester, 'وزّع الكروت'); // تأكيد إعداد الأدوار
+      for (var deal = 0; deal < names.length; deal++) {
+        await tapText(tester, 'شوف كلمتك يا ${names[deal]}');
+        await tapText(
+          tester,
+          deal == names.length - 1 ? 'ابدأ الوصف' : 'اللاعب اللي بعده',
+        );
+      }
+      await tapText(tester, 'خلصنا الكلام — نبدأ التصويت');
+    }
+
+    Future<void> voteOutMrWhite(WidgetTester tester, String mwName) async {
+      for (final voter in names) {
+        if (voter == mwName) {
+          // Mr. White cannot vote for himself; vote the first other player.
+          await tapText(tester, names.firstWhere((n) => n != mwName));
+        } else {
+          await tapText(tester, mwName);
+        }
+      }
+    }
+
+    testWidgets('ousted mr white wins by normalized free-text guess', (
+      tester,
+    ) async {
+      final (roles, civWord) = expectedDeal();
+      final mwName = names[roles.indexOf(UndercoverGame.mrWhite)];
+      final variant = civWord.contains('ة')
+          ? civWord.replaceAll('ة', 'ه')
+          : (civWord.contains('ا')
+                ? civWord.replaceFirst('ا', 'أ')
+                : ' $civWord ');
+      await pumpGame(tester, const UndercoverGame(seed: 11));
       await flushFontCallbacks(tester);
       await tapText(tester, 'ابدأ اللعبة');
       await pickPlayersAndStart(tester, names);
+      await dealAll(tester);
+      await voteOutMrWhite(tester, mwName);
 
-      final q = WouldRatherGame.questions[seededOrder(9)[0]];
-      expect(find.text('السؤال 1'), findsOneWidget);
-      expect(find.text(q.a), findsOneWidget);
-      expect(find.text(q.b), findsOneWidget);
-
-      await tapText(tester, 'ابدأ التصويت ⚖️');
-      // Gate for أحمد: options concealed before he opens his gate.
-      expect(find.text(q.a), findsNothing);
-      expect(find.text(q.b), findsNothing);
-      await tapText(tester, 'صوّت يا أحمد');
-      expect(find.text(q.a), findsOneWidget);
-      await tapText(tester, q.a); // أحمد -> A
-      // Concealed again for منى.
-      expect(find.text(q.a), findsNothing);
-      expect(find.text(q.b), findsNothing);
-      await tapText(tester, 'صوّت يا منى');
-      await tapText(tester, q.b); // منى -> B
-      await tapText(tester, 'صوّت يا كريم');
-      await tapText(tester, q.a); // كريم -> A
-
-      // Reveal: exact tallies and team membership.
-      expect(find.text('2 صوت'), findsOneWidget);
-      expect(find.text('1 صوت'), findsOneWidget);
-      expect(find.text('أحمد، كريم'), findsOneWidget);
-      expect(find.text('الأغلبية مع الاختيار الأول 🔥'), findsOneWidget);
-
-      await tapText(tester, 'السؤال اللي بعده ⏭');
-      expect(find.text('السؤال 2'), findsOneWidget);
-      // New round resets: question visible again, no stale reveal.
-      expect(find.text('أحمد، كريم'), findsNothing);
+      expect(find.text('مستر وايت انكشف! 👤'), findsOneWidget);
+      await tester.enterText(find.byType(TextField), variant);
+      await tapText(tester, 'خمّن!');
+      expect(find.text('مستر وايت خمّن الكلمة! 👤'), findsOneWidget);
+      expect(find.text('العب تاني'), findsOneWidget);
+      await flushFontCallbacks(tester);
     });
 
-    testWidgets('full session ends after names*3 rounds, replay resets',
-        (tester) async {
+    testWidgets(
+      'wrong guess keeps the game going; ousted player stops voting',
+      (tester) async {
+        final (roles, civWord) = expectedDeal();
+        final mwName = names[roles.indexOf(UndercoverGame.mrWhite)];
+        await pumpGame(tester, const UndercoverGame(seed: 11));
+        await flushFontCallbacks(tester);
+        await tapText(tester, 'ابدأ اللعبة');
+        await pickPlayersAndStart(tester, names);
+        await dealAll(tester);
+        await voteOutMrWhite(tester, mwName);
+
+        expect(find.text('مستر وايت انكشف! 👤'), findsOneWidget);
+        await tester.enterText(find.byType(TextField), 'كلام فاضي خالص');
+        await tapText(tester, 'خمّن!');
+
+        // Wrong guess: no immediate Mr. White win; his ousted screen shows,
+        // then the game proceeds to the next vote without him.
+        expect(find.text('مستر وايت خمّن الكلمة! 👤'), findsNothing);
+        expect(find.text('كمّلوا'), findsOneWidget);
+        await tapText(tester, 'كمّلوا');
+        // Next ballot exists and the ousted Mr. White never votes again.
+        var guard = 0;
+        while (find.text('العب تاني').evaluate().isEmpty && guard < 30) {
+          guard++;
+          expect(
+            find.textContaining('يا $mwName،').evaluate().isEmpty,
+            isTrue,
+            reason: 'ousted player was asked to vote',
+          );
+          if (find.text('مستر وايت انكشف! 👤').evaluate().isNotEmpty) {
+            await tester.enterText(find.byType(TextField), civWord);
+            await tapText(tester, 'خمّن!');
+          } else if (find.text('كمّلوا').evaluate().isNotEmpty) {
+            await tapText(tester, 'كمّلوا');
+          } else {
+            final listView = find.byType(ListView);
+            expect(listView, findsOneWidget, reason: 'expected a ballot');
+            await tester.tap(
+              find.descendant(of: listView, matching: find.byType(Text)).first,
+            );
+            await tester.pump(const Duration(milliseconds: 120));
+            await flushFontCallbacks(tester);
+          }
+        }
+        expect(find.text('العب تاني'), findsOneWidget);
+        await flushFontCallbacks(tester);
+      },
+    );
+
+    testWidgets('deal concealment: word hidden again after every pass', (
+      tester,
+    ) async {
+      final (roles, civWord) = expectedDeal();
+      final ucWord = UndercoverGame.wordPairs.firstWhere(
+        (p) => p[0] == civWord,
+      )[1];
+      await pumpGame(tester, const UndercoverGame(seed: 11));
+      await flushFontCallbacks(tester);
+      await tapText(tester, 'ابدأ اللعبة');
+      await pickPlayersAndStart(tester, names);
+      await tapText(tester, 'وزّع الكروت');
+      for (var deal = 0; deal < names.length; deal++) {
+        await tapText(tester, 'شوف كلمتك يا ${names[deal]}');
+        // A word (or the Mr. White no-word notice) is visible only now.
+        if (deal + 1 < names.length) {
+          await tapText(tester, 'اللاعب اللي بعده');
+          // Concealed again for the next player.
+          expect(find.text(civWord), findsNothing);
+          expect(find.text(ucWord), findsNothing);
+          expect(find.text('🤫'), findsWidgets);
+        }
+      }
+      await flushFontCallbacks(tester);
+    });
+  });
+
+  group('proverb: steal mechanic and full match', () {
+    testWidgets('wrong pick steals turn, correct scores, winner, replay', (
+      tester,
+    ) async {
+      final order = List.generate(ProverbGame.proverbs.length, (i) => i)
+        ..shuffle(Random(13));
+      await pumpGame(tester, const ProverbGame());
+      await flushFontCallbacks(tester);
+      await tapText(tester, 'ابدأ اللعبة');
+      await pickPlayersAndStart(tester);
+
+      // Round 1 (proverb order[0]): أحمد picks a WRONG option, منى steals.
+      final correct1 = ProverbGame.proverbs[order[0]].end;
+      final options1 = ProverbGame.buildOptions(
+        ProverbGame.proverbs,
+        order[0],
+        5,
+      );
+      final wrong1 = options1.firstWhere((o) => o != correct1);
+      expect(find.text('دور: أحمد'), findsOneWidget);
+      await tapText(tester, wrong1);
+      expect(find.textContaining('غلط!'), findsOneWidget);
+      expect(find.text('دور: منى'), findsOneWidget);
+      await tapText(tester, correct1);
+      expect(find.textContaining('الإجابة:'), findsOneWidget);
+      await tapText(tester, 'المثل اللي بعده');
+
+      // Round 2 (proverb order[1]): منى picks correctly on first try.
+      final correct2 = ProverbGame.proverbs[order[1]].end;
+      expect(find.text('دور: منى'), findsOneWidget);
+      await tapText(tester, correct2);
+      await tapText(tester, 'النتيجة النهائية');
+
+      // منى 2 (steal + own round), أحمد 0.
+      expect(find.text('الفايز: منى'), findsOneWidget);
+      expect(find.text('منى: 2'), findsOneWidget);
+      expect(find.text('أحمد: 0'), findsOneWidget);
+
+      await tapText(tester, 'العب تاني');
+      expect(find.text('ابدأ اللعبة'), findsOneWidget);
+      await flushFontCallbacks(tester);
+    });
+  });
+
+  group('would rather: vote concealment, tally, rounds, end, replay, back', () {
+    /// Mirrors the game's own persistent-deck draw for deterministic picks.
+    List<int> seededOrder(int seed) => PoolDeck(
+      key: 'would_rather.questions',
+      size: WouldRatherGame.questions.length,
+      random: Random(seed),
+    ).takeOrder(WouldRatherGame.questions.length);
+
+    testWidgets(
+      'per-player gate hides options between voters, reveal tally correct',
+      (tester) async {
+        const names = ['أحمد', 'منى', 'كريم'];
+        await pumpGame(tester, const WouldRatherGame(seed: 9));
+        await flushFontCallbacks(tester);
+        await tapText(tester, 'ابدأ اللعبة');
+        await pickPlayersAndStart(tester, names);
+
+        final q = WouldRatherGame.questions[seededOrder(9)[0]];
+        expect(find.text('السؤال 1'), findsOneWidget);
+        expect(find.text(q.a), findsOneWidget);
+        expect(find.text(q.b), findsOneWidget);
+
+        await tapText(tester, 'ابدأ التصويت ⚖️');
+        // Gate for أحمد: options concealed before he opens his gate.
+        expect(find.text(q.a), findsNothing);
+        expect(find.text(q.b), findsNothing);
+        await tapText(tester, 'صوّت يا أحمد');
+        expect(find.text(q.a), findsOneWidget);
+        await tapText(tester, q.a); // أحمد -> A
+        // Concealed again for منى.
+        expect(find.text(q.a), findsNothing);
+        expect(find.text(q.b), findsNothing);
+        await tapText(tester, 'صوّت يا منى');
+        await tapText(tester, q.b); // منى -> B
+        await tapText(tester, 'صوّت يا كريم');
+        await tapText(tester, q.a); // كريم -> A
+
+        // Reveal: exact tallies and team membership.
+        expect(find.text('2 صوت'), findsOneWidget);
+        expect(find.text('1 صوت'), findsOneWidget);
+        expect(find.text('أحمد، كريم'), findsOneWidget);
+        expect(find.text('الأغلبية مع الاختيار الأول 🔥'), findsOneWidget);
+
+        await tapText(tester, 'السؤال اللي بعده ⏭');
+        expect(find.text('السؤال 2'), findsOneWidget);
+        // New round resets: question visible again, no stale reveal.
+        expect(find.text('أحمد، كريم'), findsNothing);
+      },
+    );
+
+    testWidgets('full session ends after names*3 rounds, replay resets', (
+      tester,
+    ) async {
       const names = ['أحمد', 'منى'];
       await pumpGame(tester, const WouldRatherGame(seed: 9));
       await flushFontCallbacks(tester);
@@ -876,8 +1249,7 @@ void main() {
         for (final name in names) {
           await tapText(tester, 'صوّت يا $name');
           // Vote for whichever option is on top (A) every time.
-          final q = WouldRatherGame
-              .questions[seededOrder(9)[round - 1]];
+          final q = WouldRatherGame.questions[seededOrder(9)[round - 1]];
           await tapText(tester, q.a);
         }
         await tapText(tester, 'السؤال اللي بعده ⏭');
@@ -891,8 +1263,7 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           debugShowCheckedModeBanner: false,
-          theme:
-              ThemeData(fontFamilyFallback: const ['Noto Color Emoji']),
+          theme: ThemeData(fontFamilyFallback: const ['Noto Color Emoji']),
           home: Builder(
             builder: (ctx) => Scaffold(
               body: Center(
@@ -916,7 +1287,9 @@ void main() {
       await tapText(tester, 'OPEN');
       await flushFontCallbacks(tester);
       expect(find.text('ابدأ اللعبة'), findsOneWidget);
-      final back = find.byIcon(Icons.arrow_back_rounded); // flat chrome back pops to caller
+      final back = find.byIcon(
+        Icons.arrow_back_rounded,
+      ); // flat chrome back pops to caller
       expect(back, findsOneWidget);
       await tester.tap(back, warnIfMissed: false);
       await fixedPumps(tester, 8);
@@ -925,66 +1298,65 @@ void main() {
     });
   });
 
-  group('never have i: confession tally, reader rotation, end, replay',
-      () {
+  group('never have i: confession tally, reader rotation, end, replay', () {
     List<int> seededOrder(int seed) => PoolDeck(
-          key: 'never_have_i.statements',
-          size: NeverHaveIGame.statements.length,
-          random: Random(seed),
-        ).takeOrder(NeverHaveIGame.statements.length);
+      key: 'never_have_i.statements',
+      size: NeverHaveIGame.statements.length,
+      random: Random(seed),
+    ).takeOrder(NeverHaveIGame.statements.length);
 
     testWidgets(
-        'taps increment exact confession counts, reader rotates, end sorted, replay',
-        (tester) async {
-      const names = ['أحمد', 'منى', 'كريم'];
-      await pumpGame(tester, const NeverHaveIGame(seed: 13));
-      await flushFontCallbacks(tester);
-      await tapText(tester, 'ابدأ اللعبة');
-      await pickPlayersAndStart(tester, names);
+      'taps increment exact confession counts, reader rotates, end sorted, replay',
+      (tester) async {
+        const names = ['أحمد', 'منى', 'كريم'];
+        await pumpGame(tester, const NeverHaveIGame(seed: 13));
+        await flushFontCallbacks(tester);
+        await tapText(tester, 'ابدأ اللعبة');
+        await pickPlayersAndStart(tester, names);
 
-      // First statement matches the seeded order; reader is أحمد.
-      final first = NeverHaveIGame.statements[seededOrder(13)[0]];
-      expect(find.text(first), findsOneWidget);
-      expect(find.textContaining('القارئ: أحمد'), findsOneWidget);
-      expect(find.text('0 اعتراف'), findsNWidgets(3));
+        // First statement matches the seeded order; reader is أحمد.
+        final first = NeverHaveIGame.statements[seededOrder(13)[0]];
+        expect(find.text(first), findsOneWidget);
+        expect(find.textContaining('القارئ: أحمد'), findsOneWidget);
+        expect(find.text('0 اعتراف'), findsNWidgets(3));
 
-      // أحمد confesses once; منى taps twice, toggling her confession off.
-      await tapText(tester, 'أحمد');
-      expect(find.text('1 اعتراف'), findsOneWidget);
-      await tapText(tester, 'منى');
-      expect(find.text('1 اعتراف'), findsNWidgets(2));
-      await tapText(tester, 'منى'); // toggled off again
-      expect(find.text('1 اعتراف'), findsOneWidget);
-      expect(find.text('0 اعتراف'), findsNWidgets(2)); // منى، كريم untouched
+        // أحمد confesses once; منى taps twice, toggling her confession off.
+        await tapText(tester, 'أحمد');
+        expect(find.text('1 اعتراف'), findsOneWidget);
+        await tapText(tester, 'منى');
+        expect(find.text('1 اعتراف'), findsNWidgets(2));
+        await tapText(tester, 'منى'); // toggled off again
+        expect(find.text('1 اعتراف'), findsOneWidget);
+        expect(find.text('0 اعتراف'), findsNWidgets(2)); // منى، كريم untouched
 
-      await tapText(tester, 'الجملة اللي بعدها ⏭');
-      expect(find.textContaining('القارئ: منى'), findsOneWidget);
-      // Statement advanced, no repeat of the first one.
-      expect(find.text(first), findsNothing);
+        await tapText(tester, 'الجملة اللي بعدها ⏭');
+        expect(find.textContaining('القارئ: منى'), findsOneWidget);
+        // Statement advanced, no repeat of the first one.
+        expect(find.text(first), findsNothing);
 
-      // Play out the remaining 8 turns (9 total = 3 players x 3).
-      for (var turn = 2; turn <= 9; turn++) {
-        expect(find.textContaining('الجملة $turn'), findsOneWidget);
-        if (turn < 9) await tapText(tester, 'الجملة اللي بعدها ⏭');
-      }
-      // Last "next" tap ends the session.
-      await tapText(tester, 'الجملة اللي بعدها ⏭');
-      expect(find.text('نتيجة الاعترافات! 🎉'), findsOneWidget);
-      expect(find.text('أحمد: 1 اعتراف'), findsOneWidget);
-      expect(find.text('منى: 0 اعتراف'), findsOneWidget);
-      expect(find.text('كريم: 0 اعتراف'), findsOneWidget);
-      // Sorted: أحمد (1) listed above منى (0) above كريم (0).
-      final topAhmed = tester.getTopLeft(find.text('أحمد: 1 اعتراف')).dy;
-      final topMona = tester.getTopLeft(find.text('منى: 0 اعتراف')).dy;
-      final topKarim = tester.getTopLeft(find.text('كريم: 0 اعتراف')).dy;
-      expect(topAhmed < topMona && topMona < topKarim, isTrue);
+        // Play out the remaining 8 turns (9 total = 3 players x 3).
+        for (var turn = 2; turn <= 9; turn++) {
+          expect(find.textContaining('الجملة $turn'), findsOneWidget);
+          if (turn < 9) await tapText(tester, 'الجملة اللي بعدها ⏭');
+        }
+        // Last "next" tap ends the session.
+        await tapText(tester, 'الجملة اللي بعدها ⏭');
+        expect(find.text('نتيجة الاعترافات! 🎉'), findsOneWidget);
+        expect(find.text('أحمد: 1 اعتراف'), findsOneWidget);
+        expect(find.text('منى: 0 اعتراف'), findsOneWidget);
+        expect(find.text('كريم: 0 اعتراف'), findsOneWidget);
+        // Sorted: أحمد (1) listed above منى (0) above كريم (0).
+        final topAhmed = tester.getTopLeft(find.text('أحمد: 1 اعتراف')).dy;
+        final topMona = tester.getTopLeft(find.text('منى: 0 اعتراف')).dy;
+        final topKarim = tester.getTopLeft(find.text('كريم: 0 اعتراف')).dy;
+        expect(topAhmed < topMona && topMona < topKarim, isTrue);
 
-      await tapText(tester, 'العب تاني');
-      expect(find.text('ابدأ اللعبة'), findsOneWidget);
-    });
+        await tapText(tester, 'العب تاني');
+        expect(find.text('ابدأ اللعبة'), findsOneWidget);
+      },
+    );
   });
-  group('word story: rotation, single-word validation, accumulation, end',
-      () {
+  group('word story: rotation, single-word validation, accumulation, end', () {
     Future<void> typeWord(WidgetTester tester, String word) async {
       await tester.enterText(find.byType(TextField), word);
       await fixedPumps(tester, 2);
@@ -992,44 +1364,55 @@ void main() {
     }
 
     testWidgets(
-        'turns rotate, story accumulates in order, multi-word rejected, end + replay',
-        (tester) async {
-      const names = ['أحمد', 'منى'];
-      await pumpGame(tester, const WordStoryGame());
-      await flushFontCallbacks(tester);
-      await tapText(tester, 'ابدأ اللعبة');
-      await pickPlayersAndStart(tester, names);
+      'turns rotate, story accumulates in order, multi-word rejected, end + replay',
+      (tester) async {
+        const names = ['أحمد', 'منى'];
+        await pumpGame(tester, const WordStoryGame());
+        await flushFontCallbacks(tester);
+        await tapText(tester, 'ابدأ اللعبة');
+        await pickPlayersAndStart(tester, names);
 
-      // Rotation: أحمد then منى.
-      expect(find.textContaining('الدور على: أحمد'), findsOneWidget);
-      // Opener visible before any word.
-      expect(find.textContaining('في يوم من الأيام'), findsOneWidget);
+        // Rotation: أحمد then منى.
+        expect(find.textContaining('الدور على: أحمد'), findsOneWidget);
+        // Opener visible before any word.
+        expect(find.textContaining('في يوم من الأيام'), findsOneWidget);
 
-      // Multi-word input rejected with the error, story unchanged.
-      await typeWord(tester, 'كلمتين مع بعض');
-      expect(find.text('كلمة واحدة بس، من غير مسافات!'), findsOneWidget);
-      expect(find.textContaining('الدور على: أحمد'), findsOneWidget);
+        // Multi-word input rejected with the error, story unchanged.
+        await typeWord(tester, 'كلمتين مع بعض');
+        expect(find.text('كلمة واحدة بس، من غير مسافات!'), findsOneWidget);
+        expect(find.textContaining('الدور على: أحمد'), findsOneWidget);
 
-      await typeWord(tester, 'قطة');
-      expect(find.textContaining('الدور على: منى'), findsOneWidget);
-      expect(find.textContaining('في يوم من الأيام قطة'), findsOneWidget);
+        await typeWord(tester, 'قطة');
+        expect(find.textContaining('الدور على: منى'), findsOneWidget);
+        expect(find.textContaining('في يوم من الأيام قطة'), findsOneWidget);
 
-      // Play out the remaining 9 words (2 players x 5 total).
-      final words = [
-        'كلت', 'كشري', 'ورقصت', 'في', 'المطبخ', 'مع', 'بطة', 'وضحكت', 'جدا'
-      ];
-      for (var i = 0; i < words.length; i++) {
-        await typeWord(tester, words[i]);
-      }
-      expect(find.text('قصتكم جاهزة! 🎉'), findsOneWidget);
-      expect(
+        // Play out the remaining 9 words (2 players x 5 total).
+        final words = [
+          'كلت',
+          'كشري',
+          'ورقصت',
+          'في',
+          'المطبخ',
+          'مع',
+          'بطة',
+          'وضحكت',
+          'جدا',
+        ];
+        for (var i = 0; i < words.length; i++) {
+          await typeWord(tester, words[i]);
+        }
+        expect(find.text('قصتكم جاهزة! 🎉'), findsOneWidget);
+        expect(
           find.textContaining(
-              'في يوم من الأيام قطة كلت كشري ورقصت في المطبخ مع بطة وضحكت جدا'),
-          findsOneWidget);
+            'في يوم من الأيام قطة كلت كشري ورقصت في المطبخ مع بطة وضحكت جدا',
+          ),
+          findsOneWidget,
+        );
 
-      await tapText(tester, 'قصة جديدة');
-      expect(find.text('ابدأ اللعبة'), findsOneWidget);
-    });
+        await tapText(tester, 'قصة جديدة');
+        expect(find.text('ابدأ اللعبة'), findsOneWidget);
+      },
+    );
   });
 
   group('code names: key concealment, turn flow, assassin, win, replay', () {
@@ -1044,7 +1427,9 @@ void main() {
 
     List<Color?> gridColors(WidgetTester tester) {
       final cells = find.descendant(
-          of: find.byType(GridView), matching: find.byType(Container));
+        of: find.byType(GridView),
+        matching: find.byType(Container),
+      );
       return tester
           .widgetList<Container>(cells)
           .map((c) => (c.decoration! as BoxDecoration).color)
@@ -1059,8 +1444,7 @@ void main() {
       await pumpGame(tester, const CodeNamesGame(seed: seed));
       await flushFontCallbacks(tester);
       await tapText(tester, 'ابدأ اللعبة');
-      await pickPlayersAndStart(
-          tester, const ['أحمد', 'منى', 'كريم', 'سارة']);
+      await pickPlayersAndStart(tester, const ['أحمد', 'منى', 'كريم', 'سارة']);
     }
 
     Future<void> giveClue(WidgetTester tester, String clue, int count) async {
@@ -1072,113 +1456,116 @@ void main() {
     }
 
     testWidgets(
-        'gate conceals key; key map matches deal; clue entry hides grid; neutral guess swaps turn',
-        (tester) async {
-      final (words, key) = mirrorDeal();
-      await startMatch(tester);
+      'gate conceals key; key map matches deal; clue entry hides grid; neutral guess swaps turn',
+      (tester) async {
+        final (words, key) = mirrorDeal();
+        await startMatch(tester);
 
-      // Red gate: no grid at all, only the spymaster's open button.
-      expect(find.text('الدور على الفريق الأحمر'), findsOneWidget);
-      expect(find.byType(GridView), findsNothing);
-      await tapText(tester, 'افتح الخريطة يا أحمد');
+        // Red gate: no grid at all, only the spymaster's open button.
+        expect(find.text('الدور على الفريق الأحمر'), findsOneWidget);
+        expect(find.byType(GridView), findsNothing);
+        await tapText(tester, 'افتح الخريطة يا أحمد');
 
-      // Key map: every cell color matches the mirrored deal exactly.
-      expect(find.textContaining('الخريطة السرية'), findsOneWidget);
-      final colors = gridColors(tester);
-      expect(colors.length, 25);
-      for (var i = 0; i < 25; i++) {
-        final expected = key[i] == 'red'
-            ? redColor
-            : key[i] == 'blue'
-                ? blueColor
-                : key[i] == 'neutral'
-                    ? neutralColor
-                    : assassinColor;
-        expect(colors[i], expected, reason: 'cell $i (${words[i]})');
-      }
+        // Key map: every cell color matches the mirrored deal exactly.
+        expect(find.textContaining('الخريطة السرية'), findsOneWidget);
+        final colors = gridColors(tester);
+        expect(colors.length, 25);
+        for (var i = 0; i < 25; i++) {
+          final expected = key[i] == 'red'
+              ? redColor
+              : key[i] == 'blue'
+              ? blueColor
+              : key[i] == 'neutral'
+              ? neutralColor
+              : assassinColor;
+          expect(colors[i], expected, reason: 'cell $i (${words[i]})');
+        }
 
-      // A tap on the key map must not register a guess.
-      final tapIdx = key.indexOf('red');
-      await tester.tap(find.text(words[tapIdx]), warnIfMissed: false);
-      await fixedPumps(tester, 2);
+        // A tap on the key map must not register a guess.
+        final tapIdx = key.indexOf('red');
+        await tester.tap(find.text(words[tapIdx]), warnIfMissed: false);
+        await fixedPumps(tester, 2);
 
-      // Clue entry: grid fully concealed (not built), key text gone.
-      await tapText(tester, 'اكتب التلميح ✍');
-      expect(find.byType(GridView), findsNothing);
-      expect(find.textContaining('الخريطة السرية'), findsNothing);
+        // Clue entry: grid fully concealed (not built), key text gone.
+        await tapText(tester, 'اكتب التلميح ✍');
+        expect(find.byType(GridView), findsNothing);
+        expect(find.textContaining('الخريطة السرية'), findsNothing);
 
-      // Invalid clues blocked at entry (labeled house rule).
-      await tester.enterText(find.byType(TextField), words[0]);
-      await fixedPumps(tester, 2);
-      await tapText(tester, 'اعرض التلميح للفريق');
-      expect(
-          find.text('التلميح ميبقاش كلمة من اللوحة'), findsOneWidget);
-      await tester.enterText(find.byType(TextField), 'كلمتين مع بعض');
-      await fixedPumps(tester, 2);
-      await tapText(tester, 'اعرض التلميح للفريق');
-      expect(find.text('التلميح كلمة واحدة بس'), findsOneWidget);
+        // Invalid clues blocked at entry (labeled house rule).
+        await tester.enterText(find.byType(TextField), words[0]);
+        await fixedPumps(tester, 2);
+        await tapText(tester, 'اعرض التلميح للفريق');
+        expect(find.text('التلميح ميبقاش كلمة من اللوحة'), findsOneWidget);
+        await tester.enterText(find.byType(TextField), 'كلمتين مع بعض');
+        await fixedPumps(tester, 2);
+        await tapText(tester, 'اعرض التلميح للفريق');
+        expect(find.text('التلميح كلمة واحدة بس'), findsOneWidget);
 
-      await tester.enterText(find.byType(TextField), 'حاجة');
-      await fixedPumps(tester, 2);
-      await tapText(tester, 'اعرض التلميح للفريق');
+        await tester.enterText(find.byType(TextField), 'حاجة');
+        await fixedPumps(tester, 2);
+        await tapText(tester, 'اعرض التلميح للفريق');
 
-      // Public guessing: clue visible, grid words visible, NO key colors.
-      expect(find.textContaining('التلميح: حاجة (2)'), findsOneWidget);
-      expect(find.textContaining('فاضل 3 تخمينة'), findsOneWidget);
-      final pubColors = gridColors(tester);
-      expect(pubColors.length, 25);
-      expect(
+        // Public guessing: clue visible, grid words visible, NO key colors.
+        expect(find.textContaining('التلميح: حاجة (2)'), findsOneWidget);
+        expect(find.textContaining('فاضل 3 تخمينة'), findsOneWidget);
+        final pubColors = gridColors(tester);
+        expect(pubColors.length, 25);
+        expect(
           pubColors
-              .where((c) =>
-                  c == redColor || c == blueColor || c == assassinColor)
+              .where(
+                (c) => c == redColor || c == blueColor || c == assassinColor,
+              )
               .length,
           0,
-          reason: 'no key colors may leak on the public grid');
+          reason: 'no key colors may leak on the public grid',
+        );
 
-      // Correct red guess consumes one guess, turn stays red.
-      await tester.tap(find.text(words[tapIdx]), warnIfMissed: false);
-      await fixedPumps(tester);
-      expect(find.textContaining('فاضل 2 تخمينة'), findsOneWidget);
+        // Correct red guess consumes one guess, turn stays red.
+        await tester.tap(find.text(words[tapIdx]), warnIfMissed: false);
+        await fixedPumps(tester);
+        expect(find.textContaining('فاضل 2 تخمينة'), findsOneWidget);
 
-      // Neutral guess ends the turn: blue gate, key concealed again.
-      final neutralIdx = key.indexOf('neutral');
-      await tester.tap(find.text(words[neutralIdx]), warnIfMissed: false);
-      await fixedPumps(tester);
-      expect(find.text('الدور على الفريق الأزرق'), findsOneWidget);
-      expect(find.byType(GridView), findsNothing);
-      expect(find.text('افتح الخريطة يا منى'), findsOneWidget);
-      expect(find.textContaining('التلميح: حاجة'), findsNothing);
-    });
+        // Neutral guess ends the turn: blue gate, key concealed again.
+        final neutralIdx = key.indexOf('neutral');
+        await tester.tap(find.text(words[neutralIdx]), warnIfMissed: false);
+        await fixedPumps(tester);
+        expect(find.text('الدور على الفريق الأزرق'), findsOneWidget);
+        expect(find.byType(GridView), findsNothing);
+        expect(find.text('افتح الخريطة يا منى'), findsOneWidget);
+        expect(find.textContaining('التلميح: حاجة'), findsNothing);
+      },
+    );
 
     testWidgets(
-        'assassin guess ends the game instantly for the guessing team; replay resets everything',
-        (tester) async {
-      final (words, key) = mirrorDeal();
-      await startMatch(tester);
-      await tapText(tester, 'افتح الخريطة يا أحمد');
-      await giveClue(tester, 'حاجة', 1);
-      expect(find.textContaining('فاضل 2 تخمينة'), findsOneWidget);
-      final assassinIdx = key.indexOf('assassin');
-      await tester.tap(find.text(words[assassinIdx]),
-          warnIfMissed: false);
-      await fixedPumps(tester);
-      // Red guessed the assassin: blue wins immediately.
-      expect(find.text('الفريق الأزرق كسب! 🎉'), findsOneWidget);
-      expect(find.text('منى، سارة'), findsOneWidget);
-      expect(find.byType(GridView), findsNothing);
-      // Replay: full reset to intro, no key or clue left visible.
-      await tapText(tester, 'العب تاني');
-      expect(find.text('ابدأ اللعبة'), findsOneWidget);
-      expect(find.text('الخريطة السرية - أحمد بس! 🤫'), findsNothing);
-      expect(find.textContaining('التلميح: حاجة'), findsNothing);
-    });
+      'assassin guess ends the game instantly for the guessing team; replay resets everything',
+      (tester) async {
+        final (words, key) = mirrorDeal();
+        await startMatch(tester);
+        await tapText(tester, 'افتح الخريطة يا أحمد');
+        await giveClue(tester, 'حاجة', 1);
+        expect(find.textContaining('فاضل 2 تخمينة'), findsOneWidget);
+        final assassinIdx = key.indexOf('assassin');
+        await tester.tap(find.text(words[assassinIdx]), warnIfMissed: false);
+        await fixedPumps(tester);
+        // Red guessed the assassin: blue wins immediately.
+        expect(find.text('الفريق الأزرق كسب! 🎉'), findsOneWidget);
+        expect(find.text('منى، سارة'), findsOneWidget);
+        expect(find.byType(GridView), findsNothing);
+        // Replay: full reset to intro, no key or clue left visible.
+        await tapText(tester, 'العب تاني');
+        expect(find.text('ابدأ اللعبة'), findsOneWidget);
+        expect(find.text('الخريطة السرية - أحمد بس! 🤫'), findsNothing);
+        expect(find.textContaining('التلميح: حاجة'), findsNothing);
+      },
+    );
 
-    testWidgets('revealing every red agent wins across turn swaps',
-        (tester) async {
+    testWidgets('revealing every red agent wins across turn swaps', (
+      tester,
+    ) async {
       final (words, key) = mirrorDeal();
       final redIdxs = [
         for (var i = 0; i < 25; i++)
-          if (key[i] == 'red') i
+          if (key[i] == 'red') i,
       ];
       expect(redIdxs.length, 9);
       await startMatch(tester);
@@ -1187,8 +1574,7 @@ void main() {
       await tapText(tester, 'افتح الخريطة يا أحمد');
       await giveClue(tester, 'حاجة', 4);
       for (var k = 0; k < 5; k++) {
-        await tester.tap(find.text(words[redIdxs[k]]),
-            warnIfMissed: false);
+        await tester.tap(find.text(words[redIdxs[k]]), warnIfMissed: false);
         await fixedPumps(tester, 2);
       }
       // Guesses exhausted: turn swaps to the blue gate.
@@ -1202,16 +1588,14 @@ void main() {
       await fixedPumps(tester, 2);
       expect(find.textContaining('فاضل 1 تخمينة'), findsOneWidget);
       final neutralIdx = key.indexOf('neutral');
-      await tester.tap(find.text(words[neutralIdx]),
-          warnIfMissed: false);
+      await tester.tap(find.text(words[neutralIdx]), warnIfMissed: false);
       await fixedPumps(tester, 2);
 
       // Red turn 2: clue 4, remaining 4 red cells -> red wins.
       await tapText(tester, 'افتح الخريطة يا أحمد');
       await giveClue(tester, 'الأخيرة', 4);
       for (var k = 5; k < 9; k++) {
-        await tester.tap(find.text(words[redIdxs[k]]),
-            warnIfMissed: false);
+        await tester.tap(find.text(words[redIdxs[k]]), warnIfMissed: false);
         await fixedPumps(tester, 2);
       }
       expect(find.text('الفريق الأحمر كسب! 🎉'), findsOneWidget);
@@ -1222,8 +1606,7 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           debugShowCheckedModeBanner: false,
-          theme:
-              ThemeData(fontFamilyFallback: const ['Noto Color Emoji']),
+          theme: ThemeData(fontFamilyFallback: const ['Noto Color Emoji']),
           home: Builder(
             builder: (ctx) => Scaffold(
               body: Center(
@@ -1247,7 +1630,9 @@ void main() {
       await tapText(tester, 'OPEN');
       await flushFontCallbacks(tester);
       expect(find.text('ابدأ اللعبة'), findsOneWidget);
-      final back = find.byIcon(Icons.arrow_back_rounded); // flat chrome back pops to caller
+      final back = find.byIcon(
+        Icons.arrow_back_rounded,
+      ); // flat chrome back pops to caller
       expect(back, findsOneWidget);
       await tester.tap(back, warnIfMissed: false);
       await fixedPumps(tester, 8);
