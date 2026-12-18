@@ -1297,15 +1297,20 @@ void main() {
     });
   });
 
-  group('never have i: confession tally, reader rotation, end, replay', () {
-    List<int> seededOrder(int seed) => PoolDeck(
-      key: 'never_have_i.statements',
-      size: NeverHaveIGame.statements.length,
-      random: Random(seed),
-    ).takeOrder(NeverHaveIGame.statements.length);
+  group('never have i: secret answers, reveal, tally, end, replay', () {
+    Future<void> answer(WidgetTester tester, {required bool did}) async {
+      await tester.tap(find.byKey(const Key('nhi_ready')));
+      await tester.pump(const Duration(milliseconds: 200));
+      if (did) {
+        await tapText(tester, 'عملتها ✓');
+      } else {
+        await tapText(tester, 'معملتهاش ✗');
+      }
+      await tester.pump(const Duration(milliseconds: 120));
+    }
 
     testWidgets(
-      'taps increment exact confession counts, reader rotates, end sorted, replay',
+      'everyone answers secretly, reveal shows who did it, tally adds up',
       (tester) async {
         const names = ['أحمد', 'منى', 'كريم'];
         await pumpGame(tester, const NeverHaveIGame(seed: 13));
@@ -1313,45 +1318,50 @@ void main() {
         await tapText(tester, 'ابدأ اللعبة');
         await pickPlayersAndStart(tester, names);
 
-        // First statement matches the seeded order; reader is أحمد.
-        final first = NeverHaveIGame.statements[seededOrder(13)[0]];
-        expect(find.text(first), findsOneWidget);
-        expect(find.textContaining('القارئ: أحمد'), findsOneWidget);
-        expect(find.text('0 اعتراف'), findsNWidgets(3));
+        // The phone passes to each player, nobody sees the previous answer.
+        expect(find.textContaining('سلّم الموبايل لـ أحمد'), findsOneWidget);
+        expect(find.textContaining('الجملة 1 من 3'), findsOneWidget);
 
-        // أحمد confesses once; منى taps twice, toggling her confession off.
-        await tapText(tester, 'أحمد');
-        expect(find.text('1 اعتراف'), findsOneWidget);
-        await tapText(tester, 'منى');
-        expect(find.text('1 اعتراف'), findsNWidgets(2));
-        await tapText(tester, 'منى'); // toggled off again
-        expect(find.text('1 اعتراف'), findsOneWidget);
-        expect(find.text('0 اعتراف'), findsNWidgets(2)); // منى، كريم untouched
+        await answer(tester, did: true); // أحمد
+        expect(find.textContaining('سلّم الموبايل لـ منى'), findsOneWidget);
+        await answer(tester, did: false); // منى
+        expect(find.textContaining('سلّم الموبايل لـ كريم'), findsOneWidget);
+        await answer(tester, did: false); // كريم
+
+        // Reveal: the count and the name, once.
+        expect(find.textContaining('1 من 3 عملوها'), findsOneWidget);
+        expect(find.text('أحمد +١'), findsOneWidget);
+        expect(find.text('منى +١'), findsNothing);
 
         await tapText(tester, 'الجملة اللي بعدها ⏭');
-        expect(find.textContaining('القارئ: منى'), findsOneWidget);
-        // Statement advanced, no repeat of the first one.
-        expect(find.text(first), findsNothing);
+        expect(find.textContaining('الجملة 2 من 3'), findsOneWidget);
 
-        // Play out the remaining 8 turns (9 total = 3 players x 3).
-        for (var turn = 2; turn <= 9; turn++) {
-          expect(find.textContaining('الجملة $turn'), findsOneWidget);
-          if (turn < 9) await tapText(tester, 'الجملة اللي بعدها ⏭');
+        // Two more statements, nobody confesses.
+        for (var st = 2; st <= 3; st++) {
+          for (var i = 0; i < names.length; i++) {
+            await answer(tester, did: false);
+          }
+          expect(find.textContaining('محدش عملها'), findsOneWidget);
+          if (st < 3) {
+            await tapText(tester, 'الجملة اللي بعدها ⏭');
+          }
         }
-        // Last "next" tap ends the session.
-        await tapText(tester, 'الجملة اللي بعدها ⏭');
+
+        await tapText(tester, 'شوفوا النتيجة 🏆');
         expect(find.text('نتيجة الاعترافات! 🎉'), findsOneWidget);
         expect(find.text('أحمد: 1 اعتراف'), findsOneWidget);
+        // باقي السطور تحت الطيّة في الليستة، ننزل لها الأول.
+        await tester.drag(find.byType(ListView).last, const Offset(0, -320));
+        await fixedPumps(tester, 4);
         expect(find.text('منى: 0 اعتراف'), findsOneWidget);
         expect(find.text('كريم: 0 اعتراف'), findsOneWidget);
-        // Sorted: أحمد (1) listed above منى (0) above كريم (0).
-        final topAhmed = tester.getTopLeft(find.text('أحمد: 1 اعتراف')).dy;
-        final topMona = tester.getTopLeft(find.text('منى: 0 اعتراف')).dy;
-        final topKarim = tester.getTopLeft(find.text('كريم: 0 اعتراف')).dy;
-        expect(topAhmed < topMona && topMona < topKarim, isTrue);
 
         await tapText(tester, 'العب تاني');
+        await fixedPumps(tester, 4);
         expect(find.text('ابدأ اللعبة'), findsOneWidget);
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pump(const Duration(seconds: 2));
+        tester.takeException();
       },
     );
   });

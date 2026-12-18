@@ -1,7 +1,6 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
-import 'package:google_fonts/google_fonts.dart';
 import '../../screens/global_player_selection_screen.dart';
 import '../../widgets/offline_game_scaffold.dart';
 import '../../widgets/victory_friends.dart';
@@ -13,10 +12,12 @@ import '../../services/results_service.dart';
 import '../../services/pool_deck.dart';
 import '../../services/raw_data_manager.dart';
 
-/// أنا عمري ما (Never Have I Ever): the classic party confession game.
-/// Each turn one player reads the statement out loud; everyone who DID it
-/// takes a point (the Shla way: نقطة خبث لكل اعتراف). The app rotates the
-/// prompts so nobody repeats, pass-and-play.
+/// أنا عمري ما (Never Have I Ever): اعترافات سرّية.
+///
+/// كل جملة الموبايل بيلف على اللاعبين، وكل واحد بيجاوب في سرّه «عملتها» أو
+/// «معملتهاش» من غير ما حد يشوف. بعد آخر واحد التطبيق بيكشف الكونت والأسماء
+/// اللي عملتها، وكل اعتراف بنقطة. السرية هي اللي بتخلي اللعبة ليها طعم —
+/// مفيش حد بيتكسف قدام الشلة.
 class NeverHaveIGame extends StatefulWidget {
   const NeverHaveIGame({super.key, this.seed});
 
@@ -111,6 +112,8 @@ class NeverHaveIGame extends StatefulWidget {
   State<NeverHaveIGame> createState() => _NeverHaveIGameState();
 }
 
+enum _Phase { handover, answer, reveal }
+
 class _NeverHaveIGameState extends State<NeverHaveIGame> {
   late final Random _rng = widget.seed != null
       ? Random(widget.seed!)
@@ -124,16 +127,19 @@ class _NeverHaveIGameState extends State<NeverHaveIGame> {
   List<String> _statements = NeverHaveIGame.statements;
   late List<int> _order;
   Map<String, int> _confessions = {};
-  int _turn = 0;
+  int _statement = 0;
   String _roundId = '';
 
-  /// Names that confessed to the current statement. Tapping a name toggles
-  /// it (tap again takes the confession back); cleared on next statement.
-  final Set<String> _confessedThisStatement = {};
+  _Phase _phase = _Phase.handover;
 
-  int get _maxTurns => _names.isEmpty ? 0 : _names.length * 3;
+  /// إجابة كل لاعب على الجملة الحالية — سرّية لحد الكشف.
+  final Map<String, bool> _answers = {};
+  int _passIndex = 0;
 
-  String get _reader => _names[_turn % _names.length];
+  /// جملة واحدة لكل لاعب في الماتش — خطوات أقل من ٣ لفّات كاملة.
+  int get _maxStatements => _names.length;
+
+  String get _currentPassPlayer => _names[_passIndex];
 
   void _start(List<String> names) {
     setState(() {
@@ -144,37 +150,46 @@ class _NeverHaveIGameState extends State<NeverHaveIGame> {
         random: _rng,
       ).takeOrder(_statements.length);
       _confessions = {for (final n in names) n: 0};
-      _confessedThisStatement.clear();
-      _turn = 0;
+      _answers.clear();
+      _passIndex = 0;
+      _statement = 0;
+      _phase = _Phase.handover;
       _started = true;
       _roundId = ResultsService.newRoundId();
     });
   }
 
-  void _toggleConfession(String name) {
+  void _answer(bool did) {
     setState(() {
-      if (_confessedThisStatement.contains(name)) {
-        _confessedThisStatement.remove(name);
-        _confessions[name] = (_confessions[name] ?? 1) - 1;
+      _answers[_currentPassPlayer] = did;
+      if (_passIndex + 1 < _names.length) {
+        _passIndex++;
+        _phase = _Phase.handover;
+        AudioService.playClick();
       } else {
-        _confessedThisStatement.add(name);
-        _confessions[name] = (_confessions[name] ?? 0) + 1;
+        for (final e in _answers.entries) {
+          if (e.value) {
+            _confessions[e.key] = (_confessions[e.key] ?? 0) + 1;
+          }
+        }
+        _phase = _Phase.reveal;
+        AudioService.playWinVoice();
       }
     });
-    if (_confessedThisStatement.contains(name)) {
-      AudioService.playSuccess();
-    } else {
-      AudioService.playClick();
-    }
   }
 
   void _nextStatement() {
     AudioService.playClick();
     setState(() {
-      _turn++;
-      _confessedThisStatement.clear();
+      _statement++;
+      _answers.clear();
+      _passIndex = 0;
+      _phase = _Phase.handover;
     });
   }
+
+  List<String> get _didIt =>
+      _names.where((n) => _answers[n] == true).toList(growable: false);
 
   @override
   Widget build(BuildContext context) {
@@ -187,7 +202,7 @@ class _NeverHaveIGameState extends State<NeverHaveIGame> {
           title: 'أنا عمري ما',
           icon: '✋',
           description:
-              'لعبة الاعترافات الأشهر في الجلسات: واحد يقرا الجملة بصوت عالي، وكل اللي عملها يعترف وياخد نقطة خبث. اللي اعترف أكتر.. ده اللي عايش حياته صح! التصويت والاعتراف بيحصل بصوتكم، والتطبيق بيدير الجمل والنقاط.',
+              'الاعترافات بقت سرّية: الجملة بتتقرا بصوت عالي، والموبايل بيلف وكل واحد يجاوب في سرّه «عملتها» ولا «معملتهاش» ومحدش شايف. لما الكل يخلص، التطبيق يكشف كام واحد عملها ومين هو — وكل اعتراف بنقطة خبث. مفيش حد بيخسر، اللي عايش حياته صح هو اللي بيكسب. ✋',
           onStart: () => setState(() => _showIntro = false),
         ),
       );
@@ -201,9 +216,71 @@ class _NeverHaveIGameState extends State<NeverHaveIGame> {
       );
     }
 
-    if (_turn >= _maxTurns || _turn >= _order.length) return _buildEnd();
+    if (_statement >= _maxStatements || _statement >= _order.length) {
+      return _buildEnd();
+    }
 
-    final statement = _order[_turn];
+    return switch (_phase) {
+      _Phase.handover => _buildHandover(),
+      _Phase.answer => _buildAnswer(),
+      _Phase.reveal => _buildReveal(),
+    };
+  }
+
+  Widget _buildHandover() {
+    final name = _currentPassPlayer;
+    return OfflineGameScaffold(
+      title: 'أنا عمري ما',
+      backgroundColor: FunkyColors.pink,
+      showAi: false,
+      body: SingleChildScrollView(
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(Icons.phone_iphone_rounded, size: 46),
+                const SizedBox(height: 10),
+                Text(
+                  'سلّم الموبايل لـ $name',
+                  textAlign: TextAlign.center,
+                  style: flatCairo(
+                    fontSize: 21,
+                    fontWeight: FontWeight.w900,
+                    color: FlatColors.ink,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  'الجملة ${_statement + 1} من $_maxStatements — جاوب في سرّك، محدش هيشوف إجابتك',
+                  textAlign: TextAlign.center,
+                  style: flatCairo(
+                    fontSize: 13,
+                    color: FlatColors.ink.withValues(alpha: 0.65),
+                  ),
+                ),
+                const SizedBox(height: 22),
+                SizedBox(
+                  width: 230,
+                  child: FunkyButton(
+                    key: const Key('nhi_ready'),
+                    label: 'أنا $name، يلا',
+                    accent: FlatColors.tilePastels[5],
+                    icon: Icons.visibility_off_rounded,
+                    onPressed: () => setState(() => _phase = _Phase.answer),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildAnswer() {
+    final statement = _statements[_order[_statement]];
     return OfflineGameScaffold(
       title: 'أنا عمري ما',
       backgroundColor: FunkyColors.pink,
@@ -213,108 +290,143 @@ class _NeverHaveIGameState extends State<NeverHaveIGame> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
-              'الجملة ${_turn + 1} - القارئ: $_reader',
-              textAlign: TextAlign.center,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: flatCairo(
-                fontSize: 14,
-                color: FlatColors.ink.withValues(alpha: 0.7),
-              ),
-            ),
-            const SizedBox(height: 16),
-            Container(
-              padding: const EdgeInsets.all(24),
-              decoration: FlatDecor.card(radius: 26),
-              child: Text(
-                _statements[statement],
-                textAlign: TextAlign.center,
-                style: flatCairo(
-                  fontSize: 24,
-                  fontWeight: FontWeight.w900,
-                  color: FlatColors.ink,
-                ),
-              ).animate(key: ValueKey(_turn)).scale(duration: 300.ms),
-            ),
-            const SizedBox(height: 14),
-            Text(
-              'مين عملها؟ دوس على اسمه — ودوس تاني لو غيّرت رأيك:',
-              textAlign: TextAlign.center,
-              style: flatCairo(
-                fontSize: 14,
-                color: FlatColors.ink.withValues(alpha: 0.75),
-              ).copyWith(fontFamilyFallback: const ['Noto Color Emoji']),
-            ),
-            const SizedBox(height: 10),
             Expanded(
-              child: ListView.separated(
-                itemCount: _names.length,
-                separatorBuilder: (_, _) => const SizedBox(height: 8),
-                itemBuilder: (context, i) {
-                  final n = _names[i];
-                  final confessed = _confessedThisStatement.contains(n);
-                  return GestureDetector(
-                    onTap: () => _toggleConfession(n),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 18,
-                        vertical: 12,
-                      ),
-                      decoration: FlatDecor.card(radius: 18),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Expanded(
-                            child: Text(
-                              n,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
+              child: ListView(
+                children: [
+                  Text(
+                    '$_currentPassPlayer، إجابتك لوحدك 👇',
+                    textAlign: TextAlign.center,
+                    style: flatCairo(
+                      fontSize: 14,
+                      fontWeight: FontWeight.bold,
+                      color: FlatColors.ink.withValues(alpha: 0.7),
+                    ).copyWith(fontFamilyFallback: const ['Noto Color Emoji']),
+                  ),
+                  const SizedBox(height: 16),
+                  Container(
+                    padding: const EdgeInsets.all(24),
+                    decoration: FlatDecor.card(radius: 26),
+                    child:
+                        Text(
+                              statement,
+                              textAlign: TextAlign.center,
                               style: flatCairo(
-                                fontSize: 17,
+                                fontSize: 24,
                                 fontWeight: FontWeight.w900,
                                 color: FlatColors.ink,
                               ),
-                            ),
-                          ),
-                          Text(
-                            '${_confessions[n]} اعتراف',
-                            style: flatCairo(
-                              fontSize: 13,
-                              color: FlatColors.ink.withValues(alpha: 0.75),
-                            ),
-                          ),
-                          if (confessed)
-                            Padding(
-                              padding: EdgeInsets.only(right: 8),
-                              child: Icon(
-                                Icons.check_circle_rounded,
-                                color: FlatColors.mintDark,
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
-                  );
-                },
+                            )
+                            .animate(key: ValueKey(_statement))
+                            .scale(duration: 300.ms),
+                  ),
+                ],
               ),
             ),
             const SizedBox(height: 12),
-            TextButton.icon(
-              onPressed: _nextStatement,
-              icon: const Icon(Icons.skip_next_rounded),
-              label: Text(
-                'تخطَّ الجملة دي',
-                style: flatCairo(
-                  fontSize: 15,
-                  fontWeight: FontWeight.bold,
-                  color: FlatColors.ink.withValues(alpha: 0.75),
-                ),
+            FunkyButton(
+              key: const Key('nhi_did'),
+              label: 'عملتها ✓',
+              accent: FlatColors.mintDark,
+              icon: Icons.check_rounded,
+              onPressed: () => _answer(true),
+            ),
+            const SizedBox(height: 12),
+            FunkyButton(
+              key: const Key('nhi_didnt'),
+              label: 'معملتهاش ✗',
+              accent: FlatColors.tilePastels[5],
+              icon: Icons.close_rounded,
+              onPressed: () => _answer(false),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildReveal() {
+    final did = _didIt;
+    final total = _names.length;
+    final statement = _statements[_order[_statement]];
+    return OfflineGameScaffold(
+      title: 'أنا عمري ما',
+      backgroundColor: FunkyColors.pink,
+      showAi: false,
+      body: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(
+              child: ListView(
+                children: [
+                  Text(
+                    statement,
+                    textAlign: TextAlign.center,
+                    style: flatCairo(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      color: FlatColors.ink.withValues(alpha: 0.7),
+                    ),
+                  ),
+                  const SizedBox(height: 18),
+                  Container(
+                    padding: const EdgeInsets.all(22),
+                    decoration: FlatDecor.card(radius: 26),
+                    child: Column(
+                      children: [
+                        Text(
+                          did.isEmpty
+                              ? 'محدش عملها 😇'
+                              : '${did.length} من $total عملوها 😈',
+                          textAlign: TextAlign.center,
+                          style:
+                              flatCairo(
+                                fontSize: 24,
+                                fontWeight: FontWeight.w900,
+                                color: FlatColors.ink,
+                              ).copyWith(
+                                fontFamilyFallback: const ['Noto Color Emoji'],
+                              ),
+                        ),
+                        if (did.isNotEmpty) ...[
+                          const SizedBox(height: 14),
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 8,
+                            alignment: WrapAlignment.center,
+                            children: [
+                              for (final n in did)
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 14,
+                                    vertical: 8,
+                                  ),
+                                  decoration: FlatDecor.tag(),
+                                  child: Text(
+                                    '$n +١',
+                                    style: flatCairo(
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w900,
+                                      color: FlatColors.mintDark,
+                                    ),
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ],
               ),
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: 12),
             FunkyButton(
-              label: 'الجملة اللي بعدها ⏭',
+              key: const Key('nhi_next'),
+              label: _statement + 1 >= _maxStatements
+                  ? 'شوفوا النتيجة 🏆'
+                  : 'الجملة اللي بعدها ⏭',
               accent: FlatColors.tilePastels[5],
               icon: Icons.arrow_forward_rounded,
               onPressed: _nextStatement,
@@ -338,52 +450,60 @@ class _NeverHaveIGameState extends State<NeverHaveIGame> {
       body: Padding(
         padding: const EdgeInsets.all(24),
         child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Text(
-              'نتيجة الاعترافات! 🎉',
-              textAlign: TextAlign.center,
-              style: flatCairo(
-                fontSize: 26,
-                fontWeight: FontWeight.w900,
-                color: FlatColors.ink,
-              ).copyWith(fontFamilyFallback: const ['Noto Color Emoji']),
-            ),
-            const SizedBox(height: 20),
-            if (best > 0) ...[
-              VictoryFriends(
-                gameTitle: 'أنا عمري ما',
-                winnerName: topNames.join(' و '),
-                winnerSeats: topSeats,
-                playerCount: _names.length,
-                roundId: _roundId,
-              ),
-              const SizedBox(height: 20),
-            ] else ...[
-              Text(
-                'محدش اعترف بحاجة! 😊',
-                textAlign: TextAlign.center,
-                style: flatCairo(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w900,
-                  color: FlatColors.ink,
-                ).copyWith(fontFamilyFallback: const ['Noto Color Emoji']),
-              ),
-              const SizedBox(height: 20),
-            ],
-            for (final n in sorted)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 4),
-                child: Text(
-                  '$n: ${_confessions[n]} اعتراف',
-                  textAlign: TextAlign.center,
-                  style: flatCairo(
-                    fontSize: 17,
-                    color: FlatColors.ink.withValues(alpha: 0.75),
+            Expanded(
+              child: ListView(
+                children: [
+                  Text(
+                    'نتيجة الاعترافات! 🎉',
+                    textAlign: TextAlign.center,
+                    style: flatCairo(
+                      fontSize: 26,
+                      fontWeight: FontWeight.w900,
+                      color: FlatColors.ink,
+                    ).copyWith(fontFamilyFallback: const ['Noto Color Emoji']),
                   ),
-                ),
+                  const SizedBox(height: 20),
+                  if (best > 0) ...[
+                    VictoryFriends(
+                      gameTitle: 'أنا عمري ما',
+                      winnerName: topNames.join(' و '),
+                      winnerSeats: topSeats,
+                      playerCount: _names.length,
+                      roundId: _roundId,
+                    ),
+                    const SizedBox(height: 20),
+                  ] else ...[
+                    Text(
+                      'محدش اعترف بحاجة! 😊',
+                      textAlign: TextAlign.center,
+                      style:
+                          flatCairo(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w900,
+                            color: FlatColors.ink,
+                          ).copyWith(
+                            fontFamilyFallback: const ['Noto Color Emoji'],
+                          ),
+                    ),
+                    const SizedBox(height: 20),
+                  ],
+                  for (final n in sorted)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 4),
+                      child: Text(
+                        '$n: ${_confessions[n]} اعتراف',
+                        textAlign: TextAlign.center,
+                        style: flatCairo(
+                          fontSize: 17,
+                          color: FlatColors.ink.withValues(alpha: 0.75),
+                        ),
+                      ),
+                    ),
+                ],
               ),
-            const SizedBox(height: 24),
+            ),
+            const SizedBox(height: 12),
             FunkyButton(
               label: 'العب تاني',
               accent: FlatColors.tilePastels[2],

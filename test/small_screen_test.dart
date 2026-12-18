@@ -1785,6 +1785,34 @@ void main() {
     expectNoOverflow(tester);
   });
 
+  testWidgets('small screen: never have i secret + reveal', (tester) async {
+    await pumpSmall(tester, const NeverHaveIGame(seed: 13));
+    await fixedPumps(tester);
+    await flushFontCallbacks(tester);
+    await intoGameplay(tester);
+    await fixedPumps(tester);
+    await flushFontCallbacks(tester);
+    await tapIf(tester, find.byKey(const Key('nhi_ready')));
+    await fixedPumps(tester);
+    await flushFontCallbacks(tester);
+    await capture360(tester, 'nhi_answer');
+    // جاوب التلاتة سرّي، وبعدين الكشف.
+    for (var i = 0; i < 3; i++) {
+      await tapIf(
+        tester,
+        find.byKey(i == 0 ? const Key('nhi_did') : const Key('nhi_didnt')),
+      );
+      await fixedPumps(tester);
+      await tapIf(tester, find.byKey(const Key('nhi_ready')));
+      await fixedPumps(tester);
+    }
+    tester.takeException();
+    await fixedPumps(tester);
+    await flushFontCallbacks(tester);
+    await capture360(tester, 'nhi_reveal');
+    expectNoOverflow(tester);
+  });
+
   testWidgets('small screen: telestrations setup', (tester) async {
     await pumpSmall(
       tester,
