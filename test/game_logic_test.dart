@@ -6,6 +6,7 @@ import 'package:shella/games/offline/proverb_game.dart';
 import 'package:shella/games/offline/undercover_game.dart';
 import 'package:shella/games/offline/would_rather_game.dart';
 import 'package:shella/games/offline/never_have_i_game.dart';
+import 'package:shella/data/word_story_themes.dart';
 import 'package:shella/games/offline/word_story_game.dart';
 import 'package:shella/games/offline/code_names_game.dart';
 
@@ -335,11 +336,22 @@ void main() {
       },
     );
     test('isEnd: players x wordsPerPlayer words closes the story', () {
+      const w = WordStoryGame.wordsPerPlayer;
+      expect(w, 3, reason: 'خطوات أقل: ٣ كلمات لكل لاعب');
       expect(WordStoryGame.isEnd(0, 3), isFalse);
-      expect(WordStoryGame.isEnd(14, 3), isFalse);
-      expect(WordStoryGame.isEnd(15, 3), isTrue);
-      expect(WordStoryGame.isEnd(10, 2), isTrue);
-      expect(WordStoryGame.isEnd(5, 0), isFalse); // no players, no end
+      expect(WordStoryGame.isEnd(w * 3 - 1, 3), isFalse);
+      expect(WordStoryGame.isEnd(w * 3, 3), isTrue);
+      expect(WordStoryGame.isEnd(w * 2, 2), isTrue);
+      expect(WordStoryGame.isEnd(w, 0), isFalse); // no players, no end
+    });
+    test('مواضيع مصرية: موجودة ومفيش تكرار', () {
+      expect(kWordStoryThemes.length, greaterThanOrEqualTo(30));
+      expect(
+        kWordStoryThemes.toSet().length,
+        kWordStoryThemes.length,
+        reason: 'مفيش موضوع مكرر',
+      );
+      expect(kWordStoryThemes.any((t) => t.contains('شبرا')), isTrue);
     });
     test('openers: non-empty, unique', () {
       expect(WordStoryGame.openers.length, greaterThanOrEqualTo(4));
