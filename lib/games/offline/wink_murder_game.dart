@@ -94,6 +94,16 @@ class _WinkMurderGameState extends State<WinkMurderGame> {
   void _markDead(int i) {
     AudioService.playFailure();
     setState(() {
+      // المحقق ممكن يتغمز زي أي حد: لو مات، الجولة بتخلص بسبب واضح
+      // بدل ما الشلة تفضل من غير اتهامات وهي مش فاهمة.
+      if (i == _detective) {
+        _dead.add(i);
+        _winner = 'winker';
+        _endReason = 'الغمّاز غمز المحقق نفسه! 🕵️💀';
+        _players[_winker]['score'] = (_players[_winker]['score'] as int) + 5;
+        _phase = _KPhase.roundEnd;
+        return;
+      }
       _dead.add(i);
       final alive = List.generate(
         _players.length,
@@ -286,8 +296,12 @@ class _WinkMurderGameState extends State<WinkMurderGame> {
                   setState(() => _phase = _KPhase.roleShow);
                 },
                 style: ElevatedButton.styleFrom(
-            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
-            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
+                  disabledBackgroundColor: FlatColors.ink.withValues(
+                    alpha: 0.14,
+                  ),
+                  disabledForegroundColor: FlatColors.ink.withValues(
+                    alpha: 0.45,
+                  ),
                   backgroundColor: FlatColors.mintDark,
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(
@@ -374,8 +388,12 @@ class _WinkMurderGameState extends State<WinkMurderGame> {
                   });
                 },
                 style: ElevatedButton.styleFrom(
-            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
-            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
+                  disabledBackgroundColor: FlatColors.ink.withValues(
+                    alpha: 0.14,
+                  ),
+                  disabledForegroundColor: FlatColors.ink.withValues(
+                    alpha: 0.45,
+                  ),
                   backgroundColor: FlatColors.mintDark,
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(
@@ -412,7 +430,8 @@ class _WinkMurderGameState extends State<WinkMurderGame> {
           child: Column(
             children: [
               Text(
-                'الجولة $_round من $_rounds  •  اتهامات المحقق: $_accusationsLeft',
+                'الجولة $_round من $_rounds   '
+                '${'●' * _accusationsLeft}${'○' * (3 - _accusationsLeft)}',
                 style: flatCairo(
                   fontSize: 14,
                   fontWeight: FontWeight.w700,
@@ -514,8 +533,12 @@ class _WinkMurderGameState extends State<WinkMurderGame> {
                   style: flatCairo(fontSize: 20, fontWeight: FontWeight.w900),
                 ),
                 style: ElevatedButton.styleFrom(
-            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
-            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
+                  disabledBackgroundColor: FlatColors.ink.withValues(
+                    alpha: 0.14,
+                  ),
+                  disabledForegroundColor: FlatColors.ink.withValues(
+                    alpha: 0.45,
+                  ),
                   backgroundColor: FlatColors.mafia,
                   foregroundColor: Colors.white,
                   minimumSize: const Size.fromHeight(56),
@@ -593,10 +616,7 @@ class _WinkMurderGameState extends State<WinkMurderGame> {
                           padding: const EdgeInsets.all(14),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(16),
-                            side: BorderSide(
-                              color: FlatColors.ink,
-                              width: 2,
-                            ),
+                            side: BorderSide(color: FlatColors.ink, width: 2),
                           ),
                           elevation: 0,
                         ),
@@ -668,7 +688,8 @@ class _WinkMurderGameState extends State<WinkMurderGame> {
                 textDirection: TextDirection.rtl,
               ),
               Text(
-                'الغمّاز كان: $winkerName 😉',
+                'الغمّاز كان: $winkerName 😉   •   المحقق كان: '
+                '${_players[_detective]['name']} 🕵️',
                 style: flatCairo(
                   fontSize: 17,
                   fontWeight: FontWeight.w700,
@@ -739,8 +760,12 @@ class _WinkMurderGameState extends State<WinkMurderGame> {
               ElevatedButton(
                 onPressed: _nextRound,
                 style: ElevatedButton.styleFrom(
-            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
-            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
+                  disabledBackgroundColor: FlatColors.ink.withValues(
+                    alpha: 0.14,
+                  ),
+                  disabledForegroundColor: FlatColors.ink.withValues(
+                    alpha: 0.45,
+                  ),
                   backgroundColor: FlatColors.mintDark,
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(
