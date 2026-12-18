@@ -8,6 +8,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shella/games/offline/coup_game.dart';
+import 'package:shella/games/offline/quiz_game.dart';
+import 'package:shella/games/offline/seega_game.dart';
+import 'package:shella/games/offline/wink_murder_game.dart';
 import 'package:shella/games/offline/emoji_guess_game.dart';
 import 'package:shella/screens/home_screen.dart';
 import 'package:shella/services/settings_service.dart';
@@ -176,6 +179,21 @@ void main() {
     addTearDown(() => ThemeService.current.value = kThemeCream);
     await pumpScene(tester, const HomeScreen(), size: const Size(412, 2900));
     await capture(tester, 'home_paper', 2.0);
+  });
+
+  testWidgets('intro جديد — السيجة (لوحية)', (tester) async {
+    await pumpScene(tester, const SeegaGame());
+    await capture(tester, 'intro2_seega', 2.0);
+  });
+
+  testWidgets('intro جديد — الأسئلة (أسئلة)', (tester) async {
+    await pumpScene(tester, const QuizGame());
+    await capture(tester, 'intro2_quiz', 2.0);
+  });
+
+  testWidgets('intro جديد — الغمّاز (موبايل واحد)', (tester) async {
+    await pumpScene(tester, const WinkMurderGame());
+    await capture(tester, 'intro2_wink', 2.0);
   });
 
   testWidgets('intro — كوب', (tester) async {

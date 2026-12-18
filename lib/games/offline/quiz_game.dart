@@ -346,9 +346,7 @@ class _QuizGameState extends State<QuizGame> {
         title: 'تحدي المعرفة',
         backgroundColor: FunkyColors.amber,
         showAi: false,
-        body: Center(
-          child: CircularProgressIndicator(color: FlatColors.ink),
-        ),
+        body: Center(child: CircularProgressIndicator(color: FlatColors.ink)),
       );
     }
 
@@ -360,8 +358,13 @@ class _QuizGameState extends State<QuizGame> {
         body: GameIntroWidget(
           title: 'تحدي الأسئلة الكبرى',
           icon: '❓',
+          variant: 'shot',
           description:
-              'اختبر معلوماتك في مجالات مختلفة! جاوب على الأسئلة ونافس أصحابك في أكتر واحد عارف معلومات عامة.',
+              'الموبايل واحد بيلف على اللاعبين، وكل واحد بيجاوب في دوره.\n'
+              'قبل البداية بتختاروا الباك بتاع الأسئلة: ثقافة عامة، تاريخ، جغرافيا، علوم، رياضة، أو أي باك نزّلتوه.\n'
+              'كل دور بيطلع سؤال بـ٤ اختيارات — تختار إجابة واحدة بس، والإجابة الصح بنقطة.\n'
+              'مفيش وقت إجباري: خد وقتك في التفكير، بس مفيش رجوع بعد ما تختار.\n'
+              'بعد آخر جولة، اللي جامع أكتر نقط هو اللي كسب. لو اتعادلوا، الشاشة بتقول تعادل ومحدش بياخد كأس لوحده.',
           onStart: () => setState(() => _showIntro = false),
         ),
       );
@@ -414,8 +417,10 @@ class _QuizGameState extends State<QuizGame> {
                           child: ElevatedButton(
                             onPressed: _openPlayerSelection,
                             style: ElevatedButton.styleFrom(
-            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
-            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
+                              disabledBackgroundColor: FlatColors.ink
+                                  .withValues(alpha: 0.14),
+                              disabledForegroundColor: FlatColors.ink
+                                  .withValues(alpha: 0.45),
                               backgroundColor: FlatColors.tilePastels[3],
                               foregroundColor: Colors.white,
                               elevation: 0,
@@ -527,8 +532,12 @@ class _QuizGameState extends State<QuizGame> {
                     style: flatCairo(fontSize: 18, fontWeight: FontWeight.bold),
                   ),
                   style: ElevatedButton.styleFrom(
-            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
-            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
+                    disabledBackgroundColor: FlatColors.ink.withValues(
+                      alpha: 0.14,
+                    ),
+                    disabledForegroundColor: FlatColors.ink.withValues(
+                      alpha: 0.45,
+                    ),
                     backgroundColor: FlatColors.tilePastels[3],
                     foregroundColor: Colors.white,
                     elevation: 0,
@@ -829,8 +838,12 @@ class _QuizGameState extends State<QuizGame> {
                       child: ElevatedButton(
                         onPressed: _nextQuestion,
                         style: ElevatedButton.styleFrom(
-            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
-            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
+                          disabledBackgroundColor: FlatColors.ink.withValues(
+                            alpha: 0.14,
+                          ),
+                          disabledForegroundColor: FlatColors.ink.withValues(
+                            alpha: 0.45,
+                          ),
                           backgroundColor: FlatColors.tilePastels[3],
                           foregroundColor: Colors.white,
                           elevation: 0,

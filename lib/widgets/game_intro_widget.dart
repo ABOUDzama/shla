@@ -227,8 +227,8 @@ class GameIntroWidget extends StatelessWidget {
         if (shot != null)
           ImageFiltered(
             imageFilter: ImageFilter.blur(
-              sigmaX: 7,
-              sigmaY: 7,
+              sigmaX: 4.5,
+              sigmaY: 4.5,
               tileMode: TileMode.clamp,
             ),
             child: Image.asset(
@@ -248,9 +248,9 @@ class GameIntroWidget extends StatelessWidget {
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
               colors: [
-                Colors.black.withValues(alpha: 0.06),
-                Colors.black.withValues(alpha: 0.18),
-                Colors.black.withValues(alpha: 0.58),
+                Colors.black.withValues(alpha: 0.10),
+                Colors.black.withValues(alpha: 0.26),
+                Colors.black.withValues(alpha: 0.62),
               ],
               stops: const [0.0, 0.45, 1.0],
             ),
@@ -337,54 +337,76 @@ class GameIntroWidget extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(height: 10),
-                        if (steps.length == 1)
-                          Text(
-                            steps.first,
-                            style: FlatDecor.body(size: 15.5).copyWith(
-                              height: 1.5,
-                              color: white.withValues(alpha: 0.95),
-                            ),
-                            textDirection: TextDirection.rtl,
-                          )
-                        else
-                          for (final entry in steps.asMap().entries)
-                            Padding(
-                              padding: const EdgeInsets.only(bottom: 8),
-                              child: Row(
-                                textDirection: TextDirection.rtl,
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Container(
-                                    width: 20,
-                                    height: 20,
-                                    margin: const EdgeInsets.only(top: 1),
-                                    alignment: Alignment.center,
-                                    decoration: BoxDecoration(
-                                      color: white.withValues(alpha: 0.24),
-                                      shape: BoxShape.circle,
+                        // القواعد الكاملة أطول من الشاشة، فبتتزحلق جوه اللوح
+                        // والزرار بيفضل ثابت تحت.
+                        ConstrainedBox(
+                          constraints: BoxConstraints(
+                            maxHeight: MediaQuery.sizeOf(context).height * 0.52,
+                          ),
+                          child: SingleChildScrollView(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                if (steps.length == 1)
+                                  Text(
+                                    steps.first,
+                                    style: FlatDecor.body(size: 15.5).copyWith(
+                                      height: 1.5,
+                                      color: white.withValues(alpha: 0.95),
                                     ),
-                                    child: Text(
-                                      '${entry.key + 1}',
-                                      style: FlatDecor.title(
-                                        size: 10,
-                                        color: white,
+                                    textDirection: TextDirection.rtl,
+                                  )
+                                else
+                                  for (final entry in steps.asMap().entries)
+                                    Padding(
+                                      padding: const EdgeInsets.only(bottom: 8),
+                                      child: Row(
+                                        textDirection: TextDirection.rtl,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Container(
+                                            width: 20,
+                                            height: 20,
+                                            margin: const EdgeInsets.only(
+                                              top: 1,
+                                            ),
+                                            alignment: Alignment.center,
+                                            decoration: BoxDecoration(
+                                              color: white.withValues(
+                                                alpha: 0.24,
+                                              ),
+                                              shape: BoxShape.circle,
+                                            ),
+                                            child: Text(
+                                              '${entry.key + 1}',
+                                              style: FlatDecor.title(
+                                                size: 10,
+                                                color: white,
+                                              ),
+                                            ),
+                                          ),
+                                          const SizedBox(width: 9),
+                                          Expanded(
+                                            child: Text(
+                                              entry.value,
+                                              style: FlatDecor.body(size: 15)
+                                                  .copyWith(
+                                                    height: 1.45,
+                                                    color: white.withValues(
+                                                      alpha: 0.95,
+                                                    ),
+                                                  ),
+                                              textDirection: TextDirection.rtl,
+                                            ),
+                                          ),
+                                        ],
                                       ),
                                     ),
-                                  ),
-                                  const SizedBox(width: 9),
-                                  Expanded(
-                                    child: Text(
-                                      entry.value,
-                                      style: FlatDecor.body(size: 15).copyWith(
-                                        height: 1.45,
-                                        color: white.withValues(alpha: 0.95),
-                                      ),
-                                      textDirection: TextDirection.rtl,
-                                    ),
-                                  ),
-                                ],
-                              ),
+                              ],
                             ),
+                          ),
+                        ),
                         const SizedBox(height: 8),
                         _startButton(),
                       ],
