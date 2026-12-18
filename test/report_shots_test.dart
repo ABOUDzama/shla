@@ -11,6 +11,7 @@ import 'package:shella/games/offline/coup_game.dart';
 import 'package:shella/games/offline/emoji_guess_game.dart';
 import 'package:shella/screens/home_screen.dart';
 import 'package:shella/services/settings_service.dart';
+import 'package:shella/theme/app_themes.dart';
 
 /// لقطات التقرير: القائمة الرئيسية (١٠ ألعاب+) وإنترو لعبتين.
 void main() {
@@ -161,6 +162,20 @@ void main() {
   testWidgets('home list — phone screen', (tester) async {
     await pumpScene(tester, const HomeScreen());
     await capture(tester, 'home_phone', 2.0);
+  });
+
+  testWidgets('home list — ثيم فانكي', (tester) async {
+    ThemeService.current.value = themeById('funky');
+    addTearDown(() => ThemeService.current.value = kThemeCream);
+    await pumpScene(tester, const HomeScreen(), size: const Size(412, 2900));
+    await capture(tester, 'home_funky', 2.0);
+  });
+
+  testWidgets('home list — ثيم ورق (تكت)', (tester) async {
+    ThemeService.current.value = themeById('paper');
+    addTearDown(() => ThemeService.current.value = kThemeCream);
+    await pumpScene(tester, const HomeScreen(), size: const Size(412, 2900));
+    await capture(tester, 'home_paper', 2.0);
   });
 
   testWidgets('intro — كوب', (tester) async {
