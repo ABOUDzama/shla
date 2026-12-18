@@ -24,19 +24,24 @@ class _EmojiGuessGameState extends State<EmojiGuessGame> {
   bool _showIntro = true;
   bool _started = false;
   List<Map<String, dynamic>> _players = [];
+
   /// الباك المختار لو فيه كروت كاملة (إجابة + إيموجي)، وإلا الكروت الأصلية.
   late final List<EmojiGuessCard> _cards = () {
     final pack = RawDataManager.chosenPackItems('emoji_guess');
     if (pack == null || pack.isEmpty) return emojiGuessCards;
     final out = pack
-        .where((e) =>
-            (e['answer'] ?? e['word'] ?? '').toString().isNotEmpty &&
-            (e['emojis'] ?? e['emoji'] ?? '').toString().isNotEmpty)
-        .map((e) => EmojiGuessCard(
-              (e['answer'] ?? e['word']).toString(),
-              (e['emojis'] ?? e['emoji']).toString(),
-              (e['category'] ?? 'من عندك').toString(),
-            ))
+        .where(
+          (e) =>
+              (e['answer'] ?? e['word'] ?? '').toString().isNotEmpty &&
+              (e['emojis'] ?? e['emoji'] ?? '').toString().isNotEmpty,
+        )
+        .map(
+          (e) => EmojiGuessCard(
+            (e['answer'] ?? e['word']).toString(),
+            (e['emojis'] ?? e['emoji']).toString(),
+            (e['category'] ?? 'من عندك').toString(),
+          ),
+        )
         .toList();
     return out.isEmpty ? emojiGuessCards : out;
   }();
@@ -44,6 +49,10 @@ class _EmojiGuessGameState extends State<EmojiGuessGame> {
   List<int> _order = [];
   int _round = 0;
   bool _revealed = false;
+
+  /// نظرة على الإجابة قبل ما التصويت يخلص، عشان الشلة تتأكد إن اللي
+  /// قالوه صح فعلًا قبل ما توزّع النقط.
+  bool _peek = false;
 
   static const int totalRounds = 10;
 
@@ -56,6 +65,7 @@ class _EmojiGuessGameState extends State<EmojiGuessGame> {
       ).takeOrder(_cards.length);
       _round = 0;
       _revealed = false;
+      _peek = false;
       _started = true;
     });
   }
@@ -66,6 +76,7 @@ class _EmojiGuessGameState extends State<EmojiGuessGame> {
     setState(() {
       _round++;
       _revealed = false;
+      _peek = false;
     });
     AudioService.playClick();
   }
@@ -217,7 +228,7 @@ class _EmojiGuessGameState extends State<EmojiGuessGame> {
                           curve: Curves.easeOutBack,
                         ),
                     const SizedBox(height: 12),
-                    if (_revealed)
+                    if (_revealed || _peek)
                       Text(
                         card.answer,
                         style: flatCairo(
@@ -229,7 +240,25 @@ class _EmojiGuessGameState extends State<EmojiGuessGame> {
                   ],
                 ),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 10),
+              TextButton.icon(
+                key: const Key('eg_peek'),
+                onPressed: () {
+                  AudioService.playClick();
+                  setState(() => _peek = !_peek);
+                },
+                icon: Icon(
+                  _peek
+                      ? Icons.visibility_off_rounded
+                      : Icons.visibility_rounded,
+                  size: 18,
+                ),
+                label: Text(
+                  _peek ? 'اقفل الإجابة 🙈' : 'شوف الإجابة الأول 👀',
+                  style: flatCairo(fontSize: 14, fontWeight: FontWeight.w800),
+                ),
+              ),
+              const SizedBox(height: 6),
               if (!_revealed) ...[
                 Text(
                   'مين خمّن صح؟ اضغط على اسمه 👇',
