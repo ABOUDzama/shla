@@ -218,7 +218,9 @@ class GameIntroWidget extends StatelessWidget {
   /// الخلفية = لقطة حقيقية من جوه اللعبة، معمول لها بلور قوي وتغميق خفيف،
   /// والمحتوى فوقها على لوح شفاف (frosted) مش صندوق أبيض.
   Widget _shotStage(BuildContext context, Color accent) {
-    final shot = kIntroShots[title];
+    final shotKey = introShotKey(title);
+    final shot = shotKey == null ? null : kIntroShots[shotKey];
+    final focus = (shotKey == null ? null : kIntroShotFocus[shotKey]) ?? 0.35;
     final steps = _steps(description);
     final white = Colors.white;
     return Stack(
@@ -231,10 +233,16 @@ class GameIntroWidget extends StatelessWidget {
               sigmaY: 4.5,
               tileMode: TileMode.clamp,
             ),
-            child: Image.asset(
-              shot,
-              fit: BoxFit.cover,
-              errorBuilder: (_, __, ___) => Container(color: accent),
+            child: ClipRect(
+              child: Transform.scale(
+                scale: 1.5,
+                alignment: Alignment(0, focus * 2 - 1),
+                child: Image.asset(
+                  shot,
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, __, ___) => Container(color: accent),
+                ),
+              ),
             ),
           )
         else

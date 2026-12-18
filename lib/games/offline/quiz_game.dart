@@ -356,7 +356,7 @@ class _QuizGameState extends State<QuizGame> {
         backgroundColor: FunkyColors.amber,
         showAi: false,
         body: GameIntroWidget(
-          title: 'تحدي الأسئلة الكبرى',
+          title: 'تحدي المعرفة',
           icon: '❓',
           variant: 'shot',
           description:
@@ -383,7 +383,7 @@ class _QuizGameState extends State<QuizGame> {
               children: [
                 const SizedBox(height: 40),
                 Text(
-                  'تحدي الأسئلة الكبرى',
+                  'تحدي المعرفة',
                   style: flatCairo(
                     fontSize: 34,
                     fontWeight: FontWeight.w900,

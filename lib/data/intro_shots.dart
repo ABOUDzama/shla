@@ -101,6 +101,21 @@ const Map<String, String> kIntroShots = <String, String>{
   'كورة اللمسة': 'assets/intro_shots/g099.png',
 };
 
+/// أسماء شاشة اللعبة اللي مختلفة عن اسم اللقطة (اللعبة اتغيّر اسمها أو
+/// عنوانها فيه إيموجي)، عشان اللقطة تتلقى بدل ما الخلفية تطلع لون سادة.
+const Map<String, String> kIntroShotAlias = <String, String>{
+  'تحدي المعرفة': 'لعبة الأسئلة',
+};
+
+/// إزاحة رأسية لموضع اللقطة (٠ = من فوق، ١ = من تحت): اللقطة بتتكبر شوية
+/// وبتتزحلق ناحية الجزء اللي فيه عناصر اللعبة الحقيقية، لأن كارت الشرح
+/// بيغطي النص التحتاني من الشاشة.
+const Map<String, double> kIntroShotFocus = <String, double>{
+  'السيجة': 0.55,
+  'لعبة الأسئلة': 0.05,
+  'الغمّاز': 0.85,
+};
+
 /// متوسط لون اللقطة لكل لعبة، لتلوين الشريط العلوي.
 const Map<String, int> kIntroShotTint = <String, int>{
   'إكس أو': 0x00FDF9F4,
@@ -202,3 +217,14 @@ const Map<String, int> kIntroShotTint = <String, int>{
   'أربعة في صف': 0x00D5D3D1,
   'كورة اللمسة': 0x00E8E2DF,
 };
+
+/// مفتاح اللقطة الفعلي: بيشيل الإيموجي من أول العنوان وبيحوّل الأسماء
+/// القديمة لاسمها في الخريطة.
+String? introShotKey(String title) {
+  if (kIntroShots.containsKey(title)) return title;
+  final alias = kIntroShotAlias[title];
+  if (alias != null && kIntroShots.containsKey(alias)) return alias;
+  final stripped = title.replaceAll(RegExp(r'^[^\u0621-\u064A]+'), '').trim();
+  if (kIntroShots.containsKey(stripped)) return stripped;
+  return null;
+}
