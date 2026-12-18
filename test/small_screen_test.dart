@@ -1739,6 +1739,19 @@ void main() {
     expectNoOverflow(tester);
   });
 
+  testWidgets('small screen: emoji guess peek', (tester) async {
+    await pumpSmall(tester, const EmojiGuessGame());
+    await flushFontCallbacks(tester);
+    await intoGameplay(tester);
+    await fixedPumps(tester);
+    await flushFontCallbacks(tester);
+    await tapIf(tester, find.byKey(const Key('eg_peek')));
+    await fixedPumps(tester);
+    await flushFontCallbacks(tester);
+    await capture360(tester, 'emoji_peek');
+    expectNoOverflow(tester);
+  });
+
   testWidgets('small screen: quiz', (tester) async {
     await pumpSmall(tester, const QuizGame());
     await flushFontCallbacks(tester);

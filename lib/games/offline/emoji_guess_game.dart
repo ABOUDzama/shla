@@ -227,35 +227,61 @@ class _EmojiGuessGameState extends State<EmojiGuessGame> {
                           duration: 400.ms,
                           curve: Curves.easeOutBack,
                         ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 10),
                     if (_revealed || _peek)
                       Text(
                         card.answer,
                         style: flatCairo(
-                          fontSize: 28,
+                          fontSize: 26,
                           fontWeight: FontWeight.w900,
                           color: FlatColors.mintDark,
                         ),
-                      ).animate().fadeIn().slideY(begin: 0.3),
+                      ).animate().fadeIn().slideY(begin: 0.3)
+                    else
+                      // نظرة سريعة على الإجابة من غير ما تقفل التصويت،
+                      // عشان الشلة تتأكد إن اللي قالوه صح فعلًا.
+                      GestureDetector(
+                        key: const Key('eg_peek'),
+                        onTap: () {
+                          AudioService.playClick();
+                          setState(() => _peek = true);
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 6,
+                          ),
+                          decoration: FlatDecor.tag(),
+                          child: Text(
+                            'شوف الإجابة 👀',
+                            style: flatCairo(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w800,
+                              color: FlatColors.mintDark,
+                            ),
+                          ),
+                        ),
+                      ),
+                    if (_revealed || _peek)
+                      GestureDetector(
+                        key: const Key('eg_peek_off'),
+                        onTap: () {
+                          AudioService.playClick();
+                          setState(() => _peek = false);
+                        },
+                        child: Padding(
+                          padding: const EdgeInsets.only(top: 6),
+                          child: Text(
+                            'اقفل الإجابة 🙈',
+                            style: flatCairo(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                              color: FlatColors.ink.withValues(alpha: 0.55),
+                            ),
+                          ),
+                        ),
+                      ),
                   ],
-                ),
-              ),
-              const SizedBox(height: 10),
-              TextButton.icon(
-                key: const Key('eg_peek'),
-                onPressed: () {
-                  AudioService.playClick();
-                  setState(() => _peek = !_peek);
-                },
-                icon: Icon(
-                  _peek
-                      ? Icons.visibility_off_rounded
-                      : Icons.visibility_rounded,
-                  size: 18,
-                ),
-                label: Text(
-                  _peek ? 'اقفل الإجابة 🙈' : 'شوف الإجابة الأول 👀',
-                  style: flatCairo(fontSize: 14, fontWeight: FontWeight.w800),
                 ),
               ),
               const SizedBox(height: 6),
