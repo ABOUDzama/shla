@@ -221,6 +221,7 @@ class GameIntroWidget extends StatelessWidget {
     final shotKey = introShotKey(title);
     final shot = shotKey == null ? null : kIntroShots[shotKey];
     final focus = (shotKey == null ? null : kIntroShotFocus[shotKey]) ?? 0.35;
+    final zoom = (shotKey == null ? null : kIntroShotZoom[shotKey]) ?? 1.5;
     final steps = _steps(description);
     final white = Colors.white;
     return Stack(
@@ -229,13 +230,13 @@ class GameIntroWidget extends StatelessWidget {
         if (shot != null)
           ImageFiltered(
             imageFilter: ImageFilter.blur(
-              sigmaX: 4.5,
-              sigmaY: 4.5,
+              sigmaX: 2.4,
+              sigmaY: 2.4,
               tileMode: TileMode.clamp,
             ),
             child: ClipRect(
               child: Transform.scale(
-                scale: 1.5,
+                scale: zoom,
                 alignment: Alignment(0, focus * 2 - 1),
                 child: Image.asset(
                   shot,
@@ -256,9 +257,9 @@ class GameIntroWidget extends StatelessWidget {
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
               colors: [
-                Colors.black.withValues(alpha: 0.10),
-                Colors.black.withValues(alpha: 0.26),
-                Colors.black.withValues(alpha: 0.62),
+                Colors.black.withValues(alpha: 0.06),
+                Colors.black.withValues(alpha: 0.22),
+                Colors.black.withValues(alpha: 0.60),
               ],
               stops: const [0.0, 0.45, 1.0],
             ),
