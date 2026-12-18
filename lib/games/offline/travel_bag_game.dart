@@ -1,5 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+
+import '../../data/travel_bags.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import '../../screens/global_player_selection_screen.dart';
 import '../../widgets/offline_game_scaffold.dart';
@@ -34,8 +36,12 @@ class _TravelBagGameState extends State<TravelBagGame> {
   List<Map<String, dynamic>> _players = []; // {name, hearts, out}
   int _current = 0;
   final List<String> _chain = [];
+
+  /// الشنطة الجاهزة للجولة الحالية (باكدج بموضوع).
+  TravelBag _bag = kTravelBags.first;
+  final Set<String> _usedBags = {};
   _TPhase _phase = _TPhase.recite;
-  int _secondsLeft = 20;
+  int _secondsLeft = 30;
   Timer? _timer;
   String? _entryError;
 
@@ -57,10 +63,28 @@ class _TravelBagGameState extends State<TravelBagGame> {
           .toList();
       _current = 0;
       _chain.clear();
+      _pickBag();
       _started = true;
       _phase = _TPhase.recite;
       _startTimer();
     });
+  }
+
+  /// بنبدأ الجولة بشنطة جاهزة معروفة: اللي عليها الدور يقول محتوياتها
+  /// كلها في الوقت، واللي بعده يقولها كلها ويزود عليها.
+  void _pickBag() {
+    final free = [
+      for (var i = 0; i < kTravelBags.length; i++)
+        if (!_usedBags.contains(kTravelBags[i].name)) i,
+    ];
+    final pool = free.isEmpty
+        ? List<int>.generate(kTravelBags.length, (i) => i)
+        : free;
+    _bag = kTravelBags[pool[DateTime.now().microsecond % pool.length]];
+    _usedBags.add(_bag.name);
+    _chain
+      ..clear()
+      ..addAll(_bag.items);
   }
 
   void _startTimer() {
@@ -245,7 +269,9 @@ class _TravelBagGameState extends State<TravelBagGame> {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      '"شنت في شنطة السفر..." وكمّل الـ ${_chain.length} غرض بالترتيب',
+                      _current == 0
+                          ? '${_bag.emoji} ${_bag.name} — اقراها بصوت عالي في الوقت'
+                          : '"شنت في شنطة السفر..." وكمّل الـ ${_chain.length} غرض بالترتيب',
                       textAlign: TextAlign.center,
                       style: flatCairo(
                         fontSize: 15,
@@ -253,6 +279,37 @@ class _TravelBagGameState extends State<TravelBagGame> {
                       ),
                       textDirection: TextDirection.rtl,
                     ),
+                    // أول واحد في الجولة بيقرا الشنطة الجاهزة؛ اللي بعده
+                    // لازم يفتكرها كلها ويزود عليها.
+                    if (_current == 0) ...[
+                      const SizedBox(height: 12),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        alignment: WrapAlignment.center,
+                        children: [
+                          for (final it in _chain)
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 6,
+                              ),
+                              decoration: BoxDecoration(
+                                color: FlatColors.tilePastels[2],
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: Text(
+                                it,
+                                style: flatCairo(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w800,
+                                  color: FlatColors.ink,
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ],
                   ],
                 ),
               ),
@@ -271,8 +328,12 @@ class _TravelBagGameState extends State<TravelBagGame> {
                         ),
                       ),
                       style: ElevatedButton.styleFrom(
-            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
-            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
+                        disabledBackgroundColor: FlatColors.ink.withValues(
+                          alpha: 0.14,
+                        ),
+                        disabledForegroundColor: FlatColors.ink.withValues(
+                          alpha: 0.45,
+                        ),
                         backgroundColor: FlatColors.mafia,
                         foregroundColor: Colors.white,
                         padding: const EdgeInsets.symmetric(vertical: 18),
@@ -297,8 +358,12 @@ class _TravelBagGameState extends State<TravelBagGame> {
                         ),
                       ),
                       style: ElevatedButton.styleFrom(
-            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
-            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
+                        disabledBackgroundColor: FlatColors.ink.withValues(
+                          alpha: 0.14,
+                        ),
+                        disabledForegroundColor: FlatColors.ink.withValues(
+                          alpha: 0.45,
+                        ),
                         backgroundColor: FlatColors.mintDark,
                         foregroundColor: Colors.white,
                         padding: const EdgeInsets.symmetric(vertical: 18),
@@ -355,8 +420,12 @@ class _TravelBagGameState extends State<TravelBagGame> {
                             _startTimer();
                           },
                           style: ElevatedButton.styleFrom(
-            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
-            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
+                            disabledBackgroundColor: FlatColors.ink.withValues(
+                              alpha: 0.14,
+                            ),
+                            disabledForegroundColor: FlatColors.ink.withValues(
+                              alpha: 0.45,
+                            ),
                             backgroundColor: FlatColors.mintDark,
                             foregroundColor: Colors.white,
                             shape: RoundedRectangleBorder(
@@ -477,17 +546,11 @@ class _TravelBagGameState extends State<TravelBagGame> {
                   fillColor: Colors.white,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(20),
-                    borderSide: BorderSide(
-                      color: FlatColors.ink,
-                      width: 2,
-                    ),
+                    borderSide: BorderSide(color: FlatColors.ink, width: 2),
                   ),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(20),
-                    borderSide: BorderSide(
-                      color: FlatColors.ink,
-                      width: 2,
-                    ),
+                    borderSide: BorderSide(color: FlatColors.ink, width: 2),
                   ),
                 ),
                 onSubmitted: (_) => _addItem(),
@@ -509,8 +572,12 @@ class _TravelBagGameState extends State<TravelBagGame> {
               ElevatedButton(
                 onPressed: _addItem,
                 style: ElevatedButton.styleFrom(
-            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
-            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
+                  disabledBackgroundColor: FlatColors.ink.withValues(
+                    alpha: 0.14,
+                  ),
+                  disabledForegroundColor: FlatColors.ink.withValues(
+                    alpha: 0.45,
+                  ),
                   backgroundColor: FlatColors.mintDark,
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(vertical: 18),
@@ -586,8 +653,12 @@ class _TravelBagGameState extends State<TravelBagGame> {
                   style: flatCairo(fontSize: 20, fontWeight: FontWeight.w900),
                 ),
                 style: ElevatedButton.styleFrom(
-            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
-            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
+                  disabledBackgroundColor: FlatColors.ink.withValues(
+                    alpha: 0.14,
+                  ),
+                  disabledForegroundColor: FlatColors.ink.withValues(
+                    alpha: 0.45,
+                  ),
                   backgroundColor: FlatColors.mintDark,
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(
