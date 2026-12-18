@@ -62,9 +62,11 @@ class _TelestrationsGameState extends State<TelestrationsGame> {
   int _rounds = 3;
 
   /// إجمالي الخطوات، أو null في وضع «لحد ما تخرجوا».
-  int? get _totalSteps => _rounds == 0 ? null : _players.length * _rounds;
+  int? get _totalSteps =>
+      TelestrationsRounds.totalSteps(_players.length, _rounds);
 
-  int get _roundNumber => (_step ~/ _players.length) + 1;
+  int get _roundNumber =>
+      TelestrationsRounds.roundNumber(_step, _players.length);
   String _word = '';
   List<String> _choices = const [];
   final List<_ChainEntry> _chain = [];
@@ -187,14 +189,12 @@ class _TelestrationsGameState extends State<TelestrationsGame> {
   }
 
   void _afterEntry() {
-    final total = _totalSteps;
-    if (total != null && _step + 1 >= total) {
+    if (TelestrationsRounds.endsChain(_step, _players.length, _rounds)) {
       setState(() => _phase = _Phase.reveal);
       AudioService.playWinVoice();
       return;
     }
-    final finishedRound = (_step + 1) % _players.length == 0;
-    if (total == null && finishedRound) {
+    if (TelestrationsRounds.breaksRound(_step, _players.length, _rounds)) {
       // وضع «لحد ما تخرجوا»: وقفة بعد كل لفة كاملة، الشلة تختار تكمّل أو تشوف.
       setState(() => _phase = _Phase.roundBreak);
       AudioService.playWinVoice();
@@ -315,7 +315,8 @@ class _TelestrationsGameState extends State<TelestrationsGame> {
   }
 
   Widget _handover() {
-    final name = _players[_step % _players.length];
+    final name =
+        _players[TelestrationsRounds.playerIndex(_step, _players.length)];
     final isDraw = _isDrawStep;
     return Center(
       child: Padding(
@@ -452,7 +453,8 @@ class _TelestrationsGameState extends State<TelestrationsGame> {
   }
 
   Widget _drawStep() {
-    final name = _players[_step % _players.length];
+    final name =
+        _players[TelestrationsRounds.playerIndex(_step, _players.length)];
     final prompt = _step == 0 ? _word : _chain.last.text;
     return Column(
       children: [
@@ -530,7 +532,8 @@ class _TelestrationsGameState extends State<TelestrationsGame> {
   }
 
   Widget _guessStep() {
-    final name = _players[_step % _players.length];
+    final name =
+        _players[TelestrationsRounds.playerIndex(_step, _players.length)];
     final drawing = _chain.last.strokes;
     return Column(
       children: [
@@ -622,8 +625,8 @@ class _TelestrationsGameState extends State<TelestrationsGame> {
               for (var i = 0; i < _chain.length; i++)
                 _revealCard(
                   title: _chain[i].drawing
-                      ? '${_players[_chain[i].player % _players.length]} رسم'
-                      : '${_players[_chain[i].player % _players.length]} خمّن',
+                      ? '${_players[TelestrationsRounds.playerIndex(_chain[i].player, _players.length)]} رسم'
+                      : '${_players[TelestrationsRounds.playerIndex(_chain[i].player, _players.length)]} خمّن',
                   value: _chain[i].drawing ? '' : _chain[i].text,
                   drawing: _chain[i].drawing ? _chain[i].strokes : null,
                 ),

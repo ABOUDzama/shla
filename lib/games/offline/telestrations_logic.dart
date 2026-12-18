@@ -95,3 +95,26 @@ class TelestrationsWords {
     return normalize(guess) == normalize(answer);
   }
 }
+
+/// حساب الجولات: السلسلة بتطول بعدد الجولات، مش بعدد اللاعبين.
+/// [rounds] = 0 يعني «لحد ما تخرجوا».
+class TelestrationsRounds {
+  const TelestrationsRounds._();
+
+  static int? totalSteps(int players, int rounds) =>
+      rounds == 0 ? null : players * rounds;
+
+  static int roundNumber(int step, int players) => step ~/ players + 1;
+
+  static int playerIndex(int step, int players) => step % players;
+
+  /// آخر خطوة في السلسلة؟ (بيتحسب على الخطوة اللي لسه خلصت)
+  static bool endsChain(int step, int players, int rounds) {
+    final total = totalSteps(players, rounds);
+    return total != null && step + 1 >= total;
+  }
+
+  /// في وضع «لحد ما تخرجوا»: وقفة بعد كل لفة كاملة.
+  static bool breaksRound(int step, int players, int rounds) =>
+      rounds == 0 && (step + 1) % players == 0;
+}

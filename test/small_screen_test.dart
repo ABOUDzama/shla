@@ -38,6 +38,7 @@ import 'package:shella/games/offline/most_likely_game.dart';
 import 'package:shella/games/offline/taboo_game.dart';
 import 'package:shella/games/offline/memory_game.dart';
 import 'package:shella/games/offline/emoji_guess_game.dart';
+import 'package:shella/games/offline/telestrations_game.dart';
 import 'package:shella/games/offline/quiz_game.dart';
 import 'package:shella/games/offline/xo_game.dart';
 import 'package:shella/games/offline/bus_complete_game.dart';
@@ -1749,6 +1750,20 @@ void main() {
     await fixedPumps(tester);
     await flushFontCallbacks(tester);
     await capture360(tester, 'emoji_peek');
+    expectNoOverflow(tester);
+  });
+
+  testWidgets('small screen: telestrations setup', (tester) async {
+    await pumpSmall(
+      tester,
+      const TelestrationsGame(debugPlayers: ['أحمد', 'منى', 'كريم']),
+    );
+    await fixedPumps(tester);
+    await flushFontCallbacks(tester);
+    await tapIf(tester, find.byKey(const Key('tel_rounds_0')));
+    await fixedPumps(tester);
+    await flushFontCallbacks(tester);
+    await capture360(tester, 'tel_setup');
     expectNoOverflow(tester);
   });
 
