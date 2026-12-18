@@ -741,7 +741,6 @@ void main() {
     expect(find.textContaining('الصورة'), findsWidgets);
   });
 
-
   testWidgets('small screen: codenames flow', (tester) async {
     await pumpSmall(tester, const CodenamesGame());
     await flushFontCallbacks(tester);
@@ -1753,6 +1752,39 @@ void main() {
     expectNoOverflow(tester);
   });
 
+  testWidgets('small screen: telestrations round break', (tester) async {
+    await pumpSmall(
+      tester,
+      const TelestrationsGame(debugPlayers: ['أحمد', 'منى', 'كريم']),
+    );
+    await fixedPumps(tester);
+    await flushFontCallbacks(tester);
+    await tapIf(tester, find.byKey(const Key('tel_rounds_0')));
+    await fixedPumps(tester);
+    await tapIf(tester, find.text('3 لاعبين'));
+    await fixedPumps(tester);
+    for (var i = 0; i < 3; i++) {
+      await tapIf(tester, find.textContaining('يلا'));
+      if (i.isEven) {
+        await tester.dragFrom(
+          tester.getCenter(find.byType(Scaffold)),
+          const Offset(30, 30),
+        );
+        await fixedPumps(tester);
+        await tapIf(tester, find.text('خلصت الرسم'));
+      } else {
+        await tester.enterText(find.byType(TextField), 'بيت');
+        await fixedPumps(tester);
+        await tapIf(tester, find.text('تم'));
+      }
+    }
+    tester.takeException();
+    await fixedPumps(tester);
+    await flushFontCallbacks(tester);
+    await capture360(tester, 'tel_roundbreak');
+    expectNoOverflow(tester);
+  });
+
   testWidgets('small screen: telestrations setup', (tester) async {
     await pumpSmall(
       tester,
@@ -2204,7 +2236,6 @@ void main() {
     await capture360(tester, 'uc_order');
     expectNoOverflow(tester);
   });
-
 
   testWidgets('small screen: flat home direction prototype (harness only)', (
     tester,
