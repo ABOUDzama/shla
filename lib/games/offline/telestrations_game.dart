@@ -25,7 +25,7 @@ class TelestrationsGame extends StatefulWidget {
   State<TelestrationsGame> createState() => _TelestrationsGameState();
 }
 
-enum _Phase { setup, handover, draw, guess, reveal }
+enum _Phase { setup, handover, draw, guess, roundBreak, reveal }
 
 /// للتصوير بس: خطوط جاهزة على الكانفس بدل الرسم بالإيد (متطفي في الإنتاج).
 bool kSeedDrawStrokes = false;
@@ -56,6 +56,15 @@ class _TelestrationsGameState extends State<TelestrationsGame> {
   bool _showIntro = true;
   _Phase _phase = _Phase.setup;
   int _step = 0;
+
+  /// عدد الجولات: كل جولة = كل اللاعبين بيلفّوا مرة كاملة. صفر يعني
+  /// «لحد ما تخرجوا» — السلسلة بتكمّل لحد ما حد يدوس وقف.
+  int _rounds = 3;
+
+  /// إجمالي الخطوات، أو null في وضع «لحد ما تخرجوا».
+  int? get _totalSteps => _rounds == 0 ? null : _players.length * _rounds;
+
+  int get _roundNumber => (_step ~/ _players.length) + 1;
   String _word = '';
   List<String> _choices = const [];
   final List<_ChainEntry> _chain = [];
@@ -134,15 +143,20 @@ class _TelestrationsGameState extends State<TelestrationsGame> {
         // بيت بسيط: سقف + حيطة + باب، عشان اللقطة توري إن الكانفس بيرسم.
         _strokes.addAll([
           _Stroke(_color, const [
-            Offset(.18, .72), Offset(.18, .42), Offset(.50, .22),
-            Offset(.82, .42), Offset(.82, .72), Offset(.18, .72),
+            Offset(.18, .72),
+            Offset(.18, .42),
+            Offset(.50, .22),
+            Offset(.82, .42),
+            Offset(.82, .72),
+            Offset(.18, .72),
           ]),
           _Stroke(_color, const [
-            Offset(.40, .72), Offset(.40, .55), Offset(.60, .55), Offset(.60, .72),
+            Offset(.40, .72),
+            Offset(.40, .55),
+            Offset(.60, .55),
+            Offset(.60, .72),
           ]),
-          _Stroke(_color, const [
-            Offset(.28, .36), Offset(.28, .36),
-          ]),
+          _Stroke(_color, const [Offset(.28, .36), Offset(.28, .36)]),
         ]);
       }
     });
@@ -173,12 +187,25 @@ class _TelestrationsGameState extends State<TelestrationsGame> {
   }
 
   void _afterEntry() {
-    if (_step + 1 >= _players.length) {
+    final total = _totalSteps;
+    if (total != null && _step + 1 >= total) {
       setState(() => _phase = _Phase.reveal);
       AudioService.playWinVoice();
-    } else {
-      _reveal(_step + 1);
+      return;
     }
+    final finishedRound = (_step + 1) % _players.length == 0;
+    if (total == null && finishedRound) {
+      // وضع «لحد ما تخرجوا»: وقفة بعد كل لفة كاملة، الشلة تختار تكمّل أو تشوف.
+      setState(() => _phase = _Phase.roundBreak);
+      AudioService.playWinVoice();
+      return;
+    }
+    _reveal(_step + 1);
+  }
+
+  void _endChain() {
+    setState(() => _phase = _Phase.reveal);
+    AudioService.playWinVoice();
   }
 
   void _restart() {
@@ -220,6 +247,8 @@ class _TelestrationsGameState extends State<TelestrationsGame> {
         return _drawStep();
       case _Phase.guess:
         return _guessStep();
+      case _Phase.roundBreak:
+        return _roundBreak();
       case _Phase.reveal:
         return _revealScreen();
     }
@@ -238,7 +267,33 @@ class _TelestrationsGameState extends State<TelestrationsGame> {
               'من ٣ لـ ٤، وكل واحد بيلعب دوره لوحده',
               style: _t(13, color: FlatColors.ink.withValues(alpha: 0.6)),
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: 18),
+            Text('وكام جولة؟', style: _t(20, w: FontWeight.w900)),
+            const SizedBox(height: 6),
+            Text(
+              'الجولة = كل اللاعبين بيلفّوا مرة. «لحد ما تخرجوا» بتكمّل لحد ما حد يقف.',
+              textAlign: TextAlign.center,
+              style: _t(13, color: FlatColors.ink.withValues(alpha: 0.6)),
+            ),
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              alignment: WrapAlignment.center,
+              children: [
+                for (final r in [2, 3, 4, 0])
+                  ChoiceChip(
+                    key: Key('tel_rounds_$r'),
+                    label: Text(
+                      r == 0 ? 'لحد ما تخرجوا' : '$r جولات',
+                      style: _t(13, w: FontWeight.w800),
+                    ),
+                    selected: _rounds == r,
+                    onSelected: (_) => setState(() => _rounds = r),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 18),
             for (final count in [3, 4])
               Padding(
                 padding: const EdgeInsets.only(bottom: 10),
@@ -260,7 +315,7 @@ class _TelestrationsGameState extends State<TelestrationsGame> {
   }
 
   Widget _handover() {
-    final name = _players[_step];
+    final name = _players[_step % _players.length];
     final isDraw = _isDrawStep;
     return Center(
       child: Padding(
@@ -275,6 +330,13 @@ class _TelestrationsGameState extends State<TelestrationsGame> {
             ),
             const SizedBox(height: 10),
             Text('سلّم الموبايل لـ $name', style: _t(20, w: FontWeight.w900)),
+            const SizedBox(height: 4),
+            Text(
+              _rounds == 0
+                  ? 'جولة $_roundNumber'
+                  : 'جولة $_roundNumber من $_rounds',
+              style: _t(13, w: FontWeight.w800, color: FlatColors.mintDark),
+            ),
             const SizedBox(height: 6),
             Text(
               isDraw
@@ -292,6 +354,49 @@ class _TelestrationsGameState extends State<TelestrationsGame> {
                   'أنا $name، يلا',
                   style: _t(15, color: Colors.white),
                 ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _roundBreak() {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.refresh_rounded, size: 46),
+            const SizedBox(height: 10),
+            Text('خلصت جولة $_roundNumber', style: _t(22, w: FontWeight.w900)),
+            const SizedBox(height: 6),
+            Text(
+              'السلسلة لسه ماشية ومحدش شاف حاجة. تكمّلوا ولا تشوفوا اللي وصلت له؟',
+              textAlign: TextAlign.center,
+              style: _t(13, color: FlatColors.ink.withValues(alpha: 0.6)),
+            ),
+            const SizedBox(height: 22),
+            SizedBox(
+              width: 240,
+              child: FilledButton(
+                key: const Key('tel_continue'),
+                onPressed: () => _reveal(_step + 1),
+                child: Text(
+                  'كمّلوا جولة كمان ▶️',
+                  style: _t(15, color: Colors.white),
+                ),
+              ),
+            ),
+            const SizedBox(height: 10),
+            SizedBox(
+              width: 240,
+              child: OutlinedButton(
+                key: const Key('tel_stop'),
+                onPressed: _endChain,
+                child: Text('كفاية، شوفوا السلسلة 🎬', style: _t(15)),
               ),
             ),
           ],
@@ -347,7 +452,7 @@ class _TelestrationsGameState extends State<TelestrationsGame> {
   }
 
   Widget _drawStep() {
-    final name = _players[_step];
+    final name = _players[_step % _players.length];
     final prompt = _step == 0 ? _word : _chain.last.text;
     return Column(
       children: [
@@ -425,7 +530,7 @@ class _TelestrationsGameState extends State<TelestrationsGame> {
   }
 
   Widget _guessStep() {
-    final name = _players[_step];
+    final name = _players[_step % _players.length];
     final drawing = _chain.last.strokes;
     return Column(
       children: [
@@ -517,8 +622,8 @@ class _TelestrationsGameState extends State<TelestrationsGame> {
               for (var i = 0; i < _chain.length; i++)
                 _revealCard(
                   title: _chain[i].drawing
-                      ? '${_players[_chain[i].player]} رسم'
-                      : '${_players[_chain[i].player]} خمّن',
+                      ? '${_players[_chain[i].player % _players.length]} رسم'
+                      : '${_players[_chain[i].player % _players.length]} خمّن',
                   value: _chain[i].drawing ? '' : _chain[i].text,
                   drawing: _chain[i].drawing ? _chain[i].strokes : null,
                 ),
