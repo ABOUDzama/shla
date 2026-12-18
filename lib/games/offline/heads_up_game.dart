@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'dart:async';
+import 'package:flutter/services.dart';
 import 'package:sensors_plus/sensors_plus.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import '../../widgets/offline_game_scaffold.dart';
@@ -20,6 +21,15 @@ import '../../services/raw_data_manager.dart';
 /// - Passed words come back later in the turn.
 /// - Turn timer 45/60/90s, players rotate, most words wins.
 class HeadsUpGame extends StatefulWidget {
+  /// قرار الميل بالنسبة لنقطة الصفر: true = صح، false = عدّي، null = لسه.
+  /// الفرق ٥ تقريبًا ثلث الجاذبية، فمش بيتفعّل من رعشة إيد.
+  static bool? tiltAnswer(double z, double? base) {
+    final d = z - (base ?? 0);
+    if (d < -5.0) return true;
+    if (d > 5.0) return false;
+    return null;
+  }
+
   const HeadsUpGame({super.key});
 
   @override
@@ -65,10 +75,12 @@ class _HeadsUpGameState extends State<HeadsUpGame> {
     final pack = RawDataManager.chosenPackItems('heads_up');
     if (pack == null || pack.isEmpty) return headsUpCategories;
     final out = pack
-        .where((e) =>
-            (e['name'] ?? '').toString().isNotEmpty &&
-            e['words'] is List &&
-            (e['words'] as List).isNotEmpty)
+        .where(
+          (e) =>
+              (e['name'] ?? '').toString().isNotEmpty &&
+              e['words'] is List &&
+              (e['words'] as List).isNotEmpty,
+        )
         .toList();
     return out.isEmpty ? headsUpCategories : out;
   }();
@@ -114,6 +126,16 @@ class _HeadsUpGameState extends State<HeadsUpGame> {
       _turnScore = 0;
       _showTurnSummary = false;
     });
+    // ناخد عيّنات الميل والميل ثابت في إيد اللاعب (عدّ تنازلي) عشان
+    // نعرف نقطة الصفر بتاعته.
+    _zBase = null;
+    _zSamples.clear();
+    _accelSub?.cancel();
+    _accelSub = accelerometerEventStream().listen((e) {
+      if (_turnActive) return;
+      _zSamples.add(e.z);
+      if (_zSamples.length > 30) _zSamples.removeAt(0);
+    });
     _countdownTimer?.cancel();
     _countdownTimer = Timer.periodic(const Duration(seconds: 1), (t) {
       if (!mounted) return;
@@ -127,12 +149,21 @@ class _HeadsUpGameState extends State<HeadsUpGame> {
   }
 
   void _beginGuessing() {
+    // نقطة الصفر من العيّنات اللي اتاخدت وقت العد التنازلي.
+    if (_zSamples.isNotEmpty) {
+      _zBase = _zSamples.reduce((a, b) => a + b) / _zSamples.length;
+    }
     setState(() {
       _turnActive = true;
       _secondsLeft = _turnSeconds;
       _currentWord = _nextWord();
     });
     AudioService.playSuccess();
+    // الشاشة بالعرض وقت التخمين: الكلمات تبان للشلة كلها.
+    SystemChrome.setPreferredOrientations(const [
+      DeviceOrientation.landscapeLeft,
+      DeviceOrientation.landscapeRight,
+    ]);
     _startTiltListener();
     _timer = Timer.periodic(const Duration(seconds: 1), (t) {
       if (!mounted) return;
@@ -144,17 +175,18 @@ class _HeadsUpGameState extends State<HeadsUpGame> {
     });
   }
 
+  /// ميل الموبايل وقت «العد التنازلي» هو نقطة الصفر: اللاعب ساعتها ماسك
+  /// الموبايل على جبهته فعلًا، فبنقيس عليه بدل أرقام ثابتة كانت بتطلع
+  /// معكوسة على موبايلات كتير.
+  double? _zBase;
+  final List<double> _zSamples = [];
+
   void _startTiltListener() {
     _accelSub?.cancel();
     _accelSub = accelerometerEventStream().listen((event) {
       if (!_turnActive || !mounted) return;
-      // Phone on forehead: tilting the top edge DOWN (screen toward the
-      // ground) reads strongly negative on z; top edge UP reads positive.
-      if (event.z < -6.5) {
-        _markAnswer(true);
-      } else if (event.z > 6.5) {
-        _markAnswer(false);
-      }
+      final ans = HeadsUpGame.tiltAnswer(event.z, _zBase);
+      if (ans != null) _markAnswer(ans);
     });
   }
 
@@ -179,6 +211,7 @@ class _HeadsUpGameState extends State<HeadsUpGame> {
   void _endTurn() {
     _timer?.cancel();
     _accelSub?.cancel();
+    SystemChrome.setPreferredOrientations(const [DeviceOrientation.portraitUp]);
     AudioService.playFailure();
     setState(() {
       _turnActive = false;
@@ -210,6 +243,7 @@ class _HeadsUpGameState extends State<HeadsUpGame> {
 
   @override
   void dispose() {
+    SystemChrome.setPreferredOrientations(const [DeviceOrientation.portraitUp]);
     _timer?.cancel();
     _countdownTimer?.cancel();
     _accelSub?.cancel();
@@ -426,8 +460,12 @@ class _HeadsUpGameState extends State<HeadsUpGame> {
                   style: flatCairo(fontSize: 22, fontWeight: FontWeight.w900),
                 ),
                 style: ElevatedButton.styleFrom(
-            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
-            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
+                  disabledBackgroundColor: FlatColors.ink.withValues(
+                    alpha: 0.14,
+                  ),
+                  disabledForegroundColor: FlatColors.ink.withValues(
+                    alpha: 0.45,
+                  ),
                   backgroundColor: FlatColors.mintDark,
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(
@@ -508,8 +546,12 @@ class _HeadsUpGameState extends State<HeadsUpGame> {
               ElevatedButton(
                 onPressed: _startTurn,
                 style: ElevatedButton.styleFrom(
-            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
-            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
+                  disabledBackgroundColor: FlatColors.ink.withValues(
+                    alpha: 0.14,
+                  ),
+                  disabledForegroundColor: FlatColors.ink.withValues(
+                    alpha: 0.45,
+                  ),
                   backgroundColor: FlatColors.mintDark,
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(
@@ -635,8 +677,12 @@ class _HeadsUpGameState extends State<HeadsUpGame> {
                         ),
                       ),
                       style: ElevatedButton.styleFrom(
-            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
-            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
+                        disabledBackgroundColor: FlatColors.ink.withValues(
+                          alpha: 0.14,
+                        ),
+                        disabledForegroundColor: FlatColors.ink.withValues(
+                          alpha: 0.45,
+                        ),
                         backgroundColor: FlatColors.day,
                         foregroundColor: Colors.white,
                         padding: const EdgeInsets.symmetric(vertical: 20),
@@ -660,8 +706,12 @@ class _HeadsUpGameState extends State<HeadsUpGame> {
                         ),
                       ),
                       style: ElevatedButton.styleFrom(
-            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
-            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
+                        disabledBackgroundColor: FlatColors.ink.withValues(
+                          alpha: 0.14,
+                        ),
+                        disabledForegroundColor: FlatColors.ink.withValues(
+                          alpha: 0.45,
+                        ),
                         backgroundColor: FlatColors.mintDark,
                         foregroundColor: Colors.white,
                         padding: const EdgeInsets.symmetric(vertical: 20),
@@ -768,8 +818,12 @@ class _HeadsUpGameState extends State<HeadsUpGame> {
               ElevatedButton(
                 onPressed: _nextTurn,
                 style: ElevatedButton.styleFrom(
-            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
-            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
+                  disabledBackgroundColor: FlatColors.ink.withValues(
+                    alpha: 0.14,
+                  ),
+                  disabledForegroundColor: FlatColors.ink.withValues(
+                    alpha: 0.45,
+                  ),
                   backgroundColor: FlatColors.mintDark,
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(
@@ -894,8 +948,12 @@ class _HeadsUpGameState extends State<HeadsUpGame> {
                   style: flatCairo(fontSize: 20, fontWeight: FontWeight.w900),
                 ),
                 style: ElevatedButton.styleFrom(
-            disabledBackgroundColor: FlatColors.ink.withValues(alpha: 0.14),
-            disabledForegroundColor: FlatColors.ink.withValues(alpha: 0.45),
+                  disabledBackgroundColor: FlatColors.ink.withValues(
+                    alpha: 0.14,
+                  ),
+                  disabledForegroundColor: FlatColors.ink.withValues(
+                    alpha: 0.45,
+                  ),
                   backgroundColor: FlatColors.mintDark,
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(
