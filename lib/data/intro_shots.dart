@@ -122,7 +122,7 @@ const Map<String, String> kIntroShotAlias = <String, String>{
 /// وبتتزحلق ناحية الجزء اللي فيه عناصر اللعبة الحقيقية، لأن كارت الشرح
 /// بيغطي النص التحتاني من الشاشة.
 const Map<String, double> kIntroShotFocus = <String, double>{
-  'تمثيل بالأفلام': 0.85,
+  'تمثيل بالأفلام': 0.4,
   'السيجة': 0.0,
   'لعبة الأسئلة': 0.05,
   'الغمّاز': 0.0,
@@ -134,7 +134,7 @@ const Map<String, double> kIntroShotFocus = <String, double>{
 /// تكبير اللقطة: ١ معناها الشاشة كاملة زي ما هي، وأكبر من كده بيزوّم على
 /// الجزء المهم (اللوحة/السؤال) بدل ما يبان فاضي.
 const Map<String, double> kIntroShotZoom = <String, double>{
-  'تمثيل بالأفلام': 1.05,
+  'تمثيل بالأفلام': 1.0,
   'السيجة': 1.0,
   'لعبة الأسئلة': 1.25,
   'الغمّاز': 1.0,
