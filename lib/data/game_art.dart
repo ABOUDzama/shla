@@ -5,6 +5,12 @@ import 'game_art_generated.dart';
 import 'game_covers_arcade.dart';
 
 const Map<String, String> kGameArt = {
+  'حية الشلة': 'assets/tiles/snake.webp',
+  'اضرب الخلد': 'assets/tiles/mole.webp',
+  'جري الفراخ': 'assets/tiles/chicken_run.webp',
+  'ميكرو ريسرز': 'assets/tiles/micro_racers.webp',
+  'بلوكيد': 'assets/tiles/block_puzzle.webp',
+  'جولف الشلة': 'assets/tiles/golf.webp',
     'الشيفرة': 'assets/tiles/code.webp',
     'تحدي الترتيب': 'assets/tiles/ranking.webp',
     'كلمتك وكلمتي': 'assets/tiles/word_match.webp',

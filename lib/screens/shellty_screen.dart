@@ -338,7 +338,14 @@ class _ShelltyScreenState extends State<ShelltyScreen> {
           ),
       ],
     );
-    if (widget.embedded) return SafeArea(child: content);
+    if (widget.embedded) {
+      // الخلفية لازم تتحط هنا كمان: جوه التاب مفيش Scaffold، ومن غيرها
+      // الشاشة كانت بتطلع سودا والنص الغامق مش بيتقري.
+      return ColoredBox(
+        color: FlatColors.bg,
+        child: SafeArea(child: content),
+      );
+    }
     return Scaffold(
       backgroundColor: FlatColors.bg,
       body: SafeArea(child: content),
