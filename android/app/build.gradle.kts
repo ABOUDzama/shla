@@ -27,12 +27,9 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
-        // APK واحد لـarm64 بس: ده اللي بيتركب على الموبايلات الحالية، وبيشيل
-        // نسخ المكتبات الأصلية لـv7a وx86_64 (كانوا ~٢٢ ميجا في الـAPK).
-        ndk {
-            abiFilters.clear()
-            abiFilters.add("arm64-v8a")
-        }
+        // معندناش ndk abiFilters هنا عن قصد: الـCI بيبني بـ--split-per-abi،
+        // وجرادل بيرفض الاتنين مع بعض (Conflicting configuration).
+        // الـAPK اللي بيطلع لـarm64 هو app-arm64-v8a-release.apk.
     }
 
     buildTypes {
