@@ -98,18 +98,18 @@ const Map<String, String> kIntroShots = <String, String>{
   'الطاولة': 'assets/intro_shots/g096.png',
   'الضامة': 'assets/intro_shots/g097.png',
   'أربعة في صف': 'assets/intro_shots/g098.png',
-  'كورة اللمسة': 'assets/intro_shots/g099.png',
+  'كورة اللمسة': 'assets/intro_shots/soccer.png',
   // أربع ألعاب كانت بتطلع بخلفية سادة: لقطات جديدة من جوه اللعب.
   'الشيفرة': 'assets/intro_shots/code_names.png',
   'قصة كلمة بكلمة': 'assets/intro_shots/word_story.png',
   'كلمتك وكلمتي': 'assets/intro_shots/word_match.png',
-  'كورة الشلة': 'assets/intro_shots/soccer.png',
   'حجر ورقة مقص': 'assets/intro_shots/rock_paper.png',
   'خمّن الرقم': 'assets/intro_shots/guess_number.png',
   'حساب سريع': 'assets/intro_shots/quick_math.png',
   'صح ولا غلط': 'assets/intro_shots/quick_truth.png',
   'ترتيب الأرقام': 'assets/intro_shots/number_order.png',
   'الكلمة الناقصة': 'assets/intro_shots/missing_letter.png',
+  'تمثيل بالأفلام': 'assets/intro_shots/film_charades.png',
 };
 
 /// أسماء شاشة اللعبة اللي مختلفة عن اسم اللقطة (اللعبة اتغيّر اسمها أو
@@ -122,25 +122,25 @@ const Map<String, String> kIntroShotAlias = <String, String>{
 /// وبتتزحلق ناحية الجزء اللي فيه عناصر اللعبة الحقيقية، لأن كارت الشرح
 /// بيغطي النص التحتاني من الشاشة.
 const Map<String, double> kIntroShotFocus = <String, double>{
+  'تمثيل بالأفلام': 0.85,
   'السيجة': 0.0,
   'لعبة الأسئلة': 0.05,
   'الغمّاز': 0.0,
   'الشيفرة': 0.0,
   'قصة كلمة بكلمة': 0.0,
   'كلمتك وكلمتي': 0.0,
-  'كورة الشلة': 0.1,
 };
 
 /// تكبير اللقطة: ١ معناها الشاشة كاملة زي ما هي، وأكبر من كده بيزوّم على
 /// الجزء المهم (اللوحة/السؤال) بدل ما يبان فاضي.
 const Map<String, double> kIntroShotZoom = <String, double>{
+  'تمثيل بالأفلام': 1.05,
   'السيجة': 1.0,
   'لعبة الأسئلة': 1.25,
   'الغمّاز': 1.0,
   'الشيفرة': 1.0,
   'قصة كلمة بكلمة': 1.0,
   'كلمتك وكلمتي': 1.0,
-  'كورة الشلة': 1.15,
 };
 
 /// متوسط لون اللقطة لكل لعبة، لتلوين الشريط العلوي.
@@ -246,13 +246,13 @@ const Map<String, int> kIntroShotTint = <String, int>{
   'الشيفرة': 0x00F7DDE4,
   'قصة كلمة بكلمة': 0x00E9F5E3,
   'كلمتك وكلمتي': 0x00EFEFF7,
-  'كورة الشلة': 0x00FDF3E7,
   'حجر ورقة مقص': 0x00FDF6EE,
   'خمّن الرقم': 0x00FAF3EA,
   'حساب سريع': 0x00FBF4EC,
   'صح ولا غلط': 0x00FAF6EF,
   'ترتيب الأرقام': 0x00FBF5ED,
   'الكلمة الناقصة': 0x00FAF4EC,
+  'تمثيل بالأفلام': 0x00F6EAF0,
 };
 
 /// مفتاح اللقطة الفعلي: بيشيل الإيموجي من أول العنوان وبيحوّل الأسماء

@@ -217,10 +217,20 @@ void main() {
   testWidgets('film charades', (tester) async {
     await shoot(tester, const FilmCharadesGame(), '/tmp/n7_film.png',
         drive: (t) async {
-      await tapIf(t, find.textContaining('أفلام مصرية'));
-      await tapIf(t, find.text('اختار شلتك وابدأ!'));
+      final chip = find.textContaining('أفلام مصرية');
+      await t.ensureVisible(chip.first);
+      await settle(t, 2);
+      await t.tapAt(t.getCenter(chip.first));
+      await settle(t, 4);
+      final go = find.text('اختار شلتك وابدأ!');
+      await t.ensureVisible(go.first);
+      await settle(t, 2);
+      await t.tapAt(t.getCenter(go.first));
+      await settle(t, 6);
+      t.takeException();
       await pickPlayers(t);
-      await tapIf(t, find.text('ابدأ الجولة!'));
+      await settle(t, 4);
+      await tapIf(t, find.textContaining('ابدأ'));
     });
   });
 }
