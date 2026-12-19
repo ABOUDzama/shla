@@ -5,6 +5,12 @@ import 'game_art_generated.dart';
 import 'game_covers_arcade.dart';
 
 const Map<String, String> kGameArt = {
+  'ارمِ السكين': 'assets/tiles/knife.webp',
+  'مرّر القنبلة': 'assets/tiles/bomb.webp',
+  'لصوص العضم': 'assets/tiles/bones.webp',
+  'شوط وما توقعهاش': 'assets/tiles/soccer_shot.webp',
+  'العدّاء المقلوب': 'assets/tiles/runner.webp',
+  'تنس القنابل': 'assets/tiles/bomb_tennis.webp',
   'لا تفجّر البالون': 'assets/tiles/balloon_care.webp',
   'صيد السمك': 'assets/tiles/fishing.webp',
   'اقبض على لونك': 'assets/tiles/crab.webp',
