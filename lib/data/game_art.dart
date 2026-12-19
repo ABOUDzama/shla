@@ -5,6 +5,12 @@ import 'game_art_generated.dart';
 import 'game_covers_arcade.dart';
 
 const Map<String, String> kGameArt = {
+  'حلبة الإقصاء': 'assets/tiles/elimination.webp',
+  'الأرض بتختفي': 'assets/tiles/vanishing_floor.webp',
+  'حرب كرات التلج': 'assets/tiles/snowball.webp',
+  'المسارين': 'assets/tiles/two_lanes.webp',
+  'اهرب من الحمم': 'assets/tiles/lava.webp',
+  'حرب الدبابات': 'assets/tiles/tanks.webp',
   'ارمِ السكين': 'assets/tiles/knife.webp',
   'مرّر القنبلة': 'assets/tiles/bomb.webp',
   'لصوص العضم': 'assets/tiles/bones.webp',
