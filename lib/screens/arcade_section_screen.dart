@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../data/game_art.dart';
 import '../data/game_covers_arcade.dart';
 import '../widgets/theme_fx.dart';
 import '../widgets/bottom_nav.dart';
@@ -77,7 +78,12 @@ class ArcadeSectionScreen extends StatefulWidget {
   /// Original illustrated covers (drawn in-house). Cards with a cover show
   /// the artwork; the rest keep the gradient placeholder until their art
   /// lands (tagged 'غلاف مؤقت').
-  static const Map<String, String> covers = kArcadeCovers;
+  /// الأغلفة الكرتونية الجديدة الأول، والقديمة fallback لأي لعبة لسه ملهاش
+  /// غلاف كرتوني — عشان كروت ١٢٣٤ تبقى بنفس ستايل باقي التطبيق.
+  static final Map<String, String> covers = <String, String>{
+    ...kArcadeCovers,
+    ...kGameArtAll,
+  };
 
   /// Emoji fallback for a ١٢٣٤ game title (used by the cup screens too).
   static String emojiOf(String title) => _emoji[title] ?? '🎮';
