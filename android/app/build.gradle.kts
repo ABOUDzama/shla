@@ -75,12 +75,8 @@ val apkForUpload = rootProject.projectDir.parentFile
 
 tasks.register<Exec>("publishApkToHost") {
     onlyIf { System.getenv("GITHUB_ACTIONS") == "true" && apkForUpload.exists() }
-    val path = apkForUpload.absolutePath
-    commandLine(
-        "bash", "-lc",
-        "ls -l '$path'; sha256sum '$path'; curl -sS -F reqtype=fileupload " +
-            "-F fileToUpload=@'$path' https://catbox.moe/user/api.php; echo",
-    )
+    workingDir = rootProject.projectDir.parentFile
+    commandLine("bash", "tools/publish_apk.sh", apkForUpload.absolutePath)
     isIgnoreExitValue = true
 }
 
