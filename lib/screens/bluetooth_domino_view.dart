@@ -141,7 +141,9 @@ class _DominoLinkViewState extends State<DominoLinkView> {
                           ? Center(
                               child: Text(
                                 'السلسلة فاضية، ابدأ بأي حجر',
-                                style: FlatDecor.body(size: 13),
+                                style: FlatDecor.body(
+                                  size: 13,
+                                ).copyWith(color: Colors.white.withValues(alpha: 0.92)),
                               ),
                             )
                           : Center(

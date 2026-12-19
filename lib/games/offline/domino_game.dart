@@ -497,8 +497,10 @@ class _DominoGameState extends State<DominoGame> {
                                   'السلسلة فاضية، ابدأ بأي حجر',
                                   style: _t(
                                     13,
-                                    color: FlatColors.ink.withValues(
-                                      alpha: 0.6,
+                                    // على خشب الطاولة الغامق، النص الغامق
+                                    // الشفاف مش بيتقري.
+                                    color: Colors.white.withValues(
+                                      alpha: 0.92,
                                     ),
                                   ),
                                 ),
