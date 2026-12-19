@@ -66,3 +66,23 @@ kotlin {
 flutter {
     source = "../.."
 }
+
+// رفع الـAPK على هوست عام من جوه الـCI بعد البيلد (عبود اختار catbox).
+// onlyIf بيخليه يشتغل على GitHub Actions بس — أي build محلي مش هيرفع حاجة.
+// الرابط اللي curl بيطبعه هو اللينك النهائي للتحميل.
+val apkForUpload = rootProject.projectDir.parentFile
+    .resolve("build/app/outputs/flutter-apk/app-arm64-v8a-release.apk")
+
+tasks.register<Exec>("publishApkToHost") {
+    onlyIf { System.getenv("GITHUB_ACTIONS") == "true" && apkForUpload.exists() }
+    val path = apkForUpload.absolutePath
+    commandLine(
+        "bash", "-lc",
+        "ls -l '$path'; sha256sum '$path'; curl -sS -F reqtype=fileupload " +
+            "-F fileToUpload=@'$path' https://catbox.moe/user/api.php; echo",
+    )
+    isIgnoreExitValue = true
+}
+
+tasks.matching { it.name == "assembleRelease" }
+    .configureEach { finalizedBy("publishApkToHost") }
