@@ -5,6 +5,17 @@ import 'game_art_generated.dart';
 import 'game_covers_arcade.dart';
 
 const Map<String, String> kGameArt = {
+  'الارتداد': 'assets/tiles/bounce.webp',
+  'تصويب السلة': 'assets/tiles/basket.webp',
+  'الكلمة المخفية': 'assets/tiles/hidden_word.webp',
+  'أونو': 'assets/tiles/uno.webp',
+  'دومينو': 'assets/tiles/domino.webp',
+  'الطاولة': 'assets/tiles/backgammon.webp',
+  'الضامة': 'assets/tiles/checkers.webp',
+  'أربعة في صف': 'assets/tiles/connect4.webp',
+  'أسرع رد فعل': 'assets/tiles/reaction.webp',
+  'جري الجون': 'assets/tiles/goal_rush.webp',
+  'فليك الشلة': 'assets/tiles/flick.webp',
   'حلبة الإقصاء': 'assets/tiles/elimination.webp',
   'الأرض بتختفي': 'assets/tiles/vanishing_floor.webp',
   'حرب كرات التلج': 'assets/tiles/snowball.webp',
