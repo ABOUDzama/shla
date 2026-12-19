@@ -56,6 +56,14 @@ void main() {
         'Tajawal',
       )..addFont(Future.value(ByteData.sublistView(b)))).load();
     }
+    // فونت التيست بيرسم كل حرف مربع فاضي؛ بنحمّل خط عربي مكانه عشان
+    // النصوص اللي بتترسم بـTextPainter جوه الألعاب تطلع عربي زي الموبايل.
+    for (final fam in <String>['FlutterTest', 'Roboto', 'Ahem']) {
+      final b = await File('assets/fonts/Cairo-Regular.ttf').readAsBytes();
+      await (FontLoader(
+        fam,
+      )..addFont(Future.value(ByteData.sublistView(b)))).load();
+    }
     final icons = await File(
       Platform.environment['HOME']! +
           '/sdk/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf',
