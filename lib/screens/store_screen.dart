@@ -943,7 +943,7 @@ class _StoreScreenState extends State<StoreScreen> {
     final selected = ThemeService.current.value.id == t.id;
     return PressScale(
         onTap: () async {
-        if (t.id != kThemeCream.id && !unlocked) return;
+        if (!isFreeTheme(t.id) && !unlocked) return;
         await ThemeService.setTheme(t.id, unlocked: unlocked);
         if (mounted) setState(() {});
       },
@@ -986,7 +986,7 @@ class _StoreScreenState extends State<StoreScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  if (t.id != kThemeCream.id && !unlocked) ...[
+                  if (!isFreeTheme(t.id) && !unlocked) ...[
                     Icon(Icons.lock_outline_rounded,
                         size: 9, color: t.p.accent),
                     const SizedBox(width: 3),

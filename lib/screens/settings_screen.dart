@@ -333,7 +333,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               separatorBuilder: (_, __) => const SizedBox(width: 6),
               itemBuilder: (context, i) {
                 final t = kThemes[i];
-                final locked = t.id != kThemeCream.id && !_unlocked;
+                final locked = !isFreeTheme(t.id) && !_unlocked;
                 return ThemeSwatchChip(
                   theme: t,
                   selected: t.id == selectedId,

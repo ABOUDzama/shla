@@ -113,6 +113,36 @@ const ShlaTheme kThemeCream = ShlaTheme('cream', 'فاتح', 'الأساسي', '
   buttonStyle: ShlaButtonStyle.soft,
 ));
 
+/// ثيم «هادي»: دافي ومريح، ألوان ترابية مهوّدة، وكروت بإطار أبيض
+/// (بولارويد) — يعني الثيم بيغيّر شكل الغلاف نفسه مش لونه بس.
+const ShlaTheme kThemeCalm = ShlaTheme('calm', 'هادي', 'دفء وهدوء', 'مجاني', ShlaPalette(
+  bg: Color(0xFFF1E6D2),
+  bg2: Color(0xFFE4D6BC),
+  ink: Color(0xFF332F28),
+  border: Color(0xFFCDBB9B),
+  surface: Color(0xFFFFFBF2),
+  heroA: Color(0xFF6B6151),
+  heroB: Color(0xFF40392E),
+  accent: Color(0xFF9C7B3F),
+  onTile: Color(0xFF33302B),
+  mintDark: Color(0xFF4F6B57),
+  playerRed: Color(0xFFA9574F),
+  playerBlue: Color(0xFF54708C),
+  mafia: Color(0xFFC98B84),
+  doctor: Color(0xFF8FA98F),
+  detective: Color(0xFF8CA3B8),
+  villager: Color(0xFFA79BB0),
+  night: Color(0xFF4A4750),
+  day: Color(0xFFD9B978),
+  tilePastels: [
+    Color(0xFFA8B79B), Color(0xFFC9A28F), Color(0xFF9FB3C8),
+    Color(0xFFD8C9A8), Color(0xFFB9A7B5), Color(0xFFB0AE8C),
+  ],
+  isDark: false,
+  cardStyle: ShlaCardStyle.sharp,
+  buttonStyle: ShlaButtonStyle.soft,
+));
+
 const ShlaTheme kThemeNight = ShlaTheme('night', 'ليلي', 'هدوء بعد نص الليل', 'نادر', ShlaPalette(
   bg: Color(0xFF15122A),
   bg2: Color(0xFF1E1938),
@@ -1365,6 +1395,7 @@ const ShlaTheme kThemeStars = ShlaTheme('stars', 'نجوم', 'سما ليل', '�
 
 const List<ShlaTheme> kThemes = [
   kThemeCream,
+  kThemeCalm,
   kThemeFunky,
   kThemeLemon, kThemeSticker, kThemeCarnival,
   kThemeCandy,
@@ -1400,6 +1431,12 @@ const List<ShlaTheme> kThemes = [
   kThemeStars,
 ];
 
+/// الثيمات المتاحة من غير ما المستخدم يفتح النسخة الكاملة.
+/// «فاتح» هو الافتراضي، و«هادي» مجاني زي ما هو مكتوب على الكارت بتاعه.
+const Set<String> kFreeThemeIds = {'cream', 'calm'};
+
+bool isFreeTheme(String id) => kFreeThemeIds.contains(id);
+
 ShlaTheme themeById(String? id) {
   for (final t in kThemes) {
     if (t.id == id) return t;
@@ -1424,7 +1461,7 @@ class ThemeService {
   /// بيرجّع false لو الثيم مش مجاني والفتحة مقفولة.
   static Future<bool> setTheme(String id, {required bool unlocked}) async {
     final t = themeById(id);
-    if (t.id != kThemeCream.id && !unlocked) return false;
+    if (!isFreeTheme(t.id) && !unlocked) return false;
     current.value = t;
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_key, t.id);
@@ -1433,7 +1470,7 @@ class ThemeService {
 
   /// لما الفتحة تتقفل، الثيم المجاني هو اللي بيفضل.
   static Future<void> resetIfLocked({required bool unlocked}) async {
-    if (!unlocked && current.value.id != kThemeCream.id) {
+    if (!unlocked && !isFreeTheme(current.value.id)) {
       current.value = kThemeCream;
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString(_key, kThemeCream.id);
