@@ -7,7 +7,14 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:shella/games/offline/air_hockey_game.dart';
+import 'package:shella/games/offline/backgammon_game.dart';
+import 'package:shella/games/offline/balance_game.dart';
 import 'package:shella/games/offline/code_names_game.dart';
+import 'package:shella/games/offline/codenames_game.dart';
+import 'package:shella/games/offline/coup_game.dart';
+import 'package:shella/games/offline/domino_game.dart';
+import 'package:shella/games/offline/five_seconds_game.dart';
 import 'package:shella/games/offline/seega_game.dart';
 import 'package:shella/games/offline/soccer_game.dart';
 import 'package:shella/games/offline/word_match_game.dart';
@@ -222,5 +229,15 @@ void main() {
     await introShot(t, const WordStoryGame(), 'story');
     await introShot(t, const WordMatchGame(), 'match');
     await introShot(t, const SoccerGame(), 'soccer');
+  });
+
+  testWidgets('intro render — عيّنة واسعة', (t) async {
+    await introShot(t, const CoupGame(), 'coup');
+    await introShot(t, const DominoGame(), 'domino');
+    await introShot(t, const BackgammonGame(), 'backgammon');
+    await introShot(t, const AirHockeyGame(), 'hockey');
+    await introShot(t, const BalanceGame(), 'balance');
+    await introShot(t, const CodenamesGame(), 'codenames');
+    await introShot(t, const FiveSecondsGame(), 'five');
   });
 }

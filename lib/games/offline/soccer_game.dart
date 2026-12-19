@@ -351,12 +351,22 @@ class _SoccerGameState extends State<SoccerGame> {
   @override
   Widget build(BuildContext context) {
     if (_showIntro) {
-      return GameIntroWidget(
-        title: 'كورة الشلة',
-        description:
-            'كورة ٢ ضد ٢ بموبايل واحد. لاعبك بيجري لوحده: دوس على سهم يمين أو شمال في ركنك عشان تلفّ، واخبط في الكورة عشان تضربها ناحية الجون. من غير زرار ضرب. أول فريق يسجل ٣ أهداف أو أكتر أهداف بعد ٩٠ ثانية يكسب ⚽',
-        icon: '⚽',
-        onStart: () => setState(() => _showIntro = false),
+      // السكافولد مش زخرفة: من غيره الإنترو بيطلع على خلفية سودا، والنص
+      // بياخد ستايل Flutter الافتراضي اللي تحته خط أصفر.
+      return Scaffold(
+        backgroundColor: FlatColors.bg,
+        body: GameIntroWidget(
+          title: 'كورة الشلة',
+          icon: '⚽',
+          variant: 'shot',
+          description:
+              'كورة ٢ ضد ٢ على موبايل واحد، وكل فريق في ركن من الشاشة.\n'
+              'لاعبك بيجري لوحده: دوس على سهم يمين أو شمال في ركنك عشان تلفّ.\n'
+              'مفيش زرار ضرب — خبّط جسمك في الكورة عشان تضربها ناحية جون الخصم.\n'
+              'أول فريق يسجل ٣ أهداف يكسب، ولو عدّت ٩٠ ثانية اللي عنده أكتر أهداف يكسب.\n'
+              'لو ناقصكم لاعب، التطبيق بيكمّل ببوت.',
+          onStart: () => setState(() => _showIntro = false),
+        ),
       );
     }
     return OfflineGameScaffold(

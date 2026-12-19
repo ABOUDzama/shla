@@ -673,7 +673,12 @@ class GameIntroWidget extends StatelessWidget {
       WidgetsBinding.instance.addPostFrameCallback((_) => onStart());
     }
     final accent = backgroundColor ?? FlatColors.tilePastels[3];
-    if (variant == 'shot') return _shotStage(context, accent);
+    // كل لعبة ليها لقطة حقيقية من جوه اللعب بتتحوّل لنمط اللقطة تلقائيًا.
+    // اللي ملهاش لقطة بيفضل على الغلاف القديم بدل ما يطلع بخلفية لون سادة.
+    if (variant == 'shot' ||
+        (variant == 'card' && introShotKey(title) != null)) {
+      return _shotStage(context, accent);
+    }
     final cover = _coverFor(title);
     // Deliberate vertical composition: the hero block sits above centre with
     // the action near the bottom, instead of a small block floating in a large

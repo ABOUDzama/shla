@@ -32,9 +32,10 @@ const Map<String, String> kGameArt = {
     'الجاسوس': 'assets/tiles/spy.webp',
     'كلمة السر': 'assets/tiles/password.webp',
     'إيموجي إيه؟': 'assets/tiles/emoji_guess.webp',
+    'كلمتك وكلمتي': 'assets/tiles/word_match.webp',
     'ارسم وخمّن': 'assets/tiles/draw.webp',
     'تمثيل صامت': 'assets/tiles/charades.webp',
-    'تمثيل بالأفلام': 'assets/tiles/charades.webp',
+    'تمثيل بالأفلام': 'assets/tiles/film_charades.webp',
     'حقيقة أو هبد': 'assets/tiles/truth_cap.webp',
     'كوب': 'assets/tiles/coup.webp',
     'صراحة ولا جرأة': 'assets/tiles/truth_dare.webp',
@@ -54,7 +55,7 @@ const Map<String, String> kGameArt = {
     'كلمة واحدة': 'assets/tiles/just_one.webp',
     'أقنعهم': 'assets/tiles/psych.webp',
     'خمّنها': 'assets/tiles/heads_up.webp',
-    'كورة اللمسة': 'assets/covers/touch_ball.webp',
+    'كورة اللمسة': 'assets/tiles/soccer.webp',
 };
 
 /// The hand-written map with the generated covers merged over it: every screen

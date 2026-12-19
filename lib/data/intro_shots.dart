@@ -104,6 +104,12 @@ const Map<String, String> kIntroShots = <String, String>{
   'قصة كلمة بكلمة': 'assets/intro_shots/word_story.png',
   'كلمتك وكلمتي': 'assets/intro_shots/word_match.png',
   'كورة الشلة': 'assets/intro_shots/soccer.png',
+  'حجر ورقة مقص': 'assets/intro_shots/rock_paper.png',
+  'خمّن الرقم': 'assets/intro_shots/guess_number.png',
+  'حساب سريع': 'assets/intro_shots/quick_math.png',
+  'صح ولا غلط': 'assets/intro_shots/quick_truth.png',
+  'ترتيب الأرقام': 'assets/intro_shots/number_order.png',
+  'الكلمة الناقصة': 'assets/intro_shots/missing_letter.png',
 };
 
 /// أسماء شاشة اللعبة اللي مختلفة عن اسم اللقطة (اللعبة اتغيّر اسمها أو
@@ -241,6 +247,12 @@ const Map<String, int> kIntroShotTint = <String, int>{
   'قصة كلمة بكلمة': 0x00E9F5E3,
   'كلمتك وكلمتي': 0x00EFEFF7,
   'كورة الشلة': 0x00FDF3E7,
+  'حجر ورقة مقص': 0x00FDF6EE,
+  'خمّن الرقم': 0x00FAF3EA,
+  'حساب سريع': 0x00FBF4EC,
+  'صح ولا غلط': 0x00FAF6EF,
+  'ترتيب الأرقام': 0x00FBF5ED,
+  'الكلمة الناقصة': 0x00FAF4EC,
 };
 
 /// مفتاح اللقطة الفعلي: بيشيل الإيموجي من أول العنوان وبيحوّل الأسماء

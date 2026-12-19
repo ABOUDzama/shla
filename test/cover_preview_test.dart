@@ -193,7 +193,82 @@ void main() {
     );
   }
 
+  /// كارت بالرسمة الكارتون الجديدة (ملف بره الأصول لحد ما تتوافق).
+  Widget artTile(String title, {required String path, required Color color}) {
+    return Container(
+      decoration: FlatDecor.tile(color, radius: 26),
+      clipBehavior: Clip.antiAlias,
+      child: Stack(
+        children: [
+          Positioned.fill(child: Image.file(File(path), fit: BoxFit.cover)),
+          Positioned(
+            left: 10,
+            right: 10,
+            bottom: 10,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Text(
+                title,
+                textAlign: TextAlign.center,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontFamily: 'Cairo',
+                  fontSize: 17,
+                  fontWeight: FontWeight.w900,
+                  color: Color(0xFF22242E),
+                  decoration: TextDecoration.none,
+                  decorationColor: Colors.transparent,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   final pastels = FlatColors.tilePastels;
+
+  testWidgets('cartoon: ludo', (tester) async {
+    await shoot(
+      tester,
+      'cartoon_ludo',
+      artTile(
+        'لودو الشلة',
+        path: '/downloads/tile_ludo.png',
+        color: pastels[3],
+      ),
+    );
+  });
+
+  testWidgets('cartoon: rhythm', (tester) async {
+    await shoot(
+      tester,
+      'cartoon_rhythm',
+      artTile(
+        'تحدّي الإيقاع',
+        path: '/downloads/tile_rhythm.png',
+        color: pastels[0],
+      ),
+    );
+  });
+
+  testWidgets('cartoon: hockey', (tester) async {
+    await shoot(
+      tester,
+      'cartoon_hockey',
+      artTile(
+        'هوكي الشلة',
+        path: '/downloads/tile_hockey.png',
+        color: pastels[2],
+      ),
+    );
+  });
 
   testWidgets('restored: xo', (tester) async {
     await shoot(
