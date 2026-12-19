@@ -5,6 +5,12 @@ import 'game_art_generated.dart';
 import 'game_covers_arcade.dart';
 
 const Map<String, String> kGameArt = {
+  'كوالا الفضاء': 'assets/tiles/koala.webp',
+  'برج التكديس': 'assets/tiles/tower.webp',
+  'طابِق اللون': 'assets/tiles/color_match.webp',
+  'شريط التوقيت': 'assets/tiles/timer_bar.webp',
+  'كرِّر النمط': 'assets/tiles/pattern.webp',
+  'سباق النقر': 'assets/tiles/tap_race.webp',
   'أطعم الحمامة': 'assets/tiles/pigeon.webp',
   'تمساح الشلة': 'assets/tiles/croc.webp',
   'فلابي الشلة': 'assets/tiles/flappy.webp',
