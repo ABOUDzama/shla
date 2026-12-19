@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../services/pet_sfx.dart';
 import 'frame_align.dart';
 
 /// مشهد البيت المتحرك: فرفوش وأصحابه في الصالة.
@@ -11,7 +12,7 @@ import 'frame_align.dart';
 /// الجسم بيتحرك من فريمات كاملة (fr_idle*, fr_blink, fr_hi, fr_laugh,
 /// fl_*) — مفيش قص لصورة واحدة، ومفيش طبقات بتتحرك لوحدها. الحركة الناعمة
 /// بتيجي من تبديل الفريمات بسرعة كفاية + تحويل الجسم (مشي، نطة، ميل).
-class FarfoushHouseScene extends StatelessWidget {
+class FarfoushHouseScene extends StatefulWidget {
   const FarfoushHouseScene({super.key, required this.t, this.friends = 3});
 
   /// زمن المشهد بالثواني.
@@ -109,17 +110,39 @@ class FarfoushHouseScene extends StatelessWidget {
   ];
 
   @override
+  State<FarfoushHouseScene> createState() => _FarfoushHouseSceneState();
+}
+
+/// حالة المشهد: بتحفظ لحظة الدوس على كل شخصية عشان تطلع ردة فعل
+/// (نطة + ضحك + قلوب طالعة). الدوسة بترجع لوحدها بعد ١.٢ ثانية.
+class _FarfoushHouseSceneState extends State<FarfoushHouseScene> {
+  static const double _reactDur = 1.2;
+
+  /// ترتيب الشخصية في المشهد ← لحظة المشهد اللي اتلعب فيها.
+  final Map<int, double> _reactAt = <int, double>{};
+
+  /// مكان كل شخصية على الشاشة من آخر رسم — بيه بنعرف مين اللي اتلعب عليه.
+  final List<Rect> _hits = <Rect>[];
+
+  @override
   Widget build(BuildContext context) {
+    final t = widget.t;
     final shown = <_Actor>[
-      cast.first,
-      ...cast.skip(1).take(friends.clamp(0, 3)),
+      FarfoushHouseScene.cast.first,
+      ...FarfoushHouseScene.cast.skip(1).take(widget.friends.clamp(0, 3)),
     ];
 
     return LayoutBuilder(
       builder: (context, c) {
         final w = c.maxWidth;
         final h = c.maxHeight;
-        return Stack(
+        _hits
+          ..clear()
+          ..addAll(List<Rect>.filled(shown.length, Rect.zero));
+        return GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTapDown: (d) => _tapAt(d.localPosition),
+          child: Stack(
           fit: StackFit.expand,
           children: <Widget>[
             Image.asset(
@@ -146,15 +169,72 @@ class FarfoushHouseScene extends StatelessWidget {
             // تراب في الهوا بيتحرك مع الوقت.
             IgnorePointer(child: CustomPaint(painter: _Motes(t))),
             // الأبعد الأول، عشان اللي قدام يغطي اللي ورا.
-            ...shown.map((a) => _actorWidget(a, w, h)),
+            ...shown.asMap().entries.map(
+              (e) => _actorWidget(e.value, w, h, e.key, t),
+            ),
           ],
+          ),
         );
       },
     );
   }
 
-  Widget _actorWidget(_Actor a, double w, double h) {
-    final s = a.resolve(t);
+  /// دوسة على الشاشة: لو وقعت على شخصية، بنسجّل لحظة ردة فعلها.
+  void _tapAt(Offset p) {
+    for (var i = _hits.length - 1; i >= 0; i--) {
+      if (_hits[i].contains(p)) {
+        setState(() => _reactAt[i] = widget.t);
+        _reactSound(i);
+        return;
+      }
+    }
+  }
+
+  /// صوت كل شخصية لما تدوس عليها — كل واحد صوته مختلف.
+  void _reactSound(int i) {
+    final shown = <_Actor>[
+      FarfoushHouseScene.cast.first,
+      ...FarfoushHouseScene.cast.skip(1).take(widget.friends.clamp(0, 3)),
+    ];
+    if (i < 0 || i >= shown.length) return;
+    switch (shown[i].skin) {
+      case 'duck':
+        PetSfx.chirp();
+        break;
+      case 'owl':
+        PetSfx.dryWhoosh();
+        break;
+      case 'penguin':
+        PetSfx.gulp();
+        break;
+      default:
+        PetSfx.laugh();
+    }
+  }
+
+  Widget _actorWidget(_Actor a, double w, double h, int i, double t) {
+    var s = a.resolve(t);
+
+    // ردة الفعل: نطة صغيرة + فريم الضحك + قلوب، وبتخف مع الوقت.
+    final rs = _reactAt[i];
+    double? rk;
+    if (rs != null) {
+      final d = t - rs;
+      if (d >= 0 && d < _reactDur) rk = d / _reactDur;
+    }
+    if (rk != null) {
+      final hop = math.sin(rk * math.pi);
+      s = _PoseState(
+        frame: '${a.root}/fr_laugh.webp',
+        frameName: 'fr_laugh',
+        x: s.x,
+        y: s.y,
+        lift: s.lift + 0.05 * hop,
+        scale: 1.0 + 0.05 * hop,
+        tilt: s.tilt + 0.06 * math.sin(rk * math.pi * 2),
+        airHeight: s.airHeight + 0.05 * hop,
+      );
+    }
     final size = w * a.size;
     final cx = w * s.x;
     // محاذاة الفريم: فريمات الريج مش كلها بنفس المقاس بالظبط، فمن غير
@@ -162,9 +242,18 @@ class FarfoushHouseScene extends StatelessWidget {
     final (alignScale, alignDy) = FrameAlign.forFrame(a.skin, s.frameName);
     final feetY = h * (s.y ?? a.floorY) - h * s.lift - alignDy * size;
 
+    if (i < _hits.length) {
+      _hits[i] = Rect.fromLTWH(
+        cx - size / 2,
+        feetY - size * 0.94,
+        size,
+        size,
+      );
+    }
+
     // الظل: بيتبع الجسم على الأرض بالمسافة (بيزح معاه وبيميل بعيد عن
     // الشباك كل ما بعد عنها)، وبيخف ويصغر لما ينط أو يطير.
-    final away = (s.x - lightX);
+    final away = (s.x - FarfoushHouseScene.lightX);
     final air = s.airHeight;
     final shadowCx = cx + w * away * 0.26;
     final shadowW = size * (0.60 + 0.55 * away.abs() + 1.2 * air);
@@ -205,9 +294,74 @@ class FarfoushHouseScene extends StatelessWidget {
             ),
           ),
         ),
+        if (rk != null)
+          Positioned(
+            left: cx - size / 2,
+            top: feetY - size * 1.04 - size * 0.30 * math.sin(rk * math.pi),
+            width: size,
+            height: size * 0.45,
+            child: IgnorePointer(child: CustomPaint(painter: _Hearts(rk))),
+          ),
       ],
     );
   }
+}
+
+/// قلوب صغيرة طالعة فوق الشخصية لما تدوس عليها.
+class _Hearts extends CustomPainter {
+  _Hearts(this.k);
+
+  /// ٠ أول الدوسة ← ١ آخرها.
+  final double k;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final fade = (1 - k).clamp(0.0, 1.0);
+    if (fade <= 0.02) return;
+    final paint = Paint()
+      ..color = const Color(0xFFFF5C7A).withValues(alpha: 0.9 * fade);
+    const spots = <List<double>>[
+      <double>[0.30, 0.62, 0.85],
+      <double>[0.52, 0.34, 1.0],
+      <double>[0.72, 0.66, 0.72],
+    ];
+    for (final sp in spots) {
+      final r = size.shortestSide * 0.11 * sp[2];
+      final dy = -size.height * 0.45 * k * sp[2];
+      _heart(
+        canvas,
+        Offset(size.width * sp[0], size.height * sp[1] + dy),
+        r,
+        paint,
+      );
+    }
+  }
+
+  void _heart(Canvas canvas, Offset c, double r, Paint p) {
+    final path = Path()
+      ..moveTo(c.dx, c.dy + r * 0.8)
+      ..cubicTo(
+        c.dx - r * 1.7,
+        c.dy - r * 0.35,
+        c.dx - r * 0.45,
+        c.dy - r * 1.3,
+        c.dx,
+        c.dy - r * 0.30,
+      )
+      ..cubicTo(
+        c.dx + r * 0.45,
+        c.dy - r * 1.3,
+        c.dx + r * 1.7,
+        c.dy - r * 0.35,
+        c.dx,
+        c.dy + r * 0.8,
+      )
+      ..close();
+    canvas.drawPath(path, p);
+  }
+
+  @override
+  bool shouldRepaint(_Hearts old) => old.k != k;
 }
 
 /// لقطة الجسم في لحظة: فريم كامل + مكانه وتحويله.
