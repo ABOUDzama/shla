@@ -200,6 +200,51 @@ class PetGamesScreen extends StatelessWidget {
         build: () => const _FeatherGame(),
       ),
       _GameEntry(
+        title: 'شبكة الأرقام',
+        rule: 'الأرقام مبعترة: دوس من ١ لـ٩ بالترتيب قبل ما الوقت يخلص.',
+        icon: Icons.grid_on_rounded,
+        color: const Color(0xFF5C6BC0),
+        cover: 'assets/pet_games/numbers.webp',
+        group: 'تركيز ومهارة',
+        build: () => const _GridGame(),
+      ),
+      _GameEntry(
+        title: 'سيمون',
+        rule: 'الألوان بتضيء بالترتيب — كرّره. كل جولة بتزيد لون.',
+        icon: Icons.memory_rounded,
+        color: const Color(0xFFEF6C00),
+        cover: 'assets/pet_games/simon.webp',
+        group: 'تركيز ومهارة',
+        build: () => const _SimonGame(),
+      ),
+      _GameEntry(
+        title: 'شد الحبل',
+        rule: 'دوس بسرعة على الحبل واسحبه ناحيتك قبل الخصم.',
+        icon: Icons.fitness_center_rounded,
+        color: const Color(0xFF8D6E63),
+        cover: 'assets/pet_games/tug.webp',
+        group: 'تركيز ومهارة',
+        build: () => const _TugGame(),
+      ),
+      _GameEntry(
+        title: 'صنّف الألوان',
+        rule: 'اللعبة بتطلّع لون، دوس السلّة اللي بنفس اللون.',
+        icon: Icons.category_rounded,
+        color: const Color(0xFF43A047),
+        cover: 'assets/pet_games/sort.webp',
+        group: 'تركيز ومهارة',
+        build: () => const _SortGame(),
+      ),
+      _GameEntry(
+        title: 'الصورة الناقصة',
+        rule: 'خانة ناقصة في الشبكة — اختار اللون اللي يكمّل النمط.',
+        icon: Icons.extension_rounded,
+        color: const Color(0xFF8E24AA),
+        cover: 'assets/pet_games/puzzle.webp',
+        group: 'تركيز ومهارة',
+        build: () => const _PuzzleGame(),
+      ),
+      _GameEntry(
         title: 'ذاكرة الأكل',
         cover: 'assets/pet_games/memory.webp',
         group: 'أكل',
@@ -210,7 +255,7 @@ class PetGamesScreen extends StatelessWidget {
       ),
     ];
     // المكتبة متقسّمة ٤ أقسام بدل قايمة طويلة واحدة.
-    const List<String> groups = <String>['أكل', 'حركة وسرعة', 'ذكاء وملاحظة', 'مرح وخفة'];
+    const List<String> groups = <String>['أكل', 'حركة وسرعة', 'ذكاء وملاحظة', 'مرح وخفة', 'تركيز ومهارة'];
     return Scaffold(
       backgroundColor: FlatColors.bg,
       body: SafeArea(
@@ -6169,4 +6214,882 @@ class _PopPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_PopPainter old) => old.t != t;
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// قسم «تركيز ومهارة»: ٥ ألعاب جديدة مبنية على نفس الهيكل (_GameShell).
+// كل واحدة ميكانيكا مختلفة عن العشرين اللي قبلها.
+// ═══════════════════════════════════════════════════════════════════════════
+
+/// شبكة الأرقام: ٩ أرقام مبعترة، دوس من ١ لـ٩ بالترتيب. كل شبكة تخلص بتبدأ
+/// واحدة جديدة أسرع. بتقيس التركيز وسرعة اليد.
+class _GridGame extends StatefulWidget {
+  const _GridGame();
+
+  @override
+  State<_GridGame> createState() => _GridGameState();
+}
+
+class _GridGameState extends State<_GridGame> with _GameShell {
+  static const double _roundSeconds = 30;
+
+  final math.Random _rnd = math.Random();
+  Timer? _tick;
+  bool _started = false;
+  List<int> _order = <int>[1, 2, 3, 4, 5, 6, 7, 8, 9];
+  int _next = 1;
+  int _boards = 0;
+
+  @override
+  String get gameId => 'grid';
+
+  @override
+  void dispose() {
+    _tick?.cancel();
+    super.dispose();
+  }
+
+  int get coins => coinsFor(bonus: _boards);
+
+  void _shuffle() {
+    _order = List<int>.generate(9, (int i) => i + 1)..shuffle(_rnd);
+    _next = 1;
+  }
+
+  void _start() {
+    _tick?.cancel();
+    setState(() {
+      _started = true;
+      over = false;
+      score = 0;
+      _boards = 0;
+      timeLeft = _roundSeconds;
+      _shuffle();
+    });
+    _tick = Timer.periodic(const Duration(milliseconds: 100), (Timer t) {
+      if (!mounted) return;
+      setState(() {
+        timeLeft = (timeLeft - 0.1).clamp(0, _roundSeconds);
+        if (timeLeft <= 0) {
+          t.cancel();
+          endGame();
+        }
+      });
+    });
+  }
+
+  void _tap(int n) {
+    if (!_started || over) return;
+    setState(() {
+      if (n == _next) {
+        score++;
+        _next++;
+        if (_next > 9) {
+          _boards++;
+          _shuffle();
+        }
+      } else {
+        score = (score - 1).clamp(0, 999);
+        timeLeft = (timeLeft - 1).clamp(0, _roundSeconds);
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return shell(
+      title: 'شبكة الأرقام · $score',
+      hint:
+          'الأرقام مبعترة في الشبكة. دوس عليها من ١ لـ٩ بالترتيب بأسرع ما تقدر. '
+          'الغلط بيخصم نقطة وثانية، وكل شبكة تخلص بتبدأ واحدة جديدة.',
+      onStart: _start,
+      started: _started,
+      coinsOverride: coins,
+      body: Column(
+        children: <Widget>[
+          const SizedBox(height: 56),
+          if (_started) ...<Widget>[
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: LinearProgressIndicator(
+                  value: (timeLeft / _roundSeconds).clamp(0.0, 1.0),
+                  minHeight: 8,
+                  backgroundColor: Colors.white24,
+                  valueColor:
+                      const AlwaysStoppedAnimation<Color>(Color(0xFFFFC93C)),
+                ),
+              ),
+            ),
+            const SizedBox(height: 10),
+            Text(
+              'الجاي: $_next · شبكات: $_boards',
+              style: flatCairo(
+                fontSize: 13,
+                fontWeight: FontWeight.w900,
+                color: Colors.white,
+              ),
+            ),
+          ],
+          Expanded(
+            child: Center(
+              child: Container(
+                margin: const EdgeInsets.symmetric(horizontal: 24),
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.92),
+                  borderRadius: BorderRadius.circular(22),
+                ),
+                child: AspectRatio(
+                  aspectRatio: 1,
+                  child: GridView.count(
+                    crossAxisCount: 3,
+                    mainAxisSpacing: 8,
+                    crossAxisSpacing: 8,
+                    physics: const NeverScrollableScrollPhysics(),
+                    children: <Widget>[
+                      for (final int n in _order)
+                        GestureDetector(
+                          onTap: () => _tap(n),
+                          behavior: HitTestBehavior.opaque,
+                          child: Container(
+                            decoration: BoxDecoration(
+                              color: n < _next
+                                  ? const Color(0xFFE8F5E9)
+                                  : const Color(0xFFFFF3D6),
+                              borderRadius: BorderRadius.circular(14),
+                              border: Border.all(
+                                color: n < _next
+                                    ? const Color(0xFF81C784)
+                                    : const Color(0xFFF2C14E),
+                                width: 1.6,
+                              ),
+                            ),
+                            child: Center(
+                              child: Text(
+                                '$n',
+                                style: flatCairo(
+                                  fontSize: 26,
+                                  fontWeight: FontWeight.w900,
+                                  color: n < _next
+                                      ? const Color(0xFF9E9E9E)
+                                      : const Color(0xFF7A5200),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// سيمون: ٤ أنصاف ملوّنة بتضيء بالترتيب. كرّر الترتيب. كل جولة بتزيد لون.
+class _SimonGame extends StatefulWidget {
+  const _SimonGame();
+
+  @override
+  State<_SimonGame> createState() => _SimonGameState();
+}
+
+class _SimonGameState extends State<_SimonGame> with _GameShell {
+  static const List<Color> _pads = <Color>[
+    Color(0xFFE53935),
+    Color(0xFF1E88E5),
+    Color(0xFF43A047),
+    Color(0xFFFDD835),
+  ];
+
+  final math.Random _rnd = math.Random();
+  final List<int> _seq = <int>[];
+  bool _started = false;
+  bool _showing = false;
+  int _lit = -1;
+  int _input = 0;
+  int _lives = 3;
+
+  @override
+  String get gameId => 'simon';
+
+  @override
+  int get coins => coinsFor(bonus: _seq.length);
+
+  Future<void> _playSeq() async {
+    setState(() {
+      _showing = true;
+      _input = 0;
+    });
+    for (final int p in List<int>.from(_seq)) {
+      if (!mounted) return;
+      setState(() => _lit = p);
+      await Future<void>.delayed(const Duration(milliseconds: 420));
+      if (!mounted) return;
+      setState(() => _lit = -1);
+      await Future<void>.delayed(const Duration(milliseconds: 170));
+    }
+    if (!mounted) return;
+    setState(() => _showing = false);
+  }
+
+  Future<void> _nextRound() async {
+    _seq.add(_rnd.nextInt(4));
+    await _playSeq();
+  }
+
+  void _start() {
+    setState(() {
+      _started = true;
+      over = false;
+      score = 0;
+      _lives = 3;
+      _seq.clear();
+    });
+    _nextRound();
+  }
+
+  void _tapPad(int i) {
+    if (!_started || over || _showing) return;
+    if (i == _seq[_input]) {
+      setState(() => _input++);
+      if (_input == _seq.length) {
+        setState(() => score++);
+        _nextRound();
+      }
+    } else {
+      setState(() => _lives--);
+      if (_lives <= 0) {
+        endGame();
+      } else {
+        _playSeq();
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return shell(
+      title: 'سيمون · $score',
+      hint:
+          'الألوان بتضيء بالترتيب — كرّر نفس الترتيب. كل جولة بتزيد لون، '
+          'وعندك ٣ محاولات. الغلطة بتخصم محاولة وبتعيد الترتيب.',
+      onStart: _start,
+      started: _started,
+      coinsOverride: coins,
+      body: Column(
+        children: <Widget>[
+          const SizedBox(height: 56),
+          if (_started)
+            Text(
+              _showing
+                  ? 'بص كويس…'
+                  : 'دورك · محاولات: ${'❤' * _lives}',
+              style: flatCairo(
+                fontSize: 14,
+                fontWeight: FontWeight.w900,
+                color: Colors.white,
+              ),
+            ),
+          Expanded(
+            child: Center(
+              child: Container(
+                width: 260,
+                height: 260,
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.92),
+                  borderRadius: BorderRadius.circular(28),
+                ),
+                child: GridView.count(
+                  crossAxisCount: 2,
+                  mainAxisSpacing: 8,
+                  crossAxisSpacing: 8,
+                  physics: const NeverScrollableScrollPhysics(),
+                  children: <Widget>[
+                    for (int i = 0; i < 4; i++)
+                      GestureDetector(
+                        onTap: () => _tapPad(i),
+                        behavior: HitTestBehavior.opaque,
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 140),
+                          decoration: BoxDecoration(
+                            color: _lit == i
+                                ? _pads[i]
+                                : _pads[i].withValues(alpha: 0.42),
+                            borderRadius: BorderRadius.circular(18),
+                            border: Border.all(
+                              color: _lit == i ? Colors.white : _pads[i],
+                              width: _lit == i ? 5 : 2,
+                            ),
+                            boxShadow: _lit == i
+                                ? <BoxShadow>[
+                                    BoxShadow(
+                                      color: _pads[i].withValues(alpha: 0.6),
+                                      blurRadius: 18,
+                                    ),
+                                  ]
+                                : null,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// شد الحبل: دوس بسرعة على الحبل. الخصم بيشد أسرع كل ثانية.
+class _TugGame extends StatefulWidget {
+  const _TugGame();
+
+  @override
+  State<_TugGame> createState() => _TugGameState();
+}
+
+class _TugGameState extends State<_TugGame> with _GameShell {
+  static const double _roundSeconds = 22;
+
+  Timer? _tick;
+  bool _started = false;
+  double _pull = 0.5;
+
+  @override
+  String get gameId => 'tug';
+
+  @override
+  void dispose() {
+    _tick?.cancel();
+    super.dispose();
+  }
+
+  int get coins => coinsFor(bonus: score ~/ 3);
+
+  void _start() {
+    _tick?.cancel();
+    setState(() {
+      _started = true;
+      over = false;
+      score = 0;
+      _pull = 0.5;
+      timeLeft = _roundSeconds;
+    });
+    _tick = Timer.periodic(const Duration(milliseconds: 100), (Timer t) {
+      if (!mounted) return;
+      setState(() {
+        timeLeft = (timeLeft - 0.1).clamp(0, _roundSeconds);
+        // الخصم بيشد أسرع كل ما الوقت يعدي.
+        final double fatigue = 1 - (timeLeft / _roundSeconds);
+        _pull -= 0.008 + fatigue * 0.016;
+        if (_pull <= 0) {
+          _pull = 0;
+          t.cancel();
+          endGame();
+        } else if (_pull >= 1) {
+          _pull = 1;
+          t.cancel();
+          endGame();
+        }
+        if (timeLeft <= 0) {
+          t.cancel();
+          endGame();
+        }
+      });
+    });
+  }
+
+  void _tug() {
+    if (!_started || over) return;
+    setState(() {
+      _pull = (_pull + 0.045).clamp(0.0, 1.0);
+      score++;
+      PetSfx.chirp();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return shell(
+      title: 'شد الحبل · $score',
+      hint:
+          'دوس بسرعة على الحبل عشان تسحبه ناحيتك. الخصم بيشد أسرع كل ثانية — '
+          'خليك دايغًا في النص أو ناحية اليمين.',
+      onStart: _start,
+      started: _started,
+      coinsOverride: coins,
+      body: Column(
+        children: <Widget>[
+          const SizedBox(height: 56),
+          if (_started) ...<Widget>[
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: LinearProgressIndicator(
+                  value: (timeLeft / _roundSeconds).clamp(0.0, 1.0),
+                  minHeight: 8,
+                  backgroundColor: Colors.white24,
+                  valueColor:
+                      const AlwaysStoppedAnimation<Color>(Color(0xFFFFC93C)),
+                ),
+              ),
+            ),
+            const SizedBox(height: 18),
+            Expanded(
+              child: Center(
+                child: Container(
+                  margin: const EdgeInsets.symmetric(horizontal: 24),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 18,
+                    vertical: 14,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.92),
+                    borderRadius: BorderRadius.circular(22),
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      Text(
+                        _pull > 0.55
+                            ? 'إنت كسبان!'
+                            : (_pull < 0.45 ? 'الخصم بيشد!' : 'في النص'),
+                        style: flatCairo(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w900,
+                          color: _pull > 0.55
+                              ? const Color(0xFF2E7D32)
+                              : (_pull < 0.45
+                                  ? const Color(0xFFC62828)
+                                  : const Color(0xFF7A5200)),
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      SizedBox(
+                        height: 34,
+                        child: Stack(
+                          alignment: Alignment.center,
+                          children: <Widget>[
+                            Container(
+                              height: 12,
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFEFE3D0),
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                            ),
+                            Align(
+                              alignment: Alignment(_pull * 2 - 1, 0),
+                              child: Container(
+                                width: 34,
+                                height: 34,
+                                decoration: const BoxDecoration(
+                                  color: Color(0xFF8D6E63),
+                                  shape: BoxShape.circle,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      GestureDetector(
+                        onTap: _tug,
+                        behavior: HitTestBehavior.opaque,
+                        child: Container(
+                          width: 150,
+                          height: 74,
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFFFC233),
+                            borderRadius: BorderRadius.circular(20),
+                            boxShadow: <BoxShadow>[
+                              BoxShadow(
+                                color: Colors.black.withValues(alpha: 0.18),
+                                blurRadius: 10,
+                                offset: const Offset(0, 4),
+                              ),
+                            ],
+                          ),
+                          child: Center(
+                            child: Text(
+                              'دوس!',
+                              style: flatCairo(
+                                fontSize: 22,
+                                fontWeight: FontWeight.w900,
+                                color: const Color(0xFF5D3A00),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// صنّف الألوان: عنصر بيطلع بلون، دوس السلّة اللي بنفس اللون.
+class _SortGame extends StatefulWidget {
+  const _SortGame();
+
+  @override
+  State<_SortGame> createState() => _SortGameState();
+}
+
+class _SortGameState extends State<_SortGame> with _GameShell {
+  static const double _roundSeconds = 25;
+  static const List<(String, Color)> _baskets = <(String, Color)>[
+    ('أحمر', Color(0xFFE53935)),
+    ('أزرق', Color(0xFF1E88E5)),
+    ('أخضر', Color(0xFF43A047)),
+    ('أصفر', Color(0xFFFDD835)),
+  ];
+
+  final math.Random _rnd = math.Random();
+  Timer? _tick;
+  bool _started = false;
+  int _item = 0;
+
+  @override
+  String get gameId => 'sort';
+
+  @override
+  void dispose() {
+    _tick?.cancel();
+    super.dispose();
+  }
+
+  int get coins => coinsFor(bonus: score ~/ 4);
+
+  void _start() {
+    _tick?.cancel();
+    setState(() {
+      _started = true;
+      over = false;
+      score = 0;
+      timeLeft = _roundSeconds;
+      _item = _rnd.nextInt(4);
+    });
+    _tick = Timer.periodic(const Duration(milliseconds: 100), (Timer t) {
+      if (!mounted) return;
+      setState(() {
+        timeLeft = (timeLeft - 0.1).clamp(0, _roundSeconds);
+        if (timeLeft <= 0) {
+          t.cancel();
+          endGame();
+        }
+      });
+    });
+  }
+
+  void _drop(int basket) {
+    if (!_started || over) return;
+    setState(() {
+      if (basket == _item) {
+        score++;
+      } else {
+        score = (score - 1).clamp(0, 999);
+        timeLeft = (timeLeft - 1.5).clamp(0, _roundSeconds);
+      }
+      _item = _rnd.nextInt(4);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return shell(
+      title: 'صنّف الألوان · $score',
+      hint:
+          'اللعبة بتطلّع لون، وإنت تدوس السلّة اللي بنفس اللون. '
+          'الصح +١، والغلط بيخصم نقطة وثانية ونص.',
+      onStart: _start,
+      started: _started,
+      coinsOverride: coins,
+      body: Column(
+        children: <Widget>[
+          const SizedBox(height: 56),
+          if (_started)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: LinearProgressIndicator(
+                  value: (timeLeft / _roundSeconds).clamp(0.0, 1.0),
+                  minHeight: 8,
+                  backgroundColor: Colors.white24,
+                  valueColor:
+                      const AlwaysStoppedAnimation<Color>(Color(0xFFFFC93C)),
+                ),
+              ),
+            ),
+          const Spacer(),
+          if (_started)
+            Container(
+              width: 96,
+              height: 96,
+              decoration: BoxDecoration(
+                color: _baskets[_item].$2,
+                shape: BoxShape.circle,
+                border: Border.all(color: Colors.white, width: 4),
+                boxShadow: <BoxShadow>[
+                  BoxShadow(
+                    color: _baskets[_item].$2.withValues(alpha: 0.5),
+                    blurRadius: 22,
+                  ),
+                ],
+              ),
+              child: Center(
+                child: Icon(
+                  Icons.shopping_basket_rounded,
+                  color: Colors.white.withValues(alpha: 0.9),
+                  size: 40,
+                ),
+              ),
+            ),
+          const Spacer(),
+          if (_started)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+              child: Row(
+                children: <Widget>[
+                  for (int i = 0; i < 4; i++) ...<Widget>[
+                    Expanded(
+                      child: GestureDetector(
+                        onTap: () => _drop(i),
+                        behavior: HitTestBehavior.opaque,
+                        child: Container(
+                          height: 84,
+                          margin: const EdgeInsets.symmetric(horizontal: 4),
+                          decoration: BoxDecoration(
+                            color: _baskets[i].$2,
+                            borderRadius: BorderRadius.circular(18),
+                            border: Border.all(color: Colors.white, width: 3),
+                          ),
+                          child: Center(
+                            child: Text(
+                              _baskets[i].$1,
+                              style: flatCairo(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w900,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// الصورة الناقصة: شبكة ألوان ناقصة خانة، اختار اللون اللي يكمّلها.
+class _PuzzleGame extends StatefulWidget {
+  const _PuzzleGame();
+
+  @override
+  State<_PuzzleGame> createState() => _PuzzleGameState();
+}
+
+class _PuzzleGameState extends State<_PuzzleGame> with _GameShell {
+  static const double _roundSeconds = 28;
+  static const List<Color> _palette = <Color>[
+    Color(0xFFE53935),
+    Color(0xFF1E88E5),
+    Color(0xFF43A047),
+    Color(0xFFFDD835),
+    Color(0xFF8E24AA),
+  ];
+
+  final math.Random _rnd = math.Random();
+  Timer? _tick;
+  bool _started = false;
+  List<int> _cells = <int>[];
+  int _missing = 0;
+  List<int> _options = <int>[];
+
+  @override
+  String get gameId => 'puzzle';
+
+  @override
+  void dispose() {
+    _tick?.cancel();
+    super.dispose();
+  }
+
+  int get coins => coinsFor(bonus: score ~/ 4);
+
+  void _newPattern() {
+    // نمط بسيط: صفوف وأعمدة بألوان متبادلة، والخانة الناقصة وحدة منهم.
+    final int a = _rnd.nextInt(_palette.length);
+    int b = _rnd.nextInt(_palette.length);
+    while (b == a) {
+      b = _rnd.nextInt(_palette.length);
+    }
+    _cells = <int>[for (int i = 0; i < 9; i++) (i ~/ 3 + i % 3).isEven ? a : b];
+    _missing = _rnd.nextInt(9);
+    final int correct = _cells[_missing];
+    final Set<int> opts = <int>{correct};
+    while (opts.length < 3) {
+      opts.add(_rnd.nextInt(_palette.length));
+    }
+    _options = opts.toList()..shuffle(_rnd);
+  }
+
+  void _start() {
+    _tick?.cancel();
+    setState(() {
+      _started = true;
+      over = false;
+      score = 0;
+      timeLeft = _roundSeconds;
+      _newPattern();
+    });
+    _tick = Timer.periodic(const Duration(milliseconds: 100), (Timer t) {
+      if (!mounted) return;
+      setState(() {
+        timeLeft = (timeLeft - 0.1).clamp(0, _roundSeconds);
+        if (timeLeft <= 0) {
+          t.cancel();
+          endGame();
+        }
+      });
+    });
+  }
+
+  void _pick(int colorIndex) {
+    if (!_started || over) return;
+    setState(() {
+      if (colorIndex == _cells[_missing]) {
+        score++;
+      } else {
+        score = (score - 1).clamp(0, 999);
+        timeLeft = (timeLeft - 2).clamp(0, _roundSeconds);
+      }
+      _newPattern();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return shell(
+      title: 'الصورة الناقصة · $score',
+      hint:
+          'في خانة واحدة ناقصة في الشبكة. شوف النمط واختار اللون اللي يكمّله. '
+          'الصح +١، والغلط بيخصم نقطة وثانيتين.',
+      onStart: _start,
+      started: _started,
+      coinsOverride: coins,
+      body: Column(
+        children: <Widget>[
+          const SizedBox(height: 56),
+          if (_started)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: LinearProgressIndicator(
+                  value: (timeLeft / _roundSeconds).clamp(0.0, 1.0),
+                  minHeight: 8,
+                  backgroundColor: Colors.white24,
+                  valueColor:
+                      const AlwaysStoppedAnimation<Color>(Color(0xFFFFC93C)),
+                ),
+              ),
+            ),
+          Expanded(
+            child: Center(
+              child: Container(
+                margin: const EdgeInsets.symmetric(horizontal: 28),
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.92),
+                  borderRadius: BorderRadius.circular(22),
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    SizedBox(
+                      width: 220,
+                      height: 220,
+                      child: GridView.count(
+                        crossAxisCount: 3,
+                        mainAxisSpacing: 6,
+                        crossAxisSpacing: 6,
+                        physics: const NeverScrollableScrollPhysics(),
+                        children: <Widget>[
+                          for (int i = 0; i < 9; i++)
+                            Container(
+                              decoration: BoxDecoration(
+                                color: i == _missing
+                                    ? const Color(0xFFEFE3D0)
+                                    : _palette[_cells.isEmpty ? 0 : _cells[i]],
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: i == _missing
+                                  ? const Center(
+                                      child: Icon(
+                                        Icons.question_mark_rounded,
+                                        color: Color(0xFF7A5200),
+                                        size: 34,
+                                      ),
+                                    )
+                                  : null,
+                            ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: <Widget>[
+                        for (final int o in _options)
+                          GestureDetector(
+                            onTap: () => _pick(o),
+                            behavior: HitTestBehavior.opaque,
+                            child: Container(
+                              width: 56,
+                              height: 56,
+                              margin:
+                                  const EdgeInsets.symmetric(horizontal: 6),
+                              decoration: BoxDecoration(
+                                color: _palette[o],
+                                borderRadius: BorderRadius.circular(16),
+                                border:
+                                    Border.all(color: Colors.white, width: 3),
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
