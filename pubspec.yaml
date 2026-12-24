@@ -77,6 +77,7 @@ flutter:
     - assets/sibling_previews/
     - assets/icon.png
     - assets/games/
+    - assets/pet_games/
     - assets/tiles/
     - assets/worn/
     - assets/worn_layers/

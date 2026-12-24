@@ -27,6 +27,8 @@ class PetGamesScreen extends StatelessWidget {
     final games = <_GameEntry>[
       _GameEntry(
         title: 'فرفوش جعان',
+        cover: 'assets/pet_games/food.webp',
+        group: 'أكل',
         rule: 'الأكل بينزل، دوس عليه قبل ما يقع. كل لقمة عملة.',
         icon: Icons.lunch_dining_rounded,
         color: const Color(0xFFFFB74D),
@@ -34,6 +36,8 @@ class PetGamesScreen extends StatelessWidget {
       ),
       _GameEntry(
         title: 'دغدغة',
+        cover: 'assets/pet_games/tickle.webp',
+        group: 'مرح وخفة',
         rule: 'فرفوش بيظهر في حتة جديدة، دوس عليه قبل ما يختفي.',
         icon: Icons.touch_app_rounded,
         color: const Color(0xFFFF8A65),
@@ -41,6 +45,8 @@ class PetGamesScreen extends StatelessWidget {
       ),
       _GameEntry(
         title: 'خمّن اللون',
+        cover: 'assets/pet_games/color.webp',
+        group: 'ذكاء وملاحظة',
         rule: 'فرفوش بيطلب لون، دوس على اللون الصح.',
         icon: Icons.palette_rounded,
         color: const Color(0xFF64B5F6),
@@ -48,6 +54,8 @@ class PetGamesScreen extends StatelessWidget {
       ),
       _GameEntry(
         title: 'رتّب الأكل',
+        cover: 'assets/pet_games/order.webp',
+        group: 'أكل',
         rule: 'دوس على الأكل من الأصغر للأكبر.',
         icon: Icons.restaurant_rounded,
         color: const Color(0xFF81C784),
@@ -55,6 +63,8 @@ class PetGamesScreen extends StatelessWidget {
       ),
       _GameEntry(
         title: 'الغميضة',
+        cover: 'assets/pet_games/hide.webp',
+        group: 'ذكاء وملاحظة',
         rule: 'فرفوش بيستخبى ورا واحد، شوفه وهو بيدخل ودوس على مكانه.',
         icon: Icons.visibility_off_rounded,
         color: const Color(0xFF9575CD),
@@ -62,6 +72,8 @@ class PetGamesScreen extends StatelessWidget {
       ),
       _GameEntry(
         title: 'بالون',
+        cover: 'assets/pet_games/balloon.webp',
+        group: 'مرح وخفة',
         rule:
             'فرقع البالونات الملوّنة، وسيب البالون الغامق يطير — فرقعته بتخصم.',
         icon: Icons.bubble_chart_rounded,
@@ -70,6 +82,8 @@ class PetGamesScreen extends StatelessWidget {
       ),
       _GameEntry(
         title: 'طبطبة',
+        cover: 'assets/pet_games/beat.webp',
+        group: 'مرح وخفة',
         rule: 'نغمات بتنزل في ٤ خطوط: دوس على الخط لما النغمة توصل السطر.',
         icon: Icons.music_note_rounded,
         color: const Color(0xFF26A69A),
@@ -77,6 +91,8 @@ class PetGamesScreen extends StatelessWidget {
       ),
       _GameEntry(
         title: 'جرى فرفوش',
+        cover: 'assets/pet_games/run.webp',
+        group: 'حركة وسرعة',
         rule:
             'فرفوش بيجري: دوس تنقله فوق الصندوق، واجمع العملات. السرعة بتزيد.',
         icon: Icons.directions_run_rounded,
@@ -85,6 +101,8 @@ class PetGamesScreen extends StatelessWidget {
       ),
       _GameEntry(
         title: 'قفزة الحبل',
+        cover: 'assets/pet_games/rope.webp',
+        group: 'حركة وسرعة',
         rule: 'دوس لما الحبل يوصل رجل فرفوش — بدري أو متأخر بيخبطه.',
         icon: Icons.sports_gymnastics_rounded,
         color: const Color(0xFFEF5350),
@@ -92,6 +110,8 @@ class PetGamesScreen extends StatelessWidget {
       ),
       _GameEntry(
         title: 'مزاج فرفوش',
+        cover: 'assets/pet_games/mood.webp',
+        group: 'ذكاء وملاحظة',
         rule: 'بص على وش فرفوش ودوس على المزاج الصح قبل ما الوقت يخلص.',
         icon: Icons.mood_rounded,
         color: const Color(0xFFFFB300),
@@ -99,6 +119,8 @@ class PetGamesScreen extends StatelessWidget {
       ),
       _GameEntry(
         title: 'لمّة الأكل',
+        cover: 'assets/pet_games/catch.webp',
+        group: 'أكل',
         rule: 'فرفوش بيطلب أكل: حرّك السلّة والتقط المطلوب بس قبل ما يقع.',
         icon: Icons.shopping_basket_rounded,
         color: const Color(0xFFFFA726),
@@ -106,6 +128,8 @@ class PetGamesScreen extends StatelessWidget {
       ),
       _GameEntry(
         title: 'دقة التصويب',
+        cover: 'assets/pet_games/aim.webp',
+        group: 'حركة وسرعة',
         rule: 'هدف بيتحرك وخط تصويب بيتحرك: دوس ارمي لما الخط يبقى على الهدف.',
         icon: Icons.my_location_rounded,
         color: const Color(0xFFE57373),
@@ -113,6 +137,8 @@ class PetGamesScreen extends StatelessWidget {
       ),
       _GameEntry(
         title: 'عدّ الفرفوشات',
+        cover: 'assets/pet_games/count.webp',
+        group: 'ذكاء وملاحظة',
         rule: 'الفرفوشات بتظهر لحظة، عدّهم ودوس على الرقم الصح.',
         icon: Icons.plus_one_rounded,
         color: const Color(0xFF9FA8DA),
@@ -120,6 +146,8 @@ class PetGamesScreen extends StatelessWidget {
       ),
       _GameEntry(
         title: 'برج الصناديق',
+        cover: 'assets/pet_games/tower.webp',
+        group: 'حركة وسرعة',
         rule: 'دوس تسقّط الصندوق فوق اللي تحته. كل ما البرج يطول بيضيق.',
         icon: Icons.layers_rounded,
         color: const Color(0xFFBCAAA4),
@@ -127,6 +155,8 @@ class PetGamesScreen extends StatelessWidget {
       ),
       _GameEntry(
         title: 'فقاعات فرفوش',
+        cover: 'assets/pet_games/bubble.webp',
+        group: 'مرح وخفة',
         rule: 'فقاعات صابون بتطلع. دوس عليها تفرقعها قبل ما تفلت من فوق.',
         icon: Icons.bubble_chart_rounded,
         color: const Color(0xFF4FC3F7),
@@ -134,6 +164,8 @@ class PetGamesScreen extends StatelessWidget {
       ),
       _GameEntry(
         title: 'لمبة الحظ',
+        cover: 'assets/pet_games/lamp.webp',
+        group: 'ذكاء وملاحظة',
         rule: 'نور بيلف على اللمبات. دوس لما يبقى على الخضرا. +٣.',
         icon: Icons.lightbulb_rounded,
         color: const Color(0xFF66BB6A),
@@ -141,6 +173,8 @@ class PetGamesScreen extends StatelessWidget {
       ),
       _GameEntry(
         title: 'الطبق الطاير',
+        cover: 'assets/pet_games/plate.webp',
+        group: 'أكل',
         rule: 'حرّك الطبق بإيدك والتقط الأكل اللي بينزل. الواقع عليه -١.',
         icon: Icons.restaurant_rounded,
         color: const Color(0xFFFFB74D),
@@ -148,6 +182,8 @@ class PetGamesScreen extends StatelessWidget {
       ),
       _GameEntry(
         title: 'قفزة الظل',
+        cover: 'assets/pet_games/shadow.webp',
+        group: 'حركة وسرعة',
         rule: 'ظل الفرفوش بيتزحلق، دوس لما يعدّي على الدايرة. جوّاها +٢.',
         icon: Icons.blur_on_rounded,
         color: const Color(0xFF8D6E63),
@@ -155,6 +191,8 @@ class PetGamesScreen extends StatelessWidget {
       ),
       _GameEntry(
         title: 'نفخ الريشة',
+        cover: 'assets/pet_games/feather.webp',
+        group: 'مرح وخفة',
         rule:
             'دوس وافضل ماسك تنفخ، والريشة تفضل في الهوا. النص الدهبي بنقطتين.',
         icon: Icons.air_rounded,
@@ -163,12 +201,16 @@ class PetGamesScreen extends StatelessWidget {
       ),
       _GameEntry(
         title: 'ذاكرة الأكل',
+        cover: 'assets/pet_games/memory.webp',
+        group: 'أكل',
         rule: 'اقلّب الكروت ولاقي الأكل المتشابه. الغلطة بتخصم وقت ونقطة.',
         icon: Icons.grid_view_rounded,
         color: const Color(0xFF4DB6AC),
         build: () => const _MemoryGame(),
       ),
     ];
+    // المكتبة متقسّمة ٤ أقسام بدل قايمة طويلة واحدة.
+    const List<String> groups = <String>['أكل', 'حركة وسرعة', 'ذكاء وملاحظة', 'مرح وخفة'];
     return Scaffold(
       backgroundColor: FlatColors.bg,
       body: SafeArea(
@@ -190,29 +232,96 @@ class PetGamesScreen extends StatelessWidget {
                   ),
                   const SizedBox(width: 10),
                   Expanded(
-                    child: Text(
-                      'ألعاب فرفوش',
-                      style: flatCairo(
-                        fontSize: 19,
-                        fontWeight: FontWeight.w900,
-                        color: FlatColors.ink,
-                      ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Text(
+                          'ألعاب فرفوش',
+                          style: flatCairo(
+                            fontSize: 19,
+                            fontWeight: FontWeight.w900,
+                            color: FlatColors.ink,
+                          ),
+                        ),
+                        Text(
+                          '${games.length} لعبة صغيرة · العب واكسب عملات',
+                          style: flatCairo(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w700,
+                            color: FlatColors.ink.withValues(alpha: 0.55),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
+                  const FarfoushRig(size: 40, blink: false),
                 ],
               ),
             ),
             Expanded(
-              child: ListView.separated(
-                padding: const EdgeInsets.fromLTRB(Ds.gutter, 4, Ds.gutter, 24),
-                itemCount: games.length,
-                separatorBuilder: (_, _) => const SizedBox(height: 12),
-                itemBuilder: (context, i) => _gameCard(context, games[i]),
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(Ds.gutter, 4, Ds.gutter, 26),
+                children: <Widget>[
+                  for (final String gname in groups) ...<Widget>[
+                    _groupHeader(
+                      gname,
+                      games.where((_GameEntry e) => e.group == gname).length,
+                    ),
+                    const SizedBox(height: 10),
+                    GridView.count(
+                      crossAxisCount: 2,
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      mainAxisSpacing: 12,
+                      crossAxisSpacing: 12,
+                      childAspectRatio: 0.66,
+                      children: <Widget>[
+                        for (final _GameEntry g in games)
+                          if (g.group == gname) _gameCard(context, g),
+                      ],
+                    ),
+                    const SizedBox(height: 20),
+                  ],
+                ],
               ),
             ),
           ],
         ),
       ),
+    );
+  }
+
+  /// عنوان القسم: شرطة بلون + اسم القسم + عدد الألعاب.
+  Widget _groupHeader(String name, int count) {
+    return Row(
+      children: <Widget>[
+        Container(
+          width: 5,
+          height: 18,
+          decoration: BoxDecoration(
+            color: const Color(0xFFFFB300),
+            borderRadius: BorderRadius.circular(3),
+          ),
+        ),
+        const SizedBox(width: 8),
+        Text(
+          name,
+          style: flatCairo(
+            fontSize: 16,
+            fontWeight: FontWeight.w900,
+            color: FlatColors.ink,
+          ),
+        ),
+        const SizedBox(width: 8),
+        Text(
+          '$count',
+          style: flatCairo(
+            fontSize: 12,
+            fontWeight: FontWeight.w700,
+            color: FlatColors.ink.withValues(alpha: 0.45),
+          ),
+        ),
+      ],
     );
   }
 
@@ -225,52 +334,54 @@ class PetGamesScreen extends StatelessWidget {
         ).push(MaterialPageRoute<void>(builder: (_) => g.build()));
       },
       child: Container(
-        padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
           color: FlatColors.tileWhite,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(color: FlatColors.border, width: 1.4),
           boxShadow: <BoxShadow>[
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.05),
+              color: Colors.black.withValues(alpha: 0.06),
               blurRadius: 10,
               offset: const Offset(0, 4),
             ),
           ],
         ),
-        child: Row(
+        clipBehavior: Clip.antiAlias,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            PetGameCover(color: g.color, icon: g.icon),
-            const SizedBox(width: 12),
             Expanded(
+              child: PetGameCover(asset: g.cover, color: g.color),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(10, 8, 10, 10),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
                   Text(
                     g.title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: flatCairo(
-                      fontSize: 16,
+                      fontSize: 13.5,
                       fontWeight: FontWeight.w900,
                       color: FlatColors.ink,
                     ),
                   ),
-                  const SizedBox(height: 3),
+                  const SizedBox(height: 2),
                   Text(
                     g.rule,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
                     style: flatCairo(
-                      fontSize: 12,
+                      fontSize: 10.5,
+                      height: 1.25,
                       fontWeight: FontWeight.w700,
-                      color: FlatColors.ink.withValues(alpha: 0.6),
+                      color: FlatColors.ink.withValues(alpha: 0.58),
                     ),
                   ),
                 ],
               ),
-            ),
-            const SizedBox(width: 8),
-            const Icon(
-              Icons.play_circle_fill_rounded,
-              size: 34,
-              color: Color(0xFFFFB300),
             ),
           ],
         ),
@@ -285,11 +396,17 @@ class _GameEntry {
     required this.rule,
     required this.icon,
     required this.color,
+    required this.cover,
+    required this.group,
     required this.build,
   });
 
   final String title;
   final String rule;
+  /// غلاف اللعبة المرسوم (من غير الشخصية — الشخصية بتتركّب فوقه).
+  final String cover;
+  /// التقسيمة في المكتبة: أكل / حركة وسرعة / ذكاء وملاحظة / مرح وخفة.
+  final String group;
   final IconData icon;
   final Color color;
   final Widget Function() build;

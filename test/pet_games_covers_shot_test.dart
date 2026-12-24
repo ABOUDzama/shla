@@ -87,6 +87,15 @@ void main() {
       }
       tester.takeException();
       await shoot(tester, 'games_covers_${skin.isEmpty ? 'default' : skin}');
+      await tester.drag(find.byType(ListView).first, const Offset(0, -900));
+      for (var i = 0; i < 6; i++) {
+        await tester.pump(const Duration(milliseconds: 200));
+      }
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 600)));
+      for (var i = 0; i < 4; i++) {
+        await tester.pump(const Duration(milliseconds: 200));
+      }
+      await shoot(tester, 'games_covers_${skin.isEmpty ? 'default' : skin}_b');
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pump(const Duration(seconds: 1));
     });
