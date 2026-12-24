@@ -536,7 +536,11 @@ class _FarfoushRigState extends State<FarfoushRig>
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
+    // الشكل المختار بيتغير من الاستوديو، فلازم كل فرفوش في التطبيق (زرار
+    // البيت، الأغلفة، المشاهد) يتحدّث على طول من غير ما يقفل ويفتح.
+    return ValueListenableBuilder<String>(
+      valueListenable: FarfoushRig.skinNotifier,
+      builder: (BuildContext context, String _, Widget? __) => SizedBox(
       width: widget.size,
       height: widget.size,
       child: AnimatedBuilder(
@@ -562,6 +566,7 @@ class _FarfoushRigState extends State<FarfoushRig>
             ),
           );
         },
+      ),
       ),
     );
   }

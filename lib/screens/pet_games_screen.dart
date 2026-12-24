@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import '../mascot/farfoush_rig.dart';
 import '../services/pet_house_service.dart';
 import '../widgets/pet_food_icon.dart';
+import '../widgets/pet_game_cover.dart';
 import '../services/pet_sfx.dart';
 import '../services/pet_best_service.dart';
 import '../services/pet_wallet_service.dart';
@@ -239,15 +240,7 @@ class PetGamesScreen extends StatelessWidget {
         ),
         child: Row(
           children: <Widget>[
-            Container(
-              width: 54,
-              height: 54,
-              decoration: BoxDecoration(
-                color: g.color.withValues(alpha: 0.18),
-                borderRadius: BorderRadius.circular(16),
-              ),
-              child: Icon(g.icon, color: g.color, size: 28),
-            ),
+            PetGameCover(color: g.color, icon: g.icon),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
